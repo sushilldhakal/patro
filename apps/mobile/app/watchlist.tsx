@@ -5,7 +5,7 @@ import { __iconNode as ArrowUpDownNode } from "lucide-react/dist/esm/icons/arrow
 import { __iconNode as PlusNode } from "lucide-react/dist/esm/icons/plus";
 import { __iconNode as Trash2Node } from "lucide-react/dist/esm/icons/trash-2";
 import { LucideNative } from "@/components/icons/LucideNative";
-import { LargeTitlePage } from "@/components/market/LargeTitlePage";
+import { MarketListPage } from "@/components/market/MarketListPage";
 import { OptionSheet, SearchField } from "@/components/market/MarketParts";
 import { WatchQuoteRow, useWatchRows } from "@/components/market/NepseCards";
 import { SwipeableRow } from "@/components/ui/SwipeableRow";
@@ -43,7 +43,7 @@ export default function WatchlistScreen() {
 
   return (
     <View className="flex-1">
-      <LargeTitlePage title={t("market.watchlist")}>
+      <MarketListPage title={t("market.watchlist")}>
         <View className="flex-row items-center gap-3">
           <SearchField value={query} onChange={setQuery} placeholder={t("market.watch_search")} />
           <Pressable
@@ -86,7 +86,7 @@ export default function WatchlistScreen() {
             </Text>
           ) : null}
         </View>
-      </LargeTitlePage>
+      </MarketListPage>
       <OptionSheet open={sorting} title={t("market.sort")} value={sort} options={sorts} onChange={setSort} onClose={() => setSorting(false)} />
     </View>
   );

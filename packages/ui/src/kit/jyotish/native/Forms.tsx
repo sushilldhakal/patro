@@ -13,17 +13,18 @@ import { Box, Button, Icon, Input, Pressable, Sheet, Text } from "@vedic-patro/u
 import type {
   AyanamshaSelectorProps,
   HouseRequirementsFormProps,
-  HouseSelectArgs,
   KundaliMilanResultProps,
   KundaliProfilePickerProps,
   OwnerCompatibilityProps,
   ProfileFormProps,
 } from "../contract";
-import { iconCalendarClock, iconChevronDown, iconChevronRight, iconClock, iconGlobe, iconMapPin, iconPencil, iconSparkles, iconStar } from "../icons";
+import { useLocale } from "@vedic-patro/i18n/react";
+import { Segmented, StepperRow, ToggleChips } from "./FormControls";
+import { iconCalendarClock, iconScrollText, iconChevronDown, iconChevronRight, iconClock, iconGlobe, iconMapPin, iconPencil, iconSparkles, iconStar } from "../icons";
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <Box className={cn("min-w-0 flex-1", accountClasses.field)}>
+    <Box className={accountClasses.field}>
       <Text className={accountClasses.label}>{label}</Text>
       {children}
     </Box>
@@ -122,67 +123,58 @@ export function ProfileForm({ initial, existing, onCancel, onSaved, afterSave, s
 }
 
 /** One card of the profile form: a tinted icon and title, then its fields. */
-function FormSection({ icon, title, children }: { icon: typeof iconStar; title: string; children: React.ReactNode }) {
+export function FormSection({ icon, title, blurb, children }: { icon: typeof iconStar; title: string; blurb?: string; children: React.ReactNode }) {
   return (
     <Box className={accountClasses.sectionCard}>
       <Box nativeClassName="flex-row" className="items-center gap-2">
         <Icon node={icon} size={18} tone="secondary" />
-        <Text className="text-lg font-bold text-foreground">{title}</Text>
+        <Text className="min-w-0 flex-1 text-lg font-bold text-foreground">{title}</Text>
       </Box>
+      {blurb ? <Text className="text-sm text-muted-foreground">{blurb}</Text> : null}
       {children}
     </Box>
   );
 }
 
-function SelectField({ field, renderSelect }: { field: HouseSelectArgs; renderSelect?: HouseRequirementsFormProps["renderSelect"] }) {
-  if (renderSelect) return <>{renderSelect(field)}</>;
-  return (
-    <Box className="min-w-0 flex-1 basis-[45%]">
-      <Text className={vastuClasses.fieldLabel}>{field.label}</Text>
-      <Text className={vastuClasses.selectControl}>{field.options.find((option) => option.id === field.value)?.label ?? field.value}</Text>
-    </Box>
-  );
-}
+/** Counted by a stepper; every other field is a few choices side by side. */
+const STEPPER_FIELDS = new Set(["plan-bedrooms", "plan-toilets", "plan-bathrooms", "plan-combined", "plan-storeys"]);
 
-function SpaceChips({ chips }: { chips: { id: string; label: string; on: boolean; toggle: () => void }[] }) {
-  return (
-    <Box className={vastuClasses.chipRow} nativeClassName="flex-row flex-wrap">
-      {chips.map((chip) => (
-        <Pressable key={chip.id} onPress={chip.toggle} selected={chip.on} className={cn(vastuClasses.spaceChip, chip.on ? vastuClasses.spaceChipOn : vastuClasses.spaceChipOff)}>
-          <Text className={cn(vastuClasses.spaceChipText, chip.on ? vastuClasses.spaceChipTextOn : vastuClasses.spaceChipTextOff)}>{chip.label}</Text>
-        </Pressable>
-      ))}
-    </Box>
-  );
-}
-
-export function HouseRequirementsForm({ plan, onChange, renderSelect }: HouseRequirementsFormProps) {
+export function HouseRequirementsForm({ plan, onChange }: HouseRequirementsFormProps) {
+  const { t, digits } = useLocale();
   const v = useHouseRequirements({ plan, onChange });
+  const master = v.fields.find((field) => field.id === "plan-master");
+  const mode = v.fields.find((field) => field.id === "plan-mode");
   return (
-    <Box className="gap-4">
+    <FormSection icon={iconScrollText} title={v.copy.heading} blurb={v.copy.blurb}>
       <Box>
-        <Text className={vastuClasses.requirementsHeading}>{v.copy.heading}</Text>
-        <Text className={vastuClasses.requirementsBlurb}>{v.copy.blurb}</Text>
+        {v.fields.filter((field) => STEPPER_FIELDS.has(field.id)).map((field) => <StepperRow key={field.id} {...field} />)}
       </Box>
-      <Box nativeClassName="flex-row flex-wrap" className="gap-3">
-        {v.fields.map((field) => <SelectField key={field.id} field={field} renderSelect={renderSelect} />)}
-      </Box>
-      <Box>
-        <Text className={vastuClasses.groupLabel}>{v.copy.essential}</Text>
-        <SpaceChips chips={v.essential} />
-        <Pressable onPress={v.combine.toggle} className={vastuClasses.checkboxRow} nativeClassName="flex-row">
-          <Text className={vastuClasses.checkboxTitle}>{v.combine.checked ? "✓ " : ""}{v.combine.title}</Text>
-          <Text className={vastuClasses.checkboxNote}>{v.combine.note}</Text>
-        </Pressable>
-        <Text className={cn(vastuClasses.groupLabel, "mt-3")}>{v.copy.optional}</Text>
-        <SpaceChips chips={v.optional} />
-      </Box>
-      {v.floorFields.length > 0 ? (
-        <Box nativeClassName="flex-row flex-wrap" className="gap-3">
-          {v.floorFields.map((field) => <SelectField key={field.id} field={field} renderSelect={renderSelect} />)}
-        </Box>
+      {master && master.options.length > 1 ? (
+        <Field label={master.label}>
+          <Segmented {...master} options={master.options.map((option) => ({ ...option, label: digits(option.id) }))} />
+        </Field>
       ) : null}
-    </Box>
+      {mode ? (
+        <Field label={mode.label}>
+          <Segmented {...mode} />
+          <Text className="text-sm text-muted-foreground">{t(`vastu.plan.mode.${plan.mode}_hint`)}</Text>
+        </Field>
+      ) : null}
+      <Field label={v.copy.essential}><ToggleChips chips={v.essential} /></Field>
+      <Box className={vastuClasses.formSwitchRow} nativeClassName="flex-row">
+        <Box className="min-w-0 flex-1 gap-1">
+          <Text className="text-base font-semibold text-foreground">{v.combine.title}</Text>
+          <Text className="text-sm text-muted-foreground">{v.combine.note}</Text>
+        </Box>
+        <Switch value={v.combine.checked} onValueChange={v.combine.toggle} accessibilityLabel={v.combine.title} />
+      </Box>
+      <Field label={v.copy.optional}><ToggleChips chips={v.optional} /></Field>
+      {v.floorFields.map((field) => (
+        <Field key={field.id} label={field.label}>
+          <ToggleChips chips={field.options.map((option) => ({ ...option, on: option.id === field.value, toggle: () => field.onChange(option.id) }))} />
+        </Field>
+      ))}
+    </FormSection>
   );
 }
 
@@ -190,17 +182,11 @@ export function OwnerCompatibility({ fetchDay, renderProfile, renderPlace, rende
   const v = useOwnerCompatibility({ fetchDay });
   const dateFields = v.dateFields;
   return (
-    <Box className={vastuClasses.ownerCard}>
-      <Box className={vastuClasses.ownerHeader} nativeClassName="flex-row">
-        <Icon node={iconCalendarClock} size={16} tone="secondary" />
-        <Text className={vastuClasses.ownerHeading}>{v.copy.heading}</Text>
-      </Box>
-      <Box className={vastuClasses.ownerBody}>
-        <Text className={vastuClasses.planBlurb}>{v.copy.blurb}</Text>
-        {renderProfile({ selectedId: v.selectedProfile?.id ?? null, onSelect: v.setSelectedProfile })}
-        {v.hasProfile ? (
-          <>
-            <Text className={vastuClasses.fieldLabel}>{v.copy.dateLabel}</Text>
+    <FormSection icon={iconCalendarClock} title={v.copy.heading} blurb={v.copy.blurb}>
+      {renderProfile({ selectedId: v.selectedProfile?.id ?? null, onSelect: v.setSelectedProfile })}
+      {v.hasProfile ? (
+        <>
+          <Field label={v.copy.dateLabel}>
             {/* Each select fills only its third: the app's select is width 100%, so in a bare row the
                 year took the whole width and pushed month and day off the card. */}
             <Box nativeClassName="flex-row" className="gap-2">
@@ -214,21 +200,20 @@ export function OwnerCompatibility({ fetchDay, renderProfile, renderPlace, rende
                 <Text>{v.candidateDate}</Text>
               )}
             </Box>
-            <Text className={vastuClasses.fieldLabel}>{v.copy.placeLabel}</Text>
-            {renderPlace({ location: v.plotLocation, onChange: v.setPlotLocation })}
-            {v.status ? <Text className={vastuClasses.mutedNote}>{v.status}</Text> : null}
-            {v.error ? <Text className={vastuClasses.destructiveText}>{v.error}</Text> : null}
-            {v.result ? (
-              <Box className={cn(vastuClasses.ownerResult, patroNavataraToneBg(v.result.tone))}>
-                <Text className={vastuClasses.ownerResultTitle}>{v.result.title}</Text>
-                <Text className={vastuClasses.ownerResultVerdict}>{v.result.verdict}</Text>
-                <Text className={vastuClasses.infoDisclaimer}>{v.result.disclaimer}</Text>
-              </Box>
-            ) : null}
-          </>
-        ) : null}
-      </Box>
-    </Box>
+          </Field>
+          <Field label={v.copy.placeLabel}>{renderPlace({ location: v.plotLocation, onChange: v.setPlotLocation })}</Field>
+          {v.status ? <Text className={vastuClasses.mutedNote}>{v.status}</Text> : null}
+          {v.error ? <Text className={vastuClasses.destructiveText}>{v.error}</Text> : null}
+          {v.result ? (
+            <Box className={cn(vastuClasses.ownerResult, patroNavataraToneBg(v.result.tone))}>
+              <Text className={vastuClasses.ownerResultTitle}>{v.result.title}</Text>
+              <Text className={vastuClasses.ownerResultVerdict}>{v.result.verdict}</Text>
+              <Text className={vastuClasses.infoDisclaimer}>{v.result.disclaimer}</Text>
+            </Box>
+          ) : null}
+        </>
+      ) : null}
+    </FormSection>
   );
 }
 

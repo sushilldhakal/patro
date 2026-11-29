@@ -3,7 +3,8 @@ import { Share, View, useWindowDimensions } from "react-native";
 import { Stack, usePathname, useRouter } from "expo-router";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { ALL_TABS, planRail, useDuoRail } from "@/lib/duo-rail";
-import { FLOATING_NAV, isNavActive } from "@/lib/mobile-nav";
+import { HUB_BAR, isHubActive } from "@/lib/nav-hubs";
+import { normalizeMobilePathname } from "@/lib/mobile-nav";
 import { useNavPress } from "@/lib/use-nav-press";
 import { useLocale } from "@/lib/i18n";
 import { requestLocationPicker, requestOpenMenu, requestSearch } from "@/lib/menu-request";
@@ -13,7 +14,7 @@ import { useTopBarElement } from "@/components/navigation/TopBarSlot";
 import { ViewMenuButton } from "@/components/AppHeader";
 
 /** SF Symbol per tab, in `ALL_TABS` order. */
-const TAB_SF = ["house", "calendar", "sparkles", "moon", "heart.circle", "safari", "book"] as const;
+export const TAB_SF = ["house", "calendar", "sparkles", "safari"] as const;
 
 /** The system tint the tab bar on home uses for the selected tab. */
 const TAB_ACTIVE = "#007AFF"; // design-ok: the system tint of the native tab bar this imitates
@@ -44,7 +45,6 @@ export function DuoToolbar({ tabsInBar }: { tabsInBar: boolean }) {
   const navPress = useNavPress();
   const { slots, folded, horizontal } = useDuoRail();
   const plan = planRail(slots, folded);
-  const { pick } = useLocale();
   const viewSections = usePageViewSections();
   const topBar = useTopBarElement();
   const { width } = useWindowDimensions();
@@ -153,8 +153,8 @@ export function DuoToolbar({ tabsInBar }: { tabsInBar: boolean }) {
           {plan.overflowTabs.map((tab) => {
             const i = ALL_TABS.indexOf(tab);
             return (
-              <Stack.Toolbar.MenuAction key={tab} icon={TAB_SF[i]} onPress={() => navPress(FLOATING_NAV[i].href)}>
-                {pick(FLOATING_NAV[i].ne, FLOATING_NAV[i].en)}
+              <Stack.Toolbar.MenuAction key={tab} icon={TAB_SF[i]} onPress={() => navPress(HUB_BAR[i].href)}>
+                {t(HUB_BAR[i].tabKey)}
               </Stack.Toolbar.MenuAction>
             );
           })}
@@ -175,15 +175,15 @@ export function DuoToolbar({ tabsInBar }: { tabsInBar: boolean }) {
           <Stack.Toolbar.Spacer />
           {ALL_TABS.filter((tab) => plan.tabs.has(tab)).map((tab) => {
             const i = ALL_TABS.indexOf(tab);
-            const item = FLOATING_NAV[i];
-            const active = isNavActive(pathname, item.href);
+            const item = HUB_BAR[i];
+            const active = isHubActive(normalizeMobilePathname(pathname), item.href);
             // Native buttons only: iOS leaves custom views out of the rail, and a button shows its symbol
             // alone (the label is spoken). The current destination is tinted like the tab bar's selection.
             return (
               <Stack.Toolbar.Button
                 key={tab}
                 icon={TAB_SF[i]}
-                accessibilityLabel={pick(item.ne, item.en)}
+                accessibilityLabel={t(item.tabKey)}
                 tintColor={active ? TAB_ACTIVE : undefined}
                 onPress={() => navPress(item.href)}
               />

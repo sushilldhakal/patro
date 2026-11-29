@@ -15,7 +15,7 @@ export function OwnerCompatibility() {
       renderProfile={(args) => <SaitProfilePicker selectedId={args.selectedId} onSelect={args.onSelect} />}
       renderPlace={({ location, onChange }) => <PatroHeaderLocation location={location} onLocationChange={onChange} />}
       renderSelect={({ label, value, onChange: setValue, options }) => (
-        <NativeStringSelect value={value} ariaLabel={label} options={options.map((option) => ({ value: option.id, label: option.label }))} onChange={setValue} />
+        <NativeStringSelect className="h-12 rounded-2xl" value={value} ariaLabel={label} options={options.map((option) => ({ value: option.id, label: option.label }))} onChange={setValue} />
       )}
     />
   );

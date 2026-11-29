@@ -1,11 +1,10 @@
-import { memo, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { Picker } from "@react-native-picker/picker";
 import { adMonthLabel, bsMonthLabel, getBSMonthLength, getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
-import { webTypeScale } from "@vedic-patro/design-tokens";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Text } from "@/components/ui/Text";
+import { Wheel } from "@/components/ui/Wheel";
 import { useClockStyle } from "@/lib/clock-pref";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
@@ -39,8 +38,7 @@ export function DateField({ value, era, onChange, placeholder }: { value: string
   const [open, setOpen] = useState(false);
   const monthName = (m: number) => (era === "ad" ? adMonthLabel(m, lang) : bsMonthLabel(m, lang));
   const maxDay = daysIn(era, draft.y, draft.m);
-  // Stable props: the native iOS picker reloads every column on any prop update, and a reload
-  // while the reader is touching another column frees cells mid hit-test (Sentry PATRO-15).
+  // Stable props, so turning one wheel does not redraw the others.
   const dayItems = useMemo(() => Array.from({ length: maxDay }, (_, i) => ({ value: i + 1, label: digits(i + 1) })), [maxDay, digits]);
   const monthItems = useMemo(
     () => Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: era === "ad" ? adMonthLabel(i + 1, lang) : bsMonthLabel(i + 1, lang) })),
@@ -74,7 +72,7 @@ export function DateField({ value, era, onChange, placeholder }: { value: string
           setOpen(false);
         }}
       >
-        <Wheel value={draft.d} items={dayItems} onChange={setDay} />
+        <Wheel value={Math.min(draft.d, maxDay)} items={dayItems} onChange={setDay} />
         <Wheel flex={2} value={draft.m} items={monthItems} onChange={setMonth} />
         <Wheel value={draft.y} items={yearItems} onChange={setYear} />
       </WheelSheet>
@@ -174,16 +172,3 @@ function WheelSheet({ open, onClose, onDone, children }: { open: boolean; onClos
     </BottomSheetModal>
   );
 }
-
-const Wheel = memo(function Wheel({ value, items, onChange, flex = 1 }: { value: number; items: { value: number; label: string }[]; onChange: (v: number) => void; flex?: number }) {
-  const colors = useThemeColors();
-  return (
-    <View style={{ flex }}>
-      <Picker selectedValue={value} onValueChange={(v) => onChange(Number(v))} itemStyle={{ color: colors.foreground, fontSize: webTypeScale.xl.size }}>
-        {items.map((it) => (
-          <Picker.Item key={it.value} label={it.label} value={it.value} color={colors.foreground} />
-        ))}
-      </Picker>
-    </View>
-  );
-});

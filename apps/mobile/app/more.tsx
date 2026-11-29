@@ -29,6 +29,9 @@ import {
   resolveElementDrawerIcon,
   type DrawerIconName,
 } from "@/lib/drawer-icons";
+import { Ionicons } from "@/components/icons/Ionicons";
+import { HUBS } from "@/lib/nav-hubs";
+import { isJoinedAway, joinedLabelKey } from "@/lib/joined-pages";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { mobileShellClasses as msc } from "@vedic-patro/design-tokens/classes/shell/mobile-shell-classes";
 
@@ -61,7 +64,7 @@ export default function MoreScreen() {
     const meta = ELEMENT_BY_ID[id];
     return {
       path: elementHref(id),
-      label: meta ? elementTitle(id, lang) : id,
+      label: joinedLabelKey(elementHref(id)) ? t(joinedLabelKey(elementHref(id))!) : meta ? elementTitle(id, lang) : id,
       icon: resolveElementDrawerIcon(id),
     };
   });
@@ -71,7 +74,7 @@ export default function MoreScreen() {
     const path = id === "vivah" ? "/vivah-sait" : `/sait/${id}`;
     return {
       path,
-      label: meta ? translateKey(`sait.categories.${id}`, lang) : id,
+      label: joinedLabelKey(path) ? t(joinedLabelKey(path)!) : meta ? translateKey(`sait.categories.${id}`, lang) : id,
       icon: resolveDrawerIcon("sait", id),
     };
   });
@@ -89,14 +92,14 @@ export default function MoreScreen() {
   });
   const sections: MobileNavSection[] = [
     ...(["main", "panchanga", "jyotish", "tools"] as const).flatMap((group) => {
-      const routes = routesByGroup(group);
+      const routes = routesByGroup(group).filter((r) => !isJoinedAway(r.path));
       if (!routes.length) return [];
-      const items = routes.map((r) => tile(r.path, r.path, pick(r.ne, r.en), r.icon));
+      const items = routes.map((r) => tile(r.path, r.path, joinedLabelKey(r.path) ? t(joinedLabelKey(r.path)!) : pick(r.ne, r.en), r.icon));
       if (group === "tools") items.push(tile("/account", "/account", t("ui.common.account"), "user"));
       return [{ id: group, title: pick(GROUP_TITLE[group].ne, GROUP_TITLE[group].en), items }];
     }),
-    { id: "elements", title: t("ui.more.panchanga_elements"), items: elementRoutes.map((r) => tile(r.path, r.path, r.label, r.icon)) },
-    { id: "sait", title: t("ui.more.ceremony_muhurta"), items: saitRoutes.map((r) => tile(r.path, r.path, r.label, r.icon)) },
+    { id: "elements", title: t("ui.more.panchanga_elements"), items: elementRoutes.filter((r) => !isJoinedAway(r.path)).map((r) => tile(r.path, r.path, r.label, r.icon)) },
+    { id: "sait", title: t("ui.more.ceremony_muhurta"), items: saitRoutes.filter((r) => !isJoinedAway(r.path)).map((r) => tile(r.path, r.path, r.label, r.icon)) },
     {
       id: "learn",
       title: t("ui.more.learn_articles"),
@@ -107,9 +110,23 @@ export default function MoreScreen() {
     },
   ];
 
+  // The hubs' pages the website has no address for (market, my events, offline data…).
+  const listed = new Set(sections.flatMap((s) => s.items.map((i) => i.key === "/jyotish/kundali-milan" ? "/kundali-milan" : i.key)));
+  for (const hub of HUBS) {
+    const group = sections.find((s) => s.id === hub.id);
+    for (const link of hub.sections.flatMap((s) => s.links)) {
+      if (listed.has(link.href)) continue;
+      listed.add(link.href);
+      group?.items.push({
+        ...tile(link.href, link.href, t(link.labelKey), link.icon ?? hub.icon),
+        ...(link.ion ? { icon: <Ionicons name={link.ion as never} size={20} color={colors.danger} /> } : {}),
+      });
+    }
+  }
+
   return (
-    <AppShell title={t("ui.more.more")} showHeader={false}>
-      <PageBackBar title={t("ui.more.more")} fallback="/" />
+    <AppShell title={t("ui.hubs.all_pages")} showHeader={false}>
+      <PageBackBar title={t("ui.hubs.all_pages")} fallback="/" />
       <View className="gap-4">
         <Card>
           <MobileNavMenuView label={t("ui.more.more")} sections={sections} cols={cols} />

@@ -6,28 +6,30 @@ import { Animated as RNAnimated, BackHandler, Easing, Modal, Platform, Pressable
 import Animated, { Easing as REasing, FadeIn, FadeOut, LinearTransition, ReduceMotion, ZoomIn, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DURATION, haptics, useReducedMotionPref } from "@vedic-patro/ui/motion";
-import { nativeShadow, neutral, radius, space, withAlpha } from "@vedic-patro/design-tokens";
+import { neutral, space, withAlpha } from "@vedic-patro/design-tokens";
 import { TABLET_SIDEBAR_WIDTH, useTabletHeader, useTabletUi } from "@/lib/tablet-ui";
-import { headerPinnedH, headerRow1H, headerShiftFor, headerShown, headerY, setOverlayHeaderHeights, useOverlayHeaderActive } from "@/lib/overlay-header";
+import { useChromeScope } from "@/lib/chrome-scope";
+import { headerShiftFor, setOverlayHeaderHeights, useOverlayHeaderActive } from "@/lib/overlay-header";
 import { useNavPress } from "@/lib/use-nav-press";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { MenuPreferences } from "@/components/navigation/MenuPreferences";
-import { MobileNavMenu } from "@/components/navigation/MobileNavMenu";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { useLocale } from "@/lib/i18n";
 import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
-import { requestAddReminder, requestLocationPicker, requestOpenMenu, requestSearch, requestSignIn, useOpenMenuRequest } from "@/lib/menu-request";
-import { useTopBarElement, useTopBarHeader, useTopBarPinned } from "@/components/navigation/TopBarSlot";
+import { requestAddReminder, requestLocationPicker, requestOpenMenu, requestSearch, useOpenMenuRequest } from "@/lib/menu-request";
+import { TabPill } from "@/components/navigation/PageTabs";
+import { BarTitle } from "@/components/navigation/BarTitle";
+import { useTopBarElement, useTopBarHeader, useTopBarPinned, useTopBarTitle } from "@/components/navigation/TopBarSlot";
 import { HeaderDateTitle } from "@/components/patro-date/HeaderDateTitle";
+import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { PatroHeaderLocation } from "@/components/patro-date/PatroHeaderLocation";
 import { ThemeScope, useThemeColors } from "@/lib/theme-context";
 import { usePageViewSections, type PageViewOption, type PageViewSection } from "@/lib/page-view-menu";
 import { Text } from "@/components/ui/Text";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { usePathname, useRouter } from "expo-router";
-import { HOME_CARD_INSET, normalizeMobilePathname, PAGE_HORIZONTAL_PADDING_WIDE, pageTopPadding } from "@/lib/mobile-nav";
+import { HOME_CARD_INSET, PAGE_HORIZONTAL_PADDING_WIDE, pageTopPadding } from "@/lib/mobile-nav";
 
 /**
  * The side menu and its open/close/navigate flow. It opens on `requestOpenMenu()`, so the header's
@@ -36,6 +38,7 @@ import { HOME_CARD_INSET, normalizeMobilePathname, PAGE_HORIZONTAL_PADDING_WIDE,
  * back, a drag down closes it), the app's spring bottom sheet on Android.
  */
 export function NavDrawerHost() {
+  const { t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const navPress = useNavPress();
   const tablet = useTabletUi();
@@ -58,8 +61,13 @@ export function NavDrawerHost() {
 
   const content = (
     <View className="gap-2 pb-4 pt-1">
-      {/* A close button as well as the drag down, which not everyone finds — on the tabs' row. */}
-      <MobileNavMenu onNavigate={go} cols={tablet ? 3 : undefined} trailing={<CloseButton onPress={() => setMenuOpen(false)} />} />
+      {/* A close button as well as the drag down, which not everyone finds. */}
+      <View className="mx-4 flex-row items-center justify-between">
+        <Text className="text-xl font-bold text-foreground" style={nepaliTextStyle(20)}>
+          {t("ui.more.more")}
+        </Text>
+        <CloseButton onPress={() => setMenuOpen(false)} />
+      </View>
       <View className="mx-4 mt-2">
         <MenuPreferences onNavigate={go} />
       </View>
@@ -105,7 +113,7 @@ export function SidebarDrawer({
   onClose: () => void;
   onDismissed: () => void;
   /** Build the content once, shortly after launch, and keep it: opening only slides it in. For the
-   *  side menu, whose three tile grids of SVG icons took a moment to build on every open. Drawn over
+   *  side menu, so opening it never waits on a build. Drawn over
    *  the app at the root (AppOverlays), so it needs no Modal. */
   keepMounted?: boolean;
   children: React.ReactNode;
@@ -206,9 +214,14 @@ function CloseButton({ onPress }: { onPress: () => void }) {
   );
 }
 
+type AppHeaderProps = {
+  /** The tabs' bar while home is the tab: a phone's home draws its own header. */
+  home?: boolean;
+};
+
 /** The iPhone Duo draws its header natively (components/navigation/DuoToolbar.tsx). */
-export function AppHeader() {
-  return IS_IPHONE_DUO ? null : <AppHeaderView />;
+export function AppHeader(props: AppHeaderProps) {
+  return IS_IPHONE_DUO ? null : <AppHeaderView {...props} />;
 }
 
 /**
@@ -219,10 +232,13 @@ export function HeaderButton({
   icon,
   label,
   onPress,
+  bare,
 }: {
   icon: "sidebar" | "list" | "chevron-back" | "add" | "search-outline" | "location-outline" | "calendar-outline" | "person-outline" | "person-circle-outline";
   label: string;
   onPress: () => void;
+  /** No box, white glyph: for a key over a picture (the weather sky). */
+  bare?: boolean;
 }) {
   const colors = useThemeColors();
   const { width } = useWindowDimensions();
@@ -238,13 +254,13 @@ export function HeaderButton({
         accessibilityRole="button"
         accessibilityLabel={label}
         hitSlop={6}
-        className="h-full w-full items-center justify-center rounded-xl border border-border bg-card active:opacity-60"
+        className={cn("h-full w-full items-center justify-center active:opacity-60", !bare && "rounded-xl border border-border bg-card")}
         style={{ borderCurve: "continuous" }}
       >
         {icon === "sidebar" || icon === "list" ? (
           <Icon node={shellIcons[icon]} size={glyph} tone="secondary" />
         ) : (
-          <Ionicons name={icon} size={glyph} color={colors.secondary} />
+          <Ionicons name={icon} size={glyph} color={bare ? neutral.white : colors.secondary} />
         )}
       </Pressable>
     </View>
@@ -267,8 +283,8 @@ const SEGMENT_LABEL_OUT = Platform.OS === "android" ? undefined : FadeOut.durati
  * profiles) keeps the menu.
  */
 function ViewSegmentedSwitch() {
-  const sections = usePageViewSections();
-  if (!sections) return null;
+  const sections = usePageViewSections()?.filter((x) => x.placement !== "tabs");
+  if (!sections?.length) return null;
   if (sections.length !== 1 || sections[0]!.options.length > 4) return <ViewMenuButton />;
   return <SegmentGroup options={sections[0]!.options} />;
 }
@@ -338,18 +354,15 @@ function SegmentGroup({ options }: { options: PageViewOption[] }) {
 
 /**
  * Big screens (isLargeScreenSize: iPad, Android tablets, an unfolded tri-fold): the page's views laid out in the bar instead of
- * behind the ☰ menu. Each plain group is a segmented switch; a titled list (the profiles) stays a pill
- * with the chosen name that opens its list.
+ * behind the ☰ menu. Each group is a segmented switch.
  */
 function WideViewBar({ sections }: { sections: PageViewSection[] }) {
-  const groups = sections.filter((x) => !x.title && x.placement !== "tabs");
-  const lists = sections.filter((x) => x.title && x.placement !== "tabs");
+  const groups = sections.filter((x) => x.placement !== "tabs");
   return (
     <View className="flex-row items-center gap-2">
       {groups.map((x) => (
         <SegmentGroup key={x.key} options={x.options} />
       ))}
-      {lists.length > 0 ? <ViewMenuButton only={lists} dropdown /> : null}
     </View>
   );
 }
@@ -380,116 +393,7 @@ function initialOf(label: string): string {
  * Short plain sets sit at the top as segmented switches and stay put; the rest (a long profile list)
  * scrolls beneath its own fixed heading. The card never grows past about two thirds of the screen.
  */
-/** A page's views as a segmented toggle, drawn exactly like BS | AD (CalendarSystemToggle large). */
-function PageViewToggle({ options }: { options: PageViewSection["options"] }) {
-  return (
-    <View accessibilityRole="tablist" className="h-10 shrink-0 flex-row overflow-hidden rounded-xl border border-border bg-card">
-      {options.map((option) => (
-        <Pressable
-          key={option.key}
-          accessibilityRole="tab"
-          accessibilityLabel={option.label}
-          accessibilityState={{ selected: option.active }}
-          onPress={() => {
-            if (option.active) return;
-            haptics.tick();
-            option.onPress();
-          }}
-          className={cn("items-center justify-center px-3.5 active:opacity-80", option.active ? "bg-secondary" : "bg-card")}
-        >
-          <Text numberOfLines={1} className={cn("text-sm font-semibold", option.active ? "text-secondary-foreground" : "text-muted-foreground")}>
-            {option.label}
-          </Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
-
-/**
- * A page's main views as a full-width tab bar under the header (rashifal's दैनिक | साप्ताहिक |
- * मासिक | वार्षिक): icon over label, the chosen one in the brand colour with a bar that slides
- * under it. It stays pinned while the header's other rows scroll away.
- */
-function PageTabBar({ options }: { options: PageViewOption[] }) {
-  const colors = useThemeColors();
-  const [w, setW] = useState(0);
-  const n = Math.max(1, options.length);
-  const index = Math.max(0, options.findIndex((o) => o.active));
-  const PAD = 4;
-  const segW = w > 0 ? (w - PAD * 2) / n : 0;
-  // React Native's own Animated (native driver): a Reanimated view here lost its absolute position
-  // and background on iOS, so it took up room in the row and never showed.
-  const x = useRef(new RNAnimated.Value(0)).current;
-  const placed = useRef(false);
-  useEffect(() => {
-    if (segW <= 0) return;
-    const to = PAD + index * segW;
-    if (!placed.current) {
-      placed.current = true;
-      x.setValue(to);
-      return;
-    }
-    RNAnimated.spring(x, { toValue: to, useNativeDriver: true, damping: 22, stiffness: 260, mass: 0.7 }).start();
-  }, [index, segW, x]);
-  return (
-    // iOS-style segmented control, full width: a muted capsule with a raised white thumb that
-    // springs to the chosen tab. Icon beside the label, so the row stays one line tall.
-    <View
-      accessibilityRole="tablist"
-      onLayout={(e) => setW(e.nativeEvent.layout.width)}
-      style={{ flexDirection: "row", alignSelf: "stretch", width: "100%", height: 44, padding: PAD, borderRadius: radius["2xl"], borderCurve: "continuous", backgroundColor: colors.muted }}
-    >
-      {segW > 0 ? (
-        <RNAnimated.View
-          pointerEvents="none"
-          style={{
-            position: "absolute",
-            top: PAD,
-            bottom: PAD,
-            left: 0,
-            width: segW,
-            borderRadius: radius["2xl"] - PAD,
-            borderCurve: "continuous",
-            backgroundColor: colors.card,
-            ...nativeShadow("xs"),
-            transform: [{ translateX: x }],
-          }}
-        />
-      ) : null}
-      {options.map((option) => {
-        const tint = option.active ? colors.secondary : colors.mutedForeground;
-        return (
-          <View key={option.key} style={{ flex: 1 }}>
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityLabel={option.label}
-            accessibilityState={{ selected: option.active }}
-            onPress={() => {
-              if (option.active) return;
-              haptics.tick();
-              option.onPress();
-            }}
-            style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 }}
-          >
-            {option.ionicon ? <Ionicons name={option.ionicon as never} size={16} color={tint} /> : null}
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              className={option.active ? "font-semibold" : "font-medium"}
-              style={[nepaliTextStyle(14), { color: option.active ? colors.foreground : colors.mutedForeground, flexShrink: 1 }]}
-            >
-              {option.label}
-            </Text>
-          </Pressable>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
-export function ViewMenuButton({ only, dropdown }: { only?: PageViewSection[]; dropdown?: boolean } = {}) {
+export function ViewMenuButton({ only }: { only?: PageViewSection[] } = {}) {
   const { t } = useLocale();
   const colors = useThemeColors();
   const { width, height } = useWindowDimensions();
@@ -499,16 +403,14 @@ export function ViewMenuButton({ only, dropdown }: { only?: PageViewSection[]; d
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
 
+  const panelWidth = Math.min(320, width - 24);
+  // Under its button, and never past the screen's left edge.
   const open = () =>
-    ref.current?.measureInWindow((x, y, w, h) => setAnchor({ top: y + h + 8, right: Math.max(12, width - (x + w)) }));
+    ref.current?.measureInWindow((x, y, w, h) => setAnchor({ top: y + h + 8, right: Math.min(width - panelWidth - 12, Math.max(12, width - (x + w))) }));
   const close = () => setAnchor(null);
 
   if (!sections) return null;
-  if (!dropdown && isLargeScreenSize(width, height)) return <WideViewBar sections={sections} />;
-  // The dropdown shows the chosen option, or the first one (signed out: "sign in").
-  const flat = sections.flatMap((x) => x.options);
-  const dropdownLabel = (flat.find((o) => o.active) ?? flat[0])?.label ?? "";
-
+  if (isLargeScreenSize(width, height)) return <WideViewBar sections={sections} />;
   const choose = (onPress: () => void) => {
     haptics.tick();
     close();
@@ -523,7 +425,6 @@ export function ViewMenuButton({ only, dropdown }: { only?: PageViewSection[]; d
   // One list below the head: its heading stays fixed above the scroll.
   const fixedTitle = body.length === 1 && head.length > 0 ? body[0]!.title : undefined;
 
-  const panelWidth = Math.min(320, width - 24);
   const maxHeight = anchor
     ? Math.max(200, Math.min(height * 0.66, height - anchor.top - insets.bottom - 16))
     : 0;
@@ -536,31 +437,7 @@ export function ViewMenuButton({ only, dropdown }: { only?: PageViewSection[]; d
 
   return (
     <View ref={ref} collapsable={false}>
-      {dropdown ? (
-        // A pill like the place button: the chosen option's name and a chevron (rashifal's profile).
-        <Pressable
-          onPress={() => {
-            haptics.tick();
-            open();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={sections[0]?.title ?? t("ui.view_menu.label")}
-          className="h-10 max-w-48 flex-row items-center gap-1.5 rounded-xl border border-border bg-card pl-2 pr-2.5 active:opacity-70"
-          style={{ borderCurve: "continuous" }}
-        >
-          <View className="h-7 w-7 items-center justify-center rounded-full bg-secondary">
-            <Text className="text-caption font-semibold text-white" style={nepaliTextStyle(13)}>
-              {initialOf(dropdownLabel)}
-            </Text>
-          </View>
-          <Text numberOfLines={1} className="shrink text-sm font-semibold text-foreground" style={nepaliTextStyle(14)}>
-            {dropdownLabel}
-          </Text>
-          <Ionicons name="chevron-down" size={16} color={colors.mutedForeground} />
-        </Pressable>
-      ) : (
-        <HeaderButton icon="list" label={t("ui.view_menu.label")} onPress={open} />
-      )}
+      <HeaderButton icon="list" label={t("ui.view_menu.label")} onPress={open} />
       <Modal visible={anchor != null} transparent animationType="none" onRequestClose={close} statusBarTranslucent>
         <ThemeScope style={{ flex: 1 }}>
         <Animated.View entering={FadeIn.duration(140)} style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(neutral.black, 0.18) }]}>
@@ -679,17 +556,22 @@ export function ViewMenuButton({ only, dropdown }: { only?: PageViewSection[]; d
  * settings are at the foot of the side menu. The sheets they open live at the root (AppOverlays), so
  * the buttons only send requests.
  */
-function AppHeaderView() {
+function AppHeaderView({ home: homeTab = false }: AppHeaderProps) {
+  const scope = useChromeScope();
+  const { sv } = scope;
   const { t } = useLocale();
   const insets = useSafeAreaInsets();
   const dateControls = useTopBarElement();
   const dateHeader = useTopBarHeader();
   // A page with a back · title · search bar keeps it in place while it scrolls (PageBackBar).
   const pinnedBar = useTopBarPinned();
-  const router = useRouter();
+  const barTitle = useTopBarTitle();
   // The date controls' band is exactly one key tall, so they line up with the buttons either side.
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const controlSize = topBarControlSize(windowWidth);
+  // Beside a centred title the place keeps to a quarter of the row, so the title stays in the middle.
+  const placeMax = Math.min(220, windowWidth * 0.27);
+  const place = usePanchangaLocation();
   // Big screens (iPad, tablets, an unfolded tri-fold): the views sit in the bar as buttons.
   const wideViews = isLargeScreenSize(windowWidth, windowHeight);
   const tablet = useTabletHeader();
@@ -699,108 +581,99 @@ function AppHeaderView() {
   const { isAuthenticated } = useAuth();
   // Home on a phone draws its own two-row header in the page (BsMonthHeaderTitle),
   // so the top bar stays out of the way there. Every other page keeps it.
-  const pathname = usePathname();
   const allViews = usePageViewSections();
-  // A "tabs" group is the pinned tab bar under the rows; the rest go in row 2 or the menu.
-  const tabsSection = allViews?.find((v) => v.placement === "tabs") ?? null;
-  const rest = allViews?.filter((v) => v.placement !== "tabs") ?? [];
+  // A "tabs" group is the pinned tab bar under the rows; the rest go in the menu. A date page without tabs
+  // draws its one set of up to three views (अहोरात्र | दिन-रात) as its tabs.
+  const others = allViews?.filter((v) => v.placement !== "tabs") ?? [];
+  const ownTabs = allViews?.find((v) => v.placement === "tabs") ?? null;
+  const viewsAsTabs =
+    !ownTabs && dateHeader && !tablet && !wideViews && others.length === 1 && !others[0]!.title && others[0]!.options.length <= 3;
+  const tabsSection = ownTabs ?? (viewsAsTabs ? others[0]! : null);
+  const rest = viewsAsTabs ? [] : others;
   const pageViews = rest.length > 0 ? rest : null;
-  // One untitled group of up to three views: a toggle like BS | AD. One titled list (profiles):
-  // a dropdown pill. More than that: the menu button.
-  const viewToggle = rest.length === 1 && !rest[0]!.title && rest[0]!.options.length <= 3 ? rest[0]!.options : null;
-  const viewDropdown = rest.length === 1 && !viewToggle ? rest : null;
   // Phone inner pages that scroll with PageScrollView: the bar floats over the page and its rows
   // move with the scroll on the UI thread, the way home's header does (lib/overlay-header.ts).
   // Any other page keeps it in the layout, fixed.
   const overlayActive = useOverlayHeaderActive();
-  const row1H = useRef(0);
-  const shiftStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -headerShiftFor(headerY.get(), headerShown.get()) }] }));
-  const home = Platform.OS !== "web" && !tablet && normalizeMobilePathname(pathname) === "/";
+  const shiftStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -headerShiftFor(sv, sv.y.get(), sv.shown.get()) }] }));
+  const home = Platform.OS !== "web" && !tablet && homeTab;
   const overlay = overlayActive && !tablet && Platform.OS !== "web";
   // No floating bar (home draws its own header; tablet keeps it in the layout): the page leaves no room.
   const floating = overlay && !home;
   useEffect(() => {
-    if (!floating) setOverlayHeaderHeights(0, 0);
-  }, [floating]);
+    if (!floating) setOverlayHeaderHeights(scope, 0, 0);
+  }, [floating, scope]);
   // No tab bar on this page: nothing stays pinned when the rows scroll away.
   const hasTabs = tabsSection != null;
   useEffect(() => {
-    if (!hasTabs) headerPinnedH.value = 0;
-  }, [hasTabs]);
+    if (!hasTabs) sv.pinnedH.value = 0;
+  }, [hasTabs, sv]);
   if (home) return null;
+  // The page's tabs: the last row, which stays while the rows above scroll away.
+  const tabsRow = tabsSection ? (
+    <View
+      // Its own node: reused from another row, its onLayout (pinnedH) was not reported and the tabs scrolled away.
+      key="tabs"
+      style={{ paddingBottom: space.sm + space.hair }}
+      onLayout={(e) => {
+        sv.pinnedH.value = e.nativeEvent.layout.height;
+      }}
+    >
+      <TabPill options={tabsSection.options} />
+    </View>
+  ) : null;
 
   const rows =
     dateHeader && !tablet ? (
-      // Phone page with a date: home's header, piece for piece (BsMonthHeaderTitle + BsMonthHeaderRow2).
-      // Row 1: date badge (Today) + year line ▾ (the page's picker), view menu (only with views), profile.
-      // Row 2: place, BS | AD, search.
+      // Phone page with a date: one row — date badge (Today) + year line ▾ (the page's picker), the page's
+      // view menu, its place, search — and the tabs under it.
       <View className="border-b border-border bg-background" style={{ paddingHorizontal: wide ? PAGE_HORIZONTAL_PADDING_WIDE : HOME_CARD_INSET }}>
         <View
           className="flex-row items-center gap-2 pb-2"
           // Home's page top padding (pageTopPadding on a phone), so row 1 sits exactly where home's does.
           style={{ paddingTop: pageTopPadding(true) }}
-          onLayout={(e) => {
-            row1H.current = e.nativeEvent.layout.height;
-            // Children can report after the rows' own onLayout, so update the shared value here too.
-            headerRow1H.value = row1H.current;
-          }}
         >
           <HeaderDateTitle {...dateHeader} />
-          <View className="ml-auto flex-row items-center gap-2">
-            {/* Two keys, like home's row 1: search, then profile. The page's views sit in row 2's
-                toggle; the menu only when they don't fit there. */}
-            {pageViews && (wideViews || (!viewToggle && !viewDropdown)) ? <ViewMenuButton only={rest} /> : null}
+          {/* The place gives way first when the row is tight; the date keeps its width. */}
+          <View className="ml-auto min-w-0 flex-row items-center gap-2" style={{ flexShrink: 100 }}>
+            {pageViews ? <ViewMenuButton only={rest} /> : null}
+            {dateHeader.location ? (
+              // The button only: the root place picker opens (AppOverlays).
+              <PatroHeaderLocation
+                className="min-w-0 shrink"
+                location={dateHeader.location}
+                onLocationChange={dateHeader.onLocationChange}
+                open={false}
+                onOpenChange={(next) => {
+                  if (next) requestLocationPicker();
+                }}
+              />
+            ) : null}
             <HeaderButton icon="search-outline" label={t("ui.search.search")} onPress={requestSearch} />
-            <HeaderButton
-              icon={isAuthenticated ? "person-circle-outline" : "person-outline"}
-              label={isAuthenticated ? t("account_page.title") : t("auth.sign_in")}
-              onPress={() => {
-                if (isAuthenticated) router.push("/account" as never);
-                else requestSignIn();
-              }}
-            />
           </View>
         </View>
-        <View className="flex-row items-center justify-between gap-2 pb-3 pt-1">
-          {/* The button only: the root place picker opens (AppOverlays). */}
-          <PatroHeaderLocation
-            className="min-w-0 shrink"
-            location={dateHeader.location}
-            onLocationChange={dateHeader.onLocationChange}
-            open={false}
-            onOpenChange={(next) => {
-              if (next) requestLocationPicker();
-            }}
-          />
-          {/* Right: the page's own views (अहोरात्र | दिन-रात, कृष्ण | शुक्ल…). No BS | AD here: the
-              pages follow the app's setting (home, Settings). */}
-          {viewToggle && !wideViews ? <PageViewToggle options={viewToggle} /> : null}
-          {viewDropdown && !wideViews ? <ViewMenuButton only={viewDropdown} dropdown /> : null}
-        </View>
-        {tabsSection ? (
-          <View
-            style={{ paddingBottom: space.sm + space.hair }}
-            onLayout={(e) => {
-              headerPinnedH.value = e.nativeEvent.layout.height;
-            }}
-          >
-            <PageTabBar options={tabsSection.options} />
-          </View>
-        ) : null}
+        {tabsRow}
         {/* The page's picker sheet (no stepper row on a phone); the year line opens it. */}
         {dateControls}
       </View>
     ) : (
+      <>
       <View
-        className="min-h-14 w-full flex-row items-center gap-2 bg-background py-2"
+        className={cn("w-full flex-row items-center gap-2 bg-background py-2", barTitle?.subtitle ? "min-h-16" : "min-h-14")}
         style={{ paddingHorizontal: wide ? PAGE_HORIZONTAL_PADDING_WIDE : HOME_CARD_INSET }}
       >
+        {/* Over the whole row, so it is the screen's middle; as much room kept on both sides as the keys
+            on the right take. */}
+        {barTitle && !tablet ? (
+          <BarTitle
+            {...barTitle}
+            side={(wide ? PAGE_HORIZONTAL_PADDING_WIDE : HOME_CARD_INSET) + (controlSize + space.sm) * (pageViews ? 2 : 1) + (barTitle.place ? placeMax + space.sm : 0)}
+          />
+        ) : null}
         {/* Tablet, as iPad Calendar's toolbar: menu and date on the left, the Day | Week | Month switch in
             the middle of the bar, search, place and "+" on the right. The two sides share the leftover
             width equally, so the switch stays centred however wide the date controls are. */}
         <View className="min-w-0 flex-1 flex-row items-center gap-2">
-          {/* A tablet keeps the menu key. A phone has no back key: edge swipe (iOS), the
-              system back (Android) and the bottom bar's गृह cover it. */}
           {tablet ? <HeaderButton icon="sidebar" label={t("menu_open")} onPress={requestOpenMenu} /> : null}
           {/* The page's date controls (TopBarSlot), in a fixed-height band: their own bottom margins would
               otherwise make the bar grow. */}
@@ -808,14 +681,33 @@ function AppHeaderView() {
         </View>
         {tablet ? <ViewSegmentedSwitch /> : null}
         <View className={cn("flex-row items-center justify-end gap-2", tablet && "min-w-0 flex-1")}>
-          {tablet ? null : <ViewMenuButton />}
+          {tablet || !pageViews ? null : <ViewMenuButton only={pageViews} />}
+          {barTitle?.place && !tablet ? (
+            <View style={{ maxWidth: placeMax }}>
+              <PatroHeaderLocation
+                className="min-w-0 shrink"
+                location={place.location}
+                onLocationChange={place.setLocation}
+                open={false}
+                onOpenChange={(next) => {
+                  if (next) requestLocationPicker();
+                }}
+              />
+            </View>
+          ) : null}
           <HeaderButton icon="search-outline" label={t("ui.search.search")} onPress={requestSearch} />
-          {tablet ? <HeaderButton icon="location-outline" label={t("ui.search.location")} onPress={requestLocationPicker} /> : null}
+          {tablet && dateHeader?.location !== null ? <HeaderButton icon="location-outline" label={t("ui.search.location")} onPress={requestLocationPicker} /> : null}
           {/* "+" only on a tablet. On a phone a new event starts from the day it is for: today's card on
               home ("add to this day"), a long-press on a calendar day, a planner slot, or My events. */}
           {tablet && isAuthenticated ? <HeaderButton icon="add" label={t("events.create")} onPress={requestAddReminder} /> : null}
         </View>
       </View>
+      {tabsRow ? (
+        <View className="border-b border-border bg-background" style={{ paddingHorizontal: wide ? PAGE_HORIZONTAL_PADDING_WIDE : HOME_CARD_INSET }}>
+          {tabsRow}
+        </View>
+      ) : null}
+      </>
     );
 
   if (!overlay) {
@@ -832,8 +724,9 @@ function AppHeaderView() {
     // on iOS, which hid the first row under the band and left a blank gap below the bar.
     <View style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 20, paddingTop: insets.top }} pointerEvents="box-none">
       <Animated.View
-        style={pinnedBar ? undefined : shiftStyle}
-        onLayout={(e) => setOverlayHeaderHeights(dateHeader && !tablet ? row1H.current : 0, e.nativeEvent.layout.height)}
+        // A page with tabs keeps only them: its title row leaves with the scroll, as the date rows do.
+        style={pinnedBar && !hasTabs ? undefined : shiftStyle}
+        onLayout={(e) => setOverlayHeaderHeights(scope, 0, e.nativeEvent.layout.height)}
       >
         {rows}
       </Animated.View>

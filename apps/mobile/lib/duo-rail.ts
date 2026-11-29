@@ -19,13 +19,11 @@ export function useDuoRail(): { horizontal: boolean; slots: number; folded: bool
 }
 
 /** Every tab, in rail order. */
-export const ALL_TABS = ["index", "panchanga", "kundali", "dainikkranti", "sait", "vastu", "learn"] as const;
+export const ALL_TABS = ["index", "hub/panchanga", "hub/jyotish", "hub/tools"] as const;
 export type TabRoute = (typeof ALL_TABS)[number];
 
-/** Tabs the open display never shows (the side menu still reaches them): three tabs, like every phone. */
-const UNFOLDED_HIDDEN: ReadonlySet<TabRoute> = new Set<TabRoute>(["kundali", "vastu", "learn"]);
 /** The only tabs on the folded display's short rail. */
-const FOLDED_TABS: ReadonlySet<TabRoute> = new Set<TabRoute>(["index", "panchanga"]);
+const FOLDED_TABS: ReadonlySet<TabRoute> = new Set<TabRoute>(["index", "hub/panchanga"]);
 
 /** Toolbar icons that may move into the "…" menu, most needed first. */
 /** Settings are inside the profile page, so they are not one of them. */
@@ -47,12 +45,12 @@ export type RailPlan = {
 /**
  * Which items get a slot, so the rail's icons and the tab group never run into each other (iOS stacks
  * the toolbar group and the tab group in one column; when they do not fit, they overlap). The tabs are
- * placed first (folded: home and panchanga; open: up to four, kundali and vastu left out), then the
+ * placed first (folded: home and panchanga; open: up to four), then the
  * side menu, "+" and "…", then as many of search, place, profile and share as still fit —
  * the rest go behind "…". The view menu is a text button, which iOS keeps in the top bar, not the rail.
  */
 export function planRail(slots: number, folded = false): RailPlan {
-  const pool = ALL_TABS.filter((t) => (folded ? FOLDED_TABS.has(t) : !UNFOLDED_HIDDEN.has(t)));
+  const pool = ALL_TABS.filter((t) => (!folded || FOLDED_TABS.has(t)));
   const tabCount = folded
     ? Math.max(1, Math.min(pool.length, slots - FIXED_ICONS))
     : Math.max(2, Math.min(pool.length, slots - FIXED_ICONS - 1));
@@ -65,6 +63,6 @@ export function planRail(slots: number, folded = false): RailPlan {
   return {
     extras,
     tabs,
-    overflowTabs: ALL_TABS.filter((t) => !tabs.has(t)).filter((t) => folded || !UNFOLDED_HIDDEN.has(t)),
+    overflowTabs: ALL_TABS.filter((t) => !tabs.has(t)),
   };
 }

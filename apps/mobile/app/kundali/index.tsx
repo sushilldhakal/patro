@@ -23,6 +23,7 @@ import { VedicPatroLoader } from "@/components/branding/VedicPatroLoader";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { EMPTY_PROFILE, ProfileForm, profileToInput } from "@/components/auth/ProfileForm";
 import { GUEST_PROFILE_ID, saveGuestProfile, useGuestProfile } from "@/lib/kundali/guest-profile";
+import { useSystemViewMenu } from "@/lib/kundali/use-system-view-menu";
 import { useLocale } from "@/lib/i18n";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { space } from "@vedic-patro/design-tokens";
@@ -107,6 +108,7 @@ export default function KundaliScreen() {
   const { isAuthenticated, loading: authLoading } = useAuth();
   const { status, authDialog, canAddProfile, copy } = useKundaliHubPage({ isAuthenticated, authLoading });
   const pickerRef = useRef<KundaliProfilePickerHandle>(null);
+  useSystemViewMenu();
 
   const onSelectProfile = (profile: Profile, opts?: { created: boolean }) => {
     router.push(`/kundali/${profile.id}${opts?.created ? "?created=1" : ""}` as never);

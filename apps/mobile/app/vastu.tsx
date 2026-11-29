@@ -11,7 +11,8 @@ import { Pressable, View } from "react-native";
 import { useVastuPage, type VastuChip, type VastuDetailRow, type VastuDirChip, type VastuPage } from "@vedic-patro/features/vastu";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { AppShell } from "@/components/AppShell";
-import { PatroPageHeader } from "@/components/patro-date/PatroPageHeader";
+import { PageTabs, TabPill } from "@/components/navigation/PageTabs";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { Button } from "@/components/ui/Button";
 import { Deferred } from "@/components/ui/Deferred";
@@ -168,7 +169,7 @@ function SectionCard({
 }) {
   const colors = useThemeColors();
   return (
-    <View className={cn(vastuClasses.section, "mb-4 overflow-hidden")}>
+    <View className={cn(vastuClasses.section, "mb-4 overflow-hidden bg-card")}>
       <View className={vastuClasses.sectionHeader}>
         <Ionicons name={icon} size={16} color={colors.secondary} />
         <Text className={cn(vastuClasses.sectionHeading, "min-w-0 flex-1")} style={nepaliTextStyle(14)}>
@@ -191,6 +192,8 @@ function VastuScreen() {
   const page = useVastuPage({ useCompass: useCompassHeading });
   const { copy, compass, dialog } = page;
   const { t, lang } = useLocale();
+  const [tab, setTab] = useState("wheel");
+  const [ruleTab, setRuleTab] = useState("rooms");
   const [show16, setShow16] = useState(false);
   /* The wheel's fullscreen view is a Modal, and a second Modal opened from the page cannot present
      over it: the compass dialog is drawn inside it instead, and the page's own copy waits. */
@@ -220,9 +223,17 @@ function VastuScreen() {
 
   return (
     <AppShell title={copy.title} showHeader={false}>
-      <PatroPageHeader icon={<Ionicons name="compass-outline" size={28} color={colors.secondary} />} title={copy.title} subtitle={copy.subtitle} />
+      <PageBackBar title={copy.title} fallback="/hub/tools" />
+      <PageTabs
+        options={[
+          { key: "wheel", label: t("vastu.wheel.heading"), navIcon: "compass", active: tab === "wheel", onPress: () => setTab("wheel") },
+          { key: "plan", label: t("vastu.tab_plan"), navIcon: "house", active: tab === "plan", onPress: () => setTab("plan") },
+        ]}
+      />
 
-      <View className={cn(vastuClasses.section, "mb-4 overflow-hidden")}>
+      {tab === "wheel" ? (
+      <>
+      <View className={cn(vastuClasses.section, "mb-4 overflow-hidden bg-card")}>
         <View className={vastuClasses.sectionHeader}>
           <Ionicons name="compass-outline" size={16} color={colors.secondary} />
           <Text className={vastuClasses.sectionHeading} style={nepaliTextStyle(14)}>
@@ -274,33 +285,82 @@ function VastuScreen() {
               </View>
             ) : null}
 
+            <View className="gap-2">
+              {/* One picker: the eight directions, and the sixteen on request — two rows of
+                  chips for the same choice (the second in English abbreviations) read as a mistake. */}
+              {show16 ? (
+                <DirChips
+                  chips={page.directions16.map((dir) => (lang === "en" ? dir : { ...dir, label: dir.title ?? dir.label }))}
+                  onSelect={page.select}
+                />
+              ) : (
+                <DirChips chips={page.directions} onSelect={page.select} />
+              )}
+              <Pressable onPress={() => setShow16((v) => !v)} className="self-start" accessibilityRole="button">
+                <Text className="text-sm font-semibold text-secondary" style={nepaliTextStyle(13)}>
+                  {show16 ? t("vastu.show_8_directions") : t("vastu.show_16_directions")}
+                </Text>
+              </Pressable>
+            </View>
+
             <ZoneDetail page={page} />
           </View>
-
-          {/* One picker: the eight directions, and the sixteen on request — two rows of
-              chips for the same choice (the second in English abbreviations) read as a mistake. */}
-          {show16 ? (
-            <DirChips
-              chips={page.directions16.map((dir) => (lang === "en" ? dir : { ...dir, label: dir.title ?? dir.label }))}
-              onSelect={page.select}
-            />
-          ) : (
-            <DirChips chips={page.directions} onSelect={page.select} />
-          )}
-          <Pressable onPress={() => setShow16((v) => !v)} className="self-start" accessibilityRole="button">
-            <Text className="text-sm font-semibold text-secondary" style={nepaliTextStyle(13)}>
-              {show16 ? t("vastu.show_8_directions") : t("vastu.show_16_directions")}
-            </Text>
-          </Pressable>
         </View>
       </View>
 
-      {/* Everything below the wheel draws a frame after it: the plot planner holds another full
-          compass ring and the rest is long, and mounting all of it at once left the page blank. */}
       <Deferred>
-        <View className="mb-4">
-          <PlotPlanner />
+        <View className="mb-3">
+          <TabPill
+            options={[
+              { key: "rooms", label: t("vastu.tab_rooms"), navIcon: "door-open", active: ruleTab === "rooms", onPress: () => setRuleTab("rooms") },
+              { key: "doshas", label: t("vastu.dosha.problem_label"), ionicon: "warning-outline", active: ruleTab === "doshas", onPress: () => setRuleTab("doshas") },
+            ]}
+          />
         </View>
+        {ruleTab === "rooms" ? (
+        <SectionCard icon="home-outline" title={page.rooms.heading} meta={page.rooms.ideal}>
+          <Text className="text-sm text-foreground" style={nepaliTextStyle(13)}>
+            {page.rooms.blurb}
+          </Text>
+          {page.rooms.items.map((room) => (
+            <View key={room.id} className={vastuClasses.roomCard} style={{ borderLeftWidth: 4, borderLeftColor: room.color }}>
+              <View className="flex-row flex-wrap items-baseline gap-x-2">
+                <Text className="text-base font-semibold text-foreground" style={nepaliTextStyle(15)}>
+                  {room.name}
+                </Text>
+                <Text className="text-sm font-semibold" style={[nepaliTextStyle(13), { color: room.color }]}>
+                  {room.direction}
+                </Text>
+              </View>
+              <Text className="mt-1 text-sm text-muted-foreground" style={nepaliTextStyle(13)}>
+                {room.note}
+              </Text>
+            </View>
+          ))}
+        </SectionCard>
+        ) : (
+        <SectionCard icon="warning-outline" title={page.doshas.heading}>
+          <Text className="text-sm text-foreground" style={nepaliTextStyle(13)}>
+            {page.doshas.blurb}
+          </Text>
+          {page.doshas.items.map((dosha) => (
+            <View key={dosha.id} className={vastuClasses.infoCard}>
+              <View className="flex-row items-start gap-2">
+                <Ionicons name="warning-outline" size={16} color={colors.danger} style={{ marginTop: spaceUnit * 0.75 }} />
+                <Text className={cn(vastuClasses.sectionHeading, "min-w-0 flex-1")} style={nepaliTextStyle(14)}>
+                  {dosha.problem}
+                </Text>
+              </View>
+              <View className="mt-2 flex-row items-start gap-2">
+                <Ionicons name="build-outline" size={16} color={colors.secondary} style={{ marginTop: spaceUnit * 0.75 }} />
+                <Text className="min-w-0 flex-1 text-sm text-muted-foreground" style={nepaliTextStyle(13)}>
+                  {dosha.remedy}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </SectionCard>
+        )}
 
         <View className={cn(vastuClasses.note, "mb-4")}>
           <Text className={vastuClasses.noteText} style={nepaliTextStyle(13)}>
@@ -336,51 +396,18 @@ function VastuScreen() {
             ))}
           </View>
         </View>
-
-        <SectionCard icon="home-outline" title={page.rooms.heading} meta={page.rooms.ideal}>
-          <Text className="text-sm text-foreground" style={nepaliTextStyle(13)}>
-            {page.rooms.blurb}
-          </Text>
-          {page.rooms.items.map((room) => (
-            <View key={room.id} className={vastuClasses.roomCard} style={{ borderLeftWidth: 4, borderLeftColor: room.color }}>
-              <View className="flex-row flex-wrap items-baseline gap-x-2">
-                <Text className="text-base font-semibold text-foreground" style={nepaliTextStyle(15)}>
-                  {room.name}
-                </Text>
-                <Text className="text-sm font-semibold" style={[nepaliTextStyle(13), { color: room.color }]}>
-                  {room.direction}
-                </Text>
-              </View>
-              <Text className="mt-1 text-sm text-muted-foreground" style={nepaliTextStyle(13)}>
-                {room.note}
-              </Text>
-            </View>
-          ))}
-        </SectionCard>
-
-        <SectionCard icon="warning-outline" title={page.doshas.heading}>
-          <Text className="text-sm text-foreground" style={nepaliTextStyle(13)}>
-            {page.doshas.blurb}
-          </Text>
-          {page.doshas.items.map((dosha) => (
-            <View key={dosha.id} className={vastuClasses.infoCard}>
-              <View className="flex-row items-start gap-2">
-                <Ionicons name="warning-outline" size={16} color={colors.danger} style={{ marginTop: spaceUnit * 0.75 }} />
-                <Text className={cn(vastuClasses.sectionHeading, "min-w-0 flex-1")} style={nepaliTextStyle(14)}>
-                  {dosha.problem}
-                </Text>
-              </View>
-              <View className="mt-2 flex-row items-start gap-2">
-                <Ionicons name="build-outline" size={16} color={colors.secondary} style={{ marginTop: spaceUnit * 0.75 }} />
-                <Text className="min-w-0 flex-1 text-sm text-muted-foreground" style={nepaliTextStyle(13)}>
-                  {dosha.remedy}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </SectionCard>
-
       </Deferred>
+      </>
+      ) : null}
+
+      {/* A frame after the tab: the planner draws another full compass ring. */}
+      {tab === "plan" ? (
+        <Deferred>
+          <View className="mb-4">
+            <PlotPlanner />
+          </View>
+        </Deferred>
+      ) : null}
 
       <BottomSheetModal variant="center" visible={dialog.open && !wheelFullscreen} onClose={() => dialog.setOpen(false)}>
         {dialogBody}

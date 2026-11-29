@@ -10,7 +10,11 @@ import { patroBrowseTodayYear } from "@vedic-patro/domain/calendar/patro-browse-
 import { useTabletHeader } from "@/lib/tablet-ui";
 import type { PatroYearBrowseNavProps } from "./PatroYearBrowseNav";
 
-type Props = PatroYearBrowseNavProps & { className?: string };
+type Props = PatroYearBrowseNavProps & {
+  className?: string;
+  /** False for a page whose dates are the same everywhere: no place button. */
+  place?: boolean;
+};
 
 /** Year navigation with page spacing. Draws the website header and keeps the app's call shape. */
 export function PatroYearNavBlock({
@@ -25,6 +29,7 @@ export function PatroYearNavBlock({
   onYearChange,
   onEraChange,
   onToday,
+  place = true,
 }: Props) {
   // The page's view tabs live in the header's view menu, not in the date row.
   usePageViewMenu(tabs ? [{ key: "view", options: tabs }] : null);
@@ -35,7 +40,7 @@ export function PatroYearNavBlock({
   const [pickerOpen, setPickerOpen] = useState(false);
   const header = usePatroYearTopBarHeader({
     era, year, onYearChange, onEraChange, onToday, gregorianRange, crossEraSubtitle,
-    location: location ?? fallback.location,
+    location: place ? (location ?? fallback.location) : null,
     onLocationChange: onLocationChange ?? fallback.setLocation,
   });
   const goThisYear = onToday ?? (() => onYearChange(patroBrowseTodayYear(era)));
@@ -67,7 +72,7 @@ export function PatroYearNavBlock({
         onToday={onToday}
         gregorianRange={gregorianRange}
         rangeLabel={crossEraSubtitle}
-        location={location ?? fallback.location}
+        location={place ? (location ?? fallback.location) : undefined}
         onLocationChange={onLocationChange ?? fallback.setLocation}
         locate={locateDevice}
       />

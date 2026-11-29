@@ -328,7 +328,6 @@
     "not_found": "Not found",
     "clear_search": "Clear search",
     "all": "All",
-    "from": "from",
     "day": "day",
     "days": "days",
     "enriching": "Loading tithi…",
@@ -1951,6 +1950,29 @@
       "sky_gochar": "Sky Gochar",
       "panchanga": "Panchanga",
       "year_wheel": "Year Wheel"
+    },
+    "hubs": {
+      "tools": "Tools",
+      "jyotish_tab": "Jyotish",
+      "calendar_cycles": "Calendar & cycles",
+      "holidays_festivals": "Holidays & festivals",
+      "today_muhurta": "Today's muhurta",
+      "eclipses": "Eclipses",
+      "griha_sait": "House building & entry",
+      "rudri_agni": "Rudri & Agni",
+      "tithi_rashi": "Tithi & Moon sign",
+      "nakshatra_yoga_karana": "Nakshatra, Yoga, Karana",
+      "day_slots": "Day's muhurta",
+      "balam": "Chandra & Tara bala",
+      "good_times": "Good times",
+      "child_sait": "Child ceremonies",
+      "my_events": "My events",
+      "all_pages": "All pages",
+      "daily": "Daily",
+      "knowledge": "Knowledge & reading",
+      "moon_sign": "Moon sign",
+      "sun_sign": "Sun sign",
+      "season": "Season"
     }
   },
   "holidays": {
@@ -3344,6 +3366,31 @@
       "avoid_title": "Avoided",
       "avoid_body": "Weddings, bratabandha, griha pravesh, starting a new house or business and other auspicious rites are usually not held this month. Regular festivals are kept in the nij month."
     },
+    "malamas": "Malamas",
+    "tab_adhik": "Adhik maas",
+    "tab_kshaya": "Kshaya maas",
+    "kshaya": {
+      "intro": "A kshaya maas is a lunar month in which the Sun makes two sankrantis. One month name is therefore lost — the exact opposite of an adhik maas.",
+      "result_title": "Kshaya maas in {{year}}",
+      "none": "There is no kshaya maas in {{year}}.",
+      "years_title": "Years with a kshaya maas",
+      "learn_title": "How and why kshaya maas happens",
+      "what_title": "What is kshaya maas?",
+      "what_body": "Within one lunar month, new moon to new moon, the Sun changes rashi twice. Two sankrantis would name two months, but there is only one, so the second name is lost. In a Poush–Magh kshaya the name Magh is lost.",
+      "why_title": "Why does it happen?",
+      "why_body": "In winter the Sun moves faster, so a solar month lasts only about 29.4 days, a little less than a lunar month. Both sankrantis can then fit inside one lunar month.",
+      "rare_title": "How rare is it?",
+      "rare_body": "Very rare. The gap between two kshaya months can be from 19 to 141 years. Surya Siddhanta and drik reckonings can give different years or months; this list follows Surya Siddhanta.",
+      "before_title": "The adhik month before (Samsarpa)",
+      "before_body": "Treated like an ordinary month. Only marriage, sacrifices such as Agnistoma, non-obligatory festivals and child samskaras such as namakarana are avoided.",
+      "month_title": "The kshaya month",
+      "month_body": "The shraddha of both months is done on the one day.",
+      "after_title": "The adhik month after (Malimlucha)",
+      "after_body": "This is malamasa; no kamya rites are done. Sandhya, mahayajnas, agnihotra, the eclipse bath, funerary rites, Amavasya shraddha, japa and homa are still done.",
+      "festivals_title": "Festivals of the lost month",
+      "festivals_body": "They do not vanish; they are kept in the first lunar month after the kshaya, on the same paksha and tithi."
+    },
+    "observe_kshaya_title": "Rules of a year with a kshaya maas",
     "read_more": "Read more about adhik and kshaya maas →"
   },
   "calendar": {
@@ -3894,6 +3941,8 @@
         "inner4": "Inner four"
       }
     },
+    "tab_plan": "House plan",
+    "tab_rooms": "Rooms",
     "show_16_directions": "Show 16 directions",
     "show_8_directions": "Only 8 directions",
     "element": {
@@ -4500,6 +4549,7 @@
     "support": "Support"
   },
   "ritu": {
+    "from_date": "from {{date}}",
     "starts": "Starts (BS)",
     "title": "Season",
     "subtitle": "Tropical seasons · equinox–solstice",
@@ -4820,6 +4870,7 @@
       "duration_days": "{{count}} days",
       "tara_asta": "(Tara Asta)",
       "times": "{{count}}×",
+      "tab": "Combust",
       "none": "none",
       "no_asta_year": "No asta this year."
     },

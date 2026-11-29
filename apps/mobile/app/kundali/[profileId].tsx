@@ -21,6 +21,7 @@ import { Text } from "@/components/ui/Text";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useKundaliSection, useResetKundaliSection } from "@/lib/kundali/use-kundali-section";
+import { useSystemViewMenu } from "@/lib/kundali/use-system-view-menu";
 import { useHeaderHasBack } from "@/lib/header-back";
 import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { PROFILES_QUERY_KEY, useProfilesQuery } from "@/lib/kundali/profiles-query";
@@ -42,6 +43,7 @@ export default function KundaliDetailScreen() {
   const queryClient = useQueryClient();
   const auth = useAuth();
   const { section, setSection } = useKundaliSection();
+  useSystemViewMenu();
   useResetKundaliSection(profileId);
   const headerHasBack = useHeaderHasBack();
   const profiles = useProfilesQuery(auth.isAuthenticated);

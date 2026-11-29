@@ -5,10 +5,12 @@ import { accountClasses } from "@vedic-patro/design-tokens/classes/account-class
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { AppShell } from "@/components/AppShell";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { StandaloneChrome } from "@/components/StandaloneChrome";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useThemeColors } from "@/lib/theme-context";
 import { VedicPatroLoader } from "@/components/branding/VedicPatroLoader";
@@ -17,12 +19,14 @@ import { VedicPatroLoader } from "@/components/branding/VedicPatroLoader";
 function VerifyEmailScreenBody() {
   const colors = useThemeColors();
   const router = useRouter();
+  const { t } = useLocale();
   const { refreshUser } = useAuth();
   const { token } = useLocalSearchParams<{ token?: string }>();
   const page = useVerifyEmailPage(token, refreshUser);
 
   return (
     <AppShell title={page.copy.okTitle} showHeader={false}>
+      <PageBackBar title={t("account_page.title")} fallback="/account" />
       <View className={cn("w-full py-12", accountClasses.panelCentered)}>
         {page.status === "loading" ? (
           <VedicPatroLoader />

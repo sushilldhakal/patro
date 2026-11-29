@@ -8,6 +8,7 @@ import { CalendarFeedCard } from "@vedic-patro/ui/kit/events";
 import { InnerPage, ListGroup, ListRow } from "@/components/account/AccountList";
 import { EventEditSheet } from "@/components/events/EventEditSheet";
 import { EventForm } from "@/components/events/EventForm";
+import { PageTabs } from "@/components/navigation/PageTabs";
 import { PhoneCalendarsCard } from "@/components/events/PhoneCalendarsCard";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
@@ -23,6 +24,7 @@ import { useThemeColors } from "@/lib/theme-context";
 
 type Tab = "event" | "task" | "appointment";
 const TABS: Tab[] = ["event", "task", "appointment"];
+const TAB_ICON: Record<Tab, string> = { event: "calendar-outline", task: "checkbox-outline", appointment: "time-outline" };
 
 /** Old records have no kind (events); reminders made before the tabs read as tasks. */
 const kindOf = (e: CalendarEvent): Tab => (e.kind === "task" || e.kind === "reminder" ? "task" : e.kind === "appointment" ? "appointment" : "event");
@@ -63,22 +65,9 @@ export default function EventsScreen() {
 
   return (
     <InnerPage title={t("ui.account.events_and_sync")} subtitle={t("ui.account.events_body")}>
-      {/* The three kinds, as the form's own tabs. */}
-      <View className="flex-row gap-1 rounded-xl bg-muted p-1">
-        {TABS.map((k) => (
-          <Pressable
-            key={k}
-            onPress={() => setTab(k)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === k }}
-            className={tab === k ? "flex-1 items-center rounded-lg bg-card py-2" : "flex-1 items-center rounded-lg py-2"}
-          >
-            <Text className={tab === k ? "text-sm font-semibold text-foreground" : "text-sm text-muted-foreground"} style={nepaliTextStyle(14)}>
-              {t(`events.kind_${k}`)}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      <PageTabs
+        options={TABS.map((k) => ({ key: k, label: t(`events.kind_${k}`), ionicon: TAB_ICON[k], active: tab === k, onPress: () => setTab(k) }))}
+      />
 
       <ListGroup>
         <ListRow icon="calendar-add" title={t(`events.new_${tab}`)} subtitle={t(`events.kind_${tab}_hint`)} onPress={() => setAdding(true)} />

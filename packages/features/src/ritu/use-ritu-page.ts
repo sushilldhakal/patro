@@ -39,7 +39,7 @@ export type RituCard = {
   month: string;
   /** "Vernal equinox · Sun 0°". */
   meta: string;
-  /** "Mar 20 from". */
+  /** "from Mar 20". */
   from: string;
   progress?: { pct: number; label: string; pctLabel: string };
   /** The sidereal Sun at the same degree: "Mangsir 1 · Nov 16", and how far it sits from the real start. */
@@ -99,7 +99,7 @@ export function useRituPage(location?: LocationParams): RituPage {
   const startFields = (start: CivilDay) => ({
     day: digits(start.bs.day),
     month: monthName(start.bs.month),
-    from: `${fmtAdDayMonth(start.ad, lang)} ${t("common.from")}`,
+    from: t("ritu.from_date", { date: fmtAdDayMonth(start.ad, lang) }),
   });
 
   const cards = items.map((item, i): RituCard => {

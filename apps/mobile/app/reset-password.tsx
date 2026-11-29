@@ -6,6 +6,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { AppShell } from "@/components/AppShell";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { StandaloneChrome } from "@/components/StandaloneChrome";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -22,6 +23,7 @@ function ResetPasswordScreenBody() {
   if (page.done) {
     return (
       <AppShell title={page.copy.title} showHeader={false}>
+        <PageBackBar title={page.copy.title} fallback="/" />
         <View className={cn("w-full py-12", accountClasses.panelCentered)}>
           <Ionicons name="checkmark-circle" size={48} color={colors.success} />
           <Text className={cn("text-center", accountClasses.statusTitle)} style={nepaliTextStyle()}>
@@ -53,6 +55,7 @@ function ResetPasswordScreenBody() {
 
   return (
     <AppShell title={page.copy.title} showHeader={false}>
+      <PageBackBar title={page.copy.title} fallback="/" />
       <View className={cn("w-full py-12", accountClasses.panel)}>
         <Text className={accountClasses.formTitle} style={nepaliTextStyle()}>
           {page.copy.title}

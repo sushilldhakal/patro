@@ -7,18 +7,17 @@ import { useTheme } from "@/lib/theme-context";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useCalculationSystemToggle, useCalendarSystemToggle } from "@vedic-patro/features/patro-date";
 import { ListGroup, ListRow } from "@vedic-patro/ui/kit/account";
+import { SupportGroup } from "@/components/account/SupportGroup";
 import { nativeShadow } from "@vedic-patro/design-tokens";
 import { haptics } from "@vedic-patro/ui/motion";
 
 type Option = { key: string; label: string; icon?: keyof typeof Ionicons.glyphMap; iconOnly?: boolean; active: boolean; onPress: () => void };
 
 /**
- * The foot of the side menu, and the app's one way to the account now that the bottom bar has no
- * profile tab: "लगइन" while signed out, "सेटिङ" once signed in. Both open the profile page.
- *
- * Above it, the switches people reach for most (BS | AD, language, theme, Drik | Surya Siddhanta),
- * each a full-width segmented pill under its name, every option visible, the chosen one raised.
- * One tap changes it without opening settings.
+ * The side menu ("More"): only what is yours. The pages themselves are on the bar's three hubs; "all
+ * pages" lists every one. Profile (or log in), birth profiles and settings first, then the switches people
+ * reach for most (BS | AD, language, theme, Drik | Surya Siddhanta), each a segmented pill under its name
+ * that changes at one tap, then rate, feedback and share.
  */
 export function MenuPreferences({ onNavigate }: { onNavigate: (href: string) => void }) {
   const { t, lang, setLang } = useLocale();
@@ -29,6 +28,13 @@ export function MenuPreferences({ onNavigate }: { onNavigate: (href: string) => 
 
   return (
     <View className="gap-4">
+      <ListGroup>
+        <ListRow icon="user" tint="teal" title={isAuthenticated ? t("ui.nav.profile") : t("ui.nav.log_in")} onPress={() => onNavigate("/account")} />
+        {isAuthenticated ? (
+          <ListRow icon="people" tint="indigo" title={t("account_page.profiles_title")} onPress={() => onNavigate("/account/profiles")} />
+        ) : null}
+        <ListRow icon="sliders" tint="violet" title={t("ui.settings.title")} onPress={() => onNavigate("/account/preferences")} />
+      </ListGroup>
       <View className="rounded-3xl border border-border bg-card px-4">
         <Preference first icon="calendar-outline" label={t("calendar_system.label")}>
           {calendar.options.map((o) => ({ key: o.calendar, label: o.label, active: o.active, onPress: () => calendar.select(o.calendar) }))}
@@ -55,13 +61,9 @@ export function MenuPreferences({ onNavigate }: { onNavigate: (href: string) => 
         </Preference>
       </View>
       <ListGroup>
-        <ListRow
-          icon={isAuthenticated ? "sliders" : "user"}
-          tint="teal"
-          title={isAuthenticated ? t("ui.settings.title") : t("ui.nav.log_in")}
-          onPress={() => onNavigate("/account")}
-        />
+        <ListRow icon="layout" tint="green" title={t("ui.hubs.all_pages")} onPress={() => onNavigate("/more")} />
       </ListGroup>
+      <SupportGroup />
     </View>
   );
 }

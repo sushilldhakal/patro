@@ -47,10 +47,10 @@ function Legend({ board }: { board: Board }) {
   return (
     <View className="flex-row flex-wrap gap-x-4 gap-y-1">
       {board.groups.map((g) => (
-        <View key={g.tone} className="flex-row items-center gap-1.5">
+        <View key={g.tone} className="max-w-full flex-row items-center gap-1.5">
           <View className={cn("h-2.5 w-2.5 rounded-full", DOT[g.tone])} />
           <Text className="text-sm font-semibold text-foreground">{g.title}</Text>
-          {g.names ? <Text className="text-sm text-muted-foreground">{g.names}</Text> : null}
+          {g.names ? <Text className="min-w-0 shrink text-sm text-muted-foreground">{g.names}</Text> : null}
         </View>
       ))}
     </View>

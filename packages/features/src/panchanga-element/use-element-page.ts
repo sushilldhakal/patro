@@ -28,7 +28,7 @@ import { parseHHMM } from "@vedic-patro/domain/panchanga/time-format";
 import { formatRashiDisplay } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { resolveTimeZone, todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
 import { useCalendarSystem, useLocale } from "@vedic-patro/i18n/react";
-import type { PageStatus } from "../_shared";
+import { keepPreviousOf, type PageStatus } from "../_shared";
 import { balamBoard, elementTable, spanCards, spanNow, udayaSummary } from "./model";
 import { useForegroundInterval } from "../common/app-foreground";
 
@@ -66,7 +66,7 @@ export function useElementPage({ name, location, month, day }: ElementPageScope)
     queryFn: () => fetchElementSpans(name!, month, params),
     enabled: Boolean(meta && isSpan),
     staleTime: HALF_HOUR,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousOf(name ?? ""),
   });
 
   const panchangaQuery = useQuery({
@@ -83,7 +83,7 @@ export function useElementPage({ name, location, month, day }: ElementPageScope)
     queryFn: () => fetchElementDay(name!, dateAd, params),
     enabled: Boolean(meta && !isSpan && !balam && dateAd),
     staleTime: HALF_HOUR,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousOf(name ?? ""),
   });
 
   // "Today" and "now" are the place's, not the device's: a phone abroad browsing Kathmandu

@@ -8,6 +8,7 @@ import { withDuoRailInset } from "@/components/navigation/DuoSceneInset";
 import { Text } from "@/components/ui/Text";
 import { resolveDrawerIcon } from "@/lib/drawer-icons";
 import { elementHref } from "@/lib/element-routes";
+import { isJoinedAway, joinedLabelKey } from "@/lib/joined-pages";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
@@ -37,18 +38,16 @@ function SaitScreen() {
 
   const sections = getPanchangaSidebarSections();
   const items = (id: string) => sections.find((s) => s.id === id)?.items ?? [];
-  const ceremonies: QuickLink[] = items("sait").map((item) => ({
-    href: `/sait/${item.params?.category ?? item.id}`,
-    label: t(item.labelKey),
-    icon: resolveDrawerIcon("sait", item.id),
-  }));
+  const ceremonies: QuickLink[] = items("sait")
+    .map((item) => ({ item, href: `/sait/${item.params?.category ?? item.id}` }))
+    .filter(({ href }) => !isJoinedAway(href))
+    .map(({ item, href }) => ({ href, label: t(joinedLabelKey(href) ?? item.labelKey), icon: resolveDrawerIcon("sait", item.id) }));
   const daily: QuickLink[] = [
     { href: "/abhijit-muhurta", label: t("sidebar_nav.items.abhijit.label"), icon: resolveDrawerIcon("jyotish", "abhijit") },
-    ...items("tables").map((item) => ({
-      href: elementHref(item.params?.name ?? item.id),
-      label: t(item.labelKey),
-      icon: resolveDrawerIcon("tables", item.id),
-    })),
+    ...items("tables")
+      .map((item) => ({ item, href: elementHref(item.params?.name ?? item.id) }))
+      .filter(({ href }) => !isJoinedAway(href))
+      .map(({ item, href }) => ({ href, label: t(joinedLabelKey(href) ?? item.labelKey), icon: resolveDrawerIcon("tables", item.id) })),
   ];
 
   return (

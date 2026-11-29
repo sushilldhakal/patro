@@ -1,15 +1,9 @@
 import { NativeTabs } from "expo-router/native-tabs";
-import { DuoToolbar } from "@/components/navigation/DuoToolbar";
+import { DuoToolbar, TAB_SF } from "@/components/navigation/DuoToolbar";
 import { FloatingNavBar } from "@/components/FloatingNavBar";
-import { planRail, useDuoRail } from "@/lib/duo-rail";
+import { ALL_TABS, planRail, useDuoRail } from "@/lib/duo-rail";
 import { useLocale } from "@/lib/i18n";
-import { FLOATING_NAV } from "@/lib/mobile-nav";
-
-/** SF Symbol per tab, in `FLOATING_NAV` order (home, panchanga, kundali, transit, sait, vastu, learn). */
-const TAB_SF = ["house", "calendar", "sparkles", "moon", "heart.circle", "safari", "book"] as const;
-
-/** Route name per tab, in `FLOATING_NAV` order. */
-const TAB_ROUTE = ["index", "panchanga", "kundali", "dainikkranti", "sait", "vastu", "learn"] as const;
+import { HUB_BAR } from "@/lib/nav-hubs";
 
 /**
  * iPhone Duo only. iOS 27.1 moves the bars it owns (the tab bar and the native header's toolbar)
@@ -19,17 +13,17 @@ const TAB_ROUTE = ["index", "panchanga", "kundali", "dainikkranti", "sait", "vas
  * Every other device keeps the floating bar and the JS header.
  */
 export function DuoNativeTabs() {
-  const { pick } = useLocale();
+  const { t } = useLocale();
   const { slots, folded, horizontal } = useDuoRail();
   const plan = planRail(slots, folded);
   return (
     <>
       <DuoToolbar tabsInBar />
       <NativeTabs hidden={horizontal}>
-        {FLOATING_NAV.map((item, i) => (
-          <NativeTabs.Trigger key={TAB_ROUTE[i]} name={TAB_ROUTE[i]} hidden={!plan.tabs.has(TAB_ROUTE[i])}>
-            <NativeTabs.Trigger.Icon sf={TAB_SF[i]} />
-            <NativeTabs.Trigger.Label>{pick(item.ne, item.en)}</NativeTabs.Trigger.Label>
+        {HUB_BAR.map((item, i) => (
+          <NativeTabs.Trigger key={ALL_TABS[i]} name={ALL_TABS[i]!} hidden={!plan.tabs.has(ALL_TABS[i]!)}>
+            <NativeTabs.Trigger.Icon sf={TAB_SF[i]!} />
+            <NativeTabs.Trigger.Label>{t(item.tabKey)}</NativeTabs.Trigger.Label>
           </NativeTabs.Trigger>
         ))}
       </NativeTabs>

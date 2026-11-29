@@ -13,6 +13,8 @@ import { UiIcon, WeatherGlyph } from "@vedic-patro/ui/kit/weather";
 import { Input, Sheet } from "@vedic-patro/ui";
 import { accountClasses } from "@vedic-patro/design-tokens/classes/account-classes";
 import { LocationSearchSheet } from "@/components/search/LocationSearchSheet";
+import { BackButton } from "@/components/navigation/BackButton";
+import { BarTitle } from "@/components/navigation/BarTitle";
 import { Text } from "@/components/ui/Text";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { __iconNode as Trash2Node } from "lucide-react/dist/esm/icons/trash-2";
@@ -392,23 +394,9 @@ export function PlacesScreen({
     });
   const body = (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <View className={cn("flex-row", wc.topBar, "pr-3")}>
-        <PressScale
-          accessibilityRole="button"
-          accessibilityLabel={copy.back}
-          onPress={close}
-          hitSlop={8}
-          className="size-11 items-center justify-center"
-        >
-          <UiIcon name="arrow-left" size={24} tone="foreground" />
-        </PressScale>
-        <Text
-          className={wc.placesTitle}
-          numberOfLines={1}
-          style={nepaliTextStyle()}
-        >
-          {title ?? copy.placesTitle}
-        </Text>
+      <View className="min-h-14 flex-row items-center px-2.5" style={{ justifyContent: "space-between" }}>
+        <BarTitle title={title ?? copy.placesTitle} />
+        <BackButton onPress={close} />
         {places.editing ? (
           <Pressable
             accessibilityRole="button"

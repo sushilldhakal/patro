@@ -74,7 +74,7 @@ function isPanchangaShellRoute(pathname: string): boolean {
  * navigations (web `PanchangaShellLayout` parity).
  */
 /** Tabs whose screens are a nested navigator — their leaf route is only known from the URL. */
-const NESTED_TAB_NAMES = new Set(["panchanga", "kundali", "learn", "documents"]);
+const NESTED_TAB_NAMES = new Set(["documents"]);
 
 export function PanchangaTabsShell({
   children,
@@ -91,7 +91,7 @@ export function PanchangaTabsShell({
   /* A flat tab (gochar, holidays, …) is wrapped once per tab, so decide from the
    * tab's own route rather than the global URL: otherwise a wrapper can read the
    * previous page's path for a frame and render without the sidebar rail. */
-  const ownPath = routeName === "index" ? "/" : `/${routeName}`;
+  const ownPath = routeName === "index" ? "/" : `/${routeName?.replace(/\/index$/, "")}`;
   /* A nested stack reads the live URL only while it is the page on screen: left underneath
    * another page (documents under gochar), the live URL flipped its host to a ScrollView,
    * remounting the whole stack and nesting its FlatList (every verse rendered at once). */

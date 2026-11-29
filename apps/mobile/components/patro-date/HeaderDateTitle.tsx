@@ -149,7 +149,7 @@ export function usePatroYearTopBarHeader({
   onToday?: () => void;
   gregorianRange?: { start: string; end: string } | null;
   crossEraSubtitle?: string;
-  location: PanchangaLocation;
+  location: PanchangaLocation | null;
   onLocationChange: (location: PanchangaLocation) => void;
 }): TopBarHeader {
   const { lang, digits } = useLocale();

@@ -4,7 +4,6 @@ import { useSunTimesPage } from "@vedic-patro/features/sun-times";
 import { Trans } from "@vedic-patro/i18n/react";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { AppShell } from "@/components/AppShell";
-import { PatroPageHeader } from "@/components/patro-date/PatroPageHeader";
 import { PatroYearNavBlock } from "@/components/patro-date/PatroYearNavBlock";
 import { SunTimesDaylightChart, SunTimesYearGrid } from "@vedic-patro/ui/kit/shell";
 import { Text } from "@/components/ui/Text";

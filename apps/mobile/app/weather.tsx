@@ -18,7 +18,6 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { cssInterop } from "nativewind";
-import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient as ExpoLinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
@@ -48,6 +47,7 @@ import {
   WindArrow,
 } from "@vedic-patro/ui/kit/weather";
 import { Sheet } from "@vedic-patro/ui";
+import { BackButton } from "@/components/navigation/BackButton";
 import { Text } from "@/components/ui/Text";
 import { locateDevice } from "@/components/panchanga/locate-device";
 import { AddFlow, PlacesScreen, PressScale, placesStorage } from "@/components/weather/WeatherPlacesScreen";
@@ -134,25 +134,15 @@ function Facts({
 
 /** The sky: back, place (tap to change), now. Runs under the status bar like a weather app's header. */
 function Hero({ page, top }: { page: WeatherPage; top: number }) {
-  const router = useRouter();
   const { isTablet } = useBreakpoint();
   const now = page.now;
-  const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   return (
     <View style={{ paddingTop: top }}>
       <Sky daylight={page.now?.daylight ?? 0} />
       <View className={wc.band}>
         <View className={cn("flex-row", wc.topBar)}>
-          <PressScale
-            accessibilityRole="button"
-            accessibilityLabel={page.copy.back}
-            onPress={back}
-            hitSlop={8}
-            className="size-11 items-center justify-center"
-          >
-            <UiIcon name="arrow-left" size={24} tone="onBrand" />
-          </PressScale>
+          <BackButton bare />
           <PressScale
             accessibilityRole="button"
             accessibilityLabel={page.copy.changePlace}

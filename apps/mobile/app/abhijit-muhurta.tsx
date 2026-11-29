@@ -1,5 +1,4 @@
 import { NowHero } from "@vedic-patro/ui/kit/panchanga";
-import { PatroPageHeader } from "@/components/patro-date/PatroPageHeader";
 import { useEffect, useMemo } from "react";
 import { View } from "react-native";
 import { useAbhijitPage, type AbhijitDayView } from "@vedic-patro/features/abhijit";

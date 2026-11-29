@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ActionSheetIOS, Animated as RNAnimated, Platform, Pressable, Share, View, useWindowDimensions } from "react-native";
+import { ActionSheetIOS, Animated as RNAnimated, Platform, Pressable, Share, View } from "react-native";
 import Animated, { interpolate, useAnimatedStyle } from "react-native-reanimated";
 import { cssInterop } from "nativewind";
 import { Text } from "@/components/ui/Text";
@@ -8,11 +8,8 @@ import { useNavPress } from "@/lib/use-nav-press";
 import { AppNavIcon } from "@/components/icons/AppNavIcon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocale } from "@/lib/i18n";
-import { FLOATING_NAV, FLOATING_NAV_FOLD_SHRINK, isNavActive, normalizeMobilePathname } from "@/lib/mobile-nav";
-import { resolveNavIcon, type NavIconName } from "@vedic-patro/icons";
-import { getPanchangaSidebarSections } from "@vedic-patro/features/panchanga";
-import { KUNDALI_NAV_GROUPS, defaultChildForGroup, isKundaliNavGroupActive, type KundaliSectionId } from "@vedic-patro/features/kundali";
-import { useKundaliSection } from "@/lib/kundali/use-kundali-section";
+import { FLOATING_NAV_FOLD_SHRINK, normalizeMobilePathname } from "@/lib/mobile-nav";
+import type { NavIconName } from "@vedic-patro/icons";
 import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
 import { useDuoRail } from "@/lib/duo-rail";
 import { useBreakpoint, useNavMode } from "@/lib/responsive";
@@ -27,131 +24,31 @@ import { CSS_EASE_OUT, DURATION, PRESS_SCALE, haptics, useReducedMotionPref } fr
 import { Ionicons } from "@/components/icons/Ionicons";
 import { requestOpenMenu } from "@/lib/menu-request";
 import { pageLink } from "@/components/navigation/DuoToolbar";
-import { sidebarHref } from "@/components/panchanga/PanchangaSidebarNav";
 import { navFold, resetNavCompact } from "@/lib/nav-compact";
 import { useBarAccessoryHeight } from "@/lib/bar-accessory";
 import { useTabletUi } from "@/lib/tablet-ui";
+import { HUB_BAR, isHubActive } from "@/lib/nav-hubs";
 
-/** The tabs the bar keeps on a narrow phone (home, panchanga, daily transit, sait); the side menu reaches the
- *  rest, and its foot holds log-in / settings (there is no profile tab). */
-const BAR_TABS: ReadonlySet<string> = new Set(["/", "/panchanga", "/dainikkranti", "/sait"]);
-/** With room for six (Plus / Pro Max phones, tablets): kundali and weather join them. */
-const BAR_TABS_WIDE: ReadonlySet<string> = new Set(["/", "/panchanga", "/kundali", "/dainikkranti", "/sait", "/weather"]);
-/** Window width (pt) from which the bar shows six tabs: the Plus and Pro Max iPhones are 428–440. */
-const WIDE_BAR_MIN_WIDTH = 420;
-
-/** One tab of the bar: the main tabs, or a section's own set (see {@link useBarItems}). */
+/** One tab of the bar. */
 type BarItem = { key: string; label: string; icon: NavIconName; active: boolean; onPress: () => void };
 
-/** The kundali profile's sections (KUNDALI_NAV_GROUPS) and the icon each shows in the bar. */
-const KUNDALI_SECTION_ICONS: Record<string, NavIconName> = {
-  "kundali-overview": "sparkles",
-  "kundali-graha": "orbit",
-  "kundali-yoga": "infinity",
-  "kundali-dasha": "hourglass",
-  "kundali-bala": "gauge",
-  "kundali-report": "file-text",
-};
-
 /**
- * What the bar shows. Inside kundali it switches to that section's own tabs: kundali, milan,
- * rashifal and aakash gochar on the jyotish pages; the chart's sections on a profile's kundali;
- * panchanga, dainik kranti, year wheel and aakash gochar on the panchanga pages.
- * Sait shows its ceremonies. Everywhere else, the main tabs. A section set keeps as many tabs as
- * the width fits (the current one always among them); the side menu ("More") reaches the rest.
+ * What the bar shows: Home and the three hubs, the same on every page. Inner pages never swap in
+ * tabs of their own (kundali, panchanga and sait keep their section switchers in the page); the hub a
+ * page belongs to stays lit. The side menu ("More") reaches the rest.
  */
-function useBarItems(rawPathname: string, windowWidth: number): BarItem[] {
+function useBarItems(rawPathname: string): BarItem[] {
   const navPress = useNavPress();
-  const { t, pick } = useLocale();
-  const { section, setSection } = useKundaliSection();
+  const { t } = useLocale();
   const pathname = normalizeMobilePathname(rawPathname);
-  const route = (key: string, href: string, label: string, icon: NavIconName, active: boolean): BarItem => ({
-    key,
-    label,
-    icon,
-    active,
-    onPress: () => navPress(href),
-  });
-
-  let set: BarItem[] | null = null;
-  if (pathname.startsWith("/kundali/")) {
-    set = KUNDALI_NAV_GROUPS.map((group) => ({
-      key: group.id,
-      // Short labels: "कुण्डली" (not "जन्म कुण्डली"), "विश्लेषण" (not "ज्योतिष विश्लेषण").
-      label:
-        group.id === "kundali-overview"
-          ? t("ui.floating_nav.kundali")
-          : group.id === "kundali-report"
-            ? t("ui.floating_nav.analysis")
-            : t(group.labelKey),
-      icon: KUNDALI_SECTION_ICONS[group.id] ?? "sparkles",
-      active: isKundaliNavGroupActive(group.id, section),
-      onPress: () => {
-        if (isKundaliNavGroupActive(group.id, section)) return;
-        setSection(defaultChildForGroup(group.id) ?? (group.id as KundaliSectionId));
-      },
-    }));
-  } else if (KUNDALI_HUB_PATHS.has(pathname)) {
-    set = [
-      route("kundali", "/kundali", t("nav.jyotish_kundali"), "sparkles", pathname === "/kundali"),
-      route("milan", "/kundali-milan", t("ui.floating_nav.milan"), "heart", pathname.endsWith("/kundali-milan")),
-      route("rashifal", "/rashifal", t("nav.jyotish_rashifal"), "sun", pathname.endsWith("/rashifal")),
-      route("aakash", "/aakash-gochar", t("ui.floating_nav.sky_gochar"), "orbit", pathname === "/aakash-gochar"),
-    ];
-  } else if (PANCHANGA_HUB_PATHS.has(pathname)) {
-    set = [
-      route("panchanga", "/panchanga", t("ui.floating_nav.panchanga"), "scroll-text", pathname === "/panchanga"),
-      route("dainikkranti", "/dainikkranti", t("ui.mobile_nav.transit"), "moon", pathname === "/dainikkranti"),
-      route("year", "/panchanga/year", t("ui.floating_nav.year_wheel"), "chart-pie", pathname === "/panchanga/year"),
-      route("aakash", "/aakash-gochar", t("ui.floating_nav.sky_gochar"), "orbit", pathname === "/aakash-gochar"),
-    ];
-  } else {
-    // Any page listed in the side menu shows its menu section's peers (sait's ceremonies, the
-    // calendar tools, the graha pages, the tables…); /sait itself opens on its ceremonies.
-    const sections = getPanchangaSidebarSections();
-    const matches = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-    const section =
-      pathname === "/sait"
-        ? sections.find((s) => s.id === "sait")
-        : sections.find((s) => s.items.some((item) => matches(sidebarHref(item))));
-    set =
-      section?.items.map((item) => {
-        const href = sidebarHref(item);
-        return route(item.id, href, t(item.labelKey), resolveNavIcon(section.id, item.id), matches(href));
-      }) ?? null;
-  }
-
-  if (!set) {
-    const barTabs = windowWidth >= WIDE_BAR_MIN_WIDTH ? BAR_TABS_WIDE : BAR_TABS;
-    return FLOATING_NAV.filter((item) => barTabs.has(item.href)).map((item) =>
-      route(item.href, item.href, pick(item.ne, item.en), item.icon, isNavActive(rawPathname, item.href)),
-    );
-  }
-  // A section's bar always starts with Home, so every page is one tap from home, and keeps only as
-  // many of the section's pages as the main bar has tabs (the current one always among them, its
-  // neighbours either side); "More" (the side menu) reaches the rest. No sideways scrolling.
-  const fit = (windowWidth >= WIDE_BAR_MIN_WIDTH ? BAR_TABS_WIDE.size : BAR_TABS.size) - 1;
-  const at = set.findIndex((item) => item.active);
-  const start = Math.min(Math.max(0, at - Math.floor((fit - 1) / 2)), Math.max(0, set.length - fit));
-  const home = FLOATING_NAV[0];
-  return [route(HOME_KEY, home.href, pick(home.ne, home.en), home.icon, false), ...set.slice(start, start + fit)];
+  return HUB_BAR.map((item) => ({
+    key: item.href,
+    label: t(item.tabKey),
+    icon: item.icon,
+    active: isHubActive(pathname, item.href),
+    onPress: () => navPress(item.href),
+  }));
 }
-
-/** Key of the Home tab that leads a section's bar. */
-const HOME_KEY = "home";
-
-/** The pages that share the panchanga bar. */
-const PANCHANGA_HUB_PATHS: ReadonlySet<string> = new Set(["/panchanga", "/dainikkranti", "/panchanga/year"]);
-
-/** The jyotish pages that share the kundali bar (milan and rashifal have two addresses each). */
-const KUNDALI_HUB_PATHS: ReadonlySet<string> = new Set([
-  "/kundali",
-  "/kundali-milan",
-  "/jyotish/kundali-milan",
-  "/rashifal",
-  "/jyotish/rashifal",
-  "/aakash-gochar",
-]);
 
 const ScalePressable = cssInterop(Animated.createAnimatedComponent(Pressable), { className: "style" });
 
@@ -204,8 +101,7 @@ function FloatingNavBarView() {
   }));
 
   // The highlight behind the current tab slides (springs) from tab to tab, like the system tab bar's.
-  const { width: windowWidth } = useWindowDimensions();
-  const tabs = useBarItems(pathname, windowWidth);
+  const tabs = useBarItems(pathname);
   // "More" sits in the middle of the bar and opens the side menu — the home header
   // has no menu button of its own, so this is how the menu is reached from home.
   type BarEntry = { kind: "tab"; item: BarItem } | { kind: "more" };
@@ -300,22 +196,22 @@ function FloatingNavBarView() {
       ) : null}
       <View style={{ flex: 1, minWidth: 0 }} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
       <Animated.View style={tabsHeightStyle}>
-        {activeIndex >= 0 && slot > 0 ? (
-          <RNAnimated.View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              left: 0,
-              top: -4,
-              bottom: -2,
-              width: slot,
-              borderRadius: radius.pill,
-              backgroundColor: withAlpha(colors.foreground, 0.08),
-              transform: [{ translateX: slide }],
-            }}
-          />
-        ) : null}
-        <View style={{ flex: 1, flexDirection: "row", alignItems: "stretch" }}>
+        {/* Always drawn (hidden when no tab is current) and the row never flattened: views moving in and
+            out around the tabs is what Android failed on ("child already has a parent", Sentry PATRO-14). */}
+        <RNAnimated.View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: 0,
+            top: -4,
+            bottom: -2,
+            width: slot,
+            borderRadius: radius.pill,
+            backgroundColor: withAlpha(colors.foreground, activeIndex >= 0 && slot > 0 ? 0.08 : 0),
+            transform: [{ translateX: slide }],
+          }}
+        />
+        <View collapsable={false} style={{ flex: 1, flexDirection: "row", alignItems: "stretch" }}>
         {entries.map((entry) => (entry.kind === "more" ? renderMore() : renderTab(entry.item)))}
         </View>
       </Animated.View>

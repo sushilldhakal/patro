@@ -1,6 +1,4 @@
-import { FEATURE_ICON } from "@vedic-patro/icons";
 import { useDuoRail } from "@/lib/duo-rail";
-import { tFor } from "@vedic-patro/i18n/runtime";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDuoPushedPage } from "@/lib/duo-page-context";
 import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
@@ -16,16 +14,6 @@ import { useNavMode } from "@/lib/responsive";
  * them short says the same thing without the truncation, and matches the web
  * bottom nav, which has always used these.
  */
-export const FLOATING_NAV = [
-  { href: "/", get ne() { return tFor("ne", "ui.mobile_bottom_nav.home"); }, get en() { return tFor("en", "ui.mobile_bottom_nav.home"); }, icon: FEATURE_ICON.home },
-  { href: "/panchanga", get ne() { return tFor("ne", "learn.diagrams.hierarchy_converge"); }, get en() { return tFor("en", "learn.diagrams.hierarchy_converge"); }, icon: FEATURE_ICON.panchanga },
-  { href: "/kundali", get ne() { return tFor("ne", "nav.jyotish_kundali"); }, get en() { return tFor("en", "nav.jyotish_kundali"); }, icon: FEATURE_ICON.kundali },
-  { href: "/dainikkranti", get ne() { return tFor("ne", "ui.mobile_nav.transit"); }, get en() { return tFor("en", "ui.mobile_nav.transit"); }, icon: FEATURE_ICON.dainikkranti },
-  { href: "/sait", get ne() { return tFor("ne", "panchanga.tabs.sait"); }, get en() { return tFor("en", "panchanga.tabs.sait"); }, icon: FEATURE_ICON.sait },
-  { href: "/weather", get ne() { return tFor("ne", "sidebar_nav.items.weather.label"); }, get en() { return tFor("en", "sidebar_nav.items.weather.label"); }, icon: FEATURE_ICON.weather },
-  { href: "/learn", get ne() { return tFor("ne", "nav.learn"); }, get en() { return tFor("en", "nav.learn"); }, icon: FEATURE_ICON.learn },
-] as const;
-
 export const FLOATING_NAV_BOTTOM_PADDING = 100;
 
 /** Scroll bottom inset on tablet — keep in sync with `floatingNavTabBarHeight`. */

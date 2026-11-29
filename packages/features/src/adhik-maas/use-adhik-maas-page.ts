@@ -39,6 +39,14 @@ export type AdhikMaasView = {
   nijNote: string;
 };
 
+/** A kshaya month of the year, and the two adhik months either side of it. */
+export type KshayaMonthView = Omit<AdhikMaasView, "nijNote"> & { adhikNote: string };
+
+/** The kshaya years of BS 1900–2200 in the Surya reckoning; each is asked again, so one without a kshaya month is not listed. */
+const KSHAYA_YEARS = [2020, 2039, 2085, 2104, 2142, 2161, 2180];
+
+export type KshayaYear = { year: number; label: string; month: string; active: boolean };
+
 export type AdhikNearbyYear = {
   year: number;
   label: string;
@@ -79,7 +87,7 @@ function bsYearsFor(era: Era, year: number): number[] {
   return [];
 }
 
-export function useAdhikMaasPage({ year, era }: { year: number; era: Era }) {
+export function useAdhikMaasPage({ year, era, kshayaYears: wantKshayaYears = false }: { year: number; era: Era; /** Also list the years with a kshaya month. */ kshayaYears?: boolean }) {
   const { t, lang, digits } = useLocale();
   const isEn = lang === "en";
   const yearLabel = formatBrowsePatroYear(era, year, lang, digits);
@@ -87,7 +95,7 @@ export function useAdhikMaasPage({ year, era }: { year: number; era: Era }) {
   const nearbyYears =
     era === "bs" ? Array.from({ length: NEARBY_BEFORE + NEARBY_AFTER + 1 }, (_, i) => year - NEARBY_BEFORE + i) : [];
 
-  const asked = [...new Set([...bsYears, ...nearbyYears])];
+  const asked = [...new Set([...bsYears, ...nearbyYears, ...(wantKshayaYears ? KSHAYA_YEARS : [])])];
   const queries = useQueries({
     queries: asked.map((y) => ({
       queryKey: specialMonthsKeys.year(y),
@@ -109,6 +117,7 @@ export function useAdhikMaasPage({ year, era }: { year: number; era: Era }) {
   const months: AdhikMaasView[] = [];
   const spans: { start: string; end: string }[] = [];
   let kshaya: string | null = null;
+  const kshayaMonths: KshayaMonthView[] = [];
   for (const y of bsYears) {
     const data = answer(y);
     for (const adhik of data?.adhik_months ?? (data?.adhik_maas ? [data.adhik_maas] : [])) {
@@ -128,6 +137,16 @@ export function useAdhikMaasPage({ year, era }: { year: number; era: Era }) {
     const k = kshayaViewOf(data?.kshaya_maas, { lang, digits, t });
     if (k) {
       kshaya = t("adhik_page.kshaya_found", { month: k.name, range: k.range, adhik: k.adhik || "—" });
+      if (era === "bs" || Number(k.startDate.slice(0, 4)) === year) {
+        kshayaMonths.push({
+          key: k.startDate,
+          name: k.name,
+          bsRange: k.range,
+          adRange: formatAdRange(k.startDate, k.endDate, isEn, digits),
+          days: t("adhik_page.days", { count: digits(daysBetween(k.startDate, k.endDate)) }),
+          adhikNote: k.adhik ? t("ui.home.kshaya_maas_adhik", { adhik: k.adhik }) : "",
+        });
+      }
     }
   }
 
@@ -142,6 +161,13 @@ export function useAdhikMaasPage({ year, era }: { year: number; era: Era }) {
       month: data === undefined ? undefined : names.length ? names.join(", ") : null,
       active: y === year,
     };
+  });
+
+  const kshayaYears: KshayaYear[] = (wantKshayaYears && bsYears.length ? KSHAYA_YEARS : []).flatMap((y) => {
+    const k = kshayaViewOf(answer(y)?.kshaya_maas, { lang, digits, t });
+    if (!k) return [];
+    const shown = era === "ad" ? Number(k.startDate.slice(0, 4)) : y;
+    return [{ year: shown, label: digits(shown), month: k.months, active: shown === year }];
   });
 
   // The year's adhik maas, against the Nepal clock: on now, still to come, or over.
@@ -201,6 +227,26 @@ export function useAdhikMaasPage({ year, era }: { year: number; era: Era }) {
     supported: bsYears.length > 0,
     months,
     kshaya,
+    kshayaMonths,
+    kshayaYears,
+    kshayaCopy: {
+      intro: t("adhik_page.kshaya.intro"),
+      resultTitle: t("adhik_page.kshaya.result_title", { year: yearLabel }),
+      none: t("adhik_page.kshaya.none", { year: yearLabel }),
+      yearsTitle: t("adhik_page.kshaya.years_title"),
+      learnTitle: t("adhik_page.kshaya.learn_title"),
+      observeTitle: t("adhik_page.observe_kshaya_title"),
+    },
+    kshayaLearn: (["what", "why", "rare"] as const).map((k) => ({
+      key: k,
+      title: t(`adhik_page.kshaya.${k}_title`),
+      body: t(`adhik_page.kshaya.${k}_body`),
+    })),
+    kshayaObserve: (["before", "month", "after", "festivals"] as const).map((k) => ({
+      key: k,
+      title: t(`adhik_page.kshaya.${k}_title`),
+      body: t(`adhik_page.kshaya.${k}_body`),
+    })),
     nearby,
     learn: (["what", "why", "how", "name"] as const).map((k) => ({
       key: k,

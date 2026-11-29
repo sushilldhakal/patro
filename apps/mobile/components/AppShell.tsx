@@ -2,7 +2,9 @@ import type { ComponentRef } from "react";
 import { useZoomScrollLocked } from "@vedic-patro/ui/kit/panchanga";
 import type { RefObject } from "react";
 import { ScrollView, View } from "react-native";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { Text } from "@/components/ui/Text";
+import { useHeaderHasBack } from "@/lib/header-back";
 import { useScrollToTopOnRouteChange } from "@/lib/page-scroll";
 import { PageScrollView } from "@/components/ui/PageScrollView";
 import { Reveal } from "@/components/ui/Reveal";
@@ -59,12 +61,17 @@ export function AppShell({
   const body = bodyReady ? children : null;
   const pagePadH = inShell ? 0 : isNarrow ? PAGE_HORIZONTAL_PADDING : PAGE_HORIZONTAL_PADDING_WIDE;
   const pagePadTop = inShell ? 0 : pageTopPadding(isCompact);
-  const header = showHeader ? (
+  // In the app the title sits in the top bar with the back key; only the line under it stays in the page.
+  const headerHasBack = useHeaderHasBack();
+  const backBar = showHeader && headerHasBack ? <PageBackBar title={title} fallback="/" /> : null;
+  const header = showHeader && (!headerHasBack || subtitle || headerRight) ? (
     <View className={cn("flex-row", shellClasses.pageHeaderRow)}>
       <View className="min-w-0 flex-1">
-        <Text className={spec.pageTitle} style={nepaliTextStyle()}>
-          {title}
-        </Text>
+        {headerHasBack ? null : (
+          <Text className={spec.pageTitle} style={nepaliTextStyle()}>
+            {title}
+          </Text>
+        )}
         {subtitle ? (
           <Text className={spec.pageSubtitle} style={nepaliTextStyle()}>
             {subtitle}
@@ -78,6 +85,7 @@ export function AppShell({
   if (shellScrollHost) {
     return (
       <View className="min-h-0 w-full">
+        {backBar}
         {header ? (
           <Reveal index={0}>
             <ScrollHero>{header}</ScrollHero>
@@ -103,6 +111,7 @@ export function AppShell({
           paddingTop: pagePadTop,
         }}
       >
+        {backBar}
         {header}
         <View className="min-h-0 flex-1">{body}</View>
       </View>
@@ -133,6 +142,7 @@ export function AppShell({
       showsVerticalScrollIndicator={false}
     >
       <>
+        {backBar}
         {header ? (
           <Reveal index={0}>
             <ScrollHero>{header}</ScrollHero>

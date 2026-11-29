@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Linking, Platform, Pressable, Share, View } from "react-native";
-import { APP_VERSION, feedbackMailto, reviewUrl, storeListingUrl } from "@/lib/store-links";
+import { Linking, Pressable, View } from "react-native";
 import { useSiteFooter } from "@vedic-patro/features/common";
 import { Sheet } from "@vedic-patro/ui";
 import { runningBuildLine } from "@/lib/build-info";
@@ -9,7 +8,9 @@ import { useAccountPage } from "@vedic-patro/features/account";
 import { brand, illustration } from "@vedic-patro/design-tokens";
 import { accountClasses } from "@vedic-patro/design-tokens/classes/account-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { BarTitle, ListGroup, ListRow } from "@/components/account/AccountList";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
+import { ListGroup, ListRow } from "@/components/account/AccountList";
+import { SupportGroup } from "@/components/account/SupportGroup";
 import { AppShell } from "@/components/AppShell";
 import { VedicPatroLoader } from "@/components/branding/VedicPatroLoader";
 import { Ionicons } from "@/components/icons/Ionicons";
@@ -62,8 +63,7 @@ export default function AccountScreen() {
   return (
     <AppShell title={copy.title} showHeader={false}>
       <View className={cn("w-full gap-7", accountClasses.column)}>
-        {/* The page title sits in the top bar, beside search. */}
-        <BarTitle title={t("ui.nav.profile")} />
+        <PageBackBar title={t("ui.nav.profile")} fallback="/" />
 
         {/* Who you are (opens My profile), with the two account links under it: calendar sync and
             sign-in methods. Signed out: the way in. */}
@@ -157,26 +157,8 @@ export default function AccountScreen() {
           </ListGroup>
         ) : null}
 
-        {/* Rate, feedback and share live here (not on the More page), on every phone and tablet. */}
-        <ListGroup title={t("ui.more.settings")}>
-          <ListRow icon="star" tint="amber" title={t("ui.more.rate_vedic_patro")} onPress={() => void Linking.openURL(reviewUrl(Platform.OS)).catch(() => {})} />
-          <ListRow
-            icon="heart"
-            tint="pink"
-            title={t("ui.more.send_feedback")}
-            onPress={() => void Linking.openURL(feedbackMailto(`Vedic Patro ${APP_VERSION} feedback`)).catch(() => {})}
-          />
-          <ListRow
-            icon="share"
-            tint="blue"
-            title={t("ui.more.share_the_app")}
-            onPress={() =>
-              void Share.share({
-                message: t("ui.more.vedic_patro_nepali_calendar_panchanga_os", { OS: storeListingUrl(Platform.OS) }),
-              }).catch(() => {})
-            }
-          />
-        </ListGroup>
+        {/* Rate, feedback and share live here and in the side menu. */}
+        <SupportGroup title={t("ui.more.settings")} />
 
         <ListGroup title={t("ui.account.group_data")}>
           <ListRow

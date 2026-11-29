@@ -1,4 +1,3 @@
-import { useTrackPathname } from "@/lib/cross-tab-back";
 import { WidgetRefresher } from "@/components/widgets/WidgetRefresher";
 import { AppDayTracker } from "@/components/review/AppDayTracker";
 import "../global.css";
@@ -68,7 +67,7 @@ import { usePatroCapabilities } from "@/lib/use-patro-capabilities";
 import { useAutoUpdate } from "@/lib/use-auto-update";
 import * as Updates from "expo-updates";
 import { Observe, ObserveRoot } from "@/lib/observe";
-import { PAGE_CHROME_ROUTES, PageChrome } from "@/components/navigation/PageChrome";
+import { BAR_ONLY_ROUTES, BarOnlyChrome, PAGE_CHROME_ROUTES, PageChrome } from "@/components/navigation/PageChrome";
 import { useRailPageAnimation } from "@/components/panchanga/PanchangaSplitShell";
 import { useDropPagesBehindTabs } from "@/lib/root-stack";
 // Starts registering Android's SVG font aliases at launch (not waited for).
@@ -311,7 +310,6 @@ const RUNTIME_NOTO_FONTS = {
 const NOTO_LOADS_AT_RUNTIME = Platform.OS === "web" || Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 function RootLayout() {
-  useTrackPathname();
   // Store and TestFlight builds: the splash stays up while a newer update is checked for, and a
   // return to the foreground opens one at once (lib/use-auto-update.ts).
   const updateSettled = useAutoUpdate();
@@ -529,6 +527,8 @@ function RootShell({
               <DuoPageFrame>{page}</DuoPageFrame>
             ) : PAGE_CHROME_ROUTES.has(route.name) ? (
               <PageChrome routeName={route.name}>{page}</PageChrome>
+            ) : BAR_ONLY_ROUTES.has(route.name) ? (
+              <BarOnlyChrome>{page}</BarOnlyChrome>
             ) : (
               page
             );

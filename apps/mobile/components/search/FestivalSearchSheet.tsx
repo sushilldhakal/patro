@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useHolidaysPage, type HolidayRow } from "@vedic-patro/features/holidays";
 import { useLearnHub } from "@vedic-patro/features/learn";
 import { AppNavIcon } from "@/components/icons/AppNavIcon";
-import { useNavPages } from "@/components/navigation/MobileNavMenu";
+import { useNavPages } from "@/lib/nav-pages";
 import { hrefForLearnSlug } from "@/lib/learn/learn-href";
 import type { DrawerIconName } from "@/lib/drawer-icons";
 import { getCurrentBs, WEEKDAYS_SHORT, WEEKDAYS_SHORT_NE } from "@vedic-patro/domain/calendar/bs-calendar";
@@ -43,8 +43,8 @@ function groupByDay(rows: readonly HolidayRow[], weekdays: readonly string[]): S
 
 /**
  * The app's one search, drawn like Apple Calendar's (SearchSheetFrame). With nothing typed it lists the
- * festivals coming from today, under their days. Typing also finds the app's pages (every side-menu
- * entry: "चौघडिया", "रूपान्तरण"…) and Learn articles, above the festivals of the whole Bikram Sambat year.
+ * festivals coming from today, under their days. Typing also finds the app's pages (every page
+ *: "चौघडिया", "रूपान्तरण"…) and Learn articles, above the festivals of the whole Bikram Sambat year.
  */
 export function FestivalSearchSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, lang } = useLocale();

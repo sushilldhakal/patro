@@ -1,9 +1,9 @@
 import { forwardRef, useContext, useEffect, type ComponentRef, type ReactNode } from "react";
 import { View, type ScrollView, type ScrollViewProps } from "react-native";
-import { useIsFocused } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { cssInterop } from "nativewind";
+import { useChromeScope, useOwnsChrome } from "@/lib/chrome-scope";
 import { PageScrollContext } from "@/lib/scroll-motion";
 import { reportNavScroll } from "@/lib/nav-compact";
 import { reportHomeScroll } from "@/lib/home-sticky";
@@ -31,19 +31,21 @@ export const PageScrollView = forwardRef<ComponentRef<typeof ScrollView>, Props>
   // The page's main scroll (not one nested in another) drives the floating top bar while it is
   // the focused page (lib/overlay-header.ts).
   const nested = useContext(PageScrollContext) !== null;
-  const focused = useIsFocused();
+  const scope = useChromeScope();
+  const { sv } = scope;
+  const focused = useOwnsChrome();
   const drives = useSharedValue(false);
   useEffect(() => {
     if (nested || !focused) return;
     // Back on this page: show the second row (or follow the content near the top).
-    resetOverlayHeader(Math.max(0, scrollY.get()));
+    resetOverlayHeader(sv, Math.max(0, scrollY.get()));
     drives.set(true);
-    const unregister = registerOverlayPage();
+    const unregister = registerOverlayPage(scope);
     return () => {
       drives.set(false);
       unregister();
     };
-  }, [nested, focused, scrollY, drives]);
+  }, [nested, focused, scrollY, drives, scope, sv]);
   const overlay = useOverlayHeaderActive();
   const rowsH = useOverlayHeaderRowsHeight();
   const insets = useSafeAreaInsets();
@@ -52,7 +54,7 @@ export const PageScrollView = forwardRef<ComponentRef<typeof ScrollView>, Props>
     if (drives.get()) {
       const maxY = Math.max(0, e.contentSize.height - e.layoutMeasurement.height);
       // Clamped, so the bounce at either end never moves the bar.
-      reportOverlayScroll(Math.min(Math.max(e.contentOffset.y, 0), maxY));
+      reportOverlayScroll(sv, Math.min(Math.max(e.contentOffset.y, 0), maxY));
     }
     // The furthest the page can scroll. The bounce past the end (the page
     // overshoots, then springs back up) is not a scroll up — if it reached

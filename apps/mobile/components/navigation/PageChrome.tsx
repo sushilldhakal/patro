@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { BottomDockHost } from "@/components/navigation/BottomDock";
 import { AppHeader } from "@/components/AppHeader";
 import { FloatingNavBar } from "@/components/FloatingNavBar";
+import { ChromeScopeProvider, createChromeScope } from "@/lib/chrome-scope";
 import { PanchangaTabsShell } from "@/components/panchanga/PanchangaTabsShell";
 
 /**
@@ -11,8 +12,9 @@ import { PanchangaTabsShell } from "@/components/panchanga/PanchangaTabsShell";
  * floating nav, so the whole page slides in as one card and a swipe-back shows
  * the page underneath exactly as it was — the native stack does the motion.
  */
-/** The pages under app/panchanga: every panchanga page but the daily one (the panchanga tab). */
+/** The pages under app/panchanga. */
 const PANCHANGA_PAGE_ROUTES = [
+  "panchanga/index",
   "panchanga/avakahada-chakra",
   "panchanga/chandra-grahan",
   "panchanga/chandrabala",
@@ -37,6 +39,7 @@ export const PAGE_CHROME_ROUTES: ReadonlySet<string> = new Set([
   "brahma-mana",
   "chandrakranti",
   "converter",
+  "dainikkranti",
   "documents",
   "gochar",
   "history",
@@ -44,22 +47,49 @@ export const PAGE_CHROME_ROUTES: ReadonlySet<string> = new Set([
   "jyotish/kundali-milan",
   "jyotish/rashifal",
   "kundali-milan",
+  "kundali/index",
+  "kundali/[profileId]",
+  "learn/index",
+  "learn/[slug]",
+  "learn/history",
+  "market",
   "more",
   "offline",
   "panchak-patro",
   "rashifal",
   "reminders",
   "ritu",
+  "sait/index",
   "sait/[category]",
   "shanti-vidhi",
   "sun-times",
   "suryakranti",
+  "vastu",
   "vivah-sait",
   "news",
   // The panchanga pages (tithi, choghadiya, graha asta, …) live here too, not in the panchanga
-  // tab's own stack: opened from home they slide in over home, so a swipe back shows home.
+  // tab: opened from home they slide in over home, so a swipe back shows home.
   ...PANCHANGA_PAGE_ROUTES,
 ]);
+
+/** The market's pages draw their own back bar (with a star beside the title), so they get only the floating bar. */
+export const BAR_ONLY_ROUTES: ReadonlySet<string> = new Set([
+  "watchlist",
+  "nepse/[symbol]",
+  "nepse/movers",
+  "nepse/most-traded",
+  "metals/[metal]",
+  "forex/[code]",
+]);
+
+export function BarOnlyChrome({ children }: { children: ReactNode }) {
+  return (
+    <View className="flex-1 bg-background" style={{ flex: 1 }}>
+      <View className="min-h-0 flex-1">{children}</View>
+      <FloatingNavBar />
+    </View>
+  );
+}
 
 /**
  * The native push only starts once the new screen's first render has committed. A full page is
@@ -78,20 +108,23 @@ function useMountAfterFirstFrame(): boolean {
 
 export function PageChrome({ routeName, children }: { routeName: string; children: ReactNode }) {
   const ready = useMountAfterFirstFrame();
+  const [scope] = useState(() => createChromeScope());
   return (
-    <View className="flex-1 bg-background" style={{ flex: 1 }}>
-      <AppHeader />
-      <View className="min-h-0 flex-1">
-        {ready ? (
-          // Panchanga pages scroll themselves, as they did in the panchanga tab: the shell stays plain views.
-          <PanchangaTabsShell routeName={routeName} stableTree={routeName.startsWith("panchanga/")}>
-            {children}
-          </PanchangaTabsShell>
-        ) : null}
+    <ChromeScopeProvider value={scope}>
+      <View className="flex-1 bg-background" style={{ flex: 1 }}>
+        <AppHeader />
+        <View className="min-h-0 flex-1">
+          {ready ? (
+            // Panchanga pages scroll themselves, as they did in the panchanga tab: the shell stays plain views.
+            <PanchangaTabsShell routeName={routeName} stableTree={/^(panchanga|kundali|learn)\//.test(routeName)}>
+              {children}
+            </PanchangaTabsShell>
+          ) : null}
+        </View>
+        {/* A page's dock (rashifal's wheel): over the page, under the tab bar. */}
+        <BottomDockHost />
+        <FloatingNavBar />
       </View>
-      {/* A page's dock (rashifal's wheel): over the page, under the tab bar. */}
-      <BottomDockHost />
-      <FloatingNavBar />
-    </View>
+    </ChromeScopeProvider>
   );
 }

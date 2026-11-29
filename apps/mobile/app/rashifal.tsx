@@ -18,7 +18,7 @@ import { RashiWheel } from "@/components/rashifal/RashiWheel";
 import { useTabletUi } from "@/lib/tablet-ui";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
 import { RashifalPersonalCard } from "@/components/rashifal/RashifalPersonalCard";
-import { RashifalProfileViewMenu } from "@/components/navigation/ProfileViewMenu";
+import { RashifalProfileSelect } from "@/components/navigation/ProfileSelect";
 import { usePageViewMenu } from "@/lib/page-view-menu";
 import { ErrorState, LoadingState } from "@/components/ui/States";
 import { useLocale } from "@/lib/i18n";
@@ -61,8 +61,7 @@ export default function RashifalScreen() {
   const loading = page.profile ? page.personal.status === "loading" : page.general.status === "loading";
   const error = page.profile ? page.personal.status === "error" : page.general.status === "error";
 
-  // Daily | weekly | monthly | yearly: the header's pinned tab bar, with icons. The profiles are
-  // the dropdown on the right of the header's second row (RashifalProfileViewMenu).
+  // Daily | weekly | monthly | yearly: the header's pinned tab bar, with icons.
   usePageViewMenu([
     {
       key: "period",
@@ -77,29 +76,49 @@ export default function RashifalScreen() {
     },
   ]);
 
+  // How the readings are worked out (gochar, ashtakavarga, sudarshana…): there for whoever asks.
+  const method = (
+    <>
+      <Pressable onPress={() => setMethodOpen((v) => !v)} accessibilityRole="button" className={rashifalClasses.methodToggle}>
+        <Text className={rashifalClasses.methodToggleText} style={nepaliTextStyle()}>
+          {t("rashifal.how_worked_out")}
+        </Text>
+        <Ionicons name={methodOpen ? "chevron-up" : "chevron-down"} size={16} color={colors.mutedForeground} />
+      </Pressable>
+      {methodOpen ? (
+        <View className="gap-3">
+          {!page.profile && page.copy.intro ? (
+            <Text className={rashifalClasses.intro} style={nepaliTextStyle()}>
+              {page.copy.intro}
+            </Text>
+          ) : null}
+          <Text className={rashifalClasses.methodNote} style={nepaliTextStyle()}>
+            {page.profile ? page.copy.personalMethodNote : page.copy.methodNote}
+          </Text>
+        </View>
+      ) : null}
+    </>
+  );
+
   return (
     <View style={{ flex: 1 }}>
     <AppShell title={t("nav.jyotish_rashifal")} showHeader={false}>
-      {/* The page starts at the date picker, like every dated page; the view menu holds the periods and profiles. */}
+      {/* The page starts at the date picker, like every dated page; the header holds the periods. */}
+      <PanchangaDateNav
+        date={date}
+        onDateChange={setDate}
+        todayAd={todayAd}
+        location={location}
+        onLocationChange={setLocation}
+        crossEraSubtitleOverride={page.rangeLabel}
+        onPrev={page.stepDate ? () => setDate(page.stepDate!(date, -1)) : undefined}
+        onNext={page.stepDate ? () => setDate(page.stepDate!(date, 1)) : undefined}
+        // No time here; daily and weekly pick a day, monthly a month, yearly a year.
+        precision={page.period === "monthly" ? "month" : page.period === "yearly" ? "year" : "day"}
+      />
       <View className="gap-5">
-        <View>
-          <PanchangaDateNav
-            date={date}
-            onDateChange={setDate}
-            todayAd={todayAd}
-            location={location}
-            onLocationChange={setLocation}
-            crossEraSubtitleOverride={page.rangeLabel}
-            onPrev={page.stepDate ? () => setDate(page.stepDate!(date, -1)) : undefined}
-            onNext={page.stepDate ? () => setDate(page.stepDate!(date, 1)) : undefined}
-            // No time here; daily and weekly pick a day, monthly a month, yearly a year.
-            precision={page.period === "monthly" ? "month" : page.period === "yearly" ? "year" : "day"}
-          />
-        </View>
-
-
-        {/* The profile list is in the header's view menu. */}
-        <RashifalProfileViewMenu selectedId={page.profile?.id ?? null} onSelect={page.selectProfile} />
+        {/* Whose reading: all signs or a saved profile. */}
+        <RashifalProfileSelect selectedId={page.profile?.id ?? null} onSelect={page.selectProfile} />
         {page.profileError ? (
           <Text className={rashifalClasses.profileError} style={nepaliTextStyle()}>
             {page.copy.missingBirthData}
@@ -112,10 +131,8 @@ export default function RashifalScreen() {
           <ErrorState message={page.copy.error} onRetry={page.profile ? page.personal.retry : page.general.retry} />
         ) : page.profile && page.personal.data ? (
           <View className={rashifalClasses.personalWrap}>
-            <Text className={rashifalClasses.methodNote} style={nepaliTextStyle()}>
-              {page.copy.personalMethodNote}
-            </Text>
             <RashifalPersonalCard name={page.profile.full_name} personal={page.personal.data} />
+            {method}
           </View>
         ) : page.general.status === "ready" ? (
           <View className={rashifalClasses.panel}>
@@ -135,25 +152,7 @@ export default function RashifalScreen() {
             ) : (
               <RashifalSignChooser signs={page.general.signs} period={page.period} />
             )}
-            {/* How the readings are worked out (gochar, ashtakavarga, sudarshana…): there for whoever asks. */}
-            <Pressable onPress={() => setMethodOpen((v) => !v)} accessibilityRole="button" className={rashifalClasses.methodToggle}>
-              <Text className={rashifalClasses.methodToggleText} style={nepaliTextStyle()}>
-                {t("rashifal.how_worked_out")}
-              </Text>
-              <Ionicons name={methodOpen ? "chevron-up" : "chevron-down"} size={16} color={colors.mutedForeground} />
-            </Pressable>
-            {methodOpen ? (
-              <View className="gap-3">
-                {page.copy.intro ? (
-                  <Text className={rashifalClasses.intro} style={nepaliTextStyle()}>
-                    {page.copy.intro}
-                  </Text>
-                ) : null}
-                <Text className={rashifalClasses.methodNote} style={nepaliTextStyle()}>
-                  {page.copy.methodNote}
-                </Text>
-              </View>
-            ) : null}
+            {method}
           </View>
         ) : (
           <Text className={cn("py-8", rashifalClasses.intro)} style={nepaliTextStyle()}>

@@ -1,12 +1,14 @@
 import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { useSaitPage } from "@vedic-patro/features/sait";
 import { withAlpha } from "@vedic-patro/design-tokens";
 import { saitClasses } from "@vedic-patro/design-tokens/classes/sait-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { AppShell } from "@/components/AppShell";
 import { SaitCeremonyLayout } from "@/components/sait/SaitCeremonyLayout";
-import { SaitProfileViewMenu } from "@/components/navigation/ProfileViewMenu";
+import { PageTabs } from "@/components/navigation/PageTabs";
+import { SaitProfileSelect } from "@/components/navigation/ProfileSelect";
 import { SaitSources, SuitabilityLegend } from "@vedic-patro/ui/kit/jyotish";
 import { SkeletonPulse } from "@/components/ui/SkeletonPulse";
 import { Text } from "@/components/ui/Text";
@@ -17,16 +19,40 @@ import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { usePatroYearBrowse } from "@/lib/use-patro-year-browse";
+import { SAIT_PAGES } from "@/lib/joined-pages";
 import { useSimhasthaSpans } from "@/lib/sait/simhastha";
 
-/** A sait ceremony — the app's drawing of `useSaitPage` (@vedic-patro/features). */
+/** A ceremony's page, or two ceremonies that belong together as tabs (lib/joined-pages). */
 export default function SaitCategoryScreen() {
   const { category } = useLocalSearchParams<{ category: string }>();
+  return <SaitTabs key={category} initial={category} />;
+}
+
+function SaitTabs({ initial }: { initial: string }) {
+  const { t } = useLocale();
+  const [href, setHref] = useState(`/sait/${initial}`);
+  const joined = SAIT_PAGES.find((p) => p.tabs.some((x) => x.href === href));
+  // Here, so the year stays when the tab changes.
+  const browse = usePatroYearBrowse();
+  return (
+    <>
+      {joined ? (
+        <PageTabs
+          options={joined.tabs.map((x) => ({ key: x.href, label: t(x.labelKey), navIcon: x.icon, active: x.href === href, onPress: () => setHref(x.href) }))}
+        />
+      ) : null}
+      <SaitCategory category={href.slice("/sait/".length)} browse={browse} />
+    </>
+  );
+}
+
+/** A sait ceremony — the app's drawing of `useSaitPage` (@vedic-patro/features). */
+function SaitCategory({ category, browse }: { category: string; browse: ReturnType<typeof usePatroYearBrowse> }) {
   const { t, lang, digits } = useLocale();
   const colors = useThemeColors();
   const verdictStyle = suitabilityStyle(colors);
   const { location, setLocation } = usePanchangaLocation();
-  const { era, setEra, year, setYear } = usePatroYearBrowse();
+  const { era, setEra, year, setYear } = browse;
   const page = useSaitPage(category, year, location.params);
   const { personalize } = page;
   // सिंहस्थ गुरु: say when Jupiter is in Simha this year, while the ceremony's rule for it is on.
@@ -88,7 +114,7 @@ export default function SaitCategoryScreen() {
       }
       profileControl={
         <>
-          <SaitProfileViewMenu selectedId={personalize.selectedProfile?.id ?? null} onSelect={personalize.setSelectedProfile} />
+          <SaitProfileSelect selectedId={personalize.selectedProfile?.id ?? null} onSelect={personalize.setSelectedProfile} />
           {personalize.selectedProfile ? <SuitabilityLegend counts={personalize.counts} /> : null}
         </>
       }

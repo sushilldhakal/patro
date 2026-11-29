@@ -32,6 +32,7 @@ import { panchangaPageClasses } from "@vedic-patro/design-tokens/classes/panchan
 import { usePageRefreshControl } from "@/components/ui/PageRefreshControl";
 import { useWindowReminder } from "@/components/reminders/use-window-reminder";
 import { resolveWindowKey } from "@/lib/notifications/window-key";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { useLocale } from "@/lib/i18n";
 import { Reveal } from "@/components/ui/Reveal";
 import { ScrollHero } from "@/components/ui/ScrollHero";
@@ -69,6 +70,7 @@ export default function PanchangaScreen() {
         className="flex-1 bg-background"
         contentContainerStyle={{ paddingBottom: navBottom, paddingHorizontal: pagePadH, paddingTop: pageTopPadding(isCompact) }}
       >
+        <PageBackBar title={t("ui.floating_nav.panchanga")} fallback="/hub/panchanga" />
         <ErrorState message={page.copy.error} onRetry={page.retry} />
       </ScrollView>
     );

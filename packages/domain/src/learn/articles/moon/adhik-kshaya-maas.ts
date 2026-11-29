@@ -40,8 +40,8 @@ export const adhikKshayaMaas: ArticleData = {
             {
               h: { ne: "क्षय मास", en: "Kṣaya māsa" },
               p: {
-                ne: "चान्द्र मासभित्र **दुई सङ्क्रान्ति परे** → एक मास घट्छ। `१४०`–`१९०` वर्षमा एक पटक।",
-                en: "A lunar month contains **two sankrantis** → a month is dropped. Once in `140`–`190` years.",
+                ne: "चान्द्र मासभित्र **दुई सङ्क्रान्ति परे** → एक मास घट्छ। `१९` देखि `१४१` वर्षको अन्तरमा।",
+                en: "A lunar month contains **two sankrantis** → a month is dropped. `19` to `141` years apart.",
               },
             },
           ],
@@ -115,8 +115,8 @@ export const adhikKshayaMaas: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "क्षय मास अत्यन्तै दुर्लभ छ — औसतमा `१४०` देखि `१९०` वर्षमा एक पटक। अधिक मास हरेक करिब तीन वर्षमा आउने कुरासँग तुलना गर्नुहोस्।",
-            en: "A kṣaya māsa is genuinely rare — on average once every `140` to `190` years. Compare that with an extra month roughly every three.",
+            ne: "क्षय मास अत्यन्तै दुर्लभ छ — सूर्य सिद्धान्तअनुसार वि.सं. १४०० देखि २४०० सम्म `२१` पटक मात्र, एकअर्काबीच `१९` देखि `१४१` वर्षको अन्तरमा। दृक् गणनाले त्यही अवधिमा `१०` पटक मात्र दिन्छ, र वर्ष वा महिना फरक पर्न सक्छ। अधिक मास हरेक करिब तीन वर्षमा आउने कुरासँग तुलना गर्नुहोस्।",
+            en: "A kṣaya māsa is genuinely rare — only `21` times from BS 1400 to 2400 by Surya Siddhanta, `19` to `141` years apart. Drik reckoning gives only `10` in the same span, and the year or month can differ. Compare that with an extra month roughly every three.",
           },
         },
         {

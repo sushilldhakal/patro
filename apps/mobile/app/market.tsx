@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   convertForex,
   lakhGrouped,
@@ -26,9 +25,11 @@ import {
   type MetalUnit,
 } from "@vedic-patro/features/home";
 import type { NepseQuote } from "@vedic-patro/api-client";
-import { brand, space, withAlpha } from "@vedic-patro/design-tokens";
+import { brand, withAlpha } from "@vedic-patro/design-tokens";
 import { Sheet } from "@vedic-patro/ui";
-import { __iconNode as ChevronLeftNode } from "lucide-react/dist/esm/icons/chevron-left";
+import { AppShell } from "@/components/AppShell";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
+import { PageTabs } from "@/components/navigation/PageTabs";
 import { __iconNode as GemNode } from "lucide-react/dist/esm/icons/gem";
 import { __iconNode as RepeatNode } from "lucide-react/dist/esm/icons/repeat";
 import { __iconNode as ArrowLeftRightNode } from "lucide-react/dist/esm/icons/arrow-left-right";
@@ -49,28 +50,24 @@ import { MostTradedCard, TopMoversCard } from "@/components/market/NepseCards";
 import { useWatchlist, type WatchKind } from "@/lib/watchlist";
 import { WideRow } from "@/components/ui/WideRow";
 import { Text } from "@/components/ui/Text";
+import { Segmented } from "@/components/ui/Segmented";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import { useNavBottomPadding, PAGE_HORIZONTAL_PADDING } from "@/lib/mobile-nav";
+import { PAGE_HORIZONTAL_PADDING } from "@/lib/mobile-nav";
 import { useThemeColors } from "@/lib/theme-context";
 
 type Tab = "metals" | "forex" | "shares";
 
 /**
- * The market: gold and silver, and foreign currency, as two tabs under a sticky header (back,
- * title, tabs). Each tab has a hero with the day's source, a calculator, and the day's rates.
+ * The market: gold and silver, foreign currency and shares, as tabs that stay while the page scrolls. Each tab has a hero with the day's source, a calculator, and the day's rates.
  */
 export default function MarketScreen() {
   const { t } = useLocale();
-  const router = useRouter();
   const colors = useThemeColors();
-  const insets = useSafeAreaInsets();
-  const navBottom = useNavBottomPadding(false);
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(
     params.tab === "forex" || params.tab === "shares" ? params.tab : "metals",
   );
-  const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   const tabs: { id: Tab; label: string; icon: LucideIconNode }[] = [
     { id: "metals", label: t("market.tab_metals"), icon: GemNode },
@@ -79,84 +76,14 @@ export default function MarketScreen() {
   ];
 
   return (
-    <View className="flex-1 bg-background">
-      {/* Outside the scroll, so the page never scrolls behind the status bar or the tabs. */}
-      <View
-        className="gap-3 border-b border-border bg-background px-2.5 pb-3"
-        style={{ paddingTop: insets.top + 4 }}
-      >
-        <View className="h-11 flex-row items-center justify-center">
-          <Pressable
-            onPress={back}
-            accessibilityRole="button"
-            accessibilityLabel={t("market.back")}
-            hitSlop={10}
-            className="absolute left-0 size-11 items-center justify-center rounded-full border border-border bg-card active:opacity-70"
-          >
-            <LucideNative
-              node={ChevronLeftNode}
-              size={28}
-              color={colors.foreground}
-              strokeWidth={2.2}
-            />
-          </Pressable>
-          <Text className="text-xl font-bold text-foreground">
-            {t("market.title")}
-          </Text>
-        </View>
-        <View className="flex-row rounded-full border border-border bg-card p-1">
-          {tabs.map((x) => {
-            const on = x.id === tab;
-            return (
-              <Pressable
-                key={x.id}
-                onPress={() => setTab(x.id)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-1 py-2.5 ${on ? "bg-secondary" : ""}`}
-              >
-                <LucideNative
-                  node={x.icon}
-                  size={16}
-                  color={on ? brand.offWhite : colors.mutedForeground}
-                  strokeWidth={2}
-                />
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.8}
-                  className={`shrink text-sm font-semibold ${on ? "text-secondary-foreground" : "text-muted-foreground"}`}
-                >
-                  {x.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "android" ? "height" : undefined}>
-      <ScrollView
-        contentInsetAdjustmentBehavior="never"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        automaticallyAdjustKeyboardInsets
-        contentContainerStyle={{
-          paddingTop: space.lg,
-          paddingBottom: navBottom + space["2xl"],
-        }}
-      >
-        <View className="gap-4 px-2.5">
-          {tab === "metals" ? (
-            <MetalsTab />
-          ) : tab === "forex" ? (
-            <ForexTab />
-          ) : (
-            <SharesTab />
-          )}
-        </View>
-      </ScrollView>
-      </KeyboardAvoidingView>
-    </View>
+    // iOS insets the scroll by itself; Android, drawn edge to edge, never resizes the window for the keyboard.
+    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "android" ? "height" : undefined}>
+      <AppShell title={t("market.title")} showHeader={false}>
+        <PageBackBar title={t("market.title")} fallback="/hub/tools" />
+        <PageTabs options={tabs.map((x) => ({ key: x.id, label: x.label, icon: x.icon, active: x.id === tab, onPress: () => setTab(x.id) }))} />
+        <View className="gap-4">{tab === "metals" ? <MetalsTab /> : tab === "forex" ? <ForexTab /> : <SharesTab />}</View>
+      </AppShell>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -235,39 +162,6 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
         <Text className="text-lg font-bold text-foreground">{title}</Text>
       </View>
       {children}
-    </View>
-  );
-}
-
-function Segmented<T extends string>({
-  value,
-  options,
-  onChange,
-}: {
-  value: T;
-  options: { id: T; label: string }[];
-  onChange: (v: T) => void;
-}) {
-  return (
-    <View className="flex-row rounded-full border border-border bg-background p-1">
-      {options.map((o) => {
-        const on = o.id === value;
-        return (
-          <Pressable
-            key={o.id}
-            onPress={() => onChange(o.id)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: on }}
-            className={`flex-1 items-center rounded-full py-2 ${on ? "bg-secondary" : ""}`}
-          >
-            <Text
-              className={`text-base font-semibold ${on ? "text-secondary-foreground" : "text-muted-foreground"}`}
-            >
-              {o.label}
-            </Text>
-          </Pressable>
-        );
-      })}
     </View>
   );
 }

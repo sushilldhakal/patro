@@ -5,10 +5,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/Text";
 import { AppNavIcon } from "@/components/icons/AppNavIcon";
 import { Ionicons } from "@/components/icons/Ionicons";
-import { FLOATING_NAV, isNavActive, normalizeMobilePathname } from "@/lib/mobile-nav";
+import { normalizeMobilePathname } from "@/lib/mobile-nav";
+import { HUB_BAR, isHubActive } from "@/lib/nav-hubs";
 import { getPanchangaSidebarSections } from "@vedic-patro/features/panchanga";
 import { resolveNavIcon } from "@vedic-patro/icons";
 import { sidebarHref } from "@/components/panchanga/PanchangaSidebarNav";
+import { isJoinedAway, joinedLabelKey, primaryHref } from "@/lib/joined-pages";
 import { useNavPress } from "@/lib/use-nav-press";
 import { useLocale } from "@/lib/i18n";
 import { requestOpenMenu } from "@/lib/menu-request";
@@ -26,7 +28,7 @@ import { haptics } from "@vedic-patro/ui/motion";
 export function AppSidebar({ mode }: { mode: Exclude<NavMode, "floating"> }) {
   const pathname = usePathname();
   const navPress = useNavPress();
-  const { t, pick } = useLocale();
+  const { t } = useLocale();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const wide = mode === "sidebar";
@@ -34,7 +36,7 @@ export function AppSidebar({ mode }: { mode: Exclude<NavMode, "floating"> }) {
   // The page's own group (hora → the daily tables, vivah → the ceremonies…), the same set the
   // floating bar switches to, so its neighbours are one tap away.
   const path = normalizeMobilePathname(pathname);
-  const inGroup = (href: string) => path === href || path.startsWith(`${href}/`);
+  const inGroup = (href: string) => primaryHref(path) === href || path === href || path.startsWith(`${href}/`);
   const sections = getPanchangaSidebarSections();
   const group =
     path === "/sait"
@@ -71,11 +73,11 @@ export function AppSidebar({ mode }: { mode: Exclude<NavMode, "floating"> }) {
       style={{ width: navSideWidth(mode), paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12, paddingLeft: insets.left }}
     >
       <ScrollView contentContainerClassName={wide ? "gap-1 px-3" : "gap-1 px-1.5"} showsVerticalScrollIndicator={false}>
-        {FLOATING_NAV.map((nav) => {
-          const active = isNavActive(pathname, nav.href);
+        {HUB_BAR.map((nav) => {
+          const active = isHubActive(path, nav.href);
           return item(
             nav.href,
-            pick(nav.ne, nav.en),
+            t(nav.tabKey),
             <AppNavIcon name={nav.icon} size={iconSize} color={active ? colors.foreground : colors.mutedForeground} />,
             active,
             () => navPress(nav.href),
@@ -91,12 +93,12 @@ export function AppSidebar({ mode }: { mode: Exclude<NavMode, "floating"> }) {
             >
               {t(group.titleKey)}
             </Text>
-            {group.items.map((entry) => {
+            {group.items.filter((entry) => !isJoinedAway(sidebarHref(entry))).map((entry) => {
               const href = sidebarHref(entry);
               const active = inGroup(href);
               return item(
                 `${group.id}:${entry.id}`,
-                t(entry.labelKey),
+                t(joinedLabelKey(href) ?? entry.labelKey),
                 <AppNavIcon name={resolveNavIcon(group.id, entry.id)} size={iconSize} color={active ? colors.foreground : colors.mutedForeground} />,
                 active,
                 () => navPress(href),

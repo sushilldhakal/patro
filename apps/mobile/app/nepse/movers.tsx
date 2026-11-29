@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { NEPSE_PERIODS, nepseNumber, useNepseMovers, type NepsePeriod } from "@vedic-patro/features/home";
 import { __iconNode as ListFilterNode } from "lucide-react/dist/esm/icons/list-filter";
 import { __iconNode as CalendarNode } from "lucide-react/dist/esm/icons/calendar";
-import { LargeTitlePage } from "@/components/market/LargeTitlePage";
+import { MarketListPage } from "@/components/market/MarketListPage";
 import { Change, FilterChip, OptionSheet, QuoteRow } from "@/components/market/MarketParts";
 import { RankingPage } from "@/components/market/NepseCards";
 import { useLocale } from "@/lib/i18n";
@@ -25,7 +25,7 @@ export default function NepseMoversScreen() {
   const periods = NEPSE_PERIODS.map((p) => ({ id: p, label: t(`market.period_${p}`) }));
   return (
     <View className="flex-1 bg-background">
-      <LargeTitlePage title={t("market.top_movers_title")} subtitle={t("market.top_movers_note")}>
+      <MarketListPage title={t("market.top_movers_title")} subtitle={t("market.top_movers_note")}>
         <RankingPage
           loading={movers.loading}
           empty={!movers.list.length}
@@ -49,7 +49,7 @@ export default function NepseMoversScreen() {
             />
           ))}
         </RankingPage>
-      </LargeTitlePage>
+      </MarketListPage>
       <OptionSheet open={sheet === "direction"} title={t("market.filter")} value={direction} options={directions} onChange={setDirection} onClose={() => setSheet(null)} />
       <OptionSheet open={sheet === "period"} title={t("market.timeframe")} value={period} options={periods} onChange={setPeriod} onClose={() => setSheet(null)} />
     </View>

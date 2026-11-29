@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
+import { useHeaderHasBack } from "@/lib/header-back";
 import { Text } from "@/components/ui/Text";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -21,6 +23,19 @@ export function PatroPageHeader({
   subtitle?: string;
   className?: string;
 }) {
+  // In the app the title sits in the top bar with the back key; only the line under it stays in the page.
+  if (useHeaderHasBack()) {
+    return (
+      <>
+        <PageBackBar title={title} fallback="/" />
+        {subtitle ? (
+          <Text className="mb-4 text-body text-muted-foreground" style={nepaliTextStyle(15)}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </>
+    );
+  }
   return (
     <View className={cn("mb-4", spec.pageHeaderRow, className)}>
       <View className="mt-0.5 shrink-0">{icon}</View>

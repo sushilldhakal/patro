@@ -133,7 +133,7 @@ export default function DayDetailScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <BackHeader title={t("ui.day.day_detail")} center={dateTitle} />
+      <BackHeader title={t("ui.day.day_detail")} date={dateTitle} />
       {/* The day picker's sheet only; the year line opens it. */}
       <PatroDayTimeHeader
         buttonless

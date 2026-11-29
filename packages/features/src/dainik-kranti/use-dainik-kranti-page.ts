@@ -266,15 +266,18 @@ export function useDainikKrantiPage({
   /* ── gochar, anchored to the month start so each planet's next entry covers the month ── */
   const gocharApiEra: "bs" | "ad" = adBrowse ? "ad" : "bs";
   const gocharAnchor = adBrowse ? (allDays[0]?.date_ad ?? null) : formatBsDateKey(year, month, 1);
+  // Null until the month is in: a guessed 30th does not exist in a 29-day month (Sentry PATRO-17).
+  const lastBsDay = allDays[allDays.length - 1]?.day;
   const gocharEnd = adBrowse
     ? (allDays[allDays.length - 1]?.date_ad ?? null)
-    : formatBsDateKey(year, month, allDays[allDays.length - 1]?.day ?? monthQ.data?.month_length ?? 30);
-  const gocharReady = Boolean(gocharAnchor && gocharEnd);
+    : lastBsDay
+      ? formatBsDateKey(year, month, lastBsDay)
+      : null;
 
   const gocharQ = useQuery({
     queryKey: gocharKeys.dayLegacy(gocharAnchor ?? "", gocharApiEra, params),
     queryFn: () => fetchGochar(gocharAnchor!, gocharApiEra, params),
-    enabled: gocharReady,
+    enabled: Boolean(gocharAnchor),
     staleTime: DAINIK_STALE_TIME,
   });
   const grahas = useMemo(
@@ -285,7 +288,7 @@ export function useDainikKrantiPage({
   const ingressQ = useQuery({
     queryKey: gocharKeys.ingressEra(gocharAnchor ?? "", gocharEnd ?? "", "patro", gocharApiEra, params),
     queryFn: () => fetchGocharIngress(gocharAnchor!, gocharEnd!, params, { level: "patro", era: gocharApiEra }),
-    enabled: gocharReady,
+    enabled: Boolean(gocharAnchor && gocharEnd),
     staleTime: DAINIK_STALE_TIME,
   });
   const events = useMemo(() => ingressQ.data?.events ?? [], [ingressQ.data]);
