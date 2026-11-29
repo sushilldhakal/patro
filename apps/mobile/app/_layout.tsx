@@ -112,10 +112,10 @@ Sentry.init({
     if (category === "console" || category === "fetch" || category === "xhr") return null;
     return breadcrumb;
   },
-  // A phone with no signal cannot resolve the host. That is not a defect in the app (PATRO-J).
+  // A phone with no signal cannot resolve the host. That is not a defect in the app (PATRO-J, PATRO-18).
   beforeSend(event) {
     const text = (event.exception?.values ?? []).map((value) => `${value.type ?? ""} ${value.value ?? ""}`).join("\n");
-    if (/UnknownHostException|Unable to resolve host|Network request failed/.test(text)) return null;
+    if (/UnknownHostException|Unable to resolve host|Network request failed|fetch failed: |NetworkError Network error: /.test(text)) return null;
     return event;
   },
 });

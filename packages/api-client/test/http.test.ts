@@ -61,6 +61,15 @@ test("could not connect → NetworkError, which is still a TypeError", async () 
   assert.ok(isNetworkError(err));
 });
 
+test("Expo's native fetch failure (a plain Error) is a NetworkError too", async () => {
+  globalThis.fetch = (async () => {
+    throw new Error("fetch failed: The network connection was lost.");
+  }) as typeof fetch;
+  const err = await requestJson("https://x", "/p").catch((e) => e);
+  assert.ok(isNetworkError(err));
+  assert.ok(err instanceof NetworkError);
+});
+
 test("a hung request times out with TimeoutError", async () => {
   globalThis.fetch = ((_url: string, init?: RequestInit) =>
     new Promise((_resolve, reject) => {

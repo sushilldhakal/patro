@@ -201,8 +201,14 @@ async function fromLocal<T>(ask: (local: LocalCalendar) => Promise<Record<string
   const spy = new Proxy(local, {
     get(target, key, receiver) {
       const value: unknown = Reflect.get(target, key, receiver);
-      if (typeof value === "function") method = String(key);
-      return value;
+      if (typeof value !== "function") return value;
+      method = String(key);
+      return (...args: unknown[]) => {
+        // kundali answers many routes: name the one that was asked.
+        const route = (args[0] as { route?: unknown } | undefined)?.route;
+        if (typeof route === "string") method = `${String(key)}:${route}`;
+        return Reflect.apply(value, target, args) as unknown;
+      };
     },
   });
   try {
