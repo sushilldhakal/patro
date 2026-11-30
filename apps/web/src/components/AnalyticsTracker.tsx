@@ -18,7 +18,8 @@ export function AnalyticsTracker() {
   useEffect(() => {
     if (lastSent.current === pathname) return;
     lastSent.current = pathname;
-    trackPageView(pathname);
+    // A family tree is private: which one was opened is not recorded.
+    trackPageView(pathname.replace(/^\/banshabali\/(?!join$).+/, "/banshabali/tree"));
   }, [pathname]);
 
   return null;

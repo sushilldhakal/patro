@@ -150,7 +150,15 @@ impl Normalizer {
             Value::Array(a) => Value::Array(a.iter().map(|x| self.value(x, None)).collect()),
             Value::Object(m) => Value::Object(
                 m.iter()
-                    .map(|(k, x)| (k.clone(), self.value(x, Some(k))))
+                    .map(|(k, x)| match x {
+                        // A day of the install report is "today" or before it, whenever this runs.
+                        Value::String(day)
+                            if k == "date" && m.contains_key("new_installations") =>
+                        {
+                            (k.clone(), json!(self.tag("day", day)))
+                        }
+                        _ => (k.clone(), self.value(x, Some(k))),
+                    })
                     .collect(),
             ),
             other => other.clone(),

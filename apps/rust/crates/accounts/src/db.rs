@@ -222,6 +222,182 @@ CREATE TABLE IF NOT EXISTS app_screen_usage (
     seconds INTEGER NOT NULL,
     PRIMARY KEY (day, hour, installation_id, screen)
 );
+
+-- Banshabali (family trees). Nothing here is deleted with the account that wrote it: a person's
+-- facts and the history of a tree belong to the family (see family::store::leave_all).
+CREATE TABLE IF NOT EXISTS family_trees (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    thar VARCHAR(80) DEFAULT '' NOT NULL,
+    gotra VARCHAR(80) DEFAULT '' NOT NULL,
+    kuldevata VARCHAR(120) DEFAULT '' NOT NULL,
+    multhalo VARCHAR(200) DEFAULT '' NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+);
+CREATE TABLE IF NOT EXISTS family_members (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    user_id VARCHAR(36) NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    role VARCHAR(16) NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    person_id VARCHAR(36),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    CONSTRAINT uq_family_members_tree_user UNIQUE (tree_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS ix_family_members_user_id ON family_members (user_id);
+-- A person's identity holds no facts, so trees that share an ancestor can point at one identity.
+CREATE TABLE IF NOT EXISTS family_identities (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    same_as VARCHAR(36),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+);
+CREATE TABLE IF NOT EXISTS family_people (
+    tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    person_id VARCHAR(36) NOT NULL REFERENCES family_identities (id),
+    father_id VARCHAR(36),
+    mother_id VARCHAR(36),
+    sib_order INTEGER NOT NULL,
+    facts TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    PRIMARY KEY (tree_id, person_id)
+);
+CREATE TABLE IF NOT EXISTS family_unions (
+    tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    a_id VARCHAR(36) NOT NULL,
+    b_id VARCHAR(36) NOT NULL,
+    position INTEGER NOT NULL,
+    PRIMARY KEY (tree_id, a_id, b_id)
+);
+CREATE TABLE IF NOT EXISTS family_changes (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    user_id VARCHAR(36) REFERENCES users (id) ON DELETE SET NULL,
+    user_name VARCHAR(120) NOT NULL,
+    op TEXT NOT NULL,
+    title VARCHAR(120) NOT NULL,
+    note VARCHAR(1000) NOT NULL,
+    base_version INTEGER,
+    status VARCHAR(12) NOT NULL,
+    delta TEXT,
+    reviewer_name VARCHAR(120),
+    reason VARCHAR(500),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    decided_at TIMESTAMP WITH TIME ZONE
+);
+CREATE INDEX IF NOT EXISTS ix_family_changes_tree_status ON family_changes (tree_id, status, created_at);
+CREATE INDEX IF NOT EXISTS ix_family_changes_user_id ON family_changes (user_id);
+CREATE TABLE IF NOT EXISTS family_invites (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    token_hash VARCHAR(64) NOT NULL,
+    role VARCHAR(16) NOT NULL,
+    person_id VARCHAR(36),
+    inviter_name VARCHAR(120) NOT NULL,
+    uses_left INTEGER NOT NULL,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_family_invites_token_hash ON family_invites (token_hash);
+CREATE INDEX IF NOT EXISTS ix_family_invites_tree_id ON family_invites (tree_id);
+ALTER TABLE family_trees ADD COLUMN IF NOT EXISTS visibility VARCHAR(12) NOT NULL DEFAULT 'private';
+ALTER TABLE family_trees ADD COLUMN IF NOT EXISTS discoverable BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS notices BOOLEAN NOT NULL DEFAULT TRUE;
+CREATE TABLE IF NOT EXISTS family_media (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    person_id VARCHAR(36),
+    user_id VARCHAR(36) REFERENCES users (id) ON DELETE SET NULL,
+    user_name VARCHAR(120) NOT NULL,
+    kind VARCHAR(12) NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    object_key VARCHAR(200) NOT NULL,
+    content_type VARCHAR(40) NOT NULL,
+    bytes INTEGER NOT NULL,
+    status VARCHAR(12) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_family_media_tree_id ON family_media (tree_id, person_id);
+-- Files whose rows are gone and whose objects are still to be deleted.
+CREATE TABLE IF NOT EXISTS family_media_gone (object_key VARCHAR(200) NOT NULL PRIMARY KEY);
+CREATE OR REPLACE FUNCTION family_media_forget() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN INSERT INTO family_media_gone (object_key) VALUES (OLD.object_key) ON CONFLICT DO NOTHING; RETURN OLD; END $$;
+CREATE OR REPLACE TRIGGER family_media_deleted AFTER DELETE ON family_media FOR EACH ROW EXECUTE FUNCTION family_media_forget();
+CREATE TABLE IF NOT EXISTS family_sources (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    user_id VARCHAR(36) REFERENCES users (id) ON DELETE SET NULL,
+    user_name VARCHAR(120) NOT NULL,
+    kind VARCHAR(16) NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    reference VARCHAR(300) NOT NULL,
+    note VARCHAR(2000) NOT NULL,
+    media_id VARCHAR(36) REFERENCES family_media (id) ON DELETE SET NULL,
+    status VARCHAR(12) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_family_sources_tree_id ON family_sources (tree_id);
+CREATE TABLE IF NOT EXISTS family_source_links (
+    source_id VARCHAR(36) NOT NULL REFERENCES family_sources (id) ON DELETE CASCADE,
+    person_id VARCHAR(36) NOT NULL,
+    field VARCHAR(12) NOT NULL,
+    PRIMARY KEY (source_id, person_id, field)
+);
+CREATE TABLE IF NOT EXISTS family_claims (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    person_id VARCHAR(36) NOT NULL,
+    user_id VARCHAR(36) NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    note VARCHAR(500) NOT NULL,
+    status VARCHAR(12) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_family_claims_tree_id ON family_claims (tree_id, status);
+CREATE TABLE IF NOT EXISTS family_private (
+    tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    person_id VARCHAR(36) NOT NULL,
+    user_id VARCHAR(36) NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    details TEXT NOT NULL,
+    shared BOOLEAN NOT NULL,
+    PRIMARY KEY (tree_id, person_id)
+);
+CREATE TABLE IF NOT EXISTS family_reports (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    user_id VARCHAR(36) REFERENCES users (id) ON DELETE SET NULL,
+    reason VARCHAR(1000) NOT NULL,
+    status VARCHAR(12) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_family_reports_status ON family_reports (status);
+CREATE TABLE IF NOT EXISTS family_blocks (
+    tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    user_id VARCHAR(36) NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    user_name VARCHAR(120) NOT NULL,
+    PRIMARY KEY (tree_id, user_id)
+);
+-- Two trees their families joined. Nothing is merged: a pair says two people are the same one, and
+-- can be ended.
+CREATE TABLE IF NOT EXISTS family_links (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    tree_a VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    tree_b VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
+    status VARCHAR(12) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_family_links_a ON family_links (tree_a);
+CREATE INDEX IF NOT EXISTS ix_family_links_b ON family_links (tree_b);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_family_links_open ON family_links (LEAST(tree_a, tree_b), GREATEST(tree_a, tree_b)) WHERE status <> 'ended';
+CREATE TABLE IF NOT EXISTS family_pairs (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    link_id VARCHAR(36) NOT NULL REFERENCES family_links (id) ON DELETE CASCADE,
+    person_a VARCHAR(36) NOT NULL,
+    person_b VARCHAR(36) NOT NULL,
+    by_a VARCHAR(120),
+    by_b VARCHAR(120),
+    status VARCHAR(12) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_family_pairs_link_id ON family_pairs (link_id);
 ";
 
 /// Creates the tables if they are missing; safe on every start.

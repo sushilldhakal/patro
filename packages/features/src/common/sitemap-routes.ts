@@ -34,6 +34,7 @@ export const SITEMAP_ROUTES: SitemapRoute[] = [
   { path: "/rashifal", get ne() { return tFor("ne", "nav.jyotish_rashifal"); }, get en() { return tFor("en", "nav.jyotish_rashifal"); }, icon: "sun", group: "jyotish" },
   { path: "/jyotish/kundali-milan", get ne() { return tFor("ne", "home_quick.kundali_milan_title"); }, get en() { return tFor("en", "home_quick.kundali_milan_title"); }, icon: "heart", group: "jyotish" },
   { path: "/vastu", get ne() { return tFor("ne", "nav.vastu"); }, get en() { return tFor("en", "nav.vastu"); }, icon: "compass", group: "tools" },
+  { path: "/banshabali", get ne() { return tFor("ne", "nav.banshabali"); }, get en() { return tFor("en", "nav.banshabali"); }, icon: "network", group: "tools" },
   { path: "/learn", get ne() { return tFor("ne", "nav.learn"); }, get en() { return tFor("en", "nav.learn"); }, icon: "book-open", group: "learn" },
   { path: "/documents", get ne() { return tFor("ne", "nav.documents"); }, get en() { return tFor("en", "nav.documents"); }, icon: "file-text", group: "tools" },
   { path: "/suryakranti", get ne() { return tFor("ne", "ui.mobile_drawer_nav.sun_times"); }, get en() { return tFor("en", "ui.mobile_drawer_nav.sun_times"); }, icon: "sunrise", group: "panchanga" },

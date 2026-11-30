@@ -16,6 +16,7 @@ const OWN_H1 = [
   "/terms",
   "/ritu",
   "/vastu",
+  "/banshabali",
   "/weather",
   "/news",
   "/verify-email",

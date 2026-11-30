@@ -33,7 +33,7 @@ enum Fetch {
 /// The HTTP client and the cached key sets.
 #[derive(Debug)]
 pub struct Providers {
-    http: reqwest::Client,
+    pub(crate) http: reqwest::Client,
     keys: Mutex<HashMap<&'static str, (Instant, JwkSet)>>,
 }
 

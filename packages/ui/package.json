@@ -37,17 +37,18 @@
     "@vedic-patro/domain": "*",
     "@vedic-patro/drawing": "*",
     "@vedic-patro/icons": "*",
-    "@vedic-patro/read-models": "*"
+    "@vedic-patro/read-models": "*",
+    "qrcode-generator": "^1.5.2"
   },
   "peerDependencies": {
+    "expo-haptics": "*",
     "nativewind": "*",
     "react": "*",
     "react-native": "*",
-    "react-native-svg": "*",
     "react-native-gesture-handler": "*",
     "react-native-reanimated": "*",
-    "react-native-worklets": "*",
-    "expo-haptics": "*"
+    "react-native-svg": "*",
+    "react-native-worklets": "*"
   },
   "peerDependenciesMeta": {
     "react-native": {

@@ -281,6 +281,8 @@ function shouldPersistQuery(query: { queryKey: readonly unknown[]; state: { stat
   if (query.state.status !== "success") return false;
   const [scope, sub] = query.queryKey;
   if (scope === "month") return false;
+  // A family tree is private: it is never written to the disk cache.
+  if (scope === "banshabali" || scope === "banshabali-invite") return false;
   if (scope === "panchanga" && sub === "year-wheel") return false;
   // The kundali bhava reference is 1.6 MB of fixed text and each at-time panchanga
   // ~120 KB for one instant: together they were 80% of a 2 MB cache that is read

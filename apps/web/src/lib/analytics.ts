@@ -14,11 +14,16 @@ function measurementId(): string | undefined {
   return id || undefined;
 }
 
+/** A family tree's address and its invitation token are private: the page is reported without them. */
+function pageView(path: string): Record<string, string> {
+  return path.startsWith("/banshabali") ? { page_path: path, page_location: window.location.origin + path } : { page_path: path };
+}
+
 function flushPendingPageViews(): void {
   if (!initialized || !window.gtag) return;
   while (pendingPageViews.length > 0) {
     const path = pendingPageViews.shift()!;
-    window.gtag("event", "page_view", { page_path: path });
+    window.gtag("event", "page_view", pageView(path));
   }
 }
 
@@ -79,7 +84,7 @@ export function trackPageView(path: string): void {
     return;
   }
 
-  window.gtag("event", "page_view", { page_path: path });
+  window.gtag("event", "page_view", pageView(path));
 }
 
 export function isAnalyticsEnabled(): boolean {

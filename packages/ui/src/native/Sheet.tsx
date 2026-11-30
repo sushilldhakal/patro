@@ -33,7 +33,7 @@ const SCRIM_OPACITY = 0.45;
  * sheet can be dragged down by its handle or title to dismiss. The back button and a tap on the
  * backdrop close it too. With Reduce Motion it only fades.
  */
-export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, fullHeight, placement, children, className, nativeClassName, testID }: SheetProps) {
+export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, fullHeight, onSave, saveLabel, saveDisabled, saveError, placement, children, className, nativeClassName, testID }: SheetProps) {
   /* Tablet (iPad, Android tablet): a narrow card in the middle, not a full-width sheet. */
   const tablet = useWindowDimensions().width >= breakpoints.md;
   const top = placement === "top" && !tablet;
@@ -100,7 +100,9 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, full
     <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} testID={testID}>
       {/* A modal is its own native root: gestures inside it need their own handler root. */}
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className={cn("flex-1", top ? "justify-start" : center ? "justify-center px-5" : "justify-end")}>
+        {/* A form scrolls its focused field above the keyboard by itself on iOS; Android, drawn edge to
+            edge, never resizes the window, so there the panel is lifted. */}
+        <KeyboardAvoidingView behavior={(Platform.OS === "ios") !== Boolean(onSave) ? "padding" : undefined} className={cn("flex-1", top ? "justify-start" : center ? "justify-center px-5" : "justify-end")}>
           {/* Colour and shape sit on plain views: NativeWind classes on a reanimated view are
               dropped, which left the panel see-through. */}
           {/* The backdrop is sized and coloured by plain styles: with classes it still came out
@@ -137,6 +139,19 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, full
                         ) : (
                           <View />
                         )}
+                        {onSave ? (
+                          <Pressable
+                            onPress={onSave}
+                            disabled={saveDisabled}
+                            accessibilityRole="button"
+                            accessibilityLabel={saveLabel}
+                            accessibilityState={{ disabled: saveDisabled }}
+                            hitSlop={8}
+                            className={cn("ml-auto min-h-11 justify-center rounded-full bg-secondary px-5 active:opacity-70", saveDisabled && "opacity-50")}
+                          >
+                            <Text className="text-sm font-semibold text-secondary-foreground">{saveLabel}</Text>
+                          </Pressable>
+                        ) : null}
                         {closeLabel ? (
                           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} className="p-1 active:opacity-70">
                             <Icon node={kitIcons.x} size="md" tone="muted" />
@@ -144,9 +159,10 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, full
                         ) : null}
                       </View>
                     ) : null}
+                    {saveError ? <Text className="pb-2 text-sm font-medium text-destructive">{saveError}</Text> : null}
                   </View>
                 </GestureDetector>
-                <ScrollView style={full ? { flex: 1 } : undefined} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+                <ScrollView style={full ? { flex: 1 } : undefined} keyboardShouldPersistTaps="handled" keyboardDismissMode={onSave ? "interactive" : "on-drag"} automaticallyAdjustKeyboardInsets={Boolean(onSave)}>
                   {children}
                 </ScrollView>
               </View>

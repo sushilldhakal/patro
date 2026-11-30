@@ -11,7 +11,9 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha512};
 use timescale::CivilDay;
 
-use crate::{catalog::CatalogError, r2_signing::R2Signing};
+use common::r2_signing::R2Signing;
+
+use crate::catalog::CatalogError;
 
 const DEFAULT_DOC_CACHE: &str =
     "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400";

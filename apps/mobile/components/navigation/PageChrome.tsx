@@ -72,8 +72,11 @@ export const PAGE_CHROME_ROUTES: ReadonlySet<string> = new Set([
   ...PANCHANGA_PAGE_ROUTES,
 ]);
 
-/** The market's pages draw their own back bar (with a star beside the title), so they get only the floating bar. */
+/** Pages that draw their own back bar (the market's, with a star beside the title; the family trees), so they get only the floating bar. */
 export const BAR_ONLY_ROUTES: ReadonlySet<string> = new Set([
+  "banshabali/index",
+  "banshabali/[treeId]",
+  "banshabali/join",
   "watchlist",
   "nepse/[symbol]",
   "nepse/movers",

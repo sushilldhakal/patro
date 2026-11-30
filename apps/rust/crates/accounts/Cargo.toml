@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 base64.workspace = true
 bcrypt.workspace = true
+common.workspace = true
 deadpool-postgres.workspace = true
 getrandom.workspace = true
 jiff.workspace = true

@@ -72,7 +72,12 @@ export function NotificationsRuntime() {
   useEffect(() => {
     if (Platform.OS === "web") return;
     const open = (response: Notifications.NotificationResponse) => {
-      const type = response.notification.request.content.data?.type;
+      const { type, url } = response.notification.request.content.data ?? {};
+      // A family tree's notice opens that tree, never another address.
+      if (type === "banshabali" && typeof url === "string" && /^\/banshabali\/[0-9a-f-]{36}$/.test(url)) {
+        router.push(url as never);
+        return;
+      }
       router.push((type === "rashifal" ? "/rashifal" : "/reminders") as never);
     };
     const sub = Notifications.addNotificationResponseReceivedListener(open);
