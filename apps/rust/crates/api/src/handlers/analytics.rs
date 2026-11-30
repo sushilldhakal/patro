@@ -8,7 +8,7 @@ use std::{collections::HashMap, net::SocketAddr, time::Instant};
 
 use accounts::{
     AccountError, Accounts,
-    analytics::{self, Report},
+    analytics::{self, By, Explore, Report},
 };
 use axum::{
     Extension,
@@ -163,7 +163,10 @@ async fn report(
     let country = headers.get("cf-ipcountry").and_then(|v| v.to_str().ok());
     let app_version = text(&b, "app_version");
     let os_version = text(&b, "os_version");
-    let city = headers.get("cf-ipcity").and_then(|v| v.to_str().ok());
+    // UTF-8 from Cloudflare ("São Paulo"), which `to_str` (ASCII only) would refuse.
+    let city = headers
+        .get("cf-ipcity")
+        .and_then(|v| std::str::from_utf8(v.as_bytes()).ok());
     let device_model = text(&b, "device_model");
     let timezone = text(&b, "timezone");
     let new = acc
@@ -341,8 +344,19 @@ fn days_param(q: &HashMap<String, String>, default: i64) -> Result<i64, Response
     }
 }
 
-/// `GET /v1/admin/analytics/installs/screens?days=&screen=`.
-pub async fn screens(
+/// `YYYY-MM-DD` as a query parameter, or its default.
+fn day_param(q: &HashMap<String, String>, key: &str, default: String) -> Result<String, Response> {
+    match q.get(key).filter(|v| !v.is_empty()) {
+        None => Ok(default),
+        Some(raw) => raw
+            .parse::<jiff::civil::Date>()
+            .map(|d| d.to_string())
+            .map_err(|_| detail(StatusCode::UNPROCESSABLE_ENTITY, "Not a date")),
+    }
+}
+
+/// `GET /v1/admin/analytics/installs/explore?from=&to=&by=&screen=&phone=&system=&location=&version=`.
+pub async fn explore(
     State(state): State<AppState>,
     AxumQuery(q): Q,
     headers: HeaderMap,
@@ -351,15 +365,27 @@ pub async fn screens(
     let run = async {
         let acc = layer(&state)?;
         admin(acc, &headers).await?;
-        let days = days_param(&q, 7)?;
-        let screen = q
-            .get("screen")
-            .map(String::as_str)
-            .filter(|s| !s.is_empty());
-        let out = acc
-            .analytics_screens(days, screen)
-            .await
-            .map_err(|e| error(&e))?;
+        let mut f = Explore::last_days(7);
+        f.from = day_param(&q, "from", f.from)?;
+        f.to = day_param(&q, "to", f.to)?;
+        let given = |key: &str| q.get(key).filter(|v| !v.is_empty()).cloned();
+        f.screen = given("screen");
+        f.phone = given("phone");
+        f.system = given("system");
+        f.version = given("version");
+        // `NP`, or `NP|Kathmandu`.
+        if let Some(location) = given("location") {
+            let (country, place) = location
+                .split_once('|')
+                .map_or((location.as_str(), None), |(c, p)| (c, Some(p.to_owned())));
+            f.country = Some(country.to_owned());
+            f.place = place;
+        }
+        if let Some(by) = given("by") {
+            f.by = By::parse(&by)
+                .ok_or_else(|| detail(StatusCode::UNPROCESSABLE_ENTITY, "Unknown grouping"))?;
+        }
+        let out = acc.analytics_explore(&f).await.map_err(|e| error(&e))?;
         Ok(no_store(json_status(
             StatusCode::OK,
             &out,

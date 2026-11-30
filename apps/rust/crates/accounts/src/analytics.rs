@@ -260,6 +260,138 @@ pub fn screens_of(body: &[u8]) -> Vec<ScreenUse> {
         .collect()
 }
 
+/// What the dashboard's table has one row per.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum By {
+    /// A screen's route.
+    Screen,
+    /// A phone model.
+    Phone,
+    /// Platform and major OS version.
+    System,
+    /// Country and city (or time zone).
+    Location,
+    /// App version.
+    Version,
+    /// A Nepal day.
+    Day,
+    /// An hour of the Nepal day.
+    Hour,
+    /// One install.
+    User,
+}
+
+impl By {
+    /// The dimension a query string names, if it is one.
+    #[must_use]
+    pub fn parse(name: &str) -> Option<Self> {
+        [
+            Self::Screen,
+            Self::Phone,
+            Self::System,
+            Self::Location,
+            Self::Version,
+            Self::Day,
+            Self::Hour,
+            Self::User,
+        ]
+        .into_iter()
+        .find(|by| by.name() == name)
+    }
+
+    /// Its name in the API.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Screen => "screen",
+            Self::Phone => "phone",
+            Self::System => "system",
+            Self::Location => "location",
+            Self::Version => "version",
+            Self::Day => "day",
+            Self::Hour => "hour",
+            Self::User => "user",
+        }
+    }
+
+    /// Its SQL in the `act` / `every` rows; a fixed list, never a caller's text.
+    const fn column(self) -> &'static str {
+        match self {
+            Self::Hour => "lpad(hour::text, 2, '0')",
+            Self::User => "left(id, 8)",
+            _ => self.name(),
+        }
+    }
+}
+
+/// The dashboard's slice: Nepal days `from` to `to`, and the filters that are set.
+#[derive(Debug, Clone)]
+pub struct Explore {
+    /// First Nepal day, `YYYY-MM-DD`.
+    pub from: String,
+    /// Last Nepal day.
+    pub to: String,
+    /// Today in Nepal.
+    pub today: String,
+    /// One screen's route.
+    pub screen: Option<String>,
+    /// One phone model.
+    pub phone: Option<String>,
+    /// `ios` or `ios 26`.
+    pub system: Option<String>,
+    /// A country code.
+    pub country: Option<String>,
+    /// A city (or time zone) of that country.
+    pub place: Option<String>,
+    /// One app version.
+    pub version: Option<String>,
+    /// What the table has one row per.
+    pub by: By,
+}
+
+impl Explore {
+    /// The last `n` Nepal days, unfiltered, by screen.
+    #[must_use]
+    pub fn last_days(n: i64) -> Self {
+        let today = nepal_now().date();
+        Self {
+            from: today.saturating_sub(days(n - 1)).to_string(),
+            to: today.to_string(),
+            today: today.to_string(),
+            screen: None,
+            phone: None,
+            system: None,
+            country: None,
+            place: None,
+            version: None,
+            by: By::Screen,
+        }
+    }
+}
+
+/// Everything installs did in the days asked for (`every`), and the filtered part (`act`). Opens reported
+/// by older app versions carry no screen; they still count as a user being active.
+const EXPLORE_CTE: &str = "\
+inst AS (SELECT installation_id AS id, platform, COALESCE(device_model, 'Unknown phone') AS phone, \
+  platform || ' ' || COALESCE(NULLIF(split_part(os_version, '.', 1), ''), '?') AS system, \
+  COALESCE(country_code, '??') AS country, COALESCE(city, timezone, '') AS place, \
+  COALESCE(app_version, '?') AS version, user_id IS NOT NULL AS signed_in, last_seen_at, \
+  to_char((first_seen_at AT TIME ZONE 'UTC') + interval '345 minutes', 'YYYY-MM-DD') AS first_day \
+  FROM app_installations), \
+did AS (SELECT installation_id AS id, day, hour::int AS hour, screen, views, seconds FROM app_screen_usage \
+  UNION ALL SELECT installation_id, to_char((created_at AT TIME ZONE 'UTC') + interval '345 minutes', 'YYYY-MM-DD'), \
+  extract(hour FROM (created_at AT TIME ZONE 'UTC') + interval '345 minutes')::int, NULL, 0, 0 \
+  FROM app_installation_events WHERE event_type IN ('first_open', 'app_open')), \
+every AS (SELECT did.id, did.day, did.hour, did.screen, did.views, did.seconds, i.platform, i.phone, i.system, \
+  i.country, i.place, i.country || '|' || i.place AS location, i.version, i.signed_in, i.last_seen_at, \
+  i.first_day, i.first_day BETWEEN p.from_day AND p.to_day AS is_new, p.today \
+  FROM did JOIN inst i ON i.id = did.id CROSS JOIN p WHERE did.day BETWEEN p.from_day AND p.to_day), \
+act AS (SELECT every.* FROM every CROSS JOIN p WHERE (p.screen IS NULL OR every.screen = p.screen) \
+  AND (p.phone IS NULL OR every.phone = p.phone) \
+  AND (p.system IS NULL OR every.system = p.system OR every.platform = p.system) \
+  AND (p.country IS NULL OR every.country = p.country) AND (p.place IS NULL OR every.place = p.place) \
+  AND (p.version IS NULL OR every.version = p.version))";
+
 fn nepal_now() -> jiff::Zoned {
     let offset = jiff::tz::Offset::from_seconds(NEPAL_OFFSET_S).unwrap_or(jiff::tz::Offset::UTC);
     Timestamp::now().to_zoned(TimeZone::fixed(offset))
@@ -411,111 +543,90 @@ impl Accounts {
         Ok(())
     }
 
-    /// Screen use over the last `n_days` Nepal days, all of it or one screen's.
+    /// The admin dashboard: totals, one point per day (per hour for a single day), one row per value of
+    /// `by`, and the values each filter offers, all for the same filtered slice.
     ///
     /// # Errors
     ///
     /// The database failed.
-    pub async fn analytics_screens(
-        &self,
-        n_days: i64,
-        screen: Option<&str>,
-    ) -> Result<Value, AccountError> {
-        let since = nepal_now()
-            .date()
-            .saturating_sub(days(n_days - 1))
-            .to_string();
+    pub async fn analytics_explore(&self, f: &Explore) -> Result<Value, AccountError> {
         let c = self.client().await?;
-        let filter = "day >= $1 AND ($2::text IS NULL OR screen = $2)";
-        let screens = c
-            .query(
-                "SELECT screen, sum(views), sum(seconds), count(DISTINCT installation_id) \
-                 FROM app_screen_usage WHERE day >= $1 GROUP BY screen ORDER BY 2 DESC, 3 DESC LIMIT 200",
-                &[&since],
-            )
+        let params: [&(dyn tokio_postgres::types::ToSql + Sync); 9] = [
+            &f.from, &f.to, &f.screen, &f.phone, &f.system, &f.country, &f.place, &f.version,
+            &f.today,
+        ];
+        let query = |select: String| {
+            let c = &c;
+            async move {
+                // Every query takes the same nine parameters, so name them all.
+                let sql = format!(
+                    "WITH p AS (SELECT $1::text AS from_day, $2::text AS to_day, $3::text AS screen, \
+                     $4::text AS phone, $5::text AS system, $6::text AS country, $7::text AS place, \
+                     $8::text AS version, $9::text AS today), {EXPLORE_CTE} {select}"
+                );
+                c.query(&sql, &params).await
+            }
+        };
+        let totals = query(
+            "SELECT count(DISTINCT id), count(DISTINCT id) FILTER (WHERE is_new), \
+             count(DISTINCT id) FILTER (WHERE signed_in), count(DISTINCT id) FILTER (WHERE day = today), \
+             COALESCE(sum(views), 0)::bigint, COALESCE(sum(seconds), 0)::bigint FROM act"
+                .to_owned(),
+        )
+        .await?;
+        let slot = if f.from == f.to {
+            "lpad(hour::text, 2, '0')"
+        } else {
+            "day"
+        };
+        let series = query(format!(
+            "SELECT {slot} AS slot, count(DISTINCT id), count(DISTINCT id) FILTER (WHERE first_day = day), \
+             COALESCE(sum(views), 0)::bigint, COALESCE(sum(seconds), 0)::bigint FROM act GROUP BY 1 ORDER BY 1"
+        ))
+        .await?;
+        let key = f.by.column();
+        let rows = query(format!(
+            "SELECT {key} AS key, count(DISTINCT id), count(DISTINCT id) FILTER (WHERE is_new), \
+             count(DISTINCT id) FILTER (WHERE signed_in), COALESCE(sum(views), 0)::bigint, \
+             COALESCE(sum(seconds), 0)::bigint, max(last_seen_at), mode() WITHIN GROUP (ORDER BY screen), \
+             mode() WITHIN GROUP (ORDER BY phone), mode() WITHIN GROUP (ORDER BY system), \
+             mode() WITHIN GROUP (ORDER BY location) \
+             FROM act WHERE {key} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 5 DESC LIMIT 300"
+        ))
+        .await?;
+        let mut options = serde_json::Map::new();
+        for by in [By::Screen, By::Phone, By::System, By::Location, By::Version] {
+            let column = by.column();
+            let values = query(format!(
+                "SELECT {column}, count(DISTINCT id) FROM every WHERE {column} IS NOT NULL \
+                 GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 300"
+            ))
             .await?;
-        let hours = c
-            .query(
-                &format!(
-                    "SELECT hour, sum(views), count(DISTINCT installation_id) FROM app_screen_usage \
-                     WHERE {filter} GROUP BY hour ORDER BY hour"
-                ),
-                &[&since, &screen],
-            )
-            .await?;
-        let by_day = c
-            .query(
-                &format!(
-                    "SELECT day, sum(views), sum(seconds), count(DISTINCT installation_id) FROM app_screen_usage \
-                     WHERE {filter} GROUP BY day ORDER BY day DESC"
-                ),
-                &[&since, &screen],
-            )
-            .await?;
-        let devices = c
-            .query(
-                &format!(
-                    "SELECT COALESCE(i.device_model, 'unknown'), i.platform, count(DISTINCT u.installation_id), sum(u.views) \
-                     FROM app_screen_usage u JOIN app_installations i USING (installation_id) \
-                     WHERE {filter} GROUP BY 1, 2 ORDER BY 4 DESC LIMIT 100"
-                ),
-                &[&since, &screen],
-            )
-            .await?;
-        let places = c
-            .query(
-                &format!(
-                    "SELECT COALESCE(i.country_code, '??'), COALESCE(i.city, i.timezone, 'unknown'), \
-                     count(DISTINCT u.installation_id), sum(u.views) \
-                     FROM app_screen_usage u JOIN app_installations i USING (installation_id) \
-                     WHERE {filter} GROUP BY 1, 2 ORDER BY 4 DESC LIMIT 100"
-                ),
-                &[&since, &screen],
-            )
-            .await?;
-        let phones = c
-            .query(
-                &format!(
-                    "SELECT left(i.installation_id, 8), COALESCE(i.device_model, 'unknown'), i.platform, i.os_version, \
-                     i.app_version, COALESCE(i.country_code, '??'), COALESCE(i.city, i.timezone, 'unknown'), \
-                     i.last_seen_at, sum(s.views)::bigint, sum(s.seconds)::bigint, \
-                     (array_agg(s.screen ORDER BY s.views DESC))[1:5] \
-                     FROM (SELECT installation_id, screen, sum(views) AS views, sum(seconds) AS seconds \
-                     FROM app_screen_usage WHERE {filter} GROUP BY 1, 2) s \
-                     JOIN app_installations i USING (installation_id) \
-                     GROUP BY i.installation_id, i.device_model, i.platform, i.os_version, i.app_version, \
-                     i.country_code, i.city, i.timezone, i.last_seen_at ORDER BY i.last_seen_at DESC LIMIT 100"
-                ),
-                &[&since, &screen],
-            )
-            .await?;
+            let list: Vec<Value> = values
+                .iter()
+                .map(|r| json!({"value": r.get::<_, String>(0), "users": r.get::<_, i64>(1)}))
+                .collect();
+            options.insert(by.name().to_owned(), Value::Array(list));
+        }
+        let t = &totals[0];
         Ok(json!({
-            "screens": screens.iter().map(|r| json!({
-                "screen": r.get::<_, String>(0), "views": r.get::<_, i64>(1),
-                "seconds": r.get::<_, i64>(2), "installs": r.get::<_, i64>(3),
+            "from": f.from, "to": f.to, "today": f.today,
+            "totals": {
+                "users": t.get::<_, i64>(0), "new": t.get::<_, i64>(1), "signed_in": t.get::<_, i64>(2),
+                "today": t.get::<_, i64>(3), "opens": t.get::<_, i64>(4), "seconds": t.get::<_, i64>(5),
+            },
+            "series": series.iter().map(|r| json!({
+                "slot": r.get::<_, String>(0), "users": r.get::<_, i64>(1), "new": r.get::<_, i64>(2),
+                "opens": r.get::<_, i64>(3), "seconds": r.get::<_, i64>(4),
             })).collect::<Vec<_>>(),
-            "hours": hours.iter().map(|r| json!({
-                "hour": r.get::<_, i16>(0), "views": r.get::<_, i64>(1), "installs": r.get::<_, i64>(2),
+            "rows": rows.iter().map(|r| json!({
+                "key": r.get::<_, String>(0), "users": r.get::<_, i64>(1), "new": r.get::<_, i64>(2),
+                "signed_in": r.get::<_, i64>(3), "opens": r.get::<_, i64>(4), "seconds": r.get::<_, i64>(5),
+                "last_seen": iso_utc(ts(r.get(6))),
+                "screen": r.get::<_, Option<String>>(7), "phone": r.get::<_, Option<String>>(8),
+                "system": r.get::<_, Option<String>>(9), "location": r.get::<_, Option<String>>(10),
             })).collect::<Vec<_>>(),
-            "days": by_day.iter().map(|r| json!({
-                "day": r.get::<_, String>(0), "views": r.get::<_, i64>(1),
-                "seconds": r.get::<_, i64>(2), "installs": r.get::<_, i64>(3),
-            })).collect::<Vec<_>>(),
-            "devices": devices.iter().map(|r| json!({
-                "model": r.get::<_, String>(0), "platform": r.get::<_, String>(1),
-                "installs": r.get::<_, i64>(2), "views": r.get::<_, i64>(3),
-            })).collect::<Vec<_>>(),
-            "places": places.iter().map(|r| json!({
-                "country": r.get::<_, String>(0), "place": r.get::<_, String>(1),
-                "installs": r.get::<_, i64>(2), "views": r.get::<_, i64>(3),
-            })).collect::<Vec<_>>(),
-            "phones": phones.iter().map(|r| json!({
-                "id": r.get::<_, String>(0), "model": r.get::<_, String>(1), "platform": r.get::<_, String>(2),
-                "os_version": r.get::<_, Option<String>>(3), "app_version": r.get::<_, Option<String>>(4),
-                "country": r.get::<_, String>(5), "place": r.get::<_, String>(6),
-                "last_seen": iso_utc(ts(r.get(7))), "views": r.get::<_, i64>(8),
-                "seconds": r.get::<_, i64>(9), "top": r.get::<_, Vec<String>>(10),
-            })).collect::<Vec<_>>(),
+            "options": options,
         }))
     }
 
