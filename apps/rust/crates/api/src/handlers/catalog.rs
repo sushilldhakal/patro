@@ -443,7 +443,7 @@ pub async fn asset_redirect(State(state): State<AppState>, Path(key): Path<Strin
     Response::builder()
         .status(StatusCode::FOUND)
         .header(axum::http::header::LOCATION, location)
-        // The phone may keep it an hour, inside a signed link's life (at least ttl - window, 2 h). Never a
+        // The phone may keep it an hour, inside a signed link's life (at least ttl - window, 6 h by default). Never a
         // shared cache: nginx serves stale copies while it refreshes, and handed out expired links (403).
         .header(axum::http::header::CACHE_CONTROL, "private, max-age=3600")
         .body(axum::body::Body::empty())
