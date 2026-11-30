@@ -19,8 +19,7 @@ function clientInitialLng(): Lang {
 setupI18n({
   bundles: { ne },
   language: clientInitialLng(),
-  // Undefined when the chunk is stale and the page is already reloading (Sentry PATRO-WEB-F): wait for the reload.
-  loadBundle: async () => (await import("@vedic-patro/i18n/web/en.json"))?.default ?? new Promise<never>(() => {}),
+  loadBundle: async () => (await import("@vedic-patro/i18n/web/en.json")).default,
 });
 
 export function ensureEnglishBundle(): Promise<void> {
