@@ -208,6 +208,20 @@ CREATE TABLE IF NOT EXISTS app_daily_sessions (
     sessions INTEGER NOT NULL,
     CONSTRAINT uq_app_daily_sessions_day_platform UNIQUE (day, platform)
 );
+
+ALTER TABLE app_installations ADD COLUMN IF NOT EXISTS device_model VARCHAR(64);
+ALTER TABLE app_installations ADD COLUMN IF NOT EXISTS city VARCHAR(64);
+ALTER TABLE app_installations ADD COLUMN IF NOT EXISTS timezone VARCHAR(64);
+
+CREATE TABLE IF NOT EXISTS app_screen_usage (
+    day VARCHAR(10) NOT NULL,
+    hour SMALLINT NOT NULL,
+    installation_id VARCHAR(36) NOT NULL,
+    screen VARCHAR(64) NOT NULL,
+    views INTEGER NOT NULL,
+    seconds INTEGER NOT NULL,
+    PRIMARY KEY (day, hour, installation_id, screen)
+);
 ";
 
 /// Creates the tables if they are missing; safe on every start.

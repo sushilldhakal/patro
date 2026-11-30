@@ -1,8 +1,8 @@
 /**
  * Canonical URLs: https://www.vedicpatro.com/privacy and /terms
  */
-export const LEGAL_UPDATED = "27 August 2026";
-export const LEGAL_UPDATED_NE = "२७ अगस्ट २०२६";
+export const LEGAL_UPDATED = "30 November 2026";
+export const LEGAL_UPDATED_NE = "३० नोभेम्बर २०२६";
 export const LEGAL_CONTACT_EMAIL = "vedicnepalpatro@gmail.com";
 export const LEGAL_SITE = "https://www.vedicpatro.com";
 
@@ -93,6 +93,10 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       {
         ne: "वेबसाइटमा मात्र पृष्ठ हेराइ मापन गर्न Google Analytics हुन सक्छ; मोबाइल एपमा छैन।",
         en: "The website may use Google Analytics only to measure page views. The mobile app does not.",
+      },
+      {
+        ne: "एपमा कुन पृष्ठ कति पटक र कति समय खोलियो, फोनको मोडेल, एप र प्रणालीको संस्करण, समय क्षेत्र र इन्टरनेट ठेगानाबाट आउने देश वा सहर हाम्रै सर्भरमा एप सुधार्न राखिन्छ, बनावटी इन्स्टल नम्बरसँग (साइन-इन हुँदा खातासँग जोडिएको)। पृष्ठको नाम मात्र पठाइन्छ; कुण्डली, जन्म विवरण, खोजेका शब्द वा GPS स्थान पठाइँदैन। पृष्ठको विवरण ९० दिनपछि मेटिन्छ।",
+        en: "To improve the app, our own server keeps which pages are opened, how often and for how long, with the phone's model, the app and system versions, the time zone, and the country or city that comes with the internet address, under a made-up install number (linked to your account while you are signed in). Only page names are sent: never kundali or birth details, search words or GPS location. Page use is deleted after 90 days.",
       },
     ],
   },

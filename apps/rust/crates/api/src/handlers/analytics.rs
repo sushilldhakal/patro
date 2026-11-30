@@ -57,6 +57,22 @@ const INSTALL_REPORT: &[Field] = &[
         default: Some("null"),
     },
     Field {
+        name: "device_model",
+        kind: Kind::OptStrLen {
+            min: 0,
+            max: Some(64),
+        },
+        default: Some("null"),
+    },
+    Field {
+        name: "timezone",
+        kind: Kind::OptStrLen {
+            min: 0,
+            max: Some(64),
+        },
+        default: Some("null"),
+    },
+    Field {
         name: "session_start",
         kind: Kind::Bool,
         default: Some("false"),
@@ -147,6 +163,9 @@ async fn report(
     let country = headers.get("cf-ipcountry").and_then(|v| v.to_str().ok());
     let app_version = text(&b, "app_version");
     let os_version = text(&b, "os_version");
+    let city = headers.get("cf-ipcity").and_then(|v| v.to_str().ok());
+    let device_model = text(&b, "device_model");
+    let timezone = text(&b, "timezone");
     let new = acc
         .record_seen(&Report {
             installation_id: &id,
@@ -154,6 +173,9 @@ async fn report(
             app_version: app_version.as_deref(),
             os_version: os_version.as_deref(),
             country_code: country,
+            city,
+            device_model: device_model.as_deref(),
+            timezone: timezone.as_deref(),
             user_id,
         })
         .await
@@ -193,7 +215,7 @@ pub async fn heartbeat(
         .unwrap_or_else(|r| r)
 }
 
-/// `POST /v1/analytics/install/ping`: live presence only; nothing is stored.
+/// `POST /v1/analytics/install/ping`: live presence, and the screens used since the last ping.
 pub async fn ping(
     State(state): State<AppState>,
     peer: Option<Extension<ConnectInfo<SocketAddr>>>,
@@ -203,7 +225,7 @@ pub async fn ping(
 ) -> Response {
     let started = Instant::now();
     let run = async {
-        layer(&state)?;
+        let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, PRESENCE_PING)?;
         let id = text(&b, "installation_id").unwrap_or_default();
         let platform = text(&b, "platform").unwrap_or_default();
@@ -219,6 +241,9 @@ pub async fn ping(
         if analytics::claim_once(&format!("install-ping:{id}"), analytics::PING_EVERY_S).await {
             analytics::record_presence(&id, &platform).await;
         }
+        acc.record_screens(&id, &analytics::screens_of(&bytes))
+            .await
+            .map_err(|e| error(&e))?;
         Ok(json_status(
             StatusCode::OK,
             &json!({"ok": true, "new": false}),
@@ -292,36 +317,67 @@ pub async fn overview(
     run.await.unwrap_or_else(|r: Response| r)
 }
 
+/// `days=` (1 to 366) or its default.
+fn days_param(q: &HashMap<String, String>, default: i64) -> Result<i64, Response> {
+    let Some(raw) = q.get("days") else {
+        return Ok(default);
+    };
+    let mut errors = Vec::new();
+    let parsed = crate::body::validate(
+        &Value::String(raw.clone()),
+        Kind::Int {
+            ge: Some(1),
+            le: Some(366),
+        },
+        &[json!("query"), json!("days")],
+        &mut errors,
+    );
+    match parsed.and_then(|v| v.as_i64()) {
+        Some(d) if errors.is_empty() => Ok(d),
+        _ => Err(detail_json(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            &Value::Array(errors),
+        )),
+    }
+}
+
+/// `GET /v1/admin/analytics/installs/screens?days=&screen=`.
+pub async fn screens(
+    State(state): State<AppState>,
+    AxumQuery(q): Q,
+    headers: HeaderMap,
+) -> Response {
+    let started = Instant::now();
+    let run = async {
+        let acc = layer(&state)?;
+        admin(acc, &headers).await?;
+        let days = days_param(&q, 7)?;
+        let screen = q
+            .get("screen")
+            .map(String::as_str)
+            .filter(|s| !s.is_empty());
+        let out = acc
+            .analytics_screens(days, screen)
+            .await
+            .map_err(|e| error(&e))?;
+        Ok(no_store(json_status(
+            StatusCode::OK,
+            &out,
+            &q,
+            &headers,
+            started,
+        )))
+    };
+    run.await.unwrap_or_else(|r: Response| r)
+}
+
 /// `GET /v1/admin/analytics/installs/daily?days=`.
 pub async fn daily(State(state): State<AppState>, AxumQuery(q): Q, headers: HeaderMap) -> Response {
     let started = Instant::now();
     let run = async {
         let acc = layer(&state)?;
         admin(acc, &headers).await?;
-        let days = match q.get("days") {
-            None => 30,
-            Some(raw) => {
-                let mut errors = Vec::new();
-                let parsed = crate::body::validate(
-                    &Value::String(raw.clone()),
-                    Kind::Int {
-                        ge: Some(1),
-                        le: Some(366),
-                    },
-                    &[json!("query"), json!("days")],
-                    &mut errors,
-                );
-                match parsed.and_then(|v| v.as_i64()) {
-                    Some(d) if errors.is_empty() => d,
-                    _ => {
-                        return Err(detail_json(
-                            StatusCode::UNPROCESSABLE_ENTITY,
-                            &Value::Array(errors),
-                        ));
-                    }
-                }
-            }
-        };
+        let days = days_param(&q, 30)?;
         let out = acc.analytics_daily(days).await.map_err(|e| error(&e))?;
         Ok(no_store(json_status(
             StatusCode::OK,

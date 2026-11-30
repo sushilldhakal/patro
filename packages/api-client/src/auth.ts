@@ -138,6 +138,20 @@ async function doRefresh(t: TokenStore, staleAccess: string | null): Promise<Ref
   return "refreshed";
 }
 
+/** Set once a fresh token reads as expired: from then on only the server decides. */
+let clockWrong = false;
+
+/** Whether a JWT's own `exp` has passed; a token that cannot be read is left to the server. */
+function expired(jwt: string): boolean {
+  try {
+    const payload = jwt.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/");
+    const exp = (JSON.parse(atob(payload)) as { exp?: unknown }).exp;
+    return typeof exp === "number" && exp * 1000 <= Date.now();
+  } catch {
+    return false;
+  }
+}
+
 /** Authenticated request with one refresh-and-retry on a 401. Returns the parsed JSON. */
 export async function authFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const send = (access: string | null) =>
@@ -149,7 +163,18 @@ export async function authFetch<T>(path: string, init: RequestInit = {}): Promis
       },
     });
 
-  const sentAccess = store().access;
+  let sentAccess = store().access;
+  // A token known to be over would only be answered 401 and the request sent twice: refresh first.
+  if (!clockWrong && sentAccess && store().refresh && expired(sentAccess)) {
+    // A refresh that fails here is tried again below, after the 401, with its usual rules.
+    const outcome = await refreshSession(sentAccess).catch(() => null);
+    const fresh = store().access;
+    if (outcome === "refreshed" && fresh) {
+      sentAccess = fresh;
+      // A brand-new token that reads as over means this device's clock is ahead, not the token old.
+      clockWrong = expired(fresh);
+    }
+  }
   let res = await send(sentAccess);
   if (res.status === 401 && (await refreshSession(sentAccess)) === "refreshed") {
     res = await send(store().access);

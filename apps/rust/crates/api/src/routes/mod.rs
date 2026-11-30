@@ -109,6 +109,7 @@ fn accounts() -> Router<AppState> {
         .route("/v1/admin/analytics/installs/daily", get(an::daily))
         .route("/v1/admin/analytics/installs/platforms", get(an::platforms))
         .route("/v1/admin/analytics/installs/live", get(an::live))
+        .route("/v1/admin/analytics/installs/screens", get(an::screens))
 }
 
 /// The offline Surya Siddhanta table: a lookup, no maths (see

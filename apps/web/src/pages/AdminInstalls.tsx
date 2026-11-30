@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ApiError, authFetch } from "@vedic-patro/api-client";
 import { Button } from "@/components/ui/button";
@@ -185,6 +186,200 @@ function DailyTable({ days }: { days: Day[] }) {
   );
 }
 
+type ScreenRow = { screen: string; views: number; seconds: number; installs: number };
+type Phone = {
+  id: string;
+  model: string;
+  platform: string;
+  os_version: string | null;
+  app_version: string | null;
+  country: string;
+  place: string;
+  last_seen: string;
+  views: number;
+  seconds: number;
+  top: string[];
+};
+type ScreenStats = {
+  screens: ScreenRow[];
+  hours: { hour: number; views: number; installs: number }[];
+  days: { day: string; views: number; seconds: number; installs: number }[];
+  devices: { model: string; platform: string; installs: number; views: number }[];
+  places: { country: string; place: string; installs: number; views: number }[];
+  phones: Phone[];
+};
+
+const RANGES = [1, 7, 30, 90] as const;
+
+/** 75 → "1m 15s". */
+function duration(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  return h ? `${h}h ${m}m` : m ? `${m}m ${seconds % 60}s` : `${seconds}s`;
+}
+
+type Column = { head: string; right?: boolean };
+/** A plain table of already formatted cells. */
+function PlainTable({ title, columns, rows }: { title: string; columns: Column[]; rows: { key: string; cells: React.ReactNode[] }[] }) {
+  return (
+    <section className="rounded-lg border bg-card p-4">
+      <h2 className="mb-2 text-base font-semibold">{title}</h2>
+      <div className="max-h-96 overflow-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {columns.map((c) => (
+                <TableHead key={c.head} className={c.right ? "text-right" : undefined}>
+                  {c.head}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={columns.length} className="text-muted-foreground">
+                  Nothing reported yet.
+                </TableCell>
+              </TableRow>
+            )}
+            {rows.map((row) => (
+              <TableRow key={row.key}>
+                {row.cells.map((cell, i) => (
+                  <TableCell key={columns[i]!.head} className={columns[i]!.right ? "text-right tabular-nums" : undefined}>
+                    {cell}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </section>
+  );
+}
+
+/** Which screens are used, when, how often, on which phones and from where; one screen at a time or all. */
+function ScreenUsePanel() {
+  const [days, setDays] = useState<number>(7);
+  const [screen, setScreen] = useState<string | null>(null);
+  const query = useQuery({
+    queryKey: ["admin", "installs", "screens", days, screen],
+    queryFn: () =>
+      authFetch<ScreenStats>(`${BASE}/screens?days=${days}${screen ? `&screen=${encodeURIComponent(screen)}` : ""}`),
+    placeholderData: keepPreviousData,
+    staleTime: 0,
+    retry: false,
+  });
+  const d = query.data;
+  const byHour = new Map(d?.hours.map((h) => [h.hour, h]));
+  const peak = Math.max(1, ...(d?.hours.map((h) => h.views) ?? []));
+  const n = (v: number) => v.toLocaleString("en");
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <SectionTitle>Screens people use</SectionTitle>
+        <div className="ml-auto flex gap-1">
+          {RANGES.map((r) => (
+            <Button key={r} size="sm" variant={r === days ? "default" : "outline"} aria-pressed={r === days} onClick={() => setDays(r)}>
+              {r === 1 ? "Today" : `${r} days`}
+            </Button>
+          ))}
+        </div>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        Page names only, from app updates that report them. Days and hours are Nepal time. Location is the country (and
+        city, when Cloudflare sends it, otherwise the phone's time zone) of the connection, not GPS. Kept 90 days.
+      </p>
+      {query.isError && <p className="text-sm text-destructive">Could not load screen use.</p>}
+      {screen && (
+        <div className="flex items-center gap-2 text-sm">
+          Showing only <code>{screen}</code>
+          <Button size="sm" variant="outline" onClick={() => setScreen(null)}>
+            Show all screens
+          </Button>
+        </div>
+      )}
+      <PlainTable
+        title="Screens (choose one to see its times, phones and places)"
+        columns={[{ head: "Screen" }, { head: "Opened", right: true }, { head: "Time", right: true }, { head: "Phones", right: true }]}
+        rows={(d?.screens ?? []).map((s) => ({
+          key: s.screen,
+          cells: [
+            <button
+              key="name"
+              type="button"
+              className={`text-left underline-offset-2 hover:underline ${s.screen === screen ? "font-semibold" : ""}`}
+              aria-pressed={s.screen === screen}
+              onClick={() => setScreen(s.screen === screen ? null : s.screen)}
+            >
+              {s.screen === "/" ? "/ (home)" : s.screen}
+            </button>,
+            n(s.views),
+            duration(s.seconds),
+            n(s.installs),
+          ],
+        }))}
+      />
+      <section className="rounded-lg border bg-card p-4">
+        <h2 className="mb-3 text-base font-semibold">When (hour of day, Nepal time)</h2>
+        <div className="flex h-32 items-end gap-1" role="img" aria-label="Screens opened by hour of day, Nepal time">
+          {Array.from({ length: 24 }, (_, hour) => {
+            const row = byHour.get(hour);
+            return (
+              <div key={hour} className="flex h-full flex-1 flex-col justify-end gap-1 text-center" title={`${hour}:00 — ${row?.views ?? 0} opened, ${row?.installs ?? 0} phones`}>
+                <div className="rounded-t bg-primary" style={{ height: `${((row?.views ?? 0) / peak) * 85}%` }} />
+                <div className="text-xs tabular-nums text-muted-foreground">{hour}</div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      <div className="grid gap-4 md:grid-cols-2">
+        <PlainTable
+          title="Device"
+          columns={[{ head: "Model" }, { head: "System" }, { head: "Phones", right: true }, { head: "Opened", right: true }]}
+          rows={(d?.devices ?? []).map((x) => ({ key: `${x.platform}:${x.model}`, cells: [x.model, x.platform, n(x.installs), n(x.views)] }))}
+        />
+        <PlainTable
+          title="Location"
+          columns={[{ head: "Country" }, { head: "City or time zone" }, { head: "Phones", right: true }, { head: "Opened", right: true }]}
+          rows={(d?.places ?? []).map((x) => ({ key: `${x.country}:${x.place}`, cells: [x.country, x.place, n(x.installs), n(x.views)] }))}
+        />
+      </div>
+      <PlainTable
+        title="By day"
+        columns={[{ head: "Day (Nepal)" }, { head: "Phones", right: true }, { head: "Opened", right: true }, { head: "Time", right: true }]}
+        rows={(d?.days ?? []).map((x) => ({ key: x.day, cells: [x.day, n(x.installs), n(x.views), duration(x.seconds)] }))}
+      />
+      <PlainTable
+        title="Latest phones"
+        columns={[
+          { head: "Last opened" },
+          { head: "Phone" },
+          { head: "Location" },
+          { head: "App" },
+          { head: "Opened", right: true },
+          { head: "Time", right: true },
+          { head: "Most used screens" },
+        ]}
+        rows={(d?.phones ?? []).map((p) => ({
+          key: p.id,
+          cells: [
+            new Date(p.last_seen).toLocaleString(),
+            `${p.model} (${p.platform} ${p.os_version ?? ""}) #${p.id}`,
+            `${p.place}, ${p.country}`,
+            p.app_version ?? "—",
+            n(p.views),
+            duration(p.seconds),
+            p.top.join(", "),
+          ],
+        }))}
+      />
+    </div>
+  );
+}
+
 export function AdminInstalls() {
   const { user, loading: authLoading } = useAuth();
   const query = useQuery({
@@ -240,6 +435,8 @@ export function AdminInstalls() {
       {query.error && <p className="text-sm text-destructive">Could not refresh. Showing the last numbers.</p>}
 
       <LivePanel />
+
+      <ScreenUsePanel />
 
       <SectionTitle>Installs</SectionTitle>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

@@ -199,8 +199,70 @@ pub struct Report<'a> {
     pub os_version: Option<&'a str>,
     /// Cloudflare's country header.
     pub country_code: Option<&'a str>,
+    /// Cloudflare's city header, when the zone sends it.
+    pub city: Option<&'a str>,
+    /// The phone's model name ("iPhone 15", "SM-A176B").
+    pub device_model: Option<&'a str>,
+    /// The phone's IANA time zone.
+    pub timezone: Option<&'a str>,
     /// The signed-in account, if a valid token came along.
     pub user_id: Option<String>,
+}
+
+/// What one install did on one screen since its last ping.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScreenUse {
+    /// The route's template, never an id: `/kundali/[profileId]`.
+    pub screen: String,
+    /// Times it was opened.
+    pub views: i32,
+    /// Seconds it was on screen.
+    pub seconds: i32,
+}
+
+/// Screens one ping may carry.
+const MAX_SCREENS: usize = 40;
+/// Days of screen use kept.
+const USAGE_KEEP_DAYS: i64 = 90;
+/// Nepal's offset: the usage tables' days and hours are Nepal's.
+const NEPAL_OFFSET_S: i32 = 20_700;
+
+/// The `screens` of a ping body; anything malformed is left out, never refused.
+#[must_use]
+pub fn screens_of(body: &[u8]) -> Vec<ScreenUse> {
+    let Ok(value) = serde_json::from_slice::<Value>(body) else {
+        return Vec::new();
+    };
+    let Some(list) = value.get("screens").and_then(Value::as_array) else {
+        return Vec::new();
+    };
+    let number = |v: &Value, key: &str, max: i64| {
+        v.get(key)
+            .and_then(Value::as_i64)
+            .map_or(0, |n| i32::try_from(n.clamp(0, max)).unwrap_or(0))
+    };
+    list.iter()
+        .take(MAX_SCREENS)
+        .filter_map(|v| {
+            let screen = v.get("screen")?.as_str()?;
+            let shaped = screen.starts_with('/')
+                && screen.len() <= 64
+                && screen
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "/-_[].".contains(c));
+            let one = ScreenUse {
+                screen: screen.to_owned(),
+                views: number(v, "views", 500),
+                seconds: number(v, "seconds", 3600),
+            };
+            (shaped && one.views + one.seconds > 0).then_some(one)
+        })
+        .collect()
+}
+
+fn nepal_now() -> jiff::Zoned {
+    let offset = jiff::tz::Offset::from_seconds(NEPAL_OFFSET_S).unwrap_or(jiff::tz::Offset::UTC);
+    Timestamp::now().to_zoned(TimeZone::fixed(offset))
 }
 
 /// Which install events a query reads.
@@ -222,6 +284,9 @@ impl Accounts {
         let at = now();
         let app_version = clip(r.app_version, 32);
         let os_version = clip(r.os_version, 32);
+        let model = clip(r.device_model, 64);
+        let city = clip(r.city, 64);
+        let timezone = clip(r.timezone, 64);
         let country = r.country_code.unwrap_or("").trim().to_uppercase();
         let country = (country.chars().count() == 2
             && country.chars().all(char::is_alphabetic)
@@ -241,9 +306,9 @@ impl Accounts {
                 let inserted = tx
                     .execute(
                         "INSERT INTO app_installations (id, installation_id, platform, app_version, os_version, \
-                         country_code, user_id, is_active, first_seen_at, last_seen_at) \
-                         VALUES ($1, $2, $3, $4, $5, $6, $7, true, $8, $8) ON CONFLICT (installation_id) DO NOTHING",
-                        &[&new_id(), &r.installation_id, &r.platform, &app_version, &os_version, &country, &r.user_id, &sys(at)],
+                         country_code, user_id, is_active, first_seen_at, last_seen_at, device_model, city, timezone) \
+                         VALUES ($1, $2, $3, $4, $5, $6, $7, true, $8, $8, $9, $10, $11) ON CONFLICT (installation_id) DO NOTHING",
+                        &[&new_id(), &r.installation_id, &r.platform, &app_version, &os_version, &country, &r.user_id, &sys(at), &model, &city, &timezone],
                     )
                     .await?;
                 if inserted == 0 {
@@ -265,8 +330,10 @@ impl Accounts {
                 tx.execute(
                     "UPDATE app_installations SET platform = $2, app_version = COALESCE($3, app_version), \
                      os_version = COALESCE($4, os_version), country_code = COALESCE($5, country_code), \
-                     user_id = COALESCE($6, user_id), is_active = true, last_seen_at = $7 WHERE installation_id = $1",
-                    &[&r.installation_id, &r.platform, &app_version, &os_version, &country, &r.user_id, &sys(at)],
+                     user_id = COALESCE($6, user_id), is_active = true, last_seen_at = $7, \
+                     device_model = COALESCE($8, device_model), city = COALESCE($9, city), \
+                     timezone = COALESCE($10, timezone) WHERE installation_id = $1",
+                    &[&r.installation_id, &r.platform, &app_version, &os_version, &country, &r.user_id, &sys(at), &model, &city, &timezone],
                 )
                 .await?;
             }
@@ -298,6 +365,158 @@ impl Accounts {
         )
         .await?;
         Ok(())
+    }
+
+    /// Adds an install's screen use to the Nepal hour it is now; an unknown install adds nothing.
+    ///
+    /// # Errors
+    ///
+    /// The database failed.
+    pub async fn record_screens(
+        &self,
+        installation_id: &str,
+        screens: &[ScreenUse],
+    ) -> Result<(), AccountError> {
+        if screens.is_empty() {
+            return Ok(());
+        }
+        let at = nepal_now();
+        let day = at.date().to_string();
+        let hour = i16::from(at.hour());
+        let c = self.client().await?;
+        for s in screens {
+            c.execute(
+                "INSERT INTO app_screen_usage (day, hour, installation_id, screen, views, seconds) \
+                 SELECT $1::text, $2::smallint, $3::text, $4::text, $5::int, $6::int \
+                 WHERE EXISTS (SELECT 1 FROM app_installations WHERE installation_id = $3) \
+                 ON CONFLICT (day, hour, installation_id, screen) DO UPDATE SET \
+                 views = app_screen_usage.views + EXCLUDED.views, \
+                 seconds = app_screen_usage.seconds + EXCLUDED.seconds",
+                &[
+                    &day,
+                    &hour,
+                    &installation_id,
+                    &s.screen,
+                    &s.views,
+                    &s.seconds,
+                ],
+            )
+            .await?;
+        }
+        if claim_once("screen-usage-prune", 86_400).await {
+            let oldest = at.date().saturating_sub(days(USAGE_KEEP_DAYS)).to_string();
+            c.execute("DELETE FROM app_screen_usage WHERE day < $1", &[&oldest])
+                .await?;
+        }
+        Ok(())
+    }
+
+    /// Screen use over the last `n_days` Nepal days, all of it or one screen's.
+    ///
+    /// # Errors
+    ///
+    /// The database failed.
+    pub async fn analytics_screens(
+        &self,
+        n_days: i64,
+        screen: Option<&str>,
+    ) -> Result<Value, AccountError> {
+        let since = nepal_now()
+            .date()
+            .saturating_sub(days(n_days - 1))
+            .to_string();
+        let c = self.client().await?;
+        let filter = "day >= $1 AND ($2::text IS NULL OR screen = $2)";
+        let screens = c
+            .query(
+                "SELECT screen, sum(views), sum(seconds), count(DISTINCT installation_id) \
+                 FROM app_screen_usage WHERE day >= $1 GROUP BY screen ORDER BY 2 DESC, 3 DESC LIMIT 200",
+                &[&since],
+            )
+            .await?;
+        let hours = c
+            .query(
+                &format!(
+                    "SELECT hour, sum(views), count(DISTINCT installation_id) FROM app_screen_usage \
+                     WHERE {filter} GROUP BY hour ORDER BY hour"
+                ),
+                &[&since, &screen],
+            )
+            .await?;
+        let by_day = c
+            .query(
+                &format!(
+                    "SELECT day, sum(views), sum(seconds), count(DISTINCT installation_id) FROM app_screen_usage \
+                     WHERE {filter} GROUP BY day ORDER BY day DESC"
+                ),
+                &[&since, &screen],
+            )
+            .await?;
+        let devices = c
+            .query(
+                &format!(
+                    "SELECT COALESCE(i.device_model, 'unknown'), i.platform, count(DISTINCT u.installation_id), sum(u.views) \
+                     FROM app_screen_usage u JOIN app_installations i USING (installation_id) \
+                     WHERE {filter} GROUP BY 1, 2 ORDER BY 4 DESC LIMIT 100"
+                ),
+                &[&since, &screen],
+            )
+            .await?;
+        let places = c
+            .query(
+                &format!(
+                    "SELECT COALESCE(i.country_code, '??'), COALESCE(i.city, i.timezone, 'unknown'), \
+                     count(DISTINCT u.installation_id), sum(u.views) \
+                     FROM app_screen_usage u JOIN app_installations i USING (installation_id) \
+                     WHERE {filter} GROUP BY 1, 2 ORDER BY 4 DESC LIMIT 100"
+                ),
+                &[&since, &screen],
+            )
+            .await?;
+        let phones = c
+            .query(
+                &format!(
+                    "SELECT left(i.installation_id, 8), COALESCE(i.device_model, 'unknown'), i.platform, i.os_version, \
+                     i.app_version, COALESCE(i.country_code, '??'), COALESCE(i.city, i.timezone, 'unknown'), \
+                     i.last_seen_at, sum(s.views)::bigint, sum(s.seconds)::bigint, \
+                     (array_agg(s.screen ORDER BY s.views DESC))[1:5] \
+                     FROM (SELECT installation_id, screen, sum(views) AS views, sum(seconds) AS seconds \
+                     FROM app_screen_usage WHERE {filter} GROUP BY 1, 2) s \
+                     JOIN app_installations i USING (installation_id) \
+                     GROUP BY i.installation_id, i.device_model, i.platform, i.os_version, i.app_version, \
+                     i.country_code, i.city, i.timezone, i.last_seen_at ORDER BY i.last_seen_at DESC LIMIT 100"
+                ),
+                &[&since, &screen],
+            )
+            .await?;
+        Ok(json!({
+            "screens": screens.iter().map(|r| json!({
+                "screen": r.get::<_, String>(0), "views": r.get::<_, i64>(1),
+                "seconds": r.get::<_, i64>(2), "installs": r.get::<_, i64>(3),
+            })).collect::<Vec<_>>(),
+            "hours": hours.iter().map(|r| json!({
+                "hour": r.get::<_, i16>(0), "views": r.get::<_, i64>(1), "installs": r.get::<_, i64>(2),
+            })).collect::<Vec<_>>(),
+            "days": by_day.iter().map(|r| json!({
+                "day": r.get::<_, String>(0), "views": r.get::<_, i64>(1),
+                "seconds": r.get::<_, i64>(2), "installs": r.get::<_, i64>(3),
+            })).collect::<Vec<_>>(),
+            "devices": devices.iter().map(|r| json!({
+                "model": r.get::<_, String>(0), "platform": r.get::<_, String>(1),
+                "installs": r.get::<_, i64>(2), "views": r.get::<_, i64>(3),
+            })).collect::<Vec<_>>(),
+            "places": places.iter().map(|r| json!({
+                "country": r.get::<_, String>(0), "place": r.get::<_, String>(1),
+                "installs": r.get::<_, i64>(2), "views": r.get::<_, i64>(3),
+            })).collect::<Vec<_>>(),
+            "phones": phones.iter().map(|r| json!({
+                "id": r.get::<_, String>(0), "model": r.get::<_, String>(1), "platform": r.get::<_, String>(2),
+                "os_version": r.get::<_, Option<String>>(3), "app_version": r.get::<_, Option<String>>(4),
+                "country": r.get::<_, String>(5), "place": r.get::<_, String>(6),
+                "last_seen": iso_utc(ts(r.get(7))), "views": r.get::<_, i64>(8),
+                "seconds": r.get::<_, i64>(9), "top": r.get::<_, Vec<String>>(10),
+            })).collect::<Vec<_>>(),
+        }))
     }
 
     async fn count(
@@ -547,5 +766,31 @@ pub fn py_round(x: f64) -> f64 {
         r - x.signum()
     } else {
         r
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ScreenUse, screens_of};
+
+    #[test]
+    fn screens_keep_routes_and_drop_the_rest() {
+        let body = br#"{"screens": [
+            {"screen": "/kundali/[profileId]", "views": 2, "seconds": 99999},
+            {"screen": "no-slash", "views": 1},
+            {"screen": "/x?name=someone", "views": 1},
+            {"screen": "/idle", "views": -4, "seconds": 0},
+            {"views": 3}, 7
+        ]}"#;
+        assert_eq!(
+            screens_of(body),
+            vec![ScreenUse {
+                screen: "/kundali/[profileId]".to_owned(),
+                views: 2,
+                seconds: 3600
+            }]
+        );
+        assert_eq!(screens_of(b"not json").len(), 0);
+        assert_eq!(screens_of(b"{}").len(), 0);
     }
 }
