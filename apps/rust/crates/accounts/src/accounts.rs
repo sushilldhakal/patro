@@ -488,6 +488,7 @@ impl Accounts {
         tx.execute("DELETE FROM users WHERE id = $1", &[&user.id])
             .await?;
         tx.commit().await?;
+        self.sweep_media().await;
         Ok(())
     }
 

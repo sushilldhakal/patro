@@ -1,38 +1,38 @@
 # Google Play Data safety
 
-Play Console → App content → Data safety.
+Play Console → App content → Data safety. Every row below: processed ephemerally **No** (location: **Yes**), and users **can choose** unless it says Required.
 
-**Does your app collect or share any of the required user data types?** Yes  
-**Is all user data collected by your app encrypted in transit?** Yes (HTTPS)  
-**Do you provide a way for users to request that their data is deleted?** Yes — in-app Account → Delete account, and https://www.vedicpatro.com/privacy
+- Collects or shares user data: **Yes**
+- Encrypted in transit: **Yes**
+- A way to request deletion: **Yes**, in-app Account → Delete account, and https://www.vedicpatro.com/privacy
 
-## Collected (not shared with other companies for their use)
+| Category | Data type | Collected | Shared | Purposes |
+| --- | --- | --- | --- | --- |
+| Location | Approximate location | Yes | No | App functionality |
+| Location | Precise location | Yes | No | App functionality |
+| Personal info | Name | Yes | No | App functionality, Account management |
+| Personal info | Email address | Yes | No | App functionality, Account management, Developer communications |
+| Personal info | User IDs | Yes | No | App functionality, Account management |
+| Personal info | Address | Yes | No | App functionality (Banshabali, one's own) |
+| Personal info | Phone number | Yes | No | App functionality (Banshabali, one's own) |
+| Personal info | Other info | Yes | No | App functionality (birth dates, gender, gotra, relatives) |
+| Health and fitness | Health info | Yes | No | App functionality (Banshabali, one's own blood group) |
+| Photos and videos | Photos | Yes | No | App functionality (Banshabali) |
+| Files and docs | Files and docs | Yes | No | App functionality (Banshabali) |
+| Calendar | Calendar events | Yes | No | App functionality (events the user imports) |
+| App activity | App interactions | Yes, Required | Yes (Meta: install and app opens) | Analytics; shared for Advertising or marketing |
+| App activity | Other user-generated content | Yes | No | App functionality |
+| App info and performance | Crash logs | Yes, Required | No (Sentry is a service provider) | Analytics |
+| App info and performance | Diagnostics | Yes, Required | Yes (Meta: device model, OS and app version) | Analytics; shared for Advertising or marketing |
+| Device or other IDs | Device or other IDs | Yes | No | App functionality (notification token), Analytics (made-up install number) |
 
-| Data type | Collected | Shared | Required | Purpose | Encrypted in transit |
-| --- | --- | --- | --- | --- | --- |
-| Email | Yes | No* | Optional (account) | App functionality | Yes |
-| Name | Yes | No | Optional | App functionality | Yes |
-| User IDs | Yes | No | Optional | App functionality | Yes |
-| Other user-generated content (kundali profiles) | Yes | No | Optional | App functionality | Yes |
-| Approximate location | Yes | No | Optional | App functionality | Yes |
-| Precise location | Yes | No | Optional | App functionality | Yes |
-
-\* Sign-in with Google / Facebook / Apple sends an identifier to that provider so they can authenticate; it is not “sold” or used for ads.
+Banshabali sharing with relatives or the public is the user's own action, and R2, Sentry, Maileroo and Expo are service providers: neither counts as "shared".
 
 ## Not collected
 
-Personal info beyond the table, financial, health, messages, photos, files, calendar, contacts, app activity / analytics, web browsing, app info and performance diagnostics, device IDs for advertising.
+Financial info, messages, audio, video, contacts (address book), web browsing, race, politics, religion, installed apps. The advertising ID is blocked (AD_ID).
 
-## Security practices
+- **Camera:** live sky overlay only; nothing is saved or sent. **Microphone:** blocked. **Motion / compass:** on the device only.
+- Photos come from the system picker, so READ_MEDIA_IMAGES stays blocked.
 
-- Data is encrypted in transit (TLS).
-- Users can request deletion (in-app + email vedicnepalpatro@gmail.com).
-- Independent security review: No.
-
-## Camera / microphone / motion
-
-- **Camera:** live sky overlay in Aakash Gochar only. Do **not** declare photos or video as collected. Nothing is saved or uploaded.
-- **Microphone:** blocked in the Android manifest. Do not declare audio.
-- **Motion / compass:** on-device only for pointing the sky. Do not declare as collected.
-
-See `permissions-review.md` for the App Review walkthrough.
+See `permissions-review.md`.
