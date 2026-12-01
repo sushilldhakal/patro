@@ -266,7 +266,7 @@ fn no_store(mut response: Response) -> Response {
 }
 
 /// `_admin`: the admin key, or a signed-in, verified account in `ADMIN_EMAILS`.
-async fn admin(acc: &Accounts, headers: &HeaderMap) -> Result<(), Response> {
+pub(crate) async fn admin(acc: &Accounts, headers: &HeaderMap) -> Result<(), Response> {
     let config = acc.config();
     if config.admin_api_key.is_none() && config.admin_emails.is_empty() {
         return Err(detail(StatusCode::NOT_FOUND, "Not found"));

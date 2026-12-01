@@ -53,6 +53,9 @@ const Kundali = lazyRoute(() => import("./pages/Kundali"), "Kundali");
 const KundaliDetail = lazyRoute(() => import("./pages/KundaliDetail"), "KundaliDetail");
 const KundaliMilan = lazyRoute(() => import("./pages/KundaliMilan"), "KundaliMilan");
 const Rashifal = lazyRoute(() => import("./pages/Rashifal"), "Rashifal");
+const Banshabali = lazyRoute(() => import("./pages/Banshabali"), "Banshabali");
+const BanshabaliTree = lazyRoute(() => import("./pages/Banshabali"), "BanshabaliTree");
+const BanshabaliJoin = lazyRoute(() => import("./pages/Banshabali"), "BanshabaliJoin");
 const Vastu = lazyRoute(() => import("./pages/Vastu"), "Vastu");
 const More = lazyRoute(() => import("./pages/More"), "More");
 const Documents = lazyRoute(() => import("./pages/Documents"), "Documents");
@@ -82,6 +85,7 @@ const Account = lazyRoute(() => import("./pages/Account"), "Account");
 const Settings = lazyRoute(() => import("./pages/Settings"), "Settings");
 const VerifyEmail = lazyRoute(() => import("./pages/VerifyEmail"), "VerifyEmail");
 const ResetPassword = lazyRoute(() => import("./pages/ResetPassword"), "ResetPassword");
+const AdminBanshabali = lazyRoute(() => import("./pages/AdminBanshabali"), "AdminBanshabali");
 const AdminInstalls = lazyRoute(() => import("./pages/AdminInstalls"), "AdminInstalls");
 const Privacy = lazyRoute(() => import("./pages/Legal"), "Privacy");
 const Terms = lazyRoute(() => import("./pages/Legal"), "Terms");
@@ -224,6 +228,9 @@ const rashifalRoute = createRoute({
   component: Rashifal,
 });
 const vastuRoute = createRoute({ getParentRoute: () => rootRoute, path: "/vastu", component: Vastu });
+const banshabaliRoute = createRoute({ getParentRoute: () => rootRoute, path: "/banshabali", component: Banshabali });
+const banshabaliJoinRoute = createRoute({ getParentRoute: () => rootRoute, path: "/banshabali/join", component: BanshabaliJoin });
+const banshabaliTreeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/banshabali/$treeId", component: BanshabaliTree });
 const moreRoute = createRoute({ getParentRoute: () => rootRoute, path: "/more", component: More });
 const documentsRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -365,6 +372,7 @@ const accountRoute = createRoute({ getParentRoute: () => rootRoute, path: "/acco
 const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/account/settings", component: Settings });
 const verifyEmailRoute = createRoute({ getParentRoute: () => rootRoute, path: "/verify-email", component: VerifyEmail });
 const resetPasswordRoute = createRoute({ getParentRoute: () => rootRoute, path: "/reset-password", component: ResetPassword });
+const adminBanshabaliRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin/banshabali", component: AdminBanshabali });
 const adminInstallsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin/installs", component: AdminInstalls });
 const privacyRoute = createRoute({ getParentRoute: () => rootRoute, path: "/privacy", component: Privacy });
 const termsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/terms", component: Terms });
@@ -408,6 +416,9 @@ const routeTree = rootRoute.addChildren([
   dainikKrantiNeLegacyRoute,
   shantiVidhiRoute,
   vastuRoute,
+  banshabaliRoute,
+  banshabaliJoinRoute,
+  banshabaliTreeRoute,
   moreRoute,
   documentsRoute,
   documentDetailRoute,
@@ -424,6 +435,7 @@ const routeTree = rootRoute.addChildren([
   accountRoute,
   settingsRoute,
   adminInstallsRoute,
+  adminBanshabaliRoute,
   verifyEmailRoute,
   resetPasswordRoute,
   privacyRoute,

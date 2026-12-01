@@ -482,9 +482,12 @@ impl Accounts {
     ///
     /// The database failed.
     pub async fn delete_account(&self, user: &User) -> Result<(), AccountError> {
-        let c = self.client().await?;
-        c.execute("DELETE FROM users WHERE id = $1", &[&user.id])
+        let mut c = self.client().await?;
+        let tx = c.transaction().await?;
+        crate::family::store::leave_all(&tx, &user.id).await?;
+        tx.execute("DELETE FROM users WHERE id = $1", &[&user.id])
             .await?;
+        tx.commit().await?;
         Ok(())
     }
 

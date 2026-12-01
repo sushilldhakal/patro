@@ -142,6 +142,7 @@ export const HUBS: readonly Hub[] = [
           { href: "/weather", labelKey: "sidebar_nav.items.weather.label", icon: "cloud-sun" },
           { href: "/places", labelKey: "ui.settings.saved_places", ion: "location-outline" },
           { href: "/account/events", labelKey: "ui.hubs.my_events", ion: "calendar-outline" },
+          { href: "/banshabali", labelKey: "nav.banshabali", icon: "network" },
         ],
       },
       {

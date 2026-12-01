@@ -152,6 +152,22 @@ impl Accounts {
         .await;
     }
 
+    /// A notice about a family tree: what happened, and the way to it.
+    pub async fn send_notice(&self, to: &str, title: &str, intro: &str, path: &str) {
+        let url = format!("{}{path}", self.config.frontend_url);
+        let text = format!("{title}\n\n{intro}\n\n{url}");
+        let html = wrap(
+            &escape(title),
+            &escape(intro).replace('\n', "<br>"),
+            "Vedic Patro",
+            &url,
+            "You can turn these emails off in the family tree's members list.",
+        );
+        // A name with a line break must not become a header.
+        let subject: String = title.chars().filter(|c| !c.is_control()).collect();
+        self.send(to, &subject, &text, &html, None).await;
+    }
+
     /// A calendar invitation (or its cancellation).
     pub async fn send_event_invite(&self, invite: &Invite) {
         let (method, word) = if invite.cancelled {

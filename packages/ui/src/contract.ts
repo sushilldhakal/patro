@@ -255,6 +255,12 @@ export type SheetProps = StyleProps & {
   /** The panel fills the screen height (a full-screen picker) instead of sizing to its content.
       Phone bottom sheets only; a tablet stays a centred card. */
   fullHeight?: boolean;
+  /** A form: Save stays in the fixed header, and the fields scroll clear of the keyboard. */
+  onSave?: () => void;
+  saveLabel?: string;
+  saveDisabled?: boolean;
+  /** Why the form cannot be saved, under the header. */
+  saveError?: string | null;
   /** Edge the panel starts from (default "bottom"). */
   placement?: "bottom" | "top" | "center";
   children?: ReactNode;

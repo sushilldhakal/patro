@@ -1,0 +1,97 @@
+import { useState } from "react";
+import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { Network } from "lucide-react";
+import { useFamilyJoin, useFamilyList, useFamilyTree } from "@vedic-patro/features/banshabali";
+import { LEGAL_SITE } from "@vedic-patro/domain/identity/legal-copy";
+import { useLocale } from "@vedic-patro/i18n/react";
+import { FamilyJoinView, FamilyListView, FamilyPicture, FamilyTree, type FamilyPlatform } from "@vedic-patro/ui/kit/family";
+import { AuthDialog } from "@/components/auth/AuthDialog";
+import { PageHeader, PageShell } from "@/components/PageShell";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { isBrowser } from "@/lib/browser";
+import { pickFamilyFile } from "@/lib/pick-family-file";
+import { useRouteLoading } from "@/lib/route-loading";
+import { useSearchToken } from "@/lib/use-search-token";
+
+function useSignIn() {
+  const { user, loading } = useAuth();
+  const [open, setOpen] = useState(false);
+  useRouteLoading(loading);
+  return { userId: user?.id ?? null, loading, ask: () => setOpen(true), dialog: <AuthDialog open={open} onOpenChange={setOpen} initialMode="login" /> };
+}
+
+/** Hands an invitation to the phone's share sheet, else copies it. */
+async function share(text: string, url: string): Promise<boolean> {
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    await navigator.share({ text, url }).catch(() => undefined);
+    return false;
+  }
+  await navigator.clipboard.writeText(text);
+  return true;
+}
+
+const platform: FamilyPlatform = {
+  Picture: FamilyPicture,
+  open: (url) => void window.open(url, "_blank", "noopener"),
+  pickFile: pickFamilyFile,
+};
+
+/** The reader's family trees. */
+export function Banshabali() {
+  const { t } = useLocale();
+  const navigate = useNavigate();
+  const signIn = useSignIn();
+  const page = useFamilyList({ userId: signIn.userId, onOpen: (treeId) => void navigate({ to: "/banshabali/$treeId", params: { treeId } }) });
+  return (
+    <PageShell showRelatedLinks={false}>
+      <PageHeader icon={<Network className="size-6" />} title={t("banshabali.title")} />
+      <div className="mx-auto max-w-2xl">{signIn.loading ? null : <FamilyListView page={page} onSignIn={signIn.ask} />}</div>
+      {signIn.dialog}
+    </PageShell>
+  );
+}
+
+/** One family tree. A connected family's tree is another address: its page starts afresh. */
+export function BanshabaliTree() {
+  const { treeId } = useParams({ strict: false }) as { treeId: string };
+  return <TreePage key={treeId} treeId={treeId} />;
+}
+
+function TreePage({ treeId }: { treeId: string }) {
+  const { t } = useLocale();
+  const navigate = useNavigate();
+  const signIn = useSignIn();
+  const { person } = useSearch({ strict: false }) as { person?: string };
+  const page = useFamilyTree({ treeId, userId: signIn.userId, startAt: person ?? null, onGone: () => void navigate({ to: "/banshabali" }), onOpenTree: (id) => void navigate({ to: "/banshabali/$treeId", params: { treeId: id } }) });
+  return (
+    <PageShell showRelatedLinks={false} className="pb-4">
+      <h1 className="mb-3 text-xl font-semibold text-foreground">{page.data?.name ?? t("banshabali.title")}</h1>
+      <div className="relative flex h-[calc(100dvh-15rem)] min-h-[28rem] flex-col lg:h-[calc(100dvh-11rem)]">
+        {signIn.loading ? null : <FamilyTree page={page} platform={platform} onShare={share} onSignIn={signIn.ask} siteUrl={isBrowser ? window.location.origin : LEGAL_SITE} />}
+      </div>
+      {signIn.dialog}
+    </PageShell>
+  );
+}
+
+/** An opened invitation link. */
+export function BanshabaliJoin() {
+  const { t } = useLocale();
+  const navigate = useNavigate();
+  const signIn = useSignIn();
+  const token = useSearchToken() ?? "";
+  const page = useFamilyJoin({
+    token,
+    userId: signIn.userId,
+    onJoined: (treeId, person) => void navigate({ to: "/banshabali/$treeId", params: { treeId }, search: (person ? { person } : {}) as never, replace: true }),
+  });
+  return (
+    <PageShell showRelatedLinks={false}>
+      <h1 className="mb-3 text-xl font-semibold text-foreground">{t("banshabali.join_title")}</h1>
+      <div className="mx-auto max-w-lg">
+        {signIn.loading ? null : <FamilyJoinView page={page} onSignIn={signIn.ask} onHome={() => void navigate({ to: "/banshabali" })} />}
+      </div>
+      {signIn.dialog}
+    </PageShell>
+  );
+}

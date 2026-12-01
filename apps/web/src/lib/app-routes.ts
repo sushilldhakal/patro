@@ -64,6 +64,7 @@ export const ROUTES: RouteMeta[] = [
   { id: "rashifal", path: "/jyotish/rashifal", seoKey: "seo.routes.rashifal", sitemap: { changefreq: "daily", priority: "0.75" }, prerender: true },
   { id: "more", path: "/more", noindex: true },
   { id: "vastu", path: "/vastu", seoKey: "seo.routes.vastu", sitemap: { changefreq: "monthly", priority: "0.7" }, prerender: true },
+  { id: "banshabali", path: "/banshabali", seoKey: "seo.routes.banshabali", sitemap: { changefreq: "monthly", priority: "0.6" }, prerender: true },
   { id: "learn", path: "/learn", seoKey: "seo.routes.learn", sitemap: { changefreq: "weekly", priority: "0.8" }, prerender: true },
   { id: "learn-article", path: "/learn/$slug" },
   { id: "documents", path: "/documents", seoKey: "seo.routes.documents", sitemap: { changefreq: "weekly", priority: "0.7" }, prerender: true },
@@ -82,6 +83,7 @@ export const ROUTES: RouteMeta[] = [
   { id: "settings", path: "/account/settings", seoKey: "seo.routes.settings", noindex: true, prerender: true },
   { id: "verify-email", path: "/verify-email", seoKey: "seo.routes.verify_email", noindex: true, prerender: true },
   { id: "reset-password", path: "/reset-password", seoKey: "seo.routes.reset_password", noindex: true, prerender: true },
+  { id: "admin-banshabali", path: "/admin/banshabali", noindex: true },
   { id: "admin-installs", path: "/admin/installs", noindex: true },
   { id: "privacy", path: "/privacy", seoKey: "seo.routes.privacy", sitemap: { changefreq: "monthly", priority: "0.3" }, prerender: true },
   { id: "terms", path: "/terms", seoKey: "seo.routes.terms", sitemap: { changefreq: "monthly", priority: "0.3" }, prerender: true },
@@ -98,9 +100,9 @@ export const PRERENDER_EXTRA_PATHS: string[] = ROUTES.filter((r) => r.prerender 
 
 const STATIC_NOINDEX_PATHS = new Set(ROUTES.filter((r) => r.noindex).map((r) => r.path));
 
-/** True for exact noindex routes above, plus any /kundali/:id (dynamic, per-user). */
+/** True for exact noindex routes above, plus any /kundali/:id or /banshabali/:id (dynamic, private). */
 export function isNoindexPath(pathname: string): boolean {
-  return STATIC_NOINDEX_PATHS.has(pathname) || /^\/kundali\/[^/]+/.test(pathname);
+  return STATIC_NOINDEX_PATHS.has(pathname) || /^\/(kundali|banshabali)\/[^/]+/.test(pathname);
 }
 
 // ---------------------------------------------------------------------------

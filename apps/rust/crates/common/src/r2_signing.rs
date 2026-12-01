@@ -18,7 +18,7 @@ const SERVICE: &str = "s3";
 /// The credentials and bucket, from `R2_S3_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and
 /// `R2_SECRET_ACCESS_KEY` (a read-only key for the bucket).
 #[derive(Debug, Clone)]
-pub(crate) struct R2Signing {
+pub struct R2Signing {
     host: String,
     bucket: String,
     access_key_id: String,
@@ -32,7 +32,7 @@ impl R2Signing {
     /// back to the public base URL, as Python does). `window_hours` and `ttl_hours` are the
     /// optional `R2_SIGNING_WINDOW_HOURS` and `R2_SIGNED_URL_TTL_HOURS` (defaults 2 and 8).
     #[must_use]
-    pub(crate) fn new(
+    pub fn new(
         endpoint: &str,
         bucket: &str,
         access_key_id: &str,
@@ -75,7 +75,7 @@ impl R2Signing {
     /// `ttl - window`, or a cached chapter would hand out dead audio links (the same bound as
     /// `_document_cache_control` in Python).
     #[must_use]
-    pub(crate) fn document_cache_control(&self) -> String {
+    pub fn document_cache_control(&self) -> String {
         let safe = self.ttl_seconds.saturating_sub(self.window_seconds);
         // 0.66 of the safe time, kept in 300 s ..= 86400 s.
         let edge = ((safe * 66) / 100).clamp(300, 86_400);
@@ -91,7 +91,13 @@ impl R2Signing {
 
     /// A time-limited `GET` link to `key`, signed at the start of the window holding `now`.
     #[must_use]
-    pub(crate) fn signed_url(&self, key: &str, now_unix: u64) -> String {
+    pub fn signed_url(&self, key: &str, now_unix: u64) -> String {
+        self.signed("GET", key, now_unix)
+    }
+
+    /// A time-limited link to `GET`, `PUT` or `DELETE` the object `key`.
+    #[must_use]
+    pub fn signed(&self, method: &str, key: &str, now_unix: u64) -> String {
         let start = (now_unix / self.window_seconds) * self.window_seconds;
         let (year, month, day, hour, minute, second) = civil(start);
         let amz_date = format!("{year:04}{month:02}{day:02}T{hour:02}{minute:02}{second:02}Z");
@@ -121,7 +127,7 @@ impl R2Signing {
             .collect::<Vec<_>>()
             .join("&");
         let canonical_request = format!(
-            "GET\n{path}\n{canonical_query}\nhost:{}\n\nhost\nUNSIGNED-PAYLOAD",
+            "{method}\n{path}\n{canonical_query}\nhost:{}\n\nhost\nUNSIGNED-PAYLOAD",
             self.host
         );
         let string_to_sign = format!(
@@ -169,7 +175,9 @@ fn quote(s: &str, safe: &str) -> String {
     out
 }
 
-fn hex(bytes: &[u8]) -> String {
+/// Lower-case hex.
+#[must_use]
+pub fn hex(bytes: &[u8]) -> String {
     bytes
         .iter()
         .fold(String::with_capacity(bytes.len() * 2), |mut out, b| {
@@ -179,7 +187,8 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 /// HMAC-SHA256 (RFC 2104) from the hash, so no new dependency is needed.
-fn hmac_sha256(key: &[u8], message: &[u8]) -> Vec<u8> {
+#[must_use]
+pub fn hmac_sha256(key: &[u8], message: &[u8]) -> Vec<u8> {
     const BLOCK: usize = 64;
     let mut key_block = [0_u8; BLOCK];
     if key.len() > BLOCK {
