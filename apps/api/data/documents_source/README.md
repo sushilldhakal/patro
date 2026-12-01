@@ -18,7 +18,7 @@ Groups:
   `samaveda`, `atharvaveda`, `shakha`, `brahmana`, `aranyaka`).
 - `upanishad` — a principal Upanishad, or a closely tied text (`isha`, `kena`,
   `katha`, `prasna`, `mundaka`, `mandukya`, `taittiriya`, `aitareya`,
-  `chandogya`, `brihadaranyaka`, `shvetashvatara`, `adi`).
+  `chandogya`, `brihadaranyaka`, `shvetashvatara`, `kaivalya`, `nilarudra`, `adi`).
 - `mantra` — a short verse (`vaidik`, `bija`, `devata`, `gayatri`,
   `mahamrityunjaya`, `shanti`, `graha`, `nakshatra`, `prayojana`).
 - `stotram` — a hymn, sahasranama, ashtakam, or chalisa (`shiva`, `vishnu`,
