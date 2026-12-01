@@ -91,6 +91,8 @@ export const DOCUMENT_CATEGORY_GROUPS: DocumentCategoryGroup[] = [
       { id: "shvetashvatara", ne: "श्वेताश्वतर", en: "Shvetashvatara" },
       { id: "kaivalya", ne: "कैवल्य", en: "Kaivalya" },
       { id: "nilarudra", ne: "नीलरुद्र", en: "Nilarudra" },
+      { id: "maitrayani", ne: "मैत्रायणी", en: "Maitrayani" },
+      { id: "kaushitaki", ne: "कौषीतकि", en: "Kaushitaki" },
       { id: "adi", ne: "आदि", en: "Others" },
     ],
   },
