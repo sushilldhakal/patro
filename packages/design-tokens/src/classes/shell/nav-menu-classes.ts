@@ -24,5 +24,33 @@ export const navMenuClasses = {
   /** The app's side menu: four smaller tiles a row. */
   nativeTile: "w-full items-center gap-1.5 px-0.5 py-2",
   nativeIconWrap: "size-10 items-center justify-center rounded-2xl bg-muted/80 dark:bg-foreground/10",
+  /** The website's page categories (the app's hubs): home, drawer and /hub pages list every one. */
+  hubDirectory: "flex flex-col gap-5",
+  hubPanel: "scroll-mt-24 rounded-3xl border border-border bg-gradient-to-b from-muted/70 via-card to-card p-4 shadow-sm sm:p-5",
+  hubHeader: "group mb-4 flex items-center gap-3 no-underline",
+  hubBadge: "flex size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground shadow-sm",
+  hubTitle: "text-lg font-bold leading-snug text-foreground",
+  hubCount: "text-xs text-muted-foreground",
+  hubChevron: "ml-auto shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-secondary",
+  hubSections: "flex flex-col gap-4 md:flex-row md:flex-wrap md:gap-x-8 md:gap-y-5",
+  hubSectionTitle: "mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground after:h-px after:flex-1 after:bg-border",
+  hubGrid: "grid grid-cols-3 gap-2 sm:grid-cols-4 md:flex md:flex-wrap",
+  hubCard:
+    "group flex min-h-[5.75rem] flex-col items-center justify-center gap-2 rounded-2xl border border-border/70 bg-card px-1.5 py-3 text-center no-underline transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-secondary/40 hover:shadow-md active:scale-[0.98] md:w-28",
+  hubCardIcon: "flex size-10 shrink-0 items-center justify-center rounded-full bg-danger/10 text-danger transition-colors duration-200 group-hover:bg-danger group-hover:text-card",
+  hubCardLabel: "line-clamp-2 text-sm font-semibold leading-snug text-foreground",
+  /** The website's More sheet (the app's NavDrawerHost sheet): yours, not pages. */
+  moreSheet: "mx-auto w-full max-w-lg max-h-[92vh]",
+  moreHead: "flex items-center justify-between px-4 pb-2 pt-3",
+  moreTitle: "text-xl font-bold text-foreground",
+  moreBody: "flex flex-col gap-4 overflow-y-auto px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+  moreSegment: "flex h-9 shrink-0 rounded-full bg-muted p-0.5",
+  moreSegmentItem: "flex w-10 items-center justify-center rounded-full transition-colors",
+  moreSegmentOn: "bg-background text-foreground shadow-sm",
+  moreSegmentOff: "text-muted-foreground hover:text-foreground",
+  moreLegal: "flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground",
+  /** A joined page's tabs, under the date header. */
+  joinedTabs: "flex rounded-2xl bg-muted p-1",
+  hubTab: "inline-flex items-center justify-center gap-1.5 no-underline",
   nativeLabel: "w-full min-w-0 text-center text-[15px] font-semibold leading-snug text-foreground",
 };

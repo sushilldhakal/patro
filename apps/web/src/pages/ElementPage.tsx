@@ -1,6 +1,7 @@
 import { getRouteApi, Navigate, useParams } from "@tanstack/react-router";
 import { Moon, Sparkles, Sun } from "lucide-react";
 import { useElementPage, type ElementPage as ElementPageView, type MuhurtaSlot, type ToneRowView } from "@vedic-patro/features/panchanga-element";
+import { JoinedPageTabs } from "@/components/navigation/HubSections";
 import { PageShell, PageHeader } from "@/components/PageShell";
 import { ElementDescription } from "@vedic-patro/ui/kit/panchanga";
 import { RoutePageState } from "@/components/common/RoutePageState";
@@ -186,6 +187,8 @@ export function ElementPage() {
           onLocationChange={setLocation}
         />
       )}
+
+      <JoinedPageTabs />
 
       <RoutePageState isLoading={page.status === "loading"} data={page.status === "ready" ? page : undefined}>
         {(p) =>

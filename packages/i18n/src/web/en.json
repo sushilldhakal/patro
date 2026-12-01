@@ -6239,6 +6239,7 @@
       "sait_ritual_vivah": "Marriage",
       "special_today": "Special today",
       "this_day_s_panchanga": "This day's panchanga",
+      "today_s_panchanga": "Today's Panchanga",
       "view_full_table": "View full table →",
       "choose_rashi": "Choose rashi",
       "waning_half_moon": "Waning half moon",
@@ -6492,10 +6493,8 @@
       "zoom_out": "Zoom out"
     },
     "nav": {
-      "profile": "Profile"
-    },
-    "search": {
-      "cancel": "Close"
+      "profile": "Profile",
+      "log_in": "Log in"
     },
     "reminders": {
       "reminders": "Reminders"
@@ -6744,6 +6743,29 @@
       "abhijit": "Abhijit",
       "panchak": "Panchak",
       "marriage_muhurta": "Marriage muhurta"
+    },
+    "floating_nav": {
+      "kundali": "Kundali",
+      "panchanga": "Panchanga"
+    },
+    "hubs": {
+      "tools": "Tools",
+      "jyotish_tab": "Jyotish",
+      "calendar_cycles": "Calendar & cycles",
+      "holidays_festivals": "Holidays & festivals",
+      "today_muhurta": "Today's muhurta",
+      "eclipses": "Eclipses",
+      "griha_sait": "House building & entry",
+      "rudri_agni": "Rudri & Agni",
+      "tithi_rashi": "Tithi & Moon sign",
+      "nakshatra_yoga_karana": "Nakshatra, Yoga, Karana",
+      "day_slots": "Day's muhurta",
+      "balam": "Chandra & Tara bala",
+      "good_times": "Good times",
+      "child_sait": "Child ceremonies",
+      "all_pages": "All pages",
+      "daily": "Daily",
+      "knowledge": "Knowledge & reading"
     }
   }
 }

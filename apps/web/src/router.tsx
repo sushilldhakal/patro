@@ -58,6 +58,7 @@ const BanshabaliTree = lazyRoute(() => import("./pages/Banshabali"), "Banshabali
 const BanshabaliJoin = lazyRoute(() => import("./pages/Banshabali"), "BanshabaliJoin");
 const Vastu = lazyRoute(() => import("./pages/Vastu"), "Vastu");
 const More = lazyRoute(() => import("./pages/More"), "More");
+const Hub = lazyRoute(() => import("./pages/Hub"), "Hub");
 const Documents = lazyRoute(() => import("./pages/Documents"), "Documents");
 const DocumentDetail = lazyRoute(() => import("./pages/DocumentDetail"), "DocumentDetail");
 const VedaVerseDetail = lazyRoute(() => import("./pages/VedaVerseDetail"), "VedaVerseDetail");
@@ -232,6 +233,7 @@ const banshabaliRoute = createRoute({ getParentRoute: () => rootRoute, path: "/b
 const banshabaliJoinRoute = createRoute({ getParentRoute: () => rootRoute, path: "/banshabali/join", component: BanshabaliJoin });
 const banshabaliTreeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/banshabali/$treeId", component: BanshabaliTree });
 const moreRoute = createRoute({ getParentRoute: () => rootRoute, path: "/more", component: More });
+const hubRoute = createRoute({ getParentRoute: () => rootRoute, path: "/hub/$id", component: Hub });
 const documentsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/documents",
@@ -420,6 +422,7 @@ const routeTree = rootRoute.addChildren([
   banshabaliJoinRoute,
   banshabaliTreeRoute,
   moreRoute,
+  hubRoute,
   documentsRoute,
   documentDetailRoute,
   documentChapterDetailRoute,

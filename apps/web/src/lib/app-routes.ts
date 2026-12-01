@@ -63,6 +63,9 @@ export const ROUTES: RouteMeta[] = [
   { id: "kundali-milan", path: "/jyotish/kundali-milan", seoKey: "seo.routes.kundali_milan", sitemap: { changefreq: "monthly", priority: "0.7" }, prerender: true },
   { id: "rashifal", path: "/jyotish/rashifal", seoKey: "seo.routes.rashifal", sitemap: { changefreq: "daily", priority: "0.75" }, prerender: true },
   { id: "more", path: "/more", noindex: true },
+  { id: "hub-panchanga", path: "/hub/panchanga", noindex: true },
+  { id: "hub-jyotish", path: "/hub/jyotish", noindex: true },
+  { id: "hub-tools", path: "/hub/tools", noindex: true },
   { id: "vastu", path: "/vastu", seoKey: "seo.routes.vastu", sitemap: { changefreq: "monthly", priority: "0.7" }, prerender: true },
   { id: "banshabali", path: "/banshabali", seoKey: "seo.routes.banshabali", sitemap: { changefreq: "monthly", priority: "0.6" }, prerender: true },
   { id: "learn", path: "/learn", seoKey: "seo.routes.learn", sitemap: { changefreq: "weekly", priority: "0.8" }, prerender: true },
@@ -127,34 +130,9 @@ export function isPanchangaRoute(pathname: string): boolean {
   );
 }
 
-/** Header's "ज्योतिष" dropdown; also MobileBottomNav's Kundali tab (same routes). */
+/** Header's "ज्योतिष" dropdown. */
 export function isJyotishRoute(pathname: string): boolean {
   return isKundaliRoute(pathname) || pathname.startsWith("/jyotish/");
-}
-
-/** MobileBottomNav's Panchanga tab — narrower than {@link isPanchangaRoute}: dainikkranti gets its own tab. */
-export function isPanchangaTabRoute(pathname: string): boolean {
-  return (
-    pathname === "/panchanga" ||
-    pathname.startsWith("/panchanga/") ||
-    pathname === "/suryakranti" ||
-    pathname === "/abhijit-muhurta"
-  );
-}
-
-/** MobileBottomNav's Daily (dainikkranti) tab. */
-export function isDainikkrantiTabRoute(pathname: string): boolean {
-  return pathname.startsWith("/dainikkranti");
-}
-
-/** Header's "वास्तु" link. */
-export function isVastuRoute(pathname: string): boolean {
-  return pathname === "/vastu" || pathname.startsWith("/vastu/");
-}
-
-/** MobileBottomNav's Learn tab. */
-export function isLearnRoute(pathname: string): boolean {
-  return pathname === "/learn" || pathname.startsWith("/learn/");
 }
 
 /** True if `template`'s static segments match `pathname` (dynamic "$param" segments match anything). */

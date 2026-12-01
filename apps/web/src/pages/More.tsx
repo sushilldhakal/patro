@@ -5,6 +5,7 @@ import { useLocale } from "@/i18n/locale";
 import { LEARN_LIBRARY_BY_SLUG } from "@/lib/learn/learn-library";
 import { NAV_ICONS, navEntryIcon } from "@/lib/nav-icons";
 import { useRouteLoading } from "@/lib/route-loading";
+import { isJoinedAway, joinedLabelKey } from "@/lib/nav-hubs";
 import {
   SITEMAP_ELEMENT_IDS,
   SITEMAP_LEARN_SLUGS,
@@ -36,9 +37,10 @@ export function More() {
   const navigate = useNavigate();
   useRouteLoading(false);
 
+  // A joined page shows once, under its joined name (lib/nav-hubs).
   const tile = (path: string, label: string, Icon: LucideIcon): MobileNavItem => ({
     key: path,
-    label,
+    label: joinedLabelKey(path) ? t(joinedLabelKey(path)!) : label,
     icon: <Icon size={28} strokeWidth={1.75} className={TILE_ICON} aria-hidden />,
     onPress: () => void navigate({ to: path } as never),
   });
@@ -75,7 +77,9 @@ export function More() {
         }),
       ],
     },
-  ].filter((s) => s.items.length > 0);
+  ]
+    .map((s) => ({ ...s, items: s.items.filter((i) => !isJoinedAway(i.key)) }))
+    .filter((s) => s.items.length > 0);
 
   return (
     <PageShell>
