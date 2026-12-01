@@ -2,7 +2,6 @@ import { Platform, View, useWindowDimensions } from "react-native";
 import { BarTitle } from "@/components/navigation/BarTitle";
 import { TopBarSlot } from "@/components/navigation/TopBarSlot";
 import { PatroHeaderLocation } from "@/components/patro-date/PatroHeaderLocation";
-import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
 import { requestLocationPicker } from "@/lib/menu-request";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 
@@ -31,8 +30,8 @@ export function PageTopBarTitle({ title, withPlace }: { title: string; withPlace
             />
           </View>
         ) : null}
-        {/* AppHeader draws the title; the Duo's native bar and the web build have only this slot. */}
-        {IS_IPHONE_DUO || Platform.OS === "web" ? <BarTitle title={title} /> : null}
+        {/* AppHeader draws the title; the web build has only this slot. */}
+        {Platform.OS === "web" ? <BarTitle title={title} /> : null}
       </View>
     </TopBarSlot>
   );

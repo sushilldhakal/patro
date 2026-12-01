@@ -10,8 +10,6 @@ import { PanchangaTabsShell } from "@/components/panchanga/PanchangaTabsShell";
 import { floatingNavTabBarHeight, normalizeMobilePathname } from "@/lib/mobile-nav";
 import { requestOpenMenu } from "@/lib/menu-request";
 import { useBreakpoint } from "@/lib/responsive";
-import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
-import { DuoNativeTabs } from "@/components/navigation/DuoNativeTabs";
 import { useThemeColors } from "@/lib/theme-context";
 import { ChromeScopeProvider, createChromeScope } from "@/lib/chrome-scope";
 import { CalculationRemount } from "@/components/navigation/CalculationRemount";
@@ -66,7 +64,7 @@ function EdgeSwipeStrip({ bottom }: { bottom: number }) {
   );
 }
 
-function JsTabsLayout() {
+export default function TabsLayout() {
   const { isTablet } = useBreakpoint();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -84,9 +82,6 @@ function JsTabsLayout() {
               {children}
               <EdgeSwipeStrip bottom={tabBarHeight} />
             </View>
-            {/* Duo: the rail lives out here, not in `tabBar`, which sits inside the padded page above
-                and would be offset from the window's right edge by that padding. */}
-            {IS_IPHONE_DUO ? <FloatingNavBar /> : null}
           </View>
         </ChromeScopeProvider>
       )}
@@ -98,7 +93,7 @@ function JsTabsLayout() {
           </PanchangaTabsShell>
         </UnloadWhenAway>
       )}
-      tabBar={() => (IS_IPHONE_DUO ? null : <FloatingNavBar />)}
+      tabBar={() => <FloatingNavBar />}
       screenOptions={{
         headerShown: false,
         // Not frozen: a tab left for a while unloads instead (UnloadWhenAway), and a frozen tab
@@ -112,7 +107,7 @@ function JsTabsLayout() {
           left: 0,
           right: 0,
           bottom: 0,
-          height: IS_IPHONE_DUO ? 0 : tabBarHeight,
+          height: tabBarHeight,
           backgroundColor: "transparent",
           borderTopWidth: 0,
           elevation: 0, // design-ok: hide the stock tab bar; the floating bar draws its own shadow
@@ -125,9 +120,4 @@ function JsTabsLayout() {
       ))}
     </Tabs>
   );
-}
-
-/** The Duo gets the system tab bar so iOS can lay it out in the vertical rail; everything else the floating bar. */
-export default function TabsLayout() {
-  return IS_IPHONE_DUO ? <DuoNativeTabs /> : <JsTabsLayout />;
 }

@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { useBreakpoint } from "@/lib/responsive";
 
 /**
- * Cards side by side in equal columns on a big screen (iPad, Android tablet, an open Duo), so they
+ * Cards side by side in equal columns on a big screen (iPad, Android tablet), so they
  * don't stretch across the whole width; on a phone they stack as before. Goes by the window width,
  * so a narrowed iPad window (Split View, Stage Manager) stacks too.
  */

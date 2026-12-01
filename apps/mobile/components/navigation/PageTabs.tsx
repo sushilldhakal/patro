@@ -4,7 +4,6 @@ import { AppNavIcon } from "@/components/icons/AppNavIcon";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { LucideNative } from "@/components/icons/LucideNative";
 import { Text } from "@/components/ui/Text";
-import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
 import { usePageViewMenu, type PageViewOption } from "@/lib/page-view-menu";
 import { inkOn } from "@/lib/theme";
 import { useThemeColors } from "@/lib/theme-context";
@@ -53,13 +52,8 @@ export function TabPill({ options }: { options: PageViewOption[] }) {
   );
 }
 
-/** The page's tabs, fixed under its header while the page scrolls. The Duo has only its native bar, so there
- *  they sit at the top of the page. */
+/** The page's tabs, fixed under its header while the page scrolls. */
 export function PageTabs({ options }: { options: PageViewOption[] }) {
-  usePageViewMenu(IS_IPHONE_DUO ? null : [{ key: "page-tabs", placement: "tabs", options }]);
-  return IS_IPHONE_DUO ? (
-    <View className="px-2.5 pb-3">
-      <TabPill options={options} />
-    </View>
-  ) : null;
+  usePageViewMenu([{ key: "page-tabs", placement: "tabs", options }]);
+  return null;
 }

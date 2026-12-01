@@ -1,5 +1,5 @@
 import { SidebarDrawer } from "@/components/AppHeader";
-import { useLayoutMode } from "@/lib/responsive";
+import { useDuoEdgePadding, useLayoutMode } from "@/lib/responsive";
 import { useEffect, useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View, type PressableProps } from "react-native";
 import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
@@ -378,6 +378,7 @@ export function PlacesScreen({
   onChoose?: (index: number) => void;
 }) {
   const insets = useSafeAreaInsets();
+  const duoEdge = useDuoEdgePadding();
   const { isLargeScreen } = useLayoutMode();
   const { places, copy, units } = page;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -393,7 +394,7 @@ export function PlacesScreen({
       if (e.translationX > 80 || e.velocityX > 600) close();
     });
   const body = (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-background" style={[{ paddingTop: insets.top }, asPage ? null : duoEdge]}>
       <View className="min-h-14 flex-row items-center px-2.5" style={{ justifyContent: "space-between" }}>
         <BarTitle title={title ?? copy.placesTitle} />
         <BackButton onPress={close} />

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
+import { useDuoEdgePadding } from "@/lib/responsive";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Text } from "@/components/ui/Text";
@@ -44,6 +45,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   const { colors } = useTheme();
   const { setLang } = useLocale();
   const insets = useSafeAreaInsets();
+  const duoEdge = useDuoEdgePadding();
   const [language, setLanguage] = useState<AppLanguage>("ne");
   const [submitting, setSubmitting] = useState(false);
 
@@ -65,7 +67,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   return (
     <View
       className="flex-1 px-6"
-      style={{ backgroundColor: colors.background, paddingTop: insets.top + 48, paddingBottom: Math.max(insets.bottom, 16) + 16 }}
+      style={[{ backgroundColor: colors.background, paddingTop: insets.top + 48, paddingBottom: Math.max(insets.bottom, 16) + 16 }, duoEdge]}
     >
       {/* An iPad keeps the phone's column, centred, instead of stretching cards and button edge to edge. */}
       <View className="w-full max-w-[480px] flex-1 self-center">

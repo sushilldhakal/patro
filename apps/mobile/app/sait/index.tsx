@@ -4,7 +4,6 @@ import { getPanchangaSidebarSections } from "@vedic-patro/features/panchanga";
 import { AppShell } from "@/components/AppShell";
 import { SaitAsidePanel } from "@/components/home/SaitAsidePanel";
 import { QuickLinkSection, type QuickLink } from "@/components/home/QuickLinkTile";
-import { withDuoRailInset } from "@/components/navigation/DuoSceneInset";
 import { Text } from "@/components/ui/Text";
 import { resolveDrawerIcon } from "@/lib/drawer-icons";
 import { elementHref } from "@/lib/element-routes";
@@ -66,4 +65,4 @@ function SaitScreen() {
   );
 }
 
-export default withDuoRailInset(SaitScreen);
+export default SaitScreen;

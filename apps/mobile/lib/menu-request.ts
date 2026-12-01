@@ -20,7 +20,7 @@ export function useOpenMenuRequest(onOpen: () => void) {
 
 const signInListeners = new Set<Listener>();
 
-/** Asks the iPhone Duo shell to open the sign-in dialog (its native toolbar has no JS dialog of its own). */
+/** Asks the root to open the sign-in dialog. */
 export function requestSignIn() {
   signInListeners.forEach((open) => open());
 }
@@ -36,7 +36,7 @@ export function useSignInRequest(onOpen: () => void) {
 
 const searchListeners = new Set<Listener>();
 
-/** Asks the root to open festival search: the header's and the iPhone Duo toolbar's search icon both land there. */
+/** Asks the root to open festival search: the header's search icon lands there. */
 export function requestSearch() {
   searchListeners.forEach((open) => open());
 }
@@ -53,7 +53,7 @@ export function useSearchRequest(onOpen: () => void) {
 const addReminderListeners = new Set<(date?: string) => void>();
 
 /**
- * Asks the root to open the "+" menu (the header, the Duo toolbar, or a day's card). With a date
+ * Asks the root to open the "+" menu (the header, or a day's card). With a date
  * ("YYYY-MM-DD") the form starts on that day. A button's press event may come in as the argument: only a
  * string counts.
  */
@@ -92,7 +92,7 @@ export type PlacePick = (place: { label: string; params: { lat?: number; lon?: n
 const locationListeners = new Set<(onPick?: PlacePick) => void>();
 
 /**
- * Asks the root to open the place picker (the location button in the header and the Duo toolbar).
+ * Asks the root to open the place picker (the location button in the header).
  * With `onPick`, the place the reader chooses is handed back and the app's own place stays as it was.
  * (Used straight as an onPress handler too, so anything that is not a function is ignored.)
  */

@@ -27,7 +27,6 @@ import { VASTU_INK, type VastuSelectionId } from "@vedic-patro/domain/vastu/vast
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { spaceUnit } from "@vedic-patro/design-tokens";
 import { vastuClasses } from "@vedic-patro/design-tokens/classes/vastu-classes";
-import { withDuoRailInset } from "@/components/navigation/DuoSceneInset";
 
 /** Page padding the wheel sits inside. */
 const WHEEL_CHROME = 40;
@@ -416,4 +415,4 @@ function VastuScreen() {
   );
 }
 
-export default withDuoRailInset(VastuScreen);
+export default VastuScreen;

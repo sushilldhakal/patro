@@ -4,6 +4,7 @@ import { AppNavIcon } from "@/components/icons/AppNavIcon";
 import { Modal, Platform, Pressable, ScrollView, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { Ionicons } from "@/components/icons/Ionicons";
+import { useDuoEdgePadding } from "@/lib/responsive";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { EMPTY_PROFILE, ProfileForm } from "@/components/auth/ProfileForm";
@@ -263,6 +264,7 @@ function ProfilePickModal({
   onPick: (profile: Profile) => void;
 }) {
   const insets = useSafeAreaInsets();
+  const duoEdge = useDuoEdgePadding();
   const { data: profiles, isLoading } = useProfilesQuery(open);
   const colors = useThemeColors();
 
@@ -270,7 +272,7 @@ function ProfilePickModal({
     <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <ThemeScope style={{ flex: 1 }}>
       {/* iOS: the native page sheet starts below the status bar and drags down to dismiss. */}
-      <View className="flex-1 bg-background" style={{ paddingTop: Platform.OS === "ios" ? 0 : insets.top }}>
+      <View className="flex-1 bg-background" style={[{ paddingTop: Platform.OS === "ios" ? 0 : insets.top }, duoEdge]}>
         <View className="flex-row items-center border-b border-border px-4 py-3">
           <Pressable onPress={onClose} hitSlop={8}>
             <Ionicons name="close" size={24} color={colors.foreground} />

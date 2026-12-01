@@ -25,7 +25,7 @@ import { haptics } from "@vedic-patro/ui/motion";
  * and name side by side (wide window, iPad landscape), or a slim rail with the name under the icon
  * (iPad portrait). Same tabs as the bar, and "More" opens the side menu for everything else.
  */
-export function AppSidebar({ mode }: { mode: Exclude<NavMode, "floating"> }) {
+export function AppSidebar({ mode }: { mode: Extract<NavMode, "sidebar" | "rail"> }) {
   const pathname = usePathname();
   const navPress = useNavPress();
   const { t } = useLocale();

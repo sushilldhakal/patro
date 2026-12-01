@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGestureProgress, useSpringPan } from "@vedic-patro/ui/gestures";
 import { SPRING_SHEET } from "@vedic-patro/ui/motion";
 import { ThemeScope, useThemeColors } from "@/lib/theme-context";
+import { useDuoEdgePadding } from "@/lib/responsive";
 import { TABLET_DIALOG_WIDTH, useTabletUi } from "@/lib/tablet-ui";
 
 import { neutral, radius, space, withAlpha } from "@vedic-patro/design-tokens";
@@ -73,11 +74,12 @@ export function BottomSheetModal(props: Props) {
  * back. A swipe-down dismissal reports through `onRequestClose`, so `onClose` runs either way.
  */
 function NativePageSheet({ visible, onClose, onDismissed, children, sheetStyle }: Props) {
+  const edge = useDuoEdgePadding();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose} onDismiss={onDismissed}>
-      <GestureHandlerRootView style={[styles.fill, { backgroundColor: colors.card }]}>
+      <GestureHandlerRootView style={[styles.fill, { backgroundColor: colors.card }, edge]}>
         <View style={styles.grabber}>
           <View style={[styles.pill, { backgroundColor: colors.border }]} />
         </View>
@@ -107,6 +109,7 @@ function DrawnSheet({
 }: Props & { variant?: "bottom" | "center" }) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const edge = useDuoEdgePadding();
   const [mounted, setMounted] = useState(visible);
   const isCenter = variant === "center";
   const windowHeight = Dimensions.get("window").height;
@@ -234,7 +237,7 @@ function DrawnSheet({
           if (!measured) setMeasured(true);
         }}
       >
-        <View style={[themedSheetStyle, sheetStyle]}>
+        <View style={[themedSheetStyle, sheetStyle, isCenter ? null : edge]}>
           {isCenter ? null : (
             <GestureDetector gesture={gesture}>
               <View style={styles.grabber} accessible accessibilityLabel="Drag to dismiss" collapsable={false}>

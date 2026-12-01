@@ -47,7 +47,7 @@ export function AppShell({
   /** @deprecated Sidebar comes from `PanchangaTabsShell` for shell routes. */
   panchangaSidebar?: boolean;
 }) {
-  const { isTablet, isNarrow, isCompact } = useBreakpoint();
+  const { isTablet, isCompact } = useBreakpoint();
   const navBottom = useNavBottomPadding(isTablet);
   const pageScrollRef = useScrollToTopOnRouteChange();
   const refreshControl = usePageRefreshControl();
@@ -59,7 +59,7 @@ export function AppShell({
      header) draws at once and the page body mounts right after it. */
   const bodyReady = useDeferredMount();
   const body = bodyReady ? children : null;
-  const pagePadH = inShell ? 0 : isNarrow ? PAGE_HORIZONTAL_PADDING : PAGE_HORIZONTAL_PADDING_WIDE;
+  const pagePadH = inShell ? 0 : isCompact ? PAGE_HORIZONTAL_PADDING : PAGE_HORIZONTAL_PADDING_WIDE;
   const pagePadTop = inShell ? 0 : pageTopPadding(isCompact);
   // In the app the title sits in the top bar with the back key; only the line under it stays in the page.
   const headerHasBack = useHeaderHasBack();

@@ -69,9 +69,7 @@ function Publish({ children, header, pinned, title }: SlotProps) {
 /**
  * A page's date controls (the month stepper, the day-and-time picker, the year picker). In the app they
  * live in the top bar — side-menu button, then the date, then the view menu and the account — so the page
- * starts with its content. On the iPhone Duo they are a custom toolbar view, which iOS keeps in the top
- * bar even when the icons go to the side rail (Apple Calendar's month title beside "Month"). The web
- * build keeps them in the page.
+ * starts with its content. The web build keeps them in the page.
  */
 export function TopBarSlot({ children, header, pinned, title }: SlotProps) {
   if (Platform.OS === "web") return <>{children}</>;

@@ -8,7 +8,7 @@ import { useAddReminderRequest, useLocationPickerRequest, useSearchRequest, useS
 
 /**
  * The side menu, festival search, new-reminder sheet, place picker and sign-in dialog, once, at the root, above every
- * screen. The header buttons (every phone) and the iPhone Duo's native toolbar only send a request; a
+ * screen. The header buttons (every phone) only send a request; a
  * dialog owned by a page would never redraw on the frozen tab screen under a pushed page, and a header
  * on each stacked page would open one copy per page.
  */

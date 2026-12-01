@@ -1,7 +1,4 @@
-import { useDuoRail } from "@/lib/duo-rail";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useDuoPushedPage } from "@/lib/duo-page-context";
-import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
 import { useNavMode } from "@/lib/responsive";
 
 /**
@@ -38,21 +35,14 @@ export function floatingNavBottomPadding(isTablet: boolean): number {
 }
 
 /**
- * Bottom padding that keeps scroll content clear of the nav. Everywhere but the iPhone Duo the floating
- * bar is ours, so a fixed height. On the Duo the bars are the system's: a tab scene gets the tab bar's
- * inset from iOS itself, so only a gutter is left to add; a page pushed over the tabs gets none, so it
- * clears the bottom safe area. Nothing here is a fixed bar height, which would double up in the rail
- * poses (landscape, folded) where the bar is not at the bottom (Expo's iPhone Duo guide).
+ * Bottom padding that keeps scroll content clear of the nav: the floating bar, or with the tabs at the
+ * side (big screens, the iPhone Duo folded or in landscape) only the home indicator.
  */
 export function useNavBottomPadding(isTablet: boolean): number {
   const { bottom } = useSafeAreaInsets();
-  const pushed = useDuoPushedPage();
-  const { horizontal } = useDuoRail();
-  // A big screen's menu is the side rail, not a bottom bar: only the home indicator to clear.
+  // The menu is at the side, not a bottom bar: only the home indicator to clear.
   if (useNavMode() !== "floating") return bottom + PAGE_PADDING_Y;
-  // The app's bottom bar: every phone, and the iPhone Duo in portrait.
-  if (!IS_IPHONE_DUO || horizontal) return floatingNavBottomPadding(isTablet);
-  return pushed ? bottom + PAGE_HORIZONTAL_PADDING : PAGE_HORIZONTAL_PADDING;
+  return floatingNavBottomPadding(isTablet);
 }
 
 /** Page inset on a phone: the home cards' thin 10 (owner 2026-11-27: as much room as possible on

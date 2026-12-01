@@ -16,7 +16,6 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { MenuPreferences } from "@/components/navigation/MenuPreferences";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { useLocale } from "@/lib/i18n";
-import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
 import { requestAddReminder, requestLocationPicker, requestOpenMenu, requestSearch, useOpenMenuRequest } from "@/lib/menu-request";
 import { TabPill } from "@/components/navigation/PageTabs";
 import { BarTitle } from "@/components/navigation/BarTitle";
@@ -33,7 +32,7 @@ import { HOME_CARD_INSET, PAGE_HORIZONTAL_PADDING_WIDE, pageTopPadding } from "@
 
 /**
  * The side menu and its open/close/navigate flow. It opens on `requestOpenMenu()`, so the header's
- * menu button, the home edge swipe and the iPhone Duo's native toolbar all reach the same menu. It
+ * menu button, the home edge swipe and the Duo's tabs all reach the same menu. It
  * rises as the same sheet as "+" and search: the system page sheet on iOS (the page behind scales
  * back, a drag down closes it), the app's spring bottom sheet on Android.
  */
@@ -219,11 +218,6 @@ type AppHeaderProps = {
   home?: boolean;
 };
 
-/** The iPhone Duo draws its header natively (components/navigation/DuoToolbar.tsx). */
-export function AppHeader(props: AppHeaderProps) {
-  return IS_IPHONE_DUO ? null : <AppHeaderView {...props} />;
-}
-
 /**
  * A top-bar key: the same size, corner and border as the page's date arrows next to it
  * (`topBarControlSize`, `calendarHeaderClasses.iconButton`), so the whole bar is one row of keys.
@@ -387,8 +381,7 @@ function initialOf(label: string): string {
 /**
  * The view menu: the focused page's own choices (वि.सं. | पञ्चाङ्ग on home, अहोरात्र | दिन-रात on the
  * panchanga, the period and profiles on rashifal, साइत…), opening from its button like Apple
- * Calendar's view menu. Pages without choices get no button. (The iPhone Duo uses the native
- * toolbar menu instead.)
+ * Calendar's view menu. Pages without choices get no button.
  *
  * Short plain sets sit at the top as segmented switches and stay put; the rest (a long profile list)
  * scrolls beneath its own fixed heading. The card never grows past about two thirds of the screen.
@@ -556,7 +549,7 @@ export function ViewMenuButton({ only }: { only?: PageViewSection[] } = {}) {
  * settings are at the foot of the side menu. The sheets they open live at the root (AppOverlays), so
  * the buttons only send requests.
  */
-function AppHeaderView({ home: homeTab = false }: AppHeaderProps) {
+export function AppHeader({ home: homeTab = false }: AppHeaderProps) {
   const scope = useChromeScope();
   const { sv } = scope;
   const { t } = useLocale();

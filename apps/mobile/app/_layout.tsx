@@ -40,13 +40,12 @@ import { SplashIntro } from "@/components/branding/SplashIntro";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { useNavMode } from "@/lib/responsive";
+import { useDuoEdge, useNavMode } from "@/lib/responsive";
 import { AppSidebar } from "@/components/navigation/AppSidebar";
-import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
+import { DuoRail } from "@/components/navigation/DuoRail";
 import { AppOverlays } from "@/components/navigation/AppOverlays";
 import { GlobalAudioBar } from "@/components/documents/GlobalAudioBar";
 import { DocumentAudioHost } from "@/lib/documents/document-audio-session";
-import { DuoPageFrame } from "@/components/navigation/DuoPageFrame";
 import { LocaleProvider, useCalculationSystem } from "@/lib/i18n";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
 import { AuthProvider, useAuth } from "@/lib/auth/AuthContext";
@@ -450,7 +449,8 @@ function RootShell({
   const railFade = useRailPageAnimation();
   // iPad and tablets: the fixed sidebar or rail sits beside the pages (lib/responsive.ts navModeFor).
   const navMode = useNavMode();
-  // The native headers (iPhone Duo toolbar) take their light/dark style and tint from the navigation
+  const duoEdge = useDuoEdge();
+  // Native headers take their light/dark style and tint from the navigation
   // theme — expo-router's own copy, not @react-navigation/native's. Without one they stay on the light
   // default, so in dark mode the toolbar buttons were light glass with dark icons.
   const navigationTheme = useMemo(() => {
@@ -492,21 +492,13 @@ function RootShell({
         <OnboardingScreen onComplete={onOnboarded} />
       ) : (
         <View style={styles.navRow}>
-        {navMode !== "floating" ? <AppSidebar mode={navMode} /> : null}
+        {navMode === "sidebar" || navMode === "rail" ? <AppSidebar mode={navMode} /> : null}
+        {duoEdge?.side === "left" ? <DuoRail /> : null}
         <View style={styles.navPages}>
         <Stack
           key={NOTO_LOADS_AT_RUNTIME && !fontsLoaded ? "fonts-loading" : "fonts-ready"}
           screenOptions={{
-            // iPhone Duo: native headers, so iOS puts back and the toolbar items in its vertical
-            // rail (components/navigation/DuoNativeTabs.tsx). Everywhere else the pages draw their own.
-            headerShown: IS_IPHONE_DUO,
-            ...(IS_IPHONE_DUO
-              ? {
-                  title: "",
-                  headerBackButtonDisplayMode: "minimal" as const,
-                  headerShadowVisible: false,
-                }
-              : {}),
+            headerShown: false,
             // Pages push in with the platform's own slide and swipe back from anywhere on the
             // screen, finger-tracked. A wide layout (the sidebar rail stays put) and Reduce
             // Motion fade instead.
@@ -521,14 +513,7 @@ function RootShell({
             // The tabs rebuild their own scenes on a calculation switch (app/(tabs)/_layout.tsx);
             // rebuilding the tab navigator here would forget which tab was open.
             const page = route.name === "(tabs)" ? children : <CalculationRemount>{children}</CalculationRemount>;
-            return IS_IPHONE_DUO && route.name === "(tabs)" ? (
-              // The tab scenes keep clear of the rail themselves (DuoNativeTabs), so no second inset here.
-              page
-            ) : IS_IPHONE_DUO ? (
-              // Duo pages pushed over the tabs: the same native toolbar as the tabs, the page kept clear of
-              // the rail by the native SafeAreaView, and the floating bar back in unfolded portrait.
-              <DuoPageFrame>{page}</DuoPageFrame>
-            ) : PAGE_CHROME_ROUTES.has(route.name) ? (
+            return PAGE_CHROME_ROUTES.has(route.name) ? (
               <PageChrome routeName={route.name}>{page}</PageChrome>
             ) : BAR_ONLY_ROUTES.has(route.name) ? (
               <BarOnlyChrome>{page}</BarOnlyChrome>
@@ -546,13 +531,14 @@ function RootShell({
           <Stack.Screen name="rashifal" options={{ fullScreenGestureEnabled: false }} />
           {/* aakash-gochar zooms out of its home card natively on iOS 18+ (Link.AppleZoom); elsewhere a normal push. */}
         </Stack>
+        {ready && onboarded ? <GlobalAudioBar /> : null}
         </View>
+        {duoEdge?.side === "right" ? <DuoRail /> : null}
         </View>
       )}
       {ready && onboarded ? <AppOverlays /> : null}
       {/* A document's recording plays on across pages; the mini player shows it everywhere else. */}
       {ready ? <DocumentAudioHost /> : null}
-      {ready && onboarded ? <GlobalAudioBar /> : null}
       {ready && onboarded ? <NotificationsRuntime /> : null}
       {ready ? <PlaybackSession /> : null}
       {ready && onboarded ? <ScreenUseTracker /> : null}

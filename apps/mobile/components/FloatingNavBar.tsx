@@ -11,7 +11,6 @@ import { useLocale } from "@/lib/i18n";
 import { FLOATING_NAV_FOLD_SHRINK, normalizeMobilePathname } from "@/lib/mobile-nav";
 import type { NavIconName } from "@vedic-patro/icons";
 import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
-import { useDuoRail } from "@/lib/duo-rail";
 import { useBreakpoint, useNavMode } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/theme-context";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -23,7 +22,6 @@ import { shellClasses } from "@vedic-patro/design-tokens/classes/shell-classes";
 import { CSS_EASE_OUT, DURATION, PRESS_SCALE, haptics, useReducedMotionPref } from "@vedic-patro/ui/motion";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { requestOpenMenu } from "@/lib/menu-request";
-import { pageLink } from "@/components/navigation/DuoToolbar";
 import { navFold, resetNavCompact } from "@/lib/nav-compact";
 import { useBarAccessoryHeight } from "@/lib/bar-accessory";
 import { useTabletUi } from "@/lib/tablet-ui";
@@ -65,18 +63,11 @@ const LABEL_MAX_HEIGHT = 16;
 const GLASS = Platform.OS === "ios" && requireOptionalNativeModule("ExpoGlassEffect") != null && isGlassEffectAPIAvailable();
 
 /**
- * The bottom bar, the same on every phone, tablet and Android, and on the iPhone Duo in portrait:
- * the tabs across the bottom (a highlight slides to the current one), with search and place as round buttons
- * stacked on the right just above it ("…" too on the Duo; "+" is at the header's top right everywhere); home, panchanga, daily transit and the profile; place on
- * the right ("…" too on the Duo). Settings are inside the profile page. On the Duo in landscape and folded the side rail carries all of it.
+ * The bottom bar, the same on every phone, tablet and Android: the tabs across the bottom, a highlight
+ * sliding to the current one. With the menu at the side (AppSidebar, the Duo's DuoRail) it is not drawn.
  */
-export function FloatingNavBar({ duoPortrait }: { duoPortrait?: boolean } = {}) {
-  const { horizontal } = useDuoRail();
-  // A big screen has the fixed sidebar or rail instead (AppSidebar).
-  const navMode = useNavMode();
-  if (IS_IPHONE_DUO && !(duoPortrait && horizontal)) return null;
-  if (navMode !== "floating") return null;
-  return <FloatingNavBarView />;
+export function FloatingNavBar() {
+  return useNavMode() === "floating" ? <FloatingNavBarView /> : null;
 }
 
 function FloatingNavBarView() {
@@ -175,10 +166,6 @@ function FloatingNavBarView() {
       style={{ paddingBottom: Math.max(insets.bottom, isTablet ? 10 : 6) }}
       className={cn("absolute bottom-0 left-0 right-0", shellClasses.navOuter, "px-4")}
     >
-      {/* On the iPhone Duo only, a "…" button floats above the bar (share, reminders, rashifal).
-          On a tablet the same actions sit in the top bar instead (AppHeader). The place button
-          used to float here too; it lives in the header now. */}
-      {!tablet && IS_IPHONE_DUO ? <FloatingActions /> : null}
       <View pointerEvents="box-none">
       <View className={shellClasses.navRow}>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -247,58 +234,6 @@ function NavLabel({ active, children }: { active: boolean; children: ReactNode }
         {children}
       </Text>
     </Animated.View>
-  );
-}
-
-/** On the iPhone Duo also "…" (share, reminders, rashifal), which its portrait top bar has no room
- *  for beside the status bar. The place button used to float here too; it lives in the header now. */
-function FloatingActions() {
-  const { t, lang } = useLocale();
-  const accessory = useBarAccessoryHeight();
-  const router = useRouter();
-  const pathname = usePathname();
-  const more = () => {
-    const options = [t("ui.more.share_the_app"), t("ui.reminders.reminders"), t("nav.jyotish_rashifal"), t("common.cancel")];
-    ActionSheetIOS.showActionSheetWithOptions({ options, cancelButtonIndex: options.length - 1 }, (index) => {
-      if (index === 0) {
-        void pageLink(pathname, lang).then((url) => Share.share({ message: url, url }).catch(() => {}));
-      } else if (index === 1) router.push("/reminders" as never);
-      else if (index === 2) router.push("/rashifal" as never);
-    });
-  };
-  return (
-    // Above the audio player when one is docked over the bar, so neither crowds the other.
-    <View pointerEvents="box-none" className={shellClasses.navFabStack} style={accessory > 0 ? { marginBottom: space.sm + accessory + space.md } : undefined}>
-      {IS_IPHONE_DUO ? <ActionButton icon="ellipsis-horizontal" label={t("menu_open")} onPress={more} /> : null}
-    </View>
-  );
-}
-
-function ActionButton({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: "search-outline" | "location-outline" | "add" | "ellipsis-horizontal";
-  label: string;
-  onPress: () => void;
-}) {
-  const colors = useThemeColors();
-  return (
-    <View style={nativeShadow("md")} className="rounded-full">
-      <Pressable
-        onPress={() => {
-          haptics.tick();
-          onPress();
-        }}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        hitSlop={4}
-        className={shellClasses.navFab}
-      >
-        <Ionicons name={icon} size={22} color={colors.foreground} />
-      </Pressable>
-    </View>
   );
 }
 

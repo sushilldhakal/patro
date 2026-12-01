@@ -62,7 +62,6 @@ import { useDeferredMount } from "@/lib/use-deferred-mount";
 import { scrollViewIntoView, usePageScrollerRef } from "@/lib/page-scroll";
 import { usePageRefreshControl } from "@/components/ui/PageRefreshControl";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
-import { withDuoRailInset } from "@/components/navigation/DuoSceneInset";
 
 const ASIDE_SIDEBAR_SPLIT = 1280;
 const ASIDE_WIDTH = 360;
@@ -764,4 +763,4 @@ function HomeScreen() {
   );
 }
 
-export default withDuoRailInset(HomeScreen);
+export default HomeScreen;
