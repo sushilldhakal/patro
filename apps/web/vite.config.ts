@@ -180,11 +180,12 @@ export default defineConfig(({ mode, isSsrBuild }) => {
       },
     },
     // In dev, mirror the production nginx setup: forward "/api/*" to the local
-    // FastAPI server with the prefix stripped, so the app is same-origin here too.
+    // Rust server with the prefix stripped, so the app is same-origin here too. 127.0.0.1, not localhost:
+    // another project listening on IPv6 port 8000 would answer for localhost.
     server: {
       proxy: {
         "/api": {
-          target: process.env.VITE_DEV_API_TARGET ?? "http://localhost:8000",
+          target: process.env.VITE_DEV_API_TARGET ?? "http://127.0.0.1:8000",
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/api/, ""),
         },
