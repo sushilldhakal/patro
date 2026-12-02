@@ -8,4 +8,6 @@ test("every verse ends on a double danda", () => {
   assert.equal(closeVerse("नमः ॥ १२ ॥"), "नमः ॥ १२ ॥");
   assert.equal(closeVerse("नमः ।।"), "नमः ।।");
   assert.equal(closeVerse(""), "");
+  assert.equal(closeVerse("महाबलः ।। ६.५४.१ ।।।।"), "महाबलः ।। ६.५४.१ ।।");
+  assert.equal(closeVerse("महीरुःआः ॥६-२३-४॥।।"), "महीरुःआः ॥६-२३-४॥");
 });
