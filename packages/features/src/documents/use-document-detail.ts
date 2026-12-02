@@ -91,7 +91,8 @@ export function useDocumentDetail(slug: string | undefined) {
   );
   const rows = useMemo((): ReaderRow[] => {
     if (!doc) return [];
-    return inlineChapters.length > 1 ? inlineChapterRows(inlineChapters, text) : versesToRows(shlokas, text);
+    const prose = doc.category === "katha";
+    return inlineChapters.length > 1 ? inlineChapterRows(inlineChapters, text, prose) : versesToRows(shlokas, text, "", prose);
   }, [doc, inlineChapters, shlokas, text]);
 
   /** Paginated books (Gita, Ashtavakra): chapter cards here, verses on the chapter page. */
@@ -225,11 +226,11 @@ export function useDocumentChapter(
   const imageUrls = data?.chapter.image_urls;
   const atEnd = chapterQ.data != null && !chapterQ.hasNextPage;
   const rows = useMemo(() => {
-    let verseRows = versesToRows(shlokas, text);
+    let verseRows = versesToRows(shlokas, text, "", docQ.data?.category === "katha");
     if (slug === "surya-siddhanta") verseRows = withSuryaFigures(verseRows, chapterNumber, atStart, atEnd);
     if (!atStart || !imageUrls?.length) return verseRows;
     return [{ kind: "images" as const, key: `images-c${chapterNumber}`, urls: imageUrls }, ...verseRows];
-  }, [shlokas, text, atStart, atEnd, imageUrls, chapterNumber, slug]);
+  }, [shlokas, text, atStart, atEnd, imageUrls, chapterNumber, slug, docQ.data?.category]);
   // Sibling chapters come from the (cached) document summary; a deep link
   // opened straight to this chapter has none until it loads.
   const numbers = chapterNumbersOf(docQ.data);
