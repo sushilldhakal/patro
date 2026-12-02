@@ -57,6 +57,9 @@ const Banshabali = lazyRoute(() => import("./pages/Banshabali"), "Banshabali");
 const BanshabaliTree = lazyRoute(() => import("./pages/Banshabali"), "BanshabaliTree");
 const BanshabaliJoin = lazyRoute(() => import("./pages/Banshabali"), "BanshabaliJoin");
 const Vastu = lazyRoute(() => import("./pages/Vastu"), "Vastu");
+const Yantra = lazyRoute(() => import("./pages/Yantra"), "Yantra");
+const YantraGuide = lazyRoute(() => import("./pages/YantraGuide"), "YantraGuide");
+const YantraGroup = lazyRoute(() => import("./pages/YantraGroup"), "YantraGroup");
 const More = lazyRoute(() => import("./pages/More"), "More");
 const Hub = lazyRoute(() => import("./pages/Hub"), "Hub");
 const Documents = lazyRoute(() => import("./pages/Documents"), "Documents");
@@ -229,6 +232,9 @@ const rashifalRoute = createRoute({
   component: Rashifal,
 });
 const vastuRoute = createRoute({ getParentRoute: () => rootRoute, path: "/vastu", component: Vastu });
+const yantraRoute = createRoute({ getParentRoute: () => rootRoute, path: "/yantra", component: Yantra });
+const yantraGuideRoute = createRoute({ getParentRoute: () => rootRoute, path: "/yantra/$id", component: YantraGuide });
+const yantraGroupRoute = createRoute({ getParentRoute: () => rootRoute, path: "/yantra/group/$group", component: YantraGroup });
 const banshabaliRoute = createRoute({ getParentRoute: () => rootRoute, path: "/banshabali", component: Banshabali });
 const banshabaliJoinRoute = createRoute({ getParentRoute: () => rootRoute, path: "/banshabali/join", component: BanshabaliJoin });
 const banshabaliTreeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/banshabali/$treeId", component: BanshabaliTree });
@@ -418,6 +424,9 @@ const routeTree = rootRoute.addChildren([
   dainikKrantiNeLegacyRoute,
   shantiVidhiRoute,
   vastuRoute,
+  yantraRoute,
+  yantraGuideRoute,
+  yantraGroupRoute,
   banshabaliRoute,
   banshabaliJoinRoute,
   banshabaliTreeRoute,

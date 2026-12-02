@@ -33,6 +33,7 @@ export const SITEMAP_ROUTES: SitemapRoute[] = [
   { path: "/kundali", get ne() { return tFor("ne", "nav.jyotish_kundali"); }, get en() { return tFor("en", "nav.jyotish_kundali"); }, icon: "sparkles", group: "jyotish" },
   { path: "/rashifal", get ne() { return tFor("ne", "nav.jyotish_rashifal"); }, get en() { return tFor("en", "nav.jyotish_rashifal"); }, icon: "sun", group: "jyotish" },
   { path: "/jyotish/kundali-milan", get ne() { return tFor("ne", "home_quick.kundali_milan_title"); }, get en() { return tFor("en", "home_quick.kundali_milan_title"); }, icon: "heart", group: "jyotish" },
+  { path: "/yantra", get ne() { return tFor("ne", "nav.yantra"); }, get en() { return tFor("en", "nav.yantra"); }, icon: "triangle", group: "tools" },
   { path: "/vastu", get ne() { return tFor("ne", "nav.vastu"); }, get en() { return tFor("en", "nav.vastu"); }, icon: "compass", group: "tools" },
   { path: "/banshabali", get ne() { return tFor("ne", "nav.banshabali"); }, get en() { return tFor("en", "nav.banshabali"); }, icon: "network", group: "tools" },
   { path: "/learn", get ne() { return tFor("ne", "nav.learn"); }, get en() { return tFor("en", "nav.learn"); }, icon: "book-open", group: "learn" },

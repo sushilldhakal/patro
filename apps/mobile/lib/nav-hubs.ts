@@ -161,6 +161,7 @@ export const HUBS: readonly Hub[] = [
           { href: "/documents", labelKey: "nav.documents", icon: "book-marked" },
           { href: "/learn", labelKey: "nav.learn", icon: "book-open" },
           { href: "/vastu", labelKey: "nav.vastu", icon: "compass" },
+          { href: "/yantra", labelKey: "nav.yantra", icon: "triangle" },
           { href: "/panchanga/avakahada-chakra", labelKey: "ui.mobile_drawer_nav.avakahada", icon: "grid-3x3" },
         ],
       },

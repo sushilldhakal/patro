@@ -39,6 +39,7 @@ import Eclipse from "lucide-react/dist/esm/icons/eclipse";
 import Ellipsis from "lucide-react/dist/esm/icons/ellipsis";
 import FileText from "lucide-react/dist/esm/icons/file-text";
 import Flower2 from "lucide-react/dist/esm/icons/flower-2";
+import Triangle from "lucide-react/dist/esm/icons/triangle";
 import Grid3x3 from "lucide-react/dist/esm/icons/grid-3x3";
 import Heart from "lucide-react/dist/esm/icons/heart";
 import HeartHandshake from "lucide-react/dist/esm/icons/heart-handshake";
@@ -113,6 +114,7 @@ const LUCIDE: Record<NavIconName, LucideIcon> = {
   "heart-handshake": HeartHandshake,
   "calendar-days": CalendarDays,
   "flower-2": Flower2,
+  triangle: Triangle,
   ellipsis: Ellipsis,
   shield: Shield,
   "file-text": FileText,

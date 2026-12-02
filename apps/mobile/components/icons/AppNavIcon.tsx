@@ -40,6 +40,7 @@ import { __iconNode as EclipseNode } from "lucide-react/dist/esm/icons/eclipse";
 import { __iconNode as EllipsisNode } from "lucide-react/dist/esm/icons/ellipsis";
 import { __iconNode as FileTextNode } from "lucide-react/dist/esm/icons/file-text";
 import { __iconNode as Flower2Node } from "lucide-react/dist/esm/icons/flower-2";
+import { __iconNode as TriangleNode } from "lucide-react/dist/esm/icons/triangle";
 import { __iconNode as Grid3x3Node } from "lucide-react/dist/esm/icons/grid-3x3";
 import { __iconNode as HeartNode } from "lucide-react/dist/esm/icons/heart";
 import { __iconNode as HeartHandshakeNode } from "lucide-react/dist/esm/icons/heart-handshake";
@@ -113,6 +114,7 @@ const LUCIDE: Record<NavIconName, LucideIconNode> = {
   "heart-handshake": HeartHandshakeNode,
   "calendar-days": CalendarDaysNode,
   "flower-2": Flower2Node,
+  triangle: TriangleNode,
   ellipsis: EllipsisNode,
   shield: ShieldNode,
   "file-text": FileTextNode,

@@ -30,6 +30,7 @@ export const FEATURE_ICON = {
   learn: "book-open",
   documents: "book-marked",
   shanti: "flower-2",
+  yantra: "triangle",
   more: "ellipsis",
   // Patro
   holidays: "calendar-heart",

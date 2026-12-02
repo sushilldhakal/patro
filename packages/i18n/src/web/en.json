@@ -121,6 +121,26 @@
         "description": "Vastu Shastra explained simply — the element, deity and use of each of the eight directions and the Brahmasthan, ideal placement for kitchen, bedroom, puja room and water tank, plus common doshas and their remedies.",
         "keywords": "vastu, vastu shastra, vastu dosha, ishan corner, kitchen direction, house vastu, vastu remedies"
       },
+      "yantra": {
+        "title": "Yantra — Deity, Graha and Vastu Yantras | Vedic Patro",
+        "description": "Yantras of Lakshmi, Ganesha, Shiva, Vishnu, Devi, the Dasha Mahavidya, the Navagraha, Vastu and protection, by category.",
+        "keywords": "yantra, shri yantra, navagraha yantra, vastu yantra"
+      },
+      "yantra_shri_chakra": {
+        "title": "How to Draw the Shri Yantra — Step-by-Step Geometry | Vedic Patro",
+        "description": "The Shri Chakra's nine triangles with all 12 marma points meeting exactly, then the lotuses, three circles and bhupura, step by step.",
+        "keywords": "shri yantra, sri chakra, sri yantra geometry, how to draw sri yantra"
+      },
+      "yantra_shri_lakshmi": {
+        "title": "Shri Lakshmi Yantra — Mantra and Drawing Steps | Vedic Patro",
+        "description": "The Kamalavasini Lakshmi yantra: Shreem at the centre, in the eight petals and the gates, the ten-syllable mantra round the ring, step by step.",
+        "keywords": "lakshmi yantra, shri lakshmi yantra, kamalavasini yantra"
+      },
+      "yantra_mahalakshmi": {
+        "title": "Mahalakshmi Yantra — Avaranas, Mantra and Drawing Steps | Vedic Patro",
+        "description": "The Mahalakshmi yantra: anga mantras in the shatkona, three rings of eight, the 27-syllable mantra and the ten dikpalas in the bhupura, step by step.",
+        "keywords": "mahalakshmi yantra, lakshmi yantra"
+      },
       "banshabali": {
         "title": "Banshabali — Family Tree and Ancestry | Vedic Patro",
         "description": "Build a private family tree, invite relatives to add what they know, and trace both your father’s and your mother’s side to their origins.",
@@ -293,6 +313,21 @@
       }
     }
   },
+  "yantra": {
+    "subtitle": "Yantras by deity",
+    "mantra": "Mantra",
+    "count": "{{n}} yantras",
+    "how_to_draw": "How to draw it",
+    "step": "Step {{n}}",
+    "meaning": "What the words and numbers mean",
+    "how_to_worship": "How to worship it",
+    "pushpanjali": "Pushpanjali",
+    "puja_mantras": "Avarana puja mantras",
+    "triangle": "Triangle",
+    "traditional": "Traditional",
+    "exact": "Exact",
+    "finished": "The finished Shri Yantra"
+  },
   "brand_vedic": "Vedic",
   "brand_patro": "Patro",
   "tagline": "Nepali calendar and Almanac",
@@ -315,6 +350,7 @@
     "kundali": "Kundali",
     "learn": "Learn",
     "vastu": "Vastu",
+    "yantra": "Yantra",
     "documents": "Documents",
     "abhijit_muhurta": "Abhijit Moment",
     "vivah_sait": "Marriage Saait",

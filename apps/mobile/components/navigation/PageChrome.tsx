@@ -66,6 +66,9 @@ export const PAGE_CHROME_ROUTES: ReadonlySet<string> = new Set([
   "suryakranti",
   "vastu",
   "vivah-sait",
+  "yantra/index",
+  "yantra/[id]",
+  "yantra/group/[group]",
   "news",
   // The panchanga pages (tithi, choghadiya, graha asta, …) live here too, not in the panchanga
   // tab: opened from home they slide in over home, so a swipe back shows home.
