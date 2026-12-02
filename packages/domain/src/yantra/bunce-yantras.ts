@@ -759,7 +759,7 @@ const VERSIONS: Def[] = [
   V("bagalamukhi-6", 14, [[C1, { k: "shatkona", r: 1, turn: 90 }], [{ k: "tri", r: 0.42, up: true }, BINDU], [P8(1.4)], [{ k: "circle", r: 1.44 }, { k: "petals", n: 16, r0: 1.44, r1: 1.75, turn: 11.25 }], [BH(3, 1.9)]], MT.bagala, D.bagala!, DAYS.devi),
   // Bala Shakti
   V("bala-shakti", 16, [[C1, { k: "poly", pts: [0, 60, 120, 180, 240, 300].map((d) => [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)] as Pt2), title: b("षट्भुज", "Hexagon"), body: b("वृत्तभित्र छवटै कुना वृत्तमा छुने षट्भुज कोर्नुहोस्, दुई कुना दायाँ-बायाँ।", "Draw a hexagon in the circle, all six corners on it, two of them left and right.") }], [DOWN(0.86), BINDU], [P8(1.4, 22.5)], [BH(2, SIDE)]], MT.bala, D.bala!, DAYS.devi),
-  V("bala-shakti-2", 17, [[C1, SH], [{ k: "circle", r: 0.5 }, BINDU], [{ k: "petals", n: 16, r0: 1, r1: 1.3 }], [{ k: "circle", r: 1.34 }, { k: "petals", n: 12, r0: 1.34, r1: 1.75 }], [BH(1, 1.9)]], MT.bala, D.bala!, DAYS.devi, [b("मूल चित्रमा भूपुर छैन; एक रेखाको भूपुर थपिएको हो।", "The source picture has no bhupura; a one-line bhupura has been added.")]),
+  V("bala-shakti-2", 17, [[C1, SH], [{ k: "circle", r: 0.5 }, BINDU], [{ k: "petals", n: 16, r0: 1, r1: 1.3 }], [{ k: "circle", r: 1.34 }, { k: "petals", n: 12, r0: 1.34, r1: 1.75 }], [BH(1, 1.9)]], MT.bala, D.bala!, DAYS.devi),
   // Bhairava — 1 is plate 19
   V("bhairava-2", 20, [[C1, SH], [UP(0.5), BINDU], [{ k: "circle", r: 1.04 }], [P8(1.44, undefined, 1.04)], [BH(3, SIDE)]], MT.bhairava2, D.bhairava!, DAYS.bhairava),
   // Bhuvaneshvari — 1 is the Drik yantra
@@ -769,15 +769,15 @@ const VERSIONS: Def[] = [
   // Chhinnamasta — 1 is the Drik yantra
   V("chhinnamasta-2", 24, [[C1, DOWN(1)], [{ k: "circle", r: 0.46 }, { k: "circle", r: 0.4 }, { k: "circle", r: 0.34 }, DOWN(0.3), BINDU], [P8(1.4)], [BH(3, SIDE)]], MT.chhinna, D.chhinna!, DAYS.devi),
   V("chhinnamasta-3", 25, [[C1, { k: "tri", r: 1, up: false, tall: 1.12 }], [{ k: "circle", r: 0.4 }, { k: "circle", r: 0.34 }, { k: "circle", r: 0.28 }, DOWN(0.24), BINDU], [P8(1.4)], [BH(3, SIDE)]], MT.chhinna, D.chhinna!, DAYS.devi),
-  V("chhinnamasta-4", 26, [[C1, DOWN(1)], [{ k: "circle", r: 0.46 }, { k: "circle", r: 0.4 }, { k: "circle", r: 0.34 }, DOWN(0.3), BINDU], [P8(1.4)], [BH(3, SIDE)]], m(MT.chhinna.ne, MT.chhinna.en), D.chhinna!, DAYS.devi, [b("तेस्रो रूप पहिलोजस्तै हो; मूलमा यो कालो भुइँमा सेता रेखाले कोरिएको छ।", "This form is the same as the first; the source draws it in white lines on black.")]),
+  V("chhinnamasta-4", 26, [[C1, DOWN(1)], [{ k: "circle", r: 0.46 }, { k: "circle", r: 0.4 }, { k: "circle", r: 0.34 }, DOWN(0.3), BINDU], [P8(1.4)], [BH(3, SIDE)]], m(MT.chhinna.ne, MT.chhinna.en), D.chhinna!, DAYS.devi, [b("यो रूप पहिलोजस्तै हो, गाढा भुइँमा सेता रेखाले कोरिन्छ।", "This form is the same as the first, drawn in white lines on a dark ground.")]),
   // Dhanda
-  V("dhanda", 28, [[C1, ...threeTriangles], [P8(1.4)], [BH(1, SIDE)]], MT.dhanda, D.dhanda!, DAYS.vishnu, [b("मूलमा भूपुरबाहिरको वर्ग कालो छ।", "In the source the square round the bhupura is black.")]),
+  V("dhanda", 28, [[C1, ...threeTriangles], [P8(1.4)], [BH(1, SIDE)]], MT.dhanda, D.dhanda!, DAYS.vishnu),
   // Dhumavati — 1 is the Drik yantra
   V("dhumavati-2", 29, [[C1, SH, BINDU], [P8(1.4, 22.5)], [BH(1, SIDE)]], MT.dhuma, D.dhuma!, DAYS.devi),
   V("dhumavati-3", 30, [[C1, SH], [P8(1.4)], [{ k: "circle", r: 1.44 }, { k: "circle", r: 1.5 }], [BH(2, 1.7)]], m(MT.dhuma.ne, MT.dhuma.en), D.dhuma!, DAYS.devi),
   // Durga — 1 is the Drik yantra
   V("durga-2", 31, [[{ k: "petals", n: 8, r0: 0.04, r1: 1, turn: 22.5 }], [{ k: "petals", n: 8, r0: 0.04, r1: 0.82 }, BINDU], [BH(3, 1.12)]], MT.durga, D.durga!, DAYS.devi),
-  V("durga-3", 32, [[C1, ...threeTriangles], [P8(1.4)], [{ k: "circle", r: 1.44 }, { k: "circle", r: 1.49 }, { k: "circle", r: 1.54 }], [BH(2, 1.7)]], MT.durga, D.durga!, DAYS.devi, [b("मूलमा भूपुरबाहिरको भाग कालो छ।", "In the source the ground outside the bhupura is black.")]),
+  V("durga-3", 32, [[C1, ...threeTriangles], [P8(1.4)], [{ k: "circle", r: 1.44 }, { k: "circle", r: 1.49 }, { k: "circle", r: 1.54 }], [BH(2, 1.7)]], MT.durga, D.durga!, DAYS.devi),
   V("durga-4", 33, [[C1, { k: "circle", r: 0.94 }], [UP(0.94), { k: "tri", r: 0.6, up: true, dy: -0.25 }, DOWN(0.94), BINDU], [P8(1.4)], [{ k: "buds", r: 1.4, n: 8 }], [BH(3, 1.72)]], m(MT.durga.ne, MT.durga.en), D.durga!, DAYS.devi),
   V("durga-5", 34, [[C1, SH, BINDU], [P8(1.36)], [{ k: "circle", r: 1.4 }, { k: "petals", n: 24, r0: 1.4, r1: 1.62, turn: 7.5 }], [BH(2, 1.76)]], MT.durga4, D.durga!, DAYS.devi),
   // Ganesha I–III
@@ -798,7 +798,7 @@ const VERSIONS: Def[] = [
   V("kamala-3", 48, [[C1, SH, BINDU], [P8(1.36)], [{ k: "circle", r: 1.4 }], [BH(2, 1.55)]], MT.kamala, D.kamala!, DAYS.devi),
   // Krishna — 1 is the Drik yantra
   V("krishna-2", 49, [[{ k: "flower", r0: 0.26, r1: 1 }], [BH(3, 1.22)]], MT.krishna, D.krishna!, b("जन्माष्टमी वा एकादशी", "Janmashtami or Ekadashi")),
-  V("krishna-3", 50, [[C1, { k: "shatkona", r: 1, turn: 90 }, BINDU], [P8(1.4, 10)], [BH(3, SIDE)]], MT.gopala, D.krishna!, b("जन्माष्टमी वा एकादशी", "Janmashtami or Ekadashi"), [b("मूलले दिएको यो मन्त्र गोपालको भजन हो।", "The mantra given for it is a bhajan to Gopala.")]),
+  V("krishna-3", 50, [[C1, { k: "shatkona", r: 1, turn: 90 }, BINDU], [P8(1.4, 10)], [BH(3, SIDE)]], MT.gopala, D.krishna!, b("जन्माष्टमी वा एकादशी", "Janmashtami or Ekadashi"), [b("यसको मन्त्र गोपालको भजन हो।", "Its mantra is a bhajan to Gopala.")]),
   // Mahaganapati — 1 is the engraved yantra
   V("mahaganapati-2", 52, [[C1, SH], [{ k: "tri", r: 0.5, up: true }, BINDU], [P8(1.4)], [{ k: "stepped", lines: 3, side: 1.6 }]], MT.ganeshaShri, D.ganesha!, DAYS.ganesha),
   V("mahaganapati-3", 53, [[C1, SH], [DOWN(0.5), BINDU], [P8(1.4)], [BH(1, SIDE)]], m(MT.ganeshaShri.ne, MT.ganeshaShri.en), D.ganesha!, DAYS.ganesha),
@@ -810,7 +810,7 @@ const VERSIONS: Def[] = [
   V("mahalakshmi-5", 58, [[C1, { k: "tri", r: 0.95, up: true, dy: -0.05 }, { k: "tri", r: 0.95, up: false, dy: 0.05 }, { k: "tri", r: 0.66, up: true, dy: 0.12 }, { k: "tri", r: 0.66, up: false, dy: -0.12 }, { k: "tri", r: 0.38, up: true, dy: -0.06 }, { k: "tri", r: 0.38, up: false, dy: 0.06 }, BINDU], [P8(1.36)], [{ k: "circle", r: 1.38 }, { k: "petals", n: 16, r0: 1.38, r1: 1.72, turn: 11.25 }], [{ k: "circle", r: 1.76 }, { k: "circle", r: 1.81 }, { k: "circle", r: 1.86 }], [BH(3, 2.0)]], MT.lakshmi4, D.lakshmi!, b("दीपावली वा शुक्रबार", "Diwali or a Friday")),
   V("mahalakshmi-6", 59, [[{ k: "circle", r: 0.4 }, { k: "tri", r: 0.4, up: false }, BINDU], [{ k: "petals", n: 4, r0: 0.4, r1: 0.7, turn: 45 }, { k: "circle", r: 0.72 }], [P8(1.0, undefined, 0.72), C1], [{ k: "petals", n: 16, r0: 1, r1: 1.36, turn: 11.25 }], [BH(1, 1.5)]], MT.lakshmiPlain, D.lakshmi!, b("दीपावली वा शुक्रबार", "Diwali or a Friday")),
   // Mangala (Hanuman)
-  V("mangala", 61, [[{ k: "mangala", names: MANGALA_NAMES }]], MT.mangala, D.mangala!, b("मङ्गलबार", "a Tuesday"), [b("हरेक त्रिकोणमा ऋणमोचन मङ्गल स्तोत्रका मङ्गलका २१ नाममध्ये एउटा लेखिन्छ; पूजामा हरेक नामपछि «नमः» भन्नुहोस्।", "Each triangle carries one of Mangala's 21 names from the Rinamochana Mangala stotra; in the puja say «नमः» after each name.")]),
+  V("mangala", 61, [[{ k: "mangala", names: MANGALA_NAMES }]], MT.mangala, D.mangala!, b("मङ्गलबार", "a Tuesday"), [b("हरेक त्रिकोणमा मङ्गलका २१ नाममध्ये एउटा लेखिन्छ; पूजामा हरेक नामपछि «नमः» भन्नुहोस्।", "Each triangle carries one of Mangala's 21 names; in the puja say «नमः» after each name.")]),
   // Matangi — 1 is the Drik yantra
   V("matangi-2", 62, [[C1, { k: "shatkona", r: 1, tall: 1.15 }, BINDU], [P8(1.24)], [BH(1, SIDE)]], MT.matangi, D.matangi!, DAYS.devi),
   V("matangi-3", 63, [[C1, SH, BINDU], [P8(1.36)], [{ k: "circle", r: 1.4 }], [BH(2, 1.55)]], MT.matangi, D.matangi!, DAYS.devi),
@@ -835,7 +835,7 @@ const VERSIONS: Def[] = [
   V("shri-chakra-6", 85, [[{ k: "shri", r: 0.82 }, { k: "circle", r: 0.82 }], [P8(1.14, 22.5, 0.82)], [{ k: "petals", n: 16, r0: 1.08, r1: 1.46, turn: 11.25 }], [{ k: "circle", r: 1.5 }, { k: "circle", r: 1.55 }, { k: "circle", r: 1.6 }], [{ k: "stepped", lines: 1, side: 1.68 }]], MT.shri, D.shri!, DAYS.devi),
   V("shri-chakra-7", 86, [[{ k: "shri", r: 0.82 }, { k: "circle", r: 0.82 }], [P8(1.12, 22.5, 0.82)], [{ k: "petals", n: 16, r0: 1.05, r1: 1.38, turn: 11.25 }], [{ k: "circle", r: 1.42 }], [BH(2, 1.56)]], MT.shri, D.shri!, DAYS.devi),
   V("shri-chakra-8", 87, [[{ k: "shri", r: 0.82 }, { k: "circle", r: 0.82 }], [{ k: "petals", n: 16, r0: 0.82, r1: 1.12, turn: 11.25 }], [{ k: "petals", n: 16, r0: 1.05, r1: 1.38 }], [{ k: "circle", r: 1.42 }], [BH(2, 1.56)]], MT.shri, D.shri!, DAYS.devi),
-  V("shri-chakra-9", 88, [[{ k: "shri", r: 0.78 }, { k: "circle", r: 0.78 }], [P8(1.06, 22.5, 0.78)], [{ k: "petals", n: 16, r0: 1.0, r1: 1.32, turn: 11.25 }], [{ k: "circle", r: 1.36 }, { k: "circle", r: 1.41 }], [BH(2, 1.55)]], MT.shri, D.shri!, DAYS.devi, [b("मूलमा नौ त्रिकोण कालो वृत्तमा सेता रेखाले कोरिएका छन्।", "In the source the nine triangles stand in white on a dark circle.")]),
+  V("shri-chakra-9", 88, [[{ k: "shri", r: 0.78 }, { k: "circle", r: 0.78 }], [P8(1.06, 22.5, 0.78)], [{ k: "petals", n: 16, r0: 1.0, r1: 1.32, turn: 11.25 }], [{ k: "circle", r: 1.36 }, { k: "circle", r: 1.41 }], [BH(2, 1.55)]], MT.shri, D.shri!, DAYS.devi, [b("यस रूपमा नौ त्रिकोण गाढा वृत्तमा कोरिन्छन्।", "In this form the nine triangles stand on a dark circle.")]),
   // Surya
   V("surya", 90, [[{ k: "petals", n: 8, r0: 0.04, r1: 1, turn: 22.5 }], [{ k: "petals", n: 8, r0: 0.04, r1: 0.82 }, BINDU], [BH(1, 1.12)]], MT.surya, D.surya!, b("आइतबार", "a Sunday")),
   V("surya-2", 91, [[{ k: "circle", r: 0.3 }, { k: "tri", r: 0.62, up: true }, BINDU], [{ k: "circle", r: 0.66 }, { k: "square", r: 0.7 }], [{ k: "circle", r: 0.92 }, C1], [P8(1.4)], [BH(1, SIDE)]], MT.suryaPlain, D.surya!, b("आइतबार", "a Sunday")),
@@ -846,11 +846,11 @@ const VERSIONS: Def[] = [
   // Tripurabhairavi — 1 is the Drik yantra
   V("tripurabhairavi-2", 95, [[{ k: "nested", n: 9, r0: 0.9, r1: 0.12, up: false }, BINDU], [C1], [P8(1.36)], [{ k: "circle", r: 1.4 }], [BH(1, 1.52)]], MT.tbPlain, D.tb!, DAYS.devi),
   V("tripurabhairavi-3", 96, [[{ k: "nested", n: 9, r0: 0.9, r1: 0.12, up: false, deg: 180 }, BINDU], [C1], [P8(1.4)], [BH(1, SIDE)]], MT.tbPlain, D.tb!, DAYS.devi),
-  V("tripurabhairavi-4", 97, [[C1, ...threeTriangles], [P8(1.4)], [BH(1, SIDE)]], MT.tbPlain, D.tb!, DAYS.devi, [b("मूलमा भूपुर कालो छ।", "In the source the bhupura is black.")]),
+  V("tripurabhairavi-4", 97, [[C1, ...threeTriangles], [P8(1.4)], [BH(1, SIDE)]], MT.tbPlain, D.tb!, DAYS.devi, [b("यस रूपमा भूपुर गाढा रङले भरिन्छ।", "In this form the bhupura is filled dark.")]),
   V("tripurabhairavi-5", 98, [[{ k: "nested", n: 9, r0: 0.9, r1: 0.12, up: false }, BINDU], [C1], [P8(1.36)], [{ k: "circle", r: 1.4 }], [BH(2, 1.52)]], MT.tb, D.tb!, DAYS.devi),
   // Vishnu — 1 is the Drik yantra
   V("vishnu-2", 103, [[{ k: "flower", r0: 0.26, r1: 1 }], [{ k: "circle", r: 1.04 }], [BH(4, 1.2)]], MT.vishnuPlain, D.vishnu!, DAYS.vishnu),
-  V("vishnu-3", 104, [[C1], [{ k: "petals", n: 8, r0: 1, r1: 1.45, turn: 22.5, plain: true }], [BH(1, SIDE)]], MT.vishnu2, D.vishnu!, DAYS.vishnu, [b("मूलमा पत्रको बीचको नसा र बिन्दु छैनन्।", "The source draws the petals without their central vein and without a bindu.")]),
+  V("vishnu-3", 104, [[C1], [{ k: "petals", n: 8, r0: 1, r1: 1.45, turn: 22.5, plain: true }], [BH(1, SIDE)]], MT.vishnu2, D.vishnu!, DAYS.vishnu, [b("यस रूपमा पत्रको बीचको नसा र बिन्दु हुँदैनन्।", "In this form the petals have no central vein and there is no bindu.")]),
   V("vishnu-4", 105, [[C1, SH, BINDU], [P8(1.36)], [{ k: "circle", r: 1.4 }, { k: "petals", n: 12, r0: 1.4, r1: 1.78 }], [BH(1, 1.9)]], MT.vishnu, D.vishnu!, DAYS.vishnu),
   V("vishnu-5", 106, [[{ k: "circle", r: 0.32 }, BINDU], [{ k: "petals", n: 8, r0: 0.32, r1: 0.62 }], [{ k: "petals", n: 12, r0: 0.5, r1: 0.8, turn: 15 }], [{ k: "petals", n: 16, r0: 0.66, r1: 0.95, turn: 11.25 }], [{ k: "petals", n: 32, r0: 0.84, r1: 1.1, turn: 5.6 }], [BH(1, 1.22)]], MT.vishnu, D.vishnu!, DAYS.vishnu, [b("यसलाई सुदर्शन महाचक्र पनि भनिन्छ।", "It is also known as the Sudarshana Mahachakra.")]),
   // Linga mandala: the 17 × 17 pada grid traced off the plate
@@ -872,7 +872,7 @@ const VERSIONS: Def[] = [
     "+.+.###+.+###.+.+",
     ".+...#.....#...+.",
     "+.++###+.+###++.+",
-  ] }]], m("ॐ नमः शिवाय", "Om Namah Shivaya"), D.shiva!, DAYS.shiva, [b("मूल चित्रमा कालो र खैरो पद छन्; यहाँ गाढा र हल्का रङले देखाइएको छ।", "The source shows black and grey pada; here they are dark and light.")]),
+  ] }]], m("ॐ नमः शिवाय", "Om Namah Shivaya"), D.shiva!, DAYS.shiva, [b("पदहरू गाढा र हल्का रङले भरिन्छन्।", "The pada are filled dark and light.")]),
   // Sarvatobhadra: the astronomical chart, traced off the plate
   V("sarvatobhadra", 2, [[{ k: "chart", cells: [
     ["####", "++++", "++++", "++++", "====", "....", "####", "#===", "++++"],
@@ -887,7 +887,7 @@ const VERSIONS: Def[] = [
   ], tabs: { top: "--#-oo--o", bottom: "o---o#---", left: "#---oo--o", right: "#---##--o" } }]], m("ॐ नवग्रहेभ्यो नमः", "Om Navagrahebhyo Namah"), b("सर्वतोभद्र", "Sarvatobhadra"), b("ग्रहशान्ति वा कुनै शुभ दिन", "a graha shanti or any auspicious day"), [b("यो सर्वतोभद्र यन्त्रमा आधारित ज्योतिषीय चक्र हो: ८१ पदको परमशायिक मण्डल, पदहरू ग्रह र नक्षत्रअनुसार रङ्गिएका।", "This is an astronomical chart based on the Sarvatobhadra yantra: the 81-pada Paramashayika mandala, its pada shaded by graha and nakshatra.")]),
   // Janana and the Rajasthani yantra
   V("janana", 3, [[{ k: "trigrid", r: 1, rows: 7, up: false }]], MT.janana, D.janana!, DAYS.devi, [b("तल फर्केको ठूलो त्रिकोण योनि; भित्रका ४९ साना त्रिकोण सात पङ्क्तिमा।", "The large downward triangle is the yoni; the 49 small triangles inside stand in seven rows.")]),
-  V("rajasthani", 5, [[{ k: "trigrid", r: 0.96, rows: 6, up: false }, C1], [P8(1.4)], [{ k: "circle", r: 1.44 }], [BH(1, 1.6)]], MT.janana, D.rajasthani!, DAYS.devi, [b("करिब १७औँ शताब्दीको राजस्थानी चित्र; पत्र र तल फर्केका २१ त्रिकोणमा देवताका नाम लेखिएका थिए, तर पढ्न सकिँदैनन्।", "A Rajasthani painting of about the 17th century; its petals and 21 downward triangles bore deities' names, now unreadable.")]),
+  V("rajasthani", 5, [[{ k: "trigrid", r: 0.96, rows: 6, up: false }, C1], [P8(1.4)], [{ k: "circle", r: 1.44 }], [BH(1, 1.6)]], MT.janana, D.rajasthani!, DAYS.devi, [b("पत्र र तल फर्केका २१ त्रिकोणमा देवताका नाम लेखिन्छन्।", "Deities' names are written in the petals and the 21 downward triangles.")]),
 ];
 
 export const BUNCE_YANTRAS: BunceYantra[] = [...DEFS, ...VERSIONS].map((d) => ({
