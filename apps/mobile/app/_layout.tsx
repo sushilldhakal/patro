@@ -119,6 +119,14 @@ Sentry.init({
     return event;
   },
 });
+// iOS freezes the whole process while the app is inactive or in the background; on resume the hang
+// tracker counted that pause as a main-thread hang (PATRO-Q: 20-115 s "hangs" with the main and JS
+// threads idle in their run loops). Hangs are only tracked while the app is in front.
+if (Platform.OS === "ios") {
+  const trackHangsWhenActive = (state: string | null | undefined) => (state === "active" ? Sentry.resumeAppHangTracking() : Sentry.pauseAppHangTracking());
+  trackHangsWhenActive(AppState.currentState);
+  AppState.addEventListener("change", trackHangsWhenActive);
+}
 // Lets Sentry split ANRs and crashes by RAM tier, to see whether low-memory mode helps.
 Sentry.setTag("low_memory_mode", IS_LOW_MEMORY_DEVICE ? "on" : "off");
 if (DEVICE_MEMORY_GB !== null) Sentry.setTag("device_ram_gb", String(DEVICE_MEMORY_GB));
