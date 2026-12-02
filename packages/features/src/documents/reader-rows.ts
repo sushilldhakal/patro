@@ -114,23 +114,19 @@ function sectionHeading(
   };
 }
 
-const DANDA = String.fromCodePoint(0x0964);
 const DOUBLE_DANDA = String.fromCodePoint(0x0965);
-
 const TRAILING_DANDAS = /[\u0964\u0965]+$/;
 
 /**
- * A verse ends on one double danda: a single danda is doubled, a bare end gets a spaced pair, and a
- * doubled closing (3,966 Valmiki Ramayana verses end in four dandas) keeps only its first mark.
+ * A verse ends on one double danda (U+0965): a bare end gets a spaced one, and any trailing run of
+ * single or double dandas (3,966 Valmiki Ramayana verses end in four) becomes that one mark.
  */
 export function closeVerse(text: string): string {
   const body = text.trimEnd();
   if (!body) return text;
   const run = TRAILING_DANDAS.exec(body)?.[0] ?? "";
-  if (!run) return `${body} ${DANDA}${DANDA}`;
-  const head = body.slice(0, -run.length);
-  if (run.startsWith(DOUBLE_DANDA)) return run === DOUBLE_DANDA ? text : head + DOUBLE_DANDA;
-  return run === DANDA + DANDA ? text : head + DANDA + DANDA;
+  if (run === DOUBLE_DANDA) return text;
+  return run ? body.slice(0, -run.length) + DOUBLE_DANDA : `${body} ${DOUBLE_DANDA}`;
 }
 
 /**
