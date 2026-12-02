@@ -11,6 +11,7 @@
  */
 import type { YantraIntro, YantraStepText } from "./lakshmi-yantras";
 import type { PujaRound, YantraPuja } from "./yantra-puja";
+import { NAVAGRAHA_SHANTI } from "../jyotish/shanti/navagraha-shanti";
 
 type Bi = { ne: string; en: string };
 const b = (ne: string, en: string): Bi => ({ ne, en });
@@ -34,6 +35,19 @@ export type BuncePart =
   | { k: "linga"; r: number }
   /** Shiva's panchakshara square: न मः शि वा य five times in a 5 × 5 grid, tridents at the line ends. */
   | { k: "panchakshara" }
+  /**
+   * Mangala's triangle of 21: its upper half cut into three rows of small triangles (1, 3, 5), its lower half
+   * into two rows of larger ones (5, 7), one of Mangala's names in each, read from the top, left to right.
+   */
+  | { k: "mangala"; names: string[] }
+  /** A square grid of pada, one string per row from the top: "#" a filled pada, "+" a lightly shaded one, "." empty. */
+  | { k: "pada"; rows: string[] }
+  /**
+   * The Sarvatobhadra chart: 9 × 9 pada, each given as four triangles (top, right, bottom, left) — "#" dark,
+   * "=" mid, "+" light, "." empty — half-round tabs on the edge pada ("#" filled, "o" outlined, "-" none),
+   * and two circles in the central 3 × 3.
+   */
+  | { k: "chart"; cells: string[][]; tabs: { top: string; bottom: string; left: string; right: string } }
   /** `n` triangles one inside another, from radius r0 down to r1, all pointing the same way. */
   | { k: "nested"; n: number; r0: number; r1: number; up: boolean; deg?: number }
   /** `tall` stretches it upright (isosceles triangles); `dx`/`dy` shift it off centre. */
@@ -139,6 +153,27 @@ const PART_TEXT: { [K in BuncePart["k"]]: (p: Extract<BuncePart, { k: K }>) => {
     body: b(
       "छ ठाडा र छ तेर्सा रेखाले २५ कोठा बनाउनुहोस् र रेखाका २४ छेउमा त्रिशूल कोर्नुहोस्। कोठामा माथिबाट लेख्नुहोस्: न शि य मः वा / य मः वा न शि / वा न शि य मः / शि य मः वा न / मः वा न शि य।",
       "Draw six vertical and six horizontal lines making 25 squares, with a trident on each of the 24 line ends. Write in the squares from the top: न शि य मः वा / य मः वा न शि / वा न शि य मः / शि य मः वा न / मः वा न शि य.",
+    ),
+  }),
+  chart: () => ({
+    title: b("सर्वतोभद्र चक्र", "Sarvatobhadra chart"),
+    body: b(
+      "वर्गलाई ९ × ९ (८१) पदमा बाँड्नुहोस् (परमशायिक मण्डल)। बीचका ३ × ३ पदमा दुई वृत्त कोर्नुहोस्; बाँकी पदलाई गाढा, मध्यम र हल्का रङले भर्नुहोस्, कतिपयलाई विकर्णले दुई भाग गर्दै; किनारका केही पदमा बाहिर अर्धवृत्त।",
+      "Divide the square into 9 × 9 (81) pada, the Paramashayika mandala. Draw two circles in the central 3 × 3; shade the other pada dark, mid and light, some split along a diagonal; give some edge pada a half-round tab outside.",
+    ),
+  }),
+  pada: (p) => ({
+    title: b(`${dn(p.rows.length)} × ${dn(p.rows.length)} पद`, `${p.rows.length} × ${p.rows.length} pada`),
+    body: b(
+      `वर्गलाई ${dn(p.rows.length)} × ${dn(p.rows.length)} (${dn(p.rows.length ** 2)}) पदमा बाँड्नुहोस्। बीचको ३ × ३ पद (पीठ मण्डल) वरिपरि चार, अनि आठ लिङ्ग-आकार भर्नुहोस्, हरेक बाह्र पदको; चारै कुनामा ४ × ४ पदका वर्ग (महापीठ) बन्छन्।`,
+      `Divide the square into ${p.rows.length} × ${p.rows.length} (${p.rows.length ** 2}) pada. Round the central 3 × 3 (the Pitha Mandala) fill four, then eight, linga-shaped figures of twelve pada each; a 4 × 4 square (Mahapitha) forms in each corner.`,
+    ),
+  }),
+  mangala: (p) => ({
+    title: b("मङ्गलका २१ नाम", "Mangala's 21 names"),
+    body: b(
+      `समबाहु त्रिकोणको माथिल्लो आधा भागलाई तीन पङ्क्तिका साना त्रिकोणमा (१, ३, ५) र तल्लो आधालाई दुई पङ्क्तिका ठूला त्रिकोणमा (५, ७) बाँड्नुहोस्: जम्मा २१। माथिबाट, बायाँबाट दायाँ, हरेकमा एक नाम लेख्नुहोस्: ${p.names.map((n) => n.replace("|", "")).join(", ")}।`,
+      `Divide the upper half of an equilateral triangle into three rows of small triangles (1, 3, 5) and the lower half into two rows of larger ones (5, 7): 21 in all. From the top, left to right, write one name in each: ${p.names.map((n) => n.replace("|", "")).join(", ")}.`,
     ),
   }),
   pentagram: (p) => ({
@@ -247,6 +282,7 @@ const MEANING: Partial<Record<string, Bi>> = {
   bhupura: b("भूपुर: पृथ्वी र पवित्र घेरा; चार ढोका चार दिशा, जहाँबाट साधक भित्र पस्छ।", "Bhupura: the earth and the sacred enclosure; its four gates are the four directions through which the worshipper enters."),
   grid: b("अङ्क वर्ग: हरेक ग्रहको आफ्नै अङ्क। सूर्यको वर्ग १–९, चन्द्रको २–१०, मङ्गलको ३–११ … केतुको ९–१७; जोड १५ देखि ३९ सम्म, हरेक ग्रहमा ३ ले बढ्दै।", "Number square: each graha has its own numbers. The Sun's square holds 1–9, the Moon's 2–10, Mars's 3–11 … Ketu's 9–17; the sum grows by 3 from 15 to 39."),
   shri: b("श्रीचक्रका नौ त्रिकोण: चार शिव (माथि) र पाँच शक्ति (तल) मिलेर ४३ त्रिकोण बनाउँछन्; सृष्टिको पूरा नक्सा।", "The Shri Chakra's nine triangles: four of Shiva (up) and five of Shakti (down) interlock into 43 triangles, the whole map of creation."),
+  pada: b("पद: वास्तु र मण्डलको एकाइ; बीचको पीठ लिङ्गको रुद्रभाग, वरिपरिका आकार विष्णुभाग र ब्रह्मभाग मानिन्छन्।", "Pada: the unit of vastu and mandala; the central pitha is taken as the linga's Rudra part, the figures round it as its Vishnu and Brahma parts."),
   star: b("ताराका टुप्पा: दिशाहरूमा फैलिएको तेज।", "The star's points: radiance spreading to the directions."),
   text: b("बीचका अक्षर: देवताको बीज वा नाम; त्यो नै देवता हो।", "The letters in the centre: the deity's bija or name, which is the deity."),
   bands: b("तीन पट्टी: त्रिमूर्ति र तीन गुण; १ देखि ९ सम्मका अङ्क एकपछि अर्को पट्टीमा घुम्छन्।", "Three bands: the three gods and the three gunas; the numbers 1 to 9 run round from band to band."),
@@ -256,7 +292,7 @@ const BUNCE_NUMBERS = b(
   "Each count in a yantra is also a number symbol: 1 the source, 3 the three gods and gunas, 4 the directions and Vedas, 5 the elements, 6 the union of Shiva and Shakti, 8 the directions and siddhis, 9 the grahas, 16 the moon's kalas.",
 );
 const meaningKey = (p: BuncePart) =>
-  p.k === "trigrid" ? `tri-${p.up ? "up" : "down"}` : p.k === "shri" ? "shri" : p.k === "panchakshara" ? "text" :
+  p.k === "trigrid" ? `tri-${p.up ? "up" : "down"}` : p.k === "shri" ? "shri" : p.k === "panchakshara" || p.k === "mangala" ? "text" : p.k === "pada" || p.k === "chart" ? "pada" :
   p.k === "tri" || p.k === "nested" ? `tri-${p.up ? "up" : "down"}` : p.k === "petals" ? `petals-${p.n}` : p.k === "stepped" || p.k === "cut-square" || p.k === "square" ? "bhupura" : p.k === "band-numbers" ? "bands" : p.k;
 
 // ── Puja ─────────────────────────────────────────────────────────────────────
@@ -493,8 +529,8 @@ const DEFS: Def[] = [
       const col = NAVAGRAHA_LETTERS[row]!.indexOf(g.syl);
       return [{ k: "grid", rows: grahaSquare(k), at: [(col - 1) * 2.5, (1 - row) * 2.85], title: b(`${g.syl} — ${g.ne}`, `${g.syl} — ${g.en[0]!.toUpperCase()}${g.en.slice(1)}`) }];
     }),
-    mantra: m("ॐ सूर्याय नमः, चन्द्राय नमः, बुधाय नमः, बृहस्पतये नमः, मङ्गलाय नमः, शुक्राय नमः, शनये नमः, राहवे नमः, केतवे नमः, नवग्रहेभ्यो नमः", "Om Suryaya Namah, Chandraya Namah, Budhaya Namah, Brihaspataye Namah, Mangalaya Namah, Shukraya Namah, Shanaye Namah, Rahave Namah, Ketave Namah, Navagrahebhyo Namah", true),
-    note: b("संयुक्त नवग्रह यन्त्रको मन्त्र: नौ ग्रहलाई एकएक गरी, अनि सबैलाई नमस्कार।", "The mantra of the combined Navagraha yantra: a bow to each of the nine grahas, then to all of them."),
+    mantra: m("ॐ ब्रह्मा मुरारिस्त्रिपुरान्तकारी भानुः शशी भूमिसुतो बुधश्च। गुरुश्च शुक्रः शनिराहुकेतवः सर्वे ग्रहाः शान्तिकरा भवन्तु॥", "Om Brahma Murari Tripurantakari Bhanuh Shashi Bhumisuto Budhashcha, Gurushcha Shukrah Shani Rahu Ketavah Sarve Grahah Shantikara Bhavantu"),
+    note: b("नवग्रह शान्तिको श्लोक। संयुक्त यन्त्रसँग यो छोटो मन्त्र पनि जपिन्छ: ॐ सूर्याय नमः, चन्द्राय नमः, बुधाय नमः, बृहस्पतये नमः, मङ्गलाय नमः, शुक्राय नमः, शनये नमः, राहवे नमः, केतवे नमः, नवग्रहेभ्यो नमः।", "The Navagraha shanti verse. With the combined yantra this short mantra is also chanted: Om Suryaya Namah, Chandraya Namah, Budhaya Namah, Brihaspataye Namah, Mangalaya Namah, Shukraya Namah, Shanaye Namah, Rahave Namah, Ketave Namah, Navagrahebhyo Namah."),
     facts: [
       ["नौ ग्रहका नौ अङ्क वर्ग एउटै यन्त्रमा", "The nine grahas' nine number squares in one yantra"],
       ["सूर्यको वर्ग १–९ (जोड १५), हरेक ग्रहमा १ थपिँदै केतुको ९–१७ (जोड ३९)", "The Sun's square holds 1–9 (sum 15); each graha adds 1, up to Ketu's 9–17 (sum 39)"],
@@ -514,8 +550,13 @@ const DEFS: Def[] = [
         items: GRAHAS.map((g, k) => ({
           n: k + 1,
           where: b(`${g.ne}, ${g.day.ne} (${g.japa})`, `${g.en[0]!.toUpperCase()}${g.en.slice(1)}, ${g.day.en} (${g.japa.replace(/[०-९]/g, (d) => String(DEV.indexOf(d)))})`),
-          mantra: g.mantra,
+          mantra: NAVAGRAHA_SHANTI[k]!.beejMantra,
         })),
+      },
+      {
+        title: b("नवग्रह स्तोत्र", "Navagraha stotra"),
+        place: b("हरेक ग्रहको ध्यान श्लोक, सूर्यबाट केतुसम्म", "Each graha's dhyana verse, from the Sun to Ketu"),
+        items: GRAHAS.map((g, k) => ({ n: k + 1, where: b(g.ne, `${g.en[0]!.toUpperCase()}${g.en.slice(1)}`), mantra: NAVAGRAHA_SHANTI[k]!.stotram })),
       },
     ],
   },
@@ -597,6 +638,9 @@ function autoFacts(steps: BuncePart[][]): [string, string][] {
     else if (p.k === "square") centre.push(["वर्ग", "a square"]);
     else if (p.k === "text") centre.push([`बीचमा «${p.lines.join(" ")}»`, `«${p.lines.join(" ")}» in the centre`]);
     else if (p.k === "flower") centre.push(["परागसहितको फूल", "a flower with its pollen"]);
+    else if (p.k === "chart") centre.push(["८१ पदको चक्र, बीचमा दुई वृत्त", "A chart of 81 pada, two circles in the middle"]);
+    else if (p.k === "pada") centre.push([`${dn(p.rows.length ** 2)} पदको जालीमा बाह्र लिङ्ग-आकार`, `Twelve linga-shaped figures in a grid of ${p.rows.length ** 2} pada`]);
+    else if (p.k === "mangala") centre.push(["२१ त्रिकोणमा मङ्गलका २१ नाम", "Mangala's 21 names in 21 triangles"]);
     else if (p.k === "panchakshara") centre.push(["२५ कोठामा «नमः शिवाय» पाँच पटक, छेउमा त्रिशूल", "«नमः शिवाय» five times in 25 squares, tridents at the ends"]);
     else if (p.k === "linga") centre.push(["शिवलिङ्ग", "a Shiva linga"]);
     else if (p.k === "bindu") centre.push(["बिन्दु", "the bindu"]);
@@ -703,6 +747,8 @@ const threeTriangles: BuncePart[] = [
   { k: "poly", pts: [[-0.6, 0.0], [0.6, 0.0], [0, -1]] as Pt2[], title: b("अग्लो उल्टो त्रिकोण", "Tall downward triangle"), body: b("तेर्सो केन्द्ररेखामा आधार राखेर टुप्पो वृत्तको तल छुने अग्लो त्रिकोण कोर्नुहोस्।", "Draw a tall triangle with its base on the horizontal centre line and its apex touching the bottom of the circle.") },
 ];
 const SIDE = 1.62;
+/** Mangala's 21 names from the Rinamochana Mangala stotra, in the dative ("|" marks where a long name breaks onto a second line). */
+export const MANGALA_NAMES = ["मङ्गलाय", "भूमिपुत्राय", "ऋणहर्त्रे", "धनप्रदाय", "स्थिरासनाय", "महाकायाय", "सर्वकर्म|विरोधकाय", "लोहिताय", "लोहिताक्षाय", "सामगानां|कृपाकराय", "धरात्मजाय", "कुजाय", "भौमाय", "भूतिदाय", "भूमि|नन्दनाय", "अङ्गारकाय", "यमाय", "सर्वरोगा|पहारकाय", "वृष्टि|कर्त्रे", "वृष्टि|हर्त्रे", "सर्वकाम|फलप्रदाय"];
 
 const VERSIONS: Def[] = [
   // Bagalamukhi — 1 is the Drik yantra
@@ -764,7 +810,7 @@ const VERSIONS: Def[] = [
   V("mahalakshmi-5", 58, [[C1, { k: "tri", r: 0.95, up: true, dy: -0.05 }, { k: "tri", r: 0.95, up: false, dy: 0.05 }, { k: "tri", r: 0.66, up: true, dy: 0.12 }, { k: "tri", r: 0.66, up: false, dy: -0.12 }, { k: "tri", r: 0.38, up: true, dy: -0.06 }, { k: "tri", r: 0.38, up: false, dy: 0.06 }, BINDU], [P8(1.36)], [{ k: "circle", r: 1.38 }, { k: "petals", n: 16, r0: 1.38, r1: 1.72, turn: 11.25 }], [{ k: "circle", r: 1.76 }, { k: "circle", r: 1.81 }, { k: "circle", r: 1.86 }], [BH(3, 2.0)]], MT.lakshmi4, D.lakshmi!, b("दीपावली वा शुक्रबार", "Diwali or a Friday")),
   V("mahalakshmi-6", 59, [[{ k: "circle", r: 0.4 }, { k: "tri", r: 0.4, up: false }, BINDU], [{ k: "petals", n: 4, r0: 0.4, r1: 0.7, turn: 45 }, { k: "circle", r: 0.72 }], [P8(1.0, undefined, 0.72), C1], [{ k: "petals", n: 16, r0: 1, r1: 1.36, turn: 11.25 }], [BH(1, 1.5)]], MT.lakshmiPlain, D.lakshmi!, b("दीपावली वा शुक्रबार", "Diwali or a Friday")),
   // Mangala (Hanuman)
-  V("mangala", 61, [[{ k: "trigrid", r: 1, rows: 4, up: true }]], MT.mangala, D.mangala!, b("मङ्गलबार", "a Tuesday"), [b("हरेक सानो त्रिकोणमा मङ्गलको एउटा नाम लेखिन्छ (२१ नाम); यहाँ नाम देखाइएको छैन।", "Each small triangle carries one of Mangala's names (21 in all); the names are not shown here.")]),
+  V("mangala", 61, [[{ k: "mangala", names: MANGALA_NAMES }]], MT.mangala, D.mangala!, b("मङ्गलबार", "a Tuesday"), [b("हरेक त्रिकोणमा ऋणमोचन मङ्गल स्तोत्रका मङ्गलका २१ नाममध्ये एउटा लेखिन्छ; पूजामा हरेक नामपछि «नमः» भन्नुहोस्।", "Each triangle carries one of Mangala's 21 names from the Rinamochana Mangala stotra; in the puja say «नमः» after each name.")]),
   // Matangi — 1 is the Drik yantra
   V("matangi-2", 62, [[C1, { k: "shatkona", r: 1, tall: 1.15 }, BINDU], [P8(1.24)], [BH(1, SIDE)]], MT.matangi, D.matangi!, DAYS.devi),
   V("matangi-3", 63, [[C1, SH, BINDU], [P8(1.36)], [{ k: "circle", r: 1.4 }], [BH(2, 1.55)]], MT.matangi, D.matangi!, DAYS.devi),
@@ -807,6 +853,38 @@ const VERSIONS: Def[] = [
   V("vishnu-3", 104, [[C1], [{ k: "petals", n: 8, r0: 1, r1: 1.45, turn: 22.5, plain: true }], [BH(1, SIDE)]], MT.vishnu2, D.vishnu!, DAYS.vishnu, [b("मूलमा पत्रको बीचको नसा र बिन्दु छैनन्।", "The source draws the petals without their central vein and without a bindu.")]),
   V("vishnu-4", 105, [[C1, SH, BINDU], [P8(1.36)], [{ k: "circle", r: 1.4 }, { k: "petals", n: 12, r0: 1.4, r1: 1.78 }], [BH(1, 1.9)]], MT.vishnu, D.vishnu!, DAYS.vishnu),
   V("vishnu-5", 106, [[{ k: "circle", r: 0.32 }, BINDU], [{ k: "petals", n: 8, r0: 0.32, r1: 0.62 }], [{ k: "petals", n: 12, r0: 0.5, r1: 0.8, turn: 15 }], [{ k: "petals", n: 16, r0: 0.66, r1: 0.95, turn: 11.25 }], [{ k: "petals", n: 32, r0: 0.84, r1: 1.1, turn: 5.6 }], [BH(1, 1.22)]], MT.vishnu, D.vishnu!, DAYS.vishnu, [b("यसलाई सुदर्शन महाचक्र पनि भनिन्छ।", "It is also known as the Sudarshana Mahachakra.")]),
+  // Linga mandala: the 17 × 17 pada grid traced off the plate
+  V("linga-mandala", 4, [[{ k: "pada", rows: [
+    "+.++###+.+###++.+",
+    ".+...#.....#...+.",
+    "+.+.###+.+###.+.+",
+    "+..++#+###+#++..+",
+    "#.#++.++#++.++#.#",
+    "####.+.###.+.####",
+    "#.#++.++#++.++#.#",
+    "+.+#+#++.++#+#+.+",
+    "...####.+.####...",
+    "+.+#+#++.++#+#+.+",
+    "#.#++.++#++.++#.#",
+    "####.+.###.+.####",
+    "#.#++.++#++.++#.#",
+    "+..++#+###+#++..+",
+    "+.+.###+.+###.+.+",
+    ".+...#.....#...+.",
+    "+.++###+.+###++.+",
+  ] }]], m("ॐ नमः शिवाय", "Om Namah Shivaya"), D.shiva!, DAYS.shiva, [b("मूल चित्रमा कालो र खैरो पद छन्; यहाँ गाढा र हल्का रङले देखाइएको छ।", "The source shows black and grey pada; here they are dark and light.")]),
+  // Sarvatobhadra: the astronomical chart, traced off the plate
+  V("sarvatobhadra", 2, [[{ k: "chart", cells: [
+    ["####", "++++", "++++", "++++", "====", "....", "####", "#===", "++++"],
+    ["++++", "++++", "++++", "++++", "====", "....", "####", "====", "===="],
+    ["++++", "++++", "..==", "####", "####", "####", ".==.", "....", "...."],
+    ["####", "####", "====", "....", "....", "....", "....", "++++", "++++"],
+    ["....", "....", "====", "....", "....", "....", "....", "####", "####"],
+    ["####", "####", "====", "....", "....", "....", "....", "====", "===="],
+    ["++==", "====", "====", "....", "....", "....", "==..", "####", "####"],
+    ["++++", "=..=", "====", "####", "....", "====", "....", "..==", "...."],
+    ["++++", "....", "++++", "####", "....", "====", "....", "++++", "++++"],
+  ], tabs: { top: "--#-oo--o", bottom: "o---o#---", left: "#---oo--o", right: "#---##--o" } }]], m("ॐ नवग्रहेभ्यो नमः", "Om Navagrahebhyo Namah"), b("सर्वतोभद्र", "Sarvatobhadra"), b("ग्रहशान्ति वा कुनै शुभ दिन", "a graha shanti or any auspicious day"), [b("यो सर्वतोभद्र यन्त्रमा आधारित ज्योतिषीय चक्र हो: ८१ पदको परमशायिक मण्डल, पदहरू ग्रह र नक्षत्रअनुसार रङ्गिएका।", "This is an astronomical chart based on the Sarvatobhadra yantra: the 81-pada Paramashayika mandala, its pada shaded by graha and nakshatra.")]),
   // Janana and the Rajasthani yantra
   V("janana", 3, [[{ k: "trigrid", r: 1, rows: 7, up: false }]], MT.janana, D.janana!, DAYS.devi, [b("तल फर्केको ठूलो त्रिकोण योनि; भित्रका ४९ साना त्रिकोण सात पङ्क्तिमा।", "The large downward triangle is the yoni; the 49 small triangles inside stand in seven rows.")]),
   V("rajasthani", 5, [[{ k: "trigrid", r: 0.96, rows: 6, up: false }, C1], [P8(1.4)], [{ k: "circle", r: 1.44 }], [BH(1, 1.6)]], MT.janana, D.rajasthani!, DAYS.devi, [b("करिब १७औँ शताब्दीको राजस्थानी चित्र; पत्र र तल फर्केका २१ त्रिकोणमा देवताका नाम लेखिएका थिए, तर पढ्न सकिँदैनन्।", "A Rajasthani painting of about the 17th century; its petals and 21 downward triangles bore deities' names, now unreadable.")]),

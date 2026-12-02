@@ -85,6 +85,7 @@ export const YANTRA_CATEGORIES: YantraCategory[] = [
       y("ardhanarishvara", "अर्धनारीश्वर यन्त्र", "Ardhanarishvara Yantra"),
       y("nataraja", "नटराज यन्त्र", "Nataraja Yantra"),
       y("sharabha", "शरभ यन्त्र", "Sharabha Yantra"),
+      y("linga-mandala", "लिङ्ग मण्डल", "Linga Mandala"),
     ],
   },
   {
