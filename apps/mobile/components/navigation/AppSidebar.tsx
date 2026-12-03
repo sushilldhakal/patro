@@ -6,10 +6,7 @@ import { Text } from "@/components/ui/Text";
 import { AppNavIcon } from "@/components/icons/AppNavIcon";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { normalizeMobilePathname } from "@/lib/mobile-nav";
-import { HUB_BAR, isHubActive } from "@/lib/nav-hubs";
-import { getPanchangaSidebarSections } from "@vedic-patro/features/panchanga";
-import { resolveNavIcon } from "@vedic-patro/icons";
-import { sidebarHref } from "@/components/panchanga/PanchangaSidebarNav";
+import { HUBS, HUB_BAR, isHubActive } from "@/lib/nav-hubs";
 import { isJoinedAway, joinedLabelKey, primaryHref } from "@/lib/joined-pages";
 import { useNavPress } from "@/lib/use-nav-press";
 import { useLocale } from "@/lib/i18n";
@@ -33,24 +30,23 @@ export function AppSidebar({ mode }: { mode: Extract<NavMode, "sidebar" | "rail"
   const insets = useSafeAreaInsets();
   const wide = mode === "sidebar";
   const iconSize = wide ? 22 : 24;
-  // The page's own group (hora → the daily tables, vivah → the ceremonies…), the same set the
-  // floating bar switches to, so its neighbours are one tap away.
+  // The active hub opens under its tab with its pages as children, so a neighbour is one tap away.
   const path = normalizeMobilePathname(pathname);
-  const inGroup = (href: string) => primaryHref(path) === href || path === href || path.startsWith(`${href}/`);
-  const sections = getPanchangaSidebarSections();
-  const group =
-    path === "/sait"
-      ? sections.find((sec) => sec.id === "sait")
-      : sections.find((sec) => sec.items.some((entry) => inGroup(sidebarHref(entry))));
+  const pagePath = primaryHref(path);
+  const hub = HUBS.find((h) => isHubActive(path, h.href));
+  const hubLinks = hub ? hub.sections.flatMap((sec) => sec.links.filter((l) => !isJoinedAway(l.href))) : [];
+  // Several links can prefix the path (/panchanga, /panchanga/year): the longest one is the page.
+  const matches = (href: string) => pagePath === href.split("?")[0] || pagePath.startsWith(`${href.split("?")[0]}/`);
+  const current = hubLinks.filter((l) => matches(l.href)).sort((x, y) => y.href.length - x.href.length)[0]?.href;
 
-  const item = (key: string, label: string, icon: ReactNode, active: boolean, onPress: () => void) => (
+  const item = (key: string, label: string, icon: ReactNode, active: boolean, onPress: () => void, child = false) => (
     <Pressable
       key={key}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      className={wide ? "flex-row items-center gap-3 rounded-2xl px-3 py-3 active:opacity-70" : "items-center gap-1 rounded-2xl px-1 py-2.5 active:opacity-70"}
+      className={wide ? `flex-row items-center gap-3 rounded-xl active:opacity-70 ${child ? "px-2 py-1.5" : "px-3 py-3"}` : `items-center gap-0.5 rounded-xl px-1 active:opacity-70 ${child ? "py-1.5" : "py-2.5"}`}
       style={active ? { backgroundColor: withAlpha(colors.foreground, 0.08) } : undefined}
     >
       {icon}
@@ -59,7 +55,7 @@ export function AppSidebar({ mode }: { mode: Extract<NavMode, "sidebar" | "rail"
         // One line, English or Nepali: a long name shrinks a little instead of breaking in two.
         adjustsFontSizeToFit
         minimumFontScale={0.75}
-        className={`${wide ? "flex-1 text-base" : "text-center text-caption"} font-semibold ${active ? "text-foreground" : "text-muted-foreground"}`}
+        className={`${wide ? (child ? "flex-1 text-sm" : "flex-1 text-base") : (child ? "text-center text-caption" : "text-center text-caption")} font-semibold ${active ? "text-foreground" : "text-muted-foreground"}`}
         style={nepaliTextStyle()}
       >
         {label}
@@ -75,38 +71,38 @@ export function AppSidebar({ mode }: { mode: Extract<NavMode, "sidebar" | "rail"
       <ScrollView contentContainerClassName={wide ? "gap-1 px-3" : "gap-1 px-1.5"} showsVerticalScrollIndicator={false}>
         {HUB_BAR.map((nav) => {
           const active = isHubActive(path, nav.href);
-          return item(
+          const row = item(
             nav.href,
             t(nav.tabKey),
             <AppNavIcon name={nav.icon} size={iconSize} color={active ? colors.foreground : colors.mutedForeground} />,
             active,
             () => navPress(nav.href),
           );
+          return nav.href === hub?.href ? (
+            <View key={nav.href} className="gap-0.5">
+              {row}
+              <View className={wide ? "ml-6 gap-0.5 border-l border-border pl-2" : "mx-1 gap-0.5 border-t border-border pt-1"}>
+              {hubLinks.map((l) =>
+                item(
+                  l.href,
+                  t(joinedLabelKey(l.href) ?? l.labelKey),
+                  l.icon ? (
+                    <AppNavIcon name={l.icon} size={iconSize - 7} color={current === l.href ? colors.foreground : colors.mutedForeground} />
+                  ) : (
+                    <Ionicons name={l.ion as never} size={iconSize - 7} color={current === l.href ? colors.foreground : colors.mutedForeground} />
+                  ),
+                  current === l.href,
+                  () => navPress(l.href),
+                  true,
+                ),
+              )}
+              </View>
+              <View className="mx-2 my-2 h-px bg-border" />
+            </View>
+          ) : (
+            row
+          );
         })}
-        {group ? (
-          <>
-            <View className="mx-2 my-2 h-px bg-border" />
-            <Text
-              numberOfLines={1}
-              className={`${wide ? "px-3 text-sm" : "text-center text-caption"} font-bold uppercase text-muted-foreground`}
-              style={nepaliTextStyle()}
-            >
-              {t(group.titleKey)}
-            </Text>
-            {group.items.filter((entry) => !isJoinedAway(sidebarHref(entry))).map((entry) => {
-              const href = sidebarHref(entry);
-              const active = inGroup(href);
-              return item(
-                `${group.id}:${entry.id}`,
-                t(joinedLabelKey(href) ?? entry.labelKey),
-                <AppNavIcon name={resolveNavIcon(group.id, entry.id)} size={iconSize} color={active ? colors.foreground : colors.mutedForeground} />,
-                active,
-                () => navPress(href),
-              );
-            })}
-            <View className="mx-2 my-2 h-px bg-border" />
-          </>
-        ) : null}
         {item(
           "more",
           t("ui.more.more"),

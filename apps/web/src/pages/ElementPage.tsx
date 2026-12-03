@@ -1,6 +1,6 @@
 import { getRouteApi, Navigate, useParams } from "@tanstack/react-router";
 import { Moon, Sparkles, Sun } from "lucide-react";
-import { useElementPage, type ElementPage as ElementPageView, type MuhurtaSlot, type ToneRowView } from "@vedic-patro/features/panchanga-element";
+import { useElementPage, type ElementPage as ElementPageView, type ToneRowView } from "@vedic-patro/features/panchanga-element";
 import { JoinedPageTabs } from "@/components/navigation/HubSections";
 import { PageShell, PageHeader } from "@/components/PageShell";
 import { ElementDescription } from "@vedic-patro/ui/kit/panchanga";
@@ -17,21 +17,11 @@ import { MuhurtaBoard, NavataraBalamCardGrid, SpanTimeline } from "@vedic-patro/
 import { useRouteLoading } from "@/lib/route-loading";
 import { searchToLocation } from "@/lib/url-state";
 import { ELEMENT_BY_ID } from "@vedic-patro/domain/panchanga/panchanga-elements";
-import {
-  ElementDayRowIcon,
-  RashiGlyphIcon,
-  NakshatraGlyphIcon,
-} from "@/components/panchanga/element/ElementGlyphIcon";
+import { ElementDayRowIcon, RashiGlyphIcon, NakshatraGlyphIcon } from "@/components/panchanga/element/ElementGlyphIcon";
+import { SlotGlyph } from "@/components/panchanga/SlotGlyph";
 
 const routeApi = getRouteApi("/panchanga-shell/panchanga/element/$name");
 
-/** A board row's glyph: its rashi or nakshatra, or the hora planet. */
-function SlotGlyph({ slot, elementId }: { slot: MuhurtaSlot; elementId: string }) {
-  if (slot.glyph?.kind === "nakshatra") return <NakshatraGlyphIcon name={slot.glyph.name} number={slot.glyph.number} size={26} />;
-  if (slot.glyph) return <RashiGlyphIcon name={slot.glyph.name} number={slot.glyph.number} size={26} />;
-  if (elementId === "hora") return <ElementDayRowIcon elementId={elementId} row={slot.raw} size={26} />;
-  return null;
-}
 
 /* ── table (per-day) view ──────────────────────────────────────────────── */
 

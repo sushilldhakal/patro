@@ -11,8 +11,8 @@ const FACT_COLS = { base: 2, md: 3 } as const;
 /** The card a calendar page opens with: what is on now (or next), how far through, what follows. */
 export function NowHero({ hero, className }: { hero: NowHeroView; className?: string }) {
   return (
-    <View className={cn("rounded-2xl border border-border bg-card p-2.5", className)}>
-      <View className={cn("gap-3 rounded-xl p-4", TINT[hero.tone])}>
+    <View className={cn("gap-3 rounded-2xl p-4", TINT[hero.tone], className)}>
+      <View className="gap-3">
         <View>
           <View className="flex-row">
             <View className="flex-row items-center gap-1.5 rounded-full bg-card px-2.5 py-0.5">
@@ -36,7 +36,7 @@ export function NowHero({ hero, className }: { hero: NowHeroView; className?: st
           {hero.facts?.length ? (
             <Grid cols={FACT_COLS} gap={8} className="mt-3">
               {hero.facts.map((f) => (
-                <View key={f.label} className="rounded-lg bg-card px-3 py-2">
+                <View key={f.label} className="border-l-2 border-foreground/15 pl-3">
                   <Text className="text-xs font-semibold text-muted-foreground">{f.label}</Text>
                   <Text className="font-num text-sm font-bold text-foreground">{f.value}</Text>
                   {f.sub ? <Text className="font-num text-xs text-muted-foreground">{f.sub}</Text> : null}
@@ -46,7 +46,7 @@ export function NowHero({ hero, className }: { hero: NowHeroView; className?: st
           ) : null}
         </View>
         {hero.next ? (
-          <View className="rounded-lg bg-card px-3 py-2.5">
+          <View className="border-t border-foreground/10 pt-3">
             <Text className="text-xs font-semibold text-muted-foreground">{hero.next.label}</Text>
             <Text className="mt-1 text-base font-bold text-foreground">{hero.next.title}</Text>
             {hero.next.detail ? <Text className="font-num text-sm text-muted-foreground">{hero.next.detail}</Text> : null}

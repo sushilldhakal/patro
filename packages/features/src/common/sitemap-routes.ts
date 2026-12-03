@@ -14,7 +14,6 @@ export const SITEMAP_ROUTES: SitemapRoute[] = [
   { path: "/", get ne() { return tFor("ne", "ui.mobile_bottom_nav.home"); }, get en() { return tFor("en", "ui.mobile_bottom_nav.home"); }, icon: "house", group: "main" },
   { path: "/panchanga", get ne() { return tFor("ne", "learn.diagrams.hierarchy_converge"); }, get en() { return tFor("en", "learn.diagrams.hierarchy_converge"); }, icon: "scroll-text", group: "main" },
   { path: "/panchanga/year", get ne() { return tFor("ne", "ui.sitemap_routes.year_wheel"); }, get en() { return tFor("en", "ui.sitemap_routes.year_wheel"); }, icon: "chart-pie", group: "panchanga" },
-  { path: "/panchanga/details", get ne() { return tFor("ne", "ui.panchanga.panchanga_details"); }, get en() { return tFor("en", "ui.panchanga.panchanga_details"); }, icon: "calendar-days", group: "panchanga" },
   { path: "/panchanga/avakahada-chakra", get ne() { return tFor("ne", "ui.mobile_drawer_nav.avakahada"); }, get en() { return tFor("en", "ui.mobile_drawer_nav.avakahada"); }, icon: "grid-3x3", group: "panchanga" },
   { path: "/gochar", get ne() { return tFor("ne", "ui.gochar.gochar"); }, get en() { return tFor("en", "ui.gochar.gochar"); }, icon: "route", group: "panchanga" },
   { path: "/aakash-gochar", get ne() { return tFor("ne", "sidebar_nav.items.aakash-gochar.label"); }, get en() { return tFor("en", "sidebar_nav.items.aakash-gochar.label"); }, icon: "orbit", group: "panchanga" },

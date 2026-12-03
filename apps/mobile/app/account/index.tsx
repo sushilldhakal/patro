@@ -63,7 +63,7 @@ export default function AccountScreen() {
   return (
     <AppShell title={copy.title} showHeader={false}>
       <View className={cn("w-full gap-7", accountClasses.column)}>
-        <PageBackBar title={t("ui.nav.profile")} fallback="/" />
+        <PageBackBar title={t("ui.settings.title")} fallback="/" />
 
         {/* Who you are (opens My profile), with the two account links under it: calendar sync and
             sign-in methods. Signed out: the way in. */}

@@ -321,6 +321,10 @@ type Props = {
   onModeChange?: (mode: DayCycleMode) => void;
   showToggle?: boolean;
   chartOnly?: boolean;
+  /** Everything but the chart (the शुभ / अशुभ cards and the planets): for a page that draws its own chart. */
+  noChart?: boolean;
+  /** With `noChart`: draw only the planets at sunrise ("planets"); "toggle" draws nothing here (the app keeps its own switch). */
+  only?: "planets" | "toggle";
   /** Civil (midnight→midnight) timeline — only used in Calendar Day mode. */
   civil?: CivilTimeline;
   renderStatus?: (mark: { planetKey: string; isRetrograde?: boolean; isCombust?: boolean; size?: number }) => ReactNode;
@@ -503,6 +507,8 @@ export function DayTimeline({
   onRemind,
   remindLabel,
   savedPulseRef,
+  noChart = false,
+  only,
 }: Props) {
   const { pick, digits, lang } = useLocale();
   const { width: windowWidth } = useWindowDimensions();
@@ -541,6 +547,8 @@ export function DayTimeline({
     );
   }
 
+  const Shell = only === "planets" ? View : Card;
+  const flat = only === "planets";
   const ashubhaBadge = badgeByLabel(data.ashubhaAll.map((a) => pick(a.detailNe, a.detailEn)));
   const shubhaBadge = badgeByLabel(data.shubha.map((s) => pick(s.name, s.nameEn)));
   const tracks = data.rows
@@ -863,7 +871,8 @@ export function DayTimeline({
         if (w > 0) setContainerWidth(w);
       }}
     >
-    <Card className="w-full overflow-hidden p-0">
+    <Shell className={only === "planets" ? "w-full" : "w-full overflow-hidden p-0"}>
+      {only === "planets" ? null : (
       <View className={cn("flex-row", patroSecBand)}>
         <Text className={cn(panchangaPageClasses.dayCycle.bandTitle, "text-foreground")} style={nepaliTextStyle()}>{copy.title}</Text>
         <Text className={cn(panchangaPageClasses.dayCycle.bandSubtitleNative, "text-muted-foreground")} style={nepaliTextStyle()}>
@@ -876,7 +885,9 @@ export function DayTimeline({
           <LegendDot color={withAlpha(brand.blue, 0.35)} label={copy.night} />
         </View>
       </View>
+      )}
 
+      {noChart ? null : (
       <View className="w-full">
         {scrollChart ? (
           <ScrollView
@@ -939,10 +950,11 @@ export function DayTimeline({
           </View>
         )}
       </View>
+      )}
 
       <Crossfade token={dateAd}>
       <>
-      {data.ashubhaAll.length > 0 && (
+      {only !== "planets" && data.ashubhaAll.length > 0 && (
         <PeriodCards
           tone="danger"
           title={copy.inauspicious}
@@ -966,7 +978,7 @@ export function DayTimeline({
         />
       )}
 
-      {data.shubha.length > 0 && (
+      {only !== "planets" && data.shubha.length > 0 && (
         <PeriodCards
           tone="success"
           title={copy.auspicious}
@@ -990,13 +1002,13 @@ export function DayTimeline({
         />
       )}
 
-      {p && planets.length > 0 ? (
-        <View className="gap-2 border-t border-border px-4 py-3">
-          <View className="gap-0.5">
-            <Text className="text-sm font-bold text-foreground">{copy.planets}</Text>
+      {only !== "toggle" && p && planets.length > 0 ? (
+        <View className={cn(flat ? "gap-2" : "gap-3 px-4 py-3 border-t border-border")}>
+          <View className="gap-1">
+            <Text className={flat ? "text-2xl font-bold text-foreground" : "text-sm font-bold text-foreground"}>{copy.planets}</Text>
             <Text className="text-sm text-muted-foreground">{getPlanetsAnchorLabel(p, lang)}</Text>
           </View>
-          <View className="flex-row flex-wrap" style={{ gap: PLANET_CARD_GAP }}>
+          <View>
             {planets.map(
               ({
                 key: planetKey,
@@ -1015,7 +1027,7 @@ export function DayTimeline({
                 nakshatraSubLordEn,
                 isRetrograde,
                 isCombust,
-              }) => {
+              }, index) => {
                 const labelL = pick(label, labelEn);
                 const isLagna = planetKey === "lagna";
                 const rashiL = pick(
@@ -1052,42 +1064,36 @@ export function DayTimeline({
                   <View
                     key={planetKey}
                     className={cn(
-                      "gap-0.5 rounded-lg border border-border/60 px-2 py-1.5",
-                      isLagna ? "bg-secondary/12" : "bg-foreground/5",
+                      "flex-row items-center gap-3",
+                      flat ? "px-1 py-3.5" : "px-3 py-2.5",
+                      index > 0 && "border-t border-border/50",
+                      isLagna && (flat ? "-mx-2 rounded-2xl border-t-0 bg-secondary/10 px-3" : "bg-secondary/10"),
                     )}
-                    style={planetCell}
                   >
-                    {/* Name on its own line: sharing a row with the position let a long
-                        position squeeze the name to zero width on narrow cards. */}
-                    <View className="flex-row flex-wrap items-center gap-1">
-                      {isGrahaKey(planetKey) ? (
-                        <GrahaPlanetIcon graha={planetKey} size={18} />
-                      ) : null}
-                      <Text
-                        className="shrink-0 text-sm font-bold leading-tight text-foreground"
-                        numberOfLines={1}
-                        style={nepaliTextStyle()}
-                      >
-                        {labelL}
+                    <View className={flat ? "w-10 items-center" : "w-7 items-center"}>{isGrahaKey(planetKey) ? <GrahaPlanetIcon graha={planetKey} size={flat ? 34 : 24} /> : null}</View>
+                    <View className="min-w-0 flex-1 gap-0.5">
+                      <View className="flex-row items-center gap-1.5">
+                        <Text className="shrink text-base font-bold text-foreground" numberOfLines={1} style={nepaliTextStyle()}>
+                          {labelL}
+                        </Text>
+                        {renderStatus?.({ planetKey, isRetrograde, isCombust, size: 14 })}
+                      </View>
+                      <Text className="text-sm text-muted-foreground" numberOfLines={1} style={nepaliTextStyle()}>
+                        {coordText}
                       </Text>
-{renderStatus?.({ planetKey, isRetrograde, isCombust, size: 13 })}
                     </View>
-                    <Text className="font-mono text-sm leading-tight tabular-nums text-foreground" numberOfLines={2}>
-                      {coordText}
-                    </Text>
-                    {(nakWithPada || lordText) && (
-                      <View className="flex-row flex-wrap items-baseline justify-between gap-x-1.5">
-                        {/* No `flex-1`: in a wrapping row it would never wrap; the lord drops to its own line when both don't fit. */}
-                        <Text className="text-sm min-w-0 shrink text-foreground" numberOfLines={2} style={nepaliTextStyle()}>
+                    <View className="max-w-[48%] items-end gap-0.5">
+                      {nakWithPada ? (
+                        <Text className="text-sm font-semibold text-foreground" numberOfLines={1} style={nepaliTextStyle()}>
                           {nakWithPada}
                         </Text>
-                        {lordText ? (
-                          <Text className="text-sm shrink-0 font-semibold text-secondary" numberOfLines={1}>
-                            {lordText}
-                          </Text>
-                        ) : null}
-                      </View>
-                    )}
+                      ) : null}
+                      {lordText ? (
+                        <Text className="text-xs font-semibold text-secondary" numberOfLines={1} style={nepaliTextStyle()}>
+                          {lordText}
+                        </Text>
+                      ) : null}
+                    </View>
                   </View>
                 );
               },
@@ -1097,7 +1103,7 @@ export function DayTimeline({
       ) : null}
       </>
       </Crossfade>
-    </Card>
+    </Shell>
     </View>
   );
 }
@@ -1139,8 +1145,6 @@ function PeriodCards({
   bindBell: (id: string, play: () => void) => () => void;
 }) {
   const accent = tone === "danger" ? illustration.red60 : illustration.green40;
-  const borderColor = tone === "danger" ? withAlpha(illustration.red57, 0.28) : withAlpha(illustration.green40, 0.28);
-  const backgroundColor = tone === "danger" ? withAlpha(illustration.red57, 0.07) : withAlpha(illustration.green40, 0.07);
 
   return (
     <View className={panchangaPageClasses.dayCycle.periodGroup}>
@@ -1153,8 +1157,8 @@ function PeriodCards({
           return (
             <View
               key={`${it.n}-${it.label}`}
-              className={panchangaPageClasses.dayCycle.periodCard}
-              style={[cellStyle, { borderColor, backgroundColor }]}
+              className="min-w-0 gap-1.5 border-l-[3px] py-1 pl-3"
+              style={[cellStyle, { borderLeftColor: accent }]}
             >
               <View className={cn("flex-row", panchangaPageClasses.dayCycle.periodHead)}>
                 <View className={panchangaPageClasses.dayCycle.periodBadge} style={{ backgroundColor: accent }}>

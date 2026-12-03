@@ -19,7 +19,6 @@ const PANCHANGA_PAGE_ROUTES = [
   "panchanga/chandra-grahan",
   "panchanga/chandrabala",
   "panchanga/choghadiya",
-  "panchanga/details",
   "panchanga/element/[name]",
   "panchanga/graha-asta",
   "panchanga/graha-sthiti",

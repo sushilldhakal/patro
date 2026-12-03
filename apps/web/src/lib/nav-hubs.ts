@@ -110,7 +110,6 @@ export const HUBS: readonly Hub[] = [
         titleKey: "ui.home.today_s_panchanga",
         links: [
           { href: "/panchanga", labelKey: "ui.floating_nav.panchanga", icon: "scroll-text" },
-          { href: "/panchanga/details", labelKey: "ui.panchanga.panchanga_details", icon: "calendar-days" },
           { href: "/dainikkranti", labelKey: "nav.dainikkranti", icon: "moon" },
         ],
       },

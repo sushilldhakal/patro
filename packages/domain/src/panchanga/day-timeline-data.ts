@@ -1,3 +1,4 @@
+import { readerClock } from "../calendar/clock-style";
 import { toNepaliDigits } from "./panchanga-format";
 import { toWesternRashi } from "./rashi-i18n";
 import { KARANA_EN, WHEEL_TITHIS, WHEEL_YOGAS } from "./tithi-wheel-data";
@@ -442,7 +443,7 @@ function lagnaLocalClock(local?: string | null): string | undefined {
   if (!local) return undefined;
   const m = local.match(/^(\d{1,2}):(\d{2})/);
   if (!m) return local;
-  return `${m[1]}:${m[2]}`;
+  return readerClock(`${m[1]}:${m[2]}`);
 }
 
 export function lagnaSegments(spans?: LagnaSpanBlock[] | null): TimelineSegment[] {
@@ -491,11 +492,12 @@ export function minToG(min: number): number {
 
 /** Civil clock from sunrise; after 24:00 wraps to 1, 2, 3… (not 25, 26, 27). */
 export function ghatiToCivilClockLabel(g: number, sunriseMin: number): string {
-  const totalMin = sunriseMin + g * 24;
-  let h = Math.floor(totalMin / 60);
-  const m = Math.round(totalMin % 60);
-  if (h > 24) h = ((h - 1) % 24) + 1;
-  return toNepaliDigits(`${h}:${String(m).padStart(2, "0")}`);
+  // Rounded to the minute first, then wrapped to 0–23: a past-midnight time read "24:48", and a
+  // minute rounding up read ":60".
+  const totalMin = Math.round(sunriseMin + g * 24);
+  const h = Math.floor(totalMin / 60) % 24;
+  const m = totalMin % 60;
+  return toNepaliDigits(readerClock(`${h}:${String(m).padStart(2, "0")}`));
 }
 
 export function ghatiToClockLabel(g: number, sunriseMin: number): string {

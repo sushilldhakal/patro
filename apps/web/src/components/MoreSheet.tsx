@@ -13,6 +13,7 @@ import { GetTheApp } from "@/components/GetTheApp";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { importWithRetry } from "@/lib/lazy-route";
+import { chooseClockStyle, useClockStyle } from "@/lib/clock-pref";
 
 const LazyAuthDialog = lazy(() => importWithRetry(() => import("@/components/auth/AuthDialog")).then((m) => ({ default: m.AuthDialog })));
 
@@ -38,6 +39,33 @@ function ThemeSegment() {
           className={cn(nav.moreSegmentItem, on ? nav.moreSegmentOn : nav.moreSegmentOff)}
         >
           <Icon className="size-4" aria-hidden />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** 12 | 24-hour clock, the same pill. */
+function ClockSegment() {
+  const { t } = useTranslation();
+  const twelve = useClockStyle() === "12";
+  const options = [
+    { key: "12" as const, label: t("ui.settings.clock_12"), on: twelve },
+    { key: "24" as const, label: t("ui.settings.clock_24"), on: !twelve },
+  ];
+  return (
+    <div role="tablist" aria-label={t("ui.settings.clock")} className={nav.moreSegment}>
+      {options.map(({ key, label, on }) => (
+        <button
+          key={key}
+          type="button"
+          role="tab"
+          aria-selected={on}
+          aria-label={label}
+          onClick={() => chooseClockStyle(key)}
+          className={cn(nav.moreSegmentItem, "px-2 text-xs font-semibold", on ? nav.moreSegmentOn : nav.moreSegmentOff)}
+        >
+          {key}
         </button>
       ))}
     </div>
@@ -85,17 +113,18 @@ export function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
         </div>
         <div className={nav.moreBody}>
           <ListGroup>
-            <ListRow icon="user" tint="teal" title={isAuthenticated ? t("ui.nav.profile") : t("ui.nav.log_in")} onPress={isAuthenticated ? go("/account") : signIn} />
-            {isAuthenticated ? <ListRow icon="sliders" tint="violet" title={t("ui.settings.title")} onPress={go("/account/settings")} /> : null}
+            {isAuthenticated ? (
+              <ListRow icon="sliders" tint="violet" title={t("ui.settings.title")} onPress={go("/account")} />
+            ) : (
+              <ListRow icon="user" tint="teal" title={t("ui.nav.log_in")} onPress={signIn} />
+            )}
           </ListGroup>
           <ListGroup>
             <ListRow icon="calendar" tint="blue" title={t("calendar_system.label")} trailing={<CalendarSystemToggle />} />
             <ListRow icon="language" tint="indigo" title={t("language")} trailing={<LanguageSwitcher />} />
             <ListRow icon="palette" tint="amber" title={t("theme_label")} trailing={<ThemeSegment />} />
+            <ListRow icon="reminders" tint="teal" title={t("ui.settings.clock")} trailing={<ClockSegment />} />
             <ListRow icon="globe" tint="orange" title={t("calculation_system.label")} trailing={<CalculationSystemToggle />} />
-          </ListGroup>
-          <ListGroup>
-            <ListRow icon="layout" tint="green" title={t("ui.hubs.all_pages")} onPress={go("/more")} />
           </ListGroup>
           <GetTheApp variant="compact" />
           <div className={nav.moreLegal}>

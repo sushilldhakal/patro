@@ -203,6 +203,7 @@ fn accounts() -> Router<AppState> {
         .route("/v1/analytics/install/register", post(an::register))
         .route("/v1/analytics/install/heartbeat", post(an::heartbeat))
         .route("/v1/analytics/install/ping", post(an::ping))
+        .route("/v1/feedback", post(an::feedback))
         .route("/v1/admin/analytics/installs/overview", get(an::overview))
         .route("/v1/admin/analytics/installs/daily", get(an::daily))
         .route("/v1/admin/analytics/installs/platforms", get(an::platforms))

@@ -1,3 +1,4 @@
+import { readerClock } from "@vedic-patro/domain/calendar/clock-style";
 import type { ApiHoraSlot, BalamBlock, NakshatraPadaSpan, NavataraTableBlock, PanchakaSegment, RashiSpan, UdayaLagnaRow } from "@vedic-patro/api-client";
 import type { CalendarDay, ElementStamp, Festival, NivasShoolBlock, PanchangaDay } from "@vedic-patro/api-client";
 import { adToBS, BS_MONTH_NAMES, BS_MONTHS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
@@ -340,7 +341,7 @@ export function formatMoonEventDisplay(
   const block = getMoonTimeBlock(p, key);
   if (!block?.local_time_short) return undefined;
   const short = formatTimeShort(block.local_time_short) ?? block.local_time_short;
-  const time = formatLocaleDigits(short, lang);
+  const time = formatLocaleDigits(readerClock(short, lang), lang);
   const eventDate = resolveMoonEventAdDate(p, key, block);
   if (!time) return undefined;
   if (!eventDate) return time;
@@ -354,7 +355,7 @@ export function formatElementStampDisplay(
   calendar: CalendarSystem = getCalendarSystem(),
 ): string {
   const time = formatTimeShort(stamp.time_label) ?? stamp.time_label;
-  const timeOut = formatLocaleDigits(time, lang);
+  const timeOut = formatLocaleDigits(readerClock(time, lang), lang);
   const datePart = stamp.iso.includes("T") ? stamp.iso.split("T")[0]! : stamp.iso.slice(0, 10);
   let dateOut: string;
   try {
@@ -395,7 +396,7 @@ export function formatMonthMoonEventDisplay(
   } as PanchangaDay;
   const eventDate = resolveMoonEventAdDate(pseudo, key, block);
   const short = formatTimeShort(time) ?? time;
-  const timeLabel = formatLocaleDigits(short, lang);
+  const timeLabel = formatLocaleDigits(readerClock(short, lang), lang);
   if (!timeLabel) return undefined;
   if (!eventDate) return timeLabel;
   return `${formatPatroMoonEventDate(pseudo, eventDate, lang, calendar)} · ${timeLabel}`;
@@ -681,8 +682,9 @@ export function formatDurationFull(
         : dm.label_en)
     );
   }
+  // The server's Nepali label carries ASCII digits ("14 घण्टा 29 मिनेट").
   return (
-    dm.label_ne_full ??
+    (dm.label_ne_full ? toNepaliDigits(dm.label_ne_full) : undefined) ??
     (dm.hours != null && dm.minutes != null && dm.seconds != null
       ? `${toNepaliDigits(dm.hours)} घण्टा ${toNepaliDigits(dm.minutes)} मिनेट ${toNepaliDigits(String(dm.seconds).padStart(2, "0"))} सेकेन्ड`
       : dm.label_ne)
@@ -697,7 +699,7 @@ export function formatMadhyahnaDisplay(
   const time = block?.local_time_short ?? block?.local_time;
   const short = formatTimeShort(time);
   if (!short) return undefined;
-  if (lang !== "en") return toNepaliDigits(short);
+  if (lang !== "en") return toNepaliDigits(readerClock(short, lang));
   const [hStr, mStr] = short.split(":");
   let h = Number(hStr);
   const ampm = h >= 12 ? "PM" : "AM";

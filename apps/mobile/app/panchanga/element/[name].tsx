@@ -1,10 +1,11 @@
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { useLocalSearchParams, useRouter, Redirect } from "expo-router";
-import { useElementPage, type ElementPage, type MuhurtaSlot, type ToneRowView } from "@vedic-patro/features/panchanga-element";
+import { useElementPage, type ElementPage, type ToneRowView } from "@vedic-patro/features/panchanga-element";
 import { AppShell } from "@/components/AppShell";
 import { AllElementsLink, ElementDescription } from "@vedic-patro/ui/kit/panchanga";
 import { PageTabs } from "@/components/navigation/PageTabs";
+import { SlotGlyph } from "@/components/panchanga/DayElementBoard";
 import { PatroMonthYearNavBlock } from "@/components/patro-date/PatroMonthYearNavBlock";
 import {
   ElementDayRowIcon,
@@ -40,14 +41,6 @@ import { useBrowsedDay } from "@vedic-patro/features/patro-date";
 const SPAN_COLS = { base: 1, sm: 2, lg: 4 } as const;
 const ROW_COLS = { base: 1, sm: 2, lg: 3 } as const;
 const BALA_COLS = { base: 1, sm: 2, lg: 4 } as const;
-
-/** A board row's glyph: its rashi or nakshatra, or the hora planet. */
-function SlotGlyph({ slot, elementId }: { slot: MuhurtaSlot; elementId: string }) {
-  if (slot.glyph?.kind === "nakshatra") return <NakshatraGlyphIcon name={slot.glyph.name} number={slot.glyph.number} size={26} />;
-  if (slot.glyph) return <RashiGlyphIcon name={slot.glyph.name} number={slot.glyph.number} size={26} />;
-  if (elementId === "hora") return <ElementDayRowIcon elementId={elementId} row={slot.raw} size={26} />;
-  return null;
-}
 
 /* ── table (per-day) view ──────────────────────────────────────────────── */
 
@@ -218,7 +211,7 @@ function ElementView({
   if (!meta) {
     return (
       <AppShell title={copy.unknown}>
-        <Pressable onPress={() => router.push("/panchanga/details" as never)}>
+        <Pressable onPress={() => router.push("/hub/panchanga" as never)}>
           <Text style={{ color: colors.primary }} className="text-sm underline">
             {copy.backToDetails}
           </Text>
@@ -289,7 +282,7 @@ function ElementView({
 
       <ElementDescription elementId={meta.id} />
 
-      <AllElementsLink onPress={() => router.push("/panchanga/details" as never)} />
+      <AllElementsLink onPress={() => router.push("/hub/panchanga" as never)} />
     </AppShell>
   );
 }

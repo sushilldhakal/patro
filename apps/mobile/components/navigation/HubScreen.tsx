@@ -13,7 +13,7 @@ import { HUBS, type HubId, type HubLink, type HubSection } from "@/lib/nav-hubs"
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useThemeColors } from "@/lib/theme-context";
 import type { PanchangaAnga } from "@/lib/api";
-import { getSunriseDisplay, getSunsetDisplay } from "@vedic-patro/read-models/panchanga/panchanga-format";
+import { getPanchangaDetail, getSunriseDisplay, getSunsetDisplay } from "@vedic-patro/read-models/panchanga/panchanga-format";
 import { formatBsDate } from "@vedic-patro/domain/calendar/bs-date-format";
 import { resolveRashiDisplay } from "@vedic-patro/domain/panchanga/rashi-i18n";
 
@@ -152,7 +152,10 @@ function PanchangaSummary() {
   const { p } = useTodayPanchanga();
   const { lang, digits } = useLocale();
   const { anga } = usePick();
-  const title = p ? [p.bs_date ? formatBsDate(p.bs_date, lang, digits) : null, p.weekday].filter(Boolean).join(" · ") : t("ui.home.today_s_panchanga");
+  // The day's vaara in the reader's language: `p.weekday` is the Nepali name, which showed in English too.
+  const vaara = p ? (getPanchangaDetail(p)?.vaara as { name_ne?: string; name_english?: string } | undefined) : undefined;
+  const weekday = lang === "en" ? (vaara?.name_english ?? p?.weekday) : (vaara?.name_ne ?? p?.weekday);
+  const title = p ? [p.bs_date ? formatBsDate(p.bs_date, lang, digits) : null, weekday].filter(Boolean).join(" · ") : t("ui.home.today_s_panchanga");
   return (
     <SummaryCard title={title} href="/panchanga"
       facts={[

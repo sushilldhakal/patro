@@ -46,7 +46,6 @@ export const ROUTES: RouteMeta[] = [
   { id: "graha-vakri", path: "/panchanga/graha-vakri", seoKey: "seo.routes.graha_vakri", sitemap: { changefreq: "weekly", priority: "0.7" }, prerender: true },
   { id: "surya-grahan", path: "/panchanga/surya-grahan", seoKey: "seo.routes.surya_grahan", sitemap: { changefreq: "monthly", priority: "0.7" }, prerender: true },
   { id: "chandra-grahan", path: "/panchanga/chandra-grahan", seoKey: "seo.routes.chandra_grahan", sitemap: { changefreq: "monthly", priority: "0.7" }, prerender: true },
-  { id: "panchanga-details", path: "/panchanga/details", seoKey: "seo.routes.panchanga_details", sitemap: { changefreq: "monthly", priority: "0.7" }, prerender: true },
   { id: "vivah-sait", path: "/vivah-sait", seoKey: "seo.routes.vivah_sait", sitemap: { changefreq: "weekly", priority: "0.8" }, prerender: true },
   { id: "dainikkranti", path: "/dainikkranti", seoKey: "seo.routes.dainikkranti", sitemap: { changefreq: "weekly", priority: "0.8" }, prerender: true },
   { id: "chandrakranti-legacy", path: "/chandrakranti", seoKey: "seo.routes.dainikkranti" },

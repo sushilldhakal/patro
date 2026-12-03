@@ -91,6 +91,38 @@ const PRESENCE_PING: &[Field] = &[
     },
 ];
 
+const FEEDBACK: &[Field] = &[
+    Field {
+        name: "message",
+        kind: Kind::Str {
+            min: 3,
+            max: Some(4000),
+        },
+        default: None,
+    },
+    Field {
+        name: "email",
+        kind: Kind::OptEmail,
+        default: None,
+    },
+    Field {
+        name: "app_version",
+        kind: Kind::OptStrLen {
+            min: 0,
+            max: Some(40),
+        },
+        default: None,
+    },
+    Field {
+        name: "platform",
+        kind: Kind::OptStrLen {
+            min: 0,
+            max: Some(40),
+        },
+        default: None,
+    },
+];
+
 /// The caller's address, for the rate count only (never stored).
 fn address(headers: &HeaderMap, peer: Option<SocketAddr>) -> String {
     let get = |name: &str| {
@@ -451,6 +483,46 @@ pub async fn live(State(state): State<AppState>, AxumQuery(q): Q, headers: Heade
             &headers,
             started,
         )))
+    };
+    run.await.unwrap_or_else(|r: Response| r)
+}
+
+/// `POST /v1/feedback`: a message from the app's feedback dialog, mailed to the support inbox.
+pub async fn feedback(
+    State(state): State<AppState>,
+    peer: Option<Extension<ConnectInfo<SocketAddr>>>,
+    AxumQuery(q): Q,
+    headers: HeaderMap,
+    bytes: Bytes,
+) -> Response {
+    let started = Instant::now();
+    let run = async {
+        let acc = layer(&state)?;
+        let (b, _) = validated(&headers, &bytes, FEEDBACK)?;
+        if !analytics::within_limit(
+            &format!("feedback:{}", address(&headers, peer.map(|p| p.0.0))),
+            5,
+            3600,
+        )
+        .await
+        {
+            return Err(too_many());
+        }
+        let message = text(&b, "message").unwrap_or_default();
+        let email = text(&b, "email");
+        let context = format!(
+            "App {} on {}",
+            text(&b, "app_version").unwrap_or_default(),
+            text(&b, "platform").unwrap_or_default()
+        );
+        acc.send_feedback(&message, email.as_deref(), &context).await;
+        Ok(json_status(
+            StatusCode::OK,
+            &json!({"ok": true}),
+            &q,
+            &headers,
+            started,
+        ))
     };
     run.await.unwrap_or_else(|r: Response| r)
 }

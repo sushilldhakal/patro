@@ -57,27 +57,21 @@ export const HUBS: readonly Hub[] = [
         titleKey: "ui.home.today_s_panchanga",
         links: [
           { href: "/panchanga", labelKey: "ui.floating_nav.panchanga", icon: "scroll-text" },
-          { href: "/panchanga/details", labelKey: "ui.panchanga.panchanga_details", icon: "calendar-days" },
           { href: "/dainikkranti", labelKey: "nav.dainikkranti", icon: "moon" },
         ],
       },
-      { id: "elements", titleKey: "ui.more.panchanga_elements", links: SPAN_IDS.filter((id) => !isJoinedAway(elementHref(id))).map((id) => element(id, SPAN_ICONS[id])) },
+      { id: "elements", titleKey: "ui.more.panchanga_elements", links: [...SPAN_IDS.filter((id) => !isJoinedAway(elementHref(id))).map((id) => element(id, SPAN_ICONS[id])), { href: "/suryakranti", labelKey: "ui.mobile_drawer_nav.sun_times", icon: "sunrise" }] },
       {
         id: "calendar",
         titleKey: "ui.hubs.calendar_cycles",
         links: [
           { href: "/panchanga/year", labelKey: "ui.sitemap_routes.year_wheel", icon: "chart-pie" },
-          { href: "/suryakranti", labelKey: "ui.mobile_drawer_nav.sun_times", icon: "sunrise" },
           { href: "/adhik-maas", labelKey: "adhik_page.malamas", icon: "calendar-plus" },
-          { href: "/ritu", labelKey: "sidebar_nav.items.ritu.label", icon: "leaf" },
-          { href: "/brahma-mana", labelKey: "sidebar_nav.items.brahma-mana.label", icon: "hourglass" },
-          { href: "/converter", labelKey: "nav.converter", icon: "calendar-sync" },
+          { href: "/holidays", labelKey: "ui.sitemap_routes.holidays", icon: "calendar-heart" },
+          { href: "/gochar", labelKey: "ui.gochar.gochar", icon: "route" },
+          { href: "/aakash-gochar", labelKey: "sidebar_nav.items.aakash-gochar.label", icon: "orbit" },
+          { href: ECLIPSE_PAGE.href, labelKey: ECLIPSE_PAGE.labelKey, icon: "eclipse" },
         ],
-      },
-      {
-        id: "festivals",
-        titleKey: "ui.hubs.holidays_festivals",
-        links: [{ href: "/holidays", labelKey: "ui.sitemap_routes.holidays", icon: "calendar-heart" }],
       },
     ],
   },
@@ -104,6 +98,7 @@ export const HUBS: readonly Hub[] = [
           { href: "/abhijit-muhurta", labelKey: "ui.sitemap_routes.abhijit", icon: "timer" },
           ...SITEMAP_ELEMENT_IDS.filter((id) => id in TABLE_ICONS && !isJoinedAway(elementHref(id))).map((id) => element(id, TABLE_ICONS[id])),
           { href: "/panchak-patro", labelKey: "ui.sitemap_routes.panchak", icon: "calendar-x" },
+          { href: "/shanti-vidhi", labelKey: "nav.shanti_vidhi", icon: "flower-2" },
         ],
       },
       {
@@ -114,16 +109,6 @@ export const HUBS: readonly Hub[] = [
           ...SITEMAP_SAIT_CATEGORIES.map((id) => ({ id, href: id === "vivah" ? "/vivah-sait" : `/sait/${id}` }))
             .filter(({ href }) => !isJoinedAway(href))
             .map(({ id, href }) => ({ href, labelKey: joinedLabelKey(href) ?? `sait.categories.${id}`, icon: SAIT_ICONS[id] })),
-          { href: "/shanti-vidhi", labelKey: "nav.shanti_vidhi", icon: "flower-2" },
-        ],
-      },
-      {
-        id: "graha",
-        titleKey: "sidebar_nav.sections.graha.title",
-        links: [
-          { href: "/gochar", labelKey: "ui.gochar.gochar", icon: "route" },
-          { href: "/aakash-gochar", labelKey: "sidebar_nav.items.aakash-gochar.label", icon: "orbit" },
-          { href: ECLIPSE_PAGE.href, labelKey: ECLIPSE_PAGE.labelKey, icon: "eclipse" },
         ],
       },
     ],
@@ -143,12 +128,7 @@ export const HUBS: readonly Hub[] = [
           { href: "/places", labelKey: "ui.settings.saved_places", ion: "location-outline" },
           { href: "/account/events", labelKey: "ui.hubs.my_events", ion: "calendar-outline" },
           { href: "/banshabali", labelKey: "nav.banshabali", icon: "network" },
-        ],
-      },
-      {
-        id: "market",
-        titleKey: "market.title",
-        links: [
+          { href: "/converter", labelKey: "nav.converter", icon: "calendar-sync" },
           { href: "/market", labelKey: "market.title", ion: "stats-chart" },
           { href: "/watchlist", labelKey: "market.watchlist", ion: "star-outline" },
         ],
@@ -160,6 +140,8 @@ export const HUBS: readonly Hub[] = [
           { href: "/news", labelKey: "sidebar_nav.items.news.label", icon: "newspaper" },
           { href: "/documents", labelKey: "nav.documents", icon: "book-marked" },
           { href: "/learn", labelKey: "nav.learn", icon: "book-open" },
+          { href: "/ritu", labelKey: "sidebar_nav.items.ritu.label", icon: "leaf" },
+          { href: "/brahma-mana", labelKey: "sidebar_nav.items.brahma-mana.label", icon: "hourglass" },
           { href: "/vastu", labelKey: "nav.vastu", icon: "compass" },
           { href: "/yantra", labelKey: "nav.yantra", icon: "triangle" },
           { href: "/panchanga/avakahada-chakra", labelKey: "ui.mobile_drawer_nav.avakahada", icon: "grid-3x3" },

@@ -1,4 +1,5 @@
 import { RouterProvider, type AnyRouter } from "@tanstack/react-router";
+import { restoreClockStyle } from "@/lib/clock-pref";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api";
 import { ThemeProvider } from "next-themes";
@@ -54,6 +55,8 @@ const queryClient = new QueryClient({
  */
 function LanguageBootstrap() {
   useEffect(() => {
+    // The 12 / 24-hour clock too: after hydration, so the server's page and the first client render agree.
+    restoreClockStyle();
     const stored = getStoredLanguage();
     const applyStored = async () => {
       if (stored === "en") await ensureEnglishBundle();

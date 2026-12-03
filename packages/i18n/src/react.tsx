@@ -19,6 +19,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { getClockStyle, subscribeClockStyle } from "@vedic-patro/domain/calendar/clock-style";
 import { formatLocaleDigits } from "@vedic-patro/domain/locale";
 import {
   DEFAULT_AYANAMSHA,
@@ -174,6 +175,9 @@ export type Locale = {
 
 export function useLocale(): Locale {
   const lang = useLanguage();
+  // The 12 / 24-hour clock is read where times are formatted; a change gives every page a new
+  // locale, so its times are drawn again (memos keyed on `t` / `digits` included).
+  const clockStyle = useSyncExternalStore(subscribeClockStyle, getClockStyle, getClockStyle);
   return useMemo<Locale>(() => {
     const digits = (value: string | number | null | undefined) =>
       value == null ? "" : formatLocaleDigits(value, lang);
@@ -187,7 +191,8 @@ export function useLocale(): Locale {
       monoDigits: digits,
       setLang: setLanguage,
     };
-  }, [lang]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, clockStyle]);
 }
 
 // ─── <Trans> ────────────────────────────────────────────────────────────────

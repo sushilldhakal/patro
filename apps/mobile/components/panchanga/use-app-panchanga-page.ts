@@ -13,6 +13,7 @@ import { adToBS, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
 import { rememberBrowse } from "@vedic-patro/domain/calendar/remembered-browse";
 import { todayIn } from "@vedic-patro/domain/calendar/event-time";
 import { defaultClockForTimezone } from "@vedic-patro/domain/panchanga/panchanga-mode";
+import { useForegroundInterval } from "@vedic-patro/features/common";
 
 /**
  * The app's side of `usePanchangaPage` (@vedic-patro/features): the browsed
@@ -30,9 +31,15 @@ export function useAppPanchangaPage() {
   const [pickedDate, setPickedDate] = useState<Date | null>(() =>
     typeof params.date === "string" && params.date ? parseAdStr(params.date) : null,
   );
-  // Taken once per place, so a re-render does not move the day or the time under the reader.
-  const placeToday = useMemo(() => todayIn(timezone), [timezone]);
-  const placeNow = useMemo(() => defaultClockForTimezone(timezone), [timezone]);
+  // The place's day and time, moved on each minute (and when the app comes back): taken once, a page
+  // left open overnight still read 02:33 at 09:49 and kept showing yesterday's Vedic day after sunrise.
+  // A day or time the reader picks stays put (pickedDate / clockPicked below).
+  const [minute, setMinute] = useState(0);
+  useForegroundInterval(() => setMinute((n) => n + 1), 60_000);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const placeToday = useMemo(() => todayIn(timezone), [timezone, minute]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const placeNow = useMemo(() => defaultClockForTimezone(timezone), [timezone, minute]);
   const date = useMemo(() => pickedDate ?? parseAdStr(placeToday), [pickedDate, placeToday]);
   const setDate = useCallback((next: Date) => setPickedDate(next), []);
   useEffect(() => {

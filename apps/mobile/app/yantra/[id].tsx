@@ -127,7 +127,7 @@ export default function YantraGuideScreen() {
                     </View>
                   ))}
                   {round.pushpanjali ? (
-                    <View className="rounded-xl bg-muted p-3">
+                    <View className="border-l-2 border-primary/40 pl-3">
                       <Text className="text-body text-foreground" style={nepaliTextStyle(14)}>
                         <Text className="font-semibold">{t("yantra.pushpanjali")}:</Text> {round.pushpanjali}
                       </Text>
@@ -155,7 +155,7 @@ export default function YantraGuideScreen() {
                 {step.body[lang]}
               </Text>
               {step.geometry ? (
-                <View className="rounded-xl bg-muted p-3">
+                <View className="border-l-2 border-primary/40 pl-3">
                   <Text className="text-caption text-muted-foreground" style={nepaliTextStyle(13)}>
                     {step.geometry[lang]}
                   </Text>

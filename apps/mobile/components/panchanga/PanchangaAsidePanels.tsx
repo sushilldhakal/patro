@@ -20,6 +20,8 @@ type Props = {
   planetEventsHref?: string;
   /** Room for two columns (a tablet in portrait, under the page): the chart and the events side by side. */
   twoColumn?: boolean;
+  /** The वैदिक समय clock on top (default); the page that draws it elsewhere turns it off. */
+  showClock?: boolean;
 };
 
 export function PanchangaAsidePanels({
@@ -32,12 +34,13 @@ export function PanchangaAsidePanels({
   location,
   planetEventsHref,
   twoColumn = false,
+  showClock = true,
 }: Props) {
   const router = useRouter();
   const columnStyle = twoColumn ? { flex: 1, minWidth: 0 } : undefined;
   return (
     <View className="gap-4">
-      <GhatiClock sunrise={sunrise} sunset={sunset} timezone={timezone} />
+      {showClock ? <GhatiClock sunrise={sunrise} sunset={sunset} timezone={timezone} /> : null}
       <View className={twoColumn ? "flex-row items-start gap-4" : "gap-4"}>
         {chartData ? (
           <View style={columnStyle}>

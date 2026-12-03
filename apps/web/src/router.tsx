@@ -75,7 +75,6 @@ const SunTimesYear = lazyRoute(() => import("./pages/SunTimesYear"), "SunTimesYe
 const AbhijitMuhurta = lazyRoute(() => import("./pages/AbhijitMuhurta"), "AbhijitMuhurta");
 const PanchakPatro = lazyRoute(() => import("./pages/PanchakPatro"), "PanchakPatro");
 const AdhikMaas = lazyRoute(() => import("./pages/AdhikMaas"), "AdhikMaas");
-const PanchangaDetailsHub = lazyRoute(() => import("./pages/PanchangaDetailsHub"), "PanchangaDetailsHub");
 const ElementPage = lazyRoute(() => import("./pages/ElementPage"), "ElementPage");
 const Gochar = lazyRoute(() => import("./pages/Gochar"), "Gochar");
 const AakashGochar = lazyRoute(() => import("./pages/AakashGochar"), "AakashGochar");
@@ -311,7 +310,6 @@ const historyLegacyRoute = createRoute({
   path: "/history",
   component: () => <Navigate to="/learn/history" replace />,
 });
-const panchangaDetailsRoute = createRoute({ getParentRoute: () => panchangaShellRoute, path: "/panchanga/details", component: PanchangaDetailsHub });
 const elementRoute = createRoute({
   getParentRoute: () => panchangaShellRoute,
   path: "/panchanga/element/$name",
@@ -405,7 +403,6 @@ const panchangaShellChildRoutes = [
   abhijitMuhurtaRoute,
   panchakPatroRoute,
   adhikMaasRoute,
-  panchangaDetailsRoute,
   elementRoute,
   gocharRoute,
   grahaAstaRoute,

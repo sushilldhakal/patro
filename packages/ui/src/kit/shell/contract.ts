@@ -68,6 +68,8 @@ export type TodayHighlightCardProps = {
   moon?: (info: TodayHighlightMoon) => ReactNode;
   /** Drawn at the right of the date row (home: the weather now, on today only). */
   aside?: ReactNode;
+  /** App only: a festival's title opens that day's own page. */
+  onOpenDay?: (adDate: string) => void;
 };
 
 export type CalendarHeaderSegment = { key: string; label: string; active: boolean; onPress: () => void; /** Drawn beside the label in the web view dropdown. */ icon?: IconNode };

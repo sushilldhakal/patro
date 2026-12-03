@@ -25,7 +25,7 @@ export function PanchangaDetailsBackLink({
         className,
       )}
     >
-      <Link to="/panchanga/details" className={panchangaPageClasses.directory.backLinkText}>
+      <Link to="/hub/$id" params={{ id: "panchanga" }} className={panchangaPageClasses.directory.backLinkText}>
         {t(labelKey)}
       </Link>
     </p>

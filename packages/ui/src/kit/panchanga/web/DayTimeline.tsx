@@ -13,7 +13,7 @@ import {
 import { choghadiyaName } from "@vedic-patro/domain/panchanga/choghadiya-display";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { bilingualText } from "@vedic-patro/domain/locale";
-import { patroCard, patroMono, patroSecBand, patroSkel } from "@vedic-patro/design-tokens/classes/patro-classes";
+import { patroCard, patroSecBand, patroSkel } from "@vedic-patro/design-tokens/classes/patro-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { panchangaPageClasses } from "@vedic-patro/design-tokens/classes/panchanga-page-classes";
 import { CalendarMoonPhaseIcon } from "./CalendarMoonPhaseIcon";
@@ -139,6 +139,10 @@ interface Props {
   /** Render only the horizontal chart — skip the अशुभ/शुभ period cards and the
    *  planets grid below it. Used by the OG share-image preview. */
   chartOnly?: boolean;
+  /** Everything but the chart (the शुभ / अशुभ cards and the planets): for a page that draws its own chart. */
+  noChart?: boolean;
+  /** With `noChart`: draw only the planets at sunrise ("planets") or only the अहोरात्र / दिन-रात switch ("toggle"). */
+  only?: "planets" | "toggle";
   renderStatus?: (mark: { planetKey: string; isRetrograde?: boolean; isCombust?: boolean; size?: number }) => ReactNode;
 }
 
@@ -255,6 +259,8 @@ export function DayTimeline({
   civil,
   civilLoading = false,
   chartOnly = false,
+  noChart = false,
+  only,
   renderStatus,
 }: Props) {
   const { digits, lang } = useLocale();
@@ -359,8 +365,9 @@ export function DayTimeline({
 
   return (
     <div className={cn(patroCard, "w-full")}>
-      <DayTimelineBand mode={mode} onModeChange={onModeChange} showToggle={showToggle} />
+      {only && only !== "toggle" ? null : <DayTimelineBand mode={mode} onModeChange={onModeChange} showToggle={showToggle} />}
 
+      {noChart ? null : (
       <div className="relative">
         <div className={cn("w-full", "max-w-full", "overflow-x-auto", "overscroll-x-contain", "px-0", "pt-3", "pb-1")}>
         <svg
@@ -658,8 +665,9 @@ export function DayTimeline({
           ))}
         </div>
       </div>
+      )}
 
-      {!chartOnly && data.ashubhaAll.length > 0 && (
+      {!chartOnly && only !== "planets" && only !== "toggle" && data.ashubhaAll.length > 0 && (
         <PeriodCards
           tone="danger"
           title={copy.inauspicious}
@@ -674,7 +682,7 @@ export function DayTimeline({
         />
       )}
 
-      {!chartOnly && data.shubha.length > 0 && (
+      {!chartOnly && only !== "planets" && only !== "toggle" && data.shubha.length > 0 && (
         <PeriodCards
           tone="success"
           title={copy.auspicious}
@@ -689,7 +697,7 @@ export function DayTimeline({
         />
       )}
 
-      {!chartOnly && p && planets.length > 0 && (
+      {!chartOnly && only !== "toggle" && p && planets.length > 0 && (
         <div className={cn("flex flex-col gap-2.5 border-t border-border px-4 py-3 pb-3.5")}>
           <div className="flex min-w-0 flex-col gap-0.5">
             <span className="text-sm font-bold leading-tight">{copy.planets}</span>
@@ -697,7 +705,7 @@ export function DayTimeline({
               {getPlanetsAnchorLabel(p, lang)}
             </span>
           </div>
-          <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-border md:grid-cols-2">
             {planets.map(
               ({
                 key: planetKey,
@@ -716,7 +724,7 @@ export function DayTimeline({
                 nakshatraSubLordEn,
                 isRetrograde,
                 isCombust,
-              }) => {
+              }, index) => {
               const labelL = bilingualText(lang, label, labelEn);
               const isLagna = planetKey === "lagna";
               // English readers get the western sign (Leo), not the Sanskrit
@@ -743,52 +751,24 @@ export function DayTimeline({
               return (
               <div
                 key={planetKey}
-                className={cn(
-                  "flex w-full min-w-0 flex-col gap-0.5 rounded-lg px-2 py-1.5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent)]",
-                  isLagna ? "bg-secondary/12" : "bg-foreground/4",
-                )}
-                title={[
-                  labelL,
-                  coordText,
-                  nakWithPada,
-                  lordText && `${copy.lordSub} ${lordText}`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                className={cn("flex min-w-0 items-center gap-3 border-border/60 px-3 py-2.5", index > 0 && "border-t", index === 1 && "md:border-t-0", isLagna && "bg-secondary/10")}
+                title={[labelL, coordText, nakWithPada, lordText && `${copy.lordSub} ${lordText}`].filter(Boolean).join(" · ")}
               >
-                <div className="flex min-w-0 flex-col gap-1">
-                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="flex items-center gap-1 text-sm font-bold leading-tight">
-                      {isGrahaKey(planetKey) ? (
-                        <GrahaPlanetIcon graha={planetKey} size={18} className="-my-0.5" />
-                      ) : null}
-                      {labelL}
-                      {renderStatus?.({ planetKey, isRetrograde, isCombust, size: 13 })}
+                <span className="grid w-7 shrink-0 place-items-center">{isGrahaKey(planetKey) ? <GrahaPlanetIcon graha={planetKey} size={24} /> : null}</span>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex items-center gap-1.5 text-base font-bold leading-tight">
+                    {labelL}
+                    {renderStatus?.({ planetKey, isRetrograde, isCombust, size: 14 })}
+                  </span>
+                  <span className="truncate text-sm text-muted-foreground">{coordText}</span>
+                </div>
+                <div className="flex max-w-[48%] shrink-0 flex-col items-end gap-0.5 text-right">
+                  {nakWithPada ? <span className="truncate text-sm font-semibold">{nakWithPada}</span> : null}
+                  {lordText ? (
+                    <span className="truncate text-xs font-semibold text-secondary" title={copy.lordSubTitle}>
+                      {lordText}
                     </span>
-                    <span
-                      className={cn(
-                        patroMono,
-                        "min-w-0 text-sm tabular-nums leading-tight break-all [overflow-wrap:anywhere]",
-                      )}
-                    >
-                      {coordText}
-                    </span>
-                  </div>
-                  {(nakWithPada || lordText) && (
-                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-sm leading-tight">
-                      {nakWithPada ? (
-                        <span className="min-w-0 break-words [overflow-wrap:anywhere]">{nakWithPada}</span>
-                      ) : null}
-                      {lordText ? (
-                        <span
-                          className="min-w-0 break-words font-semibold text-secondary [overflow-wrap:anywhere]"
-                          title={copy.lordSubTitle}
-                        >
-                          {lordText}
-                        </span>
-                      ) : null}
-                    </div>
-                  )}
+                  ) : null}
                 </div>
               </div>
               );

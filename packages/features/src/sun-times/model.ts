@@ -69,7 +69,7 @@ function ayanaOf(d: SunYearDay, lang: Lang): SunAyana | undefined {
 function clock(time: string | undefined, lang: Lang): string | undefined {
   const short = formatTimeShort(time);
   if (!short) return undefined;
-  return lang === "en" ? short : formatClockNepali(short, lang);
+  return formatClockNepali(short, lang);
 }
 
 export function sunCell(d: SunYearDay, lang: Lang, day = d.day): SunCell {

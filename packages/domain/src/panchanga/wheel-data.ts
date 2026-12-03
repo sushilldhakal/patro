@@ -300,11 +300,12 @@ export function scrubGToAtTimeQuery(
   scrubG: number,
   sunriseMin: number,
 ): { jd: number; clock: string } {
-  const totalMin = sunriseMin + scrubG * 24;
+  // Rounded to the minute first: rounding the minutes alone sent 5:59.6 as "05:60" (a 400 from the server).
+  const totalMin = Math.round(sunriseMin + scrubG * 24);
   const dayOffset = Math.floor(totalMin / 1440);
   const minsInDay = totalMin - dayOffset * 1440;
   const h = Math.floor(minsInDay / 60);
-  const m = Math.round(minsInDay % 60);
+  const m = minsInDay % 60;
   const clock = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`;
   return { jd: jdUt + dayOffset, clock };
 }
@@ -347,10 +348,11 @@ export function normDeg(d: number): number {
 }
 
 export function gClock(g: number, sunriseMin: number): string {
-  const m = sunriseMin + g * 24;
+  // Rounded to the minute before splitting, so it never reads ":60" or "24:00".
+  const m = Math.round(sunriseMin + g * 24);
   const mins = ((m % 1440) + 1440) % 1440;
   const h = Math.floor(mins / 60);
-  const min = Math.round(mins % 60);
+  const min = mins % 60;
   return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
 }
 

@@ -15,7 +15,7 @@ type Option = { key: string; label: string; icon?: keyof typeof Ionicons.glyphMa
 
 /**
  * The side menu ("More"): only what is yours. The pages themselves are on the bar's three hubs; "all
- * pages" lists every one. Profile (or log in), birth profiles and settings first, then the switches people
+ * pages" lists every one. Settings (the account page, which holds log in too), birth profiles first, then the switches people
  * reach for most (BS | AD, language, theme, Drik | Surya Siddhanta), each a segmented pill under its name
  * that changes at one tap, then rate, feedback and share.
  */
@@ -29,11 +29,10 @@ export function MenuPreferences({ onNavigate }: { onNavigate: (href: string) => 
   return (
     <View className="gap-4">
       <ListGroup>
-        <ListRow icon="user" tint="teal" title={isAuthenticated ? t("ui.nav.profile") : t("ui.nav.log_in")} onPress={() => onNavigate("/account")} />
+        <ListRow icon="sliders" tint="violet" title={t("ui.settings.title")} onPress={() => onNavigate("/account")} />
         {isAuthenticated ? (
           <ListRow icon="people" tint="indigo" title={t("account_page.profiles_title")} onPress={() => onNavigate("/account/profiles")} />
         ) : null}
-        <ListRow icon="sliders" tint="violet" title={t("ui.settings.title")} onPress={() => onNavigate("/account/preferences")} />
       </ListGroup>
       <View className="rounded-3xl border border-border bg-card px-4">
         <Preference first icon="calendar-outline" label={t("calendar_system.label")}>
@@ -60,9 +59,6 @@ export function MenuPreferences({ onNavigate }: { onNavigate: (href: string) => 
           }))}
         </Preference>
       </View>
-      <ListGroup>
-        <ListRow icon="layout" tint="green" title={t("ui.hubs.all_pages")} onPress={() => onNavigate("/more")} />
-      </ListGroup>
       <SupportGroup />
     </View>
   );

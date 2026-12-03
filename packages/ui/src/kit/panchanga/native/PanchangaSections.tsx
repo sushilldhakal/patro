@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { Text } from "@vedic-patro/ui";
 import { DURATION, EASE_OUT } from "@vedic-patro/ui/motion";
@@ -35,6 +35,8 @@ import {
 } from "./PanchangaLayout";
 import { CalendarMoonPhaseIcon } from "./CalendarMoonPhaseIcon";
 import { NavataraBalamCardGrid } from "./NavataraBalamCardGrid";
+import { NowAccordion } from "./MuhurtaBoard";
+import { usePanchangaLayoutCopy } from "@vedic-patro/features/panchanga-drawing";
 import { GrahaPlanetIcon } from "./GrahaPlanetIcon";
 import { GrahaStatusBadges } from "./GrahaStatusBadges";
 import type { GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
@@ -449,7 +451,7 @@ type DinVishesh = ReturnType<typeof useDinVisheshSection>;
 
 function SaitBlock({ row }: { row: NonNullable<DinVishesh["festivals"][number]["sait"]> }) {
   return (
-    <View className={sc.festivalSait}>
+    <View className="gap-1">
       <Text className={sc.festivalSaitLabel}>{row.label}</Text>
       {row.times.map((slot) => (
         <View key={slot.key} className={sc.festivalSaitRow}>
@@ -463,32 +465,54 @@ function SaitBlock({ row }: { row: NonNullable<DinVishesh["festivals"][number]["
 }
 
 /** दिन विशेष: one card per festival (what, when, how, sait), then the day's other markers. */
-export function DinVisheshSection({ p }: { p: PanchangaDay }) {
+/**
+ * दिन विशेष. `accordion`: a closed heading naming the day's festivals, the full detail on open.
+ * `onOpenDay`: a festival's name opens the day's own page.
+ */
+export function DinVisheshSection({ p, accordion, onOpenDay }: { p: PanchangaDay; accordion?: { chevron: (open: boolean) => ReactNode }; onOpenDay?: () => void }) {
   const day = useDinVisheshSection(p);
+  const title = usePanchangaLayoutCopy().sectionTitle("sections.special_observances");
   if (day.empty) return null;
 
-  return (
-    <PanchangaSection titleKey="sections.special_observances">
+  const list = (
       <View className={sc.festivalList}>
         {day.festivals.map((f) => (
-          <View key={f.id} className={sc.festivalCard}>
-            <View className={sc.festivalHead}>
-              <Text className={sc.festivalName}>{f.name}</Text>
-              {f.holiday ? <Text className={sc.festivalBadge}>{day.copy.holiday}</Text> : null}
+          <View key={f.id} className="overflow-hidden rounded-2xl border border-danger/25 bg-danger/5">
+            <View className="gap-1.5 p-4">
+              <View className="flex-row items-start justify-between gap-2">
+                <Text className="min-w-0 flex-1 text-xl font-extrabold leading-snug text-danger">{f.name}</Text>
+                {f.holiday ? (
+                  <View className="rounded-full bg-danger px-2.5 py-0.5">
+                    <Text className="text-xs font-bold text-background">{day.copy.holiday}</Text>
+                  </View>
+                ) : null}
+              </View>
+              {f.when ? <Text className="text-sm font-semibold text-foreground">{f.when}</Text> : null}
+              {f.about ? <Text className="text-sm text-muted-foreground">{f.about}</Text> : null}
             </View>
-            {f.when ? <Text className={sc.festivalWhen}>{f.when}</Text> : null}
-            {f.about ? <Text className={sc.festivalAbout}>{f.about}</Text> : null}
-            {f.sait ? <SaitBlock row={f.sait} /> : null}
+            {f.sait ? (
+              <View className="border-t border-danger/15 bg-card px-4 py-3">
+                <SaitBlock row={f.sait} />
+              </View>
+            ) : null}
             {f.steps.length ? (
-              <View className={sc.festivalSteps}>
-                <Text className={sc.festivalSubheading}>{day.copy.vidhi}</Text>
+              <View className="gap-2 border-t border-danger/15 bg-card px-4 py-3">
+                <Text className="text-sm font-bold text-foreground">{day.copy.vidhi}</Text>
                 {f.steps.map((step) => (
-                  <View key={step.key} className={sc.festivalStep}>
-                    <Text className={sc.festivalStepNumber}>{step.number}</Text>
-                    <Text className={sc.festivalStepText}>{step.text}</Text>
+                  <View key={step.key} className="flex-row gap-2.5">
+                    <View className="size-6 items-center justify-center rounded-full bg-danger/10">
+                      <Text className="font-num text-xs font-bold text-danger">{step.number}</Text>
+                    </View>
+                    <Text className="min-w-0 flex-1 text-sm text-foreground">{step.text}</Text>
                   </View>
                 ))}
               </View>
+            ) : null}
+            {onOpenDay ? (
+              <Pressable accessibilityRole="link" onPress={onOpenDay} className="flex-row items-center justify-between border-t border-danger/15 px-4 py-3 active:bg-danger/10">
+                <Text className="text-sm font-bold text-danger">{day.copy.openDay}</Text>
+                <Text className="text-lg font-bold text-danger">›</Text>
+              </Pressable>
             ) : null}
           </View>
         ))}
@@ -511,7 +535,13 @@ export function DinVisheshSection({ p }: { p: PanchangaDay }) {
           </View>
         ) : null}
       </View>
-    </PanchangaSection>
+  );
+  if (!accordion) return <PanchangaSection titleKey="sections.special_observances">{list}</PanchangaSection>;
+  const names = day.festivals.map((f) => f.name).join(" · ");
+  return (
+    <NowAccordion title={title} chevron={accordion.chevron} summary={names ? <Text className="text-sm font-semibold text-foreground">{names}</Text> : undefined}>
+      {list}
+    </NowAccordion>
   );
 }
 

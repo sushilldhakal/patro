@@ -65,9 +65,9 @@ export function navSideWidth(mode: NavMode): number {
   return mode === "sidebar" ? NAV_SIDEBAR_WIDTH : mode === "rail" ? NAV_RAIL_WIDTH : 0;
 }
 
-/** Full-screen pages (weather, seasons): no sidebar or rail beside them, so they get the whole width;
+/** Full-screen pages (weather): no sidebar or rail beside them, so they get the whole width;
  *  each has its own back arrow. */
-const FULL_SCREEN_ROUTES: ReadonlySet<string> = new Set(["/weather", "/ritu"]);
+const FULL_SCREEN_ROUTES: ReadonlySet<string> = new Set(["/weather"]);
 
 export function useNavMode(): NavMode {
   const { width, height } = useWindowDimensions();

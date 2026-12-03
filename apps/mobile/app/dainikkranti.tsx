@@ -1,6 +1,7 @@
 import { NowHero } from "@vedic-patro/ui/kit/panchanga";
 import { Fragment, useMemo, useState } from "react";
-import { View } from "react-native"
+import { useRouter } from "expo-router";
+import { Pressable, View } from "react-native"
 import { Text } from "@/components/ui/Text"
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Trans } from "@vedic-patro/i18n/react";
@@ -468,6 +469,7 @@ function StagedDayCards({ rows, copy }: { rows: DainikDayRow[]; copy: PageCopy }
 }
 
 function DesktopPatroTable({ rows: allRows, copy, isError }: { rows: DainikDayRow[]; copy: PageCopy; isError: boolean }) {
+  const router = useRouter();
   const rows = useStagedList(allRows, FIRST_PAINT_ROWS);
   const colors = useThemeColors();
   const th = cn(dainikKrantiClasses.th, "text-foreground");
@@ -598,9 +600,11 @@ function DesktopPatroTable({ rows: allRows, copy, isError }: { rows: DainikDayRo
                   )}
                 </TableCell>
                 <TableCell width={DAINIK_FESTIVAL_COL_W}>
-                  <Text numberOfLines={2} className={row.festivals ? dainikKrantiClasses.festivalText : dainikKrantiClasses.cellText} style={nepaliTextStyle()}>
-                    {row.festivals ?? "—"}
-                  </Text>
+                  <Pressable disabled={!row.festivals} accessibilityRole="link" onPress={() => router.push(`/day/${row.key}` as never)} className="active:opacity-70">
+                    <Text numberOfLines={2} className={row.festivals ? dainikKrantiClasses.festivalText : dainikKrantiClasses.cellText} style={nepaliTextStyle()}>
+                      {row.festivals ?? "—"}
+                    </Text>
+                  </Pressable>
                 </TableCell>
               </TableRow>
               {row.expanded ? (

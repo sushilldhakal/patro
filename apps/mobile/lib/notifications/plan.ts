@@ -8,6 +8,7 @@ import type {
   RashifalSettings,
 } from "./types";
 import { WINDOW_OPTIONS, decodeReminderLabel } from "./types";
+import { reminderKeyOf } from "./window-key";
 import { weekdayOf, zonedInstant } from "./zoned";
 
 import { formatDigits } from "@vedic-patro/domain/calendar/bs-calendar";
@@ -247,7 +248,7 @@ export function planNotifications(input: PlanInput): PlannedNotification[] {
     for (const day of range.days) {
       if (rule.weekdays.length > 0 && !rule.weekdays.includes(weekdayOf(day.date))) continue;
       day.windows
-        .filter((w) => w.key === rule.window_key && w.kind === rule.window_kind)
+        .filter((w) => reminderKeyOf(w.key) === rule.window_key && w.kind === rule.window_kind)
         .forEach((w, index) => {
           const start = zonedInstant(day.date, w.start, tz);
           const fireAt = new Date(start.getTime() - rule.lead_minutes * 60_000);

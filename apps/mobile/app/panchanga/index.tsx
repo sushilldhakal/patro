@@ -1,30 +1,32 @@
-import { useMemo } from "react";
+import { useState } from "react";
+import { DayTimeline } from "@vedic-patro/ui/kit/panchanga";
+import { GrahaStatusBadges } from "@/components/graha/GrahaStatusBadges";
+import { DayCycleToggle } from "@/components/panchanga/DayCycleToggle";
+import type { NavIconName } from "@vedic-patro/icons";
 import { Pressable, ScrollView, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@/components/icons/Ionicons";
-import { DayTimeline, EphemerisModeBanner } from "@vedic-patro/ui/kit/panchanga";
-import { GrahaStatusBadges } from "@/components/graha/GrahaStatusBadges";
+import { PageTabs } from "@/components/navigation/PageTabs";
 import { PanchangaWheel } from "@/components/panchanga/PanchangaWheel";
 import { PanchangaAsidePanels } from "@/components/panchanga/PanchangaAsidePanels";
-import { useDayCycleTabs } from "@/components/panchanga/use-day-cycle-tabs";
+import { AccordionChevron, DayElementBoard } from "@/components/panchanga/DayElementBoard";
+import { NivasShoolCard } from "@/components/panchanga/DayTimeSections";
+import { AngaCard, PadaCard, RituCard, SunMoonCard } from "@/components/panchanga/PanchangaTodayCards";
+import { MuhurtaTimeline } from "@/components/panchanga/MuhurtaTimeline";
+import { parseHHMM } from "@vedic-patro/domain/panchanga/time-format";
+import { getSunrise } from "@vedic-patro/read-models/panchanga/panchanga-format";
+import { useNowMinutes, useStripDays } from "@/components/panchanga/use-strip-days";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
 import { useAppPanchangaPage } from "@/components/panchanga/use-app-panchanga-page";
 import {
   DinVisheshSection,
-  NivasShoolSection,
-  PanchangCoreSection,
-  BalamSection,
-  PanchakaLagnaSection,
-  RashiSection,
-  RituSection,
-  SunMoonSamvatSection,
 } from "@vedic-patro/ui/kit/panchanga";
-import { GocharPromoCard } from "@vedic-patro/ui/kit/panchanga";
+import { GhatiClock, GocharPromoCard, PanchangaDayStrip } from "@vedic-patro/ui/kit/panchanga";
 import { ErrorState, LoadingState } from "@/components/ui/States";
 import { useInPanchangaTabsShell } from "@/components/panchanga/PanchangaTabsShell";
 import { useThemeColors } from "@/lib/theme-context";
-import { useNavBottomPadding, pageTopPadding, PAGE_HORIZONTAL_PADDING, PAGE_HORIZONTAL_PADDING_WIDE, PANCHANGA_SIDEBAR_SPLIT, PANCHANGA_SIDEBAR_WIDTH } from "@/lib/mobile-nav";
+import { useNavBottomPadding, pageTopPadding, PAGE_HORIZONTAL_PADDING, PAGE_HORIZONTAL_PADDING_WIDE } from "@/lib/mobile-nav";
 import { useBreakpoint } from "@/lib/responsive";
 import { useDeferredMount } from "@/lib/use-deferred-mount";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -43,6 +45,19 @@ import { RelatedPageLinks } from "@/components/related/RelatedPageLinks";
 /** Under the page (no sidebar), this much width fits the chart and the planet events side by side. */
 const TWO_COLUMN_MIN_WIDTH = 700;
 
+type PanchangaTab = "today" | "times" | "gochar";
+/** The day split by what the reader is after: the day's panchanga, its times (muhurta and hora), the sky (gochar). */
+const PANCHANGA_TABS: [PanchangaTab, string, NavIconName][] = [
+  ["today", "ui.panchanga.tab_today", "calendar-days"],
+  ["times", "ui.panchanga.tab_times", "calendar-check"],
+  ["gochar", "ui.panchanga.tab_gochar", "orbit"],
+];
+
+/** Drawn once the screen is idle again: the heavy charts wait behind what is read first. */
+function Later({ children }: { children: React.ReactNode }) {
+  return useDeferredMount() ? <>{children}</> : null;
+}
+
 export default function PanchangaScreen() {
   const colors = useThemeColors();
   const router = useRouter();
@@ -50,16 +65,34 @@ export default function PanchangaScreen() {
   const navBottom = useNavBottomPadding(isTablet);
   const inShell = useInPanchangaTabsShell();
   const pagePadH = inShell ? 0 : isCompact ? PAGE_HORIZONTAL_PADDING : PAGE_HORIZONTAL_PADDING_WIDE;
-  const splitSidebar = width >= PANCHANGA_SIDEBAR_SPLIT;
+  const [tab, setTab] = useState<PanchangaTab>("today");
   /* The wheel, the nine sections and the aside's chart are below the fold on a
      phone; drawing them with the date bar and timeline in one frame is what held
      the screen blank on open. They follow as soon as the screen has drawn. */
   const belowFold = useDeferredMount();
   const refreshControl = usePageRefreshControl();
   const { page, location, setLocation, ready, date, setDate, clock, adDateStr, commitCalendar } = useAppPanchangaPage();
-  const { wheelData, data, angaData, bs, showWheelSkeleton, dayCycleMode, setDayCycleMode } = page;
+  const { wheelData, data, angaData, bs, showWheelSkeleton } = page;
 
-  const dayCycleTabs = useDayCycleTabs(dayCycleMode, setDayCycleMode);
+  // The strip runs sunrise to sunrise, day after day; the muhurta cards follow the same days.
+  // From the chosen time and the day's sunrise at once; the time-based reading that also says so loads
+  // a moment later, and waiting for it flashed the next day's strip first.
+  const clockMin = parseHHMM(clock);
+  const riseMin = wheelData ? parseHHMM(getSunrise(wheelData)) : null;
+  const beforeSunrise = data?.before_sunrise_of_civil_day ?? (clockMin != null && riseMin != null && clockMin < riseMin);
+  const stripDays = useStripDays(adDateStr, location.params, wheelData, beforeSunrise);
+  const nowMin = useNowMinutes(page.timeZone, page.todayAd);
+  // Before sunrise the chosen time is still the previous date's Vedic day (01:00 on Thursday is
+  // Wednesday's day), so the muhurta and hora tabs read that day, as the panchanga above does.
+  const vedicDay = stripDays[0] ?? { dateAd: adDateStr, p: wheelData };
+  // Before sunrise the sections read that same Vedic day too: वार and sunrise do not change until
+  // sunrise, so at 01:30 on Thursday it is still बुधवार, as the banner above says.
+  const vedicDayP = beforeSunrise ? vedicDay.p : undefined;
+  // The day's own reading draws at once; the time-based one (worked out on the phone) replaces it.
+  const dayP = data ?? wheelData;
+  // The boards mark the slot the page's clock is in (past midnight, on the Vedic day of the date before).
+  // On another date the clock only sits at sunrise until the reader picks a time, so nothing is "now" there.
+  const boardMin = clockMin != null && (page.isToday || page.clockUserAdjusted) ? clockMin + (vedicDay.dateAd < adDateStr ? 1440 : 0) : undefined;
   const { t, pick } = useLocale();
   const reminder = useWindowReminder();
 
@@ -90,6 +123,24 @@ export default function PanchangaScreen() {
     );
   }
 
+  const tabs = (
+    <PageTabs
+      options={PANCHANGA_TABS.map(([key, labelKey, navIcon]) => ({
+        key,
+        label: t(labelKey),
+        navIcon,
+        active: tab === key,
+        onPress: () => setTab(key),
+      }))}
+    />
+  );
+
+  const errorBox = page.loadError ? (
+    <View className={panchangaPageClasses.page.errorBox}>
+      <Text className={panchangaPageClasses.page.errorText}>{page.copy.error}</Text>
+    </View>
+  ) : null;
+
   return (
     <PageScrollView
       refreshControl={refreshControl}
@@ -101,47 +152,64 @@ export default function PanchangaScreen() {
       }}
       showsVerticalScrollIndicator={false}
     >
-      <>
-      <View
-        className="gap-4"
-        style={splitSidebar ? { flexDirection: "row", alignItems: "flex-start", gap: 20 } : undefined}
-      >
-        {/* flex-1 only beside the sidebar: stacked in the scroll column it has a zero
-            basis and was squeezed under the aside when that mounted. */}
-        <View className={cn(splitSidebar && "flex-1", panchangaPageClasses.page.mainColumn)}>
-          <Reveal index={0}>
-          <ScrollHero>
-          <PanchangaDateNav
-            date={date}
-            onDateChange={setDate}
-            todayAd={page.todayAd}
-            adDateStr={adDateStr}
-            wheelData={wheelData}
-            clock={clock}
-            onClockChange={page.changeClock}
-            tabs={dayCycleTabs.tabs}
-            tabsLabel={dayCycleTabs.label}
-            location={location}
-            onLocationChange={setLocation}
-          />
-          </ScrollHero>
-          </Reveal>
-          {page.timeBased ? <EphemerisModeBanner p={page.ephemeris ? data : undefined} clock={clock} viewedDateAd={page.civilAnchor} /> : null}
-          {wheelData || showWheelSkeleton ? (
-            <Reveal index={1}>
-            <DayTimeline
-              p={wheelData}
-              loading={showWheelSkeleton}
-              dateAd={adDateStr}
-              isToday={page.isToday}
-              timezone={page.timeZone}
-              needleClock={page.clockUserAdjusted ? clock : undefined}
-              showNeedle={page.clockUserAdjusted || page.isToday}
-              mode={dayCycleMode}
-              civil={page.civilTimeline}
-              civilLoading={page.civilLoading}
+      {tabs}
+      <View className={panchangaPageClasses.page.mainColumn}>
+        <Reveal index={0}>
+        <ScrollHero>
+        <PanchangaDateNav
+          date={date}
+          onDateChange={setDate}
+          todayAd={page.todayAd}
+          adDateStr={adDateStr}
+          wheelData={wheelData}
+          clock={clock}
+          onClockChange={page.changeClock}
+          location={location}
+          onLocationChange={setLocation}
+        />
+        </ScrollHero>
+        </Reveal>
+      </View>
+
+      {belowFold ? (
+      <View className={panchangaPageClasses.page.sections}>
+        {errorBox}
+
+        {tab === "today" ? (
+          <>
+            <Reveal>
+            {/* Edge to edge, like the weather page's hourly table: the hours need every point. */}
+            <View style={{ marginHorizontal: -pagePadH }}>
+              <PanchangaDayStrip days={stripDays} browsedAd={adDateStr} todayAd={page.todayAd} nowMin={nowMin} />
+            </View>
+            </Reveal>
+            {wheelData || showWheelSkeleton ? (
+              <Reveal>
+                <DayCycleToggle mode={page.dayCycleMode} onModeChange={page.setDayCycleMode} />
+              </Reveal>
+            ) : null}
+            {dayP ? (
+              <View className={panchangaPageClasses.page.sectionStack}>
+                <Reveal><AngaCard p={vedicDayP ?? angaData ?? dayP} /></Reveal>
+                <Reveal><SunMoonCard p={vedicDayP ?? dayP} /></Reveal>
+                <Reveal><PadaCard p={vedicDayP ?? angaData ?? dayP} /></Reveal>
+                <Reveal><RituCard p={vedicDayP ?? dayP} /></Reveal>
+                {/* वैदिक समय: the ghati clock between sunrise and sunset. */}
+                <Reveal><GhatiClock sunrise={page.sunrise} sunset={page.sunset} timezone={page.timeZone} /></Reveal>
+              </View>
+            ) : null}
+          </>
+        ) : null}
+
+        {tab === "times" ? (
+          <>
+            <Reveal>
+            <MuhurtaTimeline
+              p={vedicDay.p}
+              nowMin={nowMin}
+              // The live time's own Vedic day: browsing today with the clock not moved by hand.
+              isVedicToday={page.isToday && !page.clockUserAdjusted}
               remindLabel={t("ui.home.set_a_reminder")}
-              savedPulseRef={reminder.savedPulseRef}
               onRemind={(period) => {
                 reminder.arm(period.remindId);
                 void reminder.open({
@@ -149,112 +217,110 @@ export default function PanchangaScreen() {
                   subtitle: `${pick(period.ne, period.en)} · ${period.time}`,
                 });
               }}
-              renderStatus={(mark) => (
-                <GrahaStatusBadges planetKey={mark.planetKey} isRetrograde={mark.isRetrograde} isCombust={mark.isCombust} size={mark.size} />
-              )}
             />
             </Reveal>
-          ) : null}
-        </View>
-
-        {splitSidebar || belowFold ? (
-        <View
-          className={panchangaPageClasses.page.aside}
-          style={
-            splitSidebar
-              ? { width: PANCHANGA_SIDEBAR_WIDTH, flexShrink: 0, alignSelf: "flex-start" }
-              : { width: "100%" }
-          }
-        >
-          <Reveal index={2}>
-          <PanchangaAsidePanels
-            sunrise={page.sunrise}
-            sunset={page.sunset}
-            timezone={page.timeZone}
-            chartData={data}
-            jdUt={page.jdUt}
-            refDateAd={page.civilAnchor}
-            location={location.params}
-            planetEventsHref="/gochar"
-            twoColumn={!splitSidebar && width >= TWO_COLUMN_MIN_WIDTH}
-          />
-          </Reveal>
-        </View>
-        ) : null}
-      </View>
-
-      {belowFold ? (
-      <View className={panchangaPageClasses.page.sections}>
-        {wheelData || showWheelSkeleton ? (
-          <>
-            <Reveal>
-            <PanchangaWheel
-              p={wheelData}
-              loading={showWheelSkeleton}
-              bsYear={bs.year}
-              bsMonthNe={bs.monthName}
-              bsDay={bs.day}
-              isToday={page.isToday}
-              timezone={page.timeZone}
-              locationLabel={page.locationLabel}
-              clock={clock}
-              calendarPick={{
-                year: bs.year,
-                month: bs.month,
-                day: bs.day,
-                clock,
-                todayAd: page.todayAd,
-                onCommit: commitCalendar,
-              }}
-            />
-            </Reveal>
-            {wheelData ? (
-              <Pressable
-                onPress={() => router.push("/panchanga/year")}
-                className={cn("flex-row active:bg-muted", panchangaPageClasses.page.yearLink)}
-              >
-                <Ionicons name="calendar-outline" size={16} color={colors.foreground} />
-                <Text className={panchangaPageClasses.page.yearLinkText}>
-                  {page.copy.yearLink}
-                </Text>
-              </Pressable>
+            {/* Festivals, their details and saits are the day's own: the udaya
+                payload carries them, the at-time one only names the festivals. */}
+            {data ? (
+              <Reveal>
+                <DinVisheshSection p={wheelData ?? data} accordion={{ chevron: (open) => <AccordionChevron open={open} /> }} onOpenDay={() => router.push(`/day/${adDateStr}` as never)} />
+              </Reveal>
             ) : null}
+            <Reveal><DayElementBoard name="panchaka-rahita" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} /></Reveal>
+            <Reveal><DayElementBoard name="lagna" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} /></Reveal>
+            <Reveal><DayElementBoard name="hora" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} /></Reveal>
+            <Reveal><DayElementBoard name="choghadiya" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} /></Reveal>
+            <Reveal><DayElementBoard name="chandrabala" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} /></Reveal>
+            <Reveal><DayElementBoard name="tarabala" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} /></Reveal>
+            {data ? <Reveal><NivasShoolCard p={data} fallback={wheelData} title={t("sections.nivas_shool")} /></Reveal> : null}
           </>
         ) : null}
 
-        {page.loadError ? (
-          <View className={panchangaPageClasses.page.errorBox}>
-            <Text className={panchangaPageClasses.page.errorText}>
-              {page.copy.error}
-            </Text>
-          </View>
+        {tab === "gochar" ? (
+          <Later>
+            {/* The planets at sunrise (lagna and every graha), then the chart and what is coming, then the wheel. */}
+            {wheelData || showWheelSkeleton ? (
+              <Reveal>
+                <DayTimeline
+                  noChart
+                  only="planets"
+                  p={wheelData}
+                  loading={showWheelSkeleton}
+                  dateAd={adDateStr}
+                  isToday={page.isToday}
+                  needleClock={page.clockUserAdjusted ? clock : undefined}
+                  showNeedle={page.clockUserAdjusted || page.isToday}
+                  mode={page.dayCycleMode}
+                  civil={page.civilTimeline}
+                  civilLoading={page.civilLoading}
+                  renderStatus={(mark) => (
+                    <GrahaStatusBadges planetKey={mark.planetKey} isRetrograde={mark.isRetrograde} isCombust={mark.isCombust} size={mark.size} />
+                  )}
+                />
+              </Reveal>
+            ) : null}
+            <Reveal>
+            <PanchangaAsidePanels
+              showClock={false}
+              sunrise={page.sunrise}
+              sunset={page.sunset}
+              timezone={page.timeZone}
+              chartData={data}
+              jdUt={page.jdUt}
+              refDateAd={page.civilAnchor}
+              location={location.params}
+              planetEventsHref="/gochar"
+              twoColumn={width >= TWO_COLUMN_MIN_WIDTH}
+            />
+            </Reveal>
+            {wheelData || showWheelSkeleton ? (
+              <>
+                <Reveal>
+                <PanchangaWheel
+                  p={wheelData}
+                  loading={showWheelSkeleton}
+                  bsYear={bs.year}
+                  bsMonthNe={bs.monthName}
+                  bsDay={bs.day}
+                  isToday={page.isToday}
+                  timezone={page.timeZone}
+                  locationLabel={page.locationLabel}
+                  clock={clock}
+                  calendarPick={{
+                    year: bs.year,
+                    month: bs.month,
+                    day: bs.day,
+                    clock,
+                    todayAd: page.todayAd,
+                    onCommit: commitCalendar,
+                  }}
+                />
+                </Reveal>
+                {wheelData ? (
+                  <Pressable
+                    onPress={() => router.push("/panchanga/year")}
+                    className={cn("flex-row active:bg-muted", panchangaPageClasses.page.yearLink)}
+                  >
+                    <Ionicons name="calendar-outline" size={16} color={colors.foreground} />
+                    <Text className={panchangaPageClasses.page.yearLinkText}>
+                      {page.copy.yearLink}
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </>
+            ) : null}
+            <Reveal>
+              <GocharPromoCard onPress={() => router.push("/gochar" as never)} />
+            </Reveal>
+          </Later>
         ) : null}
 
-        {data ? (
-          <View className={panchangaPageClasses.page.sectionStack}>
-            <Reveal><SunMoonSamvatSection p={data} /></Reveal>
-            <Reveal><PanchangCoreSection p={angaData ?? data} /></Reveal>
-            <Reveal><RashiSection p={angaData ?? data} /></Reveal>
-            <Reveal><RituSection p={data} /></Reveal>
-            <Reveal><BalamSection p={angaData ?? data} clock={clock} /></Reveal>
-            <Reveal><PanchakaLagnaSection p={angaData ?? data} clock={clock} /></Reveal>
-            <Reveal><NivasShoolSection p={data} fallback={wheelData} /></Reveal>
-            {/* Festivals, their details and saits are the day's own: the udaya
-                payload carries them, the at-time one only names the festivals. */}
-            <Reveal><DinVisheshSection p={wheelData ?? data} /></Reveal>
-          </View>
-        ) : null}
-
-        <Reveal>
-          <GocharPromoCard onPress={() => router.push("/gochar" as never)} />
-        </Reveal>
         <Reveal>
           <RelatedPageLinks />
         </Reveal>
       </View>
       ) : null}
       {reminder.element}
-      </>
     </PageScrollView>
   );
 }

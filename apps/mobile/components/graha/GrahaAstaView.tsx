@@ -51,7 +51,7 @@ export function GrahaAstaView({ year, era, location }: GrahaYear) {
       )}
 
       <GrahaDescription pageId={page.descriptionPageId} />
-      <AllElementsLink onPress={() => router.push("/panchanga/details" as never)} />
+      <AllElementsLink onPress={() => router.push("/hub/panchanga" as never)} />
     </>
   );
 }

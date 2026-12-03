@@ -14,6 +14,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AccountMenu } from "@/components/auth/AccountMenu";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { chooseClockStyle, useClockStyle } from "@/lib/clock-pref";
 import { CalendarSystemToggle } from "@vedic-patro/ui/kit/shell";
 import { MoreSheet } from "@/components/MoreSheet";
 import { isJyotishRoute, isPanchangaRoute } from "@/lib/app-routes";
@@ -187,6 +188,23 @@ function ThemeToggle({ className, showLabel }: { className?: string; showLabel?:
   );
 }
 
+/** 12 / 24-hour clock: one press flips it (the More sheet and Settings hold the same choice). */
+function ClockToggle() {
+  const { t } = useTranslation();
+  const twelve = useClockStyle() === "12";
+  return (
+    <button
+      type="button"
+      onClick={() => chooseClockStyle(twelve ? "24" : "12")}
+      className="h-9 shrink-0 rounded-lg border border-border px-2 text-xs font-semibold transition-colors hover:bg-muted hover:text-foreground"
+      aria-label={`${t("ui.settings.clock")}: ${t(twelve ? "ui.settings.clock_12" : "ui.settings.clock_24")}`}
+      title={t("ui.settings.clock")}
+    >
+      {twelve ? "12h" : "24h"}
+    </button>
+  );
+}
+
 export function Header() {
   const { t } = useTranslation();
   const { lang } = useLocale();
@@ -224,6 +242,7 @@ export function Header() {
           <CalendarSystemToggle />
           <LanguageSwitcher />
           <ThemeToggle />
+          <ClockToggle />
           <AccountMenu />
         </div>
 
@@ -248,6 +267,7 @@ export function Header() {
             <CalendarSystemToggle />
             <LanguageSwitcher />
             <ThemeToggle />
+            <ClockToggle />
           <AccountMenu />
           </div>
         </div>

@@ -105,3 +105,16 @@ export async function rateLater(): Promise<void> {
   const s = await read();
   await write({ ...s, asked: s.asked + 1, lastAsked: today() });
 }
+
+/** The menu's "Rate Vedic Patro": the system's own rating sheet on screen. Only a build without that
+ *  native module (older installs) falls back to the store's review page. */
+export async function rateInApp(): Promise<void> {
+  const native = nativeReview();
+  if (native && (await native.isAvailableAsync().catch(() => false))) {
+    const s = await read();
+    await write({ ...s, done: true, lastAsked: today() });
+    await native.requestReview().catch(() => {});
+    return;
+  }
+  await rateNow();
+}

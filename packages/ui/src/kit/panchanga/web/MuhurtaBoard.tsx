@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import type { MuhurtaBoard as Board, MuhurtaSlot, MuhurtaTone } from "@vedic-patro/features/panchanga-element";
 
@@ -119,13 +119,116 @@ function SlotRow({ slot, nowLabel, leading }: { slot: MuhurtaSlot; nowLabel: str
   );
 }
 
+type Phase = Board["phases"][number];
+
+/** The phase to open on: the one the clock is in (night after sunset), else the day. */
+function startPhase(board: Board): Phase["id"] {
+  return board.phases.find((p) => p.slots.some((s) => s.state === "now"))?.id ?? board.phases[0]?.id ?? "day";
+}
+
+/** Day | night as a small two-button switch; nothing when the table has one phase only. */
+export function PhaseSwitch({ board, icons, value, onChange, labels }: { board: Board; icons: MuhurtaBoardProps["icons"]; value: Phase["id"]; onChange: (id: Phase["id"]) => void; labels?: boolean }) {
+  if (board.phases.length < 2) return null;
+  return (
+    <div role="tablist" className="inline-flex shrink-0 rounded-full bg-muted p-0.5">
+      {board.phases.map((p) => (
+        <button
+          key={p.id}
+          type="button"
+          role="tab"
+          aria-selected={value === p.id}
+          aria-label={p.title}
+          onClick={() => onChange(p.id)}
+          className={cn(
+            "inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold",
+            value === p.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground",
+          )}
+        >
+          <span className={cn("[&>svg]:size-4", value === p.id && p.id === "day" && "text-warning")}>{icons[p.id]}</span>
+          {labels ? p.title : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function PhaseSlots({ phase, board, leading }: { phase: Phase; board: Board; leading?: MuhurtaBoardProps["leading"] }) {
+  return (
+    <ul className="m-0 flex list-none flex-col gap-1 p-0">
+      {phase.slots.map((s) => (
+        <SlotRow key={s.key} slot={s} nowLabel={board.nowLabel} leading={leading} />
+      ))}
+    </ul>
+  );
+}
+
+/** What is on now (or next), in one line: "Now · Labh · 16:30–18:00 · 40 min left". */
+function NowLine({ now, leading }: { now: NonNullable<Board["now"]>; leading?: MuhurtaBoardProps["leading"] }) {
+  const { slot } = now;
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-px text-xs font-bold text-foreground">
+        <span className={cn("size-2 rounded-full", DOT[slot.tone], now.progress != null && "animate-pulse")} />
+        {now.label}
+      </span>
+      {leading?.(slot)}
+      <span className={cn("font-bold", INK[slot.tone])}>{slot.name}</span>
+      <span className="font-num tabular-nums text-muted-foreground">{slot.time}</span>
+      <span className="text-muted-foreground">{now.left}</span>
+    </span>
+  );
+}
+
+/**
+ * A heading that shows what is on now in one line and opens to the whole list. `action` (a day | night
+ * switch) sits on the heading so it works without opening.
+ */
+export function NowAccordion({ title, summary, action, defaultOpen = false, children }: { title: string; summary?: ReactNode; action?: ReactNode; defaultOpen?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className="rounded-2xl border border-border bg-card">
+      <div className="flex items-center gap-2 p-3">
+        <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex min-w-0 flex-1 flex-col gap-1 bg-transparent p-0 text-left">
+          <span className="text-base font-bold text-foreground">{title}</span>
+          {summary}
+        </button>
+        {action}
+        <button type="button" aria-label={title} aria-expanded={open} onClick={() => setOpen((v) => !v)} className="grid size-8 shrink-0 place-items-center rounded-full bg-transparent text-muted-foreground">
+          <svg viewBox="0 0 24 24" className={cn("size-5 transition-transform", open && "rotate-180")} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      </div>
+      {open ? <div className="border-t border-border p-2">{children}</div> : null}
+    </section>
+  );
+}
+
+/** A muhurta table as an accordion: its name, what is on now, a day | night switch, the full list on open. */
+export function MuhurtaBoardAccordion({ title, board, icons, leading }: MuhurtaBoardProps & { title: string }) {
+  const [id, setId] = useState(() => startPhase(board));
+  const phase = board.phases.find((p) => p.id === id) ?? board.phases[0];
+  if (!phase) return null;
+  return (
+    <NowAccordion
+      title={title}
+      summary={board.now ? <NowLine now={board.now} leading={leading} /> : <span className="text-sm text-muted-foreground">{board.note ?? phase.range}</span>}
+      action={<PhaseSwitch board={board} icons={icons} value={phase.id} onChange={setId} />}
+    >
+      <PhaseSlots phase={phase} board={board} leading={leading} />
+    </NowAccordion>
+  );
+}
+
 /**
  * One day of a muhurta table (choghadiya, hora, lagna, …): what is on now or
- * next (today), a strip of the whole day, then the day and night slots side
- * by side on wide screens.
+ * next (today), a strip of the whole day, then the slots of the day or the
+ * night, one table with a switch.
  */
 export function MuhurtaBoard({ board, icons, leading }: MuhurtaBoardProps) {
   const top = board.note || board.now || board.marks || board.groups.length > 0;
+  const [id, setId] = useState(() => startPhase(board));
+  const phase = board.phases.find((p) => p.id === id) ?? board.phases[0];
   return (
     <div className="flex flex-col gap-4">
       {top ? (
@@ -136,24 +239,22 @@ export function MuhurtaBoard({ board, icons, leading }: MuhurtaBoardProps) {
           {board.groups.length ? <Legend board={board} /> : null}
         </div>
       ) : null}
-      <div className={cn("grid grid-cols-1 gap-4", board.phases.length > 1 && "md:grid-cols-2")}>
-        {board.phases.map((phase) => (
-          <section key={phase.id} className="rounded-2xl border border-border bg-card p-3">
-            <header className="mb-2 flex items-center justify-between gap-2 px-1">
+      {phase ? (
+        <section className="rounded-2xl border border-border bg-card p-3">
+          <header className="mb-2 flex items-center justify-between gap-2 px-1">
+            {board.phases.length > 1 ? (
+              <PhaseSwitch board={board} icons={icons} value={phase.id} onChange={setId} labels />
+            ) : (
               <h2 className="m-0 flex items-center gap-2 text-base font-bold text-foreground">
                 <span className={phase.id === "day" ? "text-warning" : "text-muted-foreground"}>{icons[phase.id]}</span>
                 {phase.title}
               </h2>
-              <span className="font-num text-xs tabular-nums text-muted-foreground">{phase.range}</span>
-            </header>
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
-              {phase.slots.map((s) => (
-                <SlotRow key={s.key} slot={s} nowLabel={board.nowLabel} leading={leading} />
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+            )}
+            <span className="font-num text-xs tabular-nums text-muted-foreground">{phase.range}</span>
+          </header>
+          <PhaseSlots phase={phase} board={board} leading={leading} />
+        </section>
+      ) : null}
     </div>
   );
 }

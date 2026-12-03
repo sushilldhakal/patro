@@ -11,7 +11,6 @@ const OWN_H1 = [
   "/jyotish/kundali-milan",
   "/kundali",
   "/panchanga/avakahada-chakra",
-  "/panchanga/details",
   "/privacy",
   "/terms",
   "/ritu",

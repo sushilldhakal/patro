@@ -74,7 +74,7 @@ export function iconForLinkId(id: string): DrawerIconName {
 }
 
 /** Pages that carry no related footer: home and kundali (shared rule), hubs, readers, account flows. */
-const EXCLUDED_PATHS = ["/panchanga/details", "/more", "/privacy", "/terms"];
+const EXCLUDED_PATHS = ["/more", "/privacy", "/terms"];
 const EXCLUDED_PREFIXES = ["/account", "/verify-email", "/reset-password", "/documents/"];
 
 export function shouldShowRelatedLinks(pathname: string): boolean {

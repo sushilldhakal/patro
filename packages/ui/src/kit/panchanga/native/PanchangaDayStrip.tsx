@@ -1,0 +1,357 @@
+import { formatClockNepali } from "@vedic-patro/domain/panchanga/panchanga-format";
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+// Plain RN text here: the app's Text drops inline font sizes, and this table sizes every label itself.
+import { Platform, StyleSheet, Text, Text as RNText, View, type TextStyle } from "react-native";
+import { useColorScheme } from "nativewind";
+import Animated, {
+  useAnimatedReaction,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  type SharedValue,
+} from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
+import { fontFamily, illustration, mobileRoles, withAlpha } from "@vedic-patro/design-tokens";
+import { cn } from "@vedic-patro/design-tokens/cn";
+import { weatherClasses as wc } from "@vedic-patro/design-tokens/classes/weather-classes";
+import { formatBsDate } from "@vedic-patro/domain/calendar/bs-date-format";
+import { FactIcon } from "@vedic-patro/ui/kit/weather";
+import { stripToneFill } from "@vedic-patro/design-tokens/classes/strip-tones";
+import { buildDayTimelineData } from "@vedic-patro/read-models/panchanga/day-timeline-data";
+import {
+  buildStripRows,
+  DAY_W,
+  GHATI_W,
+  HOUR_ROW_H,
+  LANE_H,
+  nameSize,
+  REACH_MAX,
+  STICKY_MIN_W,
+  stripHourLabel,
+  stripNow,
+  stripSkyEvents,
+  textWidth,
+  type Band,
+  type StripDay,
+  type StripReadyDay,
+  type Tone,
+} from "@vedic-patro/read-models/panchanga/day-strip";
+
+export type { StripDay };
+import { formatPakshaLabel } from "@vedic-patro/read-models/panchanga/panchanga-format";
+import { useLocale } from "@vedic-patro/i18n/react";
+
+function nepaliTextStyle(): TextStyle {
+  return { fontFamily: fontFamily.native.regular, ...(Platform.OS === "android" ? { includeFontPadding: true } : {}) };
+}
+
+function useTones() {
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === "dark";
+  const colors = mobileRoles(isDark ? "dark" : "light");
+  const fill = (tone: Tone, alt?: boolean) => stripToneFill(tone, alt, isDark, colors.foreground);
+  const ink = (tone: Tone) => (tone === "bad" ? colors.danger : tone === "good" ? colors.success : colors.foreground);
+  return { fill, ink, colors };
+}
+
+/**
+ * A band's name and end time. In a long band it slides to the middle of the band's part on screen,
+ * so the name stays in view while the strip scrolls; in a short one it shrinks a little to fit.
+ */
+function BandName({ band, height, scrollX, viewport, color }: { band: Band; height: number; scrollX: SharedValue<number>; viewport: SharedValue<number>; color: string }) {
+  const { lang } = useLocale();
+  const size = nameSize(lang);
+  const width = band.w - 4;
+  // Name and end time on one line; the bare clock when "until" does not fit; the name alone after that.
+  const nameW = textWidth(band.name, size);
+  const time = band.time && nameW + textWidth(band.time, size - 1) <= width ? band.time : band.clock && nameW + textWidth(band.clock, size - 1) <= width ? band.clock : undefined;
+  const textW = Math.min(width, nameW + (time ? textWidth(time, size - 1) : 0));
+  const sticky = band.w >= STICKY_MIN_W;
+  const label = (
+    <RNText
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.8}
+      // A line as tall as the bar: Devanagari's tall ascent otherwise sat the name at the bar's top.
+      style={{ color, fontSize: size, lineHeight: height, fontFamily: fontFamily.native.semibold, textAlign: "center" }}
+    >
+      {band.name}
+      {time ? <RNText style={{ fontSize: size - 1, fontFamily: fontFamily.native.regular, opacity: 0.7 }}>{`  ${time}`}</RNText> : null}
+    </RNText>
+  );
+  // Only a long band follows the scroll; a short one (hora, choghadiya) is a plain view, so the strip
+  // does not mount a few hundred animated styles.
+  if (!sticky) {
+    return (
+      <View pointerEvents="none" style={{ position: "absolute", left: 2, top: 0, height, width, justifyContent: "center", alignItems: "center" }}>
+        {label}
+      </View>
+    );
+  }
+  return (
+    <StickyName band={band} height={height} textW={textW} scrollX={scrollX} viewport={viewport}>
+      {label}
+    </StickyName>
+  );
+}
+
+function StickyName({ band, height, textW, scrollX, viewport, children }: { band: Band; height: number; textW: number; scrollX: SharedValue<number>; viewport: SharedValue<number>; children: React.ReactNode }) {
+  // Every style here, none beside it: a plain style next to an animated one in an array is dropped,
+  // and the name lost its place and width (long bars showed no name, or one cut at the bar's end).
+  const box = useAnimatedStyle(() => {
+    const lo = Math.max(band.x + 4, scrollX.get() + 8);
+    // Read live: captured as a plain number it stayed 0 after a rebuild, and long names went off screen.
+    const hi = Math.min(band.x + band.w - 4, scrollX.get() + (viewport.get() || 400) - 8);
+    const centre = hi - lo >= textW ? (lo + hi) / 2 : Math.min(Math.max(band.x + band.w / 2, band.x + textW / 2 + 4), band.x + band.w - textW / 2 - 4);
+    return {
+      position: "absolute" as const,
+      left: 0,
+      top: 0,
+      height,
+      width: textW,
+      justifyContent: "center" as const,
+      alignItems: "center" as const,
+      transform: [{ translateX: centre - textW / 2 - band.x }],
+    };
+  });
+  return (
+    <Animated.View pointerEvents="none" style={box}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/**
+ * The daily panchanga as a table that slides sideways, the way the weather page's hourly table
+ * does: each row's name on a line of its own above it (held at the left while the row scrolls),
+ * several days end to end, a line where each day (sunrise) begins, its name held at the top left.
+ */
+export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin }: { days: StripDay[]; browsedAd: string; todayAd: string; nowMin?: number }) {
+  const { lang, digits, t } = useLocale();
+  const { fill, ink, colors } = useTones();
+  const viewport = useSharedValue(0);
+  const scrollRef = useRef<Animated.ScrollView>(null);
+  const opened = useRef<string | null>(null);
+  const laidOut = useRef(false);
+  const scrollX = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollX.set(e.contentOffset.x);
+  });
+  const pinned = useAnimatedStyle(() => ({ alignSelf: "flex-start" as const, transform: [{ translateX: Math.max(0, scrollX.get()) }] }));
+  const [dayAt, setDayAt] = useState(0);
+  const heldW = useSharedValue(0);
+  const cardColor = colors.card;
+  // The held name is pushed off to the left by the next day's name, instead of sitting over it.
+  const heldPush = useAnimatedStyle(() => {
+    const nextStart = (Math.floor(Math.max(0, scrollX.get()) / DAY_W) + 1) * DAY_W - scrollX.get();
+    // All of it here: a plain style beside an animated one in an array is dropped.
+    return { position: "absolute", left: 0, top: 0, backgroundColor: cardColor, transform: [{ translateX: Math.min(0, nextStart - heldW.get()) }] };
+  });
+  useAnimatedReaction(
+    () => Math.max(0, Math.floor((scrollX.get() + 1) / DAY_W)),
+    (k, prev) => {
+      if (k !== prev) scheduleOnRN(setDayAt, k);
+    },
+  );
+
+  // Days end to end only while each is loaded: a gap would shift every later day.
+  const ready = useMemo(() => {
+    const out: StripReadyDay[] = [];
+    for (const day of days) {
+      const data = day.p ? buildDayTimelineData(day.p) : null;
+      if (!data) break;
+      out.push({ day, data });
+    }
+    return out;
+    // `digits` changes with the language and the 12 / 24-hour clock, which the labels are made in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [digits, days[0]?.p, days[1]?.p, days[2]?.p]);
+  // Where the live time falls. Each strip day runs sunrise to sunrise, so before today's sunrise
+  // (00:48 on Thursday) the time is still yesterday's Vedic day, near that day's end.
+  const now = stripNow(ready, todayAd, nowMin);
+  const nowX = now?.x ?? null;
+  const browsedIdx = Math.max(0, ready.findIndex((r) => r.day.dateAd === browsedAd));
+  // Like the weather table opening at "Now": today opens at the current hour, any other day at its sunrise.
+  // Done on the scroll view's layout, once per view: when the tree is rebuilt (a language switch) the
+  // new view starts at 0, and the held names must start there too, not where the old view was.
+  const firstDay = ready[0]?.day.dateAd ?? null;
+  const openAt = nowX != null ? Math.max(0, nowX - 2 * 35) : browsedIdx * DAY_W;
+  const setScrollView = useCallback(
+    (view: Animated.ScrollView | null) => {
+      if (view && view !== scrollRef.current) {
+        opened.current = null;
+        laidOut.current = false;
+        scrollX.set(0);
+      }
+      scrollRef.current = view;
+    },
+    [scrollX],
+  );
+  // A scroll sent before the new view is laid out is dropped, so wait for its layout; the scroll
+  // event then moves the held names (setting them here put them off screen when it was dropped).
+  const open = () => {
+    if (!firstDay || !laidOut.current || opened.current === firstDay) return;
+    opened.current = firstDay;
+    scrollRef.current?.scrollTo({ x: openAt, animated: false });
+  };
+  useEffect(open);
+  const rows = useMemo(
+    () =>
+      buildStripRows(
+        ready.map((r) => r.data),
+        ready.map((r) => (r.day.p ? formatPakshaLabel(r.day.p, lang) : undefined)),
+        lang,
+        digits,
+        (time: string) => t("now_hero.until", { time }),
+      ),
+    [ready, lang, digits, t],
+  );
+  if (ready.length === 0) return <View className="mx-3 my-3 h-[320px] rounded-lg bg-muted/40" />;
+
+  const width = ready.length * DAY_W;
+  const hourLabel = (hour: number) => stripHourLabel(hour, digits);
+  const dayName = (r: (typeof ready)[number]) => {
+    const weekday = lang === "en" ? r.data.weekdayEn : r.data.weekdayNe;
+    const date = r.day.p?.bs_date ? formatBsDate(r.day.p.bs_date, lang, digits) : r.day.dateAd;
+    // "Today" is the Vedic day the live time is in, not the civil date.
+    const today = now && ready[now.day] === r ? `${t("today")} · ` : "";
+    return `${today}${weekday} · ${date}`;
+  };
+  const held = ready[Math.min(dayAt, ready.length - 1)];
+
+  return (
+    <View
+      className="border-y border-border bg-card"
+      onLayout={(e) => viewport.set(e.nativeEvent.layout.width)}
+    >
+      <Animated.ScrollView ref={setScrollView} onLayout={() => {
+          laidOut.current = true;
+          open();
+        }}
+        horizontal showsHorizontalScrollIndicator={false} scrollEventThrottle={16} onScroll={onScroll}>
+        <View style={{ width }}>
+          {/* Night, behind everything: sunset to the next sunrise of each day. */}
+          {ready.map((r, di) => (
+            <View
+              key={`night-${di}`}
+              pointerEvents="none"
+              style={{ position: "absolute", top: 0, bottom: 0, left: di * DAY_W + r.data.dayG * GHATI_W, width: (60 - r.data.dayG) * GHATI_W, backgroundColor: withAlpha(colors.foreground, 0.04) }}
+            />
+          ))}
+
+          {/* Each day's start and the live time, behind the bars so they never run through a name. */}
+          {nowX != null ? (
+            <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: nowX, width: 2, backgroundColor: colors.danger }} />
+          ) : null}
+          {ready.slice(1).map((r, i) => (
+            <View key={`line-${r.day.dateAd}`} pointerEvents="none" className={wc.dayLine} style={{ left: (i + 1) * DAY_W - 1 }} />
+          ))}
+
+          <View className="flex-row">
+            {ready.map((r) => (
+              <View key={r.day.dateAd} style={{ width: DAY_W }} className={wc.dayHead}>
+                <Text className={wc.dayHeadText} style={nepaliTextStyle()} numberOfLines={1}>
+                  {dayName(r)}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          <View>
+          {/* Clock hours, and when the sun and moon rise and set. */}
+          <View className="border-t border-border" style={{ height: HOUR_ROW_H }}>
+            {ready.map((r, di) => (
+              <Fragment key={`hours-${di}`}>
+                {r.data.civilHourTicks.map(({ hour, g }) => (
+                  <Text key={`${di}-${hour}-${g}`} className="text-xs text-foreground" style={{ position: "absolute", left: di * DAY_W + g * GHATI_W + 3, top: 3 }}>
+                    {hourLabel(hour)}
+                  </Text>
+                ))}
+                {stripSkyEvents(r.data).map((ev) => (
+                  <View key={`${di}-${ev.key}`} className="flex-row items-center" style={{ position: "absolute", left: Math.max(2, di * DAY_W + ev.g * GHATI_W - 8), top: 20, gap: 1 }}>
+                    <FactIcon icon={{ kind: "icon", name: ev.icon }} size={18} />
+                    <RNText style={{ color: ev.sun ? illustration.orange53b : colors.mutedForeground, fontSize: 11 /* design-ok */, fontFamily: fontFamily.native.semibold }}>
+                      {formatClockNepali(ev.label, lang) ?? digits(ev.label)}
+                    </RNText>
+                  </View>
+                ))}
+              </Fragment>
+            ))}
+          </View>
+
+          {rows.map((row) => (
+            <Fragment key={row.key}>
+              {/* Over the hour lines and the day line (zIndex), on the card colour so they pass behind it. */}
+              <View className="border-y border-border px-3" style={{ zIndex: 1 }}>
+                <Animated.View style={pinned}>
+                  <View className="flex-row items-center bg-card pr-2">
+                    <RNText style={{ color: colors.mutedForeground, fontSize: 11 /* design-ok */, lineHeight: 18, fontFamily: fontFamily.native.semibold }}>
+                      {row.dayLabels?.[Math.min(dayAt, row.dayLabels.length - 1)] ?? row.label}
+                    </RNText>
+                  </View>
+                </Animated.View>
+              </View>
+              <View style={{ height: row.height + 6 }}>
+                {row.bands.map((b) => {
+                  const h = b.h ?? (b.lane != null ? LANE_H - 2 : row.height);
+                  const top = b.top ?? 3 + (b.lane ?? 0) * LANE_H;
+                  // A window too short for its name: the name sits beside the band in the row (its lane is kept
+                  // clear), not inside it, where the band's own width cut it to "गुलि…".
+                  const runsOn = b.lane != null && b.w < (b.reach ?? 0);
+                  return (
+                    <Fragment key={b.key}>
+                      <View style={{ position: "absolute", left: b.x + 1, top, width: Math.max(0, b.w - 2), height: h, borderRadius: 5 /* design-ok */, backgroundColor: fill(b.tone, b.alt), overflow: "hidden" }}>
+                        {!runsOn && b.w > 16 ? <BandName band={{ ...b, x: b.x + 1 }} height={h} scrollX={scrollX} viewport={viewport} color={ink(b.tone)} /> : null}
+                      </View>
+                      {b.changeover ? (
+                        <View
+                          pointerEvents="none"
+                          style={{ position: "absolute", left: b.x - 1, top: top - 2, width: 2.5, height: h + 4, borderRadius: 1 /* design-ok */, backgroundColor: withAlpha(colors.foreground, 0.55) }}
+                        />
+                      ) : null}
+                      {runsOn ? (
+                        <RNText
+                          numberOfLines={1}
+                          style={{ position: "absolute", left: b.x + 5, top, width: REACH_MAX, height: h, lineHeight: h, color: ink(b.tone), fontSize: nameSize(lang) - 1, fontFamily: fontFamily.native.semibold }}
+                        >
+                          {b.name}
+                        </RNText>
+                      ) : null}
+                    </Fragment>
+                  );
+                })}
+              </View>
+            </Fragment>
+          ))}
+
+          {/* Every hour, a thin line down through all the rows (behind the row names only). */}
+          {ready.map((r, di) =>
+            r.data.civilHourTicks.map(({ hour, g }) => (
+              <View
+                key={`grid-${di}-${hour}-${g}`}
+                pointerEvents="none"
+                style={{ position: "absolute", top: 0, bottom: 0, left: di * DAY_W + g * GHATI_W, width: StyleSheet.hairlineWidth, backgroundColor: withAlpha(colors.foreground, 0.14) }}
+              />
+            )),
+          )}
+          </View>
+
+        </View>
+      </Animated.ScrollView>
+      {held ? (
+        // Plain styles on the animated view: className is not applied to it.
+        <Animated.View
+          pointerEvents="none"
+          onLayout={(e) => heldW.set(e.nativeEvent.layout.width)}
+          style={heldPush}
+        >
+          <View className={wc.dayHead}>
+            <Text className={wc.dayHeadText} style={nepaliTextStyle()} numberOfLines={1}>
+              {dayName(held)}
+            </Text>
+          </View>
+        </Animated.View>
+      ) : null}
+    </View>
+  );
+});

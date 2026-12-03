@@ -144,7 +144,7 @@ export function usePanchangaPage({ location, date, clock, setClock, sources, ena
     setTrackedAdDate(civilAnchor);
     if (keepClockOnDate) {
       setKeepClockOnDate(false);
-      setJumpSyncKey(`${civilAnchor}|${locationCacheKey(params)}`);
+      setJumpSyncKey(`${civilAnchor}|${locationCacheKey(params)}|${timeZone}`);
     } else {
       setClockUserAdjusted(false);
     }
@@ -171,8 +171,12 @@ export function usePanchangaPage({ location, date, clock, setClock, sources, ena
   );
 
   useEffect(() => {
-    const syncKey = `${civilAnchor}|${locationCacheKey(params)}`;
+    // The time zone too: until the day loads it falls back to the browser's, and a clock set from
+    // that (11:14 in Melbourne for a Kathmandu page at 06:00) was never put right.
+    const syncKey = `${civilAnchor}|${locationCacheKey(params)}|${timeZone}`;
     if (clockSyncedKeyRef.current === syncKey || clockUserAdjusted) return;
+    // Neither the place nor the day knows its zone yet: setting the clock now would use the browser's.
+    if (!data && !params.timezone) return;
     if (isToday) {
       clockSyncedKeyRef.current = syncKey;
       hadUrlTimeRef.current = false;
@@ -189,7 +193,7 @@ export function usePanchangaPage({ location, date, clock, setClock, sources, ena
     }
     clockSyncedKeyRef.current = syncKey;
     setClock(sunriseClock);
-  }, [civilAnchor, params, isToday, timeZone, clockUserAdjusted, wheelData, setClock]);
+  }, [civilAnchor, params, isToday, timeZone, clockUserAdjusted, wheelData, data, setClock]);
 
   const loadError = udayaQuery.isError && !wheelData;
   const errorDetail = udayaQuery.error instanceof ApiError ? udayaQuery.error.detail : undefined;

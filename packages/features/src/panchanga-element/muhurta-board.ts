@@ -1,3 +1,4 @@
+import { readerClock } from "@vedic-patro/domain/calendar/clock-style";
 /**
  * The muhurta board both apps draw for the per-day time tables: choghadiya,
  * hora, lagna, panchaka-rahita, pushkara navamsha, chandrabala and tarabala.
@@ -99,7 +100,7 @@ const TONE_TITLE: Record<ChoghadiyaTone, string> = {
 
 function clockOf(min: number): string {
   const m = ((Math.round(min) % 1440) + 1440) % 1440;
-  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  return readerClock(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
 }
 
 function duration(min: number, t: TFunction, digits: Text["digits"]): string {
@@ -295,7 +296,7 @@ export function lagnaBoard({ rows, sunrise, sunset, nowMin }: BoardInput, text: 
   const entries = rows.map((it): Entry => {
     const num = typeof it.number === "number" ? it.number : (rashiNumberFromName(String(it.name_ne ?? it.name ?? "")) ?? 1);
     const marks = (Array.isArray(it.pushkara_navamsha) ? it.pushkara_navamsha : []) as PushkaraMark[];
-    const times = marks.map((m) => digits(String(m.local_time_short ?? m.local_time ?? "").slice(0, 5))).filter(Boolean);
+    const times = marks.map((m) => digits(readerClock(String(m.local_time_short ?? m.local_time ?? "").slice(0, 5)))).filter(Boolean);
     return {
       ...rowSpan(it, rise),
       name: pick(lang, it.name_ne ?? it.name, it.name ?? it.name_ne),

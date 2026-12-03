@@ -769,13 +769,20 @@ fn extended(day: &Day<'_>, vaara: u32) -> (Vec<Entry>, Vec<Entry>) {
     );
 
     let dagdha = [12, 11, 5, 3, 6, 8, 9][w];
-    let (mut bad_tithi, mut randhra, mut visha) = (Vec::new(), Vec::new(), Vec::new());
+    // The inauspicious tithis, each under its own name (one "Tithi" window said nothing of why):
+    // Rikta (4, 9, 14), Amavasya (Krishna 15) and the weekday's Dagdha tithi. A tithi that is two
+    // of these is in both windows.
+    let (mut rikta, mut amavasya, mut dagdha_tithi) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut randhra, mut visha) = (Vec::new(), Vec::new());
     for t in tithi_intervals(day) {
-        let malefic = [4, 9, 14].contains(&t.display)
-            || (t.display == 15 && t.paksha == Paksha::Krishna)
-            || dagdha == t.display;
-        if malefic {
-            bad_tithi.extend(day.clip(t.start, t.end));
+        if [4, 9, 14].contains(&t.display) {
+            rikta.extend(day.clip(t.start, t.end));
+        }
+        if t.display == 15 && t.paksha == Paksha::Krishna {
+            amavasya.extend(day.clip(t.start, t.end));
+        }
+        if dagdha == t.display {
+            dagdha_tithi.extend(day.clip(t.start, t.end));
         }
         if let Some(&(_, ghatis)) = TITHI_RANDHRA_GHATIS.iter().find(|(d, _)| *d == t.display) {
             randhra.extend(day.clip(t.start, t.start.add_seconds(ghatis * GHATI_SECONDS)));
@@ -785,7 +792,30 @@ fn extended(day: &Day<'_>, vaara: u32) -> (Vec<Entry>, Vec<Entry>) {
         let v_start = add_seconds_trunc(t.start, t_dur * f64::from(offset) / 60.0);
         visha.extend(day.clip(v_start, add_seconds_trunc(v_start, t_dur * 4.0 / 60.0)));
     }
-    push_if(&mut bad, "tithi", "Tithi", "तिथि", bad_tithi, Tone::Bad);
+    push_if(
+        &mut bad,
+        "rikta_tithi",
+        "Rikta Tithi",
+        "रिक्ता तिथि",
+        rikta,
+        Tone::Bad,
+    );
+    push_if(
+        &mut bad,
+        "amavasya",
+        "Amavasya",
+        "अमावस्या",
+        amavasya,
+        Tone::Bad,
+    );
+    push_if(
+        &mut bad,
+        "dagdha_tithi",
+        "Dagdha Tithi",
+        "दग्ध तिथि",
+        dagdha_tithi,
+        Tone::Bad,
+    );
     push_if(
         &mut bad,
         "tithi_randhra",

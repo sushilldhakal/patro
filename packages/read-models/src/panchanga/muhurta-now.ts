@@ -1,3 +1,4 @@
+import { readerClock } from "@vedic-patro/domain/calendar/clock-style";
 import type { MuhurtaNowBlock } from "@vedic-patro/api-client";
 import { formatTimeShort } from "./panchanga-format";
 
@@ -8,6 +9,6 @@ export function windowLabel(
   if (!block) return undefined;
   const start = formatTimeShort(block.start_time ?? block.start_local);
   const end = formatTimeShort(block.end_time ?? block.end_local);
-  if (start && end) return `${digits(start)} – ${digits(end)}`;
-  return start ? digits(start) : undefined;
+  if (start && end) return `${digits(readerClock(start))} – ${digits(readerClock(end))}`;
+  return start ? digits(readerClock(start)) : undefined;
 }

@@ -113,7 +113,7 @@ export function useTodayHighlight({
   const clock = (raw: string | undefined) => {
     if (!raw) return undefined;
     const short = formatTimeShort(raw) ?? raw;
-    return english ? short : (formatClockNepali(short) ?? digits(short));
+    return formatClockNepali(short, lang) ?? digits(short);
   };
 
   // Saits come from the day payload, which is fetched per location: a new

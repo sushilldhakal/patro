@@ -475,8 +475,9 @@ pub(crate) fn lagna_rows<I>(spans: Vec<LagnaSpan<I>>) -> Vec<LagnaRow> {
     spans.into_iter().map(|s| s.row).collect()
 }
 
-/// `build_lagna_spans`: twelve lagna periods from sunrise, the twelfth stretched to
-/// the next sunrise. Python enriches them with pushkara navamsha crossings only for
+/// `build_lagna_spans`: the lagna periods from sunrise to the next sunrise. The sign
+/// rising at sunrise is entered part-way, so the day holds twelve signs plus that
+/// sign's start again: thirteen spans, the last ending at the next sunrise. Python enriches them with pushkara navamsha crossings only for
 /// `datetime` instants ([`lagna_spans`]); a Julian Day day keeps them plain.
 pub(crate) fn lagna_spans_plain<I: PyInstant>(
     system: System,
@@ -486,23 +487,23 @@ pub(crate) fn lagna_spans_plain<I: PyInstant>(
     lon: f64,
     zone: &Zone,
 ) -> Vec<LagnaSpan<I>> {
-    let mut spans = Vec::with_capacity(12);
+    let mut spans = Vec::with_capacity(13);
     let mut cursor = sunrise;
-    for index in 0..12 {
+    for index in 0..14 {
         let cursor_jd = cursor.to_jd();
         let asc = system.ascendant(cursor_jd, lat, lon);
         let i = idx(py_int(asc / 30.0) % 12);
-        let mut end = if index == 11 {
-            next_sunrise
-        } else {
-            // The first second the next sign is rising, so reading the ascendant
-            // there gives the next sign's number.
-            cursor
-                .at_boundary(next_lagna_boundary(system, cursor_jd, lat, lon))
-                .unwrap_or(cursor.add_seconds(60))
-        };
+        // The first second the next sign is rising, so reading the ascendant
+        // there gives the next sign's number.
+        let mut end = cursor
+            .at_boundary(next_lagna_boundary(system, cursor_jd, lat, lon))
+            .unwrap_or(cursor.add_seconds(60));
         if end <= cursor {
             end = cursor.add_seconds(60);
+        }
+        let last = end.add_seconds(30) >= next_sunrise;
+        if last || index == 13 {
+            end = next_sunrise;
         }
         let s = from_sunrise(cursor, sunrise, zone);
         let e = from_sunrise(end, sunrise, zone);
@@ -529,6 +530,9 @@ pub(crate) fn lagna_spans_plain<I: PyInstant>(
             row,
         });
         cursor = end;
+        if last {
+            break;
+        }
     }
     spans
 }

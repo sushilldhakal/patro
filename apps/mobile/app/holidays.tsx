@@ -1,6 +1,7 @@
 import { NowHero } from "@vedic-patro/ui/kit/panchanga";
 import { useMemo, useState } from "react";
 import { TextInput } from "react-native";
+import { useRouter } from "expo-router";
 import { __iconNode as chevronDown } from "lucide-react/dist/esm/icons/chevron-down";
 import { __iconNode as chevronUp } from "lucide-react/dist/esm/icons/chevron-up";
 import { AD_MONTH_NAMES, AD_MONTH_NAMES_NE, WEEKDAYS_SHORT, WEEKDAYS_SHORT_NE } from "@vedic-patro/domain/calendar/bs-calendar";
@@ -124,6 +125,7 @@ export default function HolidaysScreen() {
  *  Everything fits the screen; the table it replaces hid half its columns off to the right. */
 function HolidayList({ rows, adFirst, showHoliday, empty }: { rows: HolidayRow[]; adFirst: boolean; showHoliday: boolean; empty: string }) {
   const { t, lang, digits } = useLocale();
+  const router = useRouter();
   if (rows.length === 0) return <Text className={cn("mb-8", holidaysClasses.emptyText)}>{empty}</Text>;
   const en = lang === "en";
   const groups: { title: string; rows: (HolidayRow & { day: string; weekday: string; other: string })[] }[] = [];
@@ -157,7 +159,12 @@ function HolidayList({ rows, adFirst, showHoliday, empty }: { rows: HolidayRow[]
           </Text>
           <Box className={holidaysClasses.listCard}>
             {group.rows.map((row, i) => (
-              <Box key={row.key} className={cn(holidaysClasses.listRow, i > 0 && "border-t border-border/60")}>
+              <Pressable
+                key={row.key}
+                label={row.name}
+                onPress={() => router.push(`/day/${String(row.sortValues.adDate)}` as never)}
+                className={cn(holidaysClasses.listRow, i > 0 && "border-t border-border/60", "active:opacity-70")}
+              >
                 <Box className={holidaysClasses.dateBox}>
                   <Box className={cn(holidaysClasses.dateBoxTop, row.isPublic ? "bg-danger" : "bg-secondary")}>
                     <Text className={cn("text-diagram-sm font-bold", row.isPublic ? "text-background" : "text-secondary-foreground")}>{row.weekday}</Text>
@@ -177,7 +184,7 @@ function HolidayList({ rows, adFirst, showHoliday, empty }: { rows: HolidayRow[]
                     <Text className="text-xs font-bold text-danger">{t("holidays.public")}</Text>
                   </Box>
                 ) : null}
-              </Box>
+              </Pressable>
             ))}
           </Box>
         </Box>

@@ -22,7 +22,7 @@ fn spans_tile_the_day_and_list_every_pushkara_crossing() {
         let daily = build_daily(day, &location).expect("builds");
         let payload = daily.tree();
         let spans = payload["lagna_spans"].as_array().expect("spans");
-        assert_eq!(spans.len(), 12, "{day}: twelve signs between sunrises");
+        assert!((12..=13).contains(&spans.len()), "{day}: the signs between sunrises");
         for pair in spans.windows(2) {
             assert_eq!(
                 pair[0]["end_time"], pair[1]["start_time"],
@@ -34,7 +34,8 @@ fn spans_tile_the_day_and_list_every_pushkara_crossing() {
             );
             assert_eq!(b, a % 12 + 1, "{day}: the next sign follows");
         }
-        for span in spans {
+        let last = spans.len() - 1;
+        for (at, span) in spans.iter().enumerate() {
             let number = usize::try_from(span["number"].as_u64().expect("number")).expect("fits");
             let (a, b) = PUSHKARA[(number - 1) % 4];
             let expected = [(a - 1.0) * NAVAMSHA, (b - 1.0) * NAVAMSHA];
@@ -49,6 +50,10 @@ fn spans_tile_the_day_and_list_every_pushkara_crossing() {
                 let rounded = (degree * 1e4).round() / 1e4;
                 // A sign entered mid-span (the first one) has already passed its early degrees.
                 let passed = start_degree > degree + 0.03;
+                // The last span is the first sign's start again, cut short by the next sunrise.
+                if at == last && !listed.contains(&rounded) {
+                    continue;
+                }
                 assert_eq!(
                     listed.contains(&rounded),
                     !passed,
