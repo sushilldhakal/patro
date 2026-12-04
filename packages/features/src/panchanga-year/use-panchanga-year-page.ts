@@ -99,28 +99,36 @@ export function usePanchangaYearPage({ era, location, date, setDate, setClock, e
   const bounds = useMemo(() => wheelWindowBounds(anchor, monthsBack, monthsFwd), [anchor, monthsBack, monthsFwd]);
   const atLimit = useMemo(() => wheelWindowAtLimit(bounds), [bounds]);
 
-  /* The window's years, plus the needle's, plus the next one in the direction of play. */
-  const queryYears = useMemo(() => {
-    const years = new Set(bounds.years);
-    const bs = adToBS(parseAdStr(dayAd));
-    years.add(bs.year);
-    if (play.dir === 1 && bs.year < BS_SUPPORTED_END_YEAR) years.add(bs.year + 1);
-    if (play.dir === -1 && bs.year > BS_SUPPORTED_START_YEAR) years.add(bs.year - 1);
-    const endBs = adToBS(parseAdStr(bounds.endAd));
+  /* The window's BS months, plus the needle's, plus one more in the direction of play: the wheel asks for
+     months, not whole years, so a month is all the device computes at a time and playback keeps running ahead. */
+  const queryMonths = useMemo(() => {
+    const out = new Map<string, { year: number; month: number }>();
+    const add = (year: number, month: number) => {
+      if (year < BS_SUPPORTED_START_YEAR || year > BS_SUPPORTED_END_YEAR) return;
+      out.set(`${year}-${month}`, { year, month });
+    };
     const startBs = adToBS(parseAdStr(bounds.startAd));
-    if (play.dir === 1 && endBs.year < BS_SUPPORTED_END_YEAR) years.add(endBs.year + 1);
-    if (play.dir === -1 && startBs.year > BS_SUPPORTED_START_YEAR) years.add(startBs.year - 1);
-    return [...years].sort((a, b) => a - b);
-  }, [bounds.years, bounds.endAd, bounds.startAd, dayAd, play.dir]);
+    const endBs = adToBS(parseAdStr(bounds.endAd));
+    for (let y = startBs.year, m = startBs.month; y < endBs.year || (y === endBs.year && m <= endBs.month); ) {
+      add(y, m);
+      if (m === 12) [y, m] = [y + 1, 1];
+      else m += 1;
+    }
+    const needle = adToBS(parseAdStr(dayAd));
+    add(needle.year, needle.month);
+    if (play.dir === 1) endBs.month === 12 ? add(endBs.year + 1, 1) : add(endBs.year, endBs.month + 1);
+    if (play.dir === -1) startBs.month === 1 ? add(startBs.year - 1, 12) : add(startBs.year, startBs.month - 1);
+    return [...out.values()].sort((x, y) => x.year - y.year || x.month - y.month);
+  }, [bounds.startAd, bounds.endAd, dayAd, play.dir]);
 
   const fetchEra: Era = era === "bbs" ? "bbs" : "bs";
   const yearQueries = useQueries({
-    queries: queryYears.map((y) => ({
-      queryKey: yearWheelKeys.year(y, location.params, fetchEra),
-      queryFn: () => fetchYearWheelCalendar(y, location.params, fetchEra),
+    queries: queryMonths.map(({ year, month }) => ({
+      queryKey: yearWheelKeys.year(year, location.params, fetchEra, month),
+      queryFn: () => fetchYearWheelCalendar(year, location.params, fetchEra, month),
       enabled,
       staleTime: Number.POSITIVE_INFINITY,
-      // Years the sliding window has left go inactive; release them fairly soon.
+      // Months the sliding window has left go inactive; release them fairly soon.
       gcTime: 1000 * 60 * 10,
       placeholderData: keepPreviousData,
     })),

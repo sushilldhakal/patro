@@ -142,6 +142,7 @@ let transport: ApiTransport | null = null;
 
 export function configureApiClient(next: ApiTransport): void {
   transport = next;
+  serverYearWheel.clear();
 }
 
 function current(): ApiTransport {
@@ -1159,8 +1160,8 @@ export const fetchMonthCalendarRaw = async (
 // ─── Year wheel ───────────────────────────────────────────────────────────────
 
 export const yearWheelKeys = {
-  year: (year: number, location?: LocationParams, era: Era = "bs") =>
-    ["panchanga", "year-wheel", PANCHANGA_CACHE_VERSION, era, year, locationCacheKey(location)] as const,
+  year: (year: number, location?: LocationParams, era: Era = "bs", month?: number) =>
+    ["panchanga", "year-wheel", PANCHANGA_CACHE_VERSION, era, year, locationCacheKey(location), ...(month ? [month] : [])] as const,
 };
 
 /**
@@ -1176,10 +1177,35 @@ export const yearWheelRequestPath = (year: number, location?: LocationParams, er
     location,
   );
 
-export const fetchYearWheelCalendar = (year: number, location?: LocationParams, era: Era = "bs") =>
-  fromLocal<YearWheelCalendar>((l) => l.yearWheel({ year, era }, location)).then(
-    (local) => local ?? get<YearWheelCalendar>(yearWheelRequestPath(year, location, era)),
-  );
+/** The server's whole-year answer, kept so twelve month asks past the device's range cost one request. */
+const serverYearWheel = new Map<string, Promise<YearWheelCalendar>>();
+
+/** One BS month cut out of a whole-year wheel payload. */
+function monthOfYearWheel(year: YearWheelCalendar, month: number): YearWheelCalendar {
+  const months = [...year.months].sort((a, b) => a.month_bs - b.month_bs);
+  const skipped = months.filter((m) => m.month_bs < month).reduce((n, m) => n + m.month_length, 0);
+  const meta = months.find((m) => m.month_bs === month);
+  const length = meta?.month_length ?? 0;
+  return { ...year, year_length: length, months: meta ? [meta] : [], calendar: year.calendar.slice(skipped, skipped + length) };
+}
+
+/**
+ * The slim whole-year payload (or, with `month`, only that BS month: what the wheel's window needs).
+ * The device answers from its own data first; only a year it cannot answer goes to the server.
+ */
+export const fetchYearWheelCalendar = (year: number, location?: LocationParams, era: Era = "bs", month?: number) =>
+  fromLocal<YearWheelCalendar>((l) => l.yearWheel({ year, era, month }, location)).then((local) => {
+    if (local) return local;
+    const path = yearWheelRequestPath(year, location, era);
+    if (!month) return get<YearWheelCalendar>(path);
+    let whole = serverYearWheel.get(path);
+    if (!whole) {
+      whole = get<YearWheelCalendar>(path);
+      serverYearWheel.set(path, whole);
+      whole.catch(() => serverYearWheel.delete(path));
+    }
+    return whole.then((y) => monthOfYearWheel(y, month));
+  });
 
 // ─── Endpoints only one app calls so far ─────────────────────────────────────
 // Kept here anyway so every endpoint is written once; the other app can use them.

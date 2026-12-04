@@ -143,7 +143,7 @@ export interface LocalCalendar {
   /** The sunrise / sunset / ayana grid of a BS year (`/panchanga/year/{year}/sun`), or null for the server. */
   yearSun(q: { year: number; era: string; language?: string }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
   /** The year wheel's payload (`/panchanga/year/{year}?wheel=true`, a BS year), or null for the server. */
-  yearWheel(q: { year: number; era: string }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  yearWheel(q: { year: number; era: string; month?: number }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
   /** An element route (`/panchanga/element/...`, `/panchanga/elements`, Surya Siddhanta), or null for the server. */
   element(q: LocalElementQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
   /** The printable patro month (`/nepal/patro/{y}/{m}`, the default format), or null for the server. */
@@ -524,7 +524,7 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
         if (!ctx) return null;
         const { yearWheel } = await import("../panchanga/engine/year");
         // The request names an era only for BS (the app's `yearWheelRequestPath`); the response is rendered for it then.
-        return yearWheel(ctx.sky, q.year, ctx.place, q.era === "bs" ? { era: "bs" } : undefined);
+        return yearWheel(ctx.sky, q.year, ctx.place, q.era === "bs" ? { era: "bs" } : undefined, q.month);
       } catch (error) {
         options.onError?.(error);
         return null;
