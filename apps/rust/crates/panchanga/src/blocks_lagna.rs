@@ -501,8 +501,8 @@ pub(crate) fn lagna_spans_plain<I: PyInstant>(
         if end <= cursor {
             end = cursor.add_seconds(60);
         }
-        let last = end.add_seconds(30) >= next_sunrise;
-        if last || index == 13 {
+        let at_end = end.add_seconds(30) >= next_sunrise;
+        if at_end || index == 13 {
             end = next_sunrise;
         }
         let s = from_sunrise(cursor, sunrise, zone);
@@ -530,7 +530,7 @@ pub(crate) fn lagna_spans_plain<I: PyInstant>(
             row,
         });
         cursor = end;
-        if last {
+        if at_end {
             break;
         }
     }
