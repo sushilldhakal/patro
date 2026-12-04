@@ -515,7 +515,8 @@ pub async fn feedback(
             text(&b, "app_version").unwrap_or_default(),
             text(&b, "platform").unwrap_or_default()
         );
-        acc.send_feedback(&message, email.as_deref(), &context).await;
+        acc.send_feedback(&message, email.as_deref(), &context)
+            .await;
         Ok(json_status(
             StatusCode::OK,
             &json!({"ok": true}),

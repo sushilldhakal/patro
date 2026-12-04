@@ -22,7 +22,10 @@ fn spans_tile_the_day_and_list_every_pushkara_crossing() {
         let daily = build_daily(day, &location).expect("builds");
         let payload = daily.tree();
         let spans = payload["lagna_spans"].as_array().expect("spans");
-        assert!((12..=13).contains(&spans.len()), "{day}: the signs between sunrises");
+        assert!(
+            (12..=13).contains(&spans.len()),
+            "{day}: the signs between sunrises"
+        );
         for pair in spans.windows(2) {
             assert_eq!(
                 pair[0]["end_time"], pair[1]["start_time"],
