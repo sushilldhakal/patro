@@ -54,11 +54,11 @@ export function PersonCard({ index, id, asSpouse, selected, waiting, faded, onPr
     >
       <Avatar name={name} unknown={p.facts.unknown || Boolean(p.hidden)} portrait={index.portrait(id)} />
       <Box className="min-w-0 flex-1 flex-col">
-        <Text numberOfLines={2} className="text-sm font-semibold leading-snug text-foreground">
+        <Text numberOfLines={3} className="text-sm font-semibold leading-snug text-foreground">
           {name}
         </Text>
-        <Text numberOfLines={1} className="text-caption text-muted-foreground">
-          {waiting ? t("banshabali.waiting") : `${KIND_SYMBOL[kind]} ${lifeLabel(p, t, digits)}`}
+        <Text numberOfLines={2} className="text-caption text-muted-foreground">
+          {waiting ? t("banshabali.waiting") : `${KIND_SYMBOL[kind]} ${!p.facts.birth && !p.facts.death && p.facts.occupation ? p.facts.occupation : lifeLabel(p, t, digits)}`}
         </Text>
       </Box>
       <Icon node={FAMILY_ICONS.ellipsis} size={16} tone="muted" />

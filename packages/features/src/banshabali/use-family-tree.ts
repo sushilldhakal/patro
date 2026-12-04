@@ -46,7 +46,7 @@ import {
 import { useLocale } from "@vedic-patro/i18n/react";
 import { layoutBothSides, layoutTree } from "@vedic-patro/drawing/family/family-layout";
 import {
-  deepestGeneration,
+  familyRanks,
   familyLines,
   generationOf,
   indexFamily,
@@ -61,6 +61,7 @@ import {
   type FamilyRelation,
   type FamilyRole,
 } from "@vedic-patro/domain/family/family-tree";
+import { SAMPLE_TREE, SAMPLE_TREE_ID } from "@vedic-patro/domain/family/sample-tree";
 import { familyError } from "./family-text";
 import { FAMILY_STALE_TIME, familyListKey } from "./use-family-list";
 
@@ -104,7 +105,7 @@ export function useFamilyTree({ treeId, userId, startAt, onGone, onOpenTree }: {
   const client = useQueryClient();
   const key = useMemo(() => [...familyListKey(userId ?? ""), treeId] as const, [userId, treeId]);
   const signedIn = userId !== null;
-  const query = useQuery({ queryKey: key, queryFn: () => (signedIn ? getFamilyTree(treeId) : getPublicFamilyTree(treeId)), staleTime: FAMILY_STALE_TIME, enabled: treeId !== "" });
+  const query = useQuery({ queryKey: key, queryFn: () => (treeId === SAMPLE_TREE_ID ? SAMPLE_TREE : signedIn ? getFamilyTree(treeId) : getPublicFamilyTree(treeId)), staleTime: FAMILY_STALE_TIME, enabled: treeId !== "" });
   const data = query.data;
   // Connected families continue this tree; one that does not load just leaves it shorter.
   const linked = useQueries({
@@ -146,12 +147,12 @@ export function useFamilyTree({ treeId, userId, startAt, onGone, onOpenTree }: {
   const fallback = data && index ? (data.my_person && index.people.has(data.my_person) ? data.my_person : (data.people[0]?.id ?? [...index.people.keys()][0] ?? null)) : null;
   const focus = focusId && index?.people.has(focusId) ? focusId : fallback;
 
-  const lastGeneration = useMemo(() => (index && focus ? deepestGeneration(index, focus) : 1), [index, focus]);
+  const lastGeneration = useMemo(() => (index && focus ? Math.max(...familyRanks(index).values()) : 1), [index, focus]);
   const shown = useMemo(() => (index && focus ? (range ?? { from: 1, to: lastGeneration }) : { from: 1, to: 1 }), [index, focus, range, lastGeneration]);
 
   const layout = useMemo(() => {
     if (!index || !focus) return null;
-    return view === "both" ? layoutBothSides(index, focus, canEdit) : layoutTree(index, { focus, ...shown, canAdd: canEdit });
+    return view === "both" ? layoutBothSides(index, focus, canEdit) : layoutTree(index, { focus, ...shown, canAdd: canEdit, merged: true });
   }, [index, focus, view, shown, canEdit]);
 
   const aim = useCallback((id: string) => {
@@ -297,7 +298,7 @@ export function useFamilyTree({ treeId, userId, startAt, onGone, onOpenTree }: {
     queryKey: [...key, "evidence"],
     queryFn: () => (signedIn ? getFamilyEvidence(treeId) : getPublicFamilyEvidence(treeId)),
     staleTime: 0,
-    enabled: evidenceOpen && data !== undefined,
+    enabled: evidenceOpen && data !== undefined && treeId !== SAMPLE_TREE_ID,
   });
   const connections = useQuery({ queryKey: [...key, "links"], queryFn: () => listFamilyConnections(treeId), staleTime: 0, enabled: sheet?.kind === "connect" });
   const suggestions = useQuery({ queryKey: [...key, "suggestions"], queryFn: () => listFamilySuggestions(treeId), staleTime: 0, enabled: sheet?.kind === "connect" });

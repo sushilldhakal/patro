@@ -3,13 +3,13 @@ import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { cancelAnimation, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDecay, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import Svg, { G, Path } from "react-native-svg";
+import Svg, { G, Path, Text as SvgText } from "react-native-svg";
 import { useColorScheme } from "nativewind";
 import { mobileRoles, withAlpha } from "@vedic-patro/design-tokens";
 import { haptics, useReducedMotionPref } from "@vedic-patro/ui/motion";
 import { useTranslation } from "@vedic-patro/i18n/react";
 import type { PersonKind } from "@vedic-patro/domain/family/family-tree";
-import { blockPaths, CARD_ZOOM, fitZoom, inSight, linePath, MAP_H, MAP_W, mapScale, MAX_ZOOM, RAIL_H, RAIL_WIDTH, railStep, READ_ZOOM, START_ZOOM } from "../canvas-view";
+import { blockLabels, blockPaths, CARD_ZOOM, fitZoom, inSight, linePath, MAP_H, MAP_W, mapScale, MAX_ZOOM, RAIL_H, RAIL_WIDTH, railStep, READ_ZOOM, START_ZOOM } from "../canvas-view";
 import type { CanvasRow, FamilyCanvasProps } from "../contract";
 import { RailLabel, RoundButton } from "../parts";
 
@@ -243,6 +243,13 @@ export function FamilyCanvas({ width, height, lines, items, rows, target, home, 
                   <G transform={`translate(${drawn.x + w * MARGIN} ${drawn.y + h * MARGIN}) scale(${drawn.z})`}>
                     <Path d={linePath(lines, region)} fill="none" stroke={role.mutedForeground} strokeWidth={1.4 / drawn.z} />
                     {asBlocks ? blockPaths(near).map((b) => <Path key={b.key} d={b.d} fill={role[BLOCK[b.tone]]} fillOpacity={b.opacity} />) : null}
+                    {asBlocks
+                      ? blockLabels(near, drawn.z).map((l) => (
+                          <SvgText key={l.key} x={l.x} y={l.y + l.size * 0.35} fontSize={l.size} fontWeight="600" textAnchor="middle" fill={role.foreground}>
+                            {l.text}
+                          </SvgText>
+                        ))
+                      : null}
                   </G>
                 </Svg>
               </Animated.View>

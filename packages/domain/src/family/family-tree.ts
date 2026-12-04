@@ -395,3 +395,78 @@ export function parsePastDate(text: string, era: PastDate["era"], precision: Dat
 
 /** A date as typed back: `1985-4-9`. */
 export const pastDateText = (d: PastDate | null): string => (d ? [d.year, d.month, d.day].filter((x) => x != null).join("-") : "");
+
+/** A wife is drawn once, beside her husband; her own family reaches her by a line. */
+export const isCarried = (index: FamilyIndex, p: FamilyPerson): boolean => p.facts.sex === "f" && index.spouses(p.id).some((s) => index.people.get(s)?.facts.sex === "m");
+
+/**
+ * The row of every person in one merged tree of several families. A couple shares a row, a child sits
+ * below both parents' rows, and each couple sits as low as its children allow, so every line runs down.
+ */
+export function familyRanks(index: FamilyIndex): Map<string, number> {
+  const unit = new Map<string, string>();
+  for (const id of index.people.keys()) unit.set(id, id);
+  const find = (id: string): string => {
+    let at = id;
+    while (unit.get(at) !== at) at = unit.get(at)!;
+    return at;
+  };
+  for (const id of index.people.keys()) for (const s of index.spouses(id)) if (index.people.has(s)) unit.set(find(s), find(id));
+  const rank = new Map<string, number>();
+  for (const id of index.people.keys()) rank.set(find(id), 1);
+  const parentsOf = (id: string) => {
+    const { father, mother } = index.parents(id);
+    return [father, mother].flatMap((p) => (p ? [find(p.id)] : []));
+  };
+  const cap = index.people.size + 2;
+  // Highest first: every child below its parents.
+  for (let pass = 0, changed = true; changed && pass < cap; pass += 1) {
+    changed = false;
+    for (const id of index.people.keys()) {
+      const mine = find(id);
+      for (const up of parentsOf(id)) {
+        if (up !== mine && rank.get(up)! >= rank.get(mine)!) {
+          rank.set(mine, rank.get(up)! + 1);
+          changed = true;
+        }
+      }
+    }
+  }
+  // Then shorten the lines: move a family, with every family tied tightly to it, one row at a time while
+  // that makes the parent-to-child lines shorter in total. Families married into each other end up level
+  // instead of one hanging high above the other.
+  const edges: [string, string][] = [];
+  for (const id of index.people.keys()) for (const up of parentsOf(id)) if (up !== find(id)) edges.push([up, find(id)]);
+  const units = [...rank.keys()];
+  for (let pass = 0, improved = true; improved && pass < cap * 4; pass += 1) {
+    improved = false;
+    for (const start of units) {
+      for (const dir of [1, -1]) {
+        // Everything that must move too: a child exactly one row below (going down), a parent exactly one row above (going up).
+        const moving = new Set([start]);
+        for (const u of moving) {
+          for (const [up, down] of edges) {
+            const [from, to] = dir === 1 ? [up, down] : [down, up];
+            if (from === u && !moving.has(to) && Math.abs(rank.get(down)! - rank.get(up)!) === 1) moving.add(to);
+          }
+        }
+        let change = 0;
+        for (const [up, down] of edges) {
+          const a = moving.has(up);
+          const b = moving.has(down);
+          if (a === b) continue;
+          // Down: lines into the moving set lengthen, lines out of it shorten; going up it is the other way round.
+          change += (dir === 1 ? 1 : -1) * ((b ? 1 : 0) - (a ? 1 : 0));
+        }
+        // A line's first ancestor sliding down at no cost brings it next to the family it marries into.
+        if (change < 0 || (change === 0 && dir === 1 && !edges.some(([, down]) => down === start))) {
+          for (const u of moving) rank.set(u, rank.get(u)! + dir);
+          improved = true;
+        }
+      }
+    }
+  }
+  const lowest = Math.min(...rank.values());
+  for (const [u, r] of rank) rank.set(u, r - lowest + 1);
+  return new Map([...index.people.keys()].map((id) => [id, rank.get(find(id))!]));
+}

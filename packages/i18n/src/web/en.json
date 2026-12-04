@@ -2603,6 +2603,10 @@
       "notices_note": "Phone notices, and email when something needs you."
     },
     "public_title": "Public family trees",
+    "sample_title": "Example: royal families of Nepal",
+    "full_screen": "Full screen",
+    "exit_full_screen": "Exit full screen",
+    "sample_note": "See what a banshabali looks like: the Shah kings and the families they married into. Tap anyone to see their line.",
     "public_search": "Search by name, family name or place",
     "public_none": "None found",
     "report_title": "Report",

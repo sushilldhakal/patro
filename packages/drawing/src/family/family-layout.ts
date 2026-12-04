@@ -4,10 +4,10 @@
  * the knot between them. The whole tree is laid out; the canvases draw only what is in sight, and
  * plain blocks when it is too small to read.
  */
-import { lineOf, lineParent, type FamilyIndex, type FamilyPerson } from "@vedic-patro/domain/family/family-tree";
+import { familyRanks, isCarried, lineOf, lineParent, type FamilyIndex, type FamilyPerson } from "@vedic-patro/domain/family/family-tree";
 
-export const CARD_W = 152;
-export const CARD_H = 72;
+export const CARD_W = 200;
+export const CARD_H = 96;
 /** Between a couple, where the marriage knot sits. */
 const COUPLE_GAP = 24;
 const SIBLING_GAP = 20;
@@ -83,13 +83,19 @@ function pack(b: Branch): void {
   let gap = SIBLING_GAP;
   for (const f of b.families) {
     for (const kid of f.kids) {
+      // A child more than one row down (a married-in family) lines up with the rows it reaches.
+      const o = kid.generation - b.generation - 1;
       let x = 0;
-      for (let d = 0; d < kid.left.length && d < right.length; d += 1) x = Math.max(x, right[d]! + gap - kid.left[d]!);
+      for (let d = 0; d < kid.left.length && d + o < right.length; d += 1) x = Math.max(x, right[d + o]! + gap - kid.left[d]!);
       if (!right.length) x = 0;
       kid.x = x;
+      while (left.length < kid.left.length + o) {
+        left.push(Infinity);
+        right.push(-Infinity);
+      }
       kid.left.forEach((l, d) => {
-        left[d] = Math.min(left[d] ?? Infinity, x + l);
-        right[d] = Math.max(right[d] ?? -Infinity, x + kid.right[d]!);
+        left[d + o] = Math.min(left[d + o]!, x + l);
+        right[d + o] = Math.max(right[d + o]!, x + kid.right[d]!);
       });
       gap = SIBLING_GAP;
     }
@@ -112,26 +118,69 @@ function pack(b: Branch): void {
 
 /**
  * The tree `focus` belongs to, from generation `from` to `to`: everyone who descends from that line.
+ * `merged` draws every line of the tree side by side instead (families that married into each other).
  */
 export function layoutTree(
   index: FamilyIndex,
-  options: { focus: string; from: number; to: number; canAdd: boolean },
+  options: { focus: string; from: number; to: number; canAdd: boolean; merged?: boolean },
 ): FamilyLayout {
   const { to, canAdd } = options;
   const line = lineOf(index, options.focus);
-  const from = Math.max(1, options.from);
+  const ranks = options.merged ? familyRanks(index) : null;
+  const rankOf = (id: string) => ranks?.get(id) ?? 1;
   // Everyone of the first chosen generation, so a range below the reader's own place shows too.
   const reached = new Set<string>();
   let tops = line.slice(0, 1);
-  for (let g = 1; g < from; g += 1) {
-    tops = tops.flatMap((p) => index.children(p.id)).filter((p) => !reached.has(p.id) && reached.add(p.id));
+  let from = Math.max(1, options.from);
+  if (ranks) {
+    // Every line starts here: whoever has no father drawn above them. Linked families sit next to each other.
+    const starts = [...index.people.values()].filter((p) => !isCarried(index, p) && rankOf(p.id) >= from && !(p.father && rankOf(p.father) >= from));
+    const rootOf = (id: string): string => {
+      const seen = new Set<string>();
+      let at = id;
+      for (let up = lineParent(index, at); up && !seen.has(at); up = lineParent(index, at)) {
+        seen.add(at);
+        at = up.id;
+      }
+      return at;
+    };
+    const links = new Map<string, number>();
+    const link = (a: string, b: string) => {
+      if (a !== b) links.set(`${a}|${b}`, (links.get(`${a}|${b}`) ?? 0) + 1);
+    };
+    for (const p of index.people.values()) {
+      const husband = index.spouses(p.id).find((s) => index.people.get(s)?.facts.sex === "m");
+      if (isCarried(index, p) && p.father && husband) {
+        link(rootOf(p.father), rootOf(husband));
+        link(rootOf(husband), rootOf(p.father));
+      }
+    }
+    const joined = (a: string, b: string) => links.get(`${a}|${b}`) ?? 0;
+    const left = new Map(starts.map((p) => [p.id, p]));
+    const total = (id: string) => [...left.keys()].reduce((n, o) => n + joined(id, o), 0);
+    const order: FamilyPerson[] = [];
+    while (left.size) {
+      const next = [...left.values()].reduce((best, p) => {
+        const score = (q: FamilyPerson) => (order.length ? order.reduce((n, o) => n + joined(rootOf(q.id), rootOf(o.id)), 0) : total(rootOf(q.id)));
+        return score(p) > score(best) ? p : best;
+      });
+      order.push(next);
+      left.delete(next.id);
+    }
+    tops = order;
+    from = Math.min(...tops.map((p) => rankOf(p.id)));
+  } else {
+    for (let g = 1; g < from; g += 1) {
+      tops = tops.flatMap((p) => index.children(p.id)).filter((p) => !reached.has(p.id) && reached.add(p.id));
+    }
   }
   /** Cousins who marry are reached twice: their children hang from the first place only. */
   const expanded = new Set<string>();
 
   const familiesOf = (p: FamilyPerson): { spouse: string | null; kids: FamilyPerson[] }[] => {
     const spouses = index.spouses(p.id);
-    const kids = index.children(p.id);
+    // A wife is drawn only beside her husband; the line from her own parents reaches her there.
+    const kids = index.children(p.id).filter((k) => !ranks || !isCarried(index, k));
     const withSpouse = spouses.map((spouse) => ({ spouse: spouse as string | null, kids: kids.filter((k) => k.father === spouse || k.mother === spouse) }));
     const alone = kids.filter((k) => !spouses.some((s) => k.father === s || k.mother === s));
     return alone.length || !withSpouse.length ? [...withSpouse, { spouse: null, kids: alone }] : withSpouse;
@@ -143,7 +192,7 @@ export function layoutTree(
     const show = !repeated && generation < to;
     if (show) expanded.add(p.id);
     const families = all.map((f): Family => {
-      const kids = show ? f.kids.map((k) => measure(k, generation + 1)) : [];
+      const kids = show ? f.kids.map((k) => measure(k, ranks ? rankOf(k.id) : generation + 1)) : [];
       return { spouse: f.spouse, kids };
     });
     const married = families.filter((f) => f.spouse);
@@ -162,7 +211,7 @@ export function layoutTree(
 
   const out: FamilyLayout = { width: 0, height: 0, cards: [], ghosts: [], doors: [], knots: [], lines: [], rows: [] };
   // The tops stand side by side as if they were one unseen couple's children.
-  const tree: Branch = { id: "", generation: from - 1, row: [""], families: [{ spouse: null, kids: tops.map((p) => measure(p, from)) }], rowWidth: CARD_W, left: [], right: [], x: 0 };
+  const tree: Branch = { id: "", generation: from - 1, row: [""], families: [{ spouse: null, kids: tops.map((p) => measure(p, ranks ? rankOf(p.id) : from)) }], rowWidth: CARD_W, left: [], right: [], x: 0 };
   pack(tree);
   const root = tops[0];
   const ghost = root !== undefined && from === 1 && !lineParent(index, root.id) && canAdd && index.own(root.id);
@@ -179,7 +228,8 @@ export function layoutTree(
       const asSpouse = i !== own;
       const cardX = x + cardStart(b, i);
       out.cards.push({ id, x: cardX, y, asSpouse });
-      if (asSpouse) out.doors.push({ id, known: lineParent(index, id) !== null, x: cardX, y: y - DOOR_H - 6 });
+      // In a merged tree a wife whose parents are drawn is reached by their line; the door stays for the rest.
+      if (asSpouse && (!ranks || lineParent(index, id) === null)) out.doors.push({ id, known: lineParent(index, id) !== null, x: cardX, y: y - DOOR_H - 6 });
       if (i > 0) {
         out.lines.push(tie(cardX - COUPLE_GAP, y + CARD_H / 2));
         out.knots.push({ x: cardX - COUPLE_GAP / 2, y: y + CARD_H / 2 });
@@ -204,6 +254,21 @@ export function layoutTree(
     const middle = middles[0]!;
     out.ghosts.push({ anchor: root.id, relation: "father", x: middle - CARD_W / 2, y: TOP });
     out.lines.push(elbow(middle, TOP + CARD_H, middle, firstRow, firstRow));
+  }
+  if (ranks) {
+    // A wife's own parents: a line down to her card, from their knot when both are a couple.
+    const card = new Map(out.cards.map((c) => [c.id, c]));
+    for (const w of out.cards) {
+      if (!w.asSpouse) continue;
+      const { father, mother } = index.parents(w.id);
+      const f = father && card.get(father.id);
+      if (!f) continue;
+      const m = mother && card.get(mother.id);
+      const couple = m && m.y === f.y && Math.abs(m.x - f.x) <= CARD_W + COUPLE_GAP + 1;
+      const x1 = couple ? (f.x + m.x) / 2 + CARD_W / 2 : f.x + CARD_W / 2;
+      const y1 = couple ? f.y + CARD_H / 2 + KNOT / 2 : f.y + CARD_H;
+      out.lines.push(elbow(x1, y1, w.x + CARD_W / 2, w.y, w.y - 28));
+    }
   }
   const at = new Map(out.cards.filter((c) => !c.asSpouse).map((c) => [c.id, c]));
   const firstAt = new Map<number, FamilyCardBox>();

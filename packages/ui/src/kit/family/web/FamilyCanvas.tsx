@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useTranslation } from "@vedic-patro/i18n/react";
 import type { PersonKind } from "@vedic-patro/domain/family/family-tree";
-import { blockPaths, CARD_ZOOM, fitZoom, inSight, linePath, MAP_H, MAP_W, mapScale, MAX_ZOOM, RAIL_H, RAIL_WIDTH, railStep, READ_ZOOM, START_ZOOM } from "../canvas-view";
+import { blockLabels, blockPaths, CARD_ZOOM, fitZoom, inSight, linePath, MAP_H, MAP_W, mapScale, MAX_ZOOM, RAIL_H, RAIL_WIDTH, railStep, READ_ZOOM, START_ZOOM } from "../canvas-view";
 import type { CanvasRow, FamilyCanvasProps } from "../contract";
 import { RailLabel, RoundButton } from "../parts";
 
@@ -216,6 +216,13 @@ export function FamilyCanvas({ width, height, lines, items, rows, target, home, 
               <svg className="pointer-events-none absolute inset-0" width={width} height={height} aria-hidden>
                 <path d={linePath(lines, region)} className="fill-none stroke-muted-foreground" strokeWidth={1.4 / z} />
                 {asBlocks ? blockPaths(near).map((b) => <path key={b.key} d={b.d} className={FILL[b.tone]} fillOpacity={b.opacity} />) : null}
+                {asBlocks
+                  ? blockLabels(near, z).map((l) => (
+                      <text key={l.key} x={l.x} y={l.y} fontSize={l.size} textAnchor="middle" dominantBaseline="central" className="fill-foreground font-semibold">
+                        {l.text}
+                      </text>
+                    ))
+                  : null}
               </svg>
               {asBlocks
                 ? null

@@ -15,6 +15,8 @@ export type CanvasItem = {
   tone?: PersonKind;
   /** Left out by the filter: drawn faint. */
   faded?: boolean;
+  /** Shown on the block when zoomed far out: the first name. */
+  short?: string;
   render: () => ReactNode;
 };
 

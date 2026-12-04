@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Box, Icon, Input, Pressable, Sheet, Text } from "@vedic-patro/ui";
 import { EMPTY_DETAILS } from "@vedic-patro/features/banshabali";
+import { SAMPLE_TREE_ID } from "@vedic-patro/domain/family/sample-tree";
 import { useLocale } from "@vedic-patro/i18n/react";
 import type { FamilyJoinProps, FamilyListProps } from "./contract";
 import { FAMILY_ICONS } from "./icons";
@@ -29,7 +30,14 @@ function PublicTrees({ page }: { page: FamilyListProps["page"] }) {
   const { t, digits } = useLocale();
   return (
     <Box className="w-full flex-col gap-2 pt-4">
-      <Text as="h2" className="text-lg font-semibold text-foreground">
+      <Pressable onPress={() => page.open(SAMPLE_TREE_ID)} className="w-full flex-row items-center gap-3 rounded-2xl border border-secondary bg-card p-4" webClassName="hover:bg-muted">
+        <Box className="min-w-0 flex-1 flex-col">
+          <Text className="text-base font-semibold text-foreground">{t("banshabali.sample_title")}</Text>
+          <Text className="text-sm text-muted-foreground">{t("banshabali.sample_note")}</Text>
+        </Box>
+        <Icon node={FAMILY_ICONS.chevronRight} size={20} tone="muted" />
+      </Pressable>
+      <Text as="h2" className="text-lg font-semibold text-foreground pt-2">
         {t("banshabali.public_title")}
       </Text>
       <Input label={t("banshabali.public_search")} type="search" placeholder={t("banshabali.public_search")} value={page.publicQuery} onChange={page.setPublicQuery} className={fieldClass} />

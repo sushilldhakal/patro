@@ -51,6 +51,19 @@ export function blockPaths(items: CanvasItem[]): { key: string; tone: PersonKind
   );
 }
 
+/** The first names written on blocks, each as large as its block lets it, left out where it would be too small to read. */
+export function blockLabels(items: CanvasItem[], zoom: number): { key: string; text: string; x: number; y: number; size: number }[] {
+  return items.flatMap((i) => {
+    if (!i.short || !i.tone || i.faded) return [];
+    const size = Math.min(i.height * 0.6, (i.width * 0.92) / (0.55 * i.short.length));
+    if (size * zoom >= 5) return [{ key: i.key, text: i.short, x: i.x + i.width / 2, y: i.y + i.height / 2, size }];
+    // Too long to fit at the smallest readable size: its first letters.
+    const small = 5 / zoom;
+    const fits = Math.floor((i.width * 0.92) / (0.55 * small)) - 1;
+    return fits >= 3 ? [{ key: i.key, text: `${i.short.slice(0, fits)}…`, x: i.x + i.width / 2, y: i.y + i.height / 2, size: small }] : [];
+  });
+}
+
 /** Every how many generations the rail has room for a label. */
 export function railStep(rows: { y: number }[], zoom: number): number {
   const pitch = rows.length > 1 ? (rows[1]!.y - rows[0]!.y) * zoom : RAIL_H * 2;

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
-import { Network } from "lucide-react";
+import { Maximize2, Minimize2, Network } from "lucide-react";
 import { useFamilyJoin, useFamilyList, useFamilyTree } from "@vedic-patro/features/banshabali";
 import { LEGAL_SITE } from "@vedic-patro/domain/identity/legal-copy";
 import { useLocale } from "@vedic-patro/i18n/react";
@@ -63,11 +63,34 @@ function TreePage({ treeId }: { treeId: string }) {
   const signIn = useSignIn();
   const { person } = useSearch({ strict: false }) as { person?: string };
   const page = useFamilyTree({ treeId, userId: signIn.userId, startAt: person ?? null, onGone: () => void navigate({ to: "/banshabali" }), onOpenTree: (id) => void navigate({ to: "/banshabali/$treeId", params: { treeId: id } }) });
+  const [full, setFull] = useState(false);
+  // Escape leaves full screen; the page behind stops scrolling meanwhile.
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [full]);
+  const label = t(full ? "banshabali.exit_full_screen" : "banshabali.full_screen");
+  const Toggle = full ? Minimize2 : Maximize2;
   return (
     <PageShell showRelatedLinks={false} className="pb-4">
-      <h1 className="mb-3 text-xl font-semibold text-foreground">{page.data?.name ?? t("banshabali.title")}</h1>
-      <div className="relative flex h-[calc(100dvh-15rem)] min-h-[28rem] flex-col lg:h-[calc(100dvh-11rem)]">
-        {signIn.loading ? null : <FamilyTree page={page} platform={platform} onShare={share} onSignIn={signIn.ask} siteUrl={isBrowser ? window.location.origin : LEGAL_SITE} />}
+      <div className={full ? "fixed inset-0 z-50 flex flex-col bg-background p-3" : undefined}>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h1 className="text-xl font-semibold text-foreground">{page.data?.name ?? t("banshabali.title")}</h1>
+          <button type="button" onClick={() => setFull(!full)} aria-label={label} className="flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground hover:bg-muted">
+            <Toggle className="size-4" />
+            {label}
+          </button>
+        </div>
+        <div className={full ? "relative flex min-h-0 flex-1 flex-col" : "relative flex h-[calc(100dvh-15rem)] min-h-[28rem] flex-col lg:h-[calc(100dvh-11rem)]"}>
+          {signIn.loading ? null : <FamilyTree page={page} platform={platform} onShare={share} onSignIn={signIn.ask} siteUrl={isBrowser ? window.location.origin : LEGAL_SITE} />}
+        </div>
       </div>
       {signIn.dialog}
     </PageShell>

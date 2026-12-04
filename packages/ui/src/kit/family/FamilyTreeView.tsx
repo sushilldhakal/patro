@@ -33,6 +33,7 @@ function Canvas({ page, View }: { page: FamilyTreePage; View: ComponentType<Fami
       height: CARD_H,
       tone: personKind(index, c.id, c.asSpouse),
       faded: page.isFaded(c.id),
+      short: personName(index.people.get(c.id), t).split(" ").find((w) => !/^(king|queen|prince|princess)$/i.test(w)),
       render: () => <PersonCard index={index} id={c.id} asSpouse={c.asSpouse} selected={page.selected === c.id} waiting={index.waiting.has(c.id)} faded={page.isFaded(c.id)} onPress={() => page.openSheet({ kind: "person", id: c.id })} />,
     };
   });
