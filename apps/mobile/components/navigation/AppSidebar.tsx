@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/Text";
@@ -11,7 +11,7 @@ import { isJoinedAway, joinedLabelKey, primaryHref } from "@/lib/joined-pages";
 import { useNavPress } from "@/lib/use-nav-press";
 import { useLocale } from "@/lib/i18n";
 import { requestOpenMenu } from "@/lib/menu-request";
-import { navSideWidth, type NavMode } from "@/lib/responsive";
+import { canSlimNav, navSideWidth, setSlimNav, type NavMode } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/theme-context";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { withAlpha } from "@vedic-patro/design-tokens";
@@ -29,6 +29,9 @@ export function AppSidebar({ mode }: { mode: Extract<NavMode, "sidebar" | "rail"
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const wide = mode === "sidebar";
+  // Only a window wide enough for the full sidebar (iPad landscape) can be switched; a portrait rail stays a rail.
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const switchable = canSlimNav(windowWidth, windowHeight);
   const iconSize = wide ? 22 : 24;
   // The active hub opens under its tab with its pages as children, so a neighbour is one tap away.
   const path = normalizeMobilePathname(pathname);
@@ -69,6 +72,19 @@ export function AppSidebar({ mode }: { mode: Extract<NavMode, "sidebar" | "rail"
       style={{ width: navSideWidth(mode), paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12, paddingLeft: insets.left }}
     >
       <ScrollView contentContainerClassName={wide ? "gap-1 px-3" : "gap-1 px-1.5"} showsVerticalScrollIndicator={false}>
+        {switchable ? (
+          <Pressable
+            onPress={() => {
+              haptics.tick();
+              setSlimNav(wide);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t(wide ? "ui.more.collapse_menu" : "ui.more.expand_menu")}
+            className={`h-9 flex-row items-center rounded-xl active:opacity-70 ${wide ? "justify-end px-3" : "justify-center"}`}
+          >
+            <Ionicons name={wide ? "chevron-back" : "chevron-forward"} size={20} color={colors.mutedForeground} />
+          </Pressable>
+        ) : null}
         {HUB_BAR.map((nav) => {
           const active = isHubActive(path, nav.href);
           const row = item(

@@ -1,4 +1,5 @@
-import { useContext } from "react";
+import { useContext, useSyncExternalStore } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform, useWindowDimensions } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { usePathname } from "expo-router";
@@ -36,14 +37,44 @@ export function useLayoutMode() {
  *  window in Split View / Slide Over / Stage Manager). Goes by the window, so a resize switches it.
  *  `edge`: the iPhone Duo folded or in landscape, whose tabs stand in iOS's status column. */
 export type NavMode = "sidebar" | "rail" | "floating" | "edge";
-export const NAV_SIDEBAR_WIDTH = 272;
+export const NAV_SIDEBAR_WIDTH = 232;
 export const NAV_RAIL_WIDTH = 112;
 const NAV_RAIL_MIN_WIDTH = 700;
 const NAV_SIDEBAR_MIN_WIDTH = 1100;
 
-export function navModeFor(width: number, height: number): NavMode {
+/** Whether the window is wide enough for the full sidebar: only then can the reader choose the slim rail instead. */
+export function canSlimNav(width: number, height: number): boolean {
+  return Platform.OS !== "web" && isLargeScreenSize(width, height) && width >= NAV_SIDEBAR_MIN_WIDTH;
+}
+
+export function navModeFor(width: number, height: number, slim = false): NavMode {
   if (Platform.OS === "web" || !isLargeScreenSize(width, height) || width < NAV_RAIL_MIN_WIDTH) return "floating";
-  return width >= NAV_SIDEBAR_MIN_WIDTH ? "sidebar" : "rail";
+  return width >= NAV_SIDEBAR_MIN_WIDTH && !slim ? "sidebar" : "rail";
+}
+
+/** The reader's choice of the slim rail on a wide window (iPad landscape), kept on the device. A narrow window is a rail anyway and ignores it. */
+const SLIM_KEY = "navSlim";
+let slimNav = false;
+const slimListeners = new Set<() => void>();
+void AsyncStorage.getItem(SLIM_KEY)
+  .then((raw) => {
+    slimNav = raw === "1";
+    slimListeners.forEach((l) => l());
+  })
+  .catch(() => {});
+export function setSlimNav(next: boolean) {
+  slimNav = next;
+  slimListeners.forEach((l) => l());
+  void AsyncStorage.setItem(SLIM_KEY, next ? "1" : "0").catch(() => {});
+}
+export function useSlimNav(): boolean {
+  return useSyncExternalStore(
+    (l) => {
+      slimListeners.add(l);
+      return () => slimListeners.delete(l);
+    },
+    () => slimNav,
+  );
 }
 
 /** The Duo's status column (camera, clock, battery): its side and width, or null when there is none. */
@@ -72,8 +103,9 @@ const FULL_SCREEN_ROUTES: ReadonlySet<string> = new Set(["/weather"]);
 export function useNavMode(): NavMode {
   const { width, height } = useWindowDimensions();
   const pathname = usePathname();
+  const slim = useSlimNav();
   if (useDuoEdge()) return "edge";
-  return FULL_SCREEN_ROUTES.has(pathname) ? "floating" : navModeFor(width, height);
+  return FULL_SCREEN_ROUTES.has(pathname) ? "floating" : navModeFor(width, height, slim);
 }
 
 function useNavSideWidth(): number {

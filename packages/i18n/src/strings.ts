@@ -9747,6 +9747,8 @@ export const strings = {
   "ui.more.more": { ne: "थप", en: "More" },
   "ui.more.panchanga_elements": { ne: "पञ्चाङ्ग तत्त्व", en: "Panchanga elements" },
   "ui.more.rate_vedic_patro": { ne: "एप रेट गर्नुहोस्", en: "Rate Vedic Patro" },
+  "ui.more.collapse_menu": { ne: "मेनु सानो पार्नुहोस्", en: "Make the menu smaller" },
+  "ui.more.expand_menu": { ne: "मेनु ठूलो पार्नुहोस्", en: "Make the menu larger" },
   "ui.more.send_feedback": { ne: "प्रतिक्रिया पठाउनुहोस्", en: "Send feedback" },
   "ui.more.open_festival": { ne: "पर्वको पृष्ठ खोल्नुहोस्", en: "Open festival page" },
   "ui.more.feedback_hint": { ne: "के सुधार गर्न सकिन्छ? तपाईंको कुरा सिधै हामीलाई पुग्छ।", en: "What could be better? Your note comes straight to us." },
