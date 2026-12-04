@@ -3,10 +3,11 @@
  * where every band sits, its name and end time, which lane it takes. Drawn by the app
  * (PanchangaDayStrip) and the website alike.
  */
-import type { PanchangaDay } from "@vedic-patro/api-client";
+import type { CivilTimeline, PanchangaDay } from "@vedic-patro/api-client";
 import { getClockStyle } from "@vedic-patro/domain/calendar/clock-style";
 import { choghadiyaName } from "@vedic-patro/domain/panchanga/choghadiya-display";
 import { dualTimeAtGhati, type DayTimelineData } from "@vedic-patro/domain/panchanga/day-timeline-data";
+import { buildCivilTimelineData, buildDayTimelineData } from "./day-timeline-data";
 import { horaShortName } from "@vedic-patro/domain/panchanga/hora-short-name";
 
 /** Points per ghati (24 minutes): an hour is 35pt, so a phone shows about ten. */
@@ -34,6 +35,9 @@ const HORA_TINY: Record<string, [ne: string, en: string]> = {
 };
 
 export type Tone = "tithi" | "nak" | "yoga" | "karana" | "lagna" | "good" | "bad" | "plain";
+/** A clock label and which strip day (0 = the first) it falls on. */
+export type StripMoment = { clock: string; day: number };
+
 export type Band = {
   key: string;
   x: number;
@@ -44,6 +48,11 @@ export type Band = {
   clock?: string;
   /** A quiet band: its clock is drawn smaller (the nakshatra row's padas). */
   compact?: boolean;
+  /** The nakshatra this pada belongs to (the row's label follows it). */
+  group?: string;
+  /** What a tap shows: the full name, and when the band starts and ends (a missing one began before / runs past the strip). */
+  title?: string;
+  range?: { start?: StripMoment; end?: StripMoment };
   tone: Tone;
   alt?: boolean;
   lane?: number;
@@ -56,7 +65,8 @@ export type Band = {
   changeover?: boolean;
 };
 /** `dayLabels`: the row's name per day, where it differs (the tithi row adds that day's month and paksha). */
-export type StripRow = { key: string; label: string; dayLabels?: string[]; height: number; bands: Band[] };
+/** `labelSpans`: the row's name along its length, each name held over the stretch it is true for (the nakshatra row: "नक्षत्र · चित्रा" from where Chitra starts). */
+export type StripRow = { key: string; label: string; dayLabels?: string[]; labelSpans?: { x: number; w: number; text: string }[]; height: number; bands: Band[] };
 
 const ANGA_TONES: Record<string, Tone> = { Tithi: "tithi", Nakshatra: "nak", Yoga: "yoga", Karana: "karana", Lagna: "lagna" };
 
@@ -146,8 +156,8 @@ export function buildStripRows(
         // The paksha is left to the sections below: beside the name it only got clipped.
         const full = pick(it.name, it.nameEn ?? it.name).split(", ")[0]!;
         // The nakshatra row's bands carry only the pada's number and the bare end clock (the names ride in the row label).
-        const padaOnly = r.en === "Nakshatra" && /(?:पद|Pada)\s*(\S+)$/.exec(full);
-        const name = padaOnly ? padaOnly[1]! : full;
+        const padaOnly = r.en === "Nakshatra" && it.pada;
+        const name = padaOnly ? pick(it.pada!.ne, it.pada!.en) : full;
         const cut = it.endG != null && it.endG < 59.97;
         const end = r.kind === "lagna" && it.transitionLocal ? digits(it.transitionLocal) : clock(to);
         out.bands.push({
@@ -158,16 +168,11 @@ export function buildStripRows(
           time: cut && !padaOnly ? untilLabel(end) : undefined,
           clock: cut ? end : undefined,
           tone: ANGA_TONES[r.en] ?? "plain",
-          ...(padaOnly ? { compact: true } : {}),
+          ...(padaOnly ? { compact: true, group: pick(it.pada!.nak.ne, it.pada!.nak.en) } : {}),
         });
         from = to;
       });
       // The lunar month and paksha ride in the row's name (a paksha lasts a fortnight): "तिथि · मार्गशीर्ष कृष्ण".
-      // Likewise the day's nakshatras: the bands name each once, then only its padas.
-      if (r.en === "Nakshatra" && r.note) {
-        out.dayLabels ??= [];
-        out.dayLabels[di] = `${out.label} · ${pick(r.note, r.noteEn ?? r.note)}`;
-      }
       if (r.en === "Tithi") {
         out.dayLabels ??= [];
         const sub = pakshaShort(pakshas[di]);
@@ -191,6 +196,23 @@ export function buildStripRows(
       b.changeover = timed && i > 0;
     });
   }
+  // The nakshatra row's name follows the nakshatra: each one's name is held over the stretch it covers.
+  const nak = rows.get("Nakshatra");
+  if (nak) {
+    const spans: { x: number; w: number; text: string }[] = [];
+    for (const b of nak.bands) {
+      const last = spans[spans.length - 1];
+      if (last && last.text === `${nak.label} · ${b.group}`) last.w = b.x + b.w - last.x;
+      else if (b.group) spans.push({ x: b.x, w: b.w, text: `${nak.label} · ${b.group}` });
+    }
+    if (spans.length) {
+      // Each name is held to the row's end: the next one overtakes it (and covers it) rather than pushing it off.
+      const end = Math.max(...nak.bands.map((b) => b.x + b.w));
+      spans[0]!.x = 0;
+      for (const sp of spans) sp.w = end - sp.x;
+      nak.labelSpans = spans;
+    }
+  }
   // One tithi holds two karanas: draw them as a slim lane under the tithi bands, on the same time axis.
   const tithi = rows.get("Tithi");
   const karana = rows.get("Karana");
@@ -203,10 +225,41 @@ export function buildStripRows(
     tithi.height = TIMED_BAND_H + 3 + KARANA_H;
     rows.delete("Karana");
   }
+  // What a tap on a band shows: its name and the clocks at its two edges.
+  const moment = (x: number, edge: "start" | "end"): StripMoment => {
+    const day = Math.min(days.length - 1, Math.max(0, Math.floor((edge === "end" ? x - 0.01 : x + 0.01) / DAY_W)));
+    const g = Math.max(0, Math.min(60, (x - day * DAY_W) / GHATI_W));
+    return { clock: digits(dualTimeAtGhati(g, days[day]!.sunriseMin).clock), day };
+  };
+  const exact = new Set(["ashubha", "shubha", "cho", "hora"]);
+  for (const r of rows.values()) {
+    for (const b of r.bands) {
+      const timed = !exact.has(r.key);
+      b.title = b.group ? `${b.group} · ${b.name}` : b.name;
+      b.range = {
+        start: timed && b.x < 1 ? undefined : moment(b.x, "start"),
+        end: timed && !(b.time || b.clock) ? undefined : moment(b.x + b.w, "end"),
+      };
+    }
+  }
   return [...rows.values()].filter((r) => r.bands.length > 0);
 }
 
-export type StripDay = { dateAd: string; p?: PanchangaDay };
+/** `civil`: that date's midnight-to-midnight timeline, for the Calendar Day mode. */
+export type StripDay = { dateAd: string; p?: PanchangaDay; civil?: CivilTimeline };
+/** "Day-Night": each strip day runs sunrise to sunrise. "Calendar Day": midnight to midnight. */
+export type StripMode = "Day-Night" | "Calendar Day";
+
+/** One strip day's data for the mode, or null while what it needs has not loaded. */
+export function stripDayData(day: StripDay, mode: StripMode): DayTimelineData | null {
+  if (mode === "Calendar Day") return day.civil ? buildCivilTimelineData(day.civil, day.p) : null;
+  return day.p ? buildDayTimelineData(day.p) : null;
+}
+
+/** The shaded night stretches of a day (0-60 ghati): after sunset, and before sunrise on a calendar day. */
+export function stripNightBands(d: DayTimelineData): Array<[number, number]> {
+  return d.nightBands ?? [[d.dayG, 60]];
+}
 export type StripReadyDay = { day: StripDay; data: DayTimelineData };
 
 export type SkyEvent = { key: string; g: number; label: string; icon: "sunrise" | "sunset" | "moon-waxing-crescent" | "moon-waning-crescent"; sun: boolean };
@@ -214,7 +267,7 @@ export type SkyEvent = { key: string; g: number; label: string; icon: "sunrise" 
 /** Sunrise, sunset, moonrise and moonset on a day's part of the strip, with their Meteocons. */
 export function stripSkyEvents(d: DayTimelineData): SkyEvent[] {
   const out: SkyEvent[] = [
-    { key: "sunrise", g: 0, label: d.sunriseLabel, icon: "sunrise", sun: true },
+    { key: "sunrise", g: d.sunriseG ?? 0, label: d.sunriseLabel, icon: "sunrise", sun: true },
     { key: "sunset", g: d.dayG, label: d.sunsetLabel, icon: "sunset", sun: true },
   ];
   if (d.moonriseG != null && d.moonriseLabel) out.push({ key: "moonrise", g: d.moonriseG, label: d.moonriseLabel, icon: "moon-waxing-crescent", sun: false });
@@ -242,3 +295,10 @@ export function stripHourLabel(hour: number, digits: (v: string | number) => str
   return getClockStyle() === "12" ? `${digits(h % 12 || 12)}${h < 12 ? "a" : "p"}` : digits(h);
 }
 
+
+/** "Fri, Dec 4 · 1:33 pm" for each edge of a tapped band (the date from the strip day it falls on). */
+export function bandWhen(b: Band, dates: string[], lang: string): { start?: string; end?: string } {
+  const fmt = new Intl.DateTimeFormat(lang === "en" ? "en" : "ne-NP", { weekday: "short", month: "short", day: "numeric" });
+  const at = (m?: StripMoment) => (m ? `${dates[m.day] ? fmt.format(new Date(`${dates[m.day]}T12:00:00`)) : ""} · ${m.clock}` : undefined);
+  return { start: at(b.range?.start), end: at(b.range?.end) };
+}

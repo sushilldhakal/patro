@@ -7,11 +7,11 @@
 export const accountClasses = {
   /** The profile page as a grouped list (iOS Settings): identity card, group titles, row cards. */
   identityCard: "flex-row items-center gap-4 rounded-2xl border border-border bg-card px-4 py-4",
-  groupTitle: "px-1 text-lg font-bold text-foreground",
+  groupTitle: "px-1 text-base font-bold text-foreground",
   groupCard: "overflow-hidden rounded-3xl border border-border bg-card",
-  groupDivider: "ml-[4.5rem] h-px bg-border",
-  row: "min-h-16 flex-row items-center gap-4 px-4 py-3.5",
-  rowIcon: "h-10 w-10 shrink-0 items-center justify-center rounded-full",
+  groupDivider: "ml-[3.75rem] h-px bg-border",
+  row: "min-h-12 flex-row items-center gap-3 px-4 py-2.5",
+  rowIcon: "h-8 w-8 shrink-0 items-center justify-center rounded-full",
   rowTitle: "text-base font-semibold text-foreground",
   rowSubtitle: "mt-0.5 text-sm leading-snug text-muted-foreground",
   rowValue: "max-w-40 text-sm text-muted-foreground",

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { DayTimeline } from "@vedic-patro/ui/kit/panchanga";
 import { GrahaStatusBadges } from "@/components/graha/GrahaStatusBadges";
-import { DayCycleToggle } from "@/components/panchanga/DayCycleToggle";
 import type { NavIconName } from "@vedic-patro/icons";
 import { Pressable, ScrollView, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@/components/icons/Ionicons";
+import { DayCycleToggle } from "@/components/panchanga/DayCycleToggle";
 import { PageTabs } from "@/components/navigation/PageTabs";
 import { PanchangaWheel } from "@/components/panchanga/PanchangaWheel";
 import { PanchangaAsidePanels } from "@/components/panchanga/PanchangaAsidePanels";
@@ -80,7 +80,7 @@ export default function PanchangaScreen() {
   const clockMin = parseHHMM(clock);
   const riseMin = wheelData ? parseHHMM(getSunrise(wheelData)) : null;
   const beforeSunrise = data?.before_sunrise_of_civil_day ?? (clockMin != null && riseMin != null && clockMin < riseMin);
-  const stripDays = useStripDays(adDateStr, location.params, wheelData, beforeSunrise);
+  const stripDays = useStripDays(adDateStr, location.params, wheelData, beforeSunrise, page.dayCycleMode === "Calendar Day");
   const nowMin = useNowMinutes(page.timeZone, page.todayAd);
   // Before sunrise the chosen time is still the previous date's Vedic day (01:00 on Thursday is
   // Wednesday's day), so the muhurta and hora tabs read that day, as the panchanga above does.
@@ -172,22 +172,37 @@ export default function PanchangaScreen() {
       </View>
 
       {belowFold ? (
-      <View className={panchangaPageClasses.page.sections}>
+      <View className={cn(panchangaPageClasses.page.sections, "-mt-2")}>
         {errorBox}
 
         {tab === "today" ? (
           <>
+            {/* The दिन-चक्र band with its अहोरात्र / दिन-रात switch, then the chart that follows it. */}
+            {wheelData || showWheelSkeleton ? (
+              <View className="-mb-4">
+              <Reveal>
+                <DayTimeline
+                  noChart
+                  only="toggle"
+                  p={wheelData}
+                  loading={showWheelSkeleton}
+                  dateAd={adDateStr}
+                  isToday={page.isToday}
+                  mode={page.dayCycleMode}
+                  onModeChange={page.setDayCycleMode}
+                  civil={page.civilTimeline}
+                  civilLoading={page.civilLoading}
+                  bandAction={<DayCycleToggle mode={page.dayCycleMode} onModeChange={page.setDayCycleMode} />}
+                />
+              </Reveal>
+              </View>
+            ) : null}
             <Reveal>
             {/* Edge to edge, like the weather page's hourly table: the hours need every point. */}
             <View style={{ marginHorizontal: -pagePadH }}>
-              <PanchangaDayStrip days={stripDays} browsedAd={adDateStr} todayAd={page.todayAd} nowMin={nowMin} />
+              <PanchangaDayStrip days={stripDays} browsedAd={adDateStr} todayAd={page.todayAd} nowMin={nowMin} mode={page.dayCycleMode} />
             </View>
             </Reveal>
-            {wheelData || showWheelSkeleton ? (
-              <Reveal>
-                <DayCycleToggle mode={page.dayCycleMode} onModeChange={page.setDayCycleMode} />
-              </Reveal>
-            ) : null}
             {dayP ? (
               <View className={panchangaPageClasses.page.sectionStack}>
                 <Reveal><AngaCard p={vedicDayP ?? angaData ?? dayP} /></Reveal>
@@ -237,7 +252,7 @@ export default function PanchangaScreen() {
         ) : null}
 
         {tab === "gochar" ? (
-          <Later>
+          <>
             {/* The planets at sunrise (lagna and every graha), then the chart and what is coming, then the wheel. */}
             {wheelData || showWheelSkeleton ? (
               <Reveal>
@@ -273,6 +288,8 @@ export default function PanchangaScreen() {
               twoColumn={width >= TWO_COLUMN_MIN_WIDTH}
             />
             </Reveal>
+            {/* Only the wheel (the heaviest drawing) waits for an idle moment; the planets and the chart show at once. */}
+            <Later>
             {wheelData || showWheelSkeleton ? (
               <>
                 <Reveal>
@@ -309,10 +326,11 @@ export default function PanchangaScreen() {
                 ) : null}
               </>
             ) : null}
+            </Later>
             <Reveal>
               <GocharPromoCard onPress={() => router.push("/gochar" as never)} />
             </Reveal>
-          </Later>
+          </>
         ) : null}
 
         <Reveal>

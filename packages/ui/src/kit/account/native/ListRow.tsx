@@ -33,7 +33,7 @@ export function ListRow({ icon, title, subtitle, value, onPress, trailing, tint 
   const body = (
     <>
       <View className={accountClasses.rowIcon} style={{ backgroundColor: withAlpha(color, 0.16) }}>
-        <Icon node={ACCOUNT_ICONS[icon]} size={20} color={color} />
+        <Icon node={ACCOUNT_ICONS[icon]} size={16} color={color} />
       </View>
       <View className="min-w-0 flex-1">
         <Text className={cn(accountClasses.rowTitle, danger && "text-destructive")} numberOfLines={1}>{title}</Text>

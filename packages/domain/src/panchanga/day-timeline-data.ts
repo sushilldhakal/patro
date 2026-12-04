@@ -91,6 +91,8 @@ export interface TimelineSegment {
   subLabel?: string;
   /** English variant of `subLabel`. */
   subLabelEn?: string;
+  /** Nakshatra pada: its number and name-letter ("२ · चू"), what the day strip draws in the band. */
+  pada?: { ne: string; en: string; nak: { ne: string; en: string } };
 }
 
 

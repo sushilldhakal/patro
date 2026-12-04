@@ -1,3 +1,4 @@
+import { PADA_AKSHAR } from "@vedic-patro/domain/panchanga/wheel-data";
 import type { ApiHoraSlot, CivilTimeline, PanchangaDay } from "@vedic-patro/api-client";
 import { formatPakshaNepaliDisplay, getAuspiciousWindows, getNakshatraPadaSpans, getInauspiciousWindows, getLagnaSpans, getHoraSlots, getMoonrise, getMoonset, getPanchangaDetail, getPlanetRows, getSunrise, getSunset } from "./panchanga-format";
 import { type AngaBlock, type AshubhaSegment, type ChoghadiyaSegment, type CivilHourTick, type DayTimelineData, type EnResolver, G_MAX_PAD, type HoraSegment, type LagnaSpanBlock, SHUDDHI_DOSHAS, type ShubhaSegment, type TimelineRowData, type TimelineSegment, angaSegments, buildChoghadiyaFromApi, buildCivilHourTicks, clockToMinutes, computeGMin, ghatiToCivilClockLabel, grahaSegments, karanaEnOf, karanaSegments, lagnaSegments, minToG, minutesToGhati, nakEnOf, nextKarana, parseTimeToMinutes, tithiEnOf, yogaEnOf } from "@vedic-patro/domain/panchanga/day-timeline-data";
@@ -27,11 +28,17 @@ function nakshatraPadaSegments(p: PanchangaDay, sunriseMin: number, whole: Timel
     const end = parseTimeToMinutes(span.end_local_time_short ?? span.end_local_time);
     const endG = end == null || i === spans.length - 1 ? null : minutesToGhati(end, sunriseMin);
     // The nakshatra is named where it starts; its next padas read just "पद ३", not the name again.
+    const letter = PADA_AKSHAR[(span.nakshatra_number ?? 0) - 1]?.[(span.pada ?? 0) - 1];
     const sameAsBefore = i > 0 && (spans[i - 1]!.nakshatra_name_ne ?? spans[i - 1]!.nakshatra_name) === ne;
     out.push({
       name: sameAsBefore ? `पद ${span.pada_ne ?? span.pada}` : `${ne} · पद ${span.pada_ne ?? span.pada}`,
       nameEn: sameAsBefore ? `Pada ${span.pada}` : `${nakEnOf(ne, span.nakshatra_name)} · Pada ${span.pada}`,
       endG: endG != null && endG < 59.97 ? endG : null,
+      pada: {
+        ne: [span.pada_ne ?? span.pada, letter].filter(Boolean).join(" · "),
+        en: [span.pada, letter].filter(Boolean).join(" · "),
+        nak: { ne, en: nakEnOf(ne, span.nakshatra_name) },
+      },
     });
   });
   return out.length ? out : whole;

@@ -91,7 +91,7 @@ export function Panchanga() {
   const riseMin = wheelData ? parseHHMM(getSunrise(wheelData)) : null;
   const beforeSunrise = data?.before_sunrise_of_civil_day ?? (clockMin != null && riseMin != null && clockMin < riseMin);
   const civilAd = page.civilAnchor || wheelData?.date_ad || "";
-  const stripDays = useStripDays(civilAd, dayState.display, location.params, wheelData, beforeSunrise);
+  const stripDays = useStripDays(civilAd, dayState.display, location.params, wheelData, beforeSunrise, page.dayCycleMode === "Calendar Day");
   const nowMin = useNowMinutes(page.timeZone);
   const vedicDay = stripDays[0] ?? { dateAd: civilAd, p: wheelData };
   const vedicDayP = beforeSunrise ? vedicDay.p : undefined;
@@ -145,7 +145,7 @@ export function Panchanga() {
   return (
     <div className={cn(panchangaPageClasses.page.shell, "px-4 max-md:px-4 max-md:pb-16 max-md:pt-0")}>
       
-      <div className={cn(panchangaPageClasses.page.grid, "grid grid-cols-1 items-start max-md:pt-3 ")}>
+      <div className={cn(panchangaPageClasses.page.grid, panchangaPageClasses.page.split, "max-md:pt-3")}>
         <div className={cn("flex flex-col", panchangaPageClasses.page.mainColumn)}>
           {/* Page-level day-boundary tab: drives the WHOLE page, not just the
               chart. दिन-रात re-reads the moving angas at midnight; date sections
@@ -168,8 +168,7 @@ export function Panchanga() {
 
           {(
             <>
-              <PanchangaDayStrip days={stripDays} browsedAd={civilAd} todayAd={page.todayAd} nowMin={nowMin} isDark={isDark} />
-              {/* The अहोरात्र / दिन-रात switch, then the day's cards under the chart. */}
+              {/* The दिन-चक्र band with its अहोरात्र / दिन-रात switch, then the chart that follows it. */}
               {wheelData || showWheelSkeleton ? (
                 <DayTimeline
                   noChart
@@ -185,6 +184,7 @@ export function Panchanga() {
                   civilLoading={page.civilLoading}
                 />
               ) : null}
+              <PanchangaDayStrip days={stripDays} browsedAd={civilAd} todayAd={page.todayAd} nowMin={nowMin} isDark={isDark} mode={page.dayCycleMode} />
             </>
           )}
           {dayP ? (
@@ -193,8 +193,6 @@ export function Panchanga() {
               <SunMoonCard p={vedicDayP ?? dayP} />
               <PadaCard p={vedicDayP ?? angaData ?? dayP} />
               <RituCard p={vedicDayP ?? dayP} />
-              {/* वैदिक समय: the ghati clock between sunrise and sunset. */}
-              <GhatiClock sunrise={page.sunrise} sunset={page.sunset} timezone={page.timeZone} />
             </div>
           ) : null}
           {(
@@ -213,95 +211,99 @@ export function Panchanga() {
               </div>
             </>
           )}
-          {(
-            <>
-              {/* The planets at sunrise (lagna and every graha), then the chart, the wheel and what is coming. */}
-              {wheelData || showWheelSkeleton ? (
-                <DayTimeline
-                  noChart
-                  only="planets"
-                  p={wheelData}
-                  loading={showWheelSkeleton}
-                  dateAd={page.civilAnchor}
-                  isToday={page.isToday}
-                  timezone={page.timeZone}
-                  mode={page.dayCycleMode}
-                  civil={page.civilTimeline}
-                  civilLoading={page.civilLoading}
-                  renderStatus={(mark) => (
-                    <GrahaStatusBadges planetKey={mark.planetKey} isRetrograde={mark.isRetrograde} isCombust={mark.isCombust} size={mark.size} />
-                  )}
-                />
-              ) : null}
-              <div className={TWO_COLUMNS}>
-                {data ? (
-                  <SunriseD1ChartPanel
-                    p={data}
-                    renderChart={(houses) => <D1Chart houses={houses} />}
-                    renderLegend={() => <GrahaStatusLegend className="mt-1" />}
-                  />
-                ) : null}
-                {page.jdUt != null && page.civilAnchor ? (
-                  <PlanetEventsPanel
-                    jdUt={page.jdUt}
-                    refDateAd={page.civilAnchor}
-                    location={location.params}
-                    onViewMore={() =>
-                      navigate({
-                        to: "/gochar",
-                        search: patroRouteLinkSearch("/gochar", location, langEra) as never,
-                      })
-                    }
-                  />
-                ) : null}
-              </div>
-              {wheelData || showWheelSkeleton ? (
-                <>
-                  <PanchangaWheel
-                    p={wheelData}
-                    loading={showWheelSkeleton}
-                    bsYear={bs.year}
-                    bsMonthNe={bs.monthName}
-                    bsDay={bs.day}
-                    isToday={page.isToday}
-                    timezone={page.timeZone}
-                    locationLabel={page.locationLabel}
-                    civil={page.isCivilMode}
-                    atTimeDayState={dayState.kind === "input" ? dayState : undefined}
-                    calendarPick={{
-                      era: browseEra,
-                      year: pickerYear,
-                      month: pickerMonth,
-                      day: pickerDay,
-                      yearOptions: pickerYearOptions,
-                      todayAd: page.todayAd,
-                      clock,
-                      locationParams: location.params,
-                      onCommit: handleCalendarCommit,
-                      onEraChange: setDisplayEra,
-                      gridEra: isGregorianBrowse ? "ad" : "bs",
-                    }}
-                  />
-                  {wheelData ? (
-                    <Link
-                      to="/panchanga/year"
-                      search={currentPatroYearRangeLinkSearch(location, langEra)}
-                      className={cn(
-                        "inline-flex justify-center",
-                        panchangaPageClasses.page.yearLink,
-                        panchangaPageClasses.page.yearLinkText,
-                        "transition-colors hover:bg-secondary/10 hover:text-secondary",
-                      )}
-                    >
-                      <CalendarRange className="size-4" />
-                      {page.copy.yearLink}
-                    </Link>
-                  ) : null}
-                </>
-              ) : null}
-            </>
-          )}
         </div>
+
+        {/* The right column on wide screens: the ghati clock, the planets, the sunrise D1 chart and the coming transits. */}
+        <aside className={panchangaPageClasses.page.sidebar}>
+          <GhatiClock sunrise={page.sunrise} sunset={page.sunset} timezone={page.timeZone} />
+        {/* ग्रह: the planets at sunrise (lagna and every graha), one to a row. */}
+        {wheelData || showWheelSkeleton ? (
+          <DayTimeline
+            noChart
+            only="planets"
+            narrow
+            p={wheelData}
+            loading={showWheelSkeleton}
+            dateAd={page.civilAnchor}
+            isToday={page.isToday}
+            timezone={page.timeZone}
+            mode={page.dayCycleMode}
+            civil={page.civilTimeline}
+            civilLoading={page.civilLoading}
+            renderStatus={(mark) => (
+              <GrahaStatusBadges planetKey={mark.planetKey} isRetrograde={mark.isRetrograde} isCombust={mark.isCombust} size={mark.size} />
+            )}
+          />
+        ) : null}
+      {data ? (
+        <SunriseD1ChartPanel
+          p={data}
+          renderChart={(houses) => <D1Chart houses={houses} />}
+          renderLegend={() => <GrahaStatusLegend className="mt-1" />}
+        />
+      ) : null}
+      {page.jdUt != null && page.civilAnchor ? (
+        <PlanetEventsPanel
+          jdUt={page.jdUt}
+          refDateAd={page.civilAnchor}
+          location={location.params}
+          onViewMore={() =>
+            navigate({
+              to: "/gochar",
+              search: patroRouteLinkSearch("/gochar", location, langEra) as never,
+            })
+          }
+        />
+      ) : null}
+        </aside>
+      </div>
+
+      {/* Full width under both columns: the wheel. */}
+      <div className="mt-4 flex flex-col gap-4 max-sm:px-2.5">
+    {wheelData || showWheelSkeleton ? (
+      <>
+        <PanchangaWheel
+          p={wheelData}
+          loading={showWheelSkeleton}
+          bsYear={bs.year}
+          bsMonthNe={bs.monthName}
+          bsDay={bs.day}
+          isToday={page.isToday}
+          timezone={page.timeZone}
+          locationLabel={page.locationLabel}
+          civil={page.isCivilMode}
+          atTimeDayState={dayState.kind === "input" ? dayState : undefined}
+          calendarPick={{
+            era: browseEra,
+            year: pickerYear,
+            month: pickerMonth,
+            day: pickerDay,
+            yearOptions: pickerYearOptions,
+            todayAd: page.todayAd,
+            clock,
+            locationParams: location.params,
+            onCommit: handleCalendarCommit,
+            onEraChange: setDisplayEra,
+            gridEra: isGregorianBrowse ? "ad" : "bs",
+          }}
+        />
+        {wheelData ? (
+          <Link
+            to="/panchanga/year"
+            search={currentPatroYearRangeLinkSearch(location, langEra)}
+            className={cn(
+              "inline-flex justify-center",
+              panchangaPageClasses.page.yearLink,
+              panchangaPageClasses.page.yearLinkText,
+              "transition-colors hover:bg-secondary/10 hover:text-secondary",
+            )}
+          >
+            <CalendarRange className="size-4" />
+            {page.copy.yearLink}
+          </Link>
+        ) : null}
+      </>
+    ) : null}
       </div>
 
       <div className={cn("flex flex-col", panchangaPageClasses.page.sections)}>

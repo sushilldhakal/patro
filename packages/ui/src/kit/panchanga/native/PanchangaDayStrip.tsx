@@ -1,7 +1,7 @@
 import { formatClockNepali } from "@vedic-patro/domain/panchanga/panchanga-format";
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 // Plain RN text here: the app's Text drops inline font sizes, and this table sizes every label itself.
-import { Platform, StyleSheet, Text, Text as RNText, View, type TextStyle } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, Text as RNText, View, type TextStyle } from "react-native";
 import { useColorScheme } from "nativewind";
 import Animated, {
   useAnimatedReaction,
@@ -16,9 +16,10 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { weatherClasses as wc } from "@vedic-patro/design-tokens/classes/weather-classes";
 import { formatBsDate } from "@vedic-patro/domain/calendar/bs-date-format";
 import { FactIcon } from "@vedic-patro/ui/kit/weather";
+import { Sheet, Text as UiText } from "@vedic-patro/ui";
 import { stripToneFill } from "@vedic-patro/design-tokens/classes/strip-tones";
-import { buildDayTimelineData } from "@vedic-patro/read-models/panchanga/day-timeline-data";
 import {
+  bandWhen,
   buildStripRows,
   DAY_W,
   GHATI_W,
@@ -28,11 +29,14 @@ import {
   REACH_MAX,
   STICKY_MIN_W,
   stripHourLabel,
+  stripDayData,
+  stripNightBands,
   stripNow,
   stripSkyEvents,
   textWidth,
   type Band,
   type StripDay,
+  type StripMode,
   type StripReadyDay,
   type Tone,
 } from "@vedic-patro/read-models/panchanga/day-strip";
@@ -70,7 +74,8 @@ function BandName({ band, height, scrollX, viewport, color }: { band: Band; heig
   const label = (
     <RNText
       numberOfLines={1}
-      adjustsFontSizeToFit
+      // A sticky name sizes its own box (no fit-to-width: with no width to fit, it shrank to a few points).
+      adjustsFontSizeToFit={!sticky}
       minimumFontScale={0.8}
       // A line as tall as the bar: Devanagari's tall ascent otherwise sat the name at the bar's top.
       style={{ color, fontSize: size, lineHeight: height, fontFamily: fontFamily.native.semibold, textAlign: "center" }}
@@ -95,27 +100,51 @@ function BandName({ band, height, scrollX, viewport, color }: { band: Band; heig
   );
 }
 
+/** A row name held at the left edge from where its stretch starts; the next name overtakes and covers it (same width, on the card colour). */
+function SpanLabel({ span, minW, scrollX, color, bg }: { span: { x: number; w: number; text: string }; minW: number; scrollX: SharedValue<number>; color: string; bg: string }) {
+  const style = useAnimatedStyle(() => ({
+    position: "absolute",
+    left: span.x,
+    top: 0,
+    paddingHorizontal: 12, // design-ok: the row label inset the other rows get from px-3
+    backgroundColor: bg,
+    minWidth: minW,
+    transform: [{ translateX: Math.max(0, scrollX.get() - span.x) }],
+  }));
+  return (
+    <Animated.View style={style}>
+      <RNText style={{ color, fontSize: 11 /* design-ok */, lineHeight: 18, fontFamily: fontFamily.native.semibold }}>{span.text}</RNText>
+    </Animated.View>
+  );
+}
+
 function StickyName({ band, height, textW, scrollX, viewport, children }: { band: Band; height: number; textW: number; scrollX: SharedValue<number>; viewport: SharedValue<number>; children: React.ReactNode }) {
+  // The name's real width, once drawn: the estimate runs long, which left a gap between the name and the band's
+  // end (the name was pushed off the edge early, with a stretch of empty band after it).
+  const realW = useSharedValue(textW);
   // Every style here, none beside it: a plain style next to an animated one in an array is dropped,
   // and the name lost its place and width (long bars showed no name, or one cut at the bar's end).
   const box = useAnimatedStyle(() => {
+    const w = realW.get();
     const lo = Math.max(band.x + 4, scrollX.get() + 8);
     // Read live: captured as a plain number it stayed 0 after a rebuild, and long names went off screen.
     const hi = Math.min(band.x + band.w - 4, scrollX.get() + (viewport.get() || 400) - 8);
-    const centre = hi - lo >= textW ? (lo + hi) / 2 : Math.min(Math.max(band.x + band.w / 2, band.x + textW / 2 + 4), band.x + band.w - textW / 2 - 4);
+    // Room for the whole name on screen: centred there. Less: it stays at the screen edge, held inside its own band
+    // (never jumping to the band's middle), and slides off only with the band's end.
+    const left = hi - lo >= w ? (lo + hi) / 2 - w / 2 : Math.min(lo, band.x + band.w - 4 - w);
     return {
       position: "absolute" as const,
       left: 0,
       top: 0,
       height,
-      width: textW,
+      maxWidth: band.w - 4,
       justifyContent: "center" as const,
       alignItems: "center" as const,
-      transform: [{ translateX: centre - textW / 2 - band.x }],
+      transform: [{ translateX: left - band.x }],
     };
   });
   return (
-    <Animated.View pointerEvents="none" style={box}>
+    <Animated.View pointerEvents="none" style={box} onLayout={(e) => realW.set(e.nativeEvent.layout.width)}>
       {children}
     </Animated.View>
   );
@@ -126,7 +155,7 @@ function StickyName({ band, height, textW, scrollX, viewport, children }: { band
  * does: each row's name on a line of its own above it (held at the left while the row scrolls),
  * several days end to end, a line where each day (sunrise) begins, its name held at the top left.
  */
-export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin }: { days: StripDay[]; browsedAd: string; todayAd: string; nowMin?: number }) {
+export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin, mode = "Day-Night" }: { days: StripDay[]; browsedAd: string; todayAd: string; nowMin?: number; mode?: StripMode }) {
   const { lang, digits, t } = useLocale();
   const { fill, ink, colors } = useTones();
   const viewport = useSharedValue(0);
@@ -158,14 +187,14 @@ export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsed
   const ready = useMemo(() => {
     const out: StripReadyDay[] = [];
     for (const day of days) {
-      const data = day.p ? buildDayTimelineData(day.p) : null;
+      const data = stripDayData(day, mode);
       if (!data) break;
       out.push({ day, data });
     }
     return out;
     // `digits` changes with the language and the 12 / 24-hour clock, which the labels are made in.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [digits, days[0]?.p, days[1]?.p, days[2]?.p]);
+  }, [digits, mode, days[0]?.p, days[1]?.p, days[2]?.p, days[0]?.civil, days[1]?.civil, days[2]?.civil]);
   // Where the live time falls. Each strip day runs sunrise to sunrise, so before today's sunrise
   // (00:48 on Thursday) the time is still yesterday's Vedic day, near that day's end.
   const now = stripNow(ready, todayAd, nowMin);
@@ -195,6 +224,7 @@ export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsed
     scrollRef.current?.scrollTo({ x: openAt, animated: false });
   };
   useEffect(open);
+  const [picked, setPicked] = useState<Band | null>(null);
   const rows = useMemo(
     () =>
       buildStripRows(
@@ -231,13 +261,15 @@ export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsed
         horizontal showsHorizontalScrollIndicator={false} scrollEventThrottle={16} onScroll={onScroll}>
         <View style={{ width }}>
           {/* Night, behind everything: sunset to the next sunrise of each day. */}
-          {ready.map((r, di) => (
-            <View
-              key={`night-${di}`}
-              pointerEvents="none"
-              style={{ position: "absolute", top: 0, bottom: 0, left: di * DAY_W + r.data.dayG * GHATI_W, width: (60 - r.data.dayG) * GHATI_W, backgroundColor: withAlpha(colors.foreground, 0.04) }}
-            />
-          ))}
+          {ready.map((r, di) =>
+            stripNightBands(r.data).map(([from, to]) => (
+              <View
+                key={`night-${di}-${from}`}
+                pointerEvents="none"
+                style={{ position: "absolute", top: 0, bottom: 0, left: di * DAY_W + from * GHATI_W, width: (to - from) * GHATI_W, backgroundColor: withAlpha(colors.foreground, 0.04) }}
+              />
+            )),
+          )}
 
           {/* Each day's start and the live time, behind the bars so they never run through a name. */}
           {nowX != null ? (
@@ -282,7 +314,14 @@ export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsed
           {rows.map((row) => (
             <Fragment key={row.key}>
               {/* Over the hour lines and the day line (zIndex), on the card colour so they pass behind it. */}
-              <View className="border-y border-border px-3" style={{ zIndex: 1 }}>
+              <View className={row.labelSpans ? "border-y border-border" : "border-y border-border px-3"} style={{ zIndex: 1 }}>
+                {row.labelSpans ? (
+                  <View style={{ height: 18 }}>
+                    {row.labelSpans.map((sp) => (
+                      <SpanLabel key={sp.x} span={sp} minW={Math.max(...row.labelSpans!.map((x) => textWidth(x.text, 11))) + 24} scrollX={scrollX} color={colors.mutedForeground} bg={cardColor} />
+                    ))}
+                  </View>
+                ) : (
                 <Animated.View style={pinned}>
                   <View className="flex-row items-center bg-card pr-2">
                     <RNText style={{ color: colors.mutedForeground, fontSize: 11 /* design-ok */, lineHeight: 18, fontFamily: fontFamily.native.semibold }}>
@@ -290,6 +329,7 @@ export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsed
                     </RNText>
                   </View>
                 </Animated.View>
+                )}
               </View>
               <View style={{ height: row.height + 6 }}>
                 {row.bands.map((b) => {
@@ -300,9 +340,9 @@ export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsed
                   const runsOn = b.lane != null && b.w < (b.reach ?? 0);
                   return (
                     <Fragment key={b.key}>
-                      <View style={{ position: "absolute", left: b.x + 1, top, width: Math.max(0, b.w - 2), height: h, borderRadius: 5 /* design-ok */, backgroundColor: fill(b.tone, b.alt), overflow: "hidden" }}>
+                      <Pressable onPress={() => setPicked(b)} style={{ position: "absolute", left: b.x + 1, top, width: Math.max(0, b.w - 2), height: h, borderRadius: 5 /* design-ok */, backgroundColor: fill(b.tone, b.alt), overflow: "hidden" }}>
                         {!runsOn && b.w > 16 ? <BandName band={{ ...b, x: b.x + 1 }} height={h} scrollX={scrollX} viewport={viewport} color={ink(b.tone)} /> : null}
-                      </View>
+                      </Pressable>
                       {b.changeover ? (
                         <View
                           pointerEvents="none"
@@ -352,6 +392,20 @@ export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsed
           </View>
         </Animated.View>
       ) : null}
+      <Sheet open={picked != null} onClose={() => setPicked(null)} title={picked?.title ?? ""} closeLabel={t("common.close")} maxHeightPercent={40}>
+        {picked ? <BandWhen when={bandWhen(picked, ready.map((r) => r.day.dateAd), lang)} /> : null}
+      </Sheet>
     </View>
   );
 });
+
+/** A tapped band's two edges, one under the other. A missing edge (began before / runs past the strip) shows "…". */
+function BandWhen({ when }: { when: { start?: string; end?: string } }) {
+  return (
+    <View className="gap-1 pb-4">
+      <UiText className="text-base font-semibold text-foreground">{when.start ?? "…"}</UiText>
+      <UiText className="text-base font-semibold text-muted-foreground">↓</UiText>
+      <UiText className="text-base font-semibold text-foreground">{when.end ?? "…"}</UiText>
+    </View>
+  );
+}

@@ -62,7 +62,7 @@ export default function AccountScreen() {
 
   return (
     <AppShell title={copy.title} showHeader={false}>
-      <View className={cn("w-full gap-7", accountClasses.column)}>
+      <View className={cn("w-full gap-5", accountClasses.column)}>
         <PageBackBar title={t("ui.settings.title")} fallback="/" />
 
         {/* Who you are (opens My profile), with the two account links under it: calendar sync and
@@ -71,27 +71,22 @@ export default function AccountScreen() {
           <Pressable
             onPress={signedIn ? go("/account/me") : requestSignIn}
             accessibilityRole="button"
-            className="flex-row items-center gap-4 bg-secondary/10 p-5 active:opacity-80"
+            className="flex-row items-center gap-3 bg-secondary/10 p-4 active:opacity-80"
           >
-            <View className="size-20 items-center justify-center rounded-full border-2 border-secondary/40 bg-card">
+            <View className="size-14 items-center justify-center rounded-full border-2 border-secondary/40 bg-card">
               {signedIn && initial ? (
-                <Text className="text-4xl font-bold text-secondary">{initial}</Text>
+                <Text className="text-2xl font-bold text-secondary">{initial}</Text>
               ) : (
-                <Ionicons name="person" size={34} color={colors.secondary} />
+                <Ionicons name="person" size={24} color={colors.secondary} />
               )}
             </View>
             <View className="min-w-0 flex-1 gap-0.5">
-              <Text className="text-2xl font-bold text-foreground" numberOfLines={1} style={nepaliTextStyle()}>
+              <Text className="text-xl font-bold text-foreground" numberOfLines={1} style={nepaliTextStyle()}>
                 {signedIn ? name : t("ui.nav.log_in")}
               </Text>
               <Text className="text-sm text-muted-foreground" numberOfLines={1} style={nepaliTextStyle(13)}>
                 {signedIn && user ? user.email : t("ui.account.log_in_to_view_your_account")}
               </Text>
-              {signedIn ? (
-                <Text className="text-sm font-semibold text-secondary" style={nepaliTextStyle(13)}>
-                  {t("ui.me.view")} ›
-                </Text>
-              ) : null}
             </View>
           </Pressable>
           {signedIn ? (
@@ -125,32 +120,29 @@ export default function AccountScreen() {
           </View>
         ) : null}
 
-        <ListGroup title={t("ui.account.group_general")}>
-          <ListRow icon="map-pin" tint="teal" title={t("ui.settings.saved_places")} subtitle={location.label} onPress={requestLocationPicker} />
-          <ListRow icon="calendar" tint="green" title={t("ui.account.events_and_sync")} subtitle={t("ui.account.events_body")} onPress={go("/account/events")} />
+        <ListGroup>
+          <ListRow icon="map-pin" tint="teal" title={t("ui.settings.saved_places")} value={location.label} onPress={requestLocationPicker} />
+          <ListRow icon="calendar" tint="green" title={t("ui.account.events_and_sync")} onPress={go("/account/events")} />
           <ListRow
             icon="notifications"
             tint="amber"
             title={t("ui.settings.notifications_reminders")}
-            subtitle={t("ui.settings.notifications_body")}
             onPress={go("/account/notifications")}
           />
           <ListRow
             icon="sliders"
             tint="violet"
             title={t("ui.settings.preferences")}
-            subtitle={t("ui.settings.preferences_body")}
             onPress={go("/account/preferences")}
           />
         </ListGroup>
 
         {signedIn ? (
-          <ListGroup title={t("ui.account.group_profiles")}>
+          <ListGroup>
             <ListRow
               icon="people"
               tint="indigo"
               title={copy.profilesTitle}
-              subtitle={t("ui.account.profiles_body")}
               value={page.profiles.length > 0 ? digits(page.profiles.length) : undefined}
               onPress={go("/account/profiles")}
             />
@@ -158,18 +150,17 @@ export default function AccountScreen() {
         ) : null}
 
         {/* Rate, feedback and share live here and in the side menu. */}
-        <SupportGroup title={t("ui.more.settings")} />
+        <SupportGroup />
 
-        <ListGroup title={t("ui.account.group_data")}>
+        <ListGroup>
           <ListRow
             icon="download"
             tint="orange"
             title={t("ui.account.offline_data")}
-            subtitle={t("ui.account.offline_body")}
             value={years > 0 ? digits(years) : undefined}
             onPress={go("/account/offline-data")}
           />
-          <ListRow icon="info" tint="gray" title={t("ui.settings.about_legal")} subtitle={t("ui.settings.about_body")} onPress={() => setAboutOpen(true)} />
+          <ListRow icon="info" tint="gray" title={t("ui.settings.about_legal")} onPress={() => setAboutOpen(true)} />
         </ListGroup>
 
         {signedIn ? (
@@ -187,7 +178,7 @@ export default function AccountScreen() {
 function QuickLink({ icon, label, onPress }: { icon: "calendar-outline" | "key-outline"; label: string; onPress: () => void }) {
   const colors = useThemeColors();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" className="flex-1 flex-row items-center justify-center gap-2 py-3.5 active:bg-muted">
+    <Pressable onPress={onPress} accessibilityRole="button" className="flex-1 flex-row items-center justify-center gap-2 py-2.5 active:bg-muted">
       <Ionicons name={icon} size={18} color={colors.secondary} />
       <Text className="text-sm font-semibold text-foreground" numberOfLines={1} style={nepaliTextStyle(13)}>
         {label}

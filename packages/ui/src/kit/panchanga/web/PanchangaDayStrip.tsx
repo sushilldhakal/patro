@@ -5,6 +5,7 @@ import { weatherClasses as wc } from "@vedic-patro/design-tokens/classes/weather
 import { formatBsDate } from "@vedic-patro/domain/calendar/bs-date-format";
 import { formatClockNepali } from "@vedic-patro/domain/panchanga/panchanga-format";
 import {
+  bandWhen,
   buildStripRows,
   DAY_W,
   GHATI_W,
@@ -14,16 +15,19 @@ import {
   REACH_MAX,
   STICKY_MIN_W,
   stripHourLabel,
+  stripDayData,
+  stripNightBands,
   stripNow,
   stripSkyEvents,
   type Band,
   type StripDay,
+  type StripMode,
   type StripReadyDay,
   type Tone,
 } from "@vedic-patro/read-models/panchanga/day-strip";
-import { buildDayTimelineData } from "@vedic-patro/read-models/panchanga/day-timeline-data";
 import { formatPakshaLabel } from "@vedic-patro/read-models/panchanga/panchanga-format";
 import { FactIcon } from "@vedic-patro/ui/kit/weather";
+import { Sheet } from "@vedic-patro/ui";
 import { useLocale } from "@vedic-patro/i18n/react";
 
 const INK: Partial<Record<Tone, string>> = { good: "var(--color-success)", bad: "var(--color-danger)" };
@@ -31,33 +35,27 @@ const ink = (tone: Tone) => INK[tone] ?? "var(--foreground)";
 const textWidth = (text: string, size: number) => text.length * size * 0.7 + 6;
 
 /**
- * A band's name (and end time when it fits). In a long band it slides to the middle of the band's
- * part on screen, so the name stays in view while the strip scrolls.
+ * A band's name (and end time when it fits). In a long band it is centred while the whole band is on
+ * screen and, when the band runs past an edge, stays at that edge inside its own band (CSS sticky, so it
+ * moves with the scroll itself, never a frame behind) until the band's end pushes it off.
  */
-function BandName({ band, height, lang, view }: { band: Band; height: number; lang: string; view: { x: number; w: number } }) {
+function BandName({ band, height, lang }: { band: Band; height: number; lang: string }) {
   const size = nameSize(lang);
   const width = band.w - 4;
   const nameW = textWidth(band.name, size);
   const time =
     band.time && nameW + textWidth(band.time, size - 1) <= width ? band.time : band.clock && nameW + textWidth(band.clock, size - 1) <= width ? band.clock : undefined;
-  const textW = Math.min(width, nameW + (time ? textWidth(time, size - 1) : 0));
-  // The band's left edge is at band.x + 1; centre the name in the part of it on screen.
-  let shift = 0;
-  if (band.w >= STICKY_MIN_W) {
-    const lo = Math.max(band.x + 4, view.x + 8);
-    const hi = Math.min(band.x + band.w - 4, view.x + (view.w || 800) - 8);
-    const centre = hi - lo >= textW ? (lo + hi) / 2 : Math.min(Math.max(band.x + band.w / 2, band.x + textW / 2 + 4), band.x + band.w - textW / 2 - 4);
-    shift = centre - (band.x + band.w / 2);
-  }
   const label = (
     <span className="whitespace-nowrap font-semibold" style={{ color: ink(band.tone), fontSize: size, lineHeight: `${height}px` }}>
       {band.name}
       {time ? <span className="font-normal opacity-70" style={{ fontSize: band.compact ? size - 3 : size - 1 }}>{`  ${time}`}</span> : null}
     </span>
   );
+  const sticky = band.w >= STICKY_MIN_W;
   return (
-    <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden px-1">
-      <span style={shift ? { transform: `translateX(${shift}px)` } : undefined}>{label}</span>
+    // overflow-clip, not hidden: hidden would make the band its own scroll container and the sticky name would stop following the strip.
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-clip px-1">
+      <span style={sticky ? { position: "sticky", left: 8, right: 8 } : undefined}>{label}</span>
     </div>
   );
 }
@@ -67,31 +65,22 @@ function BandName({ band, height, lang, view }: { band: Band; height: number; la
  * row's name on a line of its own (held at the left), several days end to end, a line where each
  * day (sunrise) begins, its name held at the top left until the next day's pushes it off.
  */
-export function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin, isDark = false }: { days: StripDay[]; browsedAd: string; todayAd: string; nowMin?: number; isDark?: boolean }) {
+export function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin, isDark = false, mode = "Day-Night" }: { days: StripDay[]; browsedAd: string; todayAd: string; nowMin?: number; isDark?: boolean; mode?: StripMode }) {
   const { lang, digits, t } = useLocale();
   const scroller = useRef<HTMLDivElement>(null);
   const opened = useRef<string | null>(null);
-  // Where the strip is scrolled and how wide it shows, for the long bands' names (one update a frame).
-  const [view, setView] = useState({ x: 0, w: 0 });
-  const frame = useRef(0);
-  const readView = () => {
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      const el = scroller.current;
-      if (el) setView({ x: el.scrollLeft, w: el.clientWidth });
-    });
-  };
 
   const ready = useMemo(() => {
     const out: StripReadyDay[] = [];
     for (const day of days) {
-      const data = day.p ? buildDayTimelineData(day.p) : null;
+      const data = stripDayData(day, mode);
       if (!data) break;
       out.push({ day, data });
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [digits, days[0]?.p, days[1]?.p, days[2]?.p]);
+  }, [digits, mode, days[0]?.p, days[1]?.p, days[2]?.p, days[0]?.civil, days[1]?.civil, days[2]?.civil]);
+  const [picked, setPicked] = useState<Band | null>(null);
   const rows = useMemo(
     () =>
       buildStripRows(
@@ -114,7 +103,6 @@ export function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin, isDark = f
     if (!firstDay || !scroller.current || opened.current === firstDay || waiting) return;
     opened.current = firstDay;
     scroller.current.scrollLeft = openAt;
-    readView();
   });
 
   if (ready.length === 0) return <div className="my-3 h-[320px] rounded-lg bg-muted/40" />;
@@ -130,15 +118,17 @@ export function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin, isDark = f
 
   return (
     <div className="rounded-2xl border border-border bg-card">
-      <div ref={scroller} onScroll={readView} className="overflow-x-auto overscroll-x-contain [scrollbar-width:thin]">
+      <div ref={scroller} className="overflow-x-auto overscroll-x-contain [scrollbar-width:thin]">
         <div className="relative" style={{ width }}>
-          {ready.map((r, di) => (
-            <div
-              key={`night-${di}`}
-              className="pointer-events-none absolute inset-y-0 bg-foreground/[0.04]"
-              style={{ left: di * DAY_W + r.data.dayG * GHATI_W, width: (60 - r.data.dayG) * GHATI_W }}
-            />
-          ))}
+          {ready.map((r, di) =>
+            stripNightBands(r.data).map(([from, to]) => (
+              <div
+                key={`night-${di}-${from}`}
+                className="pointer-events-none absolute inset-y-0 bg-foreground/[0.04]"
+                style={{ left: di * DAY_W + from * GHATI_W, width: (to - from) * GHATI_W }}
+              />
+            )),
+          )}
           {now ? <div className="pointer-events-none absolute inset-y-0 w-0.5" style={{ left: now.x, backgroundColor: "var(--color-danger)" }} /> : null}
           {ready.slice(1).map((r, i) => (
             <div key={`line-${r.day.dateAd}`} className={`pointer-events-none ${wc.dayLine}`} style={{ left: (i + 1) * DAY_W - 1 }} />
@@ -182,8 +172,13 @@ export function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin, isDark = f
           {rows.map((row) => (
             <Fragment key={row.key}>
               {/* Over the hour lines and the day line, on the card colour so they pass behind it. */}
-              <div className="relative z-[1] flex border-y border-border bg-card">
-                {(row.dayLabels ?? [row.label]).map((label, di) => (
+              <div className="relative z-[1] flex border-y border-border bg-card" style={row.labelSpans ? { height: 20 } : undefined}>
+                {row.labelSpans?.map((sp) => (
+                  <div key={sp.x} style={{ position: "absolute", left: sp.x, width: sp.w }} className="px-3">
+                    <span className="sticky left-3 inline-block bg-card pr-2 font-semibold text-muted-foreground" style={{ fontSize: 11 /* design-ok */, lineHeight: "18px", minWidth: Math.max(...row.labelSpans!.map((x) => textWidth(x.text, 11))) }}>{sp.text}</span>
+                  </div>
+                ))}
+                {(row.labelSpans ? [] : (row.dayLabels ?? [row.label])).map((label, di) => (
                   <div key={di} style={{ width: row.dayLabels ? DAY_W : "100%" }} className="shrink-0 px-3">
                     <span className="sticky left-3 font-semibold text-muted-foreground" style={{ fontSize: 11 /* design-ok */, lineHeight: "18px" }}>{label}</span>
                   </div>
@@ -197,8 +192,8 @@ export function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin, isDark = f
                   const runsOn = b.lane != null && b.w < (b.reach ?? 0);
                   return (
                     <Fragment key={b.key}>
-                      <div className="absolute" style={{ borderRadius: 5 /* design-ok */, left: b.x + 1, top, width: Math.max(0, b.w - 2), height: h, backgroundColor: fill(b.tone, b.alt) }}>
-                        {!runsOn && b.w > 16 ? <BandName band={b} height={h} lang={lang} view={view} /> : null}
+                      <div className="absolute cursor-pointer" onClick={() => setPicked(b)} style={{ borderRadius: 5 /* design-ok */, left: b.x + 1, top, width: Math.max(0, b.w - 2), height: h, backgroundColor: fill(b.tone, b.alt) }}>
+                        {!runsOn && b.w > 16 ? <BandName band={b} height={h} lang={lang} /> : null}
                       </div>
                       {b.changeover ? (
                         <div className="pointer-events-none absolute rounded-sm bg-foreground/55" style={{ left: b.x - 1, top: top - 2, width: 2.5, height: h + 4 }} />
@@ -219,6 +214,20 @@ export function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin, isDark = f
           ))}
         </div>
       </div>
+      <Sheet open={picked != null} onClose={() => setPicked(null)} title={picked?.title ?? ""} closeLabel={t("common.close")} maxHeightPercent={40}>
+        {picked ? <BandWhen when={bandWhen(picked, ready.map((r) => r.day.dateAd), lang)} /> : null}
+      </Sheet>
+    </div>
+  );
+}
+
+/** A tapped band's two edges, one under the other. A missing edge (began before / runs past the strip) shows "…". */
+function BandWhen({ when }: { when: { start?: string; end?: string } }) {
+  return (
+    <div className="flex flex-col gap-1 pb-4 text-base font-semibold text-foreground">
+      <span>{when.start ?? "…"}</span>
+      <span className="text-muted-foreground">↓</span>
+      <span>{when.end ?? "…"}</span>
     </div>
   );
 }

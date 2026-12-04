@@ -143,6 +143,8 @@ interface Props {
   noChart?: boolean;
   /** With `noChart`: draw only the planets at sunrise ("planets") or only the अहोरात्र / दिन-रात switch ("toggle"). */
   only?: "planets" | "toggle";
+  /** In a narrow column (the page's sidebar): the planets stay one to a row whatever the screen width. */
+  narrow?: boolean;
   renderStatus?: (mark: { planetKey: string; isRetrograde?: boolean; isCombust?: boolean; size?: number }) => ReactNode;
 }
 
@@ -261,6 +263,7 @@ export function DayTimeline({
   chartOnly = false,
   noChart = false,
   only,
+  narrow = false,
   renderStatus,
 }: Props) {
   const { digits, lang } = useLocale();
@@ -705,7 +708,7 @@ export function DayTimeline({
               {getPlanetsAnchorLabel(p, lang)}
             </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 md:gap-x-6">
+          <div className={narrow ? "grid grid-cols-1" : "grid grid-cols-1 md:grid-cols-2 md:gap-x-6 xl:grid-cols-3"}>
             {planets.map(
               ({
                 key: planetKey,
@@ -750,7 +753,7 @@ export function DayTimeline({
               return (
               <div
                 key={planetKey}
-                className={cn("flex min-w-0 items-center gap-3 border-border/60 px-3 py-2.5", index > 0 && "border-t", index === 1 && "md:border-t-0")}
+                className={cn("flex min-w-0 items-center gap-3 border-border/60 px-3 py-2.5", index > 0 && "border-t", !narrow && index === 1 && "md:border-t-0", !narrow && index === 2 && "xl:border-t-0")}
                 title={[labelL, coordText, nakWithPada, lordText && `${copy.lordSub} ${lordText}`].filter(Boolean).join(" · ")}
               >
                 <span className="grid w-7 shrink-0 place-items-center">{isGrahaKey(planetKey) ? <GrahaPlanetIcon graha={planetKey} size={24} /> : null}</span>

@@ -319,6 +319,8 @@ type Props = {
    *  whole civil branch existed only in the `.web` timeline. */
   mode?: DayCycleMode;
   onModeChange?: (mode: DayCycleMode) => void;
+  /** Drawn at the end of the band (the app's अहोरात्र / दिन-रात switch). */
+  bandAction?: ReactNode;
   showToggle?: boolean;
   chartOnly?: boolean;
   /** Everything but the chart (the शुभ / अशुभ cards and the planets): for a page that draws its own chart. */
@@ -509,10 +511,12 @@ export function DayTimeline({
   savedPulseRef,
   noChart = false,
   only,
+  bandAction,
 }: Props) {
   const { pick, digits, lang } = useLocale();
   const { width: windowWidth } = useWindowDimensions();
   const [containerWidth, setContainerWidth] = useState(0);
+  const [planetsW, setPlanetsW] = useState(0);
   const C = useTimelineColors();
   const bells = useRef(new Map<string, () => void>());
   const bindBell = useCallback((id: string, play: () => void) => {
@@ -547,6 +551,7 @@ export function DayTimeline({
     );
   }
 
+  const gridCols = planetsW >= 900 ? 3 : planetsW >= 560 ? 2 : 1;
   const Shell = only === "planets" ? View : Card;
   const flat = only === "planets";
   const ashubhaBadge = badgeByLabel(data.ashubhaAll.map((a) => pick(a.detailNe, a.detailEn)));
@@ -884,6 +889,7 @@ export function DayTimeline({
           {/* The chart's own night fill, darker: white on a light card was invisible. */}
           <LegendDot color={withAlpha(brand.blue, 0.35)} label={copy.night} />
         </View>
+        {bandAction}
       </View>
       )}
 
@@ -954,7 +960,7 @@ export function DayTimeline({
 
       <Crossfade token={dateAd}>
       <>
-      {only !== "planets" && data.ashubhaAll.length > 0 && (
+      {!only && data.ashubhaAll.length > 0 && (
         <PeriodCards
           tone="danger"
           title={copy.inauspicious}
@@ -978,7 +984,7 @@ export function DayTimeline({
         />
       )}
 
-      {only !== "planets" && data.shubha.length > 0 && (
+      {!only && data.shubha.length > 0 && (
         <PeriodCards
           tone="success"
           title={copy.auspicious}
@@ -1008,7 +1014,8 @@ export function DayTimeline({
             <Text className={flat ? "text-2xl font-bold text-foreground" : "text-sm font-bold text-foreground"}>{copy.planets}</Text>
             <Text className="text-sm text-muted-foreground">{getPlanetsAnchorLabel(p, lang)}</Text>
           </View>
-          <View>
+          {/* One column on a phone, two on a tablet, three when there is room: the list never stretches one line across a wide screen. */}
+          <View className="flex-row flex-wrap" onLayout={(e) => setPlanetsW(e.nativeEvent.layout.width)}>
             {planets.map(
               ({
                 key: planetKey,
@@ -1063,14 +1070,15 @@ export function DayTimeline({
                 return (
                   <View
                     key={planetKey}
+                    style={flat ? { width: `${100 / gridCols}%` } : undefined}
                     className={cn(
                       "flex-row items-center gap-3",
-                      flat ? "px-1 py-3.5" : "px-3 py-2.5",
-                      index > 0 && "border-t border-border/50",
-                      isLagna && (flat ? "-mx-2 rounded-2xl border-t-0 bg-secondary/10 px-3" : "bg-secondary/10"),
+                      flat ? "border-b border-border/50 px-1 py-2" : "px-3 py-2.5",
+                      !flat && index > 0 && "border-t border-border/50",
+                      isLagna && !flat && "bg-secondary/10",
                     )}
                   >
-                    <View className={flat ? "w-10 items-center" : "w-7 items-center"}>{isGrahaKey(planetKey) ? <GrahaPlanetIcon graha={planetKey} size={flat ? 34 : 24} /> : null}</View>
+                    <View className={flat ? "w-8 items-center" : "w-7 items-center"}>{isGrahaKey(planetKey) ? <GrahaPlanetIcon graha={planetKey} size={flat ? 28 : 24} /> : null}</View>
                     <View className="min-w-0 flex-1 gap-0.5">
                       <View className="flex-row items-center gap-1.5">
                         <Text className="shrink text-base font-bold text-foreground" numberOfLines={1} style={nepaliTextStyle()}>
