@@ -17,9 +17,11 @@ function nakshatraPadaSegments(p: PanchangaDay, sunriseMin: number, whole: Timel
     if (!ne || span.pada == null) return;
     const end = parseTimeToMinutes(span.end_local_time_short ?? span.end_local_time);
     const endG = end == null || i === spans.length - 1 ? null : minutesToGhati(end, sunriseMin);
+    // The nakshatra is named where it starts; its next padas read just "पद ३", not the name again.
+    const sameAsBefore = i > 0 && (spans[i - 1]!.nakshatra_name_ne ?? spans[i - 1]!.nakshatra_name) === ne;
     out.push({
-      name: `${ne} · पद ${span.pada_ne ?? span.pada}`,
-      nameEn: `${nakEnOf(ne, span.nakshatra_name)} · Pada ${span.pada}`,
+      name: sameAsBefore ? `पद ${span.pada_ne ?? span.pada}` : `${ne} · पद ${span.pada_ne ?? span.pada}`,
+      nameEn: sameAsBefore ? `Pada ${span.pada}` : `${nakEnOf(ne, span.nakshatra_name)} · Pada ${span.pada}`,
       endG: endG != null && endG < 59.97 ? endG : null,
     });
   });
