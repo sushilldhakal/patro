@@ -41,8 +41,14 @@ function Publish({ children, header, pinned, title }: SlotProps) {
   const owns = useOwnsChrome();
   const owner = useRef({}).current;
 
+  // Publishes in one task, so a page that re-renders because of its own publish can't loop for ever.
+  const burst = useRef(0);
+
   // Every render: the controls carry the page's state, so the top bar always draws the newest copy.
   useLayoutEffect(() => {
+    // shortcut: a publish loop is cut after 20 in a task (React throws at 50, Sentry PATRO-1C); the bar keeps its last copy until the next render. Find the page that loops to remove the cap.
+    if (burst.current++ === 0) setTimeout(() => (burst.current = 0), 0);
+    if (burst.current > 20) return;
     if (!owns) {
       if (scope.topBar?.owner === owner) {
         scope.topBar = null;
