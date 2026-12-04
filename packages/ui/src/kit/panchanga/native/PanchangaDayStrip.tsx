@@ -76,7 +76,7 @@ function BandName({ band, height, scrollX, viewport, color }: { band: Band; heig
       style={{ color, fontSize: size, lineHeight: height, fontFamily: fontFamily.native.semibold, textAlign: "center" }}
     >
       {band.name}
-      {time ? <RNText style={{ fontSize: size - 1, fontFamily: fontFamily.native.regular, opacity: 0.7 }}>{`  ${time}`}</RNText> : null}
+      {time ? <RNText style={{ fontSize: band.compact ? size - 3 : size - 1, fontFamily: fontFamily.native.regular, opacity: 0.7 }}>{`  ${time}`}</RNText> : null}
     </RNText>
   );
   // Only a long band follows the scroll; a short one (hora, choghadiya) is a plain view, so the strip

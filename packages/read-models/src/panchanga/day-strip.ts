@@ -42,6 +42,8 @@ export type Band = {
   /** "until 9:33" and its bare clock, for when only the clock fits. */
   time?: string;
   clock?: string;
+  /** A quiet band: its clock is drawn smaller (the nakshatra row's padas). */
+  compact?: boolean;
   tone: Tone;
   alt?: boolean;
   lane?: number;
@@ -142,7 +144,10 @@ export function buildStripRows(
       r.items.forEach((it, i) => {
         const to = it.endG != null ? Math.min(it.endG, 60) : 60;
         // The paksha is left to the sections below: beside the name it only got clipped.
-        const name = pick(it.name, it.nameEn ?? it.name).split(", ")[0]!;
+        const full = pick(it.name, it.nameEn ?? it.name).split(", ")[0]!;
+        // The nakshatra row's bands carry only the pada's number and the bare end clock (the names ride in the row label).
+        const padaOnly = r.en === "Nakshatra" && /(?:पद|Pada)\s*(\S+)$/.exec(full);
+        const name = padaOnly ? padaOnly[1]! : full;
         const cut = it.endG != null && it.endG < 59.97;
         const end = r.kind === "lagna" && it.transitionLocal ? digits(it.transitionLocal) : clock(to);
         out.bands.push({
@@ -150,9 +155,10 @@ export function buildStripRows(
           x: at(from),
           w: at(to) - at(from),
           name,
-          time: cut ? untilLabel(end) : undefined,
+          time: cut && !padaOnly ? untilLabel(end) : undefined,
           clock: cut ? end : undefined,
           tone: ANGA_TONES[r.en] ?? "plain",
+          ...(padaOnly ? { compact: true } : {}),
         });
         from = to;
       });

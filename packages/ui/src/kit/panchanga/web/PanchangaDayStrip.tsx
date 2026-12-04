@@ -52,7 +52,7 @@ function BandName({ band, height, lang, view }: { band: Band; height: number; la
   const label = (
     <span className="whitespace-nowrap font-semibold" style={{ color: ink(band.tone), fontSize: size, lineHeight: `${height}px` }}>
       {band.name}
-      {time ? <span className="font-normal opacity-70" style={{ fontSize: size - 1 }}>{`  ${time}`}</span> : null}
+      {time ? <span className="font-normal opacity-70" style={{ fontSize: band.compact ? size - 3 : size - 1 }}>{`  ${time}`}</span> : null}
     </span>
   );
   return (
