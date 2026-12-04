@@ -598,7 +598,7 @@ export function DayTimeline({
                     })),
                   )
               : segmentsFromRow(row);
-      return { key: row.label, ne: row.label, en: row.en, cls, segs };
+      return { key: row.label, ne: row.note ? `${row.label} · ${row.note}` : row.label, en: row.en, cls, segs };
     })
     /* A row with nothing in it (योग, when its spans are missing) drew as an unlabeled empty bar. */
     .filter((tr) => tr.segs.length > 0);

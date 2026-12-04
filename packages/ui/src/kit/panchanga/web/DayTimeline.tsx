@@ -331,7 +331,7 @@ export function DayTimeline({
                     })),
                   )
                 : segmentsFromRow(row);
-      return { key: row.label, ne: row.label, en: row.en, cls, segs };
+      return { key: row.label, ne: row.note ? `${row.label} · ${row.note}` : row.label, en: row.note ? `${row.en} · ${row.noteEn ?? row.note}` : row.en, cls, segs };
     });
 
   // Laned rows (अशुभ / शुभ) can stack several overlapping windows into vertical

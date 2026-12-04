@@ -157,6 +157,11 @@ export function buildStripRows(
         from = to;
       });
       // The lunar month and paksha ride in the row's name (a paksha lasts a fortnight): "तिथि · मार्गशीर्ष कृष्ण".
+      // Likewise the day's nakshatras: the bands name each once, then only its padas.
+      if (r.en === "Nakshatra" && r.note) {
+        out.dayLabels ??= [];
+        out.dayLabels[di] = `${out.label} · ${pick(r.note, r.noteEn ?? r.note)}`;
+      }
       if (r.en === "Tithi") {
         out.dayLabels ??= [];
         const sub = pakshaShort(pakshas[di]);

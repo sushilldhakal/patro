@@ -115,6 +115,9 @@ export interface TimelineRowData {
   en: string;
   kind?: "choghadiya" | "hora" | "lagna" | "graha" | "ashubha" | "shubha";
   items: TimelineSegment[];
+  /** Shown beside the row label (the day's nakshatras, when the row names each only once). */
+  note?: string;
+  noteEn?: string;
 }
 
 export interface ChoghadiyaSegment {

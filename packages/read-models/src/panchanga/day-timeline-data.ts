@@ -8,6 +8,15 @@ export * from "@vedic-patro/domain/panchanga/day-timeline-data";
  * The nakshatra row split at each pada ("उत्तराफाल्गुनी · पद ३", until when): a nakshatra holds four,
  * a day shows two or three of them. Falls back to the whole nakshatras when the payload has no pada spans.
  */
+function nakshatraNote(p: PanchangaDay): Pick<TimelineRowData, "note" | "noteEn"> {
+  const names: { ne: string; en: string }[] = [];
+  for (const span of getNakshatraPadaSpans(p) ?? []) {
+    const ne = span.nakshatra_name_ne ?? span.nakshatra_name;
+    if (ne && !names.some((n) => n.ne === ne)) names.push({ ne, en: nakEnOf(ne, span.nakshatra_name) });
+  }
+  return names.length ? { note: names.map((n) => n.ne).join(" → "), noteEn: names.map((n) => n.en).join(" → ") } : {};
+}
+
 function nakshatraPadaSegments(p: PanchangaDay, sunriseMin: number, whole: TimelineSegment[]): TimelineSegment[] {
   const spans = getNakshatraPadaSpans(p);
   if (!spans) return whole;
@@ -283,7 +292,7 @@ export function buildDayTimelineData(p: PanchangaDay): DayTimelineData | null {
     civilHourTicks: buildCivilHourTicks(sunriseMin, gMin, gMax),
     rows: [
       { label: "तिथि", en: "Tithi", items: tithiSegments(tithi, p) },
-      { label: "नक्षत्र", en: "Nakshatra", items: nakshatraPadaSegments(p, sunriseMin, angaSegments(nakshatra, nakEnOf)) },
+      { label: "नक्षत्र", en: "Nakshatra", items: nakshatraPadaSegments(p, sunriseMin, angaSegments(nakshatra, nakEnOf)), ...nakshatraNote(p) },
       { label: "योग", en: "Yoga", items: angaSegments(yoga, yogaEnOf) },
       { label: "करण", en: "Karana", items: karanaSegments(karana) },
       {
