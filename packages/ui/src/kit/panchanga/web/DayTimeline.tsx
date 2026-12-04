@@ -705,7 +705,7 @@ export function DayTimeline({
               {getPlanetsAnchorLabel(p, lang)}
             </span>
           </div>
-          <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-border md:grid-cols-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 md:gap-x-6">
             {planets.map(
               ({
                 key: planetKey,
@@ -726,7 +726,6 @@ export function DayTimeline({
                 isCombust,
               }, index) => {
               const labelL = bilingualText(lang, label, labelEn);
-              const isLagna = planetKey === "lagna";
               // English readers get the western sign (Leo), not the Sanskrit
               // romanization the API sends in `rashiEn` (Simha).
               const rashiL =
@@ -751,7 +750,7 @@ export function DayTimeline({
               return (
               <div
                 key={planetKey}
-                className={cn("flex min-w-0 items-center gap-3 border-border/60 px-3 py-2.5", index > 0 && "border-t", index === 1 && "md:border-t-0", isLagna && "bg-secondary/10")}
+                className={cn("flex min-w-0 items-center gap-3 border-border/60 px-3 py-2.5", index > 0 && "border-t", index === 1 && "md:border-t-0")}
                 title={[labelL, coordText, nakWithPada, lordText && `${copy.lordSub} ${lordText}`].filter(Boolean).join(" · ")}
               >
                 <span className="grid w-7 shrink-0 place-items-center">{isGrahaKey(planetKey) ? <GrahaPlanetIcon graha={planetKey} size={24} /> : null}</span>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { CalendarRange } from "lucide-react";
 import { usePanchangaPage } from "@vedic-patro/features/panchanga";
@@ -13,7 +13,6 @@ import { DayTimeline, GhatiClock, PanchangaDayStrip } from "@vedic-patro/ui/kit/
 import { useIsDarkTheme } from "@/components/auth/useIsDarkTheme";
 import { parseHHMM } from "@vedic-patro/domain/panchanga/time-format";
 import { getSunrise } from "@vedic-patro/read-models/panchanga/panchanga-format";
-import { useLocale } from "@/i18n/locale";
 import { useNowMinutes, useStripDays } from "@/components/panchanga/daily/use-strip-days";
 import {
   AngaCard,
@@ -42,15 +41,11 @@ import type { Era } from "@vedic-patro/domain/calendar/era";
 /** Panchanga scrubs date/time in-place; never block the whole page with the route overlay. */
 const PANCHANGA_ROUTE_LOADING = false;
 
+/** Two columns from lg up, one below; each card keeps its own height. */
+const TWO_COLUMNS = "grid grid-cols-1 items-start gap-4 lg:grid-cols-2";
+
 const routeApi = getRouteApi("/panchanga");
 
-type PanchangaTab = "today" | "times" | "gochar";
-/** The page's three tabs: the day's panchanga, its times (muhurta and hora), and the sky (gochar). */
-const PANCHANGA_TABS: [PanchangaTab, string][] = [
-  ["today", "ui.panchanga.tab_today"],
-  ["times", "ui.panchanga.tab_times"],
-  ["gochar", "ui.panchanga.tab_gochar"],
-];
 
 /** Daily panchanga — the website's drawing of `usePanchangaPage` (@vedic-patro/features). */
 export function Panchanga() {
@@ -89,8 +84,6 @@ export function Panchanga() {
   });
   const isDark = useIsDarkTheme() ?? false;
   const { wheelData, data, angaData, bs, showWheelSkeleton } = page;
-  const { t } = useLocale();
-  const [tab, setTab] = useState<PanchangaTab>("today");
 
   // The strip runs sunrise to sunrise, day after day; the muhurta and hora tabs follow the same days.
   // Before sunrise the chosen time is still the previous date's Vedic day (01:00 on Thursday is Wednesday's).
@@ -169,17 +162,11 @@ export function Panchanga() {
             todayAd={page.todayAd}
             clock={clock}
             onClockChange={page.changeClock}
-            tabs={PANCHANGA_TABS.map(([key, labelKey]) => ({
-              key,
-              label: t(labelKey),
-              active: tab === key,
-              onPress: () => setTab(key),
-            }))}
             location={location}
             onLocationChange={setLocation}
           />
 
-          {tab === "today" ? (
+          {(
             <>
               <PanchangaDayStrip days={stripDays} browsedAd={civilAd} todayAd={page.todayAd} nowMin={nowMin} isDark={isDark} />
               {/* The अहोरात्र / दिन-रात switch, then the day's cards under the chart. */}
@@ -199,22 +186,34 @@ export function Panchanga() {
                 />
               ) : null}
             </>
+          )}
+          {dayP ? (
+            <div className={TWO_COLUMNS}>
+              <AngaCard p={vedicDayP ?? angaData ?? dayP} />
+              <SunMoonCard p={vedicDayP ?? dayP} />
+              <PadaCard p={vedicDayP ?? angaData ?? dayP} />
+              <RituCard p={vedicDayP ?? dayP} />
+              {/* वैदिक समय: the ghati clock between sunrise and sunset. */}
+              <GhatiClock sunrise={page.sunrise} sunset={page.sunset} timezone={page.timeZone} />
+            </div>
           ) : null}
-          {tab === "times" ? (
+          {(
             <>
               <MuhurtaTimeline p={vedicDay.p} nowMin={nowMin} isVedicToday={page.isToday && !page.clockUserAdjusted} />
               {/* Festivals, their details and saits are the day's own: the udaya payload carries them. */}
               {data ? <DinVisheshSection accordion p={wheelData ?? data} /> : null}
-              <DayElementBoard name="panchaka-rahita" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
-              <DayElementBoard name="lagna" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
-              <DayElementBoard name="hora" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
-              <DayElementBoard name="choghadiya" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
-              <DayElementBoard name="chandrabala" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
-              <DayElementBoard name="tarabala" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
-              {data ? <NivasShoolCard p={data} fallback={wheelData} /> : null}
+              <div className={TWO_COLUMNS}>
+                <DayElementBoard name="panchaka-rahita" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
+                <DayElementBoard name="lagna" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
+                <DayElementBoard name="hora" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
+                <DayElementBoard name="choghadiya" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
+                <DayElementBoard name="chandrabala" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
+                <DayElementBoard name="tarabala" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} />
+                {data ? <NivasShoolCard p={data} fallback={wheelData} /> : null}
+              </div>
             </>
-          ) : null}
-          {tab === "gochar" ? (
+          )}
+          {(
             <>
               {/* The planets at sunrise (lagna and every graha), then the chart, the wheel and what is coming. */}
               {wheelData || showWheelSkeleton ? (
@@ -234,7 +233,7 @@ export function Panchanga() {
                   )}
                 />
               ) : null}
-              <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+              <div className={TWO_COLUMNS}>
                 {data ? (
                   <SunriseD1ChartPanel
                     p={data}
@@ -301,7 +300,7 @@ export function Panchanga() {
                 </>
               ) : null}
             </>
-          ) : null}
+          )}
         </div>
       </div>
 
@@ -310,16 +309,6 @@ export function Panchanga() {
           <div className={cn(panchangaPageClasses.page.errorBox, panchangaPageClasses.page.errorText)}>{page.copy.error}</div>
         )}
 
-        {tab === "today" && dayP ? (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <AngaCard p={vedicDayP ?? angaData ?? dayP} />
-            <SunMoonCard p={vedicDayP ?? dayP} />
-            <PadaCard p={vedicDayP ?? angaData ?? dayP} />
-            <RituCard p={vedicDayP ?? dayP} />
-            {/* वैदिक समय: the ghati clock between sunrise and sunset. */}
-            <GhatiClock sunrise={page.sunrise} sunset={page.sunset} timezone={page.timeZone} />
-          </div>
-        ) : null}
       </div>
 
       <GocharPromoCard

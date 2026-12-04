@@ -11,7 +11,6 @@ export type MuhurtaBoardProps = {
 
 const DOT: Record<MuhurtaTone, string> = { good: "bg-success", neutral: "bg-warning", bad: "bg-danger", plain: "bg-primary" };
 const INK: Record<MuhurtaTone, string> = { good: "text-success", neutral: "text-foreground", bad: "text-danger", plain: "text-foreground" };
-const TINT: Record<MuhurtaTone, string> = { good: "bg-success/10", neutral: "bg-warning/15", bad: "bg-danger/10", plain: "bg-primary/10" };
 
 /** The whole sunrise-to-sunrise day as one bar; the slot the clock is in stands out. */
 function DayStrip({ board, marks }: { board: Board; marks: NonNullable<Board["marks"]> }) {
@@ -60,9 +59,9 @@ function NowCard({ now, leading }: { now: NonNullable<Board["now"]>; leading?: M
   const { slot } = now;
   const on = now.progress != null;
   return (
-    <div className={cn("flex flex-col gap-3 rounded-xl p-4 sm:flex-row sm:items-center sm:gap-6", TINT[slot.tone])}>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
       <div className="min-w-0 flex-1">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-0.5 text-xs font-bold text-foreground">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold text-foreground">
           <span className={cn("size-2 rounded-full", DOT[slot.tone], on && "animate-pulse")} />
           {now.label}
         </span>
@@ -72,7 +71,7 @@ function NowCard({ now, leading }: { now: NonNullable<Board["now"]>; leading?: M
         </p>
         <p className="m-0 mt-0.5 text-sm text-foreground">{slot.quality}</p>
         {on ? (
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-card">
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
             <div className={cn("h-full rounded-full", DOT[slot.tone])} style={{ width: `${(now.progress ?? 0) * 100}%` }} />
           </div>
         ) : null}
@@ -82,7 +81,7 @@ function NowCard({ now, leading }: { now: NonNullable<Board["now"]>; leading?: M
         </div>
       </div>
       {now.next ? (
-        <div className="rounded-lg bg-card px-3 py-2.5 sm:w-56">
+        <div className="border-t border-border pt-2 sm:w-56 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
           <p className="m-0 text-xs font-semibold text-muted-foreground">{now.next.label}</p>
           <p className="m-0 mt-1 flex items-baseline justify-between gap-2">
             <span className={cn("text-base font-bold", INK[now.next.slot.tone])}>{now.next.slot.name}</span>
@@ -99,8 +98,7 @@ function SlotRow({ slot, nowLabel, leading }: { slot: MuhurtaSlot; nowLabel: str
   return (
     <li
       className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2.5",
-        now ? cn(TINT[slot.tone], "ring-1 ring-foreground/20") : "odd:bg-surface-inset",
+        "flex items-center gap-3 px-1 py-2.5 not-last:border-b not-last:border-border",
         slot.state === "past" && "opacity-55",
       )}
     >

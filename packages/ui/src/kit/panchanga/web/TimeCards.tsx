@@ -1,7 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { useLocale } from "@vedic-patro/i18n/react";
-import { toneColor, toneTint, type TimeTone } from "./time-tones";
+import { toneColor, type TimeTone } from "./time-tones";
 
 /** A card of rows: a bold title, an optional note under it, and the good / bad key. */
 export function TimeCard({ title, note, legend = true, children }: { title: string; note?: string; legend?: boolean; children: ReactNode }) {
@@ -58,9 +58,8 @@ export function TimeRow({
   right?: ReactNode;
 }) {
   const { t } = useLocale();
-  const style: CSSProperties | undefined = now ? { backgroundColor: toneTint(tone) } : undefined;
   return (
-    <div className={cn("flex break-inside-avoid items-center gap-3 rounded-xl px-2 py-2.5", past && "opacity-45")} style={style}>
+    <div className={cn("flex break-inside-avoid items-center gap-3 px-2 py-2.5", past && "opacity-45")}>
       <span className="w-1 self-stretch rounded-full" style={{ backgroundColor: toneColor(tone) }} />
       {icon ? <span className="shrink-0">{icon}</span> : null}
       <div className="min-w-0 flex-1">
