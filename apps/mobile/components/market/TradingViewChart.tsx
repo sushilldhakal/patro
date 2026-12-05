@@ -4,6 +4,7 @@ import { WebView as RNWebView } from "react-native-webview";
 import type { AndroidWebViewProps, IOSWebViewProps } from "react-native-webview/lib/WebViewTypes";
 import { diagramTypeScale, withAlpha } from "@vedic-patro/design-tokens";
 import { haptics } from "@vedic-patro/ui/motion";
+import { openInApp } from "@/lib/open-in-app";
 import { useThemeColors } from "@/lib/theme-context";
 import type { Candle } from "./chart-math";
 import { LIGHTWEIGHT_CHARTS_JS } from "./generated/lightweight-charts";
@@ -100,6 +101,13 @@ export function TradingViewChart({
         bounces={false}
         overScrollMode="never"
         javaScriptEnabled
+        setSupportMultipleWindows={false}
+        onShouldStartLoadWithRequest={(r) => {
+          // The chart never leaves its own page: a link (the logo) opens in the reader instead.
+          if (/^(about|data|blob):/i.test(r.url)) return true;
+          if (/^https?:/i.test(r.url)) openInApp(r.url);
+          return false;
+        }}
         onLoadEnd={() => {
           loaded.current = true;
           sent.current = "";
@@ -136,7 +144,8 @@ var $=function(id){return document.getElementById(id)};
 function post(m){var k=(m.from==null?'':m.from)+':'+(m.at==null?'':m.at);if(k===last)return;last=k;window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(m))}
 function fmt(v){return v.toLocaleString('en-US',{minimumFractionDigits:P.dp,maximumFractionDigits:P.dp})}
 function label(t){return P.labels[t-1]||''}
-function tick(t){return label(t).replace(/,\\s*\\S+$/,'')}
+// Ticks right at the edges would be cut in half by the chart's border.
+function tick(t){var i=t-1,lo=Math.max(0,n-P.visible);if(i<lo+2||i>n-3)return '';return label(t).replace(/,\\s*\\S+$/,'')}
 window.__set=function(p){
   P=p;n=p.labels.length;if(chart){chart.remove();chart=null}if(!n)return;
   chart=L.createChart(el,{autoSize:true,
