@@ -30,11 +30,13 @@ fn f(v: &Value) -> f64 {
 fn n(v: &Value) -> u32 {
     u32::try_from(v.as_i64().unwrap_or_else(|| panic!("not an integer: {v}"))).expect("fits u32")
 }
-/// Equal to the last few bits: the platform libm (macOS vs Linux CI) moves the last ulps.
+/// Equal within what one 2⁻¹³-day (10.5 s) step of the recording moves: Python held
+/// the time of day only to that step, so its Moon (~14°/day) sits up to a step off.
+/// Progress through a 6° karana moves 2.4e-4 in a step, an elongation 1.6e-3°.
 fn same(got: f64, want: &Value, what: &str) {
     let want = f(want);
     assert!(
-        (got - want).abs() <= 1e-12 * want.abs().max(1.0),
+        (got - want).abs() <= 2e-3,
         "{what}: rust {got:?} vs python {want:?}"
     );
 }

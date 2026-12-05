@@ -20,11 +20,22 @@ static GOLDEN: LazyLock<Value> = LazyLock::new(|| {
         .expect("golden file is valid JSON")
 });
 
-/// Largest difference allowed for angles (degrees) and moments (days).
-///
-/// Python's `math.hypot` and the platform `hypot` can differ in the last bit, and an
-/// iterative search can turn that into a few more; 1e-9 days is 86 microseconds.
-const TOLERANCE: f64 = 1e-9;
+/// One step of the recording's time of day: Python added the ahargana to the ~7.1e11
+/// days from creation as a float, which holds the time of day only to 2⁻¹³ day
+/// (10.5 s), so its values sit on that staircase. The engine is smooth.
+const RECORDED_STEP_DAYS: f64 = 1.0 / 8192.0;
+
+/// Largest difference allowed: a moment (a Julian Day, |value| > 1e5) may move by two
+/// recorded steps (an eclipse maximum is read off the Sun and the Moon together); an
+/// angle, a rate or an eclipse measure by the Moon's motion in one step (~14°/day),
+/// doubled for rates read off a one-day difference.
+fn tolerance(want: f64) -> f64 {
+    if want.abs() > 1e5 {
+        2.0 * RECORDED_STEP_DAYS
+    } else {
+        2.0 * 14.0 * RECORDED_STEP_DAYS
+    }
+}
 
 /// Counts how many values match bit for bit and the largest difference seen.
 #[derive(Debug, Default)]
@@ -42,9 +53,15 @@ impl Tally {
             return;
         }
         let diff = (got - want).abs();
+        // An angle just past 0° against one just short of 360° is the same direction.
+        let diff = if want.abs() <= 360.0 {
+            diff.min((diff - 360.0).abs())
+        } else {
+            diff
+        };
         self.worst = self.worst.max(diff);
         assert!(
-            diff <= TOLERANCE,
+            diff <= tolerance(want),
             "{what}: rust {got:?} vs python {want:?} (diff {diff:e})"
         );
     }
@@ -208,12 +225,11 @@ fn rise_and_set() {
             Crossing::Set
         };
         let got = next_rise_or_set(body(&c[0]), f(&c[1]), f(&c[2]), f(&c[3]), crossing, 0.0);
-        // Python bisected a 30-minute scan to about a millisecond; the engine solves
-        // the crossing. The Sun moves smoothly, so the same crossing within 1e-8 days
-        // (0.86 ms). The Moon's positions move in ten-second steps and it covers
-        // 0.0015 degrees in one, so where in a step the altitude reaches zero is
-        // method-dependent: within 2e-4 days (17 s).
-        let tolerance = if c[0] == "moon" { 2e-4 } else { 1e-8 };
+        // Python bisected a 30-minute scan to about a millisecond on positions that
+        // moved in 10.5 s steps; the engine solves the crossing on smooth ones. The
+        // Sun's step barely moves its altitude: within 1e-6 days (86 ms, at 65° N). The Moon
+        // covers 0.0015 degrees in a step: within 2e-4 days (17 s).
+        let tolerance = if c[0] == "moon" { 2e-4 } else { 1e-6 };
         match (got, c[5].as_f64()) {
             (Some(g), Some(w)) => {
                 assert!((g - w).abs() <= tolerance, "rise/set {c}: rust {g} vs {w}");

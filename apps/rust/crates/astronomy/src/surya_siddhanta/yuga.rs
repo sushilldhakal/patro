@@ -57,9 +57,12 @@ fn exact_f64(n: i128) -> f64 {
 ///
 /// The whole days go through integer arithmetic (the count is ~7×10¹¹ and the
 /// Moon's product overflows `i64`); only the fraction of the current day is a float.
+/// The day is split before the days from creation are added: at ~7×10¹¹ an f64
+/// holds the time of day only to 2⁻¹³ day (10.5 s), which made every longitude a
+/// step function.
 pub(crate) fn revolution_fraction(revs: i64, period_days: i64, jd_ut: f64) -> f64 {
-    let days = exact_f64(i128::from(DAYS_CREATION_TO_KALI)) + ahargana(jd_ut);
-    let (whole, part) = split_days(days);
+    let (since_kali, part) = split_days(ahargana(jd_ut));
+    let whole = i128::from(DAYS_CREATION_TO_KALI) + since_kali;
     let numerator = (i128::from(revs) * whole).rem_euclid(i128::from(period_days));
     let revs_f = exact_f64(i128::from(revs));
     super::modulo::py_mod(

@@ -209,9 +209,11 @@ function speedAt(table: SiddhantaTable, index: number, body: number): number {
  * is exact in a double and this reproduces the server to ~1e-8°.
  */
 export function ayanamshaAt(jdUt: number): number {
-  const days = DAYS_CREATION_TO_KALI + (jdUt - KALI_EPOCH_JD);
-  const whole = Math.floor(days);
-  const part = days - whole;
+  // Split the day before adding the ~7e11 days from creation: a double that large holds the time of day only to 10.5 s.
+  const since = jdUt - KALI_EPOCH_JD;
+  const sinceWhole = Math.floor(since);
+  const part = since - sinceWhole;
+  const whole = DAYS_CREATION_TO_KALI + sinceWhole;
   const numerator = (AYANA_REVS_MAHAYUGA * whole) % MAHAYUGA_DAYS;
   const fraction = ((numerator + AYANA_REVS_MAHAYUGA * part) / MAHAYUGA_DAYS) % 1;
   const arc = 360 * fraction;

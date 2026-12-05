@@ -187,16 +187,12 @@ fn random_jds(from: f64, to: f64, count: usize) -> Vec<f64> {
 fn cmd_check(path: &str, count: usize) -> Result<(), String> {
     let table = siddhanta_table::open(&PathBuf::from(path))
         .map_err(|e: TableError| format!("reading {path}: {e}"))?;
-    // The budget is NOT zero: the text's longitudes are a step function in
-    // time. `revolution_fraction` adds the ahargana to the days from creation
-    // to Kali (~7.14e11), and an f64 there moves in steps of ~1.6e-4 days
-    // (~14 s), so a longitude jumps by up to speed × 1.6e-4 days between
-    // adjacent steps — ~7" for the Moon. The server computes the same steps
-    // (its goldens compare bit-exactly because Python does the same), so the
-    // table can only match the function to within its own step, never better.
-    // A finer table step cannot help: the steps are in the function, not the
-    // table. The budget is that step, with margin, plus 0.5" for the
-    // interpolation itself and the u32 longitude step (0.0036").
+    // The budget is NOT zero. Tables written before `revolution_fraction` split
+    // the day ahead of adding the ~7.14e11 days from creation sampled a step
+    // function (~10.5 s steps, up to ~7" for the Moon); the function is smooth
+    // now, but those tables still carry the old steps until regenerated. The
+    // budget is that step, with margin, plus 0.5" for the interpolation itself
+    // and the u32 longitude step (0.0036").
     let mut worst = [0.0f64; 8];
     let mut worst_jd = [0.0f64; 8];
     let mut fastest = [0.0f64; 8];
