@@ -688,7 +688,7 @@ mod tests {
             Some(300)
         );
         assert_eq!(
-            ttl_for("/v1/panchanga/2026-03-12", &pairs("cv=6506"), Some(day)),
+            ttl_for("/v1/panchanga/2026-03-12", &pairs("cv=6507"), Some(day)),
             Some(400 * 24 * 3600)
         );
         assert_eq!(

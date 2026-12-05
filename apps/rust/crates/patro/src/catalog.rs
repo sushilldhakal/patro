@@ -21,7 +21,7 @@ pub use crate::catalog_documents::DocumentsService;
 use crate::month::browse_limits;
 
 /// `services.platform.payload_version.compose(65)`.
-pub const CACHE_PAYLOAD_VERSION: i64 = 6506;
+pub const CACHE_PAYLOAD_VERSION: i64 = 6507;
 /// `api.meta.OFFLINE_MAX_SPAN_YEARS`.
 pub const OFFLINE_MAX_SPAN_YEARS: i64 = 90;
 /// Cache directive for `/meta/capabilities`.

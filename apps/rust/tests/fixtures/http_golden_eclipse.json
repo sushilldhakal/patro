@@ -91,7 +91,7 @@
   "body": "{\"kind\":\"solar\",\"range_start_jd\":2463701.5,\"range_end_jd\":2464065.5,\"location\":{\"lat\":27.7172,\"lon\":85.324,\"timezone\":\"Asia/Kathmandu\",\"name\":\"Kathmandu\"},\"events\":[{\"kind\":\"solar\",\"type\":\"partial\",\"type_ne\":\"आंशिक सूर्यग्रहण\",\"type_en\":\"Partial solar eclipse\",\"max_utc\":\"2033-04-29T03:10:20+00:00\",\"max_local\":\"2033-04-29T08:55:20+05:45\",\"date_jd\":2463716.5,\"visible\":false,\"begin_local\":null,\"end_local\":null,\"penumbral_begin_local\":null,\"penumbral_end_local\":null},{\"kind\":\"solar\",\"type\":\"partial\",\"type_ne\":\"आंशिक सूर्यग्रहण\",\"type_en\":\"Partial solar eclipse\",\"max_utc\":\"2033-10-23T05:41:15+00:00\",\"max_local\":\"2033-10-23T11:26:15+05:45\",\"date_jd\":2463893.5,\"visible\":false,\"begin_local\":null,\"end_local\":null,\"penumbral_begin_local\":null,\"penumbral_end_local\":null},{\"kind\":\"solar\",\"type\":\"total\",\"type_ne\":\"पूर्ण सूर्यग्रहण\",\"type_en\":\"Total solar eclipse\",\"max_utc\":\"2034-03-20T10:53:50+00:00\",\"max_local\":\"2034-03-20T16:38:50+05:45\",\"date_jd\":2464041.5,\"visible\":false,\"begin_local\":\"2034-03-20T17:42:42+05:45\",\"end_local\":\"2034-03-20T18:54:57+05:45\",\"penumbral_begin_local\":null,\"penumbral_end_local\":null}],\"bs_year\":2090,\"era\":\"bs\",\"gregorian_range\":{\"start\":\"2033-04-14\",\"end\":\"2034-04-13\"}}"
  },
  {
-  "path": "/v1/nepal/eclipse/lunar/year/2081?city_id=1282898&cv=6506",
+  "path": "/v1/nepal/eclipse/lunar/year/2081?city_id=1282898&cv=6507",
   "status": 200,
   "headers": {
    "cache-control": "public, max-age=86400, stale-while-revalidate=604800",

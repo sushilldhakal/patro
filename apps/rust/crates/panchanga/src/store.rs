@@ -17,7 +17,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::Value;
 
 /// Bump when a code change alters a daily payload.
-pub const PAYLOAD_VERSION: &str = "1";
+pub const PAYLOAD_VERSION: &str = "2";
 
 struct Store {
     conn: Mutex<Connection>,

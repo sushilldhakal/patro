@@ -1,6 +1,6 @@
 [
  {
-  "path": "/v1/panchanga/at-time?jd=2461365.5&clock=10:30&cv=6506&city_id=1283240",
+  "path": "/v1/panchanga/at-time?jd=2461365.5&clock=10:30&cv=6507&city_id=1283240",
   "status": 200,
   "headers": {
    "cache-control": "public, max-age=86400, stale-while-revalidate=604800",
@@ -124,7 +124,7 @@
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta"
   },
-  "body": "{\"signed_year_min\":-3891138,\"signed_year_max\":17053,\"ephemeris_signed_min\":-3891137,\"ephemeris_signed_max\":17052,\"ad_year_min\":1,\"ad_year_max\":16995,\"bc_year_min\":1,\"bc_year_max\":3891194,\"bbs_url_year_max\":3891137,\"festival_stack_min_year\":60,\"cache_payload_version\":6506,\"offline_max_span_years\":90}"
+  "body": "{\"signed_year_min\":-3891138,\"signed_year_max\":17053,\"ephemeris_signed_min\":-3891137,\"ephemeris_signed_max\":17052,\"ad_year_min\":1,\"ad_year_max\":16995,\"bc_year_min\":1,\"bc_year_max\":3891194,\"bbs_url_year_max\":3891137,\"festival_stack_min_year\":60,\"cache_payload_version\":6507,\"offline_max_span_years\":90}"
  },
  {
   "path": "/about",
@@ -138,7 +138,7 @@
   "body": "{\"name\":\"Surya Panchanga API\",\"version\":\"2.2.0\",\"repository\":\"https://github.com/sushilldhakal/patro\",\"calculation_engine\":{\"framework\":\"The Surya Siddhanta by default, back to the start of Satya Yuga; Drik (Swiss Ephemeris) on request (?siddhanta=drik)\",\"ephemeris\":\"JPL (NASA's Jet Propulsion Laboratory) — true sidereal Sun/Moon longitudes\",\"ayanamsa\":\"Lahiri (Chitrapaksha) — standard for Nepali panchanga\",\"sunrise_model\":\"Geometric horizon, atmospheric refraction 0.5667°\",\"udaya_tithi\":\"Tithi at local sunrise is used for festival assignment (traditional Nepali panchanga practice)\"},\"panchangas\":[{\"name\":\"Tithi\",\"name_ne\":\"तिथि\",\"division\":\"12°\",\"description\":\"Lunar day — the angular separation between Moon and Sun divided by 12°.\"},{\"name\":\"Nakshatra\",\"name_ne\":\"नक्षत्र\",\"division\":\"13°20′\",\"description\":\"Lunar mansion — the ecliptic divided into 27 equal segments of 13°20′.\"},{\"name\":\"Yoga\",\"name_ne\":\"योग\",\"division\":\"13°20′\",\"description\":\"Sum of the Sun's and Moon's sidereal longitudes divided into 27 equal segments.\"},{\"name\":\"Karana\",\"name_ne\":\"करण\",\"division\":\"6°\",\"description\":\"Half-tithi — the angular separation divided by 6°.\"},{\"name\":\"Vaara\",\"name_ne\":\"वार\",\"division\":null,\"description\":\"Day of the week counted from local sunrise.\"}],\"special_months\":{\"adhik_maas\":{\"description\":\"Extra intercalary lunar month when NO Sankranti falls within a lunar month.\",\"frequency\":\"Every 32–33 months\"},\"kshaya_maas\":{\"description\":\"Extremely rare 'lost' lunar month when TWO Sankrantis fall within a single lunar month.\",\"frequency\":\"Approximately once every 141 years\",\"last_occurrence\":\"BS 2039 (1983 CE) — Poush–Magha\",\"next_predicted\":\"2124 CE — Poush\"}}}"
  },
  {
-  "path": "/v1/cities/search?q=kat&limit=10&language=ne&cv=6506",
+  "path": "/v1/cities/search?q=kat&limit=10&language=ne&cv=6507",
   "status": 200,
   "headers": {
    "vary": "Accept-Encoding",
@@ -418,7 +418,7 @@
   "body": "{\"elements\":[{\"id\":\"nakshatra\",\"label_ne\":\"नक्षत्र\",\"label_en\":\"Nakshatra\",\"kind\":\"span\"},{\"id\":\"yoga\",\"label_ne\":\"योग\",\"label_en\":\"Yoga\",\"kind\":\"span\"},{\"id\":\"tithi\",\"label_ne\":\"तिथि\",\"label_en\":\"Tithi\",\"kind\":\"span\"},{\"id\":\"karana\",\"label_ne\":\"करण\",\"label_en\":\"Karana\",\"kind\":\"span\"},{\"id\":\"chandra-rashi\",\"label_ne\":\"चन्द्र राशि\",\"label_en\":\"Moon sign\",\"kind\":\"span\"},{\"id\":\"choghadiya\",\"label_ne\":\"चौघडिया\",\"label_en\":\"Choghadiya\",\"kind\":\"table\"},{\"id\":\"hora\",\"label_ne\":\"होरा\",\"label_en\":\"Hora\",\"kind\":\"table\"},{\"id\":\"tarabala\",\"label_ne\":\"ताराबल\",\"label_en\":\"Tarabala\",\"kind\":\"table\"},{\"id\":\"chandrabala\",\"label_ne\":\"चन्द्रबल\",\"label_en\":\"Chandrabala\",\"kind\":\"table\"},{\"id\":\"panchaka-rahita\",\"label_ne\":\"पञ्चक रहित\",\"label_en\":\"Panchaka Rahita\",\"kind\":\"table\"},{\"id\":\"udaya-lagna\",\"label_ne\":\"उदय लग्न\",\"label_en\":\"Udaya Lagna\",\"kind\":\"table\"},{\"id\":\"lagna\",\"label_ne\":\"लग्न\",\"label_en\":\"Lagna\",\"kind\":\"table\"},{\"id\":\"pushkara\",\"label_ne\":\"पुष्कर नवांश\",\"label_en\":\"Pushkara Navamsha\",\"kind\":\"table\"}]}"
  },
  {
-  "path": "/v1/panchanga/element/tithi/day/2083-08-15?era=bs&language=ne&cv=6506&city_id=1283240",
+  "path": "/v1/panchanga/element/tithi/day/2083-08-15?era=bs&language=ne&cv=6507&city_id=1283240",
   "status": 200,
   "headers": {
    "content-type": "application/json",
@@ -428,7 +428,7 @@
   "body": "{\"element\": \"tithi\", \"kind\": \"span\", \"label_ne\": \"तिथि\", \"label_en\": \"Tithi\", \"date_ad\": \"2026-12-01\", \"sunrise\": \"06:40\", \"sunset\": \"17:02\", \"location\": {\"lat\": 27.7, \"lon\": 85.32, \"timezone\": \"Asia/Kathmandu\", \"name\": \"Kathmandu\", \"city_id\": 1283240}, \"data\": {\"number\": 23, \"name\": \"Ashtami\", \"name_ne\": \"अष्टमी\", \"progress\": 0.0329, \"start_time\": \"2026-12-01T00:11:40.936767+00:00\", \"start_ghati_clock\": \"58:10:47\", \"start_hours_clock\": \"23:16:18\", \"start_local_time\": \"05:56:40\", \"end_time\": \"2026-12-01T22:32:32.169677+00:00\", \"end_ghati_clock\": \"54:02:55\", \"end_hours_clock\": \"21:37:10\", \"end_local_time\": \"04:17:32\", \"next\": {\"number\": 24, \"name\": \"Navami\", \"name_ne\": \"नवमी\", \"end_time\": \"2026-12-02T21:15:11.237060+00:00\", \"end_ghati_clock\": \"110:49:33\", \"end_hours_clock\": \"44:19:49\", \"end_local_time\": \"03:00:11\"}}, \"era\": \"bs\", \"language\": \"ne\"}"
  },
  {
-  "path": "/v1/panchanga/element/chandra-rashi/day/2026-05-12?era=ad&language=en&cv=6506&city_id=5128581",
+  "path": "/v1/panchanga/element/chandra-rashi/day/2026-05-12?era=ad&language=en&cv=6507&city_id=5128581",
   "status": 200,
   "headers": {
    "content-type": "application/json",
@@ -1573,7 +1573,7 @@
   "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"format\"],\"msg\":\"Input should be 'raw', 'surya', 'toyanath', 'canonical', 'patro' or 'dayblock'\",\"input\":\"x\",\"ctx\":{\"expected\":\"'raw', 'surya', 'toyanath', 'canonical', 'patro' or 'dayblock'\"}}]}"
  },
  {
-  "path": "/v1/nepal/patro/2083/8?cv=6506",
+  "path": "/v1/nepal/patro/2083/8?cv=6507",
   "status": 200,
   "headers": {
    "cache-control": "public, max-age=86400, stale-while-revalidate=604800",
@@ -1697,7 +1697,7 @@
   "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"birth_year\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
  },
  {
-  "path": "/v1/panchanga/rashifal/personal?date=2026-11-21&era=ad&period=daily&cv=6506&city_id=1283240&birth_lat=27.7&birth_lon=85.3&birth_tz=Asia/Kathmandu&birth_era=bs&birth_year=2050&birth_month=5&birth_day=10&birth_clock=14:30",
+  "path": "/v1/panchanga/rashifal/personal?date=2026-11-21&era=ad&period=daily&cv=6507&city_id=1283240&birth_lat=27.7&birth_lon=85.3&birth_tz=Asia/Kathmandu&birth_era=bs&birth_year=2050&birth_month=5&birth_day=10&birth_clock=14:30",
   "status": 200,
   "headers": {
    "cache-control": "private, max-age=120",
@@ -1729,7 +1729,7 @@
   "body": "{\"detail\":\"Provide birth_era + birth_year/month/day + birth_clock, or a birth datetime.\"}"
  },
  {
-  "path": "/v1/nepal/sait/categories?era=bs&language=ne&cv=6506",
+  "path": "/v1/nepal/sait/categories?era=bs&language=ne&cv=6507",
   "status": 200,
   "headers": {
    "content-type": "application/json",
@@ -1739,7 +1739,7 @@
   "body": "{\"categories\": [{\"id\": \"vivah\", \"label_ne\": \"विवाह\"}, {\"id\": \"bratabandha\", \"label_ne\": \"ब्रतबन्ध\"}, {\"id\": \"griha-aarambha\", \"label_ne\": \"गृह आराम्भ\"}, {\"id\": \"griha-pravesh\", \"label_ne\": \"गृह प्रवेश\"}, {\"id\": \"byaparik-pratisthan\", \"label_ne\": \"व्यापारिक प्रतिष्ठान\"}, {\"id\": \"rudri-jurne\", \"label_ne\": \"रुद्री जुर्ने\"}, {\"id\": \"agni-jurne\", \"label_ne\": \"अग्नि जुर्ने\"}, {\"id\": \"annaprasan\", \"label_ne\": \"अन्नप्रासन\", \"requires_birth_date\": true}], \"era\": \"bs\", \"language\": \"ne\"}"
  },
  {
-  "path": "/v1/nepal/sait/years?era=ad&language=en&cv=6506",
+  "path": "/v1/nepal/sait/years?era=ad&language=en&cv=6507",
   "status": 200,
   "headers": {
    "vary": "Accept-Encoding",
@@ -1793,7 +1793,7 @@
   "body": "{\"detail\":\"Unknown sait category 'unknown'.\"}"
  },
  {
-  "path": "/v1/nepal/sait/2083/month/7?era=bs&language=ne&cv=6506&city_id=1283240",
+  "path": "/v1/nepal/sait/2083/month/7?era=bs&language=ne&cv=6507&city_id=1283240",
   "status": 200,
   "headers": {
    "content-type": "application/json",
@@ -1823,7 +1823,7 @@
   "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"city_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
  },
  {
-  "path": "/v1/nepal/sait/2083/vivah?era=bs&language=ne&cv=6506&city_id=1283240",
+  "path": "/v1/nepal/sait/2083/vivah?era=bs&language=ne&cv=6507&city_id=1283240",
   "status": 200,
   "headers": {
    "content-type": "application/json",
@@ -2180,7 +2180,7 @@
   "body": "{\"detail\":\"No Vastu data for subject: nothing\"}"
  },
  {
-  "path": "/v1/panchanga/year/2083?wheel=true&language=ne&cv=6506&city_id=1283240",
+  "path": "/v1/panchanga/year/2083?wheel=true&language=ne&cv=6507&city_id=1283240",
   "status": 200,
   "headers": {
    "cache-control": "public, max-age=86400, stale-while-revalidate=604800",

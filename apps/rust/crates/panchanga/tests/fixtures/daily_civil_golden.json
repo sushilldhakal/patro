@@ -2808,7 +2808,7 @@
   "bs": [
    1556,
    10,
-   5
+   4
   ],
   "location": {
    "lat": 27.7,
@@ -2823,14 +2823,14 @@
    "jd_ut": 2268932.5,
    "anchor": "sunrise",
    "display": {
-    "bs_ne": "वि.सं. १५५६ माघ ५ बुधवार",
+    "bs_ne": "वि.सं. १५५६ माघ ४ बुधवार",
     "gregorian_en": "1500-01-01 Wednesday",
     "ns_ne": "ने.सं. ० —"
    },
    "bs_date": {
     "year": 1556,
     "month": 10,
-    "day": 5,
+    "day": 4,
     "month_name": "Magh",
     "month_name_ne": "माघ"
    },
@@ -13898,7 +13898,7 @@
   "bs": [
    57,
    10,
-   19
+   18
   ],
   "location": {
    "lat": 28.2096,
@@ -13913,14 +13913,14 @@
    "jd_ut": 1721423.5,
    "anchor": "sunrise",
    "display": {
-    "bs_ne": "वि.सं. ५७ माघ १९ शनिवार",
+    "bs_ne": "वि.सं. ५७ माघ १८ शनिवार",
     "gregorian_en": "0001-01-01 Saturday",
     "ns_ne": "ने.सं. ० —"
    },
    "bs_date": {
     "year": 57,
     "month": 10,
-    "day": 19,
+    "day": 18,
     "month_name": "Magh",
     "month_name_ne": "माघ"
    },
@@ -19454,7 +19454,7 @@
   "bs": [
    1057,
    4,
-   10
+   11
   ],
   "location": {
    "lat": -33.8679,
@@ -19469,14 +19469,14 @@
    "jd_ut": 2086492.5,
    "anchor": "sunrise",
    "display": {
-    "bs_ne": "वि.सं. १०५७ श्रावण १० बिहिवार",
+    "bs_ne": "वि.सं. १०५७ श्रावण ११ बिहिवार",
     "gregorian_en": "1000-07-04 Thursday",
     "ns_ne": "ने.सं. ० —"
    },
    "bs_date": {
     "year": 1057,
     "month": 4,
-    "day": 10,
+    "day": 11,
     "month_name": "Shrawan",
     "month_name_ne": "श्रावण"
    },
