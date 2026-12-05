@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentType, type Ref } from "react";
-import { Linking, Pressable, Share, View } from "react-native";
+import { Linking, Platform, Pressable, Share, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView as RNWebView } from "react-native-webview";
@@ -44,7 +44,7 @@ export default function ReaderScreen() {
 
   const actions: { label: string; icon: LucideIconNode; run: () => void }[] = [
     { label: t("reader.reload"), icon: RotateCwNode, run: () => web.current?.reload() },
-    { label: t("reader.share"), icon: ShareNode, run: () => void Share.share({ message: page.url, url: page.url }) },
+    { label: t("reader.share"), icon: ShareNode, run: () => void Share.share(Platform.OS === "ios" ? { url: page.url } : { message: page.url }) },
     { label: t("reader.open_browser"), icon: GlobeNode, run: () => void Linking.openURL(page.url).catch(() => {}) },
   ];
 
@@ -89,8 +89,9 @@ export default function ReaderScreen() {
           }
           onShouldStartLoadWithRequest={(r) => {
             if (/^(https?|about|data|blob):/i.test(r.url)) return true;
-            // tel:, mailto:, app links and the like belong to the system.
-            void Linking.openURL(r.url).catch(() => {});
+            // tel:, mailto:, app links and the like belong to the system, but only from the page
+            // itself: iOS also asks for ad iframes, which would otherwise open the App Store unasked.
+            if (r.isTopFrame !== false) void Linking.openURL(r.url).catch(() => {});
             return false;
           }}
         />
