@@ -47,6 +47,39 @@ const Meteocon = memo(function Meteocon({
   return <SvgXml xml={light ? lightXml(name) : meteocons[name]} width={size} height={size} />;
 });
 
+type Keyframe = { s?: number[]; e?: number[] };
+type Prop = { a?: number; k?: unknown };
+type Layer = { nm?: string; ks?: { p?: Prop; r?: Prop } };
+
+/** Spread each keyframe's distance from the first one `by` times. */
+function widen(prop: Prop | undefined, by: number): void {
+  if (prop?.a !== 1 || !Array.isArray(prop.k)) return;
+  const frames = prop.k as Keyframe[];
+  const base = frames[0]?.s;
+  if (!base) return;
+  const far = (v?: number[]) => v?.map((x, i) => (base[i] ?? 0) + (x - (base[i] ?? 0)) * by);
+  for (const f of frames) {
+    f.s = far(f.s);
+    if (f.e) f.e = far(f.e);
+  }
+}
+
+/**
+ * The Meteocons bob their clouds 3 units of 128 and rock the moon 6°, under a pixel at icon size,
+ * so on a phone they look still. Clouds, moon and fog lines move about three times as far here;
+ * rain, snow and sun rays already move plainly.
+ */
+function livelier(anim: object): object {
+  const out = JSON.parse(JSON.stringify(anim)) as { layers?: Layer[] };
+  for (const layer of out.layers ?? []) {
+    if (!/cloud|moon|line/i.test(layer.nm ?? "")) continue;
+    widen(layer.ks?.p, 3);
+    widen(layer.ks?.r, 2.5);
+  }
+  return out;
+}
+
+const lively = new Map<string, object>();
 const lottieLight = new Map<string, object>();
 
 /** The Meteocon's own animation (Lottie, as the website's SMIL), white clouds grey on a light card. */
@@ -60,10 +93,15 @@ const LottieMeteocon = memo(function LottieMeteocon({
   light: boolean;
 }) {
   const source = useMemo(() => {
-    if (!light) return meteoconLottie[name];
+    let dark = lively.get(name);
+    if (!dark) {
+      dark = livelier(meteoconLottie[name]);
+      lively.set(name, dark);
+    }
+    if (!light) return dark;
     let anim = lottieLight.get(name);
     if (!anim) {
-      anim = lottieOnLight(meteoconLottie[name]);
+      anim = lottieOnLight(dark);
       lottieLight.set(name, anim);
     }
     return anim;
