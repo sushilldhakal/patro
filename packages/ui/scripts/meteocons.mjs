@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copies the Meteocons the weather page draws into the UI kit as string modules.
-// Usage: node packages/ui/scripts/meteocons.mjs <@meteocons/svg dir> <@meteocons/svg-static dir>
+// Usage: node packages/ui/scripts/meteocons.mjs <@meteocons/svg dir> <@meteocons/svg-static dir> [<@meteocons/lottie dir>]
 // (unpacked npm tarballs of @meteocons/svg and @meteocons/svg-static, "fill" style). MIT, Bas Milius.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -37,4 +37,17 @@ writeFileSync(
   join(root, "meteocon-names.ts"),
   `${header("names")}export const METEOCON_NAMES = ${JSON.stringify(NAMES, null, 2)} as const;\n\nexport type MeteoconName = (typeof METEOCON_NAMES)[number];\n`,
 );
-console.log(`${NAMES.length} icons`);
+// Optional third argument: an unpacked @meteocons/lottie tarball. The app plays these (lottie-react-native)
+// for the weather conditions, the icons it animates.
+const lottieDir = process.argv[4];
+if (lottieDir) {
+  const conditions = NAMES.slice(0, NAMES.indexOf("sunrise"));
+  const body = conditions
+    .map((n) => `  ${JSON.stringify(n)}: ${JSON.stringify(JSON.parse(readFileSync(join(lottieDir, "fill", `${n}.json`), "utf8")))},`)
+    .join("\n");
+  writeFileSync(
+    join(root, "meteocons-lottie.ts"),
+    `${header("Lottie, for the app's animated weather")}import type { WeatherIconName } from "@vedic-patro/features/weather";\n\nexport const meteoconLottie: Record<WeatherIconName, object> = {\n${body}\n};\n`,
+  );
+}
+console.log(`${NAMES.length} icons${lottieDir ? " + Lottie conditions" : ""}`);
