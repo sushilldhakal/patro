@@ -1262,10 +1262,17 @@ export function birthMoment(birth: { era: string; year: number; month: number; d
   if (jdn === null || jdn < FIRST_DEVICE_JDN) return null;
   const inNepal = coords !== undefined && coords.lat >= 26.35 && coords.lat <= 30.45 && coords.lon >= 80.05 && coords.lon <= 88.2;
   const zone = inNepal ? "Asia/Kathmandu" : birth.tz || "Asia/Kathmandu";
-  const clock = (birth.clock && birth.clock !== "" ? birth.clock : "12:00").trim().split(":");
-  if (clock.length < 2) return null;
-  const [h, m, s] = [Number(clock[0]), Number(clock[1]), clock[2] === undefined ? 0 : Number(clock[2])];
-  if (![h, m, s].every(Number.isInteger) || h > 23 || m > 59 || s > 59) return null;
+  // "06:30", "06:30:15", "06:30:15.5" or "6:30 PM": what a reader or an older save may have typed.
+  const text = (birth.clock && birth.clock !== "" ? birth.clock : "12:00").trim();
+  const parts = /^(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*([ap]m)?$/i.exec(text);
+  if (!parts) return null;
+  let [h, m, s] = [Number(parts[1]), Number(parts[2]), parts[3] === undefined ? 0 : Number(parts[3])];
+  const meridiem = parts[4]?.toLowerCase();
+  if (meridiem) {
+    if (h < 1 || h > 12) return null;
+    h = (h % 12) + (meridiem === "pm" ? 12 : 0);
+  }
+  if (h > 23 || m > 59 || s > 59) return null;
   const seconds = h * 3600 + m * 60 + s;
   return { utc: localInstant(jdn, seconds, zone), wall: jdn - 0.5 + seconds / 86400, zone };
 }

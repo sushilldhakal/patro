@@ -13,6 +13,7 @@ import {
 } from "@/lib/patro-day-url";
 
 import {
+  withPlaceZone,
   appendLocation,
   configureApiClient,
   sharedMonthStore,
@@ -460,13 +461,13 @@ configureApiClient({
   appendLocation: webLocationQuery,
   locationKey: webLocationKey,
   // Festival lists and holidays from the sky the site carries; the server answers what it cannot.
-  local: makeLocalCalendar({
+  local: withPlaceZone(makeLocalCalendar({
     shared: sharedMonthStore,
     loadSky: async (system) => (await import("./sky")).getSky(system),
     system: () => skyChoiceOf(getCalculation()),
     enabled: skyLocalEnabled,
     onError: (error) => reportLocalMiss("engine", error),
-  }),
+  })),
   onLocalMiss: ({ method, error }) => reportLocalMiss(method, error),
 });
 

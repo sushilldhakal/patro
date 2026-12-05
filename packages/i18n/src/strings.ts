@@ -5751,6 +5751,15 @@ export const strings = {
     en: "Powered by Vedic Patro · Nepal Almanac · Default location Kathmandu at time of calculation",
   },
 
+  /* ── store update prompt ─────────────────────────────────────────────── */
+  "update.available_title": { ne: "अपडेट उपलब्ध छ", en: "Update available" },
+  "update.available_body": {
+    ne: "वैदिक पात्रोको नयाँ संस्करण (१.२.३) तयार छ, सुधार र नयाँ सुविधासहित। कृपया अपडेट गर्नुहोस्।",
+    en: "A newer version of Vedic Patro (1.2.3) is ready, with fixes and new features. Please update.",
+  },
+  "update.later": { ne: "पछि", en: "Later" },
+  "update.update": { ne: "अपडेट", en: "Update" },
+
   /* ── location ────────────────────────────────────────────────────────── */
   "location.label": { ne: "स्थान", en: "Location" },
   "location.search_city": { ne: "सहर खोज्नुहोस्", en: "Search a city" },

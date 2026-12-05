@@ -3693,6 +3693,12 @@
     "ritu_see_all": "See all seasons"
   },
   "footer_note": "Powered by Vedic Patro · Nepal Almanac · Default location Kathmandu at time of calculation",
+  "update": {
+    "available_title": "Update available",
+    "available_body": "A newer version of Vedic Patro (1.2.3) is ready, with fixes and new features. Please update.",
+    "later": "Later",
+    "update": "Update"
+  },
   "location": {
     "label": "Location",
     "search_city": "Search a city",

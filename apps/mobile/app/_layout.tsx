@@ -65,6 +65,7 @@ import { loadStoredLocation } from "@/lib/use-panchanga-location";
 import { VedicPatroLoader } from "@/components/branding/VedicPatroLoader";
 import { usePatroCapabilities } from "@/lib/use-patro-capabilities";
 import { useAutoUpdate } from "@/lib/use-auto-update";
+import { useStoreUpdatePrompt } from "@/lib/use-store-update-prompt";
 import * as Updates from "expo-updates";
 import { Observe, ObserveRoot } from "@/lib/observe";
 import { BAR_ONLY_ROUTES, BarOnlyChrome, PAGE_CHROME_ROUTES, PageChrome } from "@/components/navigation/PageChrome";
@@ -323,6 +324,8 @@ function RootLayout() {
   // Store and TestFlight builds: the splash stays up while a newer update is checked for, and a
   // return to the foreground opens one at once (lib/use-auto-update.ts).
   const updateSettled = useAutoUpdate();
+  // A build older than the store's current release is asked to update (lib/use-store-update-prompt.ts).
+  useStoreUpdatePrompt();
   const navigationRef = useNavigationContainerRef();
   useEffect(() => {
     if (navigationRef) sentryNavigation.registerNavigationContainer(navigationRef);
