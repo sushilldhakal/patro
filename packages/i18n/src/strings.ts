@@ -6572,6 +6572,8 @@ export const strings = {
   "reader.reload": { ne: "फेरि लोड गर्नुहोस्", en: "Reload" },
   "reader.share": { ne: "सेयर गर्नुहोस्", en: "Share" },
   "reader.open_browser": { ne: "ब्राउजरमा खोल्नुहोस्", en: "Open in browser" },
+  "reader.back": { ne: "पछाडिको पेज", en: "Previous page" },
+  "reader.forward": { ne: "अर्को पेज", en: "Next page" },
   "market.tab_shares": { ne: "शेयर", en: "Shares" },
   "market.shares_kicker": { ne: "नेप्से", en: "NEPSE" },
   "market.shares_hero": { ne: "शेयरको प्रत्यक्ष भाउ", en: "Live share prices" },

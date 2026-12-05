@@ -1,5 +1,5 @@
-import { useRef, useState, type ComponentType, type Ref } from "react";
-import { Linking, Platform, Pressable, Share, View } from "react-native";
+import { useEffect, useRef, useState, type ComponentType, type Ref } from "react";
+import { BackHandler, Linking, Platform, Pressable, Share, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView as RNWebView } from "react-native-webview";
@@ -11,6 +11,8 @@ import { __iconNode as EllipsisNode } from "lucide-react/dist/esm/icons/ellipsis
 import { __iconNode as RotateCwNode } from "lucide-react/dist/esm/icons/rotate-cw";
 import { __iconNode as ShareNode } from "lucide-react/dist/esm/icons/share";
 import { __iconNode as GlobeNode } from "lucide-react/dist/esm/icons/globe";
+import { __iconNode as ChevronLeftNode } from "lucide-react/dist/esm/icons/chevron-left";
+import { __iconNode as ChevronRightNode } from "lucide-react/dist/esm/icons/chevron-right";
 import {
   LucideNative,
   type LucideIconNode,
@@ -19,14 +21,15 @@ import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
 import { useThemeColors } from "@/lib/theme-context";
 
-type WebHandle = { reload: () => void };
+type WebHandle = { reload: () => void; goBack: () => void; goForward: () => void };
 /** The package's props type also merges the Windows props, which collapses to `never` against React Native 0.88's types. */
 const WebView = RNWebView as unknown as ComponentType<IOSWebViewProps & AndroidWebViewProps & { ref?: Ref<WebHandle> }>;
 
 /**
- * An outside page (a news article) inside the app, the way Facebook opens links: close on the
- * left, the site's address and the page title in the middle, a menu on the right, and a thin
- * loading bar. Only http(s) pages load here; anything else goes to the system.
+ * An outside page (a news article, or any link later) inside the app, the way Facebook opens
+ * links: close on the left, lock + the site's address with the page title under it in the middle,
+ * a menu on the right, a thin loading bar, and back / forward / share / reload along the bottom.
+ * Only http(s) pages load here; anything else goes to the system.
  */
 export default function ReaderScreen() {
   const params = useLocalSearchParams<{ url?: string; source?: string }>();
@@ -36,23 +39,39 @@ export default function ReaderScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const web = useRef<WebHandle>(null);
-  const [page, setPage] = useState({ url: start, title: "", secure: start.startsWith("https:") });
+  const [page, setPage] = useState({
+    url: start,
+    title: "",
+    secure: start.startsWith("https:"),
+    back: false,
+    forward: false,
+  });
   const [progress, setProgress] = useState(0);
   const [menu, setMenu] = useState(false);
   const host = hostOf(page.url);
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  const share = () => void Share.share(Platform.OS === "ios" ? { url: page.url } : { message: page.url });
+
+  // Android's back key walks the page's own history first, then closes the reader.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!page.back) return false;
+      web.current?.goBack();
+      return true;
+    });
+    return () => sub.remove();
+  }, [page.back]);
 
   const actions: { label: string; icon: LucideIconNode; run: () => void }[] = [
     { label: t("reader.reload"), icon: RotateCwNode, run: () => web.current?.reload() },
-    { label: t("reader.share"), icon: ShareNode, run: () => void Share.share(Platform.OS === "ios" ? { url: page.url } : { message: page.url }) },
     { label: t("reader.open_browser"), icon: GlobeNode, run: () => void Linking.openURL(page.url).catch(() => {}) },
   ];
 
   return (
     <View className="flex-1 bg-background">
       <View className="border-b border-border bg-background" style={{ paddingTop: insets.top }}>
-        <View className="h-14 flex-row items-center gap-3 px-3">
-          <RoundButton icon={XNode} label={t("common.close")} onPress={close} />
+        <View className="h-14 flex-row items-center gap-2 px-1">
+          <BarButton icon={XNode} label={t("common.close")} onPress={close} />
           <View className="flex-1 items-center">
             <View className="flex-row items-center gap-1">
               {page.secure ? (
@@ -66,7 +85,7 @@ export default function ReaderScreen() {
               {page.title || params.source || " "}
             </Text>
           </View>
-          <RoundButton icon={EllipsisNode} label={t("reader.menu")} onPress={() => setMenu(true)} />
+          <BarButton icon={EllipsisNode} label={t("reader.menu")} onPress={() => setMenu(true)} />
         </View>
         {progress > 0 && progress < 1 ? (
           <View className="h-0.5" style={{ width: `${progress * 100}%`, backgroundColor: colors.primary }} />
@@ -85,7 +104,13 @@ export default function ReaderScreen() {
           setSupportMultipleWindows={false}
           onLoadProgress={(e) => setProgress(e.nativeEvent.progress)}
           onNavigationStateChange={(s) =>
-            setPage({ url: s.url, title: s.title && s.title !== s.url ? s.title : "", secure: s.url.startsWith("https:") })
+            setPage({
+              url: s.url,
+              title: s.title && s.title !== s.url ? s.title : "",
+              secure: s.url.startsWith("https:"),
+              back: s.canGoBack,
+              forward: s.canGoForward,
+            })
           }
           onShouldStartLoadWithRequest={(r) => {
             if (/^(https?|about|data|blob):/i.test(r.url)) return true;
@@ -95,7 +120,18 @@ export default function ReaderScreen() {
             return false;
           }}
         />
-      ) : null}
+      ) : (
+        <View className="flex-1" />
+      )}
+      <View
+        className="flex-row items-center justify-around border-t border-border bg-background pt-1"
+        style={{ paddingBottom: Math.max(insets.bottom, 8) }}
+      >
+        <BarButton icon={ChevronLeftNode} label={t("reader.back")} onPress={() => web.current?.goBack()} disabled={!page.back} />
+        <BarButton icon={ChevronRightNode} label={t("reader.forward")} onPress={() => web.current?.goForward()} disabled={!page.forward} />
+        <BarButton icon={ShareNode} label={t("reader.share")} onPress={share} />
+        <BarButton icon={RotateCwNode} label={t("reader.reload")} onPress={() => web.current?.reload()} />
+      </View>
       <Sheet open={menu} onClose={() => setMenu(false)} title={host} closeLabel={t("common.close")}>
         <View className="gap-1 pb-2">
           {actions.map((a) => (
@@ -118,17 +154,31 @@ export default function ReaderScreen() {
   );
 }
 
-function RoundButton({ icon, label, onPress }: { icon: LucideIconNode; label: string; onPress: () => void }) {
+/** A plain icon key, as in Facebook's link view (no chip behind it). */
+function BarButton({
+  icon,
+  label,
+  onPress,
+  disabled,
+}: {
+  icon: LucideIconNode;
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
   const colors = useThemeColors();
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
       hitSlop={6}
-      className="size-11 items-center justify-center rounded-full bg-muted active:opacity-70"
+      className="size-12 items-center justify-center active:opacity-60"
+      style={{ opacity: disabled ? 0.35 : 1 }}
     >
-      <LucideNative node={icon} size={22} color={colors.foreground} strokeWidth={2.2} />
+      <LucideNative node={icon} size={26} color={colors.foreground} strokeWidth={2} />
     </Pressable>
   );
 }

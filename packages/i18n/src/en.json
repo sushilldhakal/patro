@@ -6093,7 +6093,9 @@
     "menu": "More options",
     "reload": "Reload",
     "share": "Share",
-    "open_browser": "Open in browser"
+    "open_browser": "Open in browser",
+    "back": "Previous page",
+    "forward": "Next page"
   },
   "metals": {
     "title": "Gold and silver",
