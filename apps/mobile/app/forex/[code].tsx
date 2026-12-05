@@ -1,23 +1,30 @@
+import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { space } from "@vedic-patro/design-tokens";
-import { useForexDetail } from "@vedic-patro/features/home";
+import { RANGE_DAYS, countSince, useForexDetail, type NepseRange } from "@vedic-patro/features/home";
 import { BackHeader } from "@/components/home/BackHeader";
 import { useNavBottomPadding, PAGE_HORIZONTAL_PADDING } from "@/lib/mobile-nav";
-import { RateChart } from "@/components/home/RateChart";
+import { MarketChart, useMarketChartCopy } from "@/components/market/MarketChart";
+import { RangeTabs } from "@/components/market/RangeTabs";
 import { RateTable } from "@/components/home/RateTable";
 import { StarButton } from "@/components/market/MarketParts";
 import { SkeletonPulse } from "@/components/ui/SkeletonPulse";
 import { Text } from "@/components/ui/Text";
 import { useThemeColors } from "@/lib/theme-context";
 
-/** One currency: today's NRB buying and selling rate, then the last 30 days. */
+/** NRB's rates are read a year back. */
+const FOREX_RANGES: NepseRange[] = ["1W", "1M", "6M", "1Y"];
+
+/** One currency: today's NRB buying and selling rate, a year's chart, then the last 30 days. */
 export default function ForexCurrencyScreen() {
   const { code: raw } = useLocalSearchParams<{ code: string }>();
   const code = String(raw ?? "").toUpperCase();
   const page = useForexDetail(code);
   const colors = useThemeColors();
   const navBottom = useNavBottomPadding(false);
+  const [range, setRange] = useState<NepseRange>("1M");
+  const chartCopy = useMarketChartCopy();
   const title = page.card ? `${page.card.code} · ${page.card.name}` : code;
   return (
     <View className="flex-1 bg-background">
@@ -69,16 +76,20 @@ export default function ForexCurrencyScreen() {
             <Text className="text-base font-bold text-foreground">
               {page.copy.history}
             </Text>
-            <View className="rounded-2xl border border-border bg-card p-3">
-              <RateChart
+            <View className="gap-3 rounded-2xl border border-border bg-card p-3">
+              <MarketChart
                 labels={page.chart.labels}
                 format={page.chart.format}
-                series={page.chart.series.map((s) => ({
+                lines={page.chart.series.map((s) => ({
                   label: s.label,
                   values: s.values,
                   color: s.key === "buy" ? colors.secondary : colors.primary,
                 }))}
+                visible={countSince(page.chart.dates, RANGE_DAYS[range])}
+                resetKey={`${code}:${range}`}
+                copy={chartCopy}
               />
+              <RangeTabs ranges={FOREX_RANGES} value={range} onChange={setRange} />
             </View>
             <RateTable
               head={[page.copy.date, page.copy.buy, page.copy.sell]}

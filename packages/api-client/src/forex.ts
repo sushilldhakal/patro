@@ -22,6 +22,7 @@ export interface ForexDay {
 }
 
 interface NrbResponse {
+  pagination?: { page: number; pages: number };
   data?: {
     payload?: {
       date: string;
@@ -37,10 +38,16 @@ function kathmanduDate(daysAgo: number, now = Date.now()): string {
 
 /** Every day NRB published between `daysBack` days ago and today (Kathmandu), oldest first. */
 async function fetchForexDays(daysBack: number, now: number): Promise<ForexDay[]> {
-  const url = `${NRB_FOREX_URL}?page=1&per_page=100&from=${kathmanduDate(daysBack, now)}&to=${kathmanduDate(0, now)}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`NRB forex answered ${res.status}`);
-  const days = ((await res.json()) as NrbResponse).data?.payload ?? [];
+  // NRB pages 100 days at a time; a year is four pages.
+  const days: NonNullable<NonNullable<NrbResponse["data"]>["payload"]> = [];
+  for (let page = 1, pages = 1; page <= pages && page <= 10; page++) {
+    const url = `${NRB_FOREX_URL}?page=${page}&per_page=100&from=${kathmanduDate(daysBack, now)}&to=${kathmanduDate(0, now)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`NRB forex answered ${res.status}`);
+    const body = (await res.json()) as NrbResponse;
+    days.push(...(body.data?.payload ?? []));
+    pages = body.pagination?.pages ?? 1;
+  }
   return days
     .map((d) => ({
       date: d.date,
@@ -61,7 +68,13 @@ export async function fetchForexHistory(now = Date.now()): Promise<ForexDay[]> {
   return (await fetchForexDays(30, now)).reverse();
 }
 
+/** NRB's last year (four pages), newest first: the currency page's zoomable chart. */
+export async function fetchForexYear(now = Date.now()): Promise<ForexDay[]> {
+  return (await fetchForexDays(366, now)).reverse();
+}
+
 export const forexKeys = {
   latest: () => ["forex", "nrb", "latest"] as const,
   history: () => ["forex", "nrb", "history"] as const,
+  year: () => ["forex", "nrb", "year"] as const,
 };

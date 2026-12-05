@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { space } from "@vedic-patro/design-tokens";
 import {
@@ -10,7 +10,8 @@ import {
   type NepseRange,
 } from "@vedic-patro/features/home";
 import { BackHeader } from "@/components/home/BackHeader";
-import { RateChart } from "@/components/home/RateChart";
+import { MarketChart, useMarketChartCopy } from "@/components/market/MarketChart";
+import { RangeTabs } from "@/components/market/RangeTabs";
 import { Change, MarketSection, StarButton, SymbolAvatar } from "@/components/market/MarketParts";
 import { SkeletonPulse } from "@/components/ui/SkeletonPulse";
 import { Text } from "@/components/ui/Text";
@@ -34,6 +35,7 @@ export default function NepseStockScreen() {
   const day = useMarketDate();
   const q = page.quote;
   const money = (v: number) => digits(nepseNumber(v));
+  const chartCopy = useMarketChartCopy();
   const up = !q || q.change === 0 ? null : q.change > 0;
   const tone = up === null ? colors.mutedForeground : up ? colors.success : colors.destructive;
   const first = page.chart.values[0];
@@ -114,42 +116,34 @@ export default function NepseStockScreen() {
         )}
 
         <View className="gap-3">
-          {page.chart.values.length > 1 ? (
-            <RateChart
-              labels={page.chart.labels.map((l) => digits(l))}
+          {range === "1D" && page.today.values.length > 1 ? (
+            <MarketChart
+              labels={page.today.labels.map((l) => digits(l))}
+              lines={[{ label: symbol, values: page.today.values, color: tone }]}
               format={money}
-              series={[{ label: symbol, values: page.chart.values, color: tone }]}
-              height={260}
-              baseline={range === "1D" && q ? q.prev_close : undefined}
+              visible={page.today.values.length}
+              resetKey={`${symbol}:1D:${page.today.values.length > 1}`}
+              baseline={q ? q.prev_close : undefined}
+              copy={chartCopy}
+            />
+          ) : range !== "1D" && page.history.candles.length > 1 ? (
+            <MarketChart
+              labels={page.history.labels}
+              candles={page.history.candles}
+              format={money}
+              formatVolume={(v) => digits(nepseNumber(v, 0))}
+              visible={page.visibleDays}
+              resetKey={`${symbol}:${range}`}
+              copy={chartCopy}
             />
           ) : page.loading ? (
-            <SkeletonPulse className="h-60 rounded-xl" />
+            <SkeletonPulse className="h-72 rounded-xl" />
           ) : (
             <Text className="py-16 text-center text-sm text-muted-foreground">
               {t(page.error ? "market.shares_error" : "market.shares_no_chart")}
             </Text>
           )}
-          <View className="flex-row rounded-full border border-border bg-card p-1">
-            {NEPSE_RANGES.map((r) => {
-              const on = r === range;
-              return (
-                <Pressable
-                  key={r}
-                  onPress={() => setRange(r)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
-                  className={`flex-1 items-center rounded-full py-2 ${on ? "bg-secondary" : ""}`}
-                >
-                  <Text
-                    className={`text-sm font-semibold ${on ? "text-secondary-foreground" : "text-muted-foreground"}`}
-                    numberOfLines={1}
-                  >
-                    {t(`market.range_${r}`)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <RangeTabs ranges={NEPSE_RANGES} value={range} onChange={setRange} />
         </View>
 
         {stats.length ? (

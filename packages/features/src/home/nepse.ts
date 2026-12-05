@@ -2,6 +2,7 @@
  * NEPSE share prices. The server reads the market every 30 seconds while trading is open and
  * saves every change, so the apps get the live list, a day's ticks and years of daily history.
  */
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   fetchNepseDaily,
@@ -24,7 +25,8 @@ const MAX_POINTS = 300;
 
 export type NepseRange = "1D" | "1W" | "1M" | "6M" | "1Y" | "5Y" | "ALL";
 export const NEPSE_RANGES: NepseRange[] = ["1D", "1W", "1M", "6M", "1Y", "5Y", "ALL"];
-const RANGE_DAYS: Record<NepseRange, number> = { "1D": 0, "1W": 7, "1M": 31, "6M": 183, "1Y": 366, "5Y": 1827, ALL: Infinity };
+/** Calendar days each range covers (gold, forex and the share page share them). */
+export const RANGE_DAYS: Record<NepseRange, number> = { "1D": 0, "1W": 7, "1M": 31, "6M": 183, "1Y": 366, "5Y": 1827, ALL: Infinity };
 
 /** Prices older than this (seconds since the server's read) are never shown while trading is on… */
 const MAX_AGE_OPEN_S = 180;
@@ -95,6 +97,27 @@ export function useNepseStock(symbol: string, range: NepseRange) {
     labels = picked.map(([d]) => dateLabel(d));
     values = picked.map(([, , , , close]) => close);
   }
+  // Every stored day as a candle, for the zoomable chart (it merges days itself when zoomed out).
+  const allDaysRaw = daily.data?.days;
+  const history = useMemo(() => {
+    const rows = allDaysRaw ?? [];
+    return {
+      labels: rows.map(([d]) => dateLabel(d)),
+      candles: rows.map(([, o, h, l, c, v], i) => ({ o, h, l, c, v, at: i, to: i })),
+    };
+  }, [allDaysRaw, dateLabel]);
+  const lastDay = allDaysRaw?.at(-1)?.[0];
+  const rangeFrom = lastDay && range !== "1D" && RANGE_DAYS[range] !== Infinity ? shiftDays(lastDay, -RANGE_DAYS[range]) : "";
+  /** Trading days the chosen range covers: where the zoomable chart opens. */
+  const visibleDays = range === "ALL" ? history.candles.length : (allDaysRaw ?? []).filter(([d]) => d >= rangeFrom).length;
+  const ticks = intraday.data?.points;
+  const today = useMemo(
+    () => ({
+      labels: (ticks ?? []).map(([t]) => new Date(t * 1000 + NPT_MS).toISOString().slice(11, 16)),
+      values: (ticks ?? []).map(([, price]) => price),
+    }),
+    [ticks],
+  );
   const chartQuery = range === "1D" ? intraday : daily;
   const allDays = daily.data?.days ?? [];
   const yearFrom = allDays.length ? shiftDays(allDays.at(-1)![0], -365) : "";
@@ -109,6 +132,11 @@ export function useNepseStock(symbol: string, range: NepseRange) {
     marketOpen: open,
     asOf: live.data?.as_of ?? null,
     chart: { labels, values },
+    /** All stored days as candles (oldest first) and how many the range opens on. */
+    history,
+    visibleDays,
+    /** Today's ticks, unthinned, for the one-day chart. */
+    today,
     /** Over the stored last 365 days; null until the daily history is in. */
     week52,
     loading: live.isLoading || chartQuery.isLoading,

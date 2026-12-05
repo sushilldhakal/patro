@@ -3,7 +3,7 @@
  * open API. The apps only draw the cards.
  */
 import { useQuery } from "@tanstack/react-query";
-import { fetchForexHistory, forexKeys, type ForexRate } from "@vedic-patro/api-client";
+import { fetchForexHistory, fetchForexYear, forexKeys, type ForexRate } from "@vedic-patro/api-client";
 import { useLocale } from "@vedic-patro/i18n/react";
 import type { PageStatus } from "../_shared";
 import { useMarketDate } from "./market-date";
@@ -104,7 +104,7 @@ export function useForexRates(): ForexRates {
 export type ForexHistoryRow = { date: string; buy: string; sell: string; change: string | null; rising: boolean };
 
 /** One currency's page: today's card and NRB's last 30 days, newest first. */
-export type RateChartData = { labels: string[]; series: { key: string; label: string; values: number[] }[]; format: (v: number) => string };
+export type RateChartData = { labels: string[]; dates: string[]; series: { key: string; label: string; values: number[] }[]; format: (v: number) => string };
 
 export function useForexDetail(code: string): {
   copy: ForexCopy;
@@ -116,7 +116,7 @@ export function useForexDetail(code: string): {
 } {
   const { digits } = useLocale();
   const day = useMarketDate();
-  const q = useQuery({ queryKey: forexKeys.history(), queryFn: () => fetchForexHistory(), staleTime: 60 * 60_000 });
+  const q = useQuery({ queryKey: forexKeys.year(), queryFn: () => fetchForexYear(), staleTime: 60 * 60_000 });
   const days = q.data ?? [];
   const view = useCardView();
   const copy = useForexCopy(days[0]?.date ?? null);
@@ -132,16 +132,18 @@ export function useForexDetail(code: string): {
   return {
     copy,
     status,
-    card: today ? view(today, points.map((p) => p.sell)) : null,
+    card: today ? view(today, points.slice(-31).map((p) => p.sell)) : null,
     chart: {
       labels: points.map((p) => day(p.date)),
+      dates: points.map((p) => p.date),
       series: [
         { key: "buy", label: copy.buy, values: points.map((p) => p.buy) },
         { key: "sell", label: copy.sell, values: points.map((p) => p.sell) },
       ],
       format: (v) => digits(v.toFixed(2)),
     },
-    rows: days.flatMap((d, i) => {
+    // The table keeps NRB's last month; the chart has the year.
+    rows: days.slice(0, 31).flatMap((d, i) => {
       const r = d.rates.find((x) => x.iso3 === code);
       if (!r) return [];
       return [{ date: day(d.date), buy: digits(r.buy.toFixed(2)), sell: digits(r.sell.toFixed(2)), ...sellChange(r.sell, rateOn(i + 1)?.sell, digits) }];
