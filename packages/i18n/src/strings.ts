@@ -9773,7 +9773,7 @@ export const strings = {
   "ui.more.open_festival": { ne: "पर्वको पृष्ठ खोल्नुहोस्", en: "Open festival page" },
   "ui.more.feedback_hint": { ne: "के सुधार गर्न सकिन्छ? तपाईंको कुरा सिधै हामीलाई पुग्छ।", en: "What could be better? Your note comes straight to us." },
   "ui.more.feedback_placeholder": { ne: "तपाईंको प्रतिक्रिया", en: "Your feedback" },
-  "ui.more.feedback_email": { ne: "इमेल (जवाफ चाहिए भने, ऐच्छिक)", en: "Email (optional, if you want a reply)" },
+  "ui.more.feedback_email": { ne: "तपाईंको इमेल (जवाफ यहीँ पठाउँछौँ)", en: "Your email (we reply here)" },
   "ui.more.feedback_send": { ne: "पठाउनुहोस्", en: "Send" },
   "ui.more.feedback_sent": { ne: "धन्यवाद! प्रतिक्रिया पठाइयो।", en: "Thank you! Your feedback was sent." },
   "ui.more.feedback_failed": { ne: "पठाउन सकिएन। पछि फेरि प्रयास गर्नुहोस्।", en: "Could not send. Please try again later." },
