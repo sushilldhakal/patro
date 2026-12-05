@@ -119,7 +119,8 @@ export default function NepseStockScreen() {
               labels={page.chart.labels.map((l) => digits(l))}
               format={money}
               series={[{ label: symbol, values: page.chart.values, color: tone }]}
-              height={240}
+              height={260}
+              baseline={range === "1D" && q ? q.prev_close : undefined}
             />
           ) : page.loading ? (
             <SkeletonPulse className="h-60 rounded-xl" />
