@@ -103,7 +103,7 @@ export function TradingViewChart({
         javaScriptEnabled
         setSupportMultipleWindows={false}
         onShouldStartLoadWithRequest={(r) => {
-          // The chart never leaves its own page: a link (the logo) opens in the reader instead.
+          // The chart never leaves its own page: any link opens in the reader instead.
           if (/^(about|data|blob):/i.test(r.url)) return true;
           if (/^https?:/i.test(r.url)) openInApp(r.url);
           return false;
@@ -149,7 +149,7 @@ function tick(t){var i=t-1,lo=Math.max(0,n-P.visible);if(i<lo+2||i>n-3)return ''
 window.__set=function(p){
   P=p;n=p.labels.length;if(chart){chart.remove();chart=null}if(!n)return;
   chart=L.createChart(el,{autoSize:true,
-    layout:{background:{type:'solid',color:'transparent'},textColor:p.c.text,fontSize:${diagramTypeScale.sm},attributionLogo:true,fontFamily:'-apple-system,system-ui,Roboto,sans-serif'},
+    layout:{background:{type:'solid',color:'transparent'},textColor:p.c.text,fontSize:${diagramTypeScale.sm},attributionLogo:false,fontFamily:'-apple-system,system-ui,Roboto,sans-serif'},
     grid:{vertLines:{visible:false},horzLines:{color:p.c.grid}},
     rightPriceScale:{borderVisible:false,scaleMargins:{top:0.1,bottom:p.mode==='candle'?0.24:0.06}},
     timeScale:{borderVisible:false,fixLeftEdge:true,fixRightEdge:true,tickMarkFormatter:tick,tickMarkMaxCharacterLength:11},

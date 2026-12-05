@@ -1,8 +1,8 @@
 /**
  * Canonical URLs: https://www.vedicpatro.com/privacy and /terms
  */
-export const LEGAL_UPDATED = "1 December 2026";
-export const LEGAL_UPDATED_NE = "१ डिसेम्बर २०२६";
+export const LEGAL_UPDATED = "6 December 2026";
+export const LEGAL_UPDATED_NE = "६ डिसेम्बर २०२६";
 export const LEGAL_CONTACT_EMAIL = "vedicnepalpatro@gmail.com";
 export const LEGAL_SITE = "https://www.vedicpatro.com";
 
@@ -274,6 +274,16 @@ export const TERMS_SECTIONS: LegalSection[] = [
       {
         ne: "ज्योतिष र मुहूर्त सामग्री सांस्कृतिक/शैक्षिक प्रयोजनका लागि हुन्। महत्त्वपूर्ण निर्णय आफ्नै विवेक वा योग्य सल्लाहकारसँग गर्नुहोस्। सेवा «जस्ताको तस्तै» उपलब्ध छ।",
         en: "Jyotish and muhurta content is cultural and educational. Make important decisions with your own judgement or a qualified adviser. The service is provided as is.",
+      },
+    ],
+  },
+  {
+    heading: { ne: "चार्ट", en: "Charts" },
+    body: [
+      {
+        // Credit TradingView asks for in place of the logo on each chart (Lightweight Charts, Apache 2.0).
+        ne: "बजारका चार्ट TradingView को Lightweight Charts™ (Apache 2.0 इजाजतपत्र) ले बनाइएका हुन्। TradingView वित्तीय बजार हेर्ने चार्ट प्लेटफर्म हो — https://www.tradingview.com",
+        en: "Market charts are drawn with Lightweight Charts™ by TradingView (Apache 2.0 licence). TradingView is a charting platform for following financial markets — https://www.tradingview.com",
       },
     ],
   },
