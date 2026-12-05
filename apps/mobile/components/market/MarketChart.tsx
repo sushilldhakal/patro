@@ -7,7 +7,9 @@ import { haptics } from "@vedic-patro/ui/motion";
 import { smoothPath } from "@/components/home/smooth-path";
 import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
+import { HAS_WEBVIEW } from "@/lib/open-in-app";
 import { useThemeColors } from "@/lib/theme-context";
+import { TradingViewChart, type ChartPick } from "./TradingViewChart";
 import {
   barSpan,
   bucketCandles,
@@ -73,7 +75,7 @@ export function MarketChart({
   upColor?: string;
   downColor?: string;
   /** The crosshair's O H L C V labels, the candle/line switch and the gesture hint. */
-  copy: { o: string; h: string; l: string; c: string; v: string; candles: string; line: string; hint: string };
+  copy: { o: string; h: string; l: string; c: string; v: string; candles: string; line: string; hint: string; hintTouch: string };
   /** A day's traded volume, as the page prints it. */
   formatVolume?: (v: number) => string;
 }) {
@@ -86,6 +88,8 @@ export function MarketChart({
   const [mode, setMode] = useState<"candle" | "line">(candles ? "candle" : "line");
   const [view, setView] = useState<Window>(() => lastWindow(n, visible));
   const [cross, setCross] = useState<{ x: number; y: number } | null>(null);
+  // The TradingView chart (builds with a web view): what its finger(s) point at.
+  const [pick, setPick] = useState<ChartPick>(null);
   // Two fingers held on the chart: the x of each, for the change between those two days.
   const [range, setRange] = useState<[number, number] | null>(null);
   const fingers = useRef<[number, number]>([0, 0]);
@@ -96,6 +100,7 @@ export function MarketChart({
     setView(lastWindow(n, visible));
     setCross(null);
     setRange(null);
+    setPick(null);
   }, [resetKey, n, visible]);
   // Candles whenever the data has them (Today's ticks have none; a range's days do).
   const hasCandles = !!candles;
@@ -235,15 +240,16 @@ export function MarketChart({
   if (n === 0 || closes.length === 0) return null;
 
   // ── What the header reads: the crosshair's day, else the latest; change over the view ──
-  const from = range ? idxAt(range[0]) : null;
-  const at = range ? idxAt(range[1]) : cross ? idxAt(cross.x) : Math.min(n - 1, Math.max(0, Math.ceil(v.end) - 1));
+  const latest = Math.min(n - 1, Math.max(0, Math.ceil(v.end) - 1));
+  const from = HAS_WEBVIEW ? (pick?.from ?? null) : range ? idxAt(range[0]) : null;
+  const at = HAS_WEBVIEW ? (pick?.at ?? latest) : range ? idxAt(range[1]) : cross ? idxAt(cross.x) : latest;
   const firstShown = Math.max(0, Math.floor(v.start));
   const ref = closes[from ?? firstShown]!;
   const delta = closes[at]! - ref;
   const pct = ref ? (delta / ref) * 100 : 0;
   const tone = delta === 0 ? colors.mutedForeground : delta > 0 ? up : down;
   const sign = delta > 0 ? "+" : delta < 0 ? "−" : "";
-  const day = range ? undefined : candles?.[at];
+  const day = from !== null ? undefined : candles?.[at];
   const lastClose = closes[n - 1]!;
   const lastTone = n > 1 && lastClose < closes[n - 2]! ? down : up;
   const xTicks = [0.08, 0.36, 0.64, 0.92].map((f) => idxAt(f * plotW));
@@ -258,7 +264,7 @@ export function MarketChart({
             {from !== null ? `${labels[from]} → ${labels[at]}` : labels[at]}
           </Text>
           {from !== null ? (
-            <Text className="text-base font-bold tabular-nums text-foreground">
+            <Text className="text-base font-bold tabular-nums text-foreground" numberOfLines={1} adjustsFontSizeToFit>
               {format(closes[from]!)} → {format(closes[at]!)}
             </Text>
           ) : day ? (
@@ -306,6 +312,21 @@ export function MarketChart({
         ) : null}
       </View>
 
+      {HAS_WEBVIEW ? (
+        <TradingViewChart
+          labels={labels}
+          candles={candles}
+          lines={lines ?? [{ color: colors.primary, values: closes }]}
+          mode={mode}
+          visible={visible}
+          height={height}
+          baseline={baseline}
+          up={up}
+          down={down}
+          decimals={decimalsOf(format(lastClose))}
+          onPick={setPick}
+        />
+      ) : (
       <GestureDetector gesture={gesture}>
         <View
           collapsable={false}
@@ -448,9 +469,10 @@ export function MarketChart({
           ) : null}
         </View>
       </GestureDetector>
+      )}
 
       <View className="flex-row items-center justify-between gap-3">
-        <Text className="flex-1 text-xs text-muted-foreground">{copy.hint}</Text>
+        <Text className="flex-1 text-xs text-muted-foreground">{HAS_WEBVIEW ? copy.hintTouch : copy.hint}</Text>
       {candles ? (
         <View className="flex-row rounded-full border border-border bg-card p-0.5">
           {(["candle", "line"] as const).map((m) => (
@@ -487,7 +509,13 @@ export function useMarketChartCopy() {
       candles: t("market.chart_candles"),
       line: t("market.chart_line"),
       hint: t("market.chart_hint"),
+      hintTouch: t("market.chart_hint_touch"),
     }),
     [t],
   );
+}
+
+/** Decimals the page prints a price with (its digits may be Devanagari), for the chart's axis. */
+function decimalsOf(text: string): number {
+  return /\.([0-9०-९]+)\D*$/.exec(text)?.[1]?.length ?? 0;
 }

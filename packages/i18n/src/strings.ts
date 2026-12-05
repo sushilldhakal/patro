@@ -6598,6 +6598,10 @@ export const strings = {
   "market.chart_v": { ne: "मा", en: "V" },
   "market.chart_candles": { ne: "क्यान्डल", en: "Candles" },
   "market.chart_line": { ne: "रेखा", en: "Line" },
+  "market.chart_hint_touch": {
+    ne: "एक औँलाले छुँदा त्यो दिनको भाउ · दुई औँलाले छुँदा बीचको फरक",
+    en: "Touch for a day's price · two fingers for the change between",
+  },
   "market.chart_hint": {
     ne: "दुई औँलाले ठूलो–सानो गर्नुहोस् · तान्नुहोस् · थिचिराख्दा मूल्य देखिन्छ · दुई औँला थिचिराख्दा बीचको फरक · दुई पटक ट्याप गर्दा फर्किन्छ",
     en: "Pinch to zoom · drag to move · hold for the price · hold two fingers for the change between · double-tap to reset",

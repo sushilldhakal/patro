@@ -6,7 +6,7 @@ import * as WebBrowser from "expo-web-browser";
  * The installed build has react-native-webview. OTA updates also reach older builds without
  * it, and opening the reader there would crash, so those keep the system browser sheet.
  */
-const HAS_WEBVIEW = !!(TurboModuleRegistry.get("RNCWebViewModule") ?? NativeModules.RNCWebViewModule);
+export const HAS_WEBVIEW = !!(TurboModuleRegistry.get("RNCWebViewModule") ?? NativeModules.RNCWebViewModule);
 
 /**
  * Opens a link inside the app (app/reader.tsx, our own header like Facebook's link view);
