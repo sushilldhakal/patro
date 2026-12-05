@@ -230,7 +230,7 @@ export function BsCalendarGrid({
                       <Text className={cn(cal.dayNumber, lang === "en" ? "font-num-bold" : "font-num", dayNumClass, dayColorClass)}>{cell.primaryDay}</Text>
                       <Text
                         numberOfLines={isCompact ? ONE_LINE : undefined}
-                        className={cn(isCompact && "shrink", cal.secondaryDate, lang === "en" && "font-num", cell.secondaryNamed ? cal.secondaryDateNamed : cal.secondaryDatePlain, isTablet && "text-sm")}
+                        className={cn(isCompact && "shrink-0", cal.secondaryDate, lang === "en" && "font-num", cell.secondaryNamed ? cal.secondaryDateNamed : cal.secondaryDatePlain, isTablet && "text-sm")}
                       >
                         {clipToCell(isCompact ? cell.secondaryLabelShort : cell.secondaryLabel, col, 0.45)}
                       </Text>
