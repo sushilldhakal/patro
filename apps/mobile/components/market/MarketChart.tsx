@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Svg, { ClipPath, Defs, G, Line, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { withAlpha } from "@vedic-patro/design-tokens";
 import { haptics } from "@vedic-patro/ui/motion";
 import { smoothPath } from "@/components/home/smooth-path";
@@ -86,12 +86,16 @@ export function MarketChart({
   const [mode, setMode] = useState<"candle" | "line">(candles ? "candle" : "line");
   const [view, setView] = useState<Window>(() => lastWindow(n, visible));
   const [cross, setCross] = useState<{ x: number; y: number } | null>(null);
+  // Two fingers held on the chart: the x of each, for the change between those two days.
+  const [range, setRange] = useState<[number, number] | null>(null);
+  const fingers = useRef<[number, number]>([0, 0]);
   const startView = useRef(view);
   const lastIdx = useRef<number | null>(null);
 
   useEffect(() => {
     setView(lastWindow(n, visible));
     setCross(null);
+    setRange(null);
   }, [resetKey, n, visible]);
   // Candles whenever the data has them (Today's ticks have none; a range's days do).
   const hasCandles = !!candles;
@@ -187,6 +191,33 @@ export function MarketChart({
       .runOnJS(true)
       .onStart(begin)
       .onUpdate((e) => setView(zoomWindow(startView.current, live.current.n, e.scale, e.focalX / live.current.plotW)));
+    // Two fingers held still (as in Apple Stocks): the change from one finger's day to the other's.
+    // Moving them before the hold fails this, so a pinch still zooms.
+    let measuring = false;
+    const keep = (touches: { x: number }[]) => {
+      if (touches.length < 2) return;
+      const pw = live.current.plotW;
+      const [a, b] = [touches[0]!.x, touches[1]!.x].map((x) => Math.max(0, Math.min(pw, x)));
+      fingers.current = a! <= b! ? [a!, b!] : [b!, a!];
+      if (measuring) setRange(fingers.current);
+    };
+    const measure = Gesture.Pan()
+      .runOnJS(true)
+      .minPointers(2)
+      .maxPointers(2)
+      .activateAfterLongPress(250)
+      .onTouchesDown((e) => keep(e.allTouches))
+      .onTouchesMove((e) => keep(e.allTouches))
+      .onStart(() => {
+        measuring = true;
+        setCross(null);
+        setRange(fingers.current);
+        haptics.snap();
+      })
+      .onFinalize(() => {
+        measuring = false;
+        setRange(null);
+      });
     const doubleTap = Gesture.Tap()
       .runOnJS(true)
       .numberOfTaps(2)
@@ -198,20 +229,21 @@ export function MarketChart({
     const tap = Gesture.Tap()
       .runOnJS(true)
       .onEnd((e) => (live.current.crossOn ? setCross(null) : showCross(e.x, e.y)));
-    return Gesture.Race(scrub, Gesture.Simultaneous(pinch, pan), Gesture.Exclusive(doubleTap, tap));
+    return Gesture.Race(measure, scrub, Gesture.Simultaneous(pinch, pan), Gesture.Exclusive(doubleTap, tap));
   }, []);
 
   if (n === 0 || closes.length === 0) return null;
 
   // ── What the header reads: the crosshair's day, else the latest; change over the view ──
-  const at = cross ? idxAt(cross.x) : Math.min(n - 1, Math.max(0, Math.ceil(v.end) - 1));
+  const from = range ? idxAt(range[0]) : null;
+  const at = range ? idxAt(range[1]) : cross ? idxAt(cross.x) : Math.min(n - 1, Math.max(0, Math.ceil(v.end) - 1));
   const firstShown = Math.max(0, Math.floor(v.start));
-  const ref = closes[firstShown]!;
+  const ref = closes[from ?? firstShown]!;
   const delta = closes[at]! - ref;
   const pct = ref ? (delta / ref) * 100 : 0;
   const tone = delta === 0 ? colors.mutedForeground : delta > 0 ? up : down;
   const sign = delta > 0 ? "+" : delta < 0 ? "−" : "";
-  const day = candles?.[at];
+  const day = range ? undefined : candles?.[at];
   const lastClose = closes[n - 1]!;
   const lastTone = n > 1 && lastClose < closes[n - 2]! ? down : up;
   const xTicks = [0.08, 0.36, 0.64, 0.92].map((f) => idxAt(f * plotW));
@@ -223,9 +255,13 @@ export function MarketChart({
       <View className="min-h-12 flex-row items-end justify-between gap-3">
         <View className="flex-1">
           <Text className="text-xs text-muted-foreground" numberOfLines={1}>
-            {labels[at]}
+            {from !== null ? `${labels[from]} → ${labels[at]}` : labels[at]}
           </Text>
-          {day ? (
+          {from !== null ? (
+            <Text className="text-base font-bold tabular-nums text-foreground">
+              {format(closes[from]!)} → {format(closes[at]!)}
+            </Text>
+          ) : day ? (
             <View className="flex-row flex-wrap gap-x-3">
               {(
                 [
@@ -335,6 +371,18 @@ export function MarketChart({
 
                 {/* The latest price, across the plot, as trading apps mark it. */}
                 <Line x1={0} x2={plotW} y1={yOf(lastClose)} y2={yOf(lastClose)} stroke={lastTone} strokeDasharray="2 4" strokeWidth={1} />
+
+                {from !== null ? (
+                  <G>
+                    <Rect x={xOf(from)} y={PAD_TOP} width={Math.max(1, xOf(at) - xOf(from))} height={priceBottom - PAD_TOP} fill={tone} fillOpacity={0.12} />
+                    {[from, at].map((i, k) => (
+                      <G key={k}>
+                        <Line x1={xOf(i)} x2={xOf(i)} y1={PAD_TOP} y2={height - AXIS_H} stroke={tone} strokeWidth={1.5} />
+                        <Circle cx={xOf(i)} cy={yOf(closes[i]!)} r={4.5} fill={tone} stroke={colors.background} strokeWidth={2} />
+                      </G>
+                    ))}
+                  </G>
+                ) : null}
 
                 {cross ? (
                   <G>

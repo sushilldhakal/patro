@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { authFetch } from "@vedic-patro/api-client";
@@ -9,6 +9,10 @@ import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useThemeColors } from "@/lib/theme-context";
 import { APP_VERSION } from "@/lib/store-links";
+
+/** An address a reply can reach: not the stand-in an Apple sign-in without an email gets. */
+const replyable = (e: string | null | undefined) =>
+  !!e && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && !e.endsWith("@users.vedicpatro.com");
 
 /**
  * "Send feedback": a message typed in the app, mailed to us by the server (no mail app opens).
@@ -21,6 +25,10 @@ export function FeedbackSheet({ open, onClose }: { open: boolean; onClose: () =>
   const { user } = useAuth();
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
+  // A signed-in reader's own address is filled in each time the sheet opens; they can still change it.
+  useEffect(() => {
+    if (open && replyable(user?.email)) setEmail((e) => e || user!.email);
+  }, [open, user]);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const close = () => {
     if (state === "sent") setMessage("");
@@ -34,7 +42,7 @@ export function FeedbackSheet({ open, onClose }: { open: boolean; onClose: () =>
         method: "POST",
         body: JSON.stringify({
           message: message.trim(),
-          email: (email.trim() || user?.email) ?? null,
+          email: email.trim(),
           app_version: APP_VERSION,
           platform: Platform.OS,
         }),
@@ -45,7 +53,8 @@ export function FeedbackSheet({ open, onClose }: { open: boolean; onClose: () =>
     }
   };
   const sent = state === "sent";
-  const disabled = !sent && (state === "sending" || message.trim().length < 3);
+  // We can't answer without an address, so one is needed before sending.
+  const disabled = !sent && (state === "sending" || message.trim().length < 3 || !replyable(email.trim()));
   const input = "rounded-xl border border-border bg-background px-3 text-base text-foreground";
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
@@ -85,8 +94,7 @@ export function FeedbackSheet({ open, onClose }: { open: boolean; onClose: () =>
                   textAlignVertical="top"
                   className={`${input} min-h-28 py-3`}
                 />
-                {user ? null : (
-                  <TextInput
+                <TextInput
                     value={email}
                     onChangeText={setEmail}
                     placeholder={t("ui.more.feedback_email")}
@@ -94,9 +102,10 @@ export function FeedbackSheet({ open, onClose }: { open: boolean; onClose: () =>
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoCorrect={false}
+                    textContentType="emailAddress"
+                    autoComplete="email"
                     className={`${input} h-11`}
                   />
-                )}
                 {state === "failed" ? (
                   <Text className="text-sm text-danger" style={nepaliTextStyle(13)}>
                     {t("ui.more.feedback_failed")}

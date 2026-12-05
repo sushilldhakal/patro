@@ -38,6 +38,19 @@ impl Accounts {
         html: &str,
         ics: Option<(&str, &str)>,
     ) {
+        self.send_with(to, subject, text, html, ics, None).await;
+    }
+
+    /// `reply`: who a reply goes to instead of the configured Reply-To (the feedback's sender).
+    async fn send_with(
+        &self,
+        to: &str,
+        subject: &str,
+        text: &str,
+        html: &str,
+        ics: Option<(&str, &str)>,
+        reply: Option<&str>,
+    ) {
         let Some(smtp) = self.config.smtp.clone() else {
             tracing::warn!("[email disabled] To: {to} | Subject: {subject}\n{text}");
             return;
@@ -49,7 +62,10 @@ impl Accounts {
             return;
         };
         builder = builder.from(f).to(t);
-        if let Some(reply) = smtp.reply_to.as_deref().and_then(|r| r.parse().ok()) {
+        if let Some(reply) = reply
+            .or(smtp.reply_to.as_deref())
+            .and_then(|r| r.parse().ok())
+        {
             builder = builder.reply_to(reply);
         }
         let mut alternative = MultiPart::alternative()
@@ -185,7 +201,8 @@ impl Accounts {
             escape(context),
             escape(message).replace('\n', "<br>")
         );
-        self.send(&to, "Vedic Patro app feedback", &text, &html, None)
+        // Reply goes straight to the reader who wrote it.
+        self.send_with(&to, "Vedic Patro app feedback", &text, &html, None, from)
             .await;
     }
 
