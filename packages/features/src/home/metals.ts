@@ -105,6 +105,7 @@ function useMetals() {
       .map((d) => ({ date: day(d.date), tola: rs(tolaOf(d, id)), tenGram: rs(tenGramOf(d, id)) }));
   const chart = (id: MetalId) => ({
     labels: days.map((d) => day(d.date)),
+    dates: days.map((d) => d.date),
     values: days.map((d) => tolaOf(d, id)),
     format: (v: number) => rs(v),
   });
@@ -124,7 +125,7 @@ export function useMetalDetail(id: MetalId): {
   card: MetalCardView | null;
   rows: MetalRowView[];
   /** Price per tola, oldest first, for the chart. */
-  chart: { labels: string[]; values: number[]; format: (v: number) => string };
+  chart: { labels: string[]; dates: string[]; values: number[]; format: (v: number) => string };
 } {
   const m = useMetals();
   return { copy: m.copy, status: m.status, card: m.card(id), rows: m.rows(id), chart: m.chart(id) };

@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { space } from "@vedic-patro/design-tokens";
-import { useMetalDetail, type MetalId } from "@vedic-patro/features/home";
+import { RANGE_DAYS, countSince, useMetalDetail, type MetalId, type NepseRange } from "@vedic-patro/features/home";
 import { BackHeader } from "@/components/home/BackHeader";
 import { useNavBottomPadding, PAGE_HORIZONTAL_PADDING } from "@/lib/mobile-nav";
 import { MetalPriceLines } from "@/components/home/MarketCards";
-import { RateChart } from "@/components/home/RateChart";
+import { MarketChart, useMarketChartCopy } from "@/components/market/MarketChart";
+import { RangeTabs } from "@/components/market/RangeTabs";
 import { RateTable } from "@/components/home/RateTable";
 import { StarButton } from "@/components/market/MarketParts";
 import { metalTint } from "@/components/home/TintCard";
@@ -15,14 +16,17 @@ import { Text } from "@/components/ui/Text";
 import { useThemeColors } from "@/lib/theme-context";
 import { useLocale } from "@/lib/i18n";
 
+/** Gold and silver are published once a day, about a year back. */
+const METAL_RANGES: NepseRange[] = ["1W", "1M", "6M", "1Y"];
+
 /** One metal: today's price per tola and per 10 grams, then every published day. */
 export default function MetalScreen() {
   const { metal } = useLocalSearchParams<{ metal: string }>();
   const id: MetalId = metal === "silver" || metal === "gold22" ? metal : "gold";
   const page = useMetalDetail(id);
   const { t } = useLocale();
-  const [rangeDays, setRangeDays] = useState(90);
-  const from = Math.max(0, page.chart.labels.length - rangeDays);
+  const [range, setRange] = useState<NepseRange>("6M");
+  const chartCopy = useMarketChartCopy();
   const colors = useThemeColors();
   const navBottom = useNavBottomPadding(false);
   const title = page.card?.name ?? page.copy.title;
@@ -62,35 +66,21 @@ export default function MetalScreen() {
               {page.copy.history}
             </Text>
             <View className="gap-3 rounded-2xl border border-border bg-card p-3">
-              <View className="flex-row gap-2">
-                {page.copy.ranges.map((r) => (
-                  <Pressable
-                    key={r.days}
-                    onPress={() => setRangeDays(r.days)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: r.days === rangeDays }}
-                    className={`rounded-full px-3 py-1 ${r.days === rangeDays ? "bg-secondary" : "bg-muted"}`}
-                  >
-                    <Text
-                      className={`text-sm font-semibold ${r.days === rangeDays ? "text-secondary-foreground" : "text-muted-foreground"}`}
-                    >
-                      {r.label}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-              <RateChart
-                labels={page.chart.labels.slice(from)}
+              <MarketChart
+                labels={page.chart.labels}
                 format={page.chart.format}
-                series={[
+                lines={[
                   {
                     label: page.copy.tola,
-                    values: page.chart.values.slice(from),
-                    color:
-                      id === "silver" ? colors.mutedForeground : metalTint(id),
+                    values: page.chart.values,
+                    color: id === "silver" ? colors.mutedForeground : metalTint(id),
                   },
                 ]}
+                visible={countSince(page.chart.dates, RANGE_DAYS[range])}
+                resetKey={`${id}:${range}`}
+                copy={chartCopy}
               />
+              <RangeTabs ranges={METAL_RANGES} value={range} onChange={setRange} />
             </View>
             <RateTable
               head={[page.copy.date, page.copy.tola, page.copy.tenGram]}

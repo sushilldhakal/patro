@@ -4,6 +4,7 @@
  */
 import { formatBsCivilIsoLong } from "@vedic-patro/domain/calendar/bs-calendar";
 import { formatPatroCivilDayLabel } from "@vedic-patro/domain/calendar/patro-headline-subtitle";
+import { useCallback } from "react";
 import { useCalendarSystem, useLocale } from "@vedic-patro/i18n/react";
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -12,8 +13,20 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 export function useMarketDate(): (iso: string) => string {
   const { lang, digits } = useLocale();
   const { calendar } = useCalendarSystem();
-  return (iso) => {
-    if (!ISO_DAY.test(iso)) return digits(iso);
-    return calendar === "bs" ? formatBsCivilIsoLong(iso, lang, digits) : formatPatroCivilDayLabel(iso, lang, digits);
-  };
+  // Stable while the language and calendar are, so lists of years of days are labelled once.
+  return useCallback(
+    (iso: string) => {
+      if (!ISO_DAY.test(iso)) return digits(iso);
+      return calendar === "bs" ? formatBsCivilIsoLong(iso, lang, digits) : formatPatroCivilDayLabel(iso, lang, digits);
+    },
+    [calendar, lang, digits],
+  );
+}
+
+/** How many of `isoDays` (oldest first) fall in the last `days` calendar days up to the latest one. */
+export function countSince(isoDays: string[], days: number): number {
+  const last = isoDays.at(-1);
+  if (!last || !Number.isFinite(days)) return isoDays.length;
+  const from = new Date(Date.parse(`${last}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
+  return isoDays.filter((d) => d >= from).length;
 }
