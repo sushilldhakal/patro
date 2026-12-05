@@ -1,4 +1,5 @@
 import { NowHero } from "@vedic-patro/ui/kit/panchanga";
+import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAdhikMaasPage, type AdhikMaasView } from "@vedic-patro/features/adhik-maas";
@@ -6,24 +7,21 @@ import { usePatroYearBrowse } from "@vedic-patro/features/patro-date";
 import { panchakClasses as pc } from "@vedic-patro/design-tokens/classes/panchak-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { adhikMaasClasses as a } from "@vedic-patro/design-tokens/classes/adhik-maas-classes";
-import { AppNavIcon } from "@/components/icons/AppNavIcon";
 import { AppShell } from "@/components/AppShell";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageTabs } from "@/components/navigation/PageTabs";
 import { PatroYearNavBlock } from "@/components/patro-date/PatroYearNavBlock";
+import { useLocale } from "@/lib/i18n";
 import { Text } from "@/components/ui/Text";
 import { LoadingState } from "@/components/ui/States";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { patroNoteBox } from "@/lib/patro-classes";
 import { useBreakpoint } from "@/lib/responsive";
-import { useThemeColors } from "@/lib/theme-context";
-import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 
-/** Adhik (mala) maas — the app's drawing of `useAdhikMaasPage` (@vedic-patro/features). */
+/** Malamas: the year's adhik months and its kshaya month, a tab each (`useAdhikMaasPage`, @vedic-patro/features). */
 export default function AdhikMaasScreen() {
-  const colors = useThemeColors();
+  const { t } = useLocale();
   const router = useRouter();
   const { width } = useBreakpoint();
-  const { location, setLocation } = usePanchangaLocation();
   // The home notice opens a BS year (?year=2085); otherwise the reader's own era.
   const params = useLocalSearchParams<{ year?: string }>();
   const linkedYear = Number(params.year);
@@ -32,32 +30,48 @@ export default function AdhikMaasScreen() {
   const { era, setEra, year, setYear } = usePatroYearBrowse(linked ? { year: linkedYear } : undefined, {
     era: linked ? "bs" : null,
   });
-  const page = useAdhikMaasPage({ year, era });
+  const [tab, setTab] = useState<"adhik" | "kshaya">("adhik");
+  const page = useAdhikMaasPage({ year, era, kshayaYears: tab === "kshaya" });
   const nearbyWidth = width >= 640 ? "19%" : "48%";
+  const view =
+    tab === "adhik"
+      ? {
+          ...page.copy,
+          months: page.months.map((m) => ({ ...m, note: m.nijNote })),
+          yearsTitle: page.copy.nearbyTitle,
+          years: page.nearby,
+          learn: page.learn,
+          observe: page.observe,
+        }
+      : {
+          ...page.copy,
+          ...page.kshayaCopy,
+          months: page.kshayaMonths.map((m) => ({ ...m, note: m.adhikNote })),
+          years: page.kshayaYears,
+          learn: page.kshayaLearn,
+          observe: page.kshayaObserve,
+        };
 
   return (
-    <AppShell title="" showHeader={false}>
-
-      <PatroYearNavBlock
-        className="mb-0"
-        era={era}
-        onEraChange={setEra}
-        year={year}
-        onYearChange={setYear}
-        location={location}
-        onLocationChange={setLocation}
+    <AppShell title={t("adhik_page.malamas")} showHeader={false}>
+      <PageTabs
+        options={[
+          { key: "adhik", label: t("adhik_page.tab_adhik"), navIcon: "calendar-plus", active: tab === "adhik", onPress: () => setTab("adhik") },
+          { key: "kshaya", label: t("adhik_page.tab_kshaya"), navIcon: "calendar-x", active: tab === "kshaya", onPress: () => setTab("kshaya") },
+        ]}
       />
-      {page.hero ? <NowHero hero={page.hero} /> : null}
+      <PatroYearNavBlock className="mb-0" era={era} onEraChange={setEra} year={year} onYearChange={setYear} place={false} />
+      {tab === "adhik" && page.hero ? <NowHero hero={page.hero} /> : null}
 
       <View className={cn(patroNoteBox, "mt-4")}>
         <Text className={pc.introText} style={nepaliTextStyle()}>
-          {page.copy.intro}
+          {view.intro}
         </Text>
       </View>
 
       <View className={cn(pc.windows, "mt-4")}>
         <Text className={pc.sectionTitle} style={nepaliTextStyle()}>
-          {page.copy.resultTitle}
+          {view.resultTitle}
         </Text>
         {!page.supported ? (
           <Text className={pc.noData} style={nepaliTextStyle()}>
@@ -69,31 +83,24 @@ export default function AdhikMaasScreen() {
           <Text className={pc.errorText} style={nepaliTextStyle()}>
             {page.copy.error}
           </Text>
-        ) : !page.months.length ? (
+        ) : !view.months.length ? (
           <View className={pc.periodCard}>
             <Text className={pc.noData} style={nepaliTextStyle()}>
-              {page.copy.none}
+              {view.none}
             </Text>
           </View>
         ) : (
-          page.months.map((m) => <AdhikCard key={m.key} month={m} bsLabel={page.copy.bsLabel} adLabel={page.copy.adLabel} />)
+          view.months.map((m) => <MonthCard key={m.key} month={m} bsLabel={page.copy.bsLabel} adLabel={page.copy.adLabel} />)
         )}
-        {page.kshaya ? (
-          <View className={patroNoteBox}>
-            <Text className={pc.introText} style={nepaliTextStyle()}>
-              {page.kshaya}
-            </Text>
-          </View>
-        ) : null}
       </View>
 
-      {page.nearby.length ? (
+      {view.years.length ? (
         <View className={cn(pc.panel, "mt-4")}>
           <Text className={pc.panelTitleSpaced} style={nepaliTextStyle()}>
-            {page.copy.nearbyTitle}
+            {view.yearsTitle}
           </Text>
           <View className={a.nearbyGrid}>
-            {page.nearby.map((y) => (
+            {view.years.map((y) => (
               <Pressable
                 key={y.year}
                 onPress={() => setYear(y.year)}
@@ -116,9 +123,9 @@ export default function AdhikMaasScreen() {
 
       <View className={cn(pc.panelLearn, "mt-4")}>
         <Text className={pc.panelTitle} style={nepaliTextStyle()}>
-          {page.copy.learnTitle}
+          {view.learnTitle}
         </Text>
-        {page.learn.map((block) => (
+        {view.learn.map((block) => (
           <View key={block.key}>
             <Text className={pc.learnHeading} style={nepaliTextStyle()}>
               {block.title}
@@ -137,11 +144,11 @@ export default function AdhikMaasScreen() {
 
       <View className={cn(pc.panel, "mt-4")}>
         <Text className={pc.panelTitleSpaced} style={nepaliTextStyle()}>
-          {page.copy.observeTitle}
+          {view.observeTitle}
         </Text>
         <View className={pc.prohibitedList}>
-          {page.observe.map((item, i) => (
-            <View key={item.key} className={cn(pc.prohibitedItem, i === page.observe.length - 1 && "border-b-0 pb-0")}>
+          {view.observe.map((item, i) => (
+            <View key={item.key} className={cn(pc.prohibitedItem, i === view.observe.length - 1 && "border-b-0 pb-0")}>
               <Text className={pc.itemTitle} style={nepaliTextStyle()}>
                 {item.title}
               </Text>
@@ -156,7 +163,8 @@ export default function AdhikMaasScreen() {
   );
 }
 
-function AdhikCard({ month, bsLabel, adLabel }: { month: AdhikMaasView; bsLabel: string; adLabel: string }) {
+/** A lunar month's name, length and BS and AD span. */
+function MonthCard({ month, bsLabel, adLabel }: { month: Omit<AdhikMaasView, "nijNote"> & { note: string }; bsLabel: string; adLabel: string }) {
   const { width } = useBreakpoint();
   return (
     <View className={pc.periodCard}>
@@ -185,9 +193,11 @@ function AdhikCard({ month, bsLabel, adLabel }: { month: AdhikMaasView; bsLabel:
           </View>
         ))}
       </View>
-      <Text className={pc.duration} style={nepaliTextStyle()}>
-        {month.nijNote}
-      </Text>
+      {month.note ? (
+        <Text className={pc.duration} style={nepaliTextStyle()}>
+          {month.note}
+        </Text>
+      ) : null}
     </View>
   );
 }

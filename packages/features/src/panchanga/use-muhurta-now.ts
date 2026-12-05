@@ -1,3 +1,4 @@
+import { formatClockNepali } from "@vedic-patro/domain/panchanga/panchanga-format";
 /**
  * The panchanga "moment now" card and the time-based reading banner, shared
  * by the website's and the app's `components/panchanga/MuhurtaNowPanel.tsx`
@@ -7,6 +8,7 @@
  */
 import type { PanchangaDay } from "@vedic-patro/api-client";
 import { formatBsDateLong } from "@vedic-patro/domain/calendar/bs-calendar";
+import { addDaysCivilIso } from "@vedic-patro/domain/calendar/patro-day";
 import { windowLabel } from "@vedic-patro/read-models/panchanga/muhurta-now";
 import { parseAdStr } from "@vedic-patro/domain/panchanga/panchanga-year-page";
 import { useLocale } from "@vedic-patro/i18n/react";
@@ -29,7 +31,7 @@ export function useMuhurtaNow({ p, clock }: { p: PanchangaDay; clock?: string })
   const instantTime = instantLabel ? (instantLabel.split(" ")[1] ?? instantLabel) : "";
   return {
     title: t("panchanga.muhurta_now.title"),
-    instant: instantLabel ? t("ui.panchanga.status_at_instanttime", { instantTime: digits(instantTime) }) : null,
+    instant: instantLabel ? t("ui.panchanga.status_at_instanttime", { instantTime: formatClockNepali(instantTime) ?? digits(instantTime) }) : null,
     rows: labels.map(({ key, label }) => {
       const block = now[key];
       const active = !!block?.active;
@@ -43,19 +45,21 @@ export function useEphemerisModeBanner({ p, clock, viewedDateAd }: { p?: Panchan
   const time = p?.query_instant_local?.split(" ")[1] ?? clock;
   const viewedAd = viewedDateAd ?? p?.query_instant_local?.split(" ")[0];
   const viewedDateLabel = viewedAd ? formatBsDateLong(parseAdStr(viewedAd), lang, digits) : null;
+  // Before sunrise the Vedic day is still the previous date's: it was named as the viewed date itself.
+  const vedicDayLabel = viewedAd ? formatBsDateLong(parseAdStr(addDaysCivilIso(viewedAd, -1)), lang, digits) : null;
   const body: MuhurtaTextRun[] = time
     ? lang === "en"
       ? [
           { text: "Tithi, nakshatra, yoga and karana from the actual planetary positions at " },
-          { text: digits(time), mono: true },
+          { text: formatClockNepali(time, lang) ?? digits(time), mono: true },
           { text: ". Based on precise sky calculations, so it may differ slightly from printed theoretical patros." },
         ]
-      : [{ text: digits(time), mono: true }, { text: t("ui.panchanga.x_324ebf10") }]
+      : [{ text: formatClockNepali(time, lang) ?? digits(time), mono: true }, { text: t("ui.panchanga.x_324ebf10") }]
     : [{ text: t("panchanga.muhurta_now.ephemeris_no_time") }];
   if (p?.before_sunrise_of_civil_day) {
     body.push({
       text: viewedDateLabel
-        ? t("ui.panchanga.this_time_is_before_sunrise_on", { viewedDateLabel, viewedDateLabel2: viewedDateLabel })
+        ? t("ui.panchanga.this_time_is_before_sunrise_on", { viewedDateLabel, viewedDateLabel2: vedicDayLabel ?? viewedDateLabel })
         : t("panchanga.muhurta_now.before_sunrise_generic"),
     });
   }

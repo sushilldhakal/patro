@@ -7,6 +7,7 @@ pub mod catalog;
 pub mod client_data;
 pub mod day;
 pub mod events;
+pub mod family;
 pub mod festivals;
 pub mod generate;
 pub mod gochar;

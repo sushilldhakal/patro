@@ -4,7 +4,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   View,
   type PressableProps,
   type ScrollViewInstance,
@@ -19,7 +18,6 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { cssInterop } from "nativewind";
-import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient as ExpoLinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
@@ -49,11 +47,12 @@ import {
   WindArrow,
 } from "@vedic-patro/ui/kit/weather";
 import { Sheet } from "@vedic-patro/ui";
+import { BackButton } from "@/components/navigation/BackButton";
 import { Text } from "@/components/ui/Text";
 import { locateDevice } from "@/components/panchanga/locate-device";
 import { AddFlow, PlacesScreen, PressScale, placesStorage } from "@/components/weather/WeatherPlacesScreen";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import { useBreakpoint } from "@/lib/responsive";
+import { useBreakpoint, useContentWidth } from "@/lib/responsive";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { useTheme } from "@/lib/theme-context";
 import { usePageRefreshControl } from "@/components/ui/PageRefreshControl";
@@ -122,7 +121,7 @@ function Facts({
   wide: boolean;
 }) {
   return (
-    <View className={cn(wc.detailBlock, wide && "flex-1 border-b-0")}>
+    <View className={cn(wc.detailBlock, "px-2.5", wide && "flex-1 border-b-0")}>
       <Text className={wc.detailTitle} style={nepaliTextStyle()}>
         {title}
       </Text>
@@ -135,25 +134,15 @@ function Facts({
 
 /** The sky: back, place (tap to change), now. Runs under the status bar like a weather app's header. */
 function Hero({ page, top }: { page: WeatherPage; top: number }) {
-  const router = useRouter();
   const { isTablet } = useBreakpoint();
   const now = page.now;
-  const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   return (
     <View style={{ paddingTop: top }}>
       <Sky daylight={page.now?.daylight ?? 0} />
       <View className={wc.band}>
         <View className={cn("flex-row", wc.topBar)}>
-          <PressScale
-            accessibilityRole="button"
-            accessibilityLabel={page.copy.back}
-            onPress={back}
-            hitSlop={8}
-            className="size-11 items-center justify-center"
-          >
-            <UiIcon name="arrow-left" size={24} tone="onBrand" />
-          </PressScale>
+          <BackButton bare />
           <PressScale
             accessibilityRole="button"
             accessibilityLabel={page.copy.changePlace}
@@ -188,7 +177,7 @@ function Hero({ page, top }: { page: WeatherPage; top: number }) {
         {now ? (
           // Two columns, so the sky is short: the temperature, feels-like and low/high on the left;
           // the icon, condition, rain and air quality on the right.
-          <Animated.View className={cn("flex-row", wc.heroBody)}>
+          <Animated.View className={cn("flex-row", wc.heroBody, "px-2.5")}>
             <View className="gap-3">
               <View>
                 <Text className={cn(wc.heroTemp, ON_SKY)}>{now.temperature}</Text>
@@ -223,7 +212,7 @@ function Hero({ page, top }: { page: WeatherPage; top: number }) {
             </View>
           </Animated.View>
         ) : (
-          <View className="px-5 pb-10 pt-6">
+          <View className="px-2.5 pb-10 pt-6">
             <Text
               className={
                 page.status === "error" ? "text-base text-danger" : cn(wc.heroFeels, ON_SKY)
@@ -255,7 +244,7 @@ function Today({ page }: { page: WeatherPage }) {
           wc.band,
           "flex-row active:bg-muted",
           wc.heroToggle,
-          "border-t-0",
+          "border-t-0 px-2.5",
         )}
       >
         <Text className={wc.heroToggleText} style={nepaliTextStyle()}>
@@ -417,7 +406,7 @@ function Hourly({ page }: { page: WeatherPage }) {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="gap-2 px-4 py-4"
+        contentContainerClassName="gap-2 px-2.5 py-4"
         accessibilityRole="tablist"
       >
         {page.filters.map((f) => (
@@ -522,7 +511,7 @@ function Hourly({ page }: { page: WeatherPage }) {
 
 function Daily({ page }: { page: WeatherPage }) {
   const { isNarrow, isTablet } = useBreakpoint();
-  const { width: windowWidth } = useWindowDimensions();
+  const windowWidth = useContentWidth();
   // Under this the opened day's sections stack in one column.
   const oneColumn = windowWidth < 360;
   const { copy } = page;
@@ -530,7 +519,7 @@ function Daily({ page }: { page: WeatherPage }) {
     <View className="border-b border-border bg-card">
       <View className={wc.band}>
         <Text
-          className={cn("px-4 pb-2 pt-5", wc.sectionTitle)}
+          className={cn("px-2.5 pb-2 pt-5", wc.sectionTitle)}
           style={nepaliTextStyle()}
         >
           {copy.dailyTitle}
@@ -546,7 +535,7 @@ function Daily({ page }: { page: WeatherPage }) {
                 className={cn(
                   "flex-row active:bg-muted",
                   wc.dayRow,
-                  "gap-1.5 px-3",
+                  "gap-1.5 px-2.5",
                 )}
               >
                 <Text
@@ -602,7 +591,7 @@ function Daily({ page }: { page: WeatherPage }) {
                 <Animated.View
                   entering={FadeIn.duration(200)}
                   exiting={FadeOut.duration(150)}
-                  className={wc.dayPanel}
+                  className={cn(wc.dayPanel, "px-2.5")}
                 >
                   <Text className={wc.dayPanelDate} style={nepaliTextStyle()}>
                     {d.weekday} · {d.dateLabel}
@@ -742,7 +731,7 @@ function PlacePage({ page }: { page: WeatherPage }) {
             <Today page={page} />
             <Hourly page={page} />
             <Daily page={page} />
-            <View className={cn(wc.band, wc.footer, "px-4")}>
+            <View className={cn(wc.band, wc.footer, "px-2.5")}>
               {[
                 [copy.updatedTitle, copy.updated],
                 [copy.locationTitle, copy.locationNote],
@@ -792,7 +781,7 @@ function pageAt(page: WeatherPage, i: number): WeatherPage {
  */
 export default function WeatherScreen() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const { location } = usePanchangaLocation();
   const page = useWeatherPage({
     location,

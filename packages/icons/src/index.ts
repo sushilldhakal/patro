@@ -26,9 +26,11 @@ export const FEATURE_ICON = {
   rashifal: "sun",
   "panchanga-year": "chart-pie",
   vastu: "compass",
+  banshabali: "network",
   learn: "book-open",
   documents: "book-marked",
   shanti: "flower-2",
+  yantra: "triangle",
   more: "ellipsis",
   // Patro
   holidays: "calendar-heart",

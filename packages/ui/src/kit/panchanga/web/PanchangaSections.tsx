@@ -30,6 +30,8 @@ import { panchangaCardGrid, panchangaSectionNote } from "@vedic-patro/design-tok
 import { panchangaPageClasses } from "@vedic-patro/design-tokens/classes/panchanga-page-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { NavataraBalamCardGrid } from "./NavataraBalamCardGrid";
+import { NowAccordion } from "./MuhurtaBoard";
+import { usePanchangaLayoutCopy } from "@vedic-patro/features/panchanga-drawing";
 import { CalendarMoonPhaseIcon } from "./CalendarMoonPhaseIcon";
 
 const sc = panchangaPageClasses.sections;
@@ -386,30 +388,37 @@ function SaitBlock({ row }: { row: NonNullable<DinVishesh["festivals"][number]["
 }
 
 /** दिन विशेष: one card per festival (what, when, how, sait), then the day's other markers. */
-export function DinVisheshSection({ p }: { p: PanchangaDay }) {
+/** दिन विशेष. `accordion`: a closed heading naming the day's festivals, the full detail on open. */
+export function DinVisheshSection({ p, accordion = false }: { p: PanchangaDay; accordion?: boolean }) {
   const day = useDinVisheshSection(p);
+  const title = usePanchangaLayoutCopy().sectionTitle("sections.special_observances");
   if (day.empty) return null;
 
-  return (
-    <PanchangaSection titleKey="sections.special_observances">
+  const list = (
       <div className={sc.festivalList}>
         {day.festivals.map((f) => (
-          <article key={f.id} className={sc.festivalCard}>
-            <div className={sc.festivalHead}>
-              <h3 className={sc.festivalName}>{f.name}</h3>
-              {f.holiday ? <span className={sc.festivalBadge}>{day.copy.holiday}</span> : null}
+          <article key={f.id} className="overflow-hidden rounded-2xl border border-danger/25 bg-danger/5">
+            <div className="flex flex-col gap-1.5 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="m-0 min-w-0 flex-1 text-xl font-extrabold leading-snug text-danger">{f.name}</h3>
+                {f.holiday ? <span className="shrink-0 rounded-full bg-danger px-2.5 py-0.5 text-xs font-bold text-background">{day.copy.holiday}</span> : null}
+              </div>
+              {f.when ? <p className="m-0 text-sm font-semibold text-foreground">{f.when}</p> : null}
+              {f.about ? <p className="m-0 text-sm text-muted-foreground">{f.about}</p> : null}
             </div>
-            {f.when ? <p className={sc.festivalWhen}>{f.when}</p> : null}
-            {f.about ? <p className={sc.festivalAbout}>{f.about}</p> : null}
-            {f.sait ? <SaitBlock row={f.sait} /> : null}
+            {f.sait ? (
+              <div className="border-t border-danger/15 bg-card px-4 py-3">
+                <SaitBlock row={f.sait} />
+              </div>
+            ) : null}
             {f.steps.length ? (
-              <div className={sc.festivalSteps}>
-                <p className={sc.festivalSubheading}>{day.copy.vidhi}</p>
-                <ol className={sc.festivalSteps}>
+              <div className="flex flex-col gap-2 border-t border-danger/15 bg-card px-4 py-3">
+                <p className="m-0 text-sm font-bold text-foreground">{day.copy.vidhi}</p>
+                <ol className="m-0 flex list-none flex-col gap-2 p-0">
                   {f.steps.map((step) => (
-                    <li key={step.key} className={sc.festivalStep}>
-                      <span className={sc.festivalStepNumber}>{step.number}</span>
-                      <span className={sc.festivalStepText}>{step.text}</span>
+                    <li key={step.key} className="flex gap-2.5">
+                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-danger/10 font-num text-xs font-bold text-danger">{step.number}</span>
+                      <span className="min-w-0 flex-1 text-sm text-foreground">{step.text}</span>
                     </li>
                   ))}
                 </ol>
@@ -436,7 +445,13 @@ export function DinVisheshSection({ p }: { p: PanchangaDay }) {
           </div>
         ) : null}
       </div>
-    </PanchangaSection>
+  );
+  if (!accordion) return <PanchangaSection titleKey="sections.special_observances">{list}</PanchangaSection>;
+  const names = day.festivals.map((f) => f.name).join(" · ");
+  return (
+    <NowAccordion title={title} summary={names ? <span className="text-sm font-semibold text-foreground">{names}</span> : undefined}>
+      {list}
+    </NowAccordion>
   );
 }
 

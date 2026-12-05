@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { chooseClockStyle, useClockStyle } from "@/lib/clock-pref";
 import { useTheme } from "next-themes";
 import { useAyanamshaMode } from "@vedic-patro/features/kundali";
 import { useCalculationSystem, useCalendarSystem, useLocale } from "@vedic-patro/i18n/react";
@@ -15,11 +16,17 @@ export function LanguageCalendarSection() {
   const { system, setSystem } = useCalculationSystem();
   const [ayanamsha, setAyanamsha] = useAyanamshaMode();
   const language = lang === "en" ? "en" : "ne";
+  const clock = useClockStyle();
   return (
     <div className={accountClasses.settingsStack}>
       <ChoiceGroup label={t("ui.settings.language")}>
         <Choice label={t("switch_to_nepali")} active={language === "ne"} onPress={() => void setLang("ne")} />
         <Choice label={t("switch_to_english")} active={language === "en"} onPress={() => void setLang("en")} />
+      </ChoiceGroup>
+
+      <ChoiceGroup label={t("ui.settings.clock")}>
+        <Choice label={t("ui.settings.clock_12")} active={clock === "12"} onPress={() => chooseClockStyle("12")} />
+        <Choice label={t("ui.settings.clock_24")} active={clock !== "12"} onPress={() => chooseClockStyle("24")} />
       </ChoiceGroup>
 
       <ChoiceGroup label={t("calendar_system.label")}>

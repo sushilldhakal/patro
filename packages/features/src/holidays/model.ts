@@ -31,6 +31,8 @@ export type HolidayRow = {
   days: string;
   type: string;
   isPublic: boolean;
+  /** Every name the festival goes by (Nepali, English, its id), for search in either language. */
+  search: string;
   /** Raw values the sort compares (dates as ISO, days as numbers). */
   sortValues: Record<HolidayColumnKey, string | number>;
 };
@@ -76,6 +78,7 @@ export function toHolidayRow(item: Holiday | Festival, lang: Lang, index: number
     days: formatLocaleDigits(days, lang),
     type: typeLabelText,
     isPublic,
+    search: [item.name_en, item.name_ne, String(item.id ?? "").replace(/[-_]+/g, " ")].filter(Boolean).join(" "),
     sortValues: { name, bsDate: start, adDate: start, days, type: typeLabelText, isPublic: isPublic ? 1 : 0 },
   };
 }
@@ -84,7 +87,7 @@ export function toHolidayRow(item: Holiday | Festival, lang: Lang, index: number
 export function filterHolidayRows(rows: readonly HolidayRow[], query: string): HolidayRow[] {
   const q = query.trim().toLowerCase();
   if (!q) return [...rows];
-  return rows.filter((r) => [r.name, r.bsDate, r.adDate, r.days, r.type].join(" ").toLowerCase().includes(q));
+  return rows.filter((r) => [r.name, r.search, r.bsDate, r.adDate, r.days, r.type].join(" ").toLowerCase().includes(q));
 }
 
 /** API order until a column is chosen, as on the website. */

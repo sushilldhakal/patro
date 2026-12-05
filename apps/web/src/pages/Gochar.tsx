@@ -1,5 +1,6 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { useGocharPage } from "@vedic-patro/features/gochar";
+import { JoinedPageTabs } from "@/components/navigation/HubSections";
 import { PageShell } from "@/components/PageShell";
 import { PatroDayTimeNav } from "@/components/patro-date";
 import { GocharIngressSection, GocharPlanetDeepDive, GocharSkySection } from "@vedic-patro/ui/kit/panchanga";
@@ -74,6 +75,8 @@ export function Gochar() {
         location={location}
         onLocationChange={setLocation}
       />
+
+      <JoinedPageTabs />
 
       {page.gochar ? (
         <div className="min-w-0 max-w-full space-y-6 overflow-x-hidden">

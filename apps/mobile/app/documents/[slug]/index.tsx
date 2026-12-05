@@ -1,5 +1,6 @@
+import { useContentWidth } from "@/lib/responsive";
 import { useState } from "react";
-import { FlatList, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, ScrollView, View } from "react-native";
 import { cardGridColumns } from "@vedic-patro/ui";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { useLocalSearchParams, usePathname, useRouter } from "expo-router";
@@ -15,12 +16,23 @@ import { useThemeColors } from "@/lib/theme-context";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { reportNavScrollJS } from "@/lib/nav-compact";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
+import { useHeaderHasBack } from "@/lib/header-back";
 
 function DocHeader({ page, onJumpChapter }: { page: DocumentDetailPage; onJumpChapter?: (anchor: string) => void }) {
   const { header, copy } = page;
+  const phoneBar = useHeaderHasBack();
   if (!header) return null;
   return (
     <View className="gap-2">
+      {/* The app has back and title in its top bar (PageBackBar); the count stays here, on the right. */}
+      {phoneBar ? (
+        header.subtitle ? (
+          <Text className={cn(documentsClasses.readerBarSide, "self-end")} numberOfLines={1}>
+            {header.subtitle}
+          </Text>
+        ) : null
+      ) : (
       <View className={documentsClasses.readerBar}>
         <View className={documentsClasses.readerBarSlot}>
           <DocumentBackLink href="/documents" label={copy.backToList} />
@@ -32,6 +44,7 @@ function DocHeader({ page, onJumpChapter }: { page: DocumentDetailPage; onJumpCh
           {header.subtitle}
         </Text>
       </View>
+      )}
       {onJumpChapter && page.chapterPills.length > 0 ? (
         <ScrollView
           horizontal
@@ -88,7 +101,7 @@ export default function DocumentDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const page = useDocumentDetail(slug);
   const library = useDocumentLibraryOptions();
-  const { width: windowWidth } = useWindowDimensions();
+  const windowWidth = useContentWidth();
   const { doc, copy } = page;
   // The shared player: it keeps playing after the reader leaves this page.
   const audio = useDocumentAudioSession({
@@ -101,10 +114,12 @@ export default function DocumentDetailScreen() {
   });
   const [jumpKey, setJumpKey] = useState<{ key: string; nonce: number } | null>(null);
   const [jumpLabel, setJumpLabel] = useState<{ label: string; nonce: number } | null>(null);
+  const bar = <PageBackBar title={page.header?.title ?? page.title ?? ""} fallback="/documents" />;
 
   if (page.status === "loading") {
     return (
       <View className={cn("flex-1 bg-background", documentsClasses.frame)}>
+        {bar}
         <DocumentBackLink href="/documents" label={copy.backToList} />
         <LoadingState />
       </View>
@@ -113,6 +128,7 @@ export default function DocumentDetailScreen() {
   if (page.status !== "ready" || !doc) {
     return (
       <View className={cn("flex-1 bg-background", documentsClasses.frame)}>
+        {bar}
         <DocumentBackLink href="/documents" label={copy.backToList} />
         {page.status === "error" ? (
           <ErrorState message={copy.loadError} onRetry={page.retry} />
@@ -129,6 +145,7 @@ export default function DocumentDetailScreen() {
     const chapterCols = cardGridColumns(Math.min(windowWidth, 1400) - 32);
     return (
       <View className="flex-1 bg-background">
+        {bar}
         <FlatList
           data={page.chapters}
           keyExtractor={(c) => String(c.number)}
@@ -159,7 +176,7 @@ export default function DocumentDetailScreen() {
           key={`cols-${chapterCols}`}
           numColumns={chapterCols}
           columnWrapperClassName={chapterCols > 1 ? "gap-3" : undefined}
-          contentContainerClassName="mx-auto w-full max-w-page gap-3 px-4 pb-48 pt-3 sm:px-6 md:pt-4"
+          contentContainerClassName="mx-auto w-full max-w-page gap-3 px-2.5 pb-48 pt-3 sm:px-6 md:pt-4"
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         />
@@ -170,6 +187,7 @@ export default function DocumentDetailScreen() {
 
   return (
     <View className="flex-1 bg-background">
+      {bar}
       <DocumentReader
         rows={page.rows}
         audio={audio}

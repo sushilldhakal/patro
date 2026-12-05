@@ -30,8 +30,19 @@ const POLL_OPEN: Duration = Duration::from_secs(30);
 const POLL_CLOSED: Duration = Duration::from_secs(15 * 60);
 /// Company names are read again after this long.
 const NAMES_REFRESH_SECS: i64 = 24 * 3600;
+/// The background backfill starts this long after start-up (after the first read)…
+const BACKFILL_START: Duration = Duration::from_secs(60);
+/// …and waits this long between scrips.
+const BACKFILL_GAP: Duration = Duration::from_secs(2);
 /// Daily history is backfilled from this day (NEPSE's online records start around 2000).
 const BACKFILL_FROM: i64 = 946_684_800;
+/// Prices older than this (seconds since the last good read) are not served while trading is
+/// on: six missed 30-second reads.
+const STALE_OPEN_SECS: i64 = 180;
+/// …and outside trading: three missed 15-minute reads.
+const STALE_CLOSED_SECS: i64 = 45 * 60;
+/// The error log goes up after this many failed reads in a row.
+const FAILURES_BEFORE_ERROR: u32 = 3;
 
 /// One scrip's quote, as the app shows it.
 #[derive(Debug, Clone, Serialize)]
@@ -81,6 +92,32 @@ pub struct Live {
     pub scrips: usize,
     /// Every traded scrip, by turnover.
     pub stocks: Vec<Quote>,
+    /// The feed stopped (merolagani changed or blocked the read): no prices are sent, and the
+    /// apps hide every share price rather than show old ones as current.
+    pub stale: bool,
+}
+
+impl Live {
+    /// Whether the last good read is too old to show, at unix second `now`.
+    #[must_use]
+    pub fn is_stale(&self, now: Timestamp) -> bool {
+        let limit = if self.market_open || trading_window(now) {
+            STALE_OPEN_SECS
+        } else {
+            STALE_CLOSED_SECS
+        };
+        self.fetched_at == 0 || now.as_second() - self.fetched_at > limit
+    }
+
+    /// What is served when [`Self::is_stale`]: the flag and the read time, no prices.
+    #[must_use]
+    pub fn stale_marker(&self) -> Self {
+        Self {
+            fetched_at: self.fetched_at,
+            stale: true,
+            ..Self::default()
+        }
+    }
 }
 
 /// The shared NEPSE recorder. Clones share one store.
@@ -124,18 +161,43 @@ impl NepseService {
 
     /// Starts the background reader that records prices for the life of the server.
     pub fn spawn_recorder(&self) {
+        let backfill = self.clone();
+        tokio::spawn(async move {
+            // Every traded scrip's history, one every few seconds so merolagani is never
+            // hammered; the period rankings (a week to five years) need all of them.
+            tokio::time::sleep(BACKFILL_START).await;
+            let symbols: Vec<String> = backfill
+                .inner
+                .latest
+                .read()
+                .await
+                .stocks
+                .iter()
+                .map(|q| q.symbol.clone())
+                .collect();
+            for symbol in symbols {
+                if let Err(error) = backfill.ensure_backfilled(&symbol).await {
+                    tracing::warn!(%error, symbol, "NEPSE backfill failed");
+                }
+                tokio::time::sleep(BACKFILL_GAP).await;
+            }
+        });
         let service = self.clone();
         tokio::spawn(async move {
+            let mut failures = 0_u32;
             loop {
-                if let Err(error) = service.poll().await {
-                    tracing::warn!(%error, "NEPSE read failed");
+                match service.poll().await {
+                    Ok(()) => failures = 0,
+                    Err(error) => {
+                        failures += 1;
+                        if failures >= FAILURES_BEFORE_ERROR {
+                            tracing::error!(%error, failures, "NEPSE reads keep failing; share prices are hidden once stale");
+                        } else {
+                            tracing::warn!(%error, "NEPSE read failed");
+                        }
+                    }
                 }
-                let wait = if trading_window(Timestamp::now()) {
-                    POLL_OPEN
-                } else {
-                    POLL_CLOSED
-                };
-                tokio::time::sleep(wait).await;
+                tokio::time::sleep(poll_wait(Timestamp::now())).await;
             }
         });
     }
@@ -226,6 +288,47 @@ impl NepseService {
     ///
     /// The store could not be read.
     pub async fn daily(&self, symbol: &str) -> Result<Vec<DailyRow>, String> {
+        self.ensure_backfilled(symbol).await?;
+        let service = self.clone();
+        let sym = symbol.to_owned();
+        tokio::task::spawn_blocking(move || {
+            service.with_db(|db| {
+                let mut stmt = db.prepare_cached(
+                    "SELECT date, open, high, low, close, volume FROM daily WHERE symbol = ?1 ORDER BY date",
+                )?;
+                let rows = stmt.query_map([&sym], |r| {
+                    Ok(DailyRow(
+                        r.get(0)?,
+                        r.get(1)?,
+                        r.get(2)?,
+                        r.get(3)?,
+                        r.get(4)?,
+                        r.get(5)?,
+                    ))
+                })?;
+                rows.collect()
+            })
+        })
+        .await
+        .map_err(|e| e.to_string())?
+    }
+
+    /// Every scrip over the last `days` calendar days: `[symbol, close before the window,
+    /// shares traded in it, rupees traded in it]`, plus the window's first day. Rupees for
+    /// backfilled days (which carry no turnover) are close × volume.
+    ///
+    /// # Errors
+    ///
+    /// The store could not be read.
+    pub async fn period(&self, days: u32) -> Result<(Option<String>, Vec<PeriodRow>), String> {
+        let service = self.clone();
+        tokio::task::spawn_blocking(move || service.with_db(|db| period_rows(db, days)))
+            .await
+            .map_err(|e| e.to_string())?
+    }
+
+    /// Reads a scrip's daily history from merolagani once; later calls return at once.
+    async fn ensure_backfilled(&self, symbol: &str) -> Result<(), String> {
         let service = self.clone();
         let sym = symbol.to_owned();
         let backfilled = tokio::task::spawn_blocking(move || {
@@ -255,21 +358,7 @@ impl NepseService {
                 Err(error) => tracing::warn!(%error, symbol, "NEPSE history backfill failed"),
             }
         }
-        let service = self.clone();
-        let sym = symbol.to_owned();
-        tokio::task::spawn_blocking(move || {
-            service.with_db(|db| {
-                let mut stmt = db.prepare_cached(
-                    "SELECT date, open, high, low, close, volume FROM daily WHERE symbol = ?1 ORDER BY date",
-                )?;
-                let rows = stmt.query_map([&sym], |r| {
-                    Ok(DailyRow(r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?))
-                })?;
-                rows.collect()
-            })
-        })
-        .await
-        .map_err(|e| e.to_string())?
+        Ok(())
     }
 
     async fn save_backfill(&self, symbol: &str, chart: Chart) -> Result<(), String> {
@@ -397,6 +486,10 @@ impl NepseService {
         let now = Timestamp::now();
         let names = self.names().await;
         let live = parse_summary(&body, now, &names)?;
+        // A changed handler can still answer "ok" with nothing in it; that is a failed read.
+        if live.stocks.is_empty() {
+            return Err("market summary has no scrips".into());
+        }
         let live = Arc::new(live);
         let service = self.clone();
         let snapshot = Arc::clone(&live);
@@ -427,6 +520,45 @@ impl NepseService {
             .map_err(|_| "NEPSE store lock poisoned")?;
         f(&conn).map_err(|e| e.to_string())
     }
+}
+
+/// `[symbol, close before the window, shares traded, rupees traded]`.
+#[derive(Debug, Serialize)]
+pub struct PeriodRow(String, Option<f64>, f64, f64);
+
+/// The period query: see [`NepseService::period`].
+fn period_rows(db: &Connection, days: u32) -> rusqlite::Result<(Option<String>, Vec<PeriodRow>)> {
+    let last: Option<String> = db.query_row("SELECT MAX(date) FROM daily", [], |r| r.get(0))?;
+    let Some(last) = last else {
+        return Ok((None, Vec::new()));
+    };
+    let from = civil_shift(&last, -i64::from(days));
+    let mut stmt = db.prepare_cached(
+        "SELECT d.symbol,
+            (SELECT b.close FROM daily b WHERE b.symbol = d.symbol AND b.date <= ?1
+             ORDER BY b.date DESC LIMIT 1),
+            SUM(d.volume), SUM(COALESCE(d.turnover, d.close * d.volume))
+         FROM daily d WHERE d.date > ?1 GROUP BY d.symbol",
+    )?;
+    let rows = stmt
+        .query_map([&from], |r| {
+            Ok(PeriodRow(
+                r.get(0)?,
+                r.get(1)?,
+                r.get::<_, Option<f64>>(2)?.unwrap_or(0.0),
+                r.get::<_, Option<f64>>(3)?.unwrap_or(0.0),
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok((Some(from), rows))
+}
+
+/// `YYYY-MM-DD` moved by `days` (negative goes back).
+fn civil_shift(date: &str, days: i64) -> String {
+    date.parse::<civil::Date>()
+        .ok()
+        .and_then(|d| d.checked_add(jiff::Span::new().days(days)).ok())
+        .map_or_else(|| date.to_owned(), |d| d.to_string())
 }
 
 /// `[date, open, high, low, close, volume]`.
@@ -616,6 +748,7 @@ fn parse_summary(
         transactions: raw.overall.tn.parse().unwrap_or(0.0),
         scrips: stocks.len(),
         stocks,
+        stale: false,
     })
 }
 
@@ -671,6 +804,21 @@ fn trading_window(now: Timestamp) -> bool {
     npt_clock(now).is_some_and(|m| (10 * 60 + 55..15 * 60 + 10).contains(&m))
 }
 
+/// How long to sleep after a read: 30 s in the trading window, else 15 min, but never past
+/// the window's start, so the morning's first read is on time.
+fn poll_wait(now: Timestamp) -> Duration {
+    if trading_window(now) {
+        return POLL_OPEN;
+    }
+    let open = 10 * 60 + 55;
+    match npt_clock(now) {
+        Some(m) if m < open => POLL_CLOSED.min(Duration::from_secs(
+            u64::from((open - m).unsigned_abs()) * 60,
+        )),
+        _ => POLL_CLOSED,
+    }
+}
+
 fn round2(x: f64) -> f64 {
     (x * 100.0).round() / 100.0
 }
@@ -688,6 +836,55 @@ mod tests {
 
     fn at(iso: &str) -> Timestamp {
         iso.parse().expect("valid timestamp")
+    }
+
+    #[test]
+    fn stale_after_missed_reads() {
+        let names = HashMap::new();
+        let read = at("2026-11-26T06:00:00Z"); // 11:45 NPT, Thursday, open
+        let live = parse_summary(BODY, read, &names).expect("parses");
+        assert!(
+            !live.is_stale(at("2026-11-26T06:02:00Z")),
+            "two minutes old while open"
+        );
+        assert!(
+            live.is_stale(at("2026-11-26T06:04:00Z")),
+            "four minutes old while open"
+        );
+        let closed = parse_summary(BODY, at("2026-11-28T06:00:00Z"), &names).expect("parses");
+        assert!(
+            !closed.is_stale(at("2026-11-28T06:30:00Z")),
+            "half an hour on Saturday"
+        );
+        assert!(
+            closed.is_stale(at("2026-11-28T07:00:00Z")),
+            "an hour on Saturday"
+        );
+        assert!(Live::default().is_stale(read), "never read");
+        let marker = live.stale_marker();
+        assert!(
+            marker.stale && marker.stocks.is_empty(),
+            "no prices when stale"
+        );
+    }
+
+    #[test]
+    fn wakes_at_the_open() {
+        // 10:50 NPT Thursday: five minutes to the window.
+        assert_eq!(
+            poll_wait(at("2026-11-26T05:05:00Z")),
+            Duration::from_secs(300)
+        );
+        assert_eq!(
+            poll_wait(at("2026-11-26T05:30:00Z")),
+            POLL_OPEN,
+            "in the window"
+        );
+        assert_eq!(
+            poll_wait(at("2026-11-26T12:00:00Z")),
+            POLL_CLOSED,
+            "evening"
+        );
     }
 
     #[test]

@@ -1,0 +1,7 @@
+import { HubScreen } from "@/components/navigation/HubScreen";
+
+function PanchangaHub() {
+  return <HubScreen id="panchanga" />;
+}
+
+export default PanchangaHub;

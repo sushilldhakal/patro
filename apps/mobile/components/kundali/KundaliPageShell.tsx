@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { PanchangaSplitShell, useShowPanchangaSidebar } from "@/components/panchanga/PanchangaSplitShell";
 import type { KundaliSectionId } from "@vedic-patro/features/kundali";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
+import { useHeaderHasBack } from "@/lib/header-back";
 import { Text } from "@/components/ui/Text";
 import { Deferred } from "@/components/ui/Deferred";
 import { nepaliTextStyle } from "@/lib/nepali-text";
@@ -41,10 +43,12 @@ export function KundaliPageShell({
 }: Props) {
   const showSidebar = useShowPanchangaSidebar();
   const isDetail = variant === "detail";
+  const headerHasBack = useHeaderHasBack();
 
   const mainColumn = (
     <View className={isDetail ? "gap-4" : "gap-0"}>
-      {!isDetail && title ? (
+      {!isDetail && title ? <PageBackBar title={title} fallback="/hub/jyotish" /> : null}
+      {!isDetail && title && (!headerHasBack || subtitle || headerRight) ? (
         <View className={kundaliClasses.headerRow}>
           <View className="min-w-0 flex-1">
             {eyebrow ? (
@@ -55,15 +59,18 @@ export function KundaliPageShell({
                 {eyebrow}
               </Text>
             ) : null}
-            <View className={kundaliClasses.titleRow}>
-              {icon}
-              <Text
-                className={cn(kundaliClasses.title, "shrink py-0.5")}
-                style={nepaliTextStyle(20)}
-              >
-                {title}
-              </Text>
-            </View>
+            {/* In the app the title is in the top bar (PageBackBar). */}
+            {headerHasBack ? null : (
+              <View className={kundaliClasses.titleRow}>
+                {icon}
+                <Text
+                  className={cn(kundaliClasses.title, "shrink py-0.5")}
+                  style={nepaliTextStyle(20)}
+                >
+                  {title}
+                </Text>
+              </View>
+            )}
             {subtitle ? (
               <Text
                 className={cn(kundaliClasses.subtitle, "pt-0.5")}

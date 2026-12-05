@@ -49,7 +49,6 @@ const EXCLUDED_PATH_PREFIXES = [
 export function shouldShowRelatedLinks(pathname: string): boolean {
   const path = normalizeSitePath(pathname);
   if (isRelatedLinksExcludedPath(path)) return false;
-  if (path === "/panchanga/details") return false;
   return !EXCLUDED_PATH_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 }
 

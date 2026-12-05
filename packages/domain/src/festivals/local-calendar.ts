@@ -143,7 +143,7 @@ export interface LocalCalendar {
   /** The sunrise / sunset / ayana grid of a BS year (`/panchanga/year/{year}/sun`), or null for the server. */
   yearSun(q: { year: number; era: string; language?: string }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
   /** The year wheel's payload (`/panchanga/year/{year}?wheel=true`, a BS year), or null for the server. */
-  yearWheel(q: { year: number; era: string }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  yearWheel(q: { year: number; era: string; month?: number }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
   /** An element route (`/panchanga/element/...`, `/panchanga/elements`, Surya Siddhanta), or null for the server. */
   element(q: LocalElementQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
   /** The printable patro month (`/nepal/patro/{y}/{m}`, the default format), or null for the server. */
@@ -179,6 +179,8 @@ export interface LocalCalendarOptions {
   enabled: () => boolean;
   /** For a breadcrumb; never rethrown. */
   onError?: (error: unknown) => void;
+  /** Why a method gave the server the answer (which null it returned); for a report tag, never rethrown. */
+  onMiss?: (method: string, reason: string) => void;
 }
 
 /** Cities a request names by id: the default and the popular list, and every city the app has been sent. */
@@ -524,7 +526,7 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
         if (!ctx) return null;
         const { yearWheel } = await import("../panchanga/engine/year");
         // The request names an era only for BS (the app's `yearWheelRequestPath`); the response is rendered for it then.
-        return yearWheel(ctx.sky, q.year, ctx.place, q.era === "bs" ? { era: "bs" } : undefined);
+        return yearWheel(ctx.sky, q.year, ctx.place, q.era === "bs" ? { era: "bs" } : undefined, q.month);
       } catch (error) {
         options.onError?.(error);
         return null;
@@ -609,21 +611,25 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
       }
     },
     personalRashifal: async (q, location) => {
+      const miss = (reason: string) => {
+        options.onMiss?.("personalRashifal", reason);
+        return null;
+      };
       try {
         const period = q.period as import("../jyotish/rashifal/engine").Period;
-        if (!["daily", "weekly", "monthly", "yearly"].includes(period)) return null;
+        if (!["daily", "weekly", "monthly", "yearly"].includes(period)) return miss("period");
         const ctx = await surya(location);
-        if (!ctx) return null;
+        if (!ctx) return miss("place_or_system");
         const jdn = await namedJdn(q, ctx.place.timeZone);
-        if (jdn === null) return null;
+        if (jdn === null) return miss("day");
         const e = await import("../jyotish/rashifal/engine");
         const moment = e.birthMoment(q.birth, { lat: q.birthLat, lon: q.birthLon });
-        if (!moment) return null;
+        if (!moment) return miss("birth_moment");
         const natal = e.castNatal(ctx.sky, moment.utc, moment.wall, moment.zone, q.birthLat, q.birthLon);
-        if (!natal) return null;
+        if (!natal) return miss("natal_lagna");
         const asOf = q.asOfJd ?? Date.now() / 86_400_000 + 2_440_587.5;
         const payload = e.personalRashifalForDay(ctx.sky, natal, jdn, ctx.place, period, asOf);
-        if (!payload) return null;
+        if (!payload) return miss(`window_${period}`);
         const { renderForEra, eraLanguage } = await import("../panchanga/engine/era-render");
         return q.era ? renderForEra(payload, q.era, q.language ?? eraLanguage(q.era)) : payload;
       } catch (error) {

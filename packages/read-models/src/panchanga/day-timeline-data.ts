@@ -1,8 +1,48 @@
+import { PADA_AKSHAR } from "@vedic-patro/domain/panchanga/wheel-data";
 import type { ApiHoraSlot, CivilTimeline, PanchangaDay } from "@vedic-patro/api-client";
-import { formatPakshaNepaliDisplay, getAuspiciousWindows, getInauspiciousWindows, getLagnaSpans, getHoraSlots, getMoonrise, getMoonset, getPanchangaDetail, getPlanetRows, getSunrise, getSunset } from "./panchanga-format";
+import { formatPakshaNepaliDisplay, getAuspiciousWindows, getNakshatraPadaSpans, getInauspiciousWindows, getLagnaSpans, getHoraSlots, getMoonrise, getMoonset, getPanchangaDetail, getPlanetRows, getSunrise, getSunset } from "./panchanga-format";
 import { type AngaBlock, type AshubhaSegment, type ChoghadiyaSegment, type CivilHourTick, type DayTimelineData, type EnResolver, G_MAX_PAD, type HoraSegment, type LagnaSpanBlock, SHUDDHI_DOSHAS, type ShubhaSegment, type TimelineRowData, type TimelineSegment, angaSegments, buildChoghadiyaFromApi, buildCivilHourTicks, clockToMinutes, computeGMin, ghatiToCivilClockLabel, grahaSegments, karanaEnOf, karanaSegments, lagnaSegments, minToG, minutesToGhati, nakEnOf, nextKarana, parseTimeToMinutes, tithiEnOf, yogaEnOf } from "@vedic-patro/domain/panchanga/day-timeline-data";
 
 export * from "@vedic-patro/domain/panchanga/day-timeline-data";
+
+/**
+ * The nakshatra row split at each pada ("उत्तराफाल्गुनी · पद ३", until when): a nakshatra holds four,
+ * a day shows two or three of them. Falls back to the whole nakshatras when the payload has no pada spans.
+ */
+function nakshatraNote(p: PanchangaDay): Pick<TimelineRowData, "note" | "noteEn"> {
+  const names: { ne: string; en: string }[] = [];
+  for (const span of getNakshatraPadaSpans(p) ?? []) {
+    const ne = span.nakshatra_name_ne ?? span.nakshatra_name;
+    if (ne && !names.some((n) => n.ne === ne)) names.push({ ne, en: nakEnOf(ne, span.nakshatra_name) });
+  }
+  return names.length ? { note: names.map((n) => n.ne).join(" → "), noteEn: names.map((n) => n.en).join(" → ") } : {};
+}
+
+function nakshatraPadaSegments(p: PanchangaDay, sunriseMin: number, whole: TimelineSegment[]): TimelineSegment[] {
+  const spans = getNakshatraPadaSpans(p);
+  if (!spans) return whole;
+  const out: TimelineSegment[] = [];
+  spans.forEach((span, i) => {
+    const ne = span.nakshatra_name_ne ?? span.nakshatra_name;
+    if (!ne || span.pada == null) return;
+    const end = parseTimeToMinutes(span.end_local_time_short ?? span.end_local_time);
+    const endG = end == null || i === spans.length - 1 ? null : minutesToGhati(end, sunriseMin);
+    // The nakshatra is named where it starts; its next padas read just "पद ३", not the name again.
+    const letter = PADA_AKSHAR[(span.nakshatra_number ?? 0) - 1]?.[(span.pada ?? 0) - 1];
+    const sameAsBefore = i > 0 && (spans[i - 1]!.nakshatra_name_ne ?? spans[i - 1]!.nakshatra_name) === ne;
+    out.push({
+      name: sameAsBefore ? `पद ${span.pada_ne ?? span.pada}` : `${ne} · पद ${span.pada_ne ?? span.pada}`,
+      nameEn: sameAsBefore ? `Pada ${span.pada}` : `${nakEnOf(ne, span.nakshatra_name)} · Pada ${span.pada}`,
+      endG: endG != null && endG < 59.97 ? endG : null,
+      pada: {
+        ne: [span.pada_ne ?? span.pada, letter].filter(Boolean).join(" · "),
+        en: [span.pada, letter].filter(Boolean).join(" · "),
+        nak: { ne, en: nakEnOf(ne, span.nakshatra_name) },
+      },
+    });
+  });
+  return out.length ? out : whole;
+}
 
 /**
  * Convert one raw inauspicious window to a segment on the 0–60 axis, or null if
@@ -102,6 +142,9 @@ function buildAshubhaSegments(
  * window (Rahu, Yamaganda, Gulika, Varjyam, Dur Muhurtam, Aadal/Vidal, Baana,
  * tithi doshas …), sorted by start. Not shown on the chart band.
  */
+/** Shortest window the cards and chart keep, in ghati (0.1 ghati = 2.4 minutes). */
+const MIN_WINDOW_G = 0.1;
+
 function buildAshubhaAllSegments(
   windows: ReturnType<typeof getInauspiciousWindows>,
   toG: (minutes: number) => number,
@@ -109,7 +152,8 @@ function buildAshubhaAllSegments(
   const segs: AshubhaSegment[] = [];
   for (const w of windows) {
     const span = windowToSpan(w, toG);
-    if (!span) continue;
+    // A sliver at the day's end is the next day's window clipped at sunrise (05:53–05:54), not this day's.
+    if (!span || span.endG - span.startG < MIN_WINDOW_G) continue;
     segs.push({
       key: w.key,
       name: w.nameNe,
@@ -150,7 +194,7 @@ function buildShubhaSegments(
       if (endG < startG) endG = 60; // window carried past the axis end
     }
     endG = Math.min(endG, 60);
-    if (endG <= startG) continue;
+    if (endG - startG < MIN_WINDOW_G) continue;
     segs.push({ key: w.key, name: w.nameNe, nameEn: w.nameEn, startG, endG });
   }
   segs.sort((a, b) => a.startG - b.startG);
@@ -255,7 +299,7 @@ export function buildDayTimelineData(p: PanchangaDay): DayTimelineData | null {
     civilHourTicks: buildCivilHourTicks(sunriseMin, gMin, gMax),
     rows: [
       { label: "तिथि", en: "Tithi", items: tithiSegments(tithi, p) },
-      { label: "नक्षत्र", en: "Nakshatra", items: angaSegments(nakshatra, nakEnOf) },
+      { label: "नक्षत्र", en: "Nakshatra", items: nakshatraPadaSegments(p, sunriseMin, angaSegments(nakshatra, nakEnOf)), ...nakshatraNote(p) },
       { label: "योग", en: "Yoga", items: angaSegments(yoga, yogaEnOf) },
       { label: "करण", en: "Karana", items: karanaSegments(karana) },
       {

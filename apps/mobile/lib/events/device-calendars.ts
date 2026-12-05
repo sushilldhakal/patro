@@ -225,10 +225,12 @@ async function importNow(calendarIds?: string[]): Promise<number> {
         await createEvent(input);
         changed += 1;
       } else if (
-        have.title !== input.title ||
-        have.starts_at !== input.starts_at ||
-        have.ends_at !== input.ends_at ||
-        have.location !== input.location ||
+        // As the server stores them: text trimmed, times without milliseconds ("…:00Z"). Compared as
+        // written, every event looked changed and was sent again on each sync.
+        have.title !== input.title.trim() ||
+        Date.parse(have.starts_at) !== Date.parse(input.starts_at) ||
+        Date.parse(have.ends_at) !== Date.parse(input.ends_at) ||
+        (have.location ?? "") !== (input.location?.trim() ?? "") ||
         have.repeat !== input.repeat
       ) {
         await updateEvent(have.id, { ...input, invitees: have.invitees, profile_id: have.profile_id });

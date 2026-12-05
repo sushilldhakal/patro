@@ -30,7 +30,7 @@ Declare as **collected**:
 
 Do **not** declare as collected:
 
-- Photos / video / camera roll (preview is not stored)
+- Video, or photos from the camera (the preview is not stored). Photos the user picks for Banshabali **are** declared
 - Audio
 - Motion / fitness / health
 - Tracking / advertising identifiers

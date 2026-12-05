@@ -109,6 +109,8 @@ export type TextProps = StyleProps & {
   as?: TextTag;
   /** Truncate after this many lines. */
   numberOfLines?: number;
+  /** App only: shrink the font (down to 70%) to fit `numberOfLines` instead of truncating. */
+  shrinkToFit?: boolean;
 };
 
 // ─── Input ───────────────────────────────────────────────────────────────────
@@ -203,6 +205,8 @@ export type IconProps = StyleProps & {
   size?: IconSize | number;
   /** Default `foreground`. */
   tone?: IconTone;
+  /** A fixed colour instead of the tone (a tinted settings icon). */
+  color?: string;
   /** Solid glyph (a filled star or flag). */
   filled?: boolean;
   strokeWidth?: number;
@@ -251,6 +255,12 @@ export type SheetProps = StyleProps & {
   /** The panel fills the screen height (a full-screen picker) instead of sizing to its content.
       Phone bottom sheets only; a tablet stays a centred card. */
   fullHeight?: boolean;
+  /** A form: Save stays in the fixed header, and the fields scroll clear of the keyboard. */
+  onSave?: () => void;
+  saveLabel?: string;
+  saveDisabled?: boolean;
+  /** Why the form cannot be saved, under the header. */
+  saveError?: string | null;
   /** Edge the panel starts from (default "bottom"). */
   placement?: "bottom" | "top" | "center";
   children?: ReactNode;

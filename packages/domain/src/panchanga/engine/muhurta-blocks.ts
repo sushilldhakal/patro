@@ -259,14 +259,19 @@ function extended(d: Period, w: DayWindows, vaara: number): [Json[], Json[]] {
   pushIf(bad, "baana", "Baana", "बाण", baana, false);
 
   const dagdha = [12, 11, 5, 3, 6, 8, 9][wd];
-  const badTithi: Json[] = [];
+  // The inauspicious tithis, each under its own name (one "Tithi" window said nothing of why):
+  // Rikta (4, 9, 14), Amavasya (Krishna 15) and the weekday's Dagdha tithi. A tithi that is two of
+  // these is in both windows.
+  const rikta: Json[] = [];
+  const amavasya: Json[] = [];
+  const dagdhaTithi: Json[] = [];
   const randhra: Json[] = [];
   const visha: Json[] = [];
   for (const t of tithiIntervals(d)) {
-    if ([4, 9, 14].includes(t.display) || (t.display === 15 && t.paksha === "krishna") || dagdha === t.display) {
-      const s = w.clip(t.start, t.end);
-      if (s) badTithi.push(s);
-    }
+    const whole = w.clip(t.start, t.end);
+    if (whole && [4, 9, 14].includes(t.display)) rikta.push(whole);
+    if (whole && t.display === 15 && t.paksha === "krishna") amavasya.push(whole);
+    if (whole && dagdha === t.display) dagdhaTithi.push(whole);
     const r = TITHI_RANDHRA_GHATIS.find(([dd]) => dd === t.display);
     if (r) {
       const s = w.clip(t.start, addSeconds(t.start, r[1] * GHATI_SECONDS));
@@ -278,7 +283,9 @@ function extended(d: Period, w: DayWindows, vaara: number): [Json[], Json[]] {
     const s = w.clip(vStart, addSeconds(vStart, (tDur * 4) / 60));
     if (s) visha.push(s);
   }
-  pushIf(bad, "tithi", "Tithi", "तिथि", badTithi, false);
+  pushIf(bad, "rikta_tithi", "Rikta Tithi", "रिक्ता तिथि", rikta, false);
+  pushIf(bad, "amavasya", "Amavasya", "अमावस्या", amavasya, false);
+  pushIf(bad, "dagdha_tithi", "Dagdha Tithi", "दग्ध तिथि", dagdhaTithi, false);
   pushIf(bad, "tithi_randhra", "Tithi Randhra", "तिथि रन्ध्र", randhra, false);
   pushIf(bad, "visha_tithi", "Tithi Visha", "तिथि विष", visha, false);
   pushIf(bad, "visha_yoga", "Yoga Visha", "योग विष", compact(yogaIntervals(d).map((y) => {

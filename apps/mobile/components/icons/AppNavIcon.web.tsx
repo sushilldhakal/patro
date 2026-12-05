@@ -4,6 +4,7 @@ import CalendarSync from "lucide-react/dist/esm/icons/calendar-sync";
 import ChartPie from "lucide-react/dist/esm/icons/chart-pie";
 import CalendarX from "lucide-react/dist/esm/icons/calendar-x";
 import CloudSun from "lucide-react/dist/esm/icons/cloud-sun";
+import Network from "lucide-react/dist/esm/icons/network";
 import Newspaper from "lucide-react/dist/esm/icons/newspaper";
 import CalendarPlus from "lucide-react/dist/esm/icons/calendar-plus";
 import Leaf from "lucide-react/dist/esm/icons/leaf";
@@ -38,6 +39,7 @@ import Eclipse from "lucide-react/dist/esm/icons/eclipse";
 import Ellipsis from "lucide-react/dist/esm/icons/ellipsis";
 import FileText from "lucide-react/dist/esm/icons/file-text";
 import Flower2 from "lucide-react/dist/esm/icons/flower-2";
+import Triangle from "lucide-react/dist/esm/icons/triangle";
 import Grid3x3 from "lucide-react/dist/esm/icons/grid-3x3";
 import Heart from "lucide-react/dist/esm/icons/heart";
 import HeartHandshake from "lucide-react/dist/esm/icons/heart-handshake";
@@ -86,6 +88,7 @@ const LUCIDE: Record<NavIconName, LucideIcon> = {
   "chart-pie": ChartPie,
   "calendar-x": CalendarX,
   "cloud-sun": CloudSun,
+  network: Network,
   newspaper: Newspaper,
   "calendar-plus": CalendarPlus,
   "leaf": Leaf,
@@ -111,6 +114,7 @@ const LUCIDE: Record<NavIconName, LucideIcon> = {
   "heart-handshake": HeartHandshake,
   "calendar-days": CalendarDays,
   "flower-2": Flower2,
+  triangle: Triangle,
   ellipsis: Ellipsis,
   shield: Shield,
   "file-text": FileText,

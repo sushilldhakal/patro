@@ -12,6 +12,7 @@ import { getRequestedLanguage } from "@vedic-patro/i18n/runtime";
 import type { InstantQuery } from "@vedic-patro/domain/calendar/instant";
 
 import {
+  withPlaceZone,
   appendLocation,
   configureApiClient,
   sharedMonthStore,
@@ -482,12 +483,17 @@ setCalculationResolver(() => getCalculation());
 // Sentry shows what still sends day, month and festival requests to the server.
 const reportLocalMisses = Math.random() < 0.1;
 const reportedLocalMisses = new Set<string>();
+// Which null a method returned, set just before it answers null (see makeLocalCalendar's onMiss).
+const missReasons = new Map<string, string>();
 function reportLocalMiss(method: string, error?: unknown) {
-  const key = `${method}:${error ? "error" : "null"}`;
+  const reason = error ? undefined : missReasons.get(method);
+  missReasons.delete(method);
+  const key = `${method}:${error ? "error" : "null"}${reason ? `:${reason}` : ""}`;
   if (!reportLocalMisses || reportedLocalMisses.has(key)) return;
   reportedLocalMisses.add(key);
   Sentry.withScope((scope) => {
     scope.setTag("local_calendar", method);
+    if (reason) scope.setTag("miss_reason", reason);
     scope.setTag("sky_system", skyChoiceOf(getCalculation())?.system ?? "none");
     if (error) Sentry.captureException(error);
     else Sentry.captureMessage(`Device calendar answered nothing: ${method}`, "warning");
@@ -502,13 +508,14 @@ configureApiClient({
   locationKey,
   // Festival lists and holidays from the sky the app carries; the server answers what it cannot.
   // An update can turn it off with EXPO_PUBLIC_SKY_LOCAL=off.
-  local: makeLocalCalendar({
+  local: withPlaceZone(makeLocalCalendar({
     shared: sharedMonthStore,
     loadSky: async (system) => (await import("@/lib/sky")).getSky(system),
     system: () => skyChoiceOf(getCalculation()),
     enabled: () => process.env.EXPO_PUBLIC_SKY_LOCAL !== "off",
     onError: (error) => reportLocalMiss("engine", error),
-  }),
+    onMiss: (method, reason) => missReasons.set(method, reason),
+  })),
   onLocalMiss: ({ method, error }) => reportLocalMiss(method, error),
 });
 

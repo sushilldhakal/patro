@@ -123,10 +123,12 @@ for (const name of SINGLETONS) {
 
 // A page hook only one app reads shares nothing: each feature must be used by both.
 const FEATURES = join(root, "packages/features/src");
+// A feature the ui kit reads counts for the app that draws that kit variant (kit/*/web for the site, kit/*/native for the app).
+const kitFiles = { web: walk(join(root, "packages/ui/src/kit")).filter((f) => /\/web\//.test(f)), mobile: walk(join(root, "packages/ui/src/kit")).filter((f) => /\/native\//.test(f)) };
 for (const feature of readdirSync(FEATURES).filter((n) => !n.startsWith("_") && statSync(join(FEATURES, n)).isDirectory())) {
   const spec = `@vedic-patro/features/${feature}`;
   for (const [app, files] of Object.entries(apps))
-    if (!files.some((f) => read(f).includes(`"${spec}"`))) fail(`packages/features/src/${feature}: not used by the ${app} app — both apps draw a shared page`);
+    if (![...files, ...kitFiles[app]].some((f) => read(f).includes(`"${spec}"`))) fail(`packages/features/src/${feature}: not used by the ${app} app — both apps draw a shared page`);
 }
 
 if (failures.length) {

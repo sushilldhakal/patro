@@ -43,10 +43,9 @@ export function buildSaitRows(
   saits: FestivalSait[] | undefined,
   { t, lang, digits, selectedAdDate }: { t: TFunction; lang: string; digits: (value: string | number) => string; selectedAdDate: string },
 ): SaitRow[] {
-  const english = lang === "en";
   const clock = (raw: string) => {
     const short = formatTimeShort(raw) ?? raw;
-    return english ? short : (formatClockNepali(short) ?? digits(short));
+    return formatClockNepali(short, lang) ?? digits(short);
   };
   // Far from Nepal the tithi can hold on the local day before or after the
   // patro's; such a sait carries its own date.

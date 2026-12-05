@@ -59,7 +59,7 @@ export function RashifalDomains({ card }: RashifalDomainsProps) {
       {card.domains.map((domain) => {
         const node = rashifalDomainIcon[domain.key];
         return (
-          <Box key={domain.key} className={cn("mb-2 w-1/3 px-1", rashifalClasses.domain)} label={domain.title}>
+          <Box key={domain.key} className={cn(rashifalClasses.domain, "mb-3 w-1/3 px-1")} label={domain.title}>
             <Box className={rashifalClasses.domainHead} nativeClassName="flex-row">
               {node ? <Icon node={node} size={14} tone={rashifalIconTone(domain.tone)} /> : null}
               <Text className={cn("flex-1", rashifalClasses.domainLabel)} numberOfLines={1}>

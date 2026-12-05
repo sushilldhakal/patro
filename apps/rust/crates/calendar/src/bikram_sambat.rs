@@ -4,10 +4,21 @@
 //! falls on. Month 1 (Baishakh) is found from a sidereal-year extrapolation of a
 //! known Mesha sankranti; every later month is chained off the month before it, so
 //! the sequence is monotonic by construction.
+//!
+//! Two sankrantis follow the classical punya-kala rule, as Nepal's official patro
+//! does: a Karka sankranti (Shrawan) before sunrise opens the month on the day
+//! before, and a Makara sankranti (Magh) after sunset on the day after. Against
+//! the published calendar for BS 2000–2083 (1,008 months) this takes the months
+//! starting on another day from 50 to 8, each a sankranti within ~25 minutes of
+//! midnight, sunrise or sunset, where the official reckoning's own times differ.
 
 use std::fmt;
 
-use astronomy::System;
+use astronomy::{
+    System,
+    engine::{Observer, rise_set_on_day},
+    surya_siddhanta::{Body, Crossing},
+};
 use timescale::{CivilDay, Moment, Zone};
 
 use crate::sankranti::find_sankranti_after_jd;
@@ -93,8 +104,34 @@ fn opening_day(
             year: bs_year,
             month: bs_month,
         })?;
-    Ok(kathmandu.local_day(Moment::from_jd(sankranti)))
+    let day = kathmandu.local_day(Moment::from_jd(sankranti));
+    Ok(match bs_month {
+        // Karka: the night before sunrise belongs to the previous day.
+        4 if crossing_jd(day, Crossing::Rise, kathmandu).is_some_and(|rise| sankranti < rise) => {
+            day.add_days(-1)
+        }
+        // Makara: an entry after sunset opens the month the next day.
+        10 if crossing_jd(day, Crossing::Set, kathmandu).is_some_and(|set| sankranti > set) => {
+            day.add_days(1)
+        }
+        _ => day,
+    })
 }
+
+/// Kathmandu's sunrise or sunset on `day` in the Surya Siddhanta's frame, as a Julian Day.
+fn crossing_jd(day: CivilDay, crossing: Crossing, kathmandu: &Zone) -> Option<f64> {
+    let observer = Observer {
+        system: System::SuryaSiddhanta,
+        latitude: KATHMANDU_LATITUDE,
+        longitude: KATHMANDU_LONGITUDE,
+        zone: kathmandu.clone(),
+    };
+    rise_set_on_day(Body::Sun, day, &observer, crossing).map(timescale::Moment::to_jd)
+}
+
+/// Kathmandu, the patro's place for the punya-kala sunrise and sunset.
+const KATHMANDU_LATITUDE: f64 = 27.701_69;
+const KATHMANDU_LONGITUDE: f64 = 85.3206;
 
 /// The civil days months 1..=`through` of `bs_year` begin on, chained as in Python.
 fn chained_starts(bs_year: i32, through: u32) -> Result<Vec<CivilDay>, BsError> {

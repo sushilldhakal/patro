@@ -16,8 +16,12 @@ const RELOAD_FLAG = "chunk-reload-at";
  * URLs that no longer exist; a reload picks up the fresh manifest. The
  * timestamp guard stops a reload loop when the import is genuinely broken.
  */
+/** The reload is under way, so every other chunk that fails with it waits for it too. */
+let reloading = false;
+
 /** Reload once (at most every 30 s) to pick up the new build. False when a reload just happened. */
 function reloadOnce(): boolean {
+  if (reloading) return true;
   try {
     const lastReload = Number(sessionStorage.getItem(RELOAD_FLAG) ?? 0);
     if (Date.now() - lastReload <= 30_000) return false;
@@ -25,11 +29,14 @@ function reloadOnce(): boolean {
   } catch {
     return false; // storage unavailable: no loop guard, so no reload
   }
+  reloading = true;
   window.location.reload();
   return true;
 }
 
-const STALE_CHUNK = /Importing a module script failed|Failed to fetch dynamically imported module|error loading dynamically imported module/i;
+// A deleted hashed chunk is answered with the SPA's index.html, so Chrome also reports a MIME error (PATRO-WEB-G).
+export const STALE_CHUNK =
+  /Importing a module script failed|Failed to fetch dynamically imported module|error loading dynamically imported module|is not a valid JavaScript MIME type|Unable to preload CSS/i;
 
 /**
  * Chunk imports outside lazyRoute/importWithRetry (Vite's preload helper, a library's own
@@ -37,8 +44,10 @@ const STALE_CHUNK = /Importing a module script failed|Failed to fetch dynamicall
  * Reload once for those too.
  */
 export function recoverFromStaleChunks(): void {
-  window.addEventListener("vite:preloadError", (event) => {
-    if (reloadOnce()) event.preventDefault();
+  // Never preventDefault here: Vite then resolves the import as undefined, and the caller fails on
+  // reading from it instead of being told the chunk is missing (PATRO-WEB-D, -F, -H).
+  window.addEventListener("vite:preloadError", () => {
+    reloadOnce();
   });
   window.addEventListener("unhandledrejection", (event) => {
     const reason: unknown = event.reason;
@@ -48,21 +57,12 @@ export function recoverFromStaleChunks(): void {
 }
 
 export function importWithRetry<M>(loader: () => Promise<M>): Promise<M> {
-  return loader().then(
-    (mod) => {
-      try {
-        sessionStorage.removeItem(RELOAD_FLAG);
-      } catch {
-        /* storage unavailable */
-      }
-      return mod;
-    },
-    (err: unknown) => {
-      // Keep the route suspended while the reload happens; otherwise show the error boundary.
-      if (reloadOnce()) return new Promise<never>(() => {});
-      throw err;
-    },
-  );
+  // Success never clears the guard: one page's chunk loading while another stays missing would reload forever.
+  return loader().catch((err: unknown) => {
+    // Keep the route suspended while the reload happens; otherwise show the error boundary.
+    if (reloadOnce()) return new Promise<never>(() => {});
+    throw err;
+  });
 }
 
 /**

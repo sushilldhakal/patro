@@ -1,10 +1,10 @@
-import { useTrackPathname } from "@/lib/cross-tab-back";
 import { WidgetRefresher } from "@/components/widgets/WidgetRefresher";
 import { AppDayTracker } from "@/components/review/AppDayTracker";
 import "../global.css";
 import "@/lib/quiet-native-gl-logs";
 import "@/lib/app-foreground";
 import "@/lib/install-analytics";
+import { ScreenUseTracker } from "@/lib/screen-usage";
 import "@/lib/meta-app-events";
 import { DEVICE_MEMORY_GB, IS_LOW_MEMORY_DEVICE } from "@/lib/device-memory";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider, useNavigationContainerRef, useRootNavigationState, useRouter, type ErrorBoundaryProps } from "expo-router";
@@ -40,14 +40,17 @@ import { SplashIntro } from "@/components/branding/SplashIntro";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
+import { useDuoEdge, useNavMode } from "@/lib/responsive";
+import { AppSidebar } from "@/components/navigation/AppSidebar";
+import { DuoRail } from "@/components/navigation/DuoRail";
 import { AppOverlays } from "@/components/navigation/AppOverlays";
 import { GlobalAudioBar } from "@/components/documents/GlobalAudioBar";
 import { DocumentAudioHost } from "@/lib/documents/document-audio-session";
-import { DuoPageFrame } from "@/components/navigation/DuoPageFrame";
 import { LocaleProvider, useCalculationSystem } from "@/lib/i18n";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
-import { AuthProvider } from "@/lib/auth/AuthContext";
+import { AuthProvider, useAuth } from "@/lib/auth/AuthContext";
+import { useWatchlistSync } from "@/lib/watchlist";
+import { usePlacesSync } from "@/lib/places-sync";
 import { BiometricLockProvider } from "@/lib/auth/BiometricLock";
 import { OfflineDataProvider } from "@/lib/offline/OfflineDataContext";
 import { NotificationsRuntime } from "@/components/notifications/NotificationsRuntime";
@@ -62,13 +65,16 @@ import { loadStoredLocation } from "@/lib/use-panchanga-location";
 import { VedicPatroLoader } from "@/components/branding/VedicPatroLoader";
 import { usePatroCapabilities } from "@/lib/use-patro-capabilities";
 import { useAutoUpdate } from "@/lib/use-auto-update";
+import { useStoreUpdatePrompt } from "@/lib/use-store-update-prompt";
 import * as Updates from "expo-updates";
 import { Observe, ObserveRoot } from "@/lib/observe";
-import { PAGE_CHROME_ROUTES, PageChrome } from "@/components/navigation/PageChrome";
+import { BAR_ONLY_ROUTES, BarOnlyChrome, PAGE_CHROME_ROUTES, PageChrome } from "@/components/navigation/PageChrome";
 import { useRailPageAnimation } from "@/components/panchanga/PanchangaSplitShell";
 import { useDropPagesBehindTabs } from "@/lib/root-stack";
 // Starts registering Android's SVG font aliases at launch (not waited for).
 import "@/lib/svg-fonts";
+// Loads the reader's 12 / 24-hour clock before the first times are drawn.
+import "@/lib/clock-pref";
 
 /** Deep links to a page (`/holidays`) still open over the tabs, so back always has somewhere to go. */
 export const unstable_settings = { anchor: "(tabs)" };
@@ -107,16 +113,32 @@ Sentry.init({
     if (category === "console" || category === "fetch" || category === "xhr") return null;
     return breadcrumb;
   },
-  // A phone with no signal cannot resolve the host. That is not a defect in the app (PATRO-J).
+  // A phone with no signal cannot resolve the host. That is not a defect in the app (PATRO-J, PATRO-18).
   beforeSend(event) {
     const text = (event.exception?.values ?? []).map((value) => `${value.type ?? ""} ${value.value ?? ""}`).join("\n");
-    if (/UnknownHostException|Unable to resolve host|Network request failed/.test(text)) return null;
+    if (/UnknownHostException|Unable to resolve host|Network request failed|fetch failed: |NetworkError Network error: /.test(text)) return null;
     return event;
   },
 });
+// iOS freezes the whole process while the app is inactive or in the background; on resume the hang
+// tracker counted that pause as a main-thread hang (PATRO-Q: 20-115 s "hangs" with the main and JS
+// threads idle in their run loops). Hangs are only tracked while the app is in front.
+if (Platform.OS === "ios") {
+  const trackHangsWhenActive = (state: string | null | undefined) => (state === "active" ? Sentry.resumeAppHangTracking() : Sentry.pauseAppHangTracking());
+  trackHangsWhenActive(AppState.currentState);
+  AppState.addEventListener("change", trackHangsWhenActive);
+}
 // Lets Sentry split ANRs and crashes by RAM tier, to see whether low-memory mode helps.
 Sentry.setTag("low_memory_mode", IS_LOW_MEMORY_DEVICE ? "on" : "off");
 if (DEVICE_MEMORY_GB !== null) Sentry.setTag("device_ram_gb", String(DEVICE_MEMORY_GB));
+
+// expo-gl throws from its surface-created event when this JS runtime has no GL bindings yet (seen
+// right as an OTA downloads, PATRO-16). Uncaught, that closes the app; the 3D scene just stays blank.
+const reportGlobalError = ErrorUtils.getGlobalHandler();
+ErrorUtils.setGlobalHandler((error: unknown, isFatal?: boolean) => {
+  if ((error as { code?: string } | null)?.code === "ERR_GL_NOT_AVAILABLE") return;
+  reportGlobalError(error, isFatal);
+});
 
 Observe.configure({
   environment: Updates.channel || (__DEV__ ? "development" : "production"),
@@ -267,6 +289,8 @@ function shouldPersistQuery(query: { queryKey: readonly unknown[]; state: { stat
   if (query.state.status !== "success") return false;
   const [scope, sub] = query.queryKey;
   if (scope === "month") return false;
+  // A family tree is private: it is never written to the disk cache.
+  if (scope === "banshabali" || scope === "banshabali-invite") return false;
   if (scope === "panchanga" && sub === "year-wheel") return false;
   // The kundali bhava reference is 1.6 MB of fixed text and each at-time panchanga
   // ~120 KB for one instant: together they were 80% of a 2 MB cache that is read
@@ -297,10 +321,11 @@ const RUNTIME_NOTO_FONTS = {
 const NOTO_LOADS_AT_RUNTIME = Platform.OS === "web" || Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 function RootLayout() {
-  useTrackPathname();
   // Store and TestFlight builds: the splash stays up while a newer update is checked for, and a
   // return to the foreground opens one at once (lib/use-auto-update.ts).
   const updateSettled = useAutoUpdate();
+  // A build older than the store's current release is asked to update (lib/use-store-update-prompt.ts).
+  useStoreUpdatePrompt();
   const navigationRef = useNavigationContainerRef();
   useEffect(() => {
     if (navigationRef) sentryNavigation.registerNavigationContainer(navigationRef);
@@ -405,6 +430,7 @@ function RootLayout() {
               <CalculationSystemQueryReset />
               <OfflineDataProvider>
                 <AuthProvider>
+                  <WatchlistSync />
                   <BiometricLockProvider>
                     <RootShell ready={ready} fontsLoaded={loaded} onboarded={onboarded} onOnboarded={() => setOnboarded(true)} />
                   </BiometricLockProvider>
@@ -432,7 +458,10 @@ function RootShell({
 }) {
   const { colors, isDark } = useTheme();
   const railFade = useRailPageAnimation();
-  // The native headers (iPhone Duo toolbar) take their light/dark style and tint from the navigation
+  // iPad and tablets: the fixed sidebar or rail sits beside the pages (lib/responsive.ts navModeFor).
+  const navMode = useNavMode();
+  const duoEdge = useDuoEdge();
+  // Native headers take their light/dark style and tint from the navigation
   // theme — expo-router's own copy, not @react-navigation/native's. Without one they stay on the light
   // default, so in dark mode the toolbar buttons were light glass with dark icons.
   const navigationTheme = useMemo(() => {
@@ -473,19 +502,14 @@ function RootShell({
       {ready && onboarded === false ? (
         <OnboardingScreen onComplete={onOnboarded} />
       ) : (
+        <View style={styles.navRow}>
+        {navMode === "sidebar" || navMode === "rail" ? <AppSidebar mode={navMode} /> : null}
+        {duoEdge?.side === "left" ? <DuoRail /> : null}
+        <View style={styles.navPages}>
         <Stack
           key={NOTO_LOADS_AT_RUNTIME && !fontsLoaded ? "fonts-loading" : "fonts-ready"}
           screenOptions={{
-            // iPhone Duo: native headers, so iOS puts back and the toolbar items in its vertical
-            // rail (components/navigation/DuoNativeTabs.tsx). Everywhere else the pages draw their own.
-            headerShown: IS_IPHONE_DUO,
-            ...(IS_IPHONE_DUO
-              ? {
-                  title: "",
-                  headerBackButtonDisplayMode: "minimal" as const,
-                  headerShadowVisible: false,
-                }
-              : {}),
+            headerShown: false,
             // Pages push in with the platform's own slide and swipe back from anywhere on the
             // screen, finger-tracked. A wide layout (the sidebar rail stays put) and Reduce
             // Motion fade instead.
@@ -500,15 +524,10 @@ function RootShell({
             // The tabs rebuild their own scenes on a calculation switch (app/(tabs)/_layout.tsx);
             // rebuilding the tab navigator here would forget which tab was open.
             const page = route.name === "(tabs)" ? children : <CalculationRemount>{children}</CalculationRemount>;
-            return IS_IPHONE_DUO && route.name === "(tabs)" ? (
-              // The tab scenes keep clear of the rail themselves (DuoNativeTabs), so no second inset here.
-              page
-            ) : IS_IPHONE_DUO ? (
-              // Duo pages pushed over the tabs: the same native toolbar as the tabs, the page kept clear of
-              // the rail by the native SafeAreaView, and the floating bar back in unfolded portrait.
-              <DuoPageFrame>{page}</DuoPageFrame>
-            ) : PAGE_CHROME_ROUTES.has(route.name) ? (
+            return PAGE_CHROME_ROUTES.has(route.name) ? (
               <PageChrome routeName={route.name}>{page}</PageChrome>
+            ) : BAR_ONLY_ROUTES.has(route.name) ? (
+              <BarOnlyChrome>{page}</BarOnlyChrome>
             ) : (
               page
             );
@@ -525,13 +544,17 @@ function RootShell({
           <Stack.Screen name="reader" options={{ animation: "slide_from_bottom", gestureEnabled: false }} />
           {/* aakash-gochar zooms out of its home card natively on iOS 18+ (Link.AppleZoom); elsewhere a normal push. */}
         </Stack>
+        {ready && onboarded ? <GlobalAudioBar /> : null}
+        </View>
+        {duoEdge?.side === "right" ? <DuoRail /> : null}
+        </View>
       )}
       {ready && onboarded ? <AppOverlays /> : null}
       {/* A document's recording plays on across pages; the mini player shows it everywhere else. */}
       {ready ? <DocumentAudioHost /> : null}
-      {ready && onboarded ? <GlobalAudioBar /> : null}
       {ready && onboarded ? <NotificationsRuntime /> : null}
       {ready ? <PlaybackSession /> : null}
+      {ready && onboarded ? <ScreenUseTracker /> : null}
       {ready ? <ThemedStatusBar /> : null}
       {!ready ? (
         <View
@@ -573,6 +596,8 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 }
 
 const styles = StyleSheet.create({
+  navRow: { flex: 1, flexDirection: "row" },
+  navPages: { flex: 1, minWidth: 0 },
   fontGate: {
     alignItems: "center",
     justifyContent: "center",
@@ -582,3 +607,11 @@ const styles = StyleSheet.create({
   errorButton: { borderRadius: radius.xl, backgroundColor: light.secondary, paddingHorizontal: space.xl, paddingVertical: space.md },
   errorButtonText: { fontSize: mobileTypeScale.base.size, fontWeight: "700", color: light.secondaryForeground },
 });
+
+/** Keeps the market watchlist and the saved places on the signed-in account (lib/watchlist.ts, lib/places-sync.ts). */
+function WatchlistSync() {
+  const { isAuthenticated } = useAuth();
+  useWatchlistSync(isAuthenticated);
+  usePlacesSync(isAuthenticated);
+  return null;
+}

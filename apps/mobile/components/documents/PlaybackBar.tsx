@@ -5,7 +5,7 @@ import type { DocumentAudio } from "@/lib/documents/use-document-audio";
 import { FLOATING_NAV_FOLD_SHRINK, floatingNavTabBarHeight } from "@/lib/mobile-nav";
 import { useNavCompact } from "@/lib/nav-compact";
 import { setBarAccessoryHeight } from "@/lib/bar-accessory";
-import { useBreakpoint } from "@/lib/responsive";
+import { useBreakpoint, useNavMode } from "@/lib/responsive";
 import { brand, withAlpha } from "@vedic-patro/design-tokens";
 import { PlaybackBar as Shared } from "@vedic-patro/ui/kit/jyotish";
 
@@ -27,6 +27,7 @@ export function PlaybackBar({
 }) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useBreakpoint();
+  const barAtFoot = useNavMode() === "floating";
   // The tab bar folds shorter on scroll; the player follows it down.
   const compact = useNavCompact();
   const { activeShloka } = audio;
@@ -63,8 +64,8 @@ export function PlaybackBar({
       hasNextFull={audio.hasNextFull}
       onPrevFull={audio.prevFull}
       onNextFull={audio.nextFull}
-      // Right on top of the tab bar, with no strip of page between them.
-      dockBottom={floatingNavTabBarHeight(isTablet, insets.bottom) - (compact ? FLOATING_NAV_FOLD_SHRINK : 0)}
+      // Right on top of the tab bar, with no strip of page between them (tabs at the side: at the page's foot).
+      dockBottom={!barAtFoot ? insets.bottom : floatingNavTabBarHeight(isTablet, insets.bottom) - (compact ? FLOATING_NAV_FOLD_SHRINK : 0)}
       // Edge to edge just above the tab bar, like a radio app's player; the floating search /
       // place buttons lift above it (setBarAccessoryHeight) instead of squeezing it to one side.
       dockInset={0}

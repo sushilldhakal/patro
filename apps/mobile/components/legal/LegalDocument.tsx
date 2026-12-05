@@ -4,7 +4,7 @@ import { legalClasses } from "@vedic-patro/design-tokens/classes/legal-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { useThemeColors } from "@/lib/theme-context";
 import { Ionicons } from "@/components/icons/Ionicons";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PatroPageHeader } from "@/components/patro-date/PatroPageHeader";
 import { Text } from "@/components/ui/Text";
 import { AppShell } from "@/components/AppShell";
 import { nepaliTextStyle } from "@/lib/nepali-text";
@@ -16,7 +16,8 @@ function LegalDocument({ kind }: { kind: LegalKind }) {
   return (
     <AppShell title={page.title} showHeader={false}>
       <View className="gap-8">
-        <PageHeader
+        <PatroPageHeader
+          className="mb-0"
           icon={<Ionicons name={kind === "privacy" ? "shield-outline" : "document-text-outline"} size={24} color={colors.secondary} />}
           title={page.title}
           subtitle={page.updated}

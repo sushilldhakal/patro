@@ -30,7 +30,7 @@ export default function ProfilesScreen() {
 
   if (status === "loading") {
     return (
-      <InnerPage title={copy.profilesTitle}>
+      <InnerPage title={copy.profilesTitle} subtitle={t("ui.account.profiles_body")}>
         <View className="items-center py-12">
           <VedicPatroLoader />
         </View>
@@ -40,7 +40,7 @@ export default function ProfilesScreen() {
 
   if (status === "signed-out" || !user) {
     return (
-      <InnerPage title={copy.profilesTitle}>
+      <InnerPage title={copy.profilesTitle} subtitle={t("ui.account.profiles_body")}>
         <View className={accountClasses.signedOutBox}>
           <Text className="text-sm text-muted-foreground" style={nepaliTextStyle(14)}>
             {t("ui.account.log_in_to_view_your_account")}
@@ -51,21 +51,33 @@ export default function ProfilesScreen() {
     );
   }
 
+  // Add / edit is a page of its own, as My profile's edit is, not a form squeezed under the list.
+  if (editing !== null) {
+    return (
+      <InnerPage title={editing === "new" ? copy.addProfile : t("ui.me.edit")}>
+        <ProfileForm
+          initial={editing === "new" ? EMPTY_PROFILE : profileToInput(editing)}
+          existing={editing === "new" ? undefined : editing}
+          onCancel={page.cancelEdit}
+          onSaved={page.onProfileSaved}
+        />
+      </InnerPage>
+    );
+  }
+
   return (
-    <InnerPage title={copy.profilesTitle}>
+    <InnerPage title={copy.profilesTitle} subtitle={t("ui.account.profiles_body")}>
       <View>
       <View className={cn("flex-row", accountClasses.sectionRow)}>
         <Text className={accountClasses.sectionTitle} style={nepaliTextStyle()}>
           {copy.profilesTitle}
         </Text>
-        {editing === null ? (
-          <Button
-            label={copy.addProfile}
-            size="sm"
-            onPress={page.startNew}
-            icon={<Ionicons name="add" size={14} color={inkOn(colors.secondary)} />}
-          />
-        ) : null}
+        <Button
+          label={copy.addProfile}
+          size="sm"
+          onPress={page.startNew}
+          icon={<Ionicons name="add" size={14} color={inkOn(colors.secondary)} />}
+        />
       </View>
 
       {page.loadError ? (
@@ -74,14 +86,7 @@ export default function ProfilesScreen() {
         </Text>
       ) : null}
 
-      {editing !== null ? (
-        <ProfileForm
-          initial={editing === "new" ? EMPTY_PROFILE : profileToInput(editing)}
-          existing={editing === "new" ? undefined : editing}
-          onCancel={page.cancelEdit}
-          onSaved={page.onProfileSaved}
-        />
-      ) : page.listStatus === "loading" ? (
+      {page.listStatus === "loading" ? (
         <View className={cn("items-center", accountClasses.loadingBox)}>
           <VedicPatroLoader label={null} size={INLINE_LOADER_SIZE} />
         </View>

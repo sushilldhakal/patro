@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { radius, space, spaceUnit, webTypeScale } from "@vedic-patro/design-tokens";
 import { useLocale } from "@/lib/i18n";
+import { Wheel } from "@/components/ui/Wheel";
 import { useBreakpoint } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/theme-context";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -82,11 +83,11 @@ function WebStringSelect({ value, options, onChange, ariaLabel, minWidth = 96 }:
   );
 }
 
-function AndroidStringSelect({ value, options, onChange, minWidth = 96 }: Props) {
+function AndroidStringSelect({ value, options, onChange, minWidth = 96, className }: Props) {
   const colors = useThemeColors();
   return (
     <View
-      className="h-9 justify-center overflow-hidden rounded-lg border border-border bg-card"
+      className={cn("h-9 justify-center overflow-hidden rounded-lg border border-border bg-card", className)}
       style={{ minWidth, width: "100%" }}
     >
       <Picker
@@ -206,11 +207,9 @@ export function NativeStringSelect(props: Props) {
             </Text>
           </Pressable>
         </View>
-        <Picker selectedValue={draft} onValueChange={(v) => setDraft(String(v))} style={{ height: 216 }}>
-          {props.options.map((o) => (
-            <Picker.Item key={o.value} label={o.label} value={o.value} color={colors.foreground} />
-          ))}
-        </Picker>
+        <View className="flex-row px-4">
+          <Wheel value={draft} items={props.options} onChange={setDraft} />
+        </View>
         <View style={{ height: Math.max(insets.bottom, 8) }} />
       </BottomSheetModal>
     </>

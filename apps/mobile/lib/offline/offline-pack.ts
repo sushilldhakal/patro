@@ -14,6 +14,12 @@ import {
   fetchSait,
   fetchSaitDetail,
   fetchSaitMonthAll,
+  fetchSaitYears,
+  fetchSaitAbout,
+  fetchSaitAboutCategory,
+  fetchYogaReference,
+  fetchBhavaReference,
+  fetchPopularCities,
   fetchSpecialMonths,
   fetchTropicalSeasons,
   fetchYearSunTimes,
@@ -24,12 +30,13 @@ import {
 import { fetchDocumentChapter, fetchDocumentDetail, fetchDocuments } from "@/lib/documents/api";
 import { ELEMENT_META } from "@vedic-patro/domain/panchanga/panchanga-elements";
 import { formatBsDateKey } from "@vedic-patro/domain/calendar/patro-day";
-import { SITEMAP_SAIT_CATEGORIES } from "@/lib/sitemap-routes";
+import { SITEMAP_SAIT_CATEGORIES } from "@vedic-patro/features/common";
 import { OFFLINE_STORE_SUPPORTED, readJsonMeta, writeJsonMeta } from "@/lib/offline/offline-db";
 import { beginCapture, captureTotals, clearOfflineHttp, OfflineMissError, resetCaptureCounters } from "@/lib/offline/offline-http";
 import { calculationKey } from "@vedic-patro/domain/calendar/calculation-system";
 import { clearLegacyYears } from "@/lib/offline/offline-store";
 import { isCurrentlyOnline, isCurrentlyOnWifi } from "@/lib/offline/network-status";
+import { isBuiltInYear } from "@/lib/bs-range";
 
 /**
  * Offline packs: which public data is saved for a chosen BS-year window.
@@ -41,7 +48,7 @@ import { isCurrentlyOnline, isCurrentlyOnWifi } from "@/lib/offline/network-stat
  * duplicated here.
  */
 
-export type PackGroupId = "calendar" | "sky" | "daily" | "documents";
+export type PackGroupId = "calendar" | "sky" | "daily" | "documents" | "sait" | "kundali" | "cities";
 
 export const PACK_GROUPS: {
   id: PackGroupId;
@@ -53,6 +60,9 @@ export const PACK_GROUPS: {
   { id: "sky", perYear: true },
   { id: "daily", perYear: true },
   { id: "documents", perYear: false },
+  { id: "sait", perYear: false },
+  { id: "kundali", perYear: false },
+  { id: "cities", perYear: false },
 ];
 
 export interface PackSelection {
@@ -62,7 +72,17 @@ export interface PackSelection {
   location: LocationParams | undefined;
   /** Cache key of `location`, to tell packs for different places apart. */
   locationKey: string;
+  /** Scripture slugs to save with the `documents` group; missing = every text (packs saved before the choice). */
+  documents?: string[];
 }
+
+/**
+ * Approximate on-phone size of the one-off groups, measured against the live API on 2026-11-27, so the
+ * size shows before anything downloads. shortcut: fixed numbers, re-measure when these payloads change a lot.
+ */
+export const GROUP_APPROX_BYTES: Partial<Record<PackGroupId, number>> = { sait: 90_000, kundali: 1_050_000, cities: 2_500 };
+/** Scripture size from its verse count: ~1.2 KB a shloka (text, meanings, commentary) plus the contents page. */
+export const documentApproxBytes = (doc: { shloka_count: number }) => 4_000 + doc.shloka_count * 1_200;
 
 export interface PackSizeEstimate {
   years: number;
@@ -83,6 +103,8 @@ export interface PackProgress {
   bytes: number;
   skippedRequests: number;
   error: string | null;
+  /** How far along the whole job is, 0 to 1 (within a unit too), for a percentage. */
+  fraction: number;
 }
 
 export interface SavedPack {
@@ -109,8 +131,10 @@ export function yearsIn(selection: Pick<PackSelection, "startYear" | "endYear">)
   return out;
 }
 
-function unitKey(year: number | null, group: PackGroupId): string {
-  return year == null ? `once:${group}` : `${year}:${group}`;
+type Unit = { year: number | null; group: PackGroupId; slug?: string };
+
+function unitKey(year: number | null, group: PackGroupId, slug?: string): string {
+  return year == null ? `once:${group}${slug ? `:${slug}` : ""}` : `${year}:${group}`;
 }
 
 function isOfflineFailure(err: unknown): boolean {
@@ -166,6 +190,10 @@ export async function retireOutdatedOfflineData(): Promise<boolean> {
   return true;
 }
 
+export async function writeSavedPacks(packs: Record<string, SavedPack>): Promise<void> {
+  await writeJsonMeta(PACK_META_KEY, packs);
+}
+
 export async function clearSavedPacks(): Promise<void> {
   await writeJsonMeta(PACK_META_KEY, {});
 }
@@ -173,8 +201,10 @@ export async function clearSavedPacks(): Promise<void> {
 // ── What each group saves ──────────────────────────────────────────────────
 
 type Task = () => Promise<unknown>;
+type Tally = { failures: number; consecutive: number; onTask?: (done: number, total: number) => void };
 
-async function runTasks(tasks: Task[], tally: { failures: number; consecutive: number }): Promise<void> {
+async function runTasks(tasks: Task[], tally: Tally): Promise<void> {
+  let done = 0;
   for (const task of tasks) {
     try {
       await task();
@@ -186,12 +216,14 @@ async function runTasks(tasks: Task[], tally: { failures: number; consecutive: n
       tally.consecutive += 1;
       if (tally.consecutive >= MAX_CONSECUTIVE_FAILURES) throw err;
     }
+    tally.onTask?.(++done, tasks.length);
     await delay(THROTTLE_MS);
   }
 }
 
-async function runConcurrent(tasks: Task[], width: number, tally: { failures: number; consecutive: number }) {
+async function runConcurrent(tasks: Task[], width: number, tally: Tally) {
   let next = 0;
+  let done = 0;
   const worker = async () => {
     while (next < tasks.length) {
       const index = next++;
@@ -204,6 +236,7 @@ async function runConcurrent(tasks: Task[], width: number, tally: { failures: nu
         tally.consecutive += 1;
         if (tally.consecutive >= MAX_CONSECUTIVE_FAILURES) throw err;
       }
+      tally.onTask?.(++done, tasks.length);
     }
   };
   await Promise.all(Array.from({ length: width }, worker));
@@ -289,10 +322,10 @@ async function dailyTasks(
   return tasks;
 }
 
-async function documentsTasks(): Promise<Task[]> {
+async function documentsTasks(slug?: string): Promise<Task[]> {
   const list = await fetchDocuments();
   const tasks: Task[] = [];
-  for (const summary of list.documents) {
+  for (const summary of list.documents.filter((d) => !slug || d.slug === slug)) {
     tasks.push(async () => {
       const detail = await fetchDocumentDetail(summary.slug);
       for (const chapter of detail.chapters) {
@@ -303,12 +336,22 @@ async function documentsTasks(): Promise<Task[]> {
   return tasks;
 }
 
+// Reference text only the server has (sait, festivals and the panchanga are computed on the phone),
+// each its own choice: the sait guides, the kundali yoga and bhava reference, the popular cities.
+const saitTasks = (): Task[] => [
+  () => fetchSaitYears(),
+  () => fetchSaitAbout(),
+  ...SITEMAP_SAIT_CATEGORIES.map((category) => () => fetchSaitAboutCategory(category)),
+];
+const kundaliTasks = (): Task[] => [() => fetchYogaReference(), () => fetchBhavaReference()];
+const citiesTasks = (): Task[] => [() => fetchPopularCities()];
+
 async function runGroup(
   group: PackGroupId,
   year: number | null,
   location: LocationParams | undefined,
-  tally: { failures: number; consecutive: number },
-  options?: { dailyLimitDays?: number },
+  tally: Tally,
+  options?: { dailyLimitDays?: number; slug?: string },
 ): Promise<void> {
   switch (group) {
     case "calendar":
@@ -318,7 +361,13 @@ async function runGroup(
     case "daily":
       return runConcurrent(await dailyTasks(year!, location, options?.dailyLimitDays), DAILY_CONCURRENCY, tally);
     case "documents":
-      return runTasks(await documentsTasks(), tally);
+      return runTasks(await documentsTasks(options?.slug), tally);
+    case "sait":
+      return runTasks(saitTasks(), tally);
+    case "kundali":
+      return runTasks(kundaliTasks(), tally);
+    case "cities":
+      return runTasks(citiesTasks(), tally);
   }
 }
 
@@ -338,30 +387,39 @@ export async function estimatePackSize(
   if (!OFFLINE_STORE_SUPPORTED) {
     return { years: 0, sampleYear: selection.startYear, perGroup: {}, totalBytes: 0 };
   }
-  const years = yearsIn(selection);
-  const sampleYear = Math.min(Math.max(currentBsYear, selection.startYear), selection.endYear);
-  const tally = { failures: 0, consecutive: 0 };
-  wheelMemo.clear();
+  // Built-in years (BS 1950-2150) are computed on the phone: nothing of theirs is saved, so only the
+  // years outside are measured, on the one nearest the reader's year.
+  const outside = yearsIn(selection).filter((y) => !isBuiltInYear(y));
+  const sampleYear = outside.length
+    ? outside.reduce((best, y) => (Math.abs(y - currentBsYear) < Math.abs(best - currentBsYear) ? y : best))
+    : null;
+  const once = (g: PackGroupId) => !PACK_GROUPS.find((x) => x.id === g)?.perYear;
+  const groups = selection.groups.filter((g) => once(g) || sampleYear != null);
   const perGroup: PackSizeEstimate["perGroup"] = {};
-  const total = selection.groups.length;
   let completed = 0;
+  const report = (group: PackGroupId | null, within: number) =>
+    onProgress?.({
+      status: "measuring",
+      completed,
+      total: groups.length,
+      currentYear: sampleYear,
+      currentGroup: group,
+      bytes: captureTotals().bytes,
+      skippedRequests: tally.failures,
+      error: null,
+      fraction: groups.length ? (completed + within) / groups.length : 1,
+    });
+  const tally: Tally = { failures: 0, consecutive: 0 };
+  wheelMemo.clear();
 
   const end = beginCapture({ skipExisting: false });
   try {
-    for (const group of selection.groups) {
-      onProgress?.({
-        status: "measuring",
-        completed,
-        total,
-        currentYear: sampleYear,
-        currentGroup: group,
-        bytes: captureTotals().bytes,
-        skippedRequests: tally.failures,
-        error: null,
-      });
+    for (const group of groups) {
+      tally.onTask = (done, total) => report(group, done / Math.max(1, total));
+      report(group, 0);
       resetCaptureCounters();
       const sampleDaily = group === "daily" ? DAILY_SAMPLE_DAYS : undefined;
-      await runGroup(group, group === "documents" ? null : sampleYear, selection.location, tally, {
+      await runGroup(group, once(group) ? null : sampleYear, selection.location, tally, {
         dailyLimitDays: sampleDaily,
       });
       const { bytes, count } = captureTotals();
@@ -372,7 +430,7 @@ export async function estimatePackSize(
     end();
   }
 
-  // Scale the measured sample up to the whole window.
+  // Scale the measured sample up to the years outside the built-in range.
   let totalBytes = 0;
   const scaled: PackSizeEstimate["perGroup"] = {};
   for (const group of selection.groups) {
@@ -380,15 +438,15 @@ export async function estimatePackSize(
     let factor = 1;
     if (group === "daily") {
       // The sample covered DAILY_SAMPLE_DAYS of a ~365-day year.
-      factor = (years.length * 365) / DAILY_SAMPLE_DAYS;
+      factor = (outside.length * 365) / DAILY_SAMPLE_DAYS;
     } else if (PACK_GROUPS.find((g) => g.id === group)?.perYear) {
-      factor = years.length;
+      factor = outside.length;
     }
     const bytes = Math.round(sample.bytes * factor);
     scaled[group] = { bytes, requests: Math.round(sample.requests * factor) };
     totalBytes += bytes;
   }
-  return { years: years.length, sampleYear, perGroup: scaled, totalBytes };
+  return { years: outside.length, sampleYear: sampleYear ?? selection.startYear, perGroup: scaled, totalBytes };
 }
 
 // ── Download ───────────────────────────────────────────────────────────────
@@ -400,14 +458,21 @@ export interface RunPackOptions {
   shouldContinue?: () => boolean;
 }
 
-function workUnits(selection: PackSelection): { year: number | null; group: PackGroupId }[] {
-  const units: { year: number | null; group: PackGroupId }[] = [];
-  for (const year of yearsIn(selection)) {
+function workUnits(selection: PackSelection): Unit[] {
+  const units: Unit[] = [];
+  // Built-in years need nothing saved: the phone computes them from the sky it carries.
+  for (const year of yearsIn(selection).filter((y) => !isBuiltInYear(y))) {
     for (const group of selection.groups) {
       if (PACK_GROUPS.find((g) => g.id === group)?.perYear) units.push({ year, group });
     }
   }
-  if (selection.groups.includes("documents")) units.push({ year: null, group: "documents" });
+  for (const g of PACK_GROUPS) {
+    if (g.perYear || !selection.groups.includes(g.id)) continue;
+    // Each chosen scripture is its own unit, so adding one later downloads only that one.
+    if (g.id === "documents" && selection.documents) {
+      for (const slug of selection.documents) units.push({ year: null, group: g.id, slug });
+    } else units.push({ year: null, group: g.id });
+  }
   return units;
 }
 
@@ -431,17 +496,25 @@ export async function runPackDownload(
   };
 
   const units = workUnits(selection);
+  // An older pack's `once:documents` already holds every text.
+  const isDone = (u: Unit) =>
+    pack.done.includes(unitKey(u.year, u.group, u.slug)) || (u.slug != null && pack.done.includes(unitKey(null, u.group)));
   const progress: PackProgress = {
     status: "running",
-    completed: units.filter((u) => pack.done.includes(unitKey(u.year, u.group))).length,
+    completed: units.filter((u) => isDone(u)).length,
     total: units.length,
     currentYear: null,
     currentGroup: null,
     bytes: 0,
     skippedRequests: 0,
     error: null,
+    fraction: 0,
   };
-  const emit = () => options.onProgress?.({ ...progress });
+  const emit = () => {
+    if (progress.status !== "running") progress.fraction = progress.status === "done" ? 1 : progress.fraction;
+    else if (!progress.currentGroup) progress.fraction = units.length ? progress.completed / units.length : 1;
+    options.onProgress?.({ ...progress });
+  };
   emit();
 
   if (!OFFLINE_STORE_SUPPORTED) {
@@ -450,14 +523,18 @@ export async function runPackDownload(
     return progress;
   }
 
-  const tally = { failures: 0, consecutive: 0 };
+  const tally: Tally = { failures: 0, consecutive: 0 };
+  tally.onTask = (done, total) => {
+    progress.fraction = (progress.completed + done / Math.max(1, total)) / Math.max(1, units.length);
+    options.onProgress?.({ ...progress });
+  };
   wheelMemo.clear();
   resetCaptureCounters();
   const end = beginCapture({ skipExisting: true });
   try {
     for (const unit of units) {
-      const key = unitKey(unit.year, unit.group);
-      if (pack.done.includes(key)) continue;
+      const key = unitKey(unit.year, unit.group, unit.slug);
+      if (isDone(unit)) continue;
 
       if (options.shouldContinue && !options.shouldContinue()) {
         progress.status = "cancelled";
@@ -476,7 +553,7 @@ export async function runPackDownload(
       emit();
 
       try {
-        await runGroup(unit.group, unit.year, selection.location, tally);
+        await runGroup(unit.group, unit.year, selection.location, tally, { slug: unit.slug });
       } catch (err) {
         progress.status = isOfflineFailure(err) ? "paused" : "error";
         progress.error = isOfflineFailure(err) ? null : err instanceof Error ? err.message : String(err);
@@ -488,6 +565,7 @@ export async function runPackDownload(
 
       pack.done.push(key);
       progress.completed += 1;
+      progress.fraction = progress.completed / units.length;
       progress.bytes = captureTotals().bytes;
       progress.skippedRequests = tally.failures;
       await writeSavedPack({ ...pack, updatedAt: Date.now() });

@@ -11,7 +11,7 @@ use axum::{
 };
 
 /// `CACHE_PAYLOAD_VERSION`.
-const CACHE_PAYLOAD_VERSION: &str = "6506";
+const CACHE_PAYLOAD_VERSION: &str = "6507";
 /// `VERSIONED_BROWSER_CACHE_CONTROL` (with the Redis layer's `stale-if-error`).
 const VERSIONED_BROWSER: &str =
     "public, max-age=86400, stale-while-revalidate=604800, stale-if-error=86400";

@@ -1,16 +1,11 @@
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { Fragment, useLayoutEffect, useRef, type RefObject } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
-import {
-  isDainikkrantiTabRoute,
-  isJyotishRoute,
-  isLearnRoute,
-  isPanchangaTabRoute,
-  isVastuRoute,
-} from "@/lib/app-routes";
+import { LayoutGrid, type LucideIcon } from "lucide-react";
+import { requestOpenMenu } from "@/lib/menu-request";
+import { HUBS, hubOfPath } from "@/lib/nav-hubs";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { useLocale, bilingualText } from "@/i18n/locale";
-import { featureIcon } from "@/lib/nav-icons";
+import { NAV_ICONS, featureIcon } from "@/lib/nav-icons";
 import { shellClasses } from "@vedic-patro/design-tokens/classes/shell-classes";
 import { useNavCompact } from "@/hooks/use-nav-compact";
 
@@ -24,45 +19,19 @@ type Tab = {
   match: (pathname: string) => boolean;
 };
 
-// Home · Panchanga · Kundali · Dainik Kranti · Vastu · Learn — primary
-// destinations. Kept in sync with the hamburger nav in Header.tsx.
+/** More goes before this tab: the middle of Home · Panchanga · More · Jyotish · Tools. */
+const MORE_AT = 2;
+
+// Home, then the app's three page categories (lib/nav-hubs), as in the app's floating bar.
 const TABS: Tab[] = [
   { to: "/", icon: featureIcon("home"), get ne() { return tFor("ne", "ui.mobile_bottom_nav.home"); }, get en() { return tFor("en", "ui.mobile_bottom_nav.home"); }, match: (p) => p === "/" },
-  {
-    to: "/panchanga",
-    icon: featureIcon("panchanga"),
-    get ne() { return tFor("ne", "learn.diagrams.hierarchy_converge"); },
-    get en() { return tFor("en", "learn.diagrams.hierarchy_converge"); },
-    match: isPanchangaTabRoute,
-  },
-  {
-    to: "/kundali",
-    icon: featureIcon("kundali"),
-    get ne() { return tFor("ne", "nav.jyotish_kundali"); },
-    get en() { return tFor("en", "nav.jyotish_kundali"); },
-    match: isJyotishRoute,
-  },
-  {
-    to: "/dainikkranti",
-    icon: featureIcon("dainikkranti"),
-    get ne() { return tFor("ne", "rashifal.tabs.daily"); },
-    get en() { return tFor("en", "rashifal.tabs.daily"); },
-    match: isDainikkrantiTabRoute,
-  },
-  {
-    to: "/vastu",
-    icon: featureIcon("vastu"),
-    get ne() { return tFor("ne", "nav.vastu"); },
-    get en() { return tFor("en", "nav.vastu"); },
-    match: isVastuRoute,
-  },
-  {
-    to: "/learn",
-    icon: featureIcon("learn"),
-    get ne() { return tFor("ne", "nav.learn"); },
-    get en() { return tFor("en", "nav.learn"); },
-    match: isLearnRoute,
-  },
+  ...HUBS.map((hub): Tab => ({
+    to: hub.href,
+    icon: NAV_ICONS[hub.icon],
+    get ne() { return tFor("ne", hub.tabKey); },
+    get en() { return tFor("en", hub.tabKey); },
+    match: (p) => hubOfPath(p.replace(/\/$/, "")) === hub.id,
+  })),
 ];
 
 /**
@@ -77,6 +46,21 @@ export function MobileBottomNav() {
   const compact = useNavCompact();
   const barRef = useRef<HTMLDivElement>(null);
   useNavTopVariable(barRef);
+  const itemClass = (active: boolean) =>
+    cn(
+      "flex flex-col",
+      shellClasses.navItemMotion,
+      compact && shellClasses.navItemCompact,
+      shellClasses.navItem,
+      shellClasses.navLabel,
+      active ? cn(shellClasses.navItemActive, shellClasses.navLabelActive) : cn(shellClasses.navLabelIdle, "hover:text-foreground"),
+    );
+  // leading-normal + no overflow clip so Devanagari vowel marks aren't cut off; folds to nothing while compact.
+  const label = (text: string) => (
+    <span aria-hidden={compact || undefined} className={cn(shellClasses.navLabelFold, compact ? shellClasses.navLabelFolded : shellClasses.navLabelOpen)}>
+      <span className="min-h-0 overflow-hidden whitespace-nowrap leading-normal">{text}</span>
+    </span>
+  );
 
   return (
     <nav
@@ -93,36 +77,32 @@ export function MobileBottomNav() {
           compact && shellClasses.navBarCompact,
         )}
       >
-        {TABS.map(({ to, icon: Icon, ne, en, match }) => {
+        {TABS.map(({ to, icon: Icon, ne, en, match }, i) => {
           const active = match(pathname);
           return (
-            <Link
-              key={to}
-              to={to}
-              aria-current={active ? "page" : undefined}
-              aria-label={compact ? bilingualText(lang, ne, en) : undefined}
-              className={cn(
-                "flex flex-col",
-                shellClasses.navItemMotion,
-                compact && shellClasses.navItemCompact,
-                shellClasses.navItem,
-                shellClasses.navLabel,
-                active
-                  ? cn(shellClasses.navItemActive, shellClasses.navLabelActive)
-                  : cn(shellClasses.navLabelIdle, "hover:text-foreground"),
-              )}
-            >
-              <Icon className="size-5 shrink-0" />
-              {/* leading-normal + no overflow clip so Devanagari vowel marks
-                  (above/below the baseline) aren't cut off top and bottom. */}
-              {/* Folds to nothing while compact (grid row 1fr → 0fr animates the height). */}
-              <span
-                aria-hidden={compact || undefined}
-                className={cn(shellClasses.navLabelFold, compact ? shellClasses.navLabelFolded : shellClasses.navLabelOpen)}
+            <Fragment key={to}>
+              {/* As in the app: More sits in the middle of the bar and opens the menu. */}
+              {i === MORE_AT ? (
+                <button
+                  type="button"
+                  onClick={requestOpenMenu}
+                  aria-label={compact ? tFor(lang, "ui.more.more") : undefined}
+                  className={itemClass(false)}
+                >
+                  <LayoutGrid className="size-5 shrink-0" />
+                  {label(tFor(lang, "ui.more.more"))}
+                </button>
+              ) : null}
+              <Link
+                to={to}
+                aria-current={active ? "page" : undefined}
+                aria-label={compact ? bilingualText(lang, ne, en) : undefined}
+                className={itemClass(active)}
               >
-                <span className="min-h-0 overflow-hidden whitespace-nowrap leading-normal">{bilingualText(lang, ne, en)}</span>
-              </span>
-            </Link>
+                <Icon className="size-5 shrink-0" />
+                {label(bilingualText(lang, ne, en))}
+              </Link>
+            </Fragment>
           );
         })}
       </div>

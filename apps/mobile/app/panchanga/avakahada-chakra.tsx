@@ -5,6 +5,7 @@ import { avakahadaClasses } from "@vedic-patro/design-tokens/classes/avakahada-c
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { AppShell } from "@/components/AppShell";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { AvakahadaWheel } from "@/components/avakahada/AvakahadaWheel";
 import { Text } from "@/components/ui/Text";
 import { TableCell, TableHeader, TableHeaderCell, TableHeaderLabel, TableRow, TableScrollShell } from "@/components/ui/DataTable";
@@ -22,11 +23,13 @@ export default function AvakahadaScreen() {
   const tableMinWidth = page.columns.reduce((sum, c) => sum + c.width, 0);
 
   return (
-    <AppShell
-      title={t("nav.avakahada_chakra")}
-      subtitle={page.copy.subtitle}
-      headerRight={<Ionicons name="grid-outline" size={26} color={colors.secondary} />}
-    >
+    <AppShell title={t("nav.avakahada_chakra")} showHeader={false}>
+      <PageBackBar title={t("nav.avakahada_chakra")} fallback="/hub/tools" />
+      {page.copy.subtitle ? (
+        <Text className="mb-3 text-sm text-muted-foreground" style={nepaliTextStyle(14)}>
+          {page.copy.subtitle}
+        </Text>
+      ) : null}
       <View className={cn("mb-4", avakahadaClasses.note)}>
         <Text className={avakahadaClasses.noteText} style={nepaliTextStyle(14)}>
           {page.copy.note}

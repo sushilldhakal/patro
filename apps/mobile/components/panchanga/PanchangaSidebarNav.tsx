@@ -4,6 +4,8 @@ import type { KundaliSectionId } from "@vedic-patro/features/kundali";
 import { parseKundaliProfileId } from "@vedic-patro/domain/jyotish/kundali/kundali-routes";
 import { usePanchangaSidebarNav, type PanchangaSidebarItem } from "@vedic-patro/features/panchanga";
 import { elementHref } from "@/lib/element-routes";
+import { isJoinedAway, joinedLabelKey, primaryHref } from "@/lib/joined-pages";
+import { useLocale } from "@/lib/i18n";
 import { normalizeMobilePathname } from "@/lib/mobile-nav";
 import { scrollPageToTop } from "@/lib/page-scroll";
 import { PanchangaSidebarNav as SidebarNav } from "@vedic-patro/ui/kit/panchanga";
@@ -25,7 +27,7 @@ function isItemActive(pathname: string, item: PanchangaSidebarItem): boolean {
   if (item.id === "kundali") return pathname === "/kundali" || pathname.startsWith("/kundali/");
   if (item.id === "kundali-milan") return pathname === "/kundali-milan" || pathname === "/jyotish/kundali-milan";
   const href = sidebarHref(item);
-  return pathname === href || pathname.startsWith(`${href}/`);
+  return primaryHref(pathname) === href || pathname.startsWith(`${href}/`);
 }
 
 /** Binds the shared sidebar drawing to Expo Router. */
@@ -39,6 +41,7 @@ export function PanchangaSidebarNav({
   kundaliSectionNav?: KundaliSectionNavProps;
 }) {
   const router = useRouter();
+  const { t } = useLocale();
   const pathname = normalizeMobilePathname(usePathname());
   const kundaliProfileId = parseKundaliProfileId(pathname);
   const nav = usePanchangaSidebarNav({
@@ -59,9 +62,9 @@ export function PanchangaSidebarNav({
         expanded: section.expanded,
         hasActive: section.hasActive,
         onToggle: section.toggle,
-        items: section.items.map(({ item, label, blurb, active }) => ({
+        items: section.items.filter(({ item }) => !isJoinedAway(sidebarHref(item))).map(({ item, label, blurb, active }) => ({
           id: item.id,
-          label,
+          label: joinedLabelKey(sidebarHref(item)) ? t(joinedLabelKey(sidebarHref(item))!) : label,
           blurb,
           active,
           onPress: () => {

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { onMenuRequest } from "@/lib/menu-request";
 import { useTranslation } from "@vedic-patro/i18n/react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
@@ -7,29 +8,15 @@ import {
   Sun,
   Moon,
   ChevronDown,
-  ChevronRight,
-  Settings,
-  X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { Button } from "@/components/ui/button";
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AccountMenu } from "@/components/auth/AccountMenu";
-import { useAuth } from "@/lib/auth/AuthContext";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { CalculationSystemToggle, CalendarSystemToggle, shellIcons } from "@vedic-patro/ui/kit/shell";
-import { Icon } from "@vedic-patro/ui";
-import { MobileNavMenu } from "@/components/MobileNavMenu";
+import { chooseClockStyle, useClockStyle } from "@/lib/clock-pref";
+import { CalendarSystemToggle } from "@vedic-patro/ui/kit/shell";
+import { MoreSheet } from "@/components/MoreSheet";
 import { isJyotishRoute, isPanchangaRoute } from "@/lib/app-routes";
 import { useLocale } from "@/i18n/locale";
 import { featureIcon } from "@/lib/nav-icons";
@@ -201,74 +188,29 @@ function ThemeToggle({ className, showLabel }: { className?: string; showLabel?:
   );
 }
 
-function MenuPreferences({ onNavigate }: { onNavigate?: () => void }) {
+/** 12 / 24-hour clock: one press flips it (the More sheet and Settings hold the same choice). */
+function ClockToggle() {
   const { t } = useTranslation();
-  const { isAuthenticated } = useAuth();
-
+  const twelve = useClockStyle() === "12";
   return (
-    <div className="flex flex-col gap-2">
-      {isAuthenticated ? (
-        <Link
-          to="/account/settings"
-          onClick={onNavigate}
-          className={shellClasses.drawerSettingsLink}
-        >
-          <span className="inline-flex items-center gap-2">
-            <Settings className="size-4 shrink-0" aria-hidden />
-            {t("account_page.settings")}
-          </span>
-          <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-        </Link>
-      ) : null}
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-foreground">{t("calendar_system.label")}</span>
-        <CalendarSystemToggle />
-      </div>
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-foreground">{t("language")}</span>
-        <LanguageSwitcher />
-      </div>
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-foreground">{t("theme_label")}</span>
-        <ThemeToggle showLabel />
-      </div>
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-foreground">{t("calculation_system.label")}</span>
-        <CalculationSystemToggle />
-      </div>
-    </div>
-  );
-}
-
-function DrawerBrandHeader() {
-  const { t } = useTranslation();
-
-  return (
-    <DrawerHeader className={cn("relative text-left", shellClasses.drawerHeader)}>
-      <DrawerClose asChild>
-        <Button variant="ghost" size="icon" className="absolute right-2 top-2 rounded-full" aria-label={t("ui.search.cancel")}>
-          <X className="size-5" aria-hidden />
-        </Button>
-      </DrawerClose>
-      <div className={cn("flex pr-10", shellClasses.drawerBrandRow)}>
-        <BrandLogo size={36} className="rounded-[22%] shadow" />
-        <div>
-          <DrawerTitle className={shellClasses.drawerTitle}>
-            <span className={shellClasses.drawerTitleVedic}>{t("brand_vedic")}</span>
-            <span className={shellClasses.drawerTitlePatro}> {t("brand_patro")}</span>
-          </DrawerTitle>
-          <DrawerDescription>{t("tagline")}</DrawerDescription>
-        </div>
-      </div>
-    </DrawerHeader>
+    <button
+      type="button"
+      onClick={() => chooseClockStyle(twelve ? "24" : "12")}
+      className="h-9 shrink-0 rounded-lg border border-border px-2 text-xs font-semibold transition-colors hover:bg-muted hover:text-foreground"
+      aria-label={`${t("ui.settings.clock")}: ${t(twelve ? "ui.settings.clock_12" : "ui.settings.clock_24")}`}
+      title={t("ui.settings.clock")}
+    >
+      {twelve ? "12h" : "24h"}
+    </button>
   );
 }
 
 export function Header() {
   const { t } = useTranslation();
   const { lang } = useLocale();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [tabletOpen, setTabletOpen] = useState(false);
+  // The menu has no button in the header: the floating bar's More opens it, as in the app.
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => onMenuRequest(() => setMenuOpen(true)), []);
 
   return (
     <header
@@ -300,39 +242,13 @@ export function Header() {
           <CalendarSystemToggle />
           <LanguageSwitcher />
           <ThemeToggle />
+          <ClockToggle />
           <AccountMenu />
         </div>
 
         {/* Mobile (< 768px) — menu left, brand center, account right; sheet from left */}
         <div className="grid grid-cols-[1fr_auto_1fr] items-center w-full md:hidden">
-          <div className="flex justify-start">
-            <Drawer direction="left" open={mobileOpen} onOpenChange={setMobileOpen}>
-              <DrawerTrigger asChild>
-                {/* 44px: a comfortable tap target, the same size as the account avatar opposite. */}
-                <Button variant="ghost" size="icon" className="size-11 shrink-0 rounded-full" aria-label={t("menu_open")}>
-                  <Icon node={shellIcons.sidebar} size={26} className="size-6.5" />
-                </Button>
-              </DrawerTrigger>
-              <DrawerContent className="flex h-full flex-col p-0">
-                <DrawerBrandHeader />
-                {/* One scroll: the preferences sit after the menu, not pinned to the drawer's foot. */}
-                <div className="flex-1 overflow-y-auto">
-                  <MobileNavMenu onNavigate={() => setMobileOpen(false)} />
-                  <div className={shellClasses.drawerPrefs}>
-                    <MenuPreferences onNavigate={() => setMobileOpen(false)} />
-                    <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                      <Link to="/privacy" onClick={() => setMobileOpen(false)}>
-                        {t("footer.privacy")}
-                      </Link>
-                      <Link to="/terms" onClick={() => setMobileOpen(false)}>
-                        {t("footer.terms")}
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </DrawerContent>
-            </Drawer>
-          </div>
+          <div />
 
           <BrandMark className="justify-center" />
 
@@ -343,22 +259,7 @@ export function Header() {
 
         {/* Tablet (768px–1023px) — menu left, brand center, lang/theme/account right */}
         <div className="hidden md:grid lg:hidden grid-cols-[1fr_auto_1fr] items-center w-full">
-          <div className="flex justify-start">
-            <Drawer direction="left" open={tabletOpen} onOpenChange={setTabletOpen}>
-              <DrawerTrigger asChild>
-                {/* 44px: a comfortable tap target, the same size as the account avatar opposite. */}
-                <Button variant="ghost" size="icon" className="size-11 shrink-0 rounded-full" aria-label={t("menu_open")}>
-                  <Icon node={shellIcons.sidebar} size={26} className="size-6.5" />
-                </Button>
-              </DrawerTrigger>
-              <DrawerContent className="flex h-full flex-col p-0">
-                <DrawerBrandHeader />
-                <div className="flex-1 overflow-y-auto">
-                  <MobileNavMenu onNavigate={() => setTabletOpen(false)} />
-                </div>
-              </DrawerContent>
-            </Drawer>
-          </div>
+          <div />
 
           <BrandMark className="justify-center" />
 
@@ -366,10 +267,12 @@ export function Header() {
             <CalendarSystemToggle />
             <LanguageSwitcher />
             <ThemeToggle />
+            <ClockToggle />
           <AccountMenu />
           </div>
         </div>
       </div>
+      <MoreSheet open={menuOpen} onOpenChange={setMenuOpen} />
     </header>
   );
 }

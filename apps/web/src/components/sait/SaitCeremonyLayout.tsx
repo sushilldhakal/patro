@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { PatroYearNavBlock } from "@/components/patro-page/PatroYearNavBlock";
+import { JoinedPageTabs } from "@/components/navigation/HubSections";
 import { PanchangaDetailsBackLink } from "@/components/panchanga/PanchangaDetailsBackLink";
 import type { Era } from "@vedic-patro/domain/calendar/era";
 import type { PanchangaLocation } from "@/components/panchanga/use-panchanga-location";
@@ -68,6 +69,7 @@ export function SaitCeremonyLayout(props: Props) {
       // The page starts at the year header, like every dated page.
       renderHeader={() => null}
       renderYearNav={() => (
+        <>
         <PatroYearNavBlock
           era={props.era}
           year={props.year}
@@ -80,6 +82,8 @@ export function SaitCeremonyLayout(props: Props) {
           onLocationChange={props.onLocationChange}
           className=""
         />
+        <JoinedPageTabs className="mt-3 mb-0" />
+        </>
       )}
       renderBack={() => <PanchangaDetailsBackLink labelKey="sait.all_ceremonies" variant="inline" />}
     >

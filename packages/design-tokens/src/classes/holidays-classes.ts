@@ -4,6 +4,12 @@
  * React Native does not inherit text style from a View.
  */
 export const holidaysClasses = {
+  /** The app: one card per month, a date box and the name in each row. */
+  listRow: "flex-row items-center gap-3 px-3 py-3",
+  dateBox: "h-[46px] w-[46px] shrink-0 overflow-hidden rounded-xl border border-border bg-card",
+  dateBoxTop: "h-[18px] items-center justify-center",
+  listCard: "overflow-hidden rounded-2xl border border-border bg-card",
+  holidayBadge: "shrink-0 rounded-full bg-danger/10 px-2.5 py-1",
   /** The app: this year's holidays already over, folded under one row below the ones to come. */
   pastToggle: "flex-row items-center justify-between rounded-xl border border-border bg-card px-4 py-3",
   pastToggleText: "text-sm font-semibold text-muted-foreground",

@@ -8,6 +8,7 @@ import { suktaAttribution } from "@vedic-patro/domain/learn/sukta-attribution";
 import type { TFunction } from "@vedic-patro/i18n/react";
 import { suryaFiguresFor, type FigureKey } from "@vedic-patro/drawing/learn/surya-figures";
 import { suryaTablesFor, type TableKey } from "@vedic-patro/drawing/learn/surya-tables";
+import { isNoteLabel } from "./use-shloka-card";
 
 export type ReaderRow =
   | {
@@ -113,8 +114,26 @@ function sectionHeading(
   };
 }
 
-/** Verses with a sukta heading inserted wherever the sukta changes. */
-export function versesToRows(shlokas: readonly Shloka[], text: RowText, keyPrefix = ""): ReaderRow[] {
+const DOUBLE_DANDA = String.fromCodePoint(0x0965);
+const TRAILING_DANDAS = /[\u0964\u0965]+$/;
+
+/**
+ * A verse ends on one double danda (U+0965): a bare end gets a spaced one, and any trailing run of
+ * single or double dandas (3,966 Valmiki Ramayana verses end in four) becomes that one mark.
+ */
+export function closeVerse(text: string): string {
+  const body = text.trimEnd();
+  if (!body) return text;
+  const run = TRAILING_DANDAS.exec(body)?.[0] ?? "";
+  if (run === DOUBLE_DANDA) return text;
+  return run ? body.slice(0, -run.length) + DOUBLE_DANDA : `${body} ${DOUBLE_DANDA}`;
+}
+
+/**
+ * Verses with a sukta heading inserted wherever the sukta changes. Each verse is closed with a double
+ * danda except procedure notes and `prose` (a katha's story paragraphs end on a single danda).
+ */
+export function versesToRows(shlokas: readonly Shloka[], text: RowText, keyPrefix = "", prose = false): ReaderRow[] {
   const rows: ReaderRow[] = [];
   let current: number | null | undefined;
   shlokas.forEach((shloka, at) => {
@@ -130,13 +149,14 @@ export function versesToRows(shlokas: readonly Shloka[], text: RowText, keyPrefi
       });
     }
     current = sukta;
-    rows.push({ kind: "verse", key: `${keyPrefix}v-${shloka.id}`, shloka });
+    const closed = prose || isNoteLabel(shloka.verse_label) ? shloka : { ...shloka, sanskrit: closeVerse(shloka.sanskrit) };
+    rows.push({ kind: "verse", key: `${keyPrefix}v-${shloka.id}`, shloka: closed });
   });
   return rows;
 }
 
 /** Rows for a document that keeps every chapter on one page. */
-export function inlineChapterRows(chapters: readonly DocumentChapter[], text: RowText): ReaderRow[] {
+export function inlineChapterRows(chapters: readonly DocumentChapter[], text: RowText, prose = false): ReaderRow[] {
   const { t, lang, digits } = text;
   return chapters.flatMap((chapter) => [
     ...(chapter.number != null
@@ -155,7 +175,7 @@ export function inlineChapterRows(chapters: readonly DocumentChapter[], text: Ro
     ...((chapter.image_urls?.length ?? 0) > 0
       ? [{ kind: "images" as const, key: `images-c${chapter.number ?? 0}`, urls: chapter.image_urls! }]
       : []),
-    ...versesToRows(chapter.shlokas ?? [], text, `c${chapter.number ?? 0}-`),
+    ...versesToRows(chapter.shlokas ?? [], text, `c${chapter.number ?? 0}-`, prose),
   ]);
 }
 

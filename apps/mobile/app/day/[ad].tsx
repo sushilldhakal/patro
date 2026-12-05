@@ -11,6 +11,8 @@ import { adToBS, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
 import { monthShortLabel } from "@vedic-patro/domain/calendar/patro-month-labels";
 import { tithiIndexFromPanchanga } from "@vedic-patro/read-models/panchanga/tithi-wheel-data";
 import { BackHeader } from "@/components/home/BackHeader";
+import { HeaderButton } from "@/components/AppHeader";
+import { requestSearch } from "@/lib/menu-request";
 import { SLIDER_TINT } from "@/components/home/TintCard";
 import { UpcomingFestivalsSlider } from "@/components/home/UpcomingFestivalsSlider";
 import { HeaderDateTitle, usePatroYearLine } from "@/components/patro-date/HeaderDateTitle";
@@ -133,7 +135,7 @@ export default function DayDetailScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <BackHeader title={t("ui.day.day_detail")} center={dateTitle} />
+      <BackHeader title={t("ui.day.day_detail")} date={dateTitle} right={<HeaderButton icon="search-outline" label={t("ui.search.search")} onPress={requestSearch} />} />
       {/* The day picker's sheet only; the year line opens it. */}
       <PatroDayTimeHeader
         buttonless

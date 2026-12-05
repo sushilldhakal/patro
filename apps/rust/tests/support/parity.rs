@@ -67,8 +67,10 @@ fn lunar_label_path(path: &str) -> bool {
     )
 }
 
-/// Largest drift (seconds) of a printed time of day or instant.
-const SECONDS_TOLERANCE: f64 = 2.5;
+/// Largest drift (seconds) of a printed time of day or instant. The Python reference
+/// held the Surya Siddhanta's time of day only to 2⁻¹³ day (10.5 s steps), so its
+/// own times sit up to half a step off, plus its one-second bisection.
+const SECONDS_TOLERANCE: f64 = 7.0;
 /// Largest drift (seconds) of an `HH:MM` display: a second across a minute edge.
 const MINUTE_TOLERANCE: f64 = 61.0;
 /// Largest drift of a float derived from a time (ghati, hours, degrees at sunrise).
@@ -85,8 +87,8 @@ fn float_tolerance(path: &str) -> f64 {
     }
 }
 
-/// Largest drift (days) of a Julian Day printed as text.
-const JD_TEXT_TOLERANCE: f64 = 3e-5;
+/// Largest drift (days) of a Julian Day printed as text: [`SECONDS_TOLERANCE`].
+const JD_TEXT_TOLERANCE: f64 = 8e-5;
 
 /// `None` when `rust` is the same API answer as `python`, else the first difference.
 pub(crate) fn difference(rust: &str, python: &str) -> Option<String> {
@@ -140,6 +142,17 @@ pub(crate) fn value_difference(path: &str, rust: &Value, python: &Value) -> Opti
                 .enumerate()
                 .find_map(|(i, (x, y))| value_difference(&format!("{path}[{i}]"), x, y))
         }
+        (Value::String(a), Value::String(b)) if matches!(field(path), "dms" | "dms_in_rashi") => {
+            // A whole turn, or a whole rashi for the degrees inside one.
+            let turn = if field(path) == "dms" {
+                1_296_000.0
+            } else {
+                108_000.0
+            };
+            let close = matches!((arcseconds(a), arcseconds(b)), (Some(x), Some(y))
+                if (x - y).abs().min(turn - (x - y).abs()) <= DMS_ARCSECONDS);
+            (!close && a != b).then(|| format!("{path}: {a:?} vs {b:?}"))
+        }
         (Value::String(a), Value::String(b)) => {
             // The last unit of a ghati clock (ghati:pala:vipala) is 0.4 s, not 1 s.
             let unit = if path.contains("ghati") {
@@ -151,6 +164,11 @@ pub(crate) fn value_difference(path: &str, rust: &Value, python: &Value) -> Opti
         }
         (Value::Number(a), Value::Number(b)) => {
             let same = match (a.as_i64(), b.as_i64()) {
+                // A vipala is 0.4 s: the allowed drift spans many of them.
+                (Some(x), Some(y)) if field(path) == "vipala" => {
+                    let apart = (x - y).rem_euclid(60);
+                    apart.min(60 - apart) <= VIPALA_DRIFT
+                }
                 (Some(x), Some(y)) => x == y,
                 _ => match (a.as_f64(), b.as_f64()) {
                     (Some(x), Some(y)) => (x - y).abs() <= float_tolerance(path),
@@ -230,6 +248,30 @@ fn split_clocks(s: &str) -> (String, Vec<Clock>) {
         }
     }
     (masked, clocks)
+}
+
+/// Largest drift of a `DDD°MM'SS"` longitude: the Moon's motion (~16°/day) over
+/// [`SECONDS_TOLERANCE`].
+const DMS_ARCSECONDS: f64 = 5.0;
+
+/// `DDD°MM'SS"` as arcseconds.
+fn arcseconds(s: &str) -> Option<f64> {
+    let (d, rest) = s.split_once('°')?;
+    let (m, rest) = rest.split_once('\'')?;
+    let sec = rest.trim_end_matches('"');
+    Some(
+        d.parse::<f64>().ok()? * 3600.0
+            + m.parse::<f64>().ok()? * 60.0
+            + sec.parse::<f64>().ok()?,
+    )
+}
+
+/// Largest drift of a vipala count: [`SECONDS_TOLERANCE`] in 0.4 s vipalas.
+const VIPALA_DRIFT: i64 = 17;
+
+/// The last key of a JSON path (`$.planets.moon.dms` -> `dms`).
+fn field(path: &str) -> &str {
+    path.rsplit('.').next().unwrap_or(path)
 }
 
 /// Seconds in one vipala, the last unit of a ghati clock.

@@ -1,6 +1,6 @@
 [
  {
-  "path": "/v1/nepal/festivals?year=2083&era=bs&language=ne&cv=6506&city_id=1283240",
+  "path": "/v1/nepal/festivals?year=2083&era=bs&language=ne&cv=6507&city_id=1283240",
   "status": 200,
   "headers": {
    "vary": "Accept-Encoding",
@@ -143,7 +143,7 @@
   "body": "{\"bs_year\":2083,\"gregorian_range\":{\"start\":\"2026-04-14\",\"end\":\"2027-04-13\"},\"location\":{\"lat\":28.3,\"lon\":84.0,\"timezone\":\"Asia/Kathmandu\",\"name\":\"observer\"},\"count\":4,\"holidays\":[{\"id\":\"dashain-vidaa\",\"name_en\":\"Dashain Holiday\",\"name_ne\":\"दशैं बिदा\",\"start_date\":\"2026-10-17\",\"end_date\":\"2026-10-23\",\"duration_days\":7,\"type\":\"lunar\",\"category\":\"national\",\"importance\":\"national\",\"is_public_holiday\":true,\"notes\":\"The government's Dashain rest-day block, every year from Phulpati through Dwadashi. Ghatasthapana is a separate rest day six days earlier. A year's MoHA notice can still replace these dates.\"},{\"id\":\"tihar\",\"name_en\":\"Tihar Holiday\",\"name_ne\":\"तिहार बिदा\",\"start_date\":\"2026-11-08\",\"end_date\":\"2026-11-12\",\"duration_days\":5,\"type\":\"lunar\",\"category\":\"hindu\",\"importance\":\"national\",\"is_public_holiday\":true,\"notes\":\"Tihar public holiday — Laxmi Puja through the day after Bhai Tika. Starts on the Laxmi Puja day (pradosh-vyapini Amavasya), closes on Bhai Tika, then keeps the next civil day, so the span is 4–6 days as the tithis fall.\"},{\"id\":\"falgunanda-jayanti\",\"name_en\":\"Falgunanda Jayanti\",\"name_ne\":\"फाल्गुनन्द जयन्ती\",\"start_date\":\"2026-11-11\",\"end_date\":\"2026-11-11\",\"duration_days\":1,\"type\":\"bs_fixed\",\"category\":\"kirat\",\"importance\":\"community\",\"is_public_holiday\":false,\"notes\":\"A holiday for the Kirat faith only, not a general rest day. Kartik 25.\",\"audience\":\"kirat\"},{\"id\":\"chhath\",\"name_en\":\"Chhath\",\"name_ne\":\"छठ पर्व\",\"start_date\":\"2026-11-15\",\"end_date\":\"2026-11-15\",\"duration_days\":1,\"type\":\"lunar\",\"category\":\"hindu\",\"importance\":\"regional\",\"is_public_holiday\":true,\"notes\":\"The public rest day is Kartik Shukla Shashthi, the evening arghya. Sun worship, Terai region.\"}],\"rule_version\":\"v3\",\"engine_version\":\"1.0.13+a6\",\"rules_hash\":\"97a63657ed87\",\"location_key\":\"28.3000_84.0000_Asia/Kathmandu\",\"siddhanta\":\"surya_siddhanta\",\"generated_at\":\"2026-11-24T07:42:15.571446+00:00\",\"hash\":\"bf0e067149c9\",\"bs_month\":7}"
  },
  {
-  "path": "/v1/festivals/2082-06-14?era=bs&language=ne&cv=6506&city_id=1283240",
+  "path": "/v1/festivals/2082-06-14?era=bs&language=ne&cv=6507&city_id=1283240",
   "status": 200,
   "headers": {
    "content-type": "application/json",

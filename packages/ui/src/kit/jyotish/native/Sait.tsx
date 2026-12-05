@@ -17,14 +17,15 @@ import { SaitRulesSection } from "./SaitRulesSection";
  * held the screen blank, so the first months draw at once and the rest follow
  * once the JS thread is idle (or after a short cap, if it never is).
  */
-function useStagedMonths<T>(months: T[], first: number): T[] {
-  const [all, setAll] = useState(false);
+function useStagedMonths<T>(months: T[], first: number, ceremony: unknown): T[] {
+  const [shownFor, setShownFor] = useState<{ ceremony: unknown } | null>(null);
+  const all = shownFor !== null && shownFor.ceremony === ceremony;
   useEffect(() => {
     let done = false;
     const finish = () => {
       if (!done) {
         done = true;
-        setAll(true);
+        setShownFor({ ceremony });
       }
     };
     const idle = requestIdleCallback(finish, { timeout: 400 });
@@ -32,7 +33,7 @@ function useStagedMonths<T>(months: T[], first: number): T[] {
       done = true;
       cancelIdleCallback(idle);
     };
-  }, []);
+  }, [ceremony]);
   return all ? months : months.slice(0, first);
 }
 
@@ -201,7 +202,7 @@ export function SaitCeremonyLayout(props: SaitCeremonyLayoutProps) {
   } = props;
   const list = useSaitCeremonyList({ days, count, year, emptyLabel, countLabel });
   // This year opens on the days still to come; the ones gone fold away under one row.
-  const months = useStagedMonths(list.upcomingMonths ?? list.months, 2);
+  const months = useStagedMonths(list.upcomingMonths ?? list.months, 2, method);
   const [pastOpen, setPastOpen] = useState(false);
   const monthBlock = (month: (typeof list.months)[number]) => (
     <Box key={month.month} className={saitClasses.monthBlock}>

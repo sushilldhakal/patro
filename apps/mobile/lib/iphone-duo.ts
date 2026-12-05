@@ -4,10 +4,9 @@ import * as Device from "expo-device";
 /**
  * iPhone Duo only, folded or unfolded (detection is by hardware, so both states match).
  *
- * On the Duo the app uses the system's own bars: a native tab bar and a native header toolbar
- * (components/navigation/DuoNativeTabs.tsx). iOS 27.1 puts those in a vertical rail on the side the
- * app sits on, below the status bar and clear of the Dynamic Island, and keeps them horizontal in
- * portrait. Custom JS bars are not laid out by the system, so no padding or rail is faked here.
+ * The Duo is an iPhone, not an iPad: the same header, pages and tabs as every iPhone. Open in portrait
+ * nothing differs. Folded and in landscape iOS keeps its camera and status in a column down one side,
+ * so the page stops short of that column and the tabs stand in it (components/navigation/DuoRail.tsx).
  *
  * The web app keeps its own Duo offset (apps/web/index.html + src/index.css, `html[data-iphone-duo]`).
  */

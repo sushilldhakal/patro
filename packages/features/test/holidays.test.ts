@@ -59,6 +59,13 @@ test("search matches any visible column, case-insensitively", () => {
   assert.equal(filterHolidayRows(rows, "").length, 2);
 });
 
+test("search finds a festival by its Nepali or English name, whichever language the app is in", () => {
+  const en = [toHolidayRow(dashain, "en", 0), toHolidayRow(tihar, "en", 1)];
+  const ne = [toHolidayRow(dashain, "ne", 0), toHolidayRow(tihar, "ne", 1)];
+  assert.deepEqual(filterHolidayRows(en, "दशैं").map((r) => r.name), ["Dashain"]);
+  assert.deepEqual(filterHolidayRows(ne, "dashain").map((r) => r.name), ["दशैं"]);
+});
+
 test("API order until a column is chosen; asc → desc → off", () => {
   const rows = [toHolidayRow(tihar, "en", 0), toHolidayRow(dashain, "en", 1)];
   assert.deepEqual(sortHolidayRows(rows, null).map((r) => r.name), ["Tihar", "Dashain"]);

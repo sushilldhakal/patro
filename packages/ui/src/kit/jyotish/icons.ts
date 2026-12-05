@@ -37,6 +37,8 @@ export const iconChevronRight: IconNode = [["path", { d: "m9 18 6-6-6-6" }]];
 
 export const iconChevronLeft: IconNode = [["path", { d: "m15 18-6-6 6-6" }]];
 
+export const iconPlus: IconNode = [["path", { d: "M5 12h14" }], ["path", { d: "M12 5v14" }]];
+export const iconMinus: IconNode = [["path", { d: "M5 12h14" }]];
 export const iconCheck: IconNode = [["path", { d: "M20 6 9 17l-5-5" }]];
 
 export const iconX: IconNode = [

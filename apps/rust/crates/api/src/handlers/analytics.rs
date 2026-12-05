@@ -8,7 +8,7 @@ use std::{collections::HashMap, net::SocketAddr, time::Instant};
 
 use accounts::{
     AccountError, Accounts,
-    analytics::{self, Report},
+    analytics::{self, By, Explore, Report},
 };
 use axum::{
     Extension,
@@ -57,6 +57,22 @@ const INSTALL_REPORT: &[Field] = &[
         default: Some("null"),
     },
     Field {
+        name: "device_model",
+        kind: Kind::OptStrLen {
+            min: 0,
+            max: Some(64),
+        },
+        default: Some("null"),
+    },
+    Field {
+        name: "timezone",
+        kind: Kind::OptStrLen {
+            min: 0,
+            max: Some(64),
+        },
+        default: Some("null"),
+    },
+    Field {
         name: "session_start",
         kind: Kind::Bool,
         default: Some("false"),
@@ -71,6 +87,38 @@ const PRESENCE_PING: &[Field] = &[
     Field {
         name: "platform",
         kind: Kind::Lit(PLATFORMS),
+        default: None,
+    },
+];
+
+const FEEDBACK: &[Field] = &[
+    Field {
+        name: "message",
+        kind: Kind::Str {
+            min: 3,
+            max: Some(4000),
+        },
+        default: None,
+    },
+    Field {
+        name: "email",
+        kind: Kind::OptEmail,
+        default: None,
+    },
+    Field {
+        name: "app_version",
+        kind: Kind::OptStrLen {
+            min: 0,
+            max: Some(40),
+        },
+        default: None,
+    },
+    Field {
+        name: "platform",
+        kind: Kind::OptStrLen {
+            min: 0,
+            max: Some(40),
+        },
         default: None,
     },
 ];
@@ -147,6 +195,12 @@ async fn report(
     let country = headers.get("cf-ipcountry").and_then(|v| v.to_str().ok());
     let app_version = text(&b, "app_version");
     let os_version = text(&b, "os_version");
+    // UTF-8 from Cloudflare ("São Paulo"), which `to_str` (ASCII only) would refuse.
+    let city = headers
+        .get("cf-ipcity")
+        .and_then(|v| std::str::from_utf8(v.as_bytes()).ok());
+    let device_model = text(&b, "device_model");
+    let timezone = text(&b, "timezone");
     let new = acc
         .record_seen(&Report {
             installation_id: &id,
@@ -154,6 +208,9 @@ async fn report(
             app_version: app_version.as_deref(),
             os_version: os_version.as_deref(),
             country_code: country,
+            city,
+            device_model: device_model.as_deref(),
+            timezone: timezone.as_deref(),
             user_id,
         })
         .await
@@ -193,7 +250,7 @@ pub async fn heartbeat(
         .unwrap_or_else(|r| r)
 }
 
-/// `POST /v1/analytics/install/ping`: live presence only; nothing is stored.
+/// `POST /v1/analytics/install/ping`: live presence, and the screens used since the last ping.
 pub async fn ping(
     State(state): State<AppState>,
     peer: Option<Extension<ConnectInfo<SocketAddr>>>,
@@ -203,7 +260,7 @@ pub async fn ping(
 ) -> Response {
     let started = Instant::now();
     let run = async {
-        layer(&state)?;
+        let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, PRESENCE_PING)?;
         let id = text(&b, "installation_id").unwrap_or_default();
         let platform = text(&b, "platform").unwrap_or_default();
@@ -219,6 +276,9 @@ pub async fn ping(
         if analytics::claim_once(&format!("install-ping:{id}"), analytics::PING_EVERY_S).await {
             analytics::record_presence(&id, &platform).await;
         }
+        acc.record_screens(&id, &analytics::screens_of(&bytes))
+            .await
+            .map_err(|e| error(&e))?;
         Ok(json_status(
             StatusCode::OK,
             &json!({"ok": true, "new": false}),
@@ -238,7 +298,7 @@ fn no_store(mut response: Response) -> Response {
 }
 
 /// `_admin`: the admin key, or a signed-in, verified account in `ADMIN_EMAILS`.
-async fn admin(acc: &Accounts, headers: &HeaderMap) -> Result<(), Response> {
+pub(crate) async fn admin(acc: &Accounts, headers: &HeaderMap) -> Result<(), Response> {
     let config = acc.config();
     if config.admin_api_key.is_none() && config.admin_emails.is_empty() {
         return Err(detail(StatusCode::NOT_FOUND, "Not found"));
@@ -292,36 +352,90 @@ pub async fn overview(
     run.await.unwrap_or_else(|r: Response| r)
 }
 
+/// `days=` (1 to 366) or its default.
+fn days_param(q: &HashMap<String, String>, default: i64) -> Result<i64, Response> {
+    let Some(raw) = q.get("days") else {
+        return Ok(default);
+    };
+    let mut errors = Vec::new();
+    let parsed = crate::body::validate(
+        &Value::String(raw.clone()),
+        Kind::Int {
+            ge: Some(1),
+            le: Some(366),
+        },
+        &[json!("query"), json!("days")],
+        &mut errors,
+    );
+    match parsed.and_then(|v| v.as_i64()) {
+        Some(d) if errors.is_empty() => Ok(d),
+        _ => Err(detail_json(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            &Value::Array(errors),
+        )),
+    }
+}
+
+/// `YYYY-MM-DD` as a query parameter, or its default.
+fn day_param(q: &HashMap<String, String>, key: &str, default: String) -> Result<String, Response> {
+    match q.get(key).filter(|v| !v.is_empty()) {
+        None => Ok(default),
+        Some(raw) => raw
+            .parse::<jiff::civil::Date>()
+            .map(|d| d.to_string())
+            .map_err(|_| detail(StatusCode::UNPROCESSABLE_ENTITY, "Not a date")),
+    }
+}
+
+/// `GET /v1/admin/analytics/installs/explore?from=&to=&by=&screen=&phone=&system=&location=&version=`.
+pub async fn explore(
+    State(state): State<AppState>,
+    AxumQuery(q): Q,
+    headers: HeaderMap,
+) -> Response {
+    let started = Instant::now();
+    let run = async {
+        let acc = layer(&state)?;
+        admin(acc, &headers).await?;
+        let mut f = Explore::last_days(7);
+        f.from = day_param(&q, "from", f.from)?;
+        f.to = day_param(&q, "to", f.to)?;
+        let given = |key: &str| q.get(key).filter(|v| !v.is_empty()).cloned();
+        f.screen = given("screen");
+        f.phone = given("phone");
+        f.system = given("system");
+        f.version = given("version");
+        // `NP`, or `NP|Kathmandu`.
+        if let Some(location) = given("location") {
+            let (country, place) = location
+                .split_once('|')
+                .map_or((location.as_str(), None), |(c, p)| (c, Some(p.to_owned())));
+            f.country = Some(country.to_owned());
+            f.place = place;
+        }
+        if let Some(by) = given("by") {
+            f.by = By::parse(&by)
+                .ok_or_else(|| detail(StatusCode::UNPROCESSABLE_ENTITY, "Unknown grouping"))?;
+        }
+        let out = acc.analytics_explore(&f).await.map_err(|e| error(&e))?;
+        Ok(no_store(json_status(
+            StatusCode::OK,
+            &out,
+            &q,
+            &headers,
+            started,
+        )))
+    };
+    run.await.unwrap_or_else(|r: Response| r)
+}
+
 /// `GET /v1/admin/analytics/installs/daily?days=`.
 pub async fn daily(State(state): State<AppState>, AxumQuery(q): Q, headers: HeaderMap) -> Response {
     let started = Instant::now();
     let run = async {
         let acc = layer(&state)?;
         admin(acc, &headers).await?;
-        let days = match q.get("days") {
-            None => 30,
-            Some(raw) => {
-                let mut errors = Vec::new();
-                let parsed = crate::body::validate(
-                    &Value::String(raw.clone()),
-                    Kind::Int {
-                        ge: Some(1),
-                        le: Some(366),
-                    },
-                    &[json!("query"), json!("days")],
-                    &mut errors,
-                );
-                match parsed.and_then(|v| v.as_i64()) {
-                    Some(d) if errors.is_empty() => d,
-                    _ => {
-                        return Err(detail_json(
-                            StatusCode::UNPROCESSABLE_ENTITY,
-                            &Value::Array(errors),
-                        ));
-                    }
-                }
-            }
-        };
+        let days = days_param(&q, 30)?;
         let out = acc.analytics_daily(days).await.map_err(|e| error(&e))?;
         Ok(no_store(json_status(
             StatusCode::OK,
@@ -369,6 +483,47 @@ pub async fn live(State(state): State<AppState>, AxumQuery(q): Q, headers: Heade
             &headers,
             started,
         )))
+    };
+    run.await.unwrap_or_else(|r: Response| r)
+}
+
+/// `POST /v1/feedback`: a message from the app's feedback dialog, mailed to the support inbox.
+pub async fn feedback(
+    State(state): State<AppState>,
+    peer: Option<Extension<ConnectInfo<SocketAddr>>>,
+    AxumQuery(q): Q,
+    headers: HeaderMap,
+    bytes: Bytes,
+) -> Response {
+    let started = Instant::now();
+    let run = async {
+        let acc = layer(&state)?;
+        let (b, _) = validated(&headers, &bytes, FEEDBACK)?;
+        if !analytics::within_limit(
+            &format!("feedback:{}", address(&headers, peer.map(|p| p.0.0))),
+            5,
+            3600,
+        )
+        .await
+        {
+            return Err(too_many());
+        }
+        let message = text(&b, "message").unwrap_or_default();
+        let email = text(&b, "email");
+        let context = format!(
+            "App {} on {}",
+            text(&b, "app_version").unwrap_or_default(),
+            text(&b, "platform").unwrap_or_default()
+        );
+        acc.send_feedback(&message, email.as_deref(), &context)
+            .await;
+        Ok(json_status(
+            StatusCode::OK,
+            &json!({"ok": true}),
+            &q,
+            &headers,
+            started,
+        ))
     };
     run.await.unwrap_or_else(|r: Response| r)
 }

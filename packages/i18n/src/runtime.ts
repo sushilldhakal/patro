@@ -75,7 +75,13 @@ export function setBundleLoader(loader: (lang: Lang) => Promise<Bundle>): void {
 export function ensureBundle(lang: Lang): Promise<void> {
   if (hasBundle(lang)) return Promise.resolve();
   if (!loadBundle) return Promise.resolve();
-  loading[lang] ??= loadBundle(lang).then((bundle) => registerBundle(lang, bundle));
+  loading[lang] ??= loadBundle(lang).then(
+    (bundle) => registerBundle(lang, bundle),
+    (error: unknown) => {
+      delete loading[lang]; // the next switch tries again
+      throw error;
+    },
+  );
   return loading[lang]!;
 }
 

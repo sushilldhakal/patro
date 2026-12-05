@@ -1,3 +1,4 @@
+import { readerClock } from "@vedic-patro/domain/calendar/clock-style";
 /**
  * Panchanga element page — the parts that need no React: one card per span
  * (tithi, nakshatra, …: begins → ends), and the rows of a per-day table
@@ -164,11 +165,11 @@ export type ElementTableView =
   | { kind: "message"; text: string };
 
 function segmentTime(it: AnyRow, sunriseMin: number | null, digits: Text["digits"]): string | undefined {
-  if (it.start_local_time_short) return `${digits(String(it.start_local_time_short))}–${digits(String(it.end_local_time_short ?? ""))}`;
+  if (it.start_local_time_short) return `${digits(readerClock(String(it.start_local_time_short)))}–${digits(readerClock(String(it.end_local_time_short ?? "")))}`;
   if (typeof it.start_g === "number") {
     const a = clockFromGhati(sunriseMin, it.start_g);
     const b = clockFromGhati(sunriseMin, it.end_g as number);
-    if (a && b) return `${digits(a)}–${digits(b)}`;
+    if (a && b) return `${digits(readerClock(a))}–${digits(readerClock(b))}`;
   }
   return undefined;
 }

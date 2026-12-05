@@ -52,7 +52,10 @@ fi
 
 # The Rust API, the only API server. Its festival rules and fonts (apps/rust/rules, apps/rust/assets)
 # are compiled into it.
-if [[ "${force}" == "all" || "${force}" == "rust" ]] \
+if [[ -z "${RUST_BIN:-}" ]]; then
+  # deploy.yml builds the server only for pushes that touch apps/rust, and sends no binary otherwise
+  echo "==> Rust API not built in this push — skipping"
+elif [[ "${force}" == "all" || "${force}" == "rust" ]] \
   || changed_since_last_deploy rust apps/rust; then
   echo "==> Deploying Rust API"
   bash scripts/deploy-rust.sh

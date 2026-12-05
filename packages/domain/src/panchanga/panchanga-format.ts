@@ -1,3 +1,4 @@
+import { readerClock } from "../calendar/clock-style";
 import { adToBS, AD_MONTH_NAMES_NE, AD_MONTHS_SHORT, BS_MONTH_NAMES, BS_MONTHS_NE } from "../calendar/bs-calendar";
 import { getCalendarSystem, type CalendarSystem } from "../calendar/calendar-system";
 import { GRAHA_NAME, type GrahaKey } from "../jyotish/graha-details";
@@ -25,7 +26,8 @@ export function formatTimeShort(time?: string | null): string | undefined {
 export function formatClockNepali(time?: string | null, lang?: string): string | undefined {
   if (!time) return undefined;
   const short = formatTimeShort(time) ?? time;
-  return toNepaliDigits(short, lang);
+  // The reader's 12-hour clock, when they chose it (Preferences → General).
+  return toNepaliDigits(readerClock(short, lang), lang);
 }
 
 export type AyanaMark = "उ" | "द";
@@ -103,8 +105,8 @@ export function formatAngaTransition(
   const nextEnd =
     formatTimeShort(anga.next?.end_local_time) ??
     formatGhatiEnd(anga.next?.end_ghati_clock);
-  const endDisp = formatLocaleDigits(endTime, lang);
-  const nextEndDisp = nextEnd ? formatLocaleDigits(nextEnd, lang) : undefined;
+  const endDisp = formatLocaleDigits(readerClock(endTime, lang), lang);
+  const nextEndDisp = nextEnd ? formatLocaleDigits(readerClock(nextEnd, lang), lang) : undefined;
 
   if (nextEndDisp) {
     return isEn
@@ -198,7 +200,7 @@ export function angaEndClock(anga?: AngaEndLike | null): string | undefined {
     formatTimeShort(anga.end_local_time) ??
     formatTimeShort(anga.end_hours_clock) ??
     formatGhatiEnd(anga.end_ghati_clock);
-  return t ? toNepaliDigits(t) : undefined;
+  return t ? toNepaliDigits(readerClock(t)) : undefined;
 }
 
 /** End time with a भोलि / पर्सि prefix when the transition falls on a later day. */
@@ -221,7 +223,7 @@ function patroAngaEndClockLocalized(anga: AngaPatro, lang?: string): string | un
   if (!t) return undefined;
   const [hh, mm] = t.split(":");
   if (!hh || !mm) return formatLocaleDigits(t, lang);
-  return formatLocaleDigits(`${hh.padStart(2, "0")}:${mm.padStart(2, "0")}`, lang);
+  return formatLocaleDigits(readerClock(`${hh.padStart(2, "0")}:${mm.padStart(2, "0")}`, lang), lang);
 }
 
 /** Patro sidebar — शुक्ल त्रयोदशी•००:४३ बाट शुक्ल चतुर्दशी(अर्को दिन) */
@@ -593,13 +595,13 @@ export function formatSpanEndTime(span?: SpanEndBlock | null): string | undefine
     formatTimeShort(span.end_local_time) ??
     formatTimeShort(span.end_hours_clock) ??
     formatGhatiEnd(span.end_ghati_clock);
-  return raw ? toNepaliDigits(raw) : undefined;
+  return raw ? toNepaliDigits(readerClock(formatTimeShort(raw) ?? raw)) : undefined;
 }
 
 export function formatShortClock(time?: string | null, lang?: string): string | undefined {
   if (!time) return undefined;
   const t = formatTimeShort(time) ?? time.slice(0, 5);
-  return toNepaliDigits(t, lang);
+  return toNepaliDigits(readerClock(t, lang), lang);
 }
 
 export function formatTimeRangeShort(
@@ -610,7 +612,7 @@ export function formatTimeRangeShort(
   const a = formatShortClock(start, lang);
   const b = formatShortClock(end, lang);
   if (!a || !b) return undefined;
-  return `${a} → ${b}`;
+  return `${a} – ${b}`;
 }
 
 /** DMS within sign (deg|min|sec) from absolute sidereal longitude. */

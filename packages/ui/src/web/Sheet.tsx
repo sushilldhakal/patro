@@ -9,7 +9,7 @@ import { Icon } from "./Icon";
  * A panel over the page: rises from the bottom on phones, centred from `sm` up.
  * Escape and a tap on the backdrop close it.
  */
-export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, placement, children, className, webClassName, testID }: SheetProps) {
+export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, onSave, saveLabel, saveDisabled, saveError, placement, children, className, webClassName, testID }: SheetProps) {
   const titleId = useId();
   const top = placement === "top";
   const center = placement === "center";
@@ -41,7 +41,7 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, plac
       >
         {top || center ? null : <div className={cn(sheetClass.handle, "sm:hidden")} />}
         {title || closeLabel ? (
-          <div className={cn("flex", sheetClass.header)}>
+          <div className={cn("flex", sheetClass.header, onSave && "sticky -top-3 z-10 bg-card py-2")}>
             {title ? (
               <h2 id={titleId} className={sheetClass.title}>
                 {title}
@@ -49,12 +49,22 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, plac
             ) : (
               <span />
             )}
+            {onSave ? (
+              <button type="button" onClick={onSave} disabled={saveDisabled} className="ml-auto min-h-11 rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground hover:bg-secondary/90 disabled:opacity-50">
+                {saveLabel}
+              </button>
+            ) : null}
             {closeLabel ? (
               <button type="button" aria-label={closeLabel} onClick={onClose} className="rounded-md p-1 hover:bg-muted">
                 <Icon node={kitIcons.x} size="md" tone="muted" />
               </button>
             ) : null}
           </div>
+        ) : null}
+        {saveError ? (
+          <p role="alert" className="pb-2 text-sm font-medium text-destructive">
+            {saveError}
+          </p>
         ) : null}
         {children}
       </div>

@@ -11,7 +11,9 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha512};
 use timescale::CivilDay;
 
-use crate::{catalog::CatalogError, r2_signing::R2Signing};
+use common::r2_signing::R2Signing;
+
+use crate::catalog::CatalogError;
 
 const DEFAULT_DOC_CACHE: &str =
     "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400";
@@ -754,14 +756,16 @@ fn resolve_chapter_meta(
     chapter
 }
 
+/// A chapter plays its own recording or none: the whole document's recording opens at chapter 1.
 fn use_chapter_recording(
     summary: &mut Map<String, Value>,
     recordings: &BTreeMap<String, String>,
     chapter_number: i64,
 ) {
-    if let Some(value) = recordings.get(&chapter_number.to_string()) {
-        summary.insert("full_audio_key".to_owned(), Value::String(value.clone()));
-    }
+    let own = recordings
+        .get(&chapter_number.to_string())
+        .map_or(Value::Null, |key| Value::String(key.clone()));
+    summary.insert("full_audio_key".to_owned(), own);
 }
 
 #[expect(
@@ -1759,5 +1763,21 @@ impl PyRandom {
             }
         }
         self.index = 0;
+    }
+}
+
+#[cfg(test)]
+mod chapter_recording_tests {
+    use super::*;
+
+    #[test]
+    fn a_chapter_never_plays_the_whole_document() {
+        let recordings = BTreeMap::from([("2".to_owned(), "two.mp3".to_owned())]);
+        for (chapter, expected) in [(1, Value::Null), (2, Value::from("two.mp3"))] {
+            let mut summary = Map::new();
+            put_str(&mut summary, "full_audio_key", "whole.mp3".to_owned());
+            use_chapter_recording(&mut summary, &recordings, chapter);
+            assert_eq!(summary["full_audio_key"], expected);
+        }
     }
 }

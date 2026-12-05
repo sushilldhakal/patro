@@ -20,7 +20,6 @@ export const PANCHANGA_SHELL_PATHS: readonly string[] = [
   "/abhijit-muhurta",
   "/panchak-patro",
   "/adhik-maas",
-  "/panchanga/details",
   "/panchanga/element/$name",
   "/gochar",
   "/panchanga/graha-asta",

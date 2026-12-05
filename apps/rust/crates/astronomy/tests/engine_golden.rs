@@ -33,9 +33,15 @@ fn n(v: &Value) -> i64 {
 #[test]
 fn longitudes_are_the_engines() {
     for c in cases("longitudes") {
+        // Recorded on positions that moved in 2⁻¹³-day (10.5 s) steps; the engine's
+        // are smooth, so each body may differ by its motion in one step.
         let (sun, moon) = sun_moon_longitudes(SS, f(&c[0]));
-        assert_eq!(sun.to_bits(), f(&c[1]).to_bits(), "sun {c}");
-        assert_eq!(moon.to_bits(), f(&c[2]).to_bits(), "moon {c}");
+        let close = |got: f64, want: f64, rate: f64| {
+            let d = (got - want).abs();
+            d.min((d - 360.0).abs()) <= rate / 8192.0
+        };
+        assert!(close(sun, f(&c[1]), 1.1), "sun {c}: {sun}");
+        assert!(close(moon, f(&c[2]), 16.0), "moon {c}: {moon}");
     }
 }
 

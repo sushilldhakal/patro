@@ -139,7 +139,9 @@ export async function fetchWithTimeout(url: string, path: string, options: Reque
   } catch (error) {
     if (timedOut && timeoutMs != null) throw new TimeoutError(path, timeoutMs);
     if (callerSignal?.aborted) throw error;
-    if (error instanceof TypeError) throw new NetworkError(path, error);
+    // Expo's native fetch rejects with a plain Error, "fetch failed: …", not a TypeError.
+    if (error instanceof TypeError || (error instanceof Error && error.message.startsWith("fetch failed:")))
+      throw new NetworkError(path, error);
     throw error;
   } finally {
     if (timer !== undefined) clearTimeout(timer);

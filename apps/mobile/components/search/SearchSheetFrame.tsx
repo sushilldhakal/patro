@@ -9,6 +9,7 @@ import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { Text } from "@/components/ui/Text";
 import { ThemeScope, useThemeColors } from "@/lib/theme-context";
+import { useDuoEdgePadding } from "@/lib/responsive";
 import { useTabletUi } from "@/lib/tablet-ui";
 
 type Props = {
@@ -95,6 +96,7 @@ function TabletSearchCard({ open, onClose, query, onQueryChange, placeholder, la
 }
 
 function PhoneSearchSheet({ open, onClose, query, onQueryChange, placeholder, label, children }: Props) {
+  const edge = useDuoEdgePadding();
   const { t } = useLocale();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -141,7 +143,8 @@ function PhoneSearchSheet({ open, onClose, query, onQueryChange, placeholder, la
       onRequestClose={onClose}
     >
       <ThemeScope style={{ flex: 1 }}>
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={[{ flex: 1, backgroundColor: colors.background }, edge]}>
+      <View style={{ flex: 1 }}>
         {children(contentContainerStyle)}
 
         {/* The floating search field and the round close button, at the foot like Apple Calendar's. */}
@@ -175,6 +178,7 @@ function PhoneSearchSheet({ open, onClose, query, onQueryChange, placeholder, la
             <Ionicons name="close" size={26} color={colors.foreground} />
           </Pressable>
         </Animated.View>
+      </View>
       </View>
       </ThemeScope>
     </Modal>

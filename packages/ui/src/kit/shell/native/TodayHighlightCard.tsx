@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { homeClasses as cls } from "@vedic-patro/design-tokens/classes/home-classes";
 import { useTodayHighlight } from "@vedic-patro/features/home";
@@ -26,7 +26,7 @@ function isHighlightFestive(day: TodayHighlightCardProps["selectedDay"], p: Toda
 const SIDE_BY_SIDE = 512;
 
 /** Selected day's date, festival (and its sait), moon and sun times. */
-export function TodayHighlightCard({ className, moon, aside, ...props }: TodayHighlightCardProps) {
+export function TodayHighlightCard({ className, moon, aside, onOpenDay, ...props }: TodayHighlightCardProps) {
   const h = useTodayHighlight(props);
   const [wide, setWide] = useState(false);
   const reduced = Boolean(useReducedMotionPref());
@@ -92,7 +92,13 @@ export function TodayHighlightCard({ className, moon, aside, ...props }: TodayHi
         {aside ? <Box className="ml-auto shrink-0">{aside}</Box> : null}
       </Box>
       <Box className={cn(cls.highlightSpecial, wide && cls.highlightSpecialWide)}>
-        <Text className={cls.highlightTitle}>{h.title}</Text>
+        {festive && onOpenDay ? (
+          <Pressable accessibilityRole="link" accessibilityLabel={h.title} onPress={() => onOpenDay(date)} className="active:opacity-70">
+            <Text className={cls.highlightTitle}>{h.title} ›</Text>
+          </Pressable>
+        ) : (
+          <Text className={cls.highlightTitle}>{h.title}</Text>
+        )}
         {/* The "N days ago" kicker rides on the subtitle line instead of a line of its own. */}
         <Text className={cls.highlightSubtitle}>
           {[h.subtitle, h.kicker].filter(Boolean).join(" · ")}

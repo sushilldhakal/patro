@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { useContentWidth } from "@/lib/responsive";
+import { Pressable, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useForexRates, useMetalPrices } from "@vedic-patro/features/home";
 import { useLocale } from "@/lib/i18n";
@@ -18,19 +19,26 @@ import {
  */
 export function MarketSlider({
   horizontalInset = 0,
+  metals: showMetals = true,
+  forex: showForex = true,
 }: {
   horizontalInset?: number;
+  /** Profile → Home screen can hide either half. */
+  metals?: boolean;
+  forex?: boolean;
 }) {
   const { t } = useLocale();
   const colors = useThemeColors();
   const router = useRouter();
-  const { width: windowWidth } = useWindowDimensions();
+  const windowWidth = useContentWidth();
   const metals = useMetalPrices();
   const forex = useForexRates();
   const cardWidth = sliderCardWidth(windowWidth, horizontalInset);
-  const loading = metals.status === "loading" && forex.status === "loading";
+  const metalsOff = !showMetals || metals.status === "error";
+  const forexOff = !showForex || forex.status === "error";
+  const loading = (metalsOff || metals.status === "loading") && (forexOff || forex.status === "loading");
 
-  if (metals.status === "error" && forex.status === "error") return null;
+  if (metalsOff && forexOff) return null;
 
   return (
     <View>
@@ -70,7 +78,7 @@ export function MarketSlider({
               />
             ))
           : null}
-        {metals.cards.map((c) => (
+        {(showMetals ? metals.cards : []).map((c) => (
           <MetalCard
             key={c.id}
             card={c}
@@ -79,7 +87,7 @@ export function MarketSlider({
             tenGram={metals.copy.tenGram}
           />
         ))}
-        {forex.cards.map((c) => (
+        {(showForex ? forex.cards : []).map((c) => (
           <ForexCard
             key={c.code}
             card={c}

@@ -11,7 +11,7 @@ export function formatBalamTimeRange(start?: string | null, end?: string | null)
   const a = formatShortClock(start);
   const b = formatShortClock(end);
   if (!a || !b) return undefined;
-  return `${a}-${b}`;
+  return `${a} – ${b}`;
 }
 
 export function isClockInRange(clockMin: number, startMin: number | null, endMin: number | null): boolean {

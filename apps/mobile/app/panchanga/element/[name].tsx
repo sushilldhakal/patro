@@ -1,9 +1,11 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { useLocalSearchParams, useRouter, Redirect } from "expo-router";
-import { useElementPage, type ElementPage, type MuhurtaSlot, type ToneRowView } from "@vedic-patro/features/panchanga-element";
+import { useElementPage, type ElementPage, type ToneRowView } from "@vedic-patro/features/panchanga-element";
 import { AppShell } from "@/components/AppShell";
 import { AllElementsLink, ElementDescription } from "@vedic-patro/ui/kit/panchanga";
+import { PageTabs } from "@/components/navigation/PageTabs";
+import { SlotGlyph } from "@/components/panchanga/DayElementBoard";
 import { PatroMonthYearNavBlock } from "@/components/patro-date/PatroMonthYearNavBlock";
 import {
   ElementDayRowIcon,
@@ -12,6 +14,8 @@ import {
 } from "@/components/panchanga/element/ElementGlyphIcon";
 import { MuhurtaBoard, NavataraBalamCardGrid, SpanTimeline } from "@vedic-patro/ui/kit/panchanga";
 import { Ionicons } from "@/components/icons/Ionicons";
+import { elementHref } from "@/lib/element-routes";
+import { ELEMENT_PAGES } from "@/lib/joined-pages";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
 import { Card } from "@/components/ui/Card";
 import { Grid } from "@vedic-patro/ui";
@@ -37,14 +41,6 @@ import { useBrowsedDay } from "@vedic-patro/features/patro-date";
 const SPAN_COLS = { base: 1, sm: 2, lg: 4 } as const;
 const ROW_COLS = { base: 1, sm: 2, lg: 3 } as const;
 const BALA_COLS = { base: 1, sm: 2, lg: 4 } as const;
-
-/** A board row's glyph: its rashi or nakshatra, or the hora planet. */
-function SlotGlyph({ slot, elementId }: { slot: MuhurtaSlot; elementId: string }) {
-  if (slot.glyph?.kind === "nakshatra") return <NakshatraGlyphIcon name={slot.glyph.name} number={slot.glyph.number} size={26} />;
-  if (slot.glyph) return <RashiGlyphIcon name={slot.glyph.name} number={slot.glyph.number} size={26} />;
-  if (elementId === "hora") return <ElementDayRowIcon elementId={elementId} row={slot.raw} size={26} />;
-  return null;
-}
 
 /* ── table (per-day) view ──────────────────────────────────────────────── */
 
@@ -148,21 +144,56 @@ function BalamView({ balam, clock }: { balam: NonNullable<ElementPage["balam"]>;
 
 export default function ElementScreen() {
   const { name } = useLocalSearchParams<{ name: string }>();
-  return <ElementScreenView name={name} />;
+  return <ElementScreenView key={name} name={name} />;
+}
+
+/** An element's page, or the elements that belong together as tabs (lib/joined-pages). */
+export function ElementScreenView({ name: initial }: { name: string | undefined }) {
+  const { t } = useLocale();
+  const [name, setName] = useState(initial);
+  // Here, so the month and the day stay when the tab changes.
+  const browse = usePatroMonthBrowse();
+  const { location } = usePanchangaLocation();
+  const todayAd = todayAdStringInTimezone(new Date(), resolveTimeZone(undefined, location.params.timezone));
+  const day = useBrowsedDay(() => new Date(`${todayAd}T12:00:00`));
+  const joined = name ? ELEMENT_PAGES.find((p) => p.tabs.some((x) => x.href === elementHref(name))) : undefined;
+  return (
+    <>
+      {joined ? (
+        <PageTabs
+          options={joined.tabs.map((x) => {
+            const id = x.href.slice(x.href.lastIndexOf("/") + 1);
+            return { key: id, label: t(x.labelKey), navIcon: x.icon, active: id === name, onPress: () => setName(id) };
+          })}
+        />
+      ) : null}
+      {/* No key: the header must stay mounted when the tab changes. */}
+      <ElementView name={name} browse={browse} day={day} todayAd={todayAd} />
+    </>
+  );
 }
 
 /**
  * A panchanga element — the app's drawing of `useElementPage` (@vedic-patro/features).
  * Shared by `/panchanga/element/[name]` and the static `/panchanga/<table>` routes.
  */
-export function ElementScreenView({ name }: { name: string | undefined }) {
+function ElementView({
+  name,
+  browse,
+  day,
+  todayAd,
+}: {
+  name: string | undefined;
+  browse: ReturnType<typeof usePatroMonthBrowse>;
+  day: ReturnType<typeof useBrowsedDay>;
+  todayAd: string;
+}) {
   const { lang, digits } = useLocale();
   const router = useRouter();
   const colors = useThemeColors();
   const { location, setLocation } = usePanchangaLocation();
-  const { era, setEra, year, setYear, month, setMonth, stepMonth, goToday } = usePatroMonthBrowse();
-  const todayAd = todayAdStringInTimezone(new Date(), resolveTimeZone(undefined, location.params.timezone));
-  const [date, setDate] = useBrowsedDay(() => new Date(`${todayAd}T12:00:00`));
+  const { era, setEra, year, setYear, month, setMonth, stepMonth, goToday } = browse;
+  const [date, setDate] = day;
   const dateAd = civilIsoFromDate(date);
 
   const page = useElementPage({ name, location, month: { era, year, month }, day: { dateAd } });
@@ -180,7 +211,7 @@ export function ElementScreenView({ name }: { name: string | undefined }) {
   if (!meta) {
     return (
       <AppShell title={copy.unknown}>
-        <Pressable onPress={() => router.push("/panchanga/details" as never)}>
+        <Pressable onPress={() => router.push("/hub/panchanga" as never)}>
           <Text style={{ color: colors.primary }} className="text-sm underline">
             {copy.backToDetails}
           </Text>
@@ -244,15 +275,14 @@ export function ElementScreenView({ name }: { name: string | undefined }) {
           adDateStr={dateAd}
           location={location}
           onLocationChange={setLocation}
-          wheelData={page.kind === "balam" ? page.panchanga : undefined}
-        />
+                  />
       )}
 
-      {body()}
+      <Fragment key={meta.id}>{body()}</Fragment>
 
       <ElementDescription elementId={meta.id} />
 
-      <AllElementsLink onPress={() => router.push("/panchanga/details" as never)} />
+      <AllElementsLink onPress={() => router.push("/hub/panchanga" as never)} />
     </AppShell>
   );
 }

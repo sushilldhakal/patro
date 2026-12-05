@@ -329,9 +329,9 @@
       "windows": [
        {
         "kind": "ashubh",
-        "key": "tithi",
-        "name_ne": "तिथि",
-        "name_en": "Tithi",
+        "key": "rikta_tithi",
+        "name_ne": "रिक्ता तिथि",
+        "name_en": "Rikta Tithi",
         "start": "00:39",
         "end": null
        },
@@ -800,9 +800,9 @@
        },
        {
         "kind": "ashubh",
-        "key": "tithi",
-        "name_ne": "तिथि",
-        "name_en": "Tithi",
+        "key": "rikta_tithi",
+        "name_ne": "रिक्ता तिथि",
+        "name_en": "Rikta Tithi",
         "start": "06:33",
         "end": "23:11"
        },
@@ -1682,9 +1682,9 @@
       "windows": [
        {
         "kind": "ashubh",
-        "key": "tithi",
-        "name_ne": "तिथि",
-        "name_en": "Tithi",
+        "key": "rikta_tithi",
+        "name_ne": "रिक्ता तिथि",
+        "name_en": "Rikta Tithi",
         "start": "00:39",
         "end": null
        },
@@ -1926,9 +1926,9 @@
        },
        {
         "kind": "ashubh",
-        "key": "tithi",
-        "name_ne": "तिथि",
-        "name_en": "Tithi",
+        "key": "rikta_tithi",
+        "name_ne": "रिक्ता तिथि",
+        "name_en": "Rikta Tithi",
         "start": "06:33",
         "end": "23:11"
        },
@@ -2717,9 +2717,9 @@
        },
        {
         "kind": "ashubh",
-        "key": "tithi",
-        "name_ne": "तिथि",
-        "name_en": "Tithi",
+        "key": "rikta_tithi",
+        "name_ne": "रिक्ता तिथि",
+        "name_en": "Rikta Tithi",
         "start": "21:37",
         "end": null
        },
@@ -3162,9 +3162,9 @@
        },
        {
         "kind": "ashubh",
-        "key": "tithi",
-        "name_ne": "तिथि",
-        "name_en": "Tithi",
+        "key": "rikta_tithi",
+        "name_ne": "रिक्ता तिथि",
+        "name_en": "Rikta Tithi",
         "start": "17:33",
         "end": null
        },

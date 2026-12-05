@@ -443,8 +443,9 @@ pub async fn asset_redirect(State(state): State<AppState>, Path(key): Path<Strin
     Response::builder()
         .status(StatusCode::FOUND)
         .header(axum::http::header::LOCATION, location)
-        // Well inside a signed link's life (at least ttl - window, 6 h by default).
-        .header(axum::http::header::CACHE_CONTROL, "public, max-age=600")
+        // The phone may keep it an hour, inside a signed link's life (at least ttl - window, 6 h by default). Never a
+        // shared cache: nginx serves stale copies while it refreshes, and handed out expired links (403).
+        .header(axum::http::header::CACHE_CONTROL, "private, max-age=3600")
         .body(axum::body::Body::empty())
         .unwrap_or_else(|_| detail(StatusCode::INTERNAL_SERVER_ERROR, "internal error"))
 }

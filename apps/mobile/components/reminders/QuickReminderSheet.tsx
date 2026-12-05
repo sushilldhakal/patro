@@ -6,7 +6,7 @@ import { afterRemindersChanged } from "@/lib/notifications/triggers";
 import { notifyRemindersChanged } from "@/lib/menu-request";
 
 /**
- * The "+" in the header and in the iPhone Duo toolbar. It raises the form straight away, as an event; the
+ * The "+" in the header. It raises the form straight away, as an event; the
  * form's tabs switch to a task or an appointment (a menu of the three first was one tap too many). On iOS
  * the form is the system page sheet (the one Apple Calendar's "+" raises); on Android the app's bottom
  * sheet. Each has an alert ("Remind me"). Guests get the same form; their events stay on the phone until

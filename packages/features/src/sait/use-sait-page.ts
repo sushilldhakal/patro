@@ -22,7 +22,7 @@ import { profileChartParams } from "@vedic-patro/read-models/jyotish/kundali/pro
 import { SAIT_CATEGORY_LABELS, isMuhurtaSaitCategory, type SaitCategoryId } from "@vedic-patro/domain/festivals/sait-data";
 import { SAIT_RULES_CONTENT } from "@vedic-patro/domain/festivals/sait-rules-content";
 import { useLocale } from "@vedic-patro/i18n/react";
-import { useCalculationBasisLabel } from "../_shared";
+import { keepPreviousOf, useCalculationBasisLabel } from "../_shared";
 
 const HOUR = 1000 * 60 * 60;
 
@@ -46,7 +46,7 @@ export function useSaitPersonalize(year: number, category: string, location: Loc
     queryFn: () => fetchSaitPersonalize(year, category, location, birth!.moment, birthTz, gender),
     enabled: Boolean(category) && profileOn,
     staleTime: HOUR,
-    placeholderData: profileOn ? keepPreviousData : undefined,
+    placeholderData: profileOn ? keepPreviousOf(category) : undefined,
   });
 
   const data = profileOn ? query.data : undefined;
@@ -87,14 +87,14 @@ export function useSaitPage(category: string | undefined, year: number, location
     queryFn: () => fetchSaitDetail(year, category!, location, excludeRules, isBratabandha ? nakshatraMode : null),
     enabled: known && isMuhurta,
     staleTime: HOUR,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousOf(category ?? ""),
   });
   const datesQuery = useQuery({
     queryKey: saitKeys.entries(year, category ?? "", location),
     queryFn: () => fetchSait(year, category!, location),
     enabled: known && !isMuhurta,
     staleTime: HOUR,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousOf(category ?? ""),
   });
   const active = isMuhurta ? detailQuery : datesQuery;
   const personalize = useSaitPersonalize(year, category ?? "", location);

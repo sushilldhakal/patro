@@ -130,7 +130,8 @@ export const WINDOW_OPTIONS: { kind: WindowKind; key: string; ne: string; en: st
   { kind: "ashubh", key: "bhadra", get ne() { return tFor("ne", "ui.notifications.bhadra"); }, get en() { return tFor("en", "ui.notifications.bhadra"); } },
   { kind: "ashubh", key: "aadal_yoga", get ne() { return tFor("ne", "ui.notifications.aadal_yoga"); }, get en() { return tFor("en", "ui.notifications.aadal_yoga"); } },
   { kind: "ashubh", key: "vidaal_yoga", get ne() { return tFor("ne", "ui.notifications.vidaal_yoga"); }, get en() { return tFor("en", "ui.notifications.vidaal_yoga"); } },
-  { kind: "ashubh", key: "tithi", get ne() { return tFor("ne", "tithi"); }, get en() { return tFor("en", "tithi"); } },
+  // One reminder for all three inauspicious-tithi windows (Rikta, Amavasya, Dagdha): see reminderKeyOf.
+  { kind: "ashubh", key: "tithi", get ne() { return tFor("ne", "ui.notifications.bad_tithi"); }, get en() { return tFor("en", "ui.notifications.bad_tithi"); } },
   { kind: "ashubh", key: "gulika", get ne() { return tFor("ne", "ui.notifications.gulika_kaal"); }, get en() { return tFor("en", "ui.notifications.gulika_kaal"); } },
   { kind: "ashubh", key: "dur_muhurtam", get ne() { return tFor("ne", "ui.notifications.dur_muhurtam"); }, get en() { return tFor("en", "ui.notifications.dur_muhurtam"); } },
   { kind: "ashubh", key: "rahu_kalam", get ne() { return tFor("ne", "ui.panchanga_detail_card.rahu_kaal"); }, get en() { return tFor("en", "ui.panchanga_detail_card.rahu_kaal"); } },

@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { PatroPageHeader } from "@/components/patro-date/PatroPageHeader";
 import { View } from "react-native";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { useShantiPage } from "@vedic-patro/features/shanti";

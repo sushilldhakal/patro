@@ -152,6 +152,43 @@ impl Accounts {
         .await;
     }
 
+    /// A notice about a family tree: what happened, and the way to it.
+    pub async fn send_notice(&self, to: &str, title: &str, intro: &str, path: &str) {
+        let url = format!("{}{path}", self.config.frontend_url);
+        let text = format!("{title}\n\n{intro}\n\n{url}");
+        let html = wrap(
+            &escape(title),
+            &escape(intro).replace('\n', "<br>"),
+            "Vedic Patro",
+            &url,
+            "You can turn these emails off in the family tree's members list.",
+        );
+        // A name with a line break must not become a header.
+        let subject: String = title.chars().filter(|c| !c.is_control()).collect();
+        self.send(to, &subject, &text, &html, None).await;
+    }
+
+    /// A message typed into the app's feedback dialog, sent to the support inbox.
+    pub async fn send_feedback(&self, message: &str, from: Option<&str>, context: &str) {
+        let to = std::env::var("SUPPORT_EMAIL")
+            .ok()
+            .filter(|v| !v.trim().is_empty())
+            .unwrap_or_else(|| "vedicnepalpatro@gmail.com".to_owned());
+        let who = from.unwrap_or("(no email given)");
+        let text = format!("From: {who}\n{context}\n\n{message}");
+        let html = format!(
+            "<div style=\"font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1a1a1a\">\n  \
+             <p style=\"margin:0 0 4px\"><b>From:</b> {}</p>\n  \
+             <p style=\"margin:0 0 16px;color:#888;font-size:13px\">{}</p>\n  \
+             <p style=\"line-height:1.5\">{}</p>\n</div>",
+            escape(who),
+            escape(context),
+            escape(message).replace('\n', "<br>")
+        );
+        self.send(&to, "Vedic Patro app feedback", &text, &html, None)
+            .await;
+    }
+
     /// A calendar invitation (or its cancellation).
     pub async fn send_event_invite(&self, invite: &Invite) {
         let (method, word) = if invite.cancelled {

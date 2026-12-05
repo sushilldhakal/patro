@@ -16,6 +16,9 @@ export const panchangaPageClasses = {
     grid: "mt-2 gap-x-5 gap-y-4",
     mainColumn: "min-w-0 gap-4",
     aside: "min-w-0 gap-4",
+    /** Wide screens: the day on the left, the clock, D1 chart and coming events in a column on the right. */
+    split: "grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] xl:items-stretch xl:gap-3.75 max-sm:gap-4",
+    sidebar: "flex min-w-0 flex-col gap-4 xl:min-h-full max-sm:px-2.5",
     sections: "mt-4 min-w-0 gap-4",
     sectionStack: "gap-3",
     yearLink: "h-9 items-center gap-2 self-start rounded-xl border border-border bg-card px-4",

@@ -80,11 +80,14 @@ export function useDocumentAudio(
     tracks.current = { playlist, ids: playable.map((s) => s.id) };
   }
   const trackIds = () => tracks.current!.ids;
+  // The last verse is about to end: growing the native queue now races its move past the end
+  // ("Invalid PlayerInfo update, old index 24 (count=25)", Sentry PATRO-1D), so the append waits.
+  const verseTail = verseStatus.playing && verseStatus.currentIndex === tracks.current!.ids.length - 1 && verseStatus.duration - verseStatus.currentTime < 3;
 
   // Pages that arrive while a verse is sounding are inserted into the live playlist.
   useEffect(() => {
     const t = tracks.current;
-    if (!t || t.playlist !== playlist || playable.length === 0) return;
+    if (!t || t.playlist !== playlist || playable.length === 0 || verseTail) return;
     const prev = t.ids;
     if (prev.length === playable.length && prev.every((id, i) => id === playable[i]!.id)) return;
     const at = prev.length ? playable.findIndex((s) => s.id === prev[0]) : -1;
@@ -92,7 +95,7 @@ export function useDocumentAudio(
     for (let i = at - 1; i >= 0; i--) playlist.insert({ uri: playable[i]!.audio_url! }, 0);
     for (let i = at + prev.length; i < playable.length; i++) playlist.add({ uri: playable[i]!.audio_url! });
     t.ids = playable.map((s) => s.id);
-  }, [playable, playlist]);
+  }, [playable, playlist, verseTail]);
 
   /** Sukta numbers in the native queue's order: its indices, which can trail `suktaTracks` (see extendSukta). */
   const suktaQueue = (): number[] => (frozenSukta.current.key ? frozenSukta.current.key.split(",").map(Number) : []);

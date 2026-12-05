@@ -11,7 +11,7 @@ import { adToBS, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTabletUi } from "@/lib/tablet-ui";
+import { useTabletHeader } from "@/lib/tablet-ui";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -22,6 +22,8 @@ import { HomeAsideTabBar, type AsideTabId } from "@/components/home/HomeAsideTab
 import { UpcomingFestivalsSlider } from "@/components/home/UpcomingFestivalsSlider";
 import { NewsSlider } from "@/components/home/NewsSlider";
 import { MarketSlider } from "@/components/home/MarketSlider";
+import { WideRow } from "@/components/ui/WideRow";
+import { MostTradedCard, TopMoversCard, WatchlistCard } from "@/components/market/NepseCards";
 import { WeatherCard } from "@/components/home/WeatherCard";
 import { CalendarMoonPhaseIcon } from "@/components/panchanga/CalendarMoonPhaseIcon";
 import { BsCalendarGrid } from "@vedic-patro/ui/kit/shell";
@@ -33,6 +35,7 @@ import { SiteFooter } from "@/components/branding/SiteFooter";
 import { AdhikMaasNotice } from "@vedic-patro/ui/kit/shell";
 import { getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
 import { useHomePatroView } from "@/lib/patro-view";
+import { useHomeSections } from "@/lib/home-sections";
 import { VedicPatroLoader } from "@/components/branding/VedicPatroLoader";
 import { ErrorState } from "@/components/ui/States";
 import { useQueryClient } from "@tanstack/react-query";
@@ -59,7 +62,6 @@ import { useDeferredMount } from "@/lib/use-deferred-mount";
 import { scrollViewIntoView, usePageScrollerRef } from "@/lib/page-scroll";
 import { usePageRefreshControl } from "@/components/ui/PageRefreshControl";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
-import { withDuoRailInset } from "@/components/navigation/DuoSceneInset";
 
 const ASIDE_SIDEBAR_SPLIT = 1280;
 const ASIDE_WIDTH = 360;
@@ -173,6 +175,7 @@ function HomeScreen() {
   const refreshControl = usePageRefreshControl();
   const { t, digits, lang } = useLocale();
   const { isAuthenticated } = useAuth();
+  const { shown } = useHomeSections();
   const userEvents = useUserEvents(isAuthenticated);
   const { width, isTablet, isPhone, isCompact } = useBreakpoint();
   const navBottom = useNavBottomPadding(isTablet);
@@ -218,9 +221,9 @@ function HomeScreen() {
   const windowDays = plannerKind === "week" || plannerKind === "day" || plannerKind === "multi" ? plannerDays(plannerKind, anchor) : [];
   // A saved Week on a phone becomes Multi Day; a tablet offers only Day, Week, Month and Panchanga.
   useEffect(() => {
-    const fit = width >= 768 ? adaptTabletHomeView(patroView) : adaptHomeView(patroView, false);
+    const fit = isTablet ? adaptTabletHomeView(patroView) : adaptHomeView(patroView, false);
     if (fit !== patroView) setPatroView(fit);
-  }, [patroView, width, setPatroView]);
+  }, [patroView, isTablet, setPatroView]);
   const daySlots = useBestSlots(windowDays, location.params, windowDays.length > 0);
   const personalDays = usePersonalDays(windowDays, location.params, isAuthenticated && windowDays.length > 0);
   // The planner and the header's month follow each other: stepping a week into another month (BS, or AD
@@ -388,8 +391,8 @@ function HomeScreen() {
   // A phone has no top bar on home (AppHeader steps aside): the scroll starts below the status
   // bar, so iOS draws the pull-to-refresh spinner where it can be seen, not behind the clock.
   const insets = useSafeAreaInsets();
-  const tabletUi = useTabletUi();
-  const statusBarGap = Platform.OS !== "web" && !tabletUi ? insets.top : 0;
+  const phoneHeader = !useTabletHeader();
+  const statusBarGap = Platform.OS !== "web" && phoneHeader ? insets.top : 0;
   const contentInset = isPhone ? homeContentInset(true) : 0;
   const cardInset = isPhone ? HOME_CARD_INSET : 0;
 
@@ -623,7 +626,7 @@ function HomeScreen() {
         <Reveal index={0}>
           <ScrollHero>{monthHeaderBlock}</ScrollHero>
         </Reveal>
-        {isPhone ? (
+        {phoneHeader ? (
           <BsMonthHeaderRow2
             year={year}
             month={month}
@@ -658,19 +661,39 @@ function HomeScreen() {
         {/* Upcoming festivals, as on the web: its own section at the end of
             the home page, OUTSIDE the aside's bordered card — not inside it.
             Three cards in a row, swipe left and right for more. */}
-        <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
-          <UpcomingFestivalsSlider location={location.params} horizontalInset={cardInset} />
-        </View>
-        <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
-          <NewsSlider horizontalInset={cardInset} />
-        </View>
+        {/* Each optional section can be hidden in Profile → Home screen (lib/home-sections). */}
+        {shown("festivals") ? (
+          <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
+            <UpcomingFestivalsSlider location={location.params} horizontalInset={cardInset} />
+          </View>
+        ) : null}
+        {shown("news") ? (
+          <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
+            <NewsSlider horizontalInset={cardInset} />
+          </View>
+        ) : null}
         {/* A card, not a slider: the panchanga card's edges (the card inset, no slider padding). */}
-        <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
-          <WeatherCard location={location.params} label={location.label} />
-        </View>
-        <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
-          <MarketSlider horizontalInset={cardInset} />
-        </View>
+        {shown("weather") ? (
+          <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
+            <WeatherCard location={location.params} label={location.label} />
+          </View>
+        ) : null}
+        {shown("gold") || shown("forex") ? (
+          <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
+            <MarketSlider horizontalInset={cardInset} metals={shown("gold")} forex={shown("forex")} />
+          </View>
+        ) : null}
+        {/* Signed-in readers: what they starred, or a button to start a watchlist. NEPSE after the
+            first screen, so its request never races the calendar's. Side by side on a big screen. */}
+        {(isAuthenticated && shown("watchlist")) || (belowFoldReady && shown("shares")) ? (
+          <View className="mt-4 gap-4" style={{ paddingHorizontal: cardInset }}>
+            <WideRow>
+              {isAuthenticated && shown("watchlist") ? <WatchlistCard /> : null}
+              {belowFoldReady && shown("shares") ? <TopMoversCard /> : null}
+            </WideRow>
+            {belowFoldReady && shown("shares") ? <MostTradedCard horizontalInset={cardInset} /> : null}
+          </View>
+        ) : null}
 
         {/* Below the fold: drawn after the first screen, so the calendar and
             today's panchanga appear first and their requests go out first. */}
@@ -687,7 +710,7 @@ function HomeScreen() {
           a plain JS boolean, the same pattern the floating bar uses to fold.
           The in-page row above is the same row, same month and handlers; it
           scrolls away underneath this one. */}
-      {isPhone ? (
+      {phoneHeader ? (
         <BsMonthHeaderRow2
           fixed
           year={year}
@@ -706,7 +729,7 @@ function HomeScreen() {
           nextDisabled={homeMonth.nextDisabled}
           location={location}
           onLocationChange={setLocation}
-          horizontalInset={cardInset}
+          horizontalInset={isPhone ? cardInset : pageInset}
         />
       ) : null}
 
@@ -716,7 +739,7 @@ function HomeScreen() {
           pinned the second row steps aside, so the sticky header is the
           section the page is in. The in-page tabs above are the same tabs,
           same handler; they scroll away underneath this one. */}
-      {isPhone ? (
+      {phoneHeader ? (
         <HomeAsideTabBar fixed tab={asideTab} onTabChange={setAsideTab} />
       ) : null}
 
@@ -740,4 +763,4 @@ function HomeScreen() {
   );
 }
 
-export default withDuoRailInset(HomeScreen);
+export default HomeScreen;

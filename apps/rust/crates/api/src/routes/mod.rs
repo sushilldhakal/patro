@@ -2,6 +2,7 @@
 
 use axum::{
     Router,
+    extract::DefaultBodyLimit,
     routing::{get, post},
 };
 
@@ -21,7 +22,7 @@ pub fn router(state: AppState) -> Router {
         .merge(vastu());
     routes = routes.merge(weather()).merge(news()).merge(nepse());
     if state.accounts.is_some() {
-        routes = routes.merge(accounts());
+        routes = routes.merge(accounts()).merge(family());
     }
     let routes = routes.with_state(state);
     middleware::apply(routes, timeout)
@@ -43,6 +44,7 @@ fn news() -> Router<AppState> {
 fn nepse() -> Router<AppState> {
     Router::new()
         .route("/v1/nepse/live", get(handlers::nepse::live))
+        .route("/v1/nepse/period", get(handlers::nepse::period))
         .route(
             "/v1/nepse/stocks/{symbol}/intraday",
             get(handlers::nepse::intraday),
@@ -52,6 +54,103 @@ fn nepse() -> Router<AppState> {
             get(handlers::nepse::daily),
         )
 }
+
+/// Banshabali: the family trees, part of the account layer.
+fn family() -> Router<AppState> {
+    use axum::routing::{delete, patch};
+    use handlers::family as f;
+    Router::new()
+        .route("/banshabali", get(f::list).post(f::create))
+        .route(
+            "/banshabali/join/{token}",
+            get(f::invite_preview).post(f::accept_invite),
+        )
+        .route(
+            "/banshabali/{tree}",
+            get(f::show).patch(f::update).delete(f::remove),
+        )
+        .route(
+            "/banshabali/{tree}/changes",
+            get(f::history).post(f::submit),
+        )
+        .route(
+            "/banshabali/{tree}/changes/{change}/{action}",
+            post(f::act_on_change),
+        )
+        .route(
+            "/banshabali/{tree}/people/{person}",
+            delete(f::erase_person),
+        )
+        .route(
+            "/banshabali/{tree}/members/{member}",
+            patch(f::set_member).delete(f::remove_member),
+        )
+        .route("/banshabali/public", get(f::public_list))
+        .route("/banshabali/public/{tree}", get(f::public_show))
+        .route(
+            "/banshabali/public/{tree}/evidence",
+            get(f::public_evidence),
+        )
+        .route("/banshabali/{tree}/evidence", get(f::list_evidence))
+        .route(
+            "/banshabali/{tree}/media",
+            post(f::add_media).layer(DefaultBodyLimit::max(MEDIA_BODY)),
+        )
+        .route("/banshabali/{tree}/sources", post(f::add_source))
+        .route(
+            "/banshabali/{tree}/evidence/{kind}/{id}",
+            delete(f::delete_evidence),
+        )
+        .route(
+            "/banshabali/{tree}/evidence/{kind}/{id}/{action}",
+            post(f::answer_evidence),
+        )
+        .route("/family-media/{media}", get(f::media_file))
+        .route("/banshabali/{tree}/people/{person}/claim", post(f::claim))
+        .route(
+            "/banshabali/{tree}/people/{person}/private",
+            get(f::private_details).put(f::set_private_details),
+        )
+        .route(
+            "/banshabali/{tree}/claims/{claim}/{action}",
+            post(f::answer_claim),
+        )
+        .route("/banshabali/{tree}/sharing", patch(f::sharing))
+        .route("/banshabali/{tree}/report", post(f::report))
+        .route("/banshabali/{tree}/blocks", get(f::blocks))
+        .route(
+            "/banshabali/{tree}/blocks/{id}",
+            post(f::block).delete(f::unblock),
+        )
+        .route("/banshabali/{tree}/connect-code", post(f::connect_code))
+        .route("/banshabali/{tree}/suggestions", get(f::suggestions))
+        .route("/banshabali/{tree}/links", get(f::links).post(f::ask_link))
+        .route(
+            "/banshabali/{tree}/links/{link}/{action}",
+            post(f::act_on_link),
+        )
+        .route(
+            "/banshabali/{tree}/links/{link}/pairs/{pair}/{action}",
+            post(f::act_on_pair),
+        )
+        .route("/v1/admin/banshabali", get(f::admin_list))
+        .route("/v1/admin/banshabali/trees/{tree}", get(f::admin_preview))
+        .route(
+            "/v1/admin/banshabali/{kind}/{id}/{action}",
+            post(f::admin_act),
+        )
+        .route(
+            "/banshabali/{tree}/invites",
+            get(f::invites).post(f::create_invite),
+        )
+        .route(
+            "/banshabali/{tree}/invites/{invite}",
+            delete(f::delete_invite),
+        )
+}
+
+/// The largest body of a photo or document upload: the store's own limit, and room to say so.
+const MEDIA_BODY: usize = accounts::family::media::MAX_BYTES + 1024;
 
 /// The account layer (`app/routers/*`), mounted only with a database.
 fn accounts() -> Router<AppState> {
@@ -71,6 +170,8 @@ fn accounts() -> Router<AppState> {
         .route("/auth/forgot-password", post(a::forgot_password))
         .route("/auth/reset-password", post(a::reset_password))
         .route("/profiles", get(a::list_profiles).post(a::create_profile))
+        .route("/watchlist", get(a::get_watchlist).put(a::put_watchlist))
+        .route("/places", get(a::get_places).put(a::put_places))
         .route(
             "/profiles/{profile_id}",
             get(a::get_profile)
@@ -102,10 +203,12 @@ fn accounts() -> Router<AppState> {
         .route("/v1/analytics/install/register", post(an::register))
         .route("/v1/analytics/install/heartbeat", post(an::heartbeat))
         .route("/v1/analytics/install/ping", post(an::ping))
+        .route("/v1/feedback", post(an::feedback))
         .route("/v1/admin/analytics/installs/overview", get(an::overview))
         .route("/v1/admin/analytics/installs/daily", get(an::daily))
         .route("/v1/admin/analytics/installs/platforms", get(an::platforms))
         .route("/v1/admin/analytics/installs/live", get(an::live))
+        .route("/v1/admin/analytics/installs/explore", get(an::explore))
 }
 
 /// The offline Surya Siddhanta table: a lookup, no maths (see

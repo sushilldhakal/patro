@@ -71,6 +71,7 @@ export function useEclipsePage(kind: EclipseKind, scope: YearScope) {
   const query = useYearData(scope, {
     queryKey: (year, location, era) => grahaDetailKeys.eclipse(kind, year, location, era),
     queryFn: (year, location, era) => fetchEclipseYear(kind, year, location, era),
+    subject: kind,
   });
   const base = kind === "solar" ? "graha_pages.eclipse_solar" : "graha_pages.eclipse_lunar";
   return {

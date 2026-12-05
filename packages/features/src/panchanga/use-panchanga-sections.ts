@@ -1,3 +1,6 @@
+import { PADA_AKSHAR } from "@vedic-patro/domain/panchanga/wheel-data";
+import { parseClockToMinutes } from "@vedic-patro/domain/panchanga/balam-cards";
+import { readerClock } from "@vedic-patro/domain/calendar/clock-style";
 /**
  * The daily panchanga's detail sections, shared by the website's and the
  * app's `components/panchanga/PanchangaSections.tsx`: one hook per section
@@ -152,7 +155,9 @@ export function usePadaSection(p: PanchangaDay) {
     return {
       key: `pada-${i}`,
       label: nakName ? `${nakName} — ${padaLabel} ${t("sections.pada_unit")}` : "—",
-      value: endTime ? `${endTime} ${t("sections.until")}` : "—",
+      value: endTime ? t("now_hero.until", { time: endTime }) : "—",
+      /** The pada's name-letter (चू, चे, चो, ला…). */
+      letter: PADA_AKSHAR[(span.nakshatra_number ?? 0) - 1]?.[(span.pada ?? 0) - 1],
     };
   });
 }
@@ -209,6 +214,8 @@ export function usePanchakaLagnaSection(p: PanchangaDay, clock?: string) {
       label: bilingualText(lang, pr.name_ne ?? pr.name ?? "—", pr.name ?? pr.name_ne ?? "—"),
       time: formatTimeRangeShort(pr.start_local_time_short ?? pr.start_local_time, pr.end_local_time_short ?? pr.end_local_time) ?? undefined,
       good: pr.good,
+      startMin: parseClockToMinutes(pr.start_local_time_short ?? pr.start_local_time),
+      endMin: parseClockToMinutes(pr.end_local_time_short ?? pr.end_local_time),
     })),
     lagna: lagna.map((lg, i) => ({
       key: `lagna-${lg.number ?? i}-${lg.start_local_time_short ?? i}`,
@@ -313,7 +320,7 @@ export function useNivasShoolSection(p: PanchangaDay, fallback?: PanchangaDay | 
   const ns = getNivasShool(p) ?? (fallback ? getNivasShool(fallback) : undefined);
   if (!ns) return null;
   const nameOf = (seg: NivasShoolSegment) => bilingualText(lang, seg.name_ne ?? seg.name_en ?? "—", seg.name_en ?? seg.name_ne ?? "—");
-  const clockOf = (raw?: string) => (raw ? toNepaliDigits(formatTimeShort(raw) ?? raw) : undefined);
+  const clockOf = (raw?: string) => (raw ? toNepaliDigits(readerClock(formatTimeShort(raw) ?? raw)) : undefined);
   const segments = (list: NivasShoolSegment[] | undefined, opts: { subtitle?: boolean; guna?: boolean } = {}): NivasSegmentRow[] =>
     (list ?? []).map((seg, idx, all) => {
       const name = nameOf(seg);
@@ -390,6 +397,7 @@ export function useDinVisheshSection(p: PanchangaDay) {
     copy: {
       holiday: t("sections.public_holiday"),
       vidhi: t("sections.festival_vidhi"),
+      openDay: t("ui.more.open_festival"),
       sait: t("ui.home.sait_heading"),
       ceremonies: t("sections.ceremony_saits"),
       note: saits.length ? saitNote(p.festival_saits, t) : null,

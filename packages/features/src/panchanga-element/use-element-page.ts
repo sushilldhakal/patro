@@ -27,8 +27,9 @@ import { defaultClockForTimezone } from "@vedic-patro/domain/panchanga/panchanga
 import { parseHHMM } from "@vedic-patro/domain/panchanga/time-format";
 import { formatRashiDisplay } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { resolveTimeZone, todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
+import { addDaysCivilIso } from "@vedic-patro/domain/calendar/patro-day";
 import { useCalendarSystem, useLocale } from "@vedic-patro/i18n/react";
-import type { PageStatus } from "../_shared";
+import { keepPreviousOf, type PageStatus } from "../_shared";
 import { balamBoard, elementTable, spanCards, spanNow, udayaSummary } from "./model";
 import { useForegroundInterval } from "../common/app-foreground";
 
@@ -49,9 +50,11 @@ export type ElementPageScope = {
     resolvedByApp?: boolean;
     isLoading?: boolean;
   };
+  /** Minutes after the day's midnight to mark as "now" (past 1440 for the small hours of the next date): the daily page's own clock, so a browsed day still shows what is on at that time. */
+  atMin?: number;
 };
 
-export function useElementPage({ name, location, month, day }: ElementPageScope) {
+export function useElementPage({ name, location, month, day, atMin }: ElementPageScope) {
   const { t, lang, digits } = useLocale();
   const { calendar } = useCalendarSystem();
   const text = useMemo(() => ({ t, lang, calendar, digits: (v: string | number) => digits(v) }), [t, lang, calendar, digits]);
@@ -66,7 +69,7 @@ export function useElementPage({ name, location, month, day }: ElementPageScope)
     queryFn: () => fetchElementSpans(name!, month, params),
     enabled: Boolean(meta && isSpan),
     staleTime: HALF_HOUR,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousOf(name ?? ""),
   });
 
   const panchangaQuery = useQuery({
@@ -83,7 +86,7 @@ export function useElementPage({ name, location, month, day }: ElementPageScope)
     queryFn: () => fetchElementDay(name!, dateAd, params),
     enabled: Boolean(meta && !isSpan && !balam && dateAd),
     staleTime: HALF_HOUR,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousOf(name ?? ""),
   });
 
   // "Today" and "now" are the place's, not the device's: a phone abroad browsing Kathmandu
@@ -102,14 +105,20 @@ export function useElementPage({ name, location, month, day }: ElementPageScope)
   const current = useMemo(() => spanNow(spans, text), [spans, text]);
   const udaya = useMemo(() => udayaSummary(spans, text), [spans, text]);
   // On today the boards follow the clock: which slot is on, and how long it has left.
-  const live = Boolean(meta && !isSpan) && dateAd === todayAd;
+  // Yesterday's board is live too: its night runs to this morning's sunrise, so at 01:30 the slot on
+  // now is yesterday's; its clock is counted past midnight (25:30) the way the board counts its night.
+  const yesterday = addDaysCivilIso(todayAd, -1);
+  const live = Boolean(meta && !isSpan) && (dateAd === todayAd || dateAd === yesterday);
   const [tick, setTick] = useState(0);
   useForegroundInterval(() => setTick((n) => n + 1), 30_000, live);
   const nowMin = useMemo(() => {
+    if (atMin != null) return atMin;
     if (!live) return undefined;
     void tick;
-    return parseHHMM(defaultClockForTimezone(timeZone)) ?? undefined;
-  }, [live, tick, timeZone]);
+    const clock = parseHHMM(defaultClockForTimezone(timeZone));
+    if (clock == null) return undefined;
+    return dateAd === yesterday ? clock + 1440 : clock;
+  }, [atMin, live, tick, timeZone, dateAd, yesterday]);
 
   const table = useMemo(
     () => (dayQuery.data ? elementTable(dayQuery.data.data, dayQuery.data.sunrise, name ?? "", text, nowMin, dayQuery.data.sunset) : undefined),

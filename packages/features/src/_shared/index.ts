@@ -20,12 +20,23 @@ export type YearScope = { year: number; era: Era; location?: LocationParams };
  * page that dropped it fetched BS 2026 when the reader chose AD 2026), the
  * previous year stays on screen while the next loads, one cache lifetime.
  */
+/**
+ * Keeps the last data on screen while the next loads, as long as it is the same subject: a page whose tabs
+ * change the subject (solar / lunar, tithi / yoga) must not show one under the other's name.
+ */
+export function keepPreviousOf<T>(subject: string) {
+  return (previous: T | undefined, query?: { queryKey: QueryKey }): T | undefined =>
+    query?.queryKey.includes(subject) ? previous : undefined;
+}
+
 export function useYearData<T>(
   scope: YearScope,
   config: {
     queryKey: (year: number, location?: LocationParams, era?: Era) => QueryKey;
     queryFn: (year: number, location?: LocationParams, era?: Era) => Promise<T>;
     enabled?: boolean;
+    /** The part of the key that names the subject, when the page's tabs change it. */
+    subject?: string;
   },
 ): UseQueryResult<T> {
   return useQuery<T>({
@@ -33,7 +44,7 @@ export function useYearData<T>(
     queryFn: () => config.queryFn(scope.year, scope.location, scope.era),
     enabled: config.enabled ?? true,
     staleTime: YEAR_DATA_STALE_TIME,
-    placeholderData: keepPreviousData,
+    placeholderData: config.subject ? keepPreviousOf<T>(config.subject) as never : keepPreviousData,
   });
 }
 

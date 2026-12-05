@@ -201,17 +201,24 @@ function fromSunriseClocks(t: number, sunrise: number, zone: string) {
   return { ghati: `${ghati}:${p2(pala)}:${p2(vipala)}`, hours: `${hours}:${p2(minutes)}:${p2(seconds)}`, local: wallIn(t, zone).hms };
 }
 
-/** `build_lagna_spans`: twelve lagna periods from sunrise, the twelfth stretched to the next sunrise. */
+/**
+ * `build_lagna_spans`: the lagna periods from sunrise to the next sunrise. The sign rising at sunrise is
+ * entered part-way, so the day holds twelve signs plus that sign's start again: thirteen spans, the last
+ * ending at the next sunrise (stretching the twelfth to it, as the old code did, made that sign last hours
+ * too long and hid the true change).
+ */
 export function lagnaSpans(sky: Sky, sunrise: number, nextSunrise: number, place: Place): Span[] | null {
   const { latitude: lat, longitude: lon, timeZone: zone } = place;
   const spans: Span[] = [];
   let cursor = sunrise;
-  for (let index = 0; index < 12; index += 1) {
+  for (let index = 0; index < 14; index += 1) {
     const asc = ascendant(sky, cursor, lat, lon);
     if (asc === null) return null;
     const i = pyInt(asc / 30) % 12;
-    let end = index === 11 ? nextSunrise : Math.ceil((nextLagnaBoundary(sky, cursor, lat, lon) + 0.5) * 86400) / 86400 - 0.5;
+    let end = Math.ceil((nextLagnaBoundary(sky, cursor, lat, lon) + 0.5) * 86400) / 86400 - 0.5;
     if (end <= cursor) end = addSeconds(cursor, 60);
+    const last = end >= addSeconds(nextSunrise, -30);
+    if (last || index === 13) end = nextSunrise;
     const s = fromSunriseClocks(cursor, sunrise, zone);
     const e = fromSunriseClocks(end, sunrise, zone);
     spans.push({
@@ -235,6 +242,7 @@ export function lagnaSpans(sky: Sky, sunrise: number, nextSunrise: number, place
       },
     });
     cursor = end;
+    if (last) break;
   }
   // Pushkara navamsha crossings inside each span.
   for (const span of spans) {

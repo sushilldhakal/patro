@@ -10,6 +10,8 @@ const t = (s: string) => {
 };
 export function diff(path: string, got: unknown, want: unknown): string | null {
   if (typeof want === "number" && typeof got === "number" && Number.isInteger(want) && /\.(seconds|vipala|pala|ghadi|minutes|hours|total_minutes)$/.test(path)) return Math.abs(got - want) <= (path.endsWith('.vipala') ? 5 : 2) || Math.abs(Math.abs(got - want) - 60) <= 2 ? null : `${path}: ${got} vs ${want}`;
+  // A segment edge on the strip is read off a ghati clock, whose finest step is a pala (0.4 min): the two sides can land one pala apart.
+  if (typeof want === "number" && typeof got === "number" && /\.(start_min|end_min)$/.test(path)) return Math.abs(got - want) <= 0.41 ? null : `${path}: ${got} vs ${want}`;
   if (typeof want === "number" && typeof got === "number") return Math.abs(got - want) <= Math.max(0.2, Math.abs(want) * 1e-3) ? null : `${path}: ${got} vs ${want}`;
   if (typeof want === "string" && typeof got === "string") {
     if (want === got) return null;

@@ -13,17 +13,18 @@ import { Box, Button, Icon, Input, Pressable, Sheet, Text } from "@vedic-patro/u
 import type {
   AyanamshaSelectorProps,
   HouseRequirementsFormProps,
-  HouseSelectArgs,
   KundaliMilanResultProps,
   KundaliProfilePickerProps,
   OwnerCompatibilityProps,
   ProfileFormProps,
 } from "../contract";
-import { iconCalendarClock, iconChevronDown, iconChevronRight, iconClock, iconGlobe, iconMapPin, iconNavigation, iconPencil, iconSparkles, iconStar } from "../icons";
+import { useLocale } from "@vedic-patro/i18n/react";
+import { Segmented, StepperRow, ToggleChips } from "./FormControls";
+import { iconCalendarClock, iconScrollText, iconChevronDown, iconChevronRight, iconClock, iconGlobe, iconMapPin, iconPencil, iconSparkles, iconStar } from "../icons";
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <Box className={cn("min-w-0 flex-1", accountClasses.field)}>
+    <Box className={accountClasses.field}>
       <Text className={accountClasses.label}>{label}</Text>
       {children}
     </Box>
@@ -63,92 +64,117 @@ export function AyanamshaSelector(props: AyanamshaSelectorProps) {
   );
 }
 
-export function ProfileForm({ initial, existing, onCancel, onSaved, afterSave, store, minimal, renderPlace }: ProfileFormProps) {
+export function ProfileForm({ initial, existing, onCancel, onSaved, afterSave, store, minimal, renderPlace, renderDate, renderTime }: ProfileFormProps) {
   const f = useProfileForm({ initial, existing, onSaved, afterSave, store });
   const { form, copy } = f;
+  // In cards, as the reference edit-profile screen: who, birth details, contact; then a full-width save.
   return (
     <Box className={accountClasses.profileForm}>
-      <Box className={cn("sm:flex-row", accountClasses.fieldRow)}>
-        <Field label={copy.fullName}><Input value={form.full_name} onChange={f.setName} className={accountClasses.input} /></Field>
-        {minimal ? null : <Field label={copy.phone}><Input value={form.phone ?? ""} onChange={f.setPhone} placeholder={copy.phonePlaceholder} className={accountClasses.input} /></Field>}
-      </Box>
-      <Box className={cn("sm:flex-row", accountClasses.fieldRow)}>
-        {minimal ? null : <Field label={copy.email}><Input type="email" value={form.email ?? ""} onChange={f.setEmail} className={accountClasses.input} /></Field>}
-        <Field label={copy.gender}><Chips options={f.genders} /></Field>
-      </Box>
-      <Field label={copy.birthPlace}>
-        {renderPlace({ value: f.placeValue, onSelect: f.selectPlace, onSelectLabel: f.selectPlaceByLabel })}
-        {f.placeHint ? <Text className={accountClasses.hint}>{f.placeHint}</Text> : null}
-      </Field>
-      <Box className={cn("sm:flex-row", accountClasses.fieldRow)}>
-        <Field label={copy.birthDate}><Input value={form.birth_date ?? ""} onChange={f.setBirthDate} placeholder={copy.birthDatePlaceholder} className={accountClasses.input} /></Field>
-        <Field label={copy.birthTime}><Input value={form.birth_time ?? ""} onChange={f.setBirthTime} placeholder={copy.birthTimePlaceholder} className={accountClasses.input} /></Field>
-        <Field label={copy.calendar}><Chips options={f.eras} /></Field>
-      </Box>
-      {minimal ? null : (
-        <Box className={accountClasses.checkRow} nativeClassName="flex-row">
-          <Switch value={!!form.is_default} onValueChange={f.setDefault} />
-          <Text className={accountClasses.checkText}>{copy.setDefault}</Text>
+      <Box className={accountClasses.formHead}>
+        <Box className={accountClasses.formAvatar}>
+          {form.full_name.trim() ? (
+            <Text className={accountClasses.formAvatarText}>{form.full_name.trim().charAt(0).toUpperCase()}</Text>
+          ) : (
+            <Icon node={iconSparkles} size={30} tone="secondary" />
+          )}
         </Box>
+        {form.full_name.trim() ? <Text numberOfLines={1} className={accountClasses.formHeadName}>{form.full_name.trim()}</Text> : null}
+      </Box>
+      <FormSection icon={iconStar} title={copy.sectionBasic}>
+        <Field label={copy.fullName}><Input value={form.full_name} onChange={f.setName} className={accountClasses.input} /></Field>
+        <Field label={copy.gender}><Chips options={f.genders} /></Field>
+      </FormSection>
+      <FormSection icon={iconCalendarClock} title={copy.sectionBirth}>
+        <Field label={copy.calendar}><Chips options={f.eras} /></Field>
+        <Field label={copy.birthDate}>
+          {renderDate ? (
+            renderDate({ value: form.birth_date ?? "", era: form.birth_era ?? "bs", onChange: f.setBirthDate, placeholder: copy.birthDatePlaceholder })
+          ) : (
+            <Input value={form.birth_date ?? ""} onChange={f.setBirthDate} placeholder={copy.birthDatePlaceholder} className={accountClasses.input} />
+          )}
+        </Field>
+        <Field label={copy.birthTime}>
+          {renderTime ? (
+            renderTime({ value: form.birth_time ?? "", onChange: f.setBirthTime, placeholder: copy.birthTimePlaceholder })
+          ) : (
+            <Input value={form.birth_time ?? ""} onChange={f.setBirthTime} placeholder={copy.birthTimePlaceholder} className={accountClasses.input} />
+          )}
+        </Field>
+        <Field label={copy.birthPlace}>
+          {renderPlace({ value: f.placeValue, onSelect: f.selectPlace, onSelectLabel: f.selectPlaceByLabel })}
+          {f.placeHint ? <Text className={accountClasses.hint}>{f.placeHint}</Text> : null}
+        </Field>
+      </FormSection>
+      {minimal ? null : (
+        <FormSection icon={iconGlobe} title={copy.sectionContact}>
+          <Field label={copy.phone}><Input value={form.phone ?? ""} onChange={f.setPhone} placeholder={copy.phonePlaceholder} className={accountClasses.input} /></Field>
+          <Field label={copy.email}><Input type="email" value={form.email ?? ""} onChange={f.setEmail} className={accountClasses.input} /></Field>
+          <Box className={accountClasses.checkRow} nativeClassName="flex-row">
+            <Switch value={!!form.is_default} onValueChange={f.setDefault} />
+            <Text className={accountClasses.checkText}>{copy.setDefault}</Text>
+          </Box>
+        </FormSection>
       )}
       {f.error ? <Text className={accountClasses.formError}>{f.error}</Text> : null}
-      <Box className={accountClasses.formActions} nativeClassName="flex-row">
-        <Button variant="ghost" label={copy.cancel} onPress={onCancel} disabled={f.busy} />
-        <Button label={copy.submit} onPress={() => void f.submit()} disabled={f.busy} />
+      <Button label={copy.submit} onPress={() => void f.submit()} disabled={f.busy} />
+      <Button variant="ghost" label={copy.cancel} onPress={onCancel} disabled={f.busy} />
+    </Box>
+  );
+}
+
+/** One card of the profile form: a tinted icon and title, then its fields. */
+export function FormSection({ icon, title, blurb, children }: { icon: typeof iconStar; title: string; blurb?: string; children: React.ReactNode }) {
+  return (
+    <Box className={accountClasses.sectionCard}>
+      <Box nativeClassName="flex-row" className="items-center gap-2">
+        <Icon node={icon} size={18} tone="secondary" />
+        <Text className="min-w-0 flex-1 text-lg font-bold text-foreground">{title}</Text>
       </Box>
+      {blurb ? <Text className="text-sm text-muted-foreground">{blurb}</Text> : null}
+      {children}
     </Box>
   );
 }
 
-function SelectField({ field, renderSelect }: { field: HouseSelectArgs; renderSelect?: HouseRequirementsFormProps["renderSelect"] }) {
-  if (renderSelect) return <>{renderSelect(field)}</>;
-  return (
-    <Box className="min-w-0 flex-1 basis-[45%]">
-      <Text className={vastuClasses.fieldLabel}>{field.label}</Text>
-      <Text className={vastuClasses.selectControl}>{field.options.find((option) => option.id === field.value)?.label ?? field.value}</Text>
-    </Box>
-  );
-}
+/** Counted by a stepper; every other field is a few choices side by side. */
+const STEPPER_FIELDS = new Set(["plan-bedrooms", "plan-toilets", "plan-bathrooms", "plan-combined", "plan-storeys"]);
 
-function SpaceChips({ chips }: { chips: { id: string; label: string; on: boolean; toggle: () => void }[] }) {
-  return (
-    <Box className={vastuClasses.chipRow} nativeClassName="flex-row flex-wrap">
-      {chips.map((chip) => (
-        <Pressable key={chip.id} onPress={chip.toggle} selected={chip.on} className={cn(vastuClasses.spaceChip, chip.on ? vastuClasses.spaceChipOn : vastuClasses.spaceChipOff)}>
-          <Text className={cn(vastuClasses.spaceChipText, chip.on ? vastuClasses.spaceChipTextOn : vastuClasses.spaceChipTextOff)}>{chip.label}</Text>
-        </Pressable>
-      ))}
-    </Box>
-  );
-}
-
-export function HouseRequirementsForm({ plan, onChange, renderSelect }: HouseRequirementsFormProps) {
+export function HouseRequirementsForm({ plan, onChange }: HouseRequirementsFormProps) {
+  const { t, digits } = useLocale();
   const v = useHouseRequirements({ plan, onChange });
+  const master = v.fields.find((field) => field.id === "plan-master");
+  const mode = v.fields.find((field) => field.id === "plan-mode");
   return (
-    <Box className="gap-4">
+    <FormSection icon={iconScrollText} title={v.copy.heading} blurb={v.copy.blurb}>
       <Box>
-        <Text className={vastuClasses.requirementsHeading}>{v.copy.heading}</Text>
-        <Text className={vastuClasses.requirementsBlurb}>{v.copy.blurb}</Text>
+        {v.fields.filter((field) => STEPPER_FIELDS.has(field.id)).map((field) => <StepperRow key={field.id} {...field} />)}
       </Box>
-      <Box nativeClassName="flex-row flex-wrap" className="gap-3">
-        {v.fields.map((field) => <SelectField key={field.id} field={field} renderSelect={renderSelect} />)}
-      </Box>
-      <Box>
-        <Text className={vastuClasses.groupLabel}>{v.copy.essential}</Text>
-        <SpaceChips chips={v.essential} />
-        <Pressable onPress={v.combine.toggle} className={vastuClasses.checkboxRow} nativeClassName="flex-row">
-          <Text className={vastuClasses.checkboxTitle}>{v.combine.checked ? "✓ " : ""}{v.combine.title}</Text>
-          <Text className={vastuClasses.checkboxNote}>{v.combine.note}</Text>
-        </Pressable>
-        <Text className={cn(vastuClasses.groupLabel, "mt-3")}>{v.copy.optional}</Text>
-        <SpaceChips chips={v.optional} />
-      </Box>
-      {v.floorFields.length > 0 ? (
-        <Box nativeClassName="flex-row flex-wrap" className="gap-3">
-          {v.floorFields.map((field) => <SelectField key={field.id} field={field} renderSelect={renderSelect} />)}
-        </Box>
+      {master && master.options.length > 1 ? (
+        <Field label={master.label}>
+          <Segmented {...master} options={master.options.map((option) => ({ ...option, label: digits(option.id) }))} />
+        </Field>
       ) : null}
-    </Box>
+      {mode ? (
+        <Field label={mode.label}>
+          <Segmented {...mode} />
+          <Text className="text-sm text-muted-foreground">{t(`vastu.plan.mode.${plan.mode}_hint`)}</Text>
+        </Field>
+      ) : null}
+      <Field label={v.copy.essential}><ToggleChips chips={v.essential} /></Field>
+      <Box className={vastuClasses.formSwitchRow} nativeClassName="flex-row">
+        <Box className="min-w-0 flex-1 gap-1">
+          <Text className="text-base font-semibold text-foreground">{v.combine.title}</Text>
+          <Text className="text-sm text-muted-foreground">{v.combine.note}</Text>
+        </Box>
+        <Switch value={v.combine.checked} onValueChange={v.combine.toggle} accessibilityLabel={v.combine.title} />
+      </Box>
+      <Field label={v.copy.optional}><ToggleChips chips={v.optional} /></Field>
+      {v.floorFields.map((field) => (
+        <Field key={field.id} label={field.label}>
+          <ToggleChips chips={field.options.map((option) => ({ ...option, on: option.id === field.value, toggle: () => field.onChange(option.id) }))} />
+        </Field>
+      ))}
+    </FormSection>
   );
 }
 
@@ -156,17 +182,11 @@ export function OwnerCompatibility({ fetchDay, renderProfile, renderPlace, rende
   const v = useOwnerCompatibility({ fetchDay });
   const dateFields = v.dateFields;
   return (
-    <Box className={vastuClasses.ownerCard}>
-      <Box className={vastuClasses.ownerHeader} nativeClassName="flex-row">
-        <Icon node={iconCalendarClock} size={16} tone="secondary" />
-        <Text className={vastuClasses.ownerHeading}>{v.copy.heading}</Text>
-      </Box>
-      <Box className={vastuClasses.ownerBody}>
-        <Text className={vastuClasses.planBlurb}>{v.copy.blurb}</Text>
-        {renderProfile({ selectedId: v.selectedProfile?.id ?? null, onSelect: v.setSelectedProfile })}
-        {v.hasProfile ? (
-          <>
-            <Text className={vastuClasses.fieldLabel}>{v.copy.dateLabel}</Text>
+    <FormSection icon={iconCalendarClock} title={v.copy.heading} blurb={v.copy.blurb}>
+      {renderProfile({ selectedId: v.selectedProfile?.id ?? null, onSelect: v.setSelectedProfile })}
+      {v.hasProfile ? (
+        <>
+          <Field label={v.copy.dateLabel}>
             {/* Each select fills only its third: the app's select is width 100%, so in a bare row the
                 year took the whole width and pushed month and day off the card. */}
             <Box nativeClassName="flex-row" className="gap-2">
@@ -180,21 +200,20 @@ export function OwnerCompatibility({ fetchDay, renderProfile, renderPlace, rende
                 <Text>{v.candidateDate}</Text>
               )}
             </Box>
-            <Text className={vastuClasses.fieldLabel}>{v.copy.placeLabel}</Text>
-            {renderPlace({ location: v.plotLocation, onChange: v.setPlotLocation })}
-            {v.status ? <Text className={vastuClasses.mutedNote}>{v.status}</Text> : null}
-            {v.error ? <Text className={vastuClasses.destructiveText}>{v.error}</Text> : null}
-            {v.result ? (
-              <Box className={cn(vastuClasses.ownerResult, patroNavataraToneBg(v.result.tone))}>
-                <Text className={vastuClasses.ownerResultTitle}>{v.result.title}</Text>
-                <Text className={vastuClasses.ownerResultVerdict}>{v.result.verdict}</Text>
-                <Text className={vastuClasses.infoDisclaimer}>{v.result.disclaimer}</Text>
-              </Box>
-            ) : null}
-          </>
-        ) : null}
-      </Box>
-    </Box>
+          </Field>
+          <Field label={v.copy.placeLabel}>{renderPlace({ location: v.plotLocation, onChange: v.setPlotLocation })}</Field>
+          {v.status ? <Text className={vastuClasses.mutedNote}>{v.status}</Text> : null}
+          {v.error ? <Text className={vastuClasses.destructiveText}>{v.error}</Text> : null}
+          {v.result ? (
+            <Box className={cn(vastuClasses.ownerResult, patroNavataraToneBg(v.result.tone))}>
+              <Text className={vastuClasses.ownerResultTitle}>{v.result.title}</Text>
+              <Text className={vastuClasses.ownerResultVerdict}>{v.result.verdict}</Text>
+              <Text className={vastuClasses.infoDisclaimer}>{v.result.disclaimer}</Text>
+            </Box>
+          ) : null}
+        </>
+      ) : null}
+    </FormSection>
   );
 }
 
@@ -284,43 +303,69 @@ export function KundaliProfilePicker({ selectedId, onSelect, bindOpen, onPrefetc
     );
   }
   if (picker.status === "error") return <Text className={kundaliDetailClasses.milanPicker.errorText}>{picker.errorText}</Text>;
-  const rowIcon = { dob: iconClock, place: iconMapPin, latLon: iconNavigation, timezone: iconGlobe } as const;
   return (
     <>
       {picker.cards.length === 0 ? (
         <Box className={kundaliDetailClasses.milanPicker.emptyBoxCentered}>
-          <Text>{picker.empty.title}</Text>
-          <Text>{picker.empty.hint}</Text>
+          <Box className={pickerCard.emptyIcon}>
+            <Icon node={iconSparkles} size={28} tone="secondary" />
+          </Box>
+          <Text className={pickerCard.emptyTitle}>{picker.empty.title}</Text>
+          <Text className={pickerCard.emptyHint}>{picker.empty.hint}</Text>
           <Button label={picker.empty.action} onPress={picker.openAdd} icon={<Icon node={iconSparkles} size={16} tone="foreground" />} />
         </Box>
       ) : (
         <Box className="gap-3">
           {picker.cards.map((card) => (
-            <Box key={card.id} className={cn(pickerCard.card, card.active ? pickerCard.cardActive : pickerCard.cardIdle)}>
-              <Box className={pickerCard.head} nativeClassName="flex-row">
-                <Box className="min-w-0 flex-1">
-                  <Text className={pickerCard.nameText}>{card.name}</Text>
-                  {card.isDefault ? <Icon node={iconStar} size={14} tone="secondary" /> : null}
-                  {card.gender ? <Text className={pickerCard.gender}>{card.gender}</Text> : null}
+            // The whole card opens the kundali; the pencil edits. No raw lat/lon or timezone: the place says it.
+            <Pressable
+              key={card.id}
+              onPress={() => { onPrefetch?.(card.id); card.view(); }}
+              label={card.viewLabel}
+              className={cn(pickerCard.card, card.active ? pickerCard.cardActive : pickerCard.cardIdle)}
+            >
+              <Box className="items-center gap-3" nativeClassName="flex-row">
+                <Box className={card.active ? pickerCard.avatarActive : pickerCard.avatar}>
+                  <Text className={card.active ? pickerCard.avatarTextActive : pickerCard.avatarText}>{card.name.trim().charAt(0).toUpperCase()}</Text>
                 </Box>
-                <Pressable onPress={card.edit} label={picker.editLabel}><Icon node={iconPencil} size={16} tone="muted" /></Pressable>
+                <Box className="min-w-0 flex-1 gap-0.5">
+                  <Text numberOfLines={1} className={cn(pickerCard.nameText, "text-lg")}>{card.name}</Text>
+                  <Box className="items-center gap-2" nativeClassName="flex-row flex-wrap">
+                    {card.isDefault ? (
+                      <Box className={pickerCard.badge}>
+                        <Icon node={iconStar} size={11} tone="secondary" />
+                        <Text className={pickerCard.badgeText}>{picker.defaultLabel}</Text>
+                      </Box>
+                    ) : null}
+                    {card.gender ? <Text className={pickerCard.subText}>{card.gender}</Text> : null}
+                  </Box>
+                </Box>
+                <Pressable onPress={card.edit} label={picker.editLabel} className={pickerCard.editButton}>
+                  <Icon node={iconPencil} size={16} tone="foreground" />
+                </Pressable>
               </Box>
-              {(["dob", "place", "latLon", "timezone"] as const).map((key) => (
-                <Box key={key} className={pickerCard.row} nativeClassName="flex-row">
-                  <Icon node={rowIcon[key]} size={14} tone="muted" />
-                  <Text className={pickerCard.rowLabel}>{card.rows[key].label}:</Text>
-                  <Text className={pickerCard.rowValue}>{card.rows[key].value}</Text>
+              <Box className={pickerCard.infoBox}>
+                <Box className="items-center gap-2" nativeClassName="flex-row">
+                  <Icon node={iconClock} size={15} tone="muted" />
+                  <Text numberOfLines={1} className={pickerCard.infoText}>{card.rows.dob.value}</Text>
                 </Box>
-              ))}
-              <Button label={card.viewLabel} onPress={() => { onPrefetch?.(card.id); card.view(); }} variant={card.active ? "default" : "outline"} size="sm" className="mt-auto w-full" />
-            </Box>
+                <Box className="items-center gap-2" nativeClassName="flex-row">
+                  <Icon node={iconMapPin} size={15} tone="muted" />
+                  <Text numberOfLines={1} className={pickerCard.infoText}>{card.rows.place.value}</Text>
+                </Box>
+              </Box>
+              <Box className="items-center justify-between" nativeClassName="flex-row">
+                <Text className={cn(pickerCard.badgeText, "text-sm")}>{card.viewLabel}</Text>
+                <Icon node={iconChevronRight} size={18} tone="secondary" />
+              </Box>
+            </Pressable>
           ))}
         </Box>
       )}
       <Sheet open={picker.dialogOpen} onClose={picker.closeDialog} title={picker.dialogTitle}>
         {picker.dialog ? (
           <>
-            <Text>{picker.dialogHint}</Text>
+            <Text className={pickerCard.emptyHint}>{picker.dialogHint}</Text>
             {renderForm({
               initial: picker.dialog.existing ? profileToInput(picker.dialog.existing) : EMPTY_PROFILE,
               existing: picker.dialog.existing,

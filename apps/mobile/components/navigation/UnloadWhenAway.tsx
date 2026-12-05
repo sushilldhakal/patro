@@ -23,11 +23,12 @@ type TabNavigation = {
  * a tree unmounted while frozen was never released (an earlier attempt that froze, then unmounted,
  * climbed to gigabytes).
  */
-export function UnloadWhenAway({ navigation, children }: { navigation: TabNavigation; children: ReactNode }) {
+export function UnloadWhenAway({ navigation, keep = false, children }: { navigation: TabNavigation; keep?: boolean; children: ReactNode }) {
   const colors = useThemeColors();
   const [loaded, setLoaded] = useState(true);
 
   useEffect(() => {
+    if (keep) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const away = () => {
       clearTimeout(timer);
@@ -45,7 +46,7 @@ export function UnloadWhenAway({ navigation, children }: { navigation: TabNaviga
       offBlur();
       offFocus();
     };
-  }, [navigation]);
+  }, [navigation, keep]);
 
   return loaded ? children : <View style={{ flex: 1, backgroundColor: colors.background }} />;
 }

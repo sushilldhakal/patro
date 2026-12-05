@@ -13,6 +13,7 @@ import {
 } from "@/lib/patro-day-url";
 
 import {
+  withPlaceZone,
   appendLocation,
   configureApiClient,
   sharedMonthStore,
@@ -138,6 +139,7 @@ import type {
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { fetchPanchangaAtTimeLocal, fetchPanchangaDayLocal } from "@vedic-patro/api-client";
 import { makeLocalCalendar, skyChoiceOf } from "@vedic-patro/domain/festivals/local-calendar";
+import { STALE_CHUNK } from "./lazy-route";
 import { skyLocalEnabled } from "./sky-day";
 import * as Sentry from "@sentry/react";
 export type {
@@ -436,7 +438,11 @@ setCalculationResolver(() => getCalculation());
 // Sentry shows what still sends day, month and festival requests to the server.
 const reportLocalMisses = Math.random() < 0.1;
 const reportedLocalMisses = new Set<string>();
+let chunkLost = false;
 function reportLocalMiss(method: string, error?: unknown) {
+  // A code file that did not load (redeploy, dropped connection) explains every miss after it (PATRO-WEB-H, -J, -K).
+  chunkLost ||= error instanceof Error && STALE_CHUNK.test(error.message);
+  if (chunkLost) return;
   const key = `${method}:${error ? "error" : "null"}`;
   if (!reportLocalMisses || reportedLocalMisses.has(key)) return;
   reportedLocalMisses.add(key);
@@ -455,13 +461,13 @@ configureApiClient({
   appendLocation: webLocationQuery,
   locationKey: webLocationKey,
   // Festival lists and holidays from the sky the site carries; the server answers what it cannot.
-  local: makeLocalCalendar({
+  local: withPlaceZone(makeLocalCalendar({
     shared: sharedMonthStore,
     loadSky: async (system) => (await import("./sky")).getSky(system),
     system: () => skyChoiceOf(getCalculation()),
     enabled: skyLocalEnabled,
     onError: (error) => reportLocalMiss("engine", error),
-  }),
+  })),
   onLocalMiss: ({ method, error }) => reportLocalMiss(method, error),
 });
 

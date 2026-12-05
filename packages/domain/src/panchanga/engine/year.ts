@@ -60,12 +60,14 @@ const WHEEL_DROP = new Set(["lagna_spans", "muhurta", "hora", "hora_day", "nivas
  * `build_year_calendar(..., shape=wheel)`: every day of a BS year once in `calendar`, each trimmed to what the year
  * wheel reads, and the twelve month headers in `months`. Null when this device cannot answer (a year outside the BS tables).
  */
-export function yearWheel(sky: Sky, bsYear: number, place: Omit<DayInput, "year" | "month" | "day">, era?: { era: string; language?: string }): Json | null {
+export function yearWheel(sky: Sky, bsYear: number, place: Omit<DayInput, "year" | "month" | "day">, era?: { era: string; language?: string }, onlyMonth?: number): Json | null {
   const months: Json[] = [];
   const days: Json[] = [];
   let yearLength = 0;
   const location = locationBlock({ year: 0, month: 0, day: 0, ...place });
   for (let m = 1; m <= 12; m += 1) {
+    // The wheel asks one month at a time (a window of days, not the whole year); the rest are not computed.
+    if (onlyMonth !== undefined && m !== onlyMonth) continue;
     const span = bsMonth(bsYear, m);
     if (!span) return null;
     const mid = Math.min(span.length, 15);

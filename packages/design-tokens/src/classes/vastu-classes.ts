@@ -78,6 +78,17 @@ export const vastuClasses = {
   checkboxTitle: "text-xs font-semibold text-foreground",
   checkboxNote: "mt-0.5 text-xs text-muted-foreground",
 
+  // ── App form controls (native/FormControls) ────────────────────────────────
+  formSegment: "rounded-full border border-border bg-muted/40 p-1",
+  formSegmentItem: "min-h-10 min-w-0 flex-1 items-center justify-center rounded-full px-1",
+  formStepRow: "min-h-14 items-center gap-2 border-b border-border py-2",
+  formStep: "h-10 w-10 items-center justify-center rounded-full border border-border bg-muted/40",
+  formChip: "min-h-11 flex-row items-center gap-1.5 rounded-full border px-4",
+  formChipOn: "border-secondary bg-secondary/10",
+  formChipOff: "border-border",
+  formMeasure: "h-12 items-center gap-2 rounded-2xl border bg-muted/40 px-4",
+  formSwitchRow: "items-center gap-3 rounded-2xl border border-border bg-muted/40 p-3.5",
+
   // ── Layout result + ayadi / entrance cards ─────────────────────────────────
   layoutCard: "rounded-xl border border-border bg-card p-3.5 sm:p-4",
   layoutHeading: "text-base font-semibold text-foreground",

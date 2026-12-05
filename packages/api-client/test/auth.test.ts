@@ -155,6 +155,26 @@ test("an expired access token is refreshed once and the request retried", async 
   assert.ok(server.revoked.has("r1"), "the used refresh token is spent");
 });
 
+test("a token past its own exp is refreshed before the request, and a wrong clock turns that off", async () => {
+  const { storage } = signedIn();
+  const jwt = (exp: number) => `h.${btoa(JSON.stringify({ exp }))}.s`;
+  storage.set("access", jwt(1));
+  await authFetch("/profiles");
+  assert.deepEqual(server.calls, ["POST /auth/refresh", "GET /profiles [a2]"], "no 401 first");
+
+  // The phone's clock is ahead: even the new token reads as over, so later requests go as they are.
+  storage.set("access", jwt(1));
+  const issue = server.issue.bind(server);
+  server.issue = () => {
+    const pair = { ...issue(), access_token: jwt(2) };
+    server.validAccess.add(pair.access_token);
+    return pair;
+  };
+  await authFetch("/a");
+  await authFetch("/b");
+  assert.equal(server.refreshes, 2, "one for /a, none for /b");
+});
+
 test("a valid access token is sent as is, with no refresh", async () => {
   signedIn();
   await authFetch("/profiles");

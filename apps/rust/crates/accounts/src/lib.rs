@@ -15,10 +15,13 @@ pub mod db;
 pub mod email;
 pub mod emailer;
 pub mod events;
+pub mod family;
+pub mod places;
 pub mod profiles;
 pub mod providers;
 pub mod pydt;
 pub mod reminders;
+pub mod watchlist;
 
 pub use config::AccountConfig;
 
@@ -55,6 +58,12 @@ pub enum AccountError {
     /// 404 with this detail (`Profile not found`, `Event not found`, …).
     #[error("{0}")]
     NotFound(String),
+    /// 403 with this detail (a family tree member without the right).
+    #[error("{0}")]
+    Forbidden(String),
+    /// 409 with this detail (someone else changed it first).
+    #[error("{0}")]
+    Conflict(String),
     /// 422 with a plain string detail (`BadEvent`, `BadWeekdays`).
     #[error("{0}")]
     Unprocessable(String),
@@ -71,9 +80,9 @@ impl AccountError {
     #[must_use]
     pub const fn status(&self) -> u16 {
         match self {
-            Self::EmailAlreadyRegistered => 409,
+            Self::EmailAlreadyRegistered | Self::Conflict(_) => 409,
             Self::InvalidCredentials | Self::InvalidSession(_) => 401,
-            Self::AccountDisabled => 403,
+            Self::AccountDisabled | Self::Forbidden(_) => 403,
             Self::InvalidLink(_) => 400,
             Self::Provider { not_configured, .. } => {
                 if *not_configured {
@@ -118,6 +127,7 @@ pub struct Accounts {
     config: Arc<AccountConfig>,
     providers: Arc<providers::Providers>,
     outbox: Option<Outbox>,
+    storage: Option<Arc<family::media::Storage>>,
 }
 
 /// Captured emails (tests): each one as JSON instead of being sent.
@@ -155,6 +165,7 @@ impl Accounts {
             config: Arc::new(config),
             providers: Arc::new(providers::Providers::new()),
             outbox: None,
+            storage: family::media::Storage::from_env().map(Arc::new),
         })
     }
 
@@ -171,6 +182,23 @@ impl Accounts {
     #[must_use]
     pub fn config(&self) -> &AccountConfig {
         &self.config
+    }
+
+    pub(crate) fn http(&self) -> &reqwest::Client {
+        &self.providers.http
+    }
+
+    /// Where family photos and documents are kept, when configured.
+    #[must_use]
+    pub fn family_storage(&self) -> Option<&family::media::Storage> {
+        self.storage.as_deref()
+    }
+
+    /// The same layer, keeping family files in `storage`.
+    #[must_use]
+    pub fn with_family_storage(mut self, storage: family::media::Storage) -> Self {
+        self.storage = Some(Arc::new(storage));
+        self
     }
 
     pub(crate) async fn client(&self) -> Result<deadpool_postgres::Object, AccountError> {

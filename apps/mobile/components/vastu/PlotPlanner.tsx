@@ -1,11 +1,9 @@
-import { NativeStringSelect } from "@/components/ui/NativeStringSelect";
 import { useBreakpoint } from "@/lib/responsive";
 import { localVastuSketch } from "@/lib/vastu-offline";
 import { vastuStorage } from "@/lib/vastu-storage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PlotPlanner as Shared } from "@vedic-patro/ui/kit/jyotish";
+import { HouseRequirementsForm, PlotPlanner as Shared } from "@vedic-patro/ui/kit/jyotish";
 import { ZoomStageInsets } from "@vedic-patro/ui/kit/panchanga";
-import { HouseRequirementsForm } from "./HouseRequirementsForm";
 import { OwnerCompatibility } from "./OwnerCompatibility";
 
 const MAX_SKETCH = 900;
@@ -21,9 +19,6 @@ export function PlotPlanner() {
       storage={vastuStorage}
       offline={localVastuSketch}
       sketchSize={sketchSize}
-      renderSelect={({ value, label, options, onChange }) => (
-        <NativeStringSelect value={value} ariaLabel={label} options={options} onChange={onChange} />
-      )}
       renderOwner={() => <OwnerCompatibility />}
       renderRequirements={(args) => <HouseRequirementsForm {...args} />}
     />

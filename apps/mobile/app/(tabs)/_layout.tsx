@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Tabs, usePathname } from "expo-router";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { View } from "react-native";
@@ -9,9 +10,8 @@ import { PanchangaTabsShell } from "@/components/panchanga/PanchangaTabsShell";
 import { floatingNavTabBarHeight, normalizeMobilePathname } from "@/lib/mobile-nav";
 import { requestOpenMenu } from "@/lib/menu-request";
 import { useBreakpoint } from "@/lib/responsive";
-import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
-import { DuoNativeTabs } from "@/components/navigation/DuoNativeTabs";
 import { useThemeColors } from "@/lib/theme-context";
+import { ChromeScopeProvider, createChromeScope } from "@/lib/chrome-scope";
 import { CalculationRemount } from "@/components/navigation/CalculationRemount";
 
 /** Width of the left-edge strip that starts the menu swipe on home, in points. */
@@ -26,7 +26,7 @@ const EDGE_SWIPE_WIDTH = 20;
  * Only the floating-nav destinations are tabs. Every other page lives in the
  * root stack (app/_layout.tsx), so it pushes over these and swipes back natively.
  */
-const TAB_SCREENS = ["index", "panchanga", "kundali", "dainikkranti", "sait", "vastu", "learn"] as const;
+const TAB_SCREENS = ["index", "hub/panchanga", "hub/jyotish", "hub/tools"] as const;
 
 /**
  * On home, a drag from the left edge opens the side menu. Other tabs have no edge swipe: tabs are
@@ -64,35 +64,36 @@ function EdgeSwipeStrip({ bottom }: { bottom: number }) {
   );
 }
 
-function JsTabsLayout() {
+export default function TabsLayout() {
   const { isTablet } = useBreakpoint();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
+  const [scope] = useState(() => createChromeScope());
   const tabBarHeight = floatingNavTabBarHeight(isTablet, insets.bottom);
 
   return (
     <Tabs
       backBehavior="history"
-      layout={({ children }) => (
-        <View className="flex-1 bg-background" style={{ flex: 1 }}>
-          <AppHeader />
-          <View className="min-h-0 flex-1">
-            {children}
-            <EdgeSwipeStrip bottom={tabBarHeight} />
+      layout={({ children, state }) => (
+        <ChromeScopeProvider value={scope}>
+          <View className="flex-1 bg-background" style={{ flex: 1 }}>
+            <AppHeader home={state.routes[state.index]?.name === "index"} />
+            <View className="min-h-0 flex-1">
+              {children}
+              <EdgeSwipeStrip bottom={tabBarHeight} />
+            </View>
           </View>
-          {/* Duo: the rail lives out here, not in `tabBar`, which sits inside the padded page above
-              and would be offset from the window's right edge by that padding. */}
-          {IS_IPHONE_DUO ? <FloatingNavBar /> : null}
-        </View>
+        </ChromeScopeProvider>
       )}
       screenLayout={({ route, navigation, children }) => (
-        <UnloadWhenAway navigation={navigation}>
-          <PanchangaTabsShell stableTree={route.name.startsWith("panchanga")} routeName={route.name}>
+        // The hubs are light and sit under the pages opened from them: unloaded, a swipe back showed a blank page.
+        <UnloadWhenAway navigation={navigation} keep={route.name !== "index"}>
+          <PanchangaTabsShell routeName={route.name}>
             <CalculationRemount>{children}</CalculationRemount>
           </PanchangaTabsShell>
         </UnloadWhenAway>
       )}
-      tabBar={() => (IS_IPHONE_DUO ? null : <FloatingNavBar />)}
+      tabBar={() => <FloatingNavBar />}
       screenOptions={{
         headerShown: false,
         // Not frozen: a tab left for a while unloads instead (UnloadWhenAway), and a frozen tab
@@ -106,7 +107,7 @@ function JsTabsLayout() {
           left: 0,
           right: 0,
           bottom: 0,
-          height: IS_IPHONE_DUO ? 0 : tabBarHeight,
+          height: tabBarHeight,
           backgroundColor: "transparent",
           borderTopWidth: 0,
           elevation: 0, // design-ok: hide the stock tab bar; the floating bar draws its own shadow
@@ -119,9 +120,4 @@ function JsTabsLayout() {
       ))}
     </Tabs>
   );
-}
-
-/** The Duo gets the system tab bar so iOS can lay it out in the vertical rail; everything else the floating bar. */
-export default function TabsLayout() {
-  return IS_IPHONE_DUO ? <DuoNativeTabs /> : <JsTabsLayout />;
 }

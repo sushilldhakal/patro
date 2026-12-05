@@ -47,6 +47,11 @@ function healStoredLocation(loc: PanchangaLocation): PanchangaLocation {
   return healSharedLocation(loc);
 }
 
+/** A saved city missing its coordinates or its time zone: the phone cannot compute a place without a zone, so the server answers it. */
+function needsBackfill(loc: PanchangaLocation): boolean {
+  return loc.params.city_id != null && (!hasCoords(loc) || !loc.params.timezone);
+}
+
 /**
  * Last resort for a stored city_id with no coordinates: there is no look-up-by-id
  * endpoint, but the label still carries the city's name, so search for it and take
@@ -55,7 +60,7 @@ function healStoredLocation(loc: PanchangaLocation): PanchangaLocation {
  */
 async function backfillCoords(loc: PanchangaLocation): Promise<PanchangaLocation> {
   const id = loc.params.city_id;
-  if (hasCoords(loc) || id == null) return loc;
+  if (!needsBackfill(loc) || id == null) return loc;
 
   const name = loc.label.split(",")[0]?.trim();
   if (!name || name.length < 2) return loc;
@@ -68,8 +73,8 @@ async function backfillCoords(loc: PanchangaLocation): Promise<PanchangaLocation
       ...loc,
       params: {
         ...loc.params,
-        lat: match.lat,
-        lon: match.lon,
+        lat: loc.params.lat ?? match.lat,
+        lon: loc.params.lon ?? match.lon,
         timezone: loc.params.timezone ?? match.timezone,
       },
     };
@@ -143,7 +148,7 @@ export function usePanchangaLocation(initial?: PanchangaLocation) {
       setLocationState(stored);
       setReady(true);
       // Repair missing coordinates in the background, with a deadline.
-      if (stored.params.city_id != null && !hasCoords(stored)) {
+      if (needsBackfill(stored)) {
         void Promise.race([
           backfillCoords(stored),
           new Promise<PanchangaLocation>((resolve) => setTimeout(() => resolve(stored), BACKFILL_TIMEOUT_MS)),

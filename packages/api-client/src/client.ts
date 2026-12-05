@@ -89,9 +89,9 @@ import { staticCitySearch, staticFestivalYear, staticLiveJson, staticNearestCity
 // instead of serving stale ones. Bump here — one place for both apps.
 
 /** Keep in step with CACHE_PAYLOAD_VERSION in apps/api/services/panchanga/panchanga_cache.py. */
-export const PANCHANGA_CACHE_VERSION = "6506";
+export const PANCHANGA_CACHE_VERSION = "6507";
 /** Sait listings (`sv=`). Bump when the sait engine changes. */
-export const SAIT_CACHE_VERSION = "20";
+export const SAIT_CACHE_VERSION = "21";
 /** Graha sthiti / asta / vakri / eclipse (`gv=`). */
 export const GRAHA_CACHE_VERSION = "6";
 export const KUNDALI_ENGINE_VERSION = "10";
@@ -142,6 +142,7 @@ let transport: ApiTransport | null = null;
 
 export function configureApiClient(next: ApiTransport): void {
   transport = next;
+  serverYearWheel.clear();
 }
 
 function current(): ApiTransport {
@@ -201,8 +202,14 @@ async function fromLocal<T>(ask: (local: LocalCalendar) => Promise<Record<string
   const spy = new Proxy(local, {
     get(target, key, receiver) {
       const value: unknown = Reflect.get(target, key, receiver);
-      if (typeof value === "function") method = String(key);
-      return value;
+      if (typeof value !== "function") return value;
+      method = String(key);
+      return (...args: unknown[]) => {
+        // kundali answers many routes: name the one that was asked.
+        const route = (args[0] as { route?: unknown } | undefined)?.route;
+        if (typeof route === "string") method = `${String(key)}:${route}`;
+        return Reflect.apply(value, target, args) as unknown;
+      };
     },
   });
   try {
@@ -652,6 +659,8 @@ export type NepseLive = {
   transactions: number;
   scrips: number;
   stocks: NepseQuote[];
+  /** The server's feed stopped: no prices are sent and none may be shown. Older servers omit it. */
+  stale?: boolean;
 };
 
 /** `[unix seconds, price, cumulative volume]`. */
@@ -667,7 +676,13 @@ export const fetchNepseIntraday = (symbol: string, date?: string) =>
 export const fetchNepseDaily = (symbol: string) =>
   get<{ symbol: string; days: NepseDay[] }>(`/nepse/stocks/${encodeURIComponent(symbol)}/daily`);
 
+/** `[symbol, close before the window, shares traded in it, rupees traded in it]`. */
+export type NepsePeriodRow = [string, number | null, number, number];
+export const fetchNepsePeriod = (days: number) =>
+  get<{ days: number; from: string | null; rows: NepsePeriodRow[] }>(`/nepse/period?days=${days}`);
+
 export const nepseKeys = {
+  period: (days: number) => ["nepse", "period", days] as const,
   live: () => ["nepse", "live"] as const,
   intraday: (symbol: string) => ["nepse", "intraday", symbol] as const,
   daily: (symbol: string) => ["nepse", "daily", symbol] as const,
@@ -1145,8 +1160,8 @@ export const fetchMonthCalendarRaw = async (
 // ─── Year wheel ───────────────────────────────────────────────────────────────
 
 export const yearWheelKeys = {
-  year: (year: number, location?: LocationParams, era: Era = "bs") =>
-    ["panchanga", "year-wheel", PANCHANGA_CACHE_VERSION, era, year, locationCacheKey(location)] as const,
+  year: (year: number, location?: LocationParams, era: Era = "bs", month?: number) =>
+    ["panchanga", "year-wheel", PANCHANGA_CACHE_VERSION, era, year, locationCacheKey(location), ...(month ? [month] : [])] as const,
 };
 
 /**
@@ -1162,10 +1177,35 @@ export const yearWheelRequestPath = (year: number, location?: LocationParams, er
     location,
   );
 
-export const fetchYearWheelCalendar = (year: number, location?: LocationParams, era: Era = "bs") =>
-  fromLocal<YearWheelCalendar>((l) => l.yearWheel({ year, era }, location)).then(
-    (local) => local ?? get<YearWheelCalendar>(yearWheelRequestPath(year, location, era)),
-  );
+/** The server's whole-year answer, kept so twelve month asks past the device's range cost one request. */
+const serverYearWheel = new Map<string, Promise<YearWheelCalendar>>();
+
+/** One BS month cut out of a whole-year wheel payload. */
+function monthOfYearWheel(year: YearWheelCalendar, month: number): YearWheelCalendar {
+  const months = [...year.months].sort((a, b) => a.month_bs - b.month_bs);
+  const skipped = months.filter((m) => m.month_bs < month).reduce((n, m) => n + m.month_length, 0);
+  const meta = months.find((m) => m.month_bs === month);
+  const length = meta?.month_length ?? 0;
+  return { ...year, year_length: length, months: meta ? [meta] : [], calendar: year.calendar.slice(skipped, skipped + length) };
+}
+
+/**
+ * The slim whole-year payload (or, with `month`, only that BS month: what the wheel's window needs).
+ * The device answers from its own data first; only a year it cannot answer goes to the server.
+ */
+export const fetchYearWheelCalendar = (year: number, location?: LocationParams, era: Era = "bs", month?: number) =>
+  fromLocal<YearWheelCalendar>((l) => l.yearWheel({ year, era, month }, location)).then((local) => {
+    if (local) return local;
+    const path = yearWheelRequestPath(year, location, era);
+    if (!month) return get<YearWheelCalendar>(path);
+    let whole = serverYearWheel.get(path);
+    if (!whole) {
+      whole = get<YearWheelCalendar>(path);
+      serverYearWheel.set(path, whole);
+      whole.catch(() => serverYearWheel.delete(path));
+    }
+    return whole.then((y) => monthOfYearWheel(y, month));
+  });
 
 // ─── Endpoints only one app calls so far ─────────────────────────────────────
 // Kept here anyway so every endpoint is written once; the other app can use them.

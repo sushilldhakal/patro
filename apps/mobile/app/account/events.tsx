@@ -1,37 +1,76 @@
-import { Alert, Linking, Platform, Pressable, Share, View } from "react-native";
-import { validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
+import { useState } from "react";
+import { Linking, Platform, Pressable, Share, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deleteEvent, listEvents } from "@vedic-patro/api-client";
+import { validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
 import { useCalendarFeed } from "@vedic-patro/features/events";
 import { CalendarFeedCard } from "@vedic-patro/ui/kit/events";
 import { InnerPage, ListGroup, ListRow } from "@/components/account/AccountList";
+import { EventEditSheet } from "@/components/events/EventEditSheet";
+import { EventForm } from "@/components/events/EventForm";
+import { PageTabs } from "@/components/navigation/PageTabs";
+import { PhoneCalendarsCard } from "@/components/events/PhoneCalendarsCard";
+import { Ionicons } from "@/components/icons/Ionicons";
+import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
+import { SwipeableRow } from "@/components/ui/SwipeableRow";
 import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { deleteEvent, listEvents, type CalendarEvent } from "@/lib/events/api";
 import { useLocale } from "@/lib/i18n";
-import { requestAddReminder } from "@/lib/menu-request";
+import { notifyRemindersChanged } from "@/lib/menu-request";
 import { nepaliTextStyle } from "@/lib/nepali-text";
+import { afterRemindersChanged } from "@/lib/notifications/triggers";
 import { useThemeColors } from "@/lib/theme-context";
-import { Ionicons } from "@/components/icons/Ionicons";
 
-/** Profile → Events and calendar sync: create one, the coming ones (with delete), and the Google / Apple link. */
-export default function AccountEventsScreen() {
+type Tab = "event" | "task" | "appointment";
+const TABS: Tab[] = ["event", "task", "appointment"];
+const TAB_ICON: Record<Tab, string> = { event: "calendar-outline", task: "checkbox-outline", appointment: "time-outline" };
+
+/** Old records have no kind (events); reminders made before the tabs read as tasks. */
+const kindOf = (e: CalendarEvent): Tab => (e.kind === "task" || e.kind === "reminder" ? "task" : e.kind === "appointment" ? "appointment" : "event");
+
+/**
+ * Events in three tabs (events, tasks, appointments), each with its coming items and a "+". The शुभ/अशुभ,
+ * rashifal and daily-briefing alerts live in Settings → Notifications & reminders. At the foot, both ways of calendar sync: the phone's Google / iCloud calendars in and out, and the
+ * account's private feed for Google / Apple Calendar. Guests' items stay on the phone (lib/events/api).
+ */
+export default function EventsScreen() {
   const { t, lang } = useLocale();
+  const l = lang === "en" ? "en" : "ne";
   const colors = useThemeColors();
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<Tab>(TABS.includes(params.tab as Tab) ? (params.tab as Tab) : "event");
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<CalendarEvent | null>(null);
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const feed = useCalendarFeed({ enabled: isAuthenticated });
   const events = useQuery({
-    queryKey: ["events", "upcoming"],
-    enabled: isAuthenticated,
+    queryKey: ["events", "upcoming", isAuthenticated],
     queryFn: async () => (await listEvents(new Date().toISOString())).sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
   });
-  const remove = useMutation({ mutationFn: deleteEvent, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["events"] }) });
-  const items = (events.data ?? []).slice(0, 8);
+  const remove = useMutation({
+    mutationFn: deleteEvent,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["events"] });
+      void afterRemindersChanged(l, true);
+    },
+  });
+  const items = (events.data ?? []).filter((e) => kindOf(e) === tab);
+  const when = (e: CalendarEvent) =>
+    new Date(e.starts_at).toLocaleString(
+      l === "en" ? "en-US" : "ne-NP",
+      e.all_day ? { dateStyle: "medium", timeZone: validTimeZone(e.timezone) } : { dateStyle: "medium", timeStyle: "short", timeZone: validTimeZone(e.timezone) },
+    );
 
   return (
-    <InnerPage title={t("ui.account.events_and_sync")}>
+    <InnerPage title={t("ui.account.events_and_sync")} subtitle={t("ui.account.events_body")}>
+      <PageTabs
+        options={TABS.map((k) => ({ key: k, label: t(`events.kind_${k}`), ionicon: TAB_ICON[k], active: tab === k, onPress: () => setTab(k) }))}
+      />
+
       <ListGroup>
-        <ListRow icon="calendar-add" title={t("events.create")} onPress={requestAddReminder} />
+        <ListRow icon="calendar-add" title={t(`events.new_${tab}`)} subtitle={t(`events.kind_${tab}_hint`)} onPress={() => setAdding(true)} />
       </ListGroup>
 
       <ListGroup title={t("events.upcoming")}>
@@ -41,38 +80,47 @@ export default function AccountEventsScreen() {
           </View>
         ) : (
           items.map((e) => (
-            <View key={e.id} className="min-h-14 flex-row items-center gap-3 px-4 py-2">
-              <View className="min-w-0 flex-1">
-                <Text className="text-body text-foreground" numberOfLines={1} style={nepaliTextStyle(16)}>{e.title}</Text>
-                <Text className="text-caption text-muted-foreground" style={nepaliTextStyle(13)}>
-                  {new Date(e.starts_at).toLocaleString(lang === "en" ? "en-US" : "ne-NP", e.all_day ? { dateStyle: "medium", timeZone: validTimeZone(e.timezone) } : { dateStyle: "medium", timeStyle: "short", timeZone: validTimeZone(e.timezone) })}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() =>
-                  Alert.alert(e.title, undefined, [
-                    { text: t("events.cancel"), style: "cancel" },
-                    { text: t("events.delete"), style: "destructive", onPress: () => remove.mutate(e.id) },
-                  ])
-                }
-                accessibilityRole="button"
-                accessibilityLabel={t("events.delete")}
-                hitSlop={8}
-              >
-                <Ionicons name="trash-outline" size={18} color={colors.mutedForeground} />
+            <SwipeableRow key={e.id} actionLabel={t("events.delete")} onAction={() => remove.mutate(e.id)}>
+              <Pressable onPress={() => setEditing(e)} accessibilityRole="button" className="min-h-14 flex-row items-center gap-3 bg-card px-4 py-2 active:opacity-70">
+                <View className="min-w-0 flex-1">
+                  <Text className="text-body text-foreground" numberOfLines={1} style={nepaliTextStyle(16)}>{e.title}</Text>
+                  <Text className="text-caption text-muted-foreground" style={nepaliTextStyle(13)}>{when(e)}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} />
               </Pressable>
-            </View>
+            </SwipeableRow>
           ))
         )}
       </ListGroup>
 
-      <CalendarFeedCard
-        feed={feed}
-        showApple={Platform.OS === "ios"}
-        copyMode="share"
-        onOpen={(url) => void Linking.openURL(url).catch(() => {})}
-        onCopy={(url) => void Share.share({ message: url, url }).catch(() => {})}
-      />
+      {/* Sync, both ways: the phone's Google / iCloud calendars in and the app's items out… */}
+      <PhoneCalendarsCard onImported={() => void queryClient.invalidateQueries({ queryKey: ["events"] })} />
+      {/* …and this account's items in Google / Apple Calendar by a private link. */}
+      {isAuthenticated ? (
+        <CalendarFeedCard
+          feed={feed}
+          showApple={Platform.OS === "ios"}
+          copyMode="share"
+          onOpen={(url) => void Linking.openURL(url).catch(() => {})}
+          onCopy={(url) => void Share.share({ message: url, url }).catch(() => {})}
+        />
+      ) : null}
+
+      <BottomSheetModal variant="page" visible={adding} onClose={() => setAdding(false)} maxHeight="92%">
+        {adding ? (
+          <EventForm
+            initialKind={tab}
+            onClose={() => setAdding(false)}
+            onSaved={() => {
+              setAdding(false);
+              void queryClient.invalidateQueries({ queryKey: ["events"] });
+              void afterRemindersChanged(l, true);
+              notifyRemindersChanged();
+            }}
+          />
+        ) : null}
+      </BottomSheetModal>
+      <EventEditSheet editor={editing ? { event: editing } : null} onClose={() => setEditing(null)} />
     </InnerPage>
   );
 }

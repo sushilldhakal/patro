@@ -44,8 +44,10 @@ fn a_span_ends_when_the_next_anga_first_holds() {
                 index(at.to_jd()),
                 "{name}: new anga holds at {e}"
             );
+            // 1 ms past the whole second: a crossing within a JD's float resolution
+            // (~40 µs) after a second would otherwise be read on either side.
             assert_eq!(
-                index(e.add_seconds(-1).to_jd()),
+                index(e.add_seconds(-1).to_jd() - 0.001 / 86_400.0),
                 index(at.to_jd()),
                 "{name}: old anga still holds a second earlier ({e})"
             );

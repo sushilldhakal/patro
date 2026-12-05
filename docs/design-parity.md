@@ -72,7 +72,6 @@ Guarded by `npm run check:classes` (CI): every per-page map must be read by both
 |---|---|---|
 | `(tabs)/index` | `Home` | verified |
 | `panchanga/index` | `Panchanga` | verified |
-| `panchanga/details` | `PanchangaDetailsHub` | verified |
 | `panchanga/year` | `PanchangaYear` | verified |
 | `panchanga/element/[name]` | `ElementPage` | verified |
 | `panchanga/avakahada-chakra` | `AvakahadaChakra` | verified |
