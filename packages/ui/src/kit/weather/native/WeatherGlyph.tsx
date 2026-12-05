@@ -83,8 +83,8 @@ export function WeatherGlyph({
   /** Drawn on the dark sky: keep the white clouds in both themes. */
   onSky?: boolean;
   /**
-   * The Meteocon's own animation (Lottie, the same motion as the website's SMIL). For the few big
-   * icons only; a 48-hour table stays still. Still when the reader asked for reduced motion.
+   * The Meteocon's own animation (Lottie, the same motion as the website's SMIL). Every weather
+   * icon in the app asks for it; still when the reader asked for reduced motion.
    */
   animated?: boolean;
 }) {

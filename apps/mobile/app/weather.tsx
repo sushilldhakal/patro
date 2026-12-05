@@ -449,7 +449,7 @@ function Hourly({ page }: { page: WeatherPage }) {
                 <Text className={wc.cellTime} style={nepaliTextStyle()}>
                   {h.time}
                 </Text>
-                <WeatherGlyph glyph={h.glyph} size={40} />
+                <WeatherGlyph glyph={h.glyph} size={40} animated />
                 <Text className={wc.cellTemp}>{h.temperature}</Text>
               </Cell>
             ))}
