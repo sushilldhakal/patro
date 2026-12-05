@@ -88,7 +88,7 @@ const LottieMeteocon = memo(function LottieMeteocon({
   size,
   light,
 }: {
-  name: keyof typeof meteoconLottie;
+  name: MeteoconName;
   size: number;
   light: boolean;
 }) {
@@ -186,7 +186,7 @@ export function UvDot({ uv }: { uv: WeatherUv }) {
   );
 }
 
-/** The mark beside a fact: the wind's arrow, or its Meteocon. */
+/** The mark beside a fact: the wind's arrow, or its Meteocon, animated unless the reader asked for less motion. */
 export function FactIcon({
   icon,
   size = 22,
@@ -195,9 +195,15 @@ export function FactIcon({
   size?: number;
 }) {
   const { colorScheme } = useColorScheme();
+  const reduced = useReducedMotion();
   if (icon.kind === "arrow")
     return <WindArrow wind={{ arrowDeg: icon.deg }} size={size - 4} />;
-  return <Meteocon name={icon.name} size={size} light={colorScheme !== "dark"} />;
+  const light = colorScheme !== "dark";
+  return reduced ? (
+    <Meteocon name={icon.name} size={size} light={light} />
+  ) : (
+    <LottieMeteocon name={icon.name} size={size} light={light} />
+  );
 }
 
 /** The weather now (home's today card): the place, then icon and temperature, then feels-like. */

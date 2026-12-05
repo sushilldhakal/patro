@@ -37,17 +37,16 @@ writeFileSync(
   join(root, "meteocon-names.ts"),
   `${header("names")}export const METEOCON_NAMES = ${JSON.stringify(NAMES, null, 2)} as const;\n\nexport type MeteoconName = (typeof METEOCON_NAMES)[number];\n`,
 );
-// Optional third argument: an unpacked @meteocons/lottie tarball. The app plays these (lottie-react-native)
-// for the weather conditions, the icons it animates.
+// Optional third argument: an unpacked @meteocons/lottie tarball. The app plays every icon from it
+// (lottie-react-native), as the Meteocons docs show for React Native.
 const lottieDir = process.argv[4];
 if (lottieDir) {
-  const conditions = NAMES.slice(0, NAMES.indexOf("sunrise"));
-  const body = conditions
+  const body = NAMES
     .map((n) => `  ${JSON.stringify(n)}: ${JSON.stringify(JSON.parse(readFileSync(join(lottieDir, "fill", `${n}.json`), "utf8")))},`)
     .join("\n");
   writeFileSync(
     join(root, "meteocons-lottie.ts"),
-    `${header("Lottie, for the app's animated weather")}import type { WeatherIconName } from "@vedic-patro/features/weather";\n\nexport const meteoconLottie: Record<WeatherIconName, object> = {\n${body}\n};\n`,
+    `${header("Lottie, for the app's animated icons")}import type { MeteoconName } from "./meteocon-names";\n\nexport const meteoconLottie: Record<MeteoconName, object> = {\n${body}\n};\n`,
   );
 }
 console.log(`${NAMES.length} icons${lottieDir ? " + Lottie conditions" : ""}`);
