@@ -2,7 +2,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import Svg, {
   Circle,
-  Defs as SvgDefsBase,
+  Defs,
   G,
   Line,
   Path,
@@ -22,12 +22,11 @@ import { sameAvakahadaFocus, useAvakahadaWheel, type AvakahadaHubFocus } from "@
 import { svgFont } from "../../../native/svg-font";
 export { type AvakahadaWheelRow, toWheelRow } from "@vedic-patro/drawing/jyotish/avakahada-wheel";
 
-/**
- * react-native-svg types `Defs` without `children` and `onPress` as an
- * unsatisfiable intersection; both work fine at runtime.
- */
-const Defs = SvgDefsBase as unknown as React.ComponentType<{ children?: ReactNode }>;
-const press = (fn: () => void) => fn as never;
+/** react-native-svg's web typings want a press handler that returns its event (native ignores the return). */
+const svgPress = (fn: () => void) => (event: object) => {
+  fn();
+  return event;
+};
 const RIM = 302;
 
 const NAK_STEP = 360 / 27;
@@ -259,7 +258,7 @@ function AvakahadaWheelView({ highlighted }: { highlighted?: Props["highlighted"
           stroke={nakSel ? W_ACCENT : W_SEP}
           strokeWidth={nakSel ? 1.2 : 0.55}
           strokeOpacity={dim}
-          onPress={press(() => selectFocus({ index: row.index, ring: "nakshatra" }))}
+          onPress={svgPress(() => selectFocus({ index: row.index, ring: "nakshatra" }))}
         />,
       );
 
@@ -275,7 +274,7 @@ function AvakahadaWheelView({ highlighted }: { highlighted?: Props["highlighted"
             stroke={ringSel ? W_ACCENT : W_SEP_SOFT}
             strokeWidth={ringSel ? 1.1 : 0.3}
             strokeOpacity={dim}
-            onPress={press(() => selectFocus(ringFocus))}
+            onPress={svgPress(() => selectFocus(ringFocus))}
           />,
         );
         labels.push(
@@ -350,7 +349,7 @@ function AvakahadaWheelView({ highlighted }: { highlighted?: Props["highlighted"
               stroke={padaSel ? W_ACCENT : W_SEP_SOFT}
               strokeWidth={padaSel ? 1 : 0.35}
               strokeOpacity={dim}
-              onPress={press(() => selectFocus(padaFocus))}
+              onPress={svgPress(() => selectFocus(padaFocus))}
             />
             <RadialText deg={mid} r={239} size={7.5} fill={W_INK_DIM}>
               {akshara}

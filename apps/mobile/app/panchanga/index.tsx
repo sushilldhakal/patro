@@ -238,7 +238,7 @@ export default function PanchangaScreen() {
                 payload carries them, the at-time one only names the festivals. */}
             {data ? (
               <Reveal>
-                <DinVisheshSection p={wheelData ?? data} accordion={{ chevron: (open) => <AccordionChevron open={open} /> }} onOpenDay={() => router.push(`/day/${adDateStr}` as never)} />
+                <DinVisheshSection p={wheelData ?? data} accordion={{ chevron: (open) => <AccordionChevron open={open} /> }} onOpenDay={() => router.push(`/day/${adDateStr}`)} />
               </Reveal>
             ) : null}
             <Reveal><DayElementBoard name="panchaka-rahita" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} /></Reveal>
@@ -328,7 +328,7 @@ export default function PanchangaScreen() {
             ) : null}
             </Later>
             <Reveal>
-              <GocharPromoCard onPress={() => router.push("/gochar" as never)} />
+              <GocharPromoCard onPress={() => router.push("/gochar")} />
             </Reveal>
           </>
         ) : null}

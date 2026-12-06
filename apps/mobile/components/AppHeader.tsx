@@ -29,6 +29,7 @@ import { Text } from "@/components/ui/Text";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { HOME_CARD_INSET, PAGE_HORIZONTAL_PADDING_WIDE, pageTopPadding } from "@/lib/mobile-nav";
+import { ioniconName } from "@/lib/routes";
 
 /**
  * The side menu and its open/close/navigate flow. It opens on `requestOpenMenu()`, so the header's
@@ -325,7 +326,7 @@ function SegmentGroup({ options }: { options: PageViewOption[] }) {
               {option.icon ? (
                 <Icon node={option.icon} size={20} tone={tone} />
               ) : option.ionicon ? (
-                <Ionicons name={option.ionicon as never} size={18} color={option.active ? colors.foreground : colors.mutedForeground} />
+                <Ionicons name={ioniconName(option.ionicon)} size={18} color={option.active ? colors.foreground : colors.mutedForeground} />
               ) : null}
               {showLabel ? (
                 <Animated.View entering={anyIcon ? SEGMENT_LABEL_IN : undefined} exiting={anyIcon ? SEGMENT_LABEL_OUT : undefined}>

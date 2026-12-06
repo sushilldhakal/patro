@@ -784,7 +784,7 @@ const hipsLoadCandidates: { entry: HipsTileEntry; priority: number }[] = [];
 const hipsTouchedKeys = new Set<string>();
 /** Reused across frames so `evaluateHipsTiles` doesn't need a fresh options object every call. */
 const hipsLodFrame: HipsLodFrame = {
-  camera: null as unknown as THREE.Camera,
+  camera: new THREE.Camera(), // replaced by the live camera each frame
   groupQuaternion: new THREE.Quaternion(),
   groupPosition: new THREE.Vector3(),
   radius: 0,
@@ -1468,19 +1468,12 @@ export function AakashGocharScene({
    * untouched. A `ref`, not state: these are read once per frame inside
    * `useFrame` and must never themselves trigger a React re-render.
    */
-  const hipsDebugControls = useRef<{
-    onlyOrder: number | null;
-    onlyPix: { order: number; pix: number } | null;
-    disableFallback: boolean;
-    disableLod: boolean;
-    showBoundaries: boolean;
-  }>({ onlyOrder: null, onlyPix: null, disableFallback: false, disableLod: false, showBoundaries: false });
+  const hipsDebugControls = useRef<HipsDebugControls>({ onlyOrder: null, onlyPix: null, disableFallback: false, disableLod: false, showBoundaries: false });
   useEffect(() => {
-    type HipsDebugApi = (on?: boolean | Partial<(typeof hipsDebugControls)["current"]>) => void;
     /* `globalThis`, not `window` — the debug hook is meant to be reachable
        from whatever console is attached, and on native there is no `window`
        to hang it off. */
-    (globalThis as unknown as { __hipsDebug?: HipsDebugApi }).__hipsDebug = (arg) => {
+    globalThis.__hipsDebug = (arg) => {
       if (typeof arg === "object" && arg !== null) {
         Object.assign(hipsDebugControls.current, arg);
         setHipsDebugOn(true);
@@ -1489,7 +1482,7 @@ export function AakashGocharScene({
       setHipsDebugOn((prev) => arg ?? !prev);
     };
     return () => {
-      delete (globalThis as unknown as { __hipsDebug?: HipsDebugApi }).__hipsDebug;
+      delete globalThis.__hipsDebug;
     };
   }, []);
   /** The HUD outside the Canvas polls a module-level snapshot (see
@@ -5198,6 +5191,20 @@ function ShellLine({
     return () => attach(null);
   }, [object, attach]);
   return <primitive object={object} />;
+}
+
+/** The sky-tile debug switches `__hipsDebug` sets from a console. */
+interface HipsDebugControls {
+  onlyOrder: number | null;
+  onlyPix: { order: number; pix: number } | null;
+  disableFallback: boolean;
+  disableLod: boolean;
+  showBoundaries: boolean;
+}
+
+declare global {
+  /** Console hook: `__hipsDebug()` toggles the tile HUD, `__hipsDebug({ ... })` sets switches. */
+  var __hipsDebug: ((on?: boolean | Partial<HipsDebugControls>) => void) | undefined;
 }
 
 export default AakashGocharScene;

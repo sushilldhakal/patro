@@ -600,7 +600,7 @@ function DesktopPatroTable({ rows: allRows, copy, isError }: { rows: DainikDayRo
                   )}
                 </TableCell>
                 <TableCell width={DAINIK_FESTIVAL_COL_W}>
-                  <Pressable disabled={!row.festivals} accessibilityRole="link" onPress={() => router.push(`/day/${row.key}` as never)} className="active:opacity-70">
+                  <Pressable disabled={!row.festivals} accessibilityRole="link" onPress={() => router.push(`/day/${row.key}`)} className="active:opacity-70">
                     <Text numberOfLines={2} className={row.festivals ? dainikKrantiClasses.festivalText : dainikKrantiClasses.cellText} style={nepaliTextStyle()}>
                       {row.festivals ?? "—"}
                     </Text>

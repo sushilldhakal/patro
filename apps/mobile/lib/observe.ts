@@ -19,25 +19,23 @@ type ObserveRootLike = {
   wrap<P extends Record<string, unknown>>(Component: ComponentType<P>): ComponentType<P>; // expo-observe's own bound
 };
 
-const unavailableObserve = {
+/** What the app calls on Observe; a build without the native module gets no-ops. */
+type ObserveApi = Pick<ObserveModule, "configure" | "markInteractive" | "reportError">;
+
+const unavailableObserve: ObserveApi = {
   configure() {},
   markInteractive() {},
   reportError() {},
-} as unknown as ObserveModule;
+};
 
-function loadObserve(): { Observe: ObserveModule; ObserveRoot: ObserveRootLike } {
-  /* expo-observe's web typings declare the module as a class rather than its instance, and this
-     app's TypeScript reads `.web` typings first; the object itself is an `ObserveModule`. */
-  const observe = require("expo-observe") as {
-    Observe: ObserveModule;
-    ObserveRoot: ObserveRootLike;
-  };
-  return { Observe: observe.Observe as unknown as ObserveModule, ObserveRoot: observe.ObserveRoot };
+function loadObserve(): { Observe: ObserveApi; ObserveRoot: ObserveRootLike } {
+  const observe: typeof import("expo-observe") = require("expo-observe");
+  return { Observe: observe.Observe, ObserveRoot: observe.ObserveRoot };
 }
 
 const loaded = observeAvailable ? loadObserve() : null;
 
-export const Observe: ObserveModule = loaded?.Observe ?? unavailableObserve;
+export const Observe: ObserveApi = loaded?.Observe ?? unavailableObserve;
 
 export const ObserveRoot: ObserveRootLike = loaded?.ObserveRoot ?? {
   wrap: (Component) => Component,

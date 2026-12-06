@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { StyleSheet } from "react-native";
 import { Ionicons as RealIonicons } from "@expo/vector-icons";
 import { FILLED_IONICONS, iconStrokeWidth, lucideForIonicon, type IoniconLucideName } from "@vedic-patro/icons";
 import { LucideNative, type LucideIconNode } from "./LucideNative";
@@ -232,16 +233,18 @@ type Props = ComponentProps<typeof RealIonicons>;
 
 function IoniconsImpl(props: Props) {
   const { name, size = 24, color = neutral.black, style } = props;
-  const lucide = lucideForIonicon(name as string);
+  const lucide = lucideForIonicon(name);
   const node = lucide ? NODES[lucide] : undefined;
   if (!node) return <RealIonicons {...props} />;
+  // A platform colour object (iOS dynamic colours) has no lucide equivalent: those draw black.
+  const ink = typeof color === "string" ? color : neutral.black;
   return (
     <LucideNative
       node={node}
       size={size}
-      color={color as string}
-      fill={FILLED_IONICONS.has(name as string) ? (color as string) : undefined}
-      style={style as object}
+      color={ink}
+      fill={FILLED_IONICONS.has(name) ? ink : undefined}
+      style={StyleSheet.flatten(style) ?? undefined}
       strokeWidth={iconStrokeWidth(size)}
     />
   );

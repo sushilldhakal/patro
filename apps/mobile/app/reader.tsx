@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState, type ComponentType, type Ref } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BackHandler, Linking, Platform, Pressable, Share, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView as RNWebView } from "react-native-webview";
-import type { AndroidWebViewProps, IOSWebViewProps } from "react-native-webview/lib/WebViewTypes";
+
+/** The package declares `WebView<P = undefined>`, which leaves its props `never`; `object` adds nothing to them. */
+const WebView = RNWebView<object>;
+type WebView = RNWebView<object>;
 import { Sheet } from "@vedic-patro/ui";
 import { __iconNode as XNode } from "lucide-react/dist/esm/icons/x";
 import { __iconNode as LockNode } from "lucide-react/dist/esm/icons/lock";
@@ -21,9 +24,7 @@ import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
 import { useThemeColors } from "@/lib/theme-context";
 
-type WebHandle = { reload: () => void; goBack: () => void; goForward: () => void };
 /** The package's props type also merges the Windows props, which collapses to `never` against React Native 0.88's types. */
-const WebView = RNWebView as unknown as ComponentType<IOSWebViewProps & AndroidWebViewProps & { ref?: Ref<WebHandle> }>;
 
 /**
  * An outside page (a news article, or any link later) inside the app, the way Facebook opens
@@ -38,7 +39,7 @@ export default function ReaderScreen() {
   const router = useRouter();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const web = useRef<WebHandle>(null);
+  const web = useRef<WebView>(null);
   const [page, setPage] = useState({
     url: start,
     title: "",

@@ -250,7 +250,7 @@ export function Panchanga() {
           onViewMore={() =>
             navigate({
               to: "/gochar",
-              search: patroRouteLinkSearch("/gochar", location, langEra) as never,
+              search: patroRouteLinkSearch("/gochar", location, langEra),
             })
           }
         />
@@ -318,7 +318,7 @@ export function Panchanga() {
         onPress={() =>
           navigate({
             to: "/gochar",
-            search: patroRouteLinkSearch("/gochar", location, langEra) as never,
+            search: patroRouteLinkSearch("/gochar", location, langEra),
           })
         }
       />

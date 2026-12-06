@@ -21,7 +21,7 @@ export function SaitAsidePanel({ year, month, highlightDay, location }: Props) {
       location={location}
       renderLink={({ id, className, children }) => (
         <Pressable
-          onPress={() => router.push({ pathname: "/sait/[category]", params: { category: id } } as never)}
+          onPress={() => router.push({ pathname: "/sait/[category]", params: { category: id } })}
           accessibilityRole="link"
           className={className}
         >

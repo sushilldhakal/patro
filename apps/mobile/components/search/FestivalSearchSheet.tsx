@@ -15,6 +15,7 @@ import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useThemeColors } from "@/lib/theme-context";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
+import { appPath } from "@/lib/routes";
 
 /** A page of the app or a Learn article, listed above the festivals while something is typed. */
 type LinkRow = { kind: "link"; key: string; label: string; href: string; icon: DrawerIconName | null };
@@ -126,7 +127,7 @@ export function FestivalSearchSheet({ open, onClose }: { open: boolean; onClose:
               <Pressable
                 onPress={() => {
                   onClose();
-                  router.push(item.href as never);
+                  router.push(appPath(item.href));
                 }}
                 className="flex-row items-center gap-3 py-3.5 active:opacity-60"
               >
@@ -142,7 +143,7 @@ export function FestivalSearchSheet({ open, onClose }: { open: boolean; onClose:
             <Pressable
               onPress={() => {
                 onClose();
-                router.push(`/day/${item.adDate}` as never);
+                router.push(`/day/${item.adDate}`);
               }}
               className="flex-row items-center gap-3 py-3.5 active:opacity-60"
             >

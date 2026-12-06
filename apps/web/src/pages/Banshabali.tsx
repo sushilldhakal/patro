@@ -106,7 +106,7 @@ export function BanshabaliJoin() {
   const page = useFamilyJoin({
     token,
     userId: signIn.userId,
-    onJoined: (treeId, person) => void navigate({ to: "/banshabali/$treeId", params: { treeId }, search: (person ? { person } : {}) as never, replace: true }),
+    onJoined: (treeId, person) => void navigate({ to: "/banshabali/$treeId", params: { treeId }, search: (person ? { person } : {}), replace: true }),
   });
   return (
     <PageShell showRelatedLinks={false}>

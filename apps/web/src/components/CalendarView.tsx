@@ -326,7 +326,7 @@ export function CalendarView({
         onOpenDay={(date) => {
           setMarkDetail(null);
           const state = patroDayFetchFromApiDateAd(date, { era, language: lang });
-          void navigate({ to: "/panchanga", search: buildPatroDaySearch(location ?? DEFAULT_PANCHANGA_LOCATION, state) as never });
+          void navigate({ to: "/panchanga", search: buildPatroDaySearch(location ?? DEFAULT_PANCHANGA_LOCATION, state) });
         }}
       />
     </PlannerPrimaryDateContext.Provider>

@@ -261,7 +261,7 @@ export function Home() {
               onMore={(year) =>
                 navigate({
                   to: "/adhik-maas",
-                  search: { ...locationToSearch(location), ...buildPageSearch({ era: "bs", language, year }) } as never,
+                  search: { ...locationToSearch(location), ...buildPageSearch({ era: "bs", language, year }) },
                 })
               }
               className="mt-3 max-sm:mx-2.5"

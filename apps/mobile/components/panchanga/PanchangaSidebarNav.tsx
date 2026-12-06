@@ -9,6 +9,7 @@ import { useLocale } from "@/lib/i18n";
 import { normalizeMobilePathname } from "@/lib/mobile-nav";
 import { scrollPageToTop } from "@/lib/page-scroll";
 import { PanchangaSidebarNav as SidebarNav } from "@vedic-patro/ui/kit/panchanga";
+import { appPath } from "@/lib/routes";
 
 export type KundaliSectionNavProps = {
   activeId: KundaliSectionId;
@@ -75,7 +76,7 @@ export function PanchangaSidebarNav({
               scrollPageToTop(true);
               return;
             }
-            router.push(href as never);
+            router.push(appPath(href));
           },
           trailing:
             item.id === "kundali" && kundaliProfileId != null && kundaliSectionNav != null ? (

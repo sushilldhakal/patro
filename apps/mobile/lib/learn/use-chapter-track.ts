@@ -31,7 +31,7 @@ export { chapterDurationMs, type DayChapterPlayer } from "@vedic-patro/features/
 function audioPlayerEvents(player: AudioPlayer): {
   addListener: (event: "playbackStatusUpdate", listener: (status: AudioStatus) => void) => { remove: () => void };
 } {
-  return player as unknown as ReturnType<typeof audioPlayerEvents>;
+  return player;
 }
 
 function createAudio(): ChapterAudio {

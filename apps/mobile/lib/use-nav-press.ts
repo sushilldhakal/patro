@@ -3,6 +3,7 @@ import { usePathname, useRouter } from "expo-router";
 import { normalizeMobilePathname } from "@/lib/mobile-nav";
 import { HUB_BAR } from "@/lib/nav-hubs";
 import { scrollPageToTop } from "@/lib/page-scroll";
+import { appPath } from "@/lib/routes";
 
 const isTabPath = (path: string) => HUB_BAR.some((item) => item.href === path);
 
@@ -19,8 +20,8 @@ export function useNavPress() {
     (href: string) => {
       const here = pathname === "/index" ? "/" : pathname;
       if (here === href) scrollPageToTop(true);
-      else if (isTabPath(href) && !isTabPath(here)) router.dismissTo(href as never);
-      else router.push(href as never);
+      else if (isTabPath(href) && !isTabPath(here)) router.dismissTo(appPath(href));
+      else router.push(appPath(href));
     },
     [pathname, router],
   );

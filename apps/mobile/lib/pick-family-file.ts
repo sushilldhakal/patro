@@ -1,14 +1,7 @@
 import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
-import { File as ExpoFile } from "expo-file-system";
+import { File } from "expo-file-system";
 import type { PickedFile } from "@vedic-patro/features/banshabali";
-
-/** The native file: the typecheck resolves expo-file-system to its web half, which has none of this. */
-type NativeFile = { uri: string; name: string; bytes: () => Promise<Uint8Array> };
-const File = ExpoFile as unknown as {
-  new (uri: string): NativeFile;
-  pickFileAsync: (options: { mimeTypes: string[] }) => Promise<{ canceled: true } | { canceled: false; result: NativeFile }>;
-};
 
 type Picked = { canceled: boolean; assets: { uri: string; fileName?: string | null }[] | null };
 type PhotoLibrary = { launchImageLibraryAsync: (options: { mediaTypes: string[]; quality: number; exif: boolean }) => Promise<Picked> };
@@ -21,7 +14,7 @@ type PhotoLibrary = { launchImageLibraryAsync: (options: { mediaTypes: string[];
 const photos = Platform.OS === "web" ? null : requireOptionalNativeModule<PhotoLibrary>("ExponentImagePicker");
 
 async function read(uri: string, name: string): Promise<PickedFile> {
-  return { body: (await new File(uri).bytes()) as unknown as BodyInit, name };
+  return { body: await new File(uri).bytes(), name };
 }
 
 /** A photo or a document for a family tree; null when nothing was chosen. */

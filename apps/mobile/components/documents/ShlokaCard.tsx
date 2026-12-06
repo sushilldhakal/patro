@@ -26,7 +26,7 @@ function ShlokaCardImpl(props: Props) {
       playsFromFull={props.playsFromFull}
       onPlay={() => props.onPlay(props.shloka)}
       onToggleMeaning={() => props.onToggleMeaning(props.shloka.id)}
-      onDetail={(kind, value) => router.push(`/documents/details/${kind}?value=${encodeURIComponent(value)}` as never)}
+      onDetail={(kind, value) => router.push(`/documents/details/${kind}?value=${encodeURIComponent(value)}`)}
     />
   );
 }

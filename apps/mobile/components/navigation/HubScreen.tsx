@@ -15,6 +15,7 @@ import { useThemeColors } from "@/lib/theme-context";
 import { getPanchangaDetail, getSunriseDisplay, getSunsetDisplay } from "@vedic-patro/read-models/panchanga/panchanga-format";
 import { formatBsDate } from "@vedic-patro/domain/calendar/bs-date-format";
 import { resolveRashiDisplay } from "@vedic-patro/domain/panchanga/rashi-i18n";
+import { appPath, ioniconName } from "@/lib/routes";
 
 /** Cards a section shows before its "see all"; one more row than that is simply shown. */
 const SECTION_PREVIEW = 6;
@@ -83,7 +84,7 @@ function HubCard({ link, width }: { link: HubLink; width: number }) {
   const colors = useThemeColors();
   return (
     <Pressable
-      onPress={() => router.push(link.href as never)}
+      onPress={() => router.push(appPath(link.href))}
       accessibilityRole="button"
       accessibilityLabel={t(link.labelKey)}
       className="items-center justify-center gap-2 rounded-2xl border border-border bg-card px-1.5 py-3 active:opacity-70"
@@ -92,7 +93,7 @@ function HubCard({ link, width }: { link: HubLink; width: number }) {
       {link.icon ? (
         <AppNavIcon name={link.icon} size={24} color={colors.danger} />
       ) : (
-        <Ionicons name={link.ion as never} size={24} color={colors.danger} />
+        <Ionicons name={ioniconName(link.ion)} size={24} color={colors.danger} />
       )}
       <Text numberOfLines={2} className="text-center text-sm font-semibold text-foreground" style={nepaliTextStyle()}>
         {t(link.labelKey)}
@@ -108,7 +109,7 @@ function SummaryCard({ title, href, facts }: { title?: string; href: string; fac
   const { t } = useLocale();
   const router = useRouter();
   return (
-    <Pressable onPress={() => router.push(href as never)} accessibilityRole="link">
+    <Pressable onPress={() => router.push(appPath(href))} accessibilityRole="link">
       <Card className="gap-3">
         <View className="flex-row items-center justify-between">
           <Text numberOfLines={1} className="shrink text-lg font-bold text-foreground" style={nepaliTextStyle()}>

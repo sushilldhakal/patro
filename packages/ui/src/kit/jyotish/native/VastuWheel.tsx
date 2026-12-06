@@ -62,7 +62,7 @@ function HitSector({
 }) {
   return (
     <Path
-      accessibilityRole="button"
+      accessible
       accessibilityLabel={label}
       d={d}
       fill="transparent"
@@ -437,7 +437,7 @@ const WheelDrawing = memo(function WheelDrawing({
           ))}
 
           <Circle
-            accessibilityRole="button"
+            accessible
             accessibilityLabel={w.centerName}
             cx={CX}
             cy={CY}
@@ -515,7 +515,7 @@ export function VastuPurushaWheel({
           opened a second time. */}
       <Pressable
         onPress={() => onSelect("center")}
-        accessibilityRole="button"
+        accessible
         accessibilityLabel={w.centerName}
         style={{
           position: "absolute",

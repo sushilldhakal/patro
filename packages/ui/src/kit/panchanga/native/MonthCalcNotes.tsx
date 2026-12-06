@@ -101,7 +101,7 @@ export function MonthCalcNotes({ notes, loading, embedded }: Props) {
       </Box>
       <Text className={dainikKrantiClasses.calcLegendNote}>
         <Trans
-          i18nKey={legendNoteKey as never}
+          i18nKey={legendNoteKey}
           components={{ b: <Text className={cn(dainikKrantiClasses.legendPlanetText, dainikKrantiClasses.legendStrong)} /> }}
         />
       </Text>

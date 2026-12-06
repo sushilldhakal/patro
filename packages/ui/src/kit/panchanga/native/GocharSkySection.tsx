@@ -58,7 +58,7 @@ export function GocharSkySection({
           const key = card.key;
           const selected = selectedPlanet === key;
           return (
-            <View key={key} style={{ width: cardWidth as never }}>
+            <View key={key} style={{ width: cardWidth }}>
               <Pressable
                 onPress={() => onSelectPlanet?.(key)}
                 selected={selectedPlanet != null ? selected : undefined}

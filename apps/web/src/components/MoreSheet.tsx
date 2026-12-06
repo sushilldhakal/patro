@@ -83,7 +83,7 @@ export function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
   const navigate = useNavigate();
   const go = (to: string) => () => {
     onOpenChange(false);
-    void navigate({ to } as never);
+    void navigate({ to });
   };
   const close = () => onOpenChange(false);
   // A guest's first row signs in (the account page needs an account).

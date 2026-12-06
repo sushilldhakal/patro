@@ -50,7 +50,7 @@ export function HubPanel({ hub, header = true }: PanelProps) {
                   <Link
                     key={link.href}
                     to={link.href as "/"}
-                    search={searchFor(link.href) as never}
+                    search={searchFor(link.href)}
                     className={nav.hubCard}
                   >
                     <span className={nav.hubCardIcon}>
@@ -95,7 +95,7 @@ export function JoinedPageTabs({ className }: { className?: string }) {
           <Link
             key={tab.href}
             to={tab.href as "/"}
-            search={searchFor(tab.href) as never}
+            search={searchFor(tab.href)}
             role="tab"
             aria-selected={on}
             className={cn(nav.tab, nav.hubTab, on ? nav.tabOn : nav.tabOff)}

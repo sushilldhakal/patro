@@ -1,5 +1,4 @@
 import { useDivisionalChartCompare, useDivisionalTableToggle, type DivisionalChartSlot } from "@vedic-patro/features/kundali";
-import type { ChartAnchor } from "@vedic-patro/domain/jyotish/varga-display";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { kundaliDetailClasses } from "@vedic-patro/design-tokens/classes/kundali-detail-classes";
 import { Box, Pressable, Text } from "@vedic-patro/ui";
@@ -16,7 +15,7 @@ function SlotView({ compare, slot, props }: { compare: ReturnType<typeof useDivi
       <Box className={cn(c.controls, slot.side === "right" && "sm:justify-end")}>
         <label className={c.field}>
           <Text className={c.fieldLabel}>{compare.anchorLabel}</Text>
-          <select className={kundaliDetailClasses.parts.selectControl} value={panel.anchor} onChange={(e) => slot.setAnchor(e.target.value as ChartAnchor)}>
+          <select className={kundaliDetailClasses.parts.selectControl} value={panel.anchor} onChange={(e) => { const picked = compare.anchorSelect.find((o) => o.value === e.target.value); if (picked) slot.setAnchor(picked.value); }}>
             {compare.anchorSelect.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </label>

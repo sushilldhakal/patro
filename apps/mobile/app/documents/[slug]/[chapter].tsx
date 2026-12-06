@@ -58,7 +58,7 @@ export default function DocumentChapterScreen() {
   const phoneBar = useHeaderHasBack();
 
   if (page.redirectToDocument && slug) {
-    return <Redirect href={`/documents/${slug}` as never} />;
+    return <Redirect href={`/documents/${slug}`} />;
   }
 
   const backHref = slug ? `/documents/${slug}` : "/documents";
@@ -75,7 +75,7 @@ export default function DocumentChapterScreen() {
   if (page.status === "error") return frame(<ErrorState message={copy.loadError} onRetry={page.retry} />);
   if (page.status === "loading") return frame(<LoadingState />);
 
-  const go = (n: number) => router.replace(`/documents/${slug}/${n}` as never);
+  const go = (n: number) => router.replace(`/documents/${slug}/${n}`);
 
   const header = (
     <View className="gap-2 pb-3">
@@ -112,13 +112,13 @@ export default function DocumentChapterScreen() {
         currentChapter={chapterNumber}
         documents={library}
         currentSlug={slug}
-        onSelectDocument={(next) => router.push(`/documents/${next}` as never)}
+        onSelectDocument={(next) => router.push(`/documents/${next}`)}
         onJump={async (chapter, label) => {
           if (chapter !== chapterNumber) {
             router.push(
               (label
                 ? `/documents/${slug}/${chapter}?verse=${encodeURIComponent(label)}`
-                : `/documents/${slug}/${chapter}`) as never,
+                : `/documents/${slug}/${chapter}`),
             );
             return true;
           }

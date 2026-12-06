@@ -52,7 +52,7 @@ export function GrahaVakriView({ year, era, location }: GrahaYear) {
       )}
 
       <GrahaDescription pageId={page.descriptionPageId} />
-      <AllElementsLink onPress={() => router.push("/hub/panchanga" as never)} />
+      <AllElementsLink onPress={() => router.push("/hub/panchanga")} />
     </>
   );
 }

@@ -39,7 +39,7 @@ function VerifyEmailScreenBody() {
             <Text className={cn("text-center", accountClasses.statusBody)} style={nepaliTextStyle()}>
               {page.copy.okBody}
             </Text>
-            <Button label={page.copy.goToAccount} className={accountClasses.statusAction} onPress={() => router.replace("/account" as never)} />
+            <Button label={page.copy.goToAccount} className={accountClasses.statusAction} onPress={() => router.replace("/account")} />
           </>
         ) : (
           <>
@@ -50,7 +50,7 @@ function VerifyEmailScreenBody() {
             <Text className={cn("text-center", accountClasses.statusBody)} style={nepaliTextStyle()}>
               {page.copy.failBody}
             </Text>
-            <Button label={page.copy.backToAccount} variant="outline" className={accountClasses.statusAction} onPress={() => router.replace("/account" as never)} />
+            <Button label={page.copy.backToAccount} variant="outline" className={accountClasses.statusAction} onPress={() => router.replace("/account")} />
           </>
         )}
       </View>

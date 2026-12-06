@@ -14,7 +14,6 @@
  * It also switches on Meta App Events once extra.facebookClientToken is set
  * (see the end of this file).
  */
-const appJson = require("./app.json");
 
 /** `1234-abc.apps.googleusercontent.com` → `com.googleusercontent.apps.1234-abc`. */
 function reversedGoogleClientScheme(clientId) {
@@ -24,9 +23,10 @@ function reversedGoogleClientScheme(clientId) {
   return `com.googleusercontent.apps.${clientId.slice(0, -suffix.length)}`;
 }
 
-module.exports = () => {
-  // Deep clone so repeated config evaluation never accumulates schemes.
-  const expo = JSON.parse(JSON.stringify(appJson.expo));
+/** Expo hands in app.json's `expo` block as `config`. */
+module.exports = ({ config }) => {
+  // Deep clone so repeated config evaluation never accumulates schemes; the spread keeps Expo's own marker keys.
+  const expo = { ...config, ...JSON.parse(JSON.stringify(config)) };
   const extra = expo.extra ?? {};
 
   const reversed =
@@ -62,5 +62,5 @@ module.exports = () => {
     ];
   }
 
-  return { expo };
+  return expo;
 };

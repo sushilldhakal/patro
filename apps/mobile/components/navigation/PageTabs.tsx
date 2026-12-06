@@ -7,6 +7,7 @@ import { Text } from "@/components/ui/Text";
 import { usePageViewMenu, type PageViewOption } from "@/lib/page-view-menu";
 import { inkOn } from "@/lib/theme";
 import { useThemeColors } from "@/lib/theme-context";
+import { ioniconName } from "@/lib/routes";
 
 /** A page's tabs: one pill, icon and name in each, the current one filled. The only tab design in the app. */
 export function TabPill({ options }: { options: PageViewOption[] }) {
@@ -34,7 +35,7 @@ export function TabPill({ options }: { options: PageViewOption[] }) {
             ) : o.navIcon ? (
               <AppNavIcon name={o.navIcon} size={16} color={ink} />
             ) : o.ionicon ? (
-              <Ionicons name={o.ionicon as never} size={16} color={ink} />
+              <Ionicons name={ioniconName(o.ionicon)} size={16} color={ink} />
             ) : null}
             <Text
               numberOfLines={1}

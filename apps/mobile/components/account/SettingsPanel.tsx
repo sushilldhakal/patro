@@ -155,7 +155,7 @@ export function NotificationSettings() {
           tint="green"
           title={t("ui.settings.reminders")}
           subtitle={reminders > 0 ? t("ui.notify.reminders_on", { count: reminders }) : t("ui.settings.reminders_body")}
-          onPress={() => router.push("/reminders" as never)}
+          onPress={() => router.push("/reminders")}
         />
       </SettingsCard>
     </View>

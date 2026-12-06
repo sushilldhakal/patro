@@ -77,7 +77,7 @@ export default function KundaliDetailScreen() {
     // Never the only feedback: no chart on screen, no tick.
     if (chartShown) haptics.success();
     setChartEntrance(false);
-    router.setParams({ created: undefined } as never);
+    router.setParams({ created: undefined });
   }, [chartEntrance, chartReady, chartShown, router]);
 
   const topBar = (
@@ -102,7 +102,7 @@ export default function KundaliDetailScreen() {
           size="md"
           variant="outline"
           icon={<Ionicons name="sparkles-outline" size={16} color={colors.foreground} />}
-          onPress={() => router.push("/kundali" as never)}
+          onPress={() => router.push("/kundali")}
         />
         {profile ? (
           <Button

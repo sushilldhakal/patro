@@ -288,7 +288,7 @@ function HomeScreen() {
       return;
     }
     try {
-      router.setParams({ era: browseEra, year: String(year), month: String(month) } as never);
+      router.setParams({ era: browseEra, year: String(year), month: String(month) });
     } catch {
       /* navigator not ready yet; the next browse change will write it */
     }
@@ -484,7 +484,7 @@ function HomeScreen() {
             onRetry={homeMonth.retry}
             action={
               homeMonth.currentError instanceof OfflineUnavailableError
-                ? { label: t("ui.home.offline_data_action"), onPress: () => router.push("/account/offline-data" as never) }
+                ? { label: t("ui.home.offline_data_action"), onPress: () => router.push("/account/offline-data") }
                 : undefined
             }
           />
@@ -598,7 +598,7 @@ function HomeScreen() {
         <View className="mt-3 gap-3" style={{ paddingHorizontal: cardInset }}>
           <AdhikMaasNotice
             bsYear={browseEra === "bs" ? year : getCurrentBs().year}
-            onMore={(y) => router.push(`/adhik-maas?year=${y}` as never)}
+            onMore={(y) => router.push(`/adhik-maas?year=${y}`)}
           />
           <HomeVedaMantra dateAd={todayAd} />
           <RateAppCard />

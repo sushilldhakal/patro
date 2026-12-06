@@ -106,7 +106,7 @@ export default function AdhikMaasScreen() {
                 onPress={() => setYear(y.year)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: y.active }}
-                style={{ width: nearbyWidth as never }}
+                style={{ width: nearbyWidth }}
                 className={cn(a.nearbyChip, "active:opacity-80", y.active ? a.nearbyChipActive : a.nearbyChipIdle)}
               >
                 <Text className={a.nearbyYear} style={nepaliTextStyle()}>
@@ -135,7 +135,7 @@ export default function AdhikMaasScreen() {
             </Text>
           </View>
         ))}
-        <Pressable onPress={() => router.push(`/learn/${page.learnSlug}` as never)} accessibilityRole="link" className="self-start active:opacity-70">
+        <Pressable onPress={() => router.push(`/learn/${page.learnSlug}`)} accessibilityRole="link" className="self-start active:opacity-70">
           <Text className={a.readMore} style={nepaliTextStyle()}>
             {page.copy.readMore}
           </Text>

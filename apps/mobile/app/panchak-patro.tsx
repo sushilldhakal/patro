@@ -124,7 +124,7 @@ export default function PanchakPatroScreen() {
 function PeriodCard({ card, width, durationLabel }: { card: PanchakCardView; width: string; durationLabel: string }) {
   const { width: screenWidth } = useBreakpoint();
   return (
-    <View style={{ width: width as never }} className={pc.periodCard}>
+    <View style={{ width: width }} className={pc.periodCard}>
       <View className={pc.periodHead}>
         <Text className={pc.periodTitle} style={nepaliTextStyle()}>
           {card.title}

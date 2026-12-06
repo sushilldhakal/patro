@@ -1403,9 +1403,9 @@ export function grahaSthitiRequestForDisplay(
 export function relinkDayDetail<T extends PanchangaDay>(day: T): T {
   const shared = sharedDetailKeys(day);
   if (!shared || !day.detail) return day;
-  const source = day as unknown as Record<string, unknown>;
-  const detail = day.detail as Record<string, unknown>;
-  for (const key of shared) if (key in source) detail[key] = source[key];
+  const detail = day.detail;
+  // Copies by name: the server's `detail_shared` list says which top-level blocks the slim detail left out.
+  for (const key of shared) if (key in day) Reflect.set(detail, key, Reflect.get(day, key));
   return day;
 }
 
@@ -1416,17 +1416,20 @@ export function relinkDayDetail<T extends PanchangaDay>(day: T): T {
  */
 export function unlinkDayDetail<T>(day: T): T {
   const shared = sharedDetailKeys(day);
-  const d = day as unknown as { detail?: Record<string, unknown> };
-  if (!shared || !d.detail || typeof d.detail !== "object") return day;
+  if (!shared || !isObject(day) || !isObject(day.detail)) return day;
   const drop = new Set(shared);
   const detail: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(d.detail)) if (!drop.has(k)) detail[k] = v;
+  for (const [k, v] of Object.entries(day.detail)) if (!drop.has(k)) detail[k] = v;
   return { ...day, detail };
 }
 
+function isObject(value: unknown): value is { [key: string]: unknown } {
+  return typeof value === "object" && value !== null;
+}
+
 function sharedDetailKeys(day: unknown): string[] | null {
-  if (!day || typeof day !== "object") return null;
-  const shared = (day as { detail_shared?: unknown }).detail_shared;
+  if (!isObject(day)) return null;
+  const shared = day.detail_shared;
   return Array.isArray(shared) ? shared.filter((k): k is string => typeof k === "string") : null;
 }
 

@@ -34,6 +34,7 @@ import { HUBS } from "@/lib/nav-hubs";
 import { isJoinedAway, joinedLabelKey } from "@/lib/joined-pages";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { mobileShellClasses as msc } from "@vedic-patro/design-tokens/classes/shell/mobile-shell-classes";
+import { appPath, ioniconName } from "@/lib/routes";
 
 const GROUP_TITLE: Record<SitemapRoute["group"], { ne: string; en: string }> = {
   main: { get ne() { return tFor("ne", "ui.navigation.main"); }, get en() { return tFor("en", "ui.navigation.main"); } },
@@ -88,7 +89,7 @@ export default function MoreScreen() {
     key,
     label,
     icon: <AppNavIcon name={icon} size={20} color={colors.danger} />,
-    onPress: () => router.push(path as never),
+    onPress: () => router.push(appPath(path)),
   });
   const sections: MobileNavSection[] = [
     ...(["main", "panchanga", "jyotish", "tools"] as const).flatMap((group) => {
@@ -119,7 +120,7 @@ export default function MoreScreen() {
       listed.add(link.href);
       group?.items.push({
         ...tile(link.href, link.href, t(link.labelKey), link.icon ?? hub.icon),
-        ...(link.ion ? { icon: <Ionicons name={link.ion as never} size={20} color={colors.danger} /> } : {}),
+        ...(link.ion ? { icon: <Ionicons name={ioniconName(link.ion)} size={20} color={colors.danger} /> } : {}),
       });
     }
   }

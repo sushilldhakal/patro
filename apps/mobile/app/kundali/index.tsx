@@ -38,7 +38,7 @@ function GuestKundali({ onLogin, onSignup }: { onLogin: () => void; onSignup: ()
   const insets = useSafeAreaInsets();
   const guest = useGuestProfile();
   const [formOpen, setFormOpen] = useState(false);
-  const open = (created?: boolean) => router.push(`/kundali/${GUEST_PROFILE_ID}${created ? "?created=1" : ""}` as never);
+  const open = (created?: boolean) => router.push(`/kundali/${GUEST_PROFILE_ID}${created ? "?created=1" : ""}`);
 
   return (
     <View className="gap-6">
@@ -111,7 +111,7 @@ export default function KundaliScreen() {
   useSystemViewMenu();
 
   const onSelectProfile = (profile: Profile, opts?: { created: boolean }) => {
-    router.push(`/kundali/${profile.id}${opts?.created ? "?created=1" : ""}` as never);
+    router.push(`/kundali/${profile.id}${opts?.created ? "?created=1" : ""}`);
   };
 
   return (

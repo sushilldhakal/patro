@@ -146,7 +146,7 @@ export function BsMonthHeaderTitle({
             icon={isAuthenticated ? "person-circle-outline" : "person-outline"}
             label={isAuthenticated ? t("account_page.title") : t("auth.sign_in")}
             onPress={() => {
-              if (isAuthenticated) router.push("/account" as never);
+              if (isAuthenticated) router.push("/account");
               else requestSignIn();
             }}
           />

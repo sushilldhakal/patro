@@ -162,7 +162,7 @@ function HolidayList({ rows, adFirst, showHoliday, empty }: { rows: HolidayRow[]
               <Pressable
                 key={row.key}
                 label={row.name}
-                onPress={() => router.push(`/day/${String(row.sortValues.adDate)}` as never)}
+                onPress={() => router.push(`/day/${String(row.sortValues.adDate)}`)}
                 className={cn(holidaysClasses.listRow, i > 0 && "border-t border-border/60", "active:opacity-70")}
               >
                 <Box className={holidaysClasses.dateBox}>

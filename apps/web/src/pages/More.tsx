@@ -42,7 +42,7 @@ export function More() {
     key: path,
     label: joinedLabelKey(path) ? t(joinedLabelKey(path)!) : label,
     icon: <Icon size={28} strokeWidth={1.75} className={TILE_ICON} aria-hidden />,
-    onPress: () => void navigate({ to: path } as never),
+    onPress: () => void navigate({ to: path }),
   });
   const routeTile = (r: SitemapRoute) => tile(WEB_PATH[r.path] ?? r.path, pick(r.ne, r.en), NAV_ICONS[r.icon]);
 

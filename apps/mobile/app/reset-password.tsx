@@ -18,7 +18,7 @@ function ResetPasswordScreenBody() {
   const colors = useThemeColors();
   const router = useRouter();
   const { token } = useLocalSearchParams<{ token?: string }>();
-  const page = useResetPasswordPage(token, () => router.replace("/" as never));
+  const page = useResetPasswordPage(token, () => router.replace("/"));
 
   if (page.done) {
     return (
@@ -72,7 +72,7 @@ function ResetPasswordScreenBody() {
             </Text>
           ) : null}
           <Button label={page.copy.submit} size="lg" disabled={page.busy} className={accountClasses.submit} onPress={() => void page.submit()} />
-          <Pressable onPress={() => router.replace("/" as never)} accessibilityRole="button" className="items-center">
+          <Pressable onPress={() => router.replace("/")} accessibilityRole="button" className="items-center">
             <Text className={accountClasses.backLink} style={nepaliTextStyle()}>
               {page.copy.backHome}
             </Text>

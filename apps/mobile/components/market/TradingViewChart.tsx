@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useRef, type ComponentType, type Ref } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { View } from "react-native";
 import { WebView as RNWebView } from "react-native-webview";
-import type { AndroidWebViewProps, IOSWebViewProps } from "react-native-webview/lib/WebViewTypes";
+
+/** The package declares `WebView<P = undefined>`, which leaves its props `never`; `object` adds nothing to them. */
+const WebView = RNWebView<object>;
+type WebView = RNWebView<object>;
 import { diagramTypeScale, withAlpha } from "@vedic-patro/design-tokens";
 import { haptics } from "@vedic-patro/ui/motion";
 import { openInApp } from "@/lib/open-in-app";
@@ -9,9 +12,7 @@ import { useThemeColors } from "@/lib/theme-context";
 import type { Candle } from "./chart-math";
 import { LIGHTWEIGHT_CHARTS_JS } from "./generated/lightweight-charts";
 
-type WebHandle = { injectJavaScript: (js: string) => void };
 /** The package's props type also merges the Windows props, which collapses to `never` against React Native 0.88's types. */
-const WebView = RNWebView as unknown as ComponentType<IOSWebViewProps & AndroidWebViewProps & { ref?: Ref<WebHandle> }>;
 
 /** What the finger(s) point at: one day (`at`), or the stretch from `from` to `at`. */
 export type ChartPick = { at: number; from?: number } | null;
@@ -48,7 +49,7 @@ export function TradingViewChart({
   onPick: (pick: ChartPick) => void;
 }) {
   const colors = useThemeColors();
-  const web = useRef<WebHandle>(null);
+  const web = useRef<WebView>(null);
   const loaded = useRef(false);
   const html = useMemo(() => page(), []);
 

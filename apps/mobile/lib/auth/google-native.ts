@@ -25,8 +25,7 @@ export async function signInWithGoogleNative(): Promise<string | null> {
     await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
     // Always show the account picker rather than reusing the last account.
     await GoogleSignin.signOut().catch(() => undefined);
-    // Typecheck resolves the package's `.web` declarations; native returns SignInResponse.
-    const response = (await GoogleSignin.signIn()) as unknown as SignInResponse;
+    const response = await GoogleSignin.signIn();
     if (isCancelledResponse(response)) return null;
     if (isSuccessResponse(response) && response.data.idToken) return response.data.idToken;
     throw new Error("Google did not return an ID token");

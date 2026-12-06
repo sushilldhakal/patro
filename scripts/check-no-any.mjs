@@ -2,7 +2,9 @@
 /**
  * No `any` in the apps or the shared packages, tests included: every value is typed from its data.
  * Parses each tracked .ts/.tsx file and fails on any `any` type, so a word "any" in text or a
- * variable named `any` does not count.
+ * variable named `any` does not count. Outside tests, the ways round the type checker fail too: `as never`,
+ * `as unknown as …`, and `@ts-ignore` / `@ts-expect-error` / `@ts-nocheck` comments (test fixtures may
+ * stand in for part of a value).
  *
  *   npm run check:no-any
  */
@@ -23,17 +25,25 @@ const found = [];
 for (const file of files) {
   const text = readFileSync(join(root, file), "utf8");
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const report = (pos, what) => {
+    const { line } = source.getLineAndCharacterOfPosition(pos);
+    found.push(`${file}:${line + 1}: ${what}: ${text.split("\n")[line].trim()}`);
+  };
+  const isTest = /(^|\/)test\/|\.test\.tsx?$/.test(file);
   (function visit(node) {
-    if (node.kind === ts.SyntaxKind.AnyKeyword) {
-      const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
-      found.push(`${file}:${line + 1}: ${text.split("\n")[line].trim()}`);
+    if (node.kind === ts.SyntaxKind.AnyKeyword) report(node.getStart(source), "any");
+    if (!isTest && ts.isAsExpression(node)) {
+      if (node.type.kind === ts.SyntaxKind.NeverKeyword) report(node.getStart(source), "as never");
+      const inner = ts.isParenthesizedExpression(node.expression) ? node.expression.expression : node.expression;
+      if (ts.isAsExpression(inner) && inner.type.kind === ts.SyntaxKind.UnknownKeyword) report(node.getStart(source), "as unknown as");
     }
     ts.forEachChild(node, visit);
   })(source);
+  if (!isTest) for (const match of text.matchAll(/@ts-(ignore|expect-error|nocheck)\b/g)) report(match.index, `@ts-${match[1]}`);
 }
 
 if (found.length) {
-  console.error(`check-no-any: ${found.length} \`any\` type(s). Type them from their data:\n${found.join("\n")}`);
+  console.error(`check-no-any: ${found.length} untyped spot(s). Type them from their data:\n${found.join("\n")}`);
   process.exit(1);
 }
-console.log(`check-no-any: ${files.length} files, no \`any\`.`);
+console.log(`check-no-any: ${files.length} files, no \`any\`, \`as never\`, \`as unknown as\` or @ts- suppressions.`);

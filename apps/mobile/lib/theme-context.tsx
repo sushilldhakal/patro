@@ -84,7 +84,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     <ThemeContext.Provider value={value}>
       <View
         className={cn("flex-1 bg-background", resolvedTheme === "dark" && "dark")}
-        style={[nativeWindThemeVars(resolvedTheme), { flex: 1, color: colors.foreground }]}
+        style={[nativeWindThemeVars(resolvedTheme), { flex: 1 }]}
       >
         {children}
       </View>

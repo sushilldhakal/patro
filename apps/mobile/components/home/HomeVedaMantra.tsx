@@ -57,7 +57,7 @@ export function HomeVedaMantra({ dateAd }: { dateAd: string | undefined }) {
         router.push({
           pathname: "/documents/[slug]/[chapter]",
           params: { slug: read.slug, chapter: read.chapter, verse: read.verse },
-        } as never)
+        })
       }
     />
   );

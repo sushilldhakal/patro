@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useAuthDialog, type AuthDialogMode } from "@vedic-patro/features/account";
 import { AuthDialog as AuthDialogView } from "@vedic-patro/ui/kit/shell";
 import { SocialSignInButtons } from "./SocialSignInButtons";
+import { appPath } from "@/lib/routes";
 
 /** Sign-in dialog. Social sign-in stays here; the sheet is `@vedic-patro/ui/kit/shell`. */
 export function AuthDialog({
@@ -48,7 +49,7 @@ export function AuthDialog({
   });
   const openLegal = (path: string) => {
     d.close();
-    router.push(path as never);
+    router.push(appPath(path));
   };
   return (
     <AuthDialogView

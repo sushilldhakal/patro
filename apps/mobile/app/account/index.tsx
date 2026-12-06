@@ -23,6 +23,7 @@ import { nepaliTextStyle } from "@/lib/nepali-text";
 import { afterProfileDeleted } from "@/lib/notifications/triggers";
 import { useOfflineData } from "@/lib/offline/OfflineDataContext";
 import { useTheme, useThemeColors } from "@/lib/theme-context";
+import { appPath } from "@/lib/routes";
 
 /**
  * The profile page: who you are (opens My profile, where the details, Face ID and deleting the account
@@ -43,7 +44,7 @@ export default function AccountScreen() {
   });
   const { status, user, copy, verification } = page;
   const signedIn = status !== "signed-out" && Boolean(user);
-  const go = (href: string) => () => router.push(href as never);
+  const go = (href: string) => () => router.push(appPath(href));
   const [aboutOpen, setAboutOpen] = useState(false);
 
   if (status === "loading") {
@@ -209,7 +210,7 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
               title={link.label}
               onPress={() => {
                 onClose();
-                if (link.kind === "page") router.push(link.path as never);
+                if (link.kind === "page") router.push(appPath(link.path));
                 else void Linking.openURL(link.url);
               }}
             />

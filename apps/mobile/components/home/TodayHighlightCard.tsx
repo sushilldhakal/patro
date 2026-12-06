@@ -17,7 +17,7 @@ export function TodayHighlightCard(props: Props) {
   return (
     <TodayHighlightCardView
       {...props}
-      onOpenDay={(ad) => router.push(`/day/${ad}` as never)}
+      onOpenDay={(ad) => router.push(`/day/${ad}`)}
       moon={({ tithiIndex }) => <MoonPhaseIcon tithiIndex={tithiIndex} size={32} />}
     />
   );

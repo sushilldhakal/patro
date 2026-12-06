@@ -4,7 +4,9 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "jsx": "react-jsx",
-    "moduleSuffixes": [".web", ".native", ""],
+    // The phone app: libraries and our own files resolve to their native halves (".ios" first; Android-only files are
+    // checked too, they are listed by the include). `.web` files get their own check in tsconfig.web.json.
+    "moduleSuffixes": [".ios", ".native", ""],
     "paths": {
       "@/*": ["./*"],
       // Only the app installs these; the native half of @vedic-patro/ui imports them from packages/ui.
@@ -15,5 +17,6 @@
       "nativewind": ["./node_modules/nativewind"]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"]
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"],
+  "exclude": ["node_modules", "**/*.web.ts", "**/*.web.tsx"]
 }

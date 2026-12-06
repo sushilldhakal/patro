@@ -30,9 +30,9 @@ export default function DocumentsScreen() {
     router.setParams({
       category: id === "all" ? undefined : id,
       view: nextView === "list" ? "list" : undefined,
-    } as never);
+    });
 
-  const openDoc = (slug: string) => router.push(`/documents/${slug}` as never);
+  const openDoc = (slug: string) => router.push(`/documents/${slug}`);
 
   // कार्ड | सूची in the header's view menu, once there is a library to show.
   usePageViewMenu(

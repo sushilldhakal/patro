@@ -3,6 +3,7 @@ import { haptics } from "@vedic-patro/ui/motion";
 import { PlaybackBar } from "@/components/documents/PlaybackBar";
 import { closeDocumentAudio, useAudioEngine, useAudioSession } from "@/lib/documents/document-audio-session";
 import { useLocale } from "@/lib/i18n";
+import { appPath } from "@/lib/routes";
 
 /**
  * The mini player: a document's recording keeps playing on every other page. It is the same bar the
@@ -25,7 +26,7 @@ export function GlobalAudioBar() {
       audio={audio}
       documentTitle={session.documentTitle ?? session.chapterTitle ?? ""}
       chapterTitle={session.documentTitle ? session.chapterTitle : undefined}
-      open={{ hint: t("documents.open_player"), onPress: () => router.push(session.route as never) }}
+      open={{ hint: t("documents.open_player"), onPress: () => router.push(appPath(session.route)) }}
       close={{
         label: t("documents.close_player"),
         onPress: () => {

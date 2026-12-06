@@ -84,10 +84,10 @@ export function MergedArticleBody({
       /* measureLayout wants a native ref, not a numeric node handle (newer RN
          warns on the latter). The scroll view's inner content view shares the
          scroll origin, so the measured y is the scroll offset. */
-      const content = (scroller as unknown as { getInnerViewRef?: () => unknown }).getInnerViewRef?.();
+      const content = (scroller as ComponentRef<typeof ScrollView> & { getInnerViewRef?: () => object | null }).getInnerViewRef?.();
       if (!content) return;
       target.measureLayout(
-        content as Parameters<ComponentRef<typeof View>["measureLayout"]>[0],
+        content,
         (_x, y) => scroller.scrollTo({ y: Math.max(y - 12, 0), animated: true }),
         () => {},
       );

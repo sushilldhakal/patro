@@ -160,7 +160,7 @@ export default function MyProfileScreen() {
                 text: copy.delete,
                 style: "destructive",
                 onPress: async () => {
-                  if (await page.deleteAccount()) router.replace("/" as never);
+                  if (await page.deleteAccount()) router.replace("/");
                   else Alert.alert(copy.deleteAccountError);
                 },
               },

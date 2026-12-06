@@ -190,9 +190,10 @@ export function translateList<T>(lang: Lang, key: string): T[] {
  * before the bundles are registered (the website's prerender sets them up at
  * render time). Behaves as a read-only array.
  */
-export function lazyList<T extends string[] = string[]>(lang: Lang, key: string): T {
+export function lazyList(lang: Lang, key: string): string[] {
   const list = () => translateList<string>(lang, key);
-  return new Proxy([] as unknown as T, {
+  const target: string[] = [];
+  return new Proxy(target, {
     get(_target, prop) {
       const value = Reflect.get(list(), prop);
       return typeof value === "function" ? value.bind(list()) : value;

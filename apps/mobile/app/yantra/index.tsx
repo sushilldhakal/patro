@@ -23,7 +23,7 @@ export default function YantraScreen() {
         {YANTRA_LIST.map((group, i) => (
           <Pressable
             key={group.id}
-            onPress={() => router.push(`/yantra/group/${group.id}` as never)}
+            onPress={() => router.push(`/yantra/group/${group.id}`)}
             accessibilityRole="link"
             className="w-[48%] gap-2 rounded-2xl border border-border bg-card p-2"
           >

@@ -80,7 +80,7 @@ function ChapterRow({ slug, card, fill }: { slug: string; card: DocumentChapterC
   const title = card.title || card.heading;
   return (
     <Pressable
-      onPress={() => router.push(`/documents/${slug}/${card.number}` as never)}
+      onPress={() => router.push(`/documents/${slug}/${card.number}`)}
       accessibilityRole="button"
       className={cn(documentsClasses.sectionCard, "mb-0 active:opacity-80", fill && "flex-1")}
     >
@@ -161,12 +161,12 @@ export default function DocumentDetailScreen() {
                 chapterPrefixes={page.chapterPrefixes}
                 documents={library}
                 currentSlug={doc.slug}
-                onSelectDocument={(next) => router.push(`/documents/${next}` as never)}
+                onSelectDocument={(next) => router.push(`/documents/${next}`)}
                 onJump={(chapter, verse) => {
                   router.push(
                     (verse
                       ? `/documents/${doc.slug}/${chapter}?verse=${encodeURIComponent(verse)}`
-                      : `/documents/${doc.slug}/${chapter}`) as never,
+                      : `/documents/${doc.slug}/${chapter}`),
                   );
                   return true;
                 }}
@@ -203,7 +203,7 @@ export default function DocumentDetailScreen() {
               chapterPrefixes={page.chapterPrefixes}
               documents={library}
               currentSlug={doc.slug}
-              onSelectDocument={(next) => router.push(`/documents/${next}` as never)}
+              onSelectDocument={(next) => router.push(`/documents/${next}`)}
               onJump={(chapter, verse) => {
                 if (verse) {
                   const exists = page.shlokas.some((s) => s.verse_label.trim() === verse);

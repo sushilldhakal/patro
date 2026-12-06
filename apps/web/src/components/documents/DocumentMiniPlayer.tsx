@@ -52,7 +52,7 @@ export function DocumentMiniPlayer() {
       onNext={versePlayer.next}
       onPrev={versePlayer.prev}
       onSwitchToFull={playback.switchToFull}
-      open={{ hint: t("documents.open_player"), onPress: () => void navigate({ to: session.route as never }) }}
+      open={{ hint: t("documents.open_player"), onPress: () => void navigate({ to: session.route }) }}
       close={{ label: t("documents.close_player"), onPress: closeDocumentAudio }}
     />
     </>

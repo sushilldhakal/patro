@@ -211,7 +211,7 @@ function ElementView({
   if (!meta) {
     return (
       <AppShell title={copy.unknown}>
-        <Pressable onPress={() => router.push("/hub/panchanga" as never)}>
+        <Pressable onPress={() => router.push("/hub/panchanga")}>
           <Text style={{ color: colors.primary }} className="text-sm underline">
             {copy.backToDetails}
           </Text>
@@ -282,7 +282,7 @@ function ElementView({
 
       <ElementDescription elementId={meta.id} />
 
-      <AllElementsLink onPress={() => router.push("/hub/panchanga" as never)} />
+      <AllElementsLink onPress={() => router.push("/hub/panchanga")} />
     </AppShell>
   );
 }
