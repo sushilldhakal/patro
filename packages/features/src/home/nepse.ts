@@ -30,19 +30,26 @@ export const RANGE_DAYS: Record<NepseRange, number> = { "1D": 0, "1W": 7, "1M": 
 
 /** Prices older than this (seconds since the server's read) are never shown while trading is on… */
 const MAX_AGE_OPEN_S = 180;
-/** …and outside trading (the server reads every 15 minutes then). */
-const MAX_AGE_CLOSED_S = 45 * 60;
 /** Outside trading the list is still re-read this often, so its age is checked again. */
 const CLOSED_REFRESH_MS = 5 * 60_000;
 
+/** Whether `nowMs` is in NEPSE's session (Monday–Friday, 11:00–15:00 Nepal time). */
+function nepseSessionAt(nowMs: number): boolean {
+  const npt = new Date(nowMs + NPT_MS);
+  const minutes = npt.getUTCHours() * 60 + npt.getUTCMinutes();
+  return npt.getUTCDay() % 6 !== 0 && minutes >= 11 * 60 && minutes < 15 * 60;
+}
+
 /**
- * Whether these prices may be shown at `nowMs`: the server says its feed is fine, there are
- * prices, and the read is recent. A blocked or changed merolagani, a stuck server or a phone
- * restoring yesterday's cache all fail this, and then no share price is shown anywhere.
+ * Whether these prices may be shown at `nowMs`: the server says its feed is fine and there are
+ * prices. While trading is on they must also be recent; outside it the last close stands (a
+ * weekend shows Friday's close). A blocked merolagani or stuck server during a session fails
+ * this, and then no share price is shown anywhere.
  */
 export function nepseLiveTrusted(live: NepseLive, nowMs: number): boolean {
   const age = nowMs / 1000 - live.fetched_at;
-  return !live.stale && live.stocks.length > 0 && age <= (live.market_open ? MAX_AGE_OPEN_S : MAX_AGE_CLOSED_S);
+  const trading = live.market_open || nepseSessionAt(nowMs);
+  return !live.stale && live.stocks.length > 0 && (!trading || age <= MAX_AGE_OPEN_S);
 }
 
 /**

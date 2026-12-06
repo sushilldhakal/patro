@@ -39,8 +39,6 @@ const BACKFILL_FROM: i64 = 946_684_800;
 /// Prices older than this (seconds since the last good read) are not served while trading is
 /// on: six missed 30-second reads.
 const STALE_OPEN_SECS: i64 = 180;
-/// …and outside trading: three missed 15-minute reads.
-const STALE_CLOSED_SECS: i64 = 45 * 60;
 /// The error log goes up after this many failed reads in a row.
 const FAILURES_BEFORE_ERROR: u32 = 3;
 
@@ -98,15 +96,13 @@ pub struct Live {
 }
 
 impl Live {
-    /// Whether the last good read is too old to show, at unix second `now`.
+    /// Whether the last good read is too old to show, at `now`. Outside trading the last
+    /// close stands (a weekend shows Friday's close) until the next session's window opens.
     #[must_use]
     pub fn is_stale(&self, now: Timestamp) -> bool {
-        let limit = if self.market_open || trading_window(now) {
-            STALE_OPEN_SECS
-        } else {
-            STALE_CLOSED_SECS
-        };
-        self.fetched_at == 0 || now.as_second() - self.fetched_at > limit
+        self.fetched_at == 0
+            || ((self.market_open || trading_window(now))
+                && now.as_second() - self.fetched_at > STALE_OPEN_SECS)
     }
 
     /// What is served when [`Self::is_stale`]: the flag and the read time, no prices.
@@ -784,17 +780,17 @@ fn npt_date(unix: i64) -> civil::Date {
         .date()
 }
 
-/// Sunday–Thursday, minutes since midnight in Nepal.
+/// Monday–Friday, minutes since midnight in Nepal.
 fn npt_clock(now: Timestamp) -> Option<i32> {
     let z = now.to_zoned(npt().to_time_zone());
     let trading_day = !matches!(
         z.weekday(),
-        jiff::civil::Weekday::Friday | jiff::civil::Weekday::Saturday
+        jiff::civil::Weekday::Saturday | jiff::civil::Weekday::Sunday
     );
     trading_day.then(|| i32::from(z.hour()) * 60 + i32::from(z.minute()))
 }
 
-/// Continuous trading, 11:00–15:00 Nepal time, Sunday–Thursday.
+/// Continuous trading, 11:00–15:00 Nepal time, Monday–Friday.
 fn trading_hours(now: Timestamp) -> bool {
     npt_clock(now).is_some_and(|m| (11 * 60..15 * 60).contains(&m))
 }
@@ -853,12 +849,12 @@ mod tests {
         );
         let closed = parse_summary(BODY, at("2026-11-28T06:00:00Z"), &names).expect("parses");
         assert!(
-            !closed.is_stale(at("2026-11-28T06:30:00Z")),
-            "half an hour on Saturday"
+            !closed.is_stale(at("2026-11-29T12:00:00Z")),
+            "the last close stands all weekend"
         );
         assert!(
-            closed.is_stale(at("2026-11-28T07:00:00Z")),
-            "an hour on Saturday"
+            closed.is_stale(at("2026-11-30T05:30:00Z")),
+            "but not into Monday's session"
         );
         assert!(Live::default().is_stale(read), "never read");
         let marker = live.stale_marker();
@@ -884,6 +880,16 @@ mod tests {
             poll_wait(at("2026-11-26T12:00:00Z")),
             POLL_CLOSED,
             "evening"
+        );
+        assert_eq!(
+            poll_wait(at("2026-11-27T05:30:00Z")),
+            POLL_OPEN,
+            "Friday trades"
+        );
+        assert_eq!(
+            poll_wait(at("2026-11-29T05:30:00Z")),
+            POLL_CLOSED,
+            "Sunday is off"
         );
     }
 

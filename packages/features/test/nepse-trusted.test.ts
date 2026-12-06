@@ -26,7 +26,10 @@ test("a read four minutes old is hidden while trading", () => {
   assert.equal(nepseLiveTrusted(live({}), at(240)), false);
 });
 
-test("outside trading half an hour is fine, an hour is not", () => {
-  assert.equal(nepseLiveTrusted(live({ market_open: false }), at(30 * 60)), true);
-  assert.equal(nepseLiveTrusted(live({ market_open: false }), at(60 * 60)), false);
+test("a closed market keeps its last close until the next session", () => {
+  const friday = Date.parse("2026-12-04T09:30:00Z") / 1000; // 15:15 NPT, after the close
+  const closed = live({ market_open: false, fetched_at: friday });
+  assert.equal(nepseLiveTrusted(closed, Date.parse("2026-12-06T06:00:00Z")), true, "Sunday shows Friday's close");
+  assert.equal(nepseLiveTrusted(closed, Date.parse("2026-12-07T04:00:00Z")), true, "Monday before the open");
+  assert.equal(nepseLiveTrusted(closed, Date.parse("2026-12-07T05:30:00Z")), false, "Monday 11:15 with no new read");
 });

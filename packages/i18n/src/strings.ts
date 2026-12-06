@@ -6577,7 +6577,7 @@ export const strings = {
   "market.tab_shares": { ne: "शेयर", en: "Shares" },
   "market.shares_kicker": { ne: "नेप्से", en: "NEPSE" },
   "market.shares_hero": { ne: "शेयरको प्रत्यक्ष भाउ", en: "Live share prices" },
-  "market.shares_hero_body": { ne: "नेपाल स्टक एक्सचेन्ज खुला रहँदा (आइतबारदेखि बिहीबार, ११:०० देखि १५:००) कारोबार भएका सबै कम्पनीको भाउ हरेक ३० सेकेन्डमा अद्यावधिक।", en: "Every traded company's price, updated every 30 seconds while the Nepal Stock Exchange is open (Sunday to Thursday, 11:00 to 15:00)." },
+  "market.shares_hero_body": { ne: "नेपाल स्टक एक्सचेन्ज खुला रहँदा (सोमबारदेखि शुक्रबार, ११:०० देखि १५:००) कारोबार भएका सबै कम्पनीको भाउ हरेक ३० सेकेन्डमा अद्यावधिक।", en: "Every traded company's price, updated every 30 seconds while the Nepal Stock Exchange is open (Monday to Friday, 11:00 to 15:00)." },
   "market.shares_live": { ne: "प्रत्यक्ष · {{date}} {{time}}", en: "Live · {{date}} {{time}}" },
   "market.shares_closed": { ne: "बजार बन्द · {{date}} {{time}}", en: "Market closed · {{date}} {{time}}" },
   "market.shares_error": { ne: "शेयर भाउ लोड हुन सकेन। केही बेरपछि फेरि प्रयास गर्नुहोस्।", en: "Share prices could not be loaded. Try again shortly." },

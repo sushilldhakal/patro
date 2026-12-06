@@ -4562,7 +4562,7 @@
     "tab_shares": "Shares",
     "shares_kicker": "NEPSE",
     "shares_hero": "Live share prices",
-    "shares_hero_body": "Every traded company's price, updated every 30 seconds while the Nepal Stock Exchange is open (Sunday to Thursday, 11:00 to 15:00).",
+    "shares_hero_body": "Every traded company's price, updated every 30 seconds while the Nepal Stock Exchange is open (Monday to Friday, 11:00 to 15:00).",
     "shares_live": "Live · {{date}} {{time}}",
     "shares_closed": "Market closed · {{date}} {{time}}",
     "shares_error": "Share prices could not be loaded. Try again shortly.",
