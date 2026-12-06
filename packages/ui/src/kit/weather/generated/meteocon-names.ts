@@ -46,7 +46,7 @@ export const METEOCON_NAMES = [
   "uv-index-8",
   "uv-index-9",
   "uv-index-10",
-  "uv-index-11",
+  "uv-index-11"
 ] as const;
 
 export type MeteoconName = (typeof METEOCON_NAMES)[number];

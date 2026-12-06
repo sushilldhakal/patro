@@ -143,7 +143,7 @@ export function WeatherCard({ location, label }: { location?: LocationParams; la
               <Text className="text-xs font-medium text-white" numberOfLines={1}>
                 {h.time}
               </Text>
-              <WeatherGlyph glyph={h.glyph} size={26} onSky />
+              <WeatherGlyph glyph={h.glyph} size={26} onSky animated />
               <Text className="text-sm font-bold text-white">{h.temperature}</Text>
             </View>
           ))}

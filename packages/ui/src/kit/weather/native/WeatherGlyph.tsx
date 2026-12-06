@@ -1,17 +1,10 @@
 import type { WeatherFactIconName } from "@vedic-patro/features/weather";
-import { memo, useEffect, type ReactNode } from "react";
+import { memo, useMemo } from "react";
+import LottieView, { type AnimationObject } from "lottie-react-native";
 import { View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { useColorScheme } from "nativewind";
-import Animated, {
-  Easing,
-  cancelAnimation,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated";
+import { useReducedMotion } from "react-native-reanimated";
 import { weatherInk } from "@vedic-patro/design-tokens";
 import { weatherClasses as wc } from "@vedic-patro/design-tokens/classes/weather-classes";
 import { Box, Text } from "@vedic-patro/ui";
@@ -26,7 +19,8 @@ import { Icon } from "../../../native/Icon";
 import { weatherIconNodes, type WeatherUiIcon } from "../icon-nodes";
 import type { MeteoconName } from "../generated/meteocon-names";
 import { meteocons } from "../generated/meteocons-static";
-import { meteoconOnLight } from "../cloud-ink";
+import { lottieOnLight, meteoconOnLight } from "../cloud-ink";
+import { meteoconLottie } from "../generated/meteocons-lottie";
 
 const onLight = new Map<MeteoconName, string>();
 
@@ -53,31 +47,67 @@ const Meteocon = memo(function Meteocon({
   return <SvgXml xml={light ? lightXml(name) : meteocons[name]} width={size} height={size} />;
 });
 
-/** One loop of the icon's motion, by what it shows; still when the reader asked for reduced motion. */
-function Moving({ name, size, children }: { name: MeteoconName; size: number; children: ReactNode }) {
-  const reduced = useReducedMotion();
-  const t = useSharedValue(0);
-  const spin = name === "clear-day";
-  const bob = /rain|drizzle|snow|sleet|hail|thunder/.test(name);
-  useEffect(() => {
-    if (reduced) return;
-    t.set(
-      spin
-        ? withRepeat(withTiming(1, { duration: 24_000, easing: Easing.linear }), -1, false)
-        : withRepeat(withTiming(1, { duration: bob ? 1400 : 3200, easing: Easing.inOut(Easing.sin) }), -1, true),
-    );
-    return () => cancelAnimation(t);
-  }, [reduced, spin, bob, t]);
-  const style = useAnimatedStyle(() =>
-    spin
-      ? { transform: [{ rotate: `${t.get() * 360}deg` }] }
-      : bob
-        ? { transform: [{ translateY: t.get() * 3 - 1.5 }] }
-        : { transform: [{ translateX: t.get() * 4 - 2 }] },
-  );
-  // Sized to the icon, so the sun turns about its own centre, not the row's.
-  return <Animated.View style={[{ width: size, height: size }, style]}>{children}</Animated.View>;
+type Keyframe = { s?: number[]; e?: number[] };
+type Prop = { a?: number; k?: unknown };
+type Layer = { nm?: string; ks?: { p?: Prop; r?: Prop } };
+
+/** Spread each keyframe's distance from the first one `by` times. */
+function widen(prop: Prop | undefined, by: number): void {
+  if (prop?.a !== 1 || !Array.isArray(prop.k)) return;
+  const frames = prop.k as Keyframe[];
+  const base = frames[0]?.s;
+  if (!base) return;
+  const far = (v?: number[]) => v?.map((x, i) => (base[i] ?? 0) + (x - (base[i] ?? 0)) * by);
+  for (const f of frames) {
+    f.s = far(f.s);
+    if (f.e) f.e = far(f.e);
+  }
 }
+
+/**
+ * The Meteocons bob their clouds 3 units of 128 and rock the moon 6°, under a pixel at icon size,
+ * so on a phone they look still. Clouds, moon and fog lines move about three times as far here;
+ * rain, snow and sun rays already move plainly.
+ */
+function livelier(anim: object): object {
+  const out = JSON.parse(JSON.stringify(anim)) as { layers?: Layer[] };
+  for (const layer of out.layers ?? []) {
+    if (!/cloud|moon|line/i.test(layer.nm ?? "")) continue;
+    widen(layer.ks?.p, 3);
+    widen(layer.ks?.r, 2.5);
+  }
+  return out;
+}
+
+const lively = new Map<string, object>();
+const lottieLight = new Map<string, object>();
+
+/** The Meteocon's own animation (Lottie, as the website's SMIL), white clouds grey on a light card. */
+const LottieMeteocon = memo(function LottieMeteocon({
+  name,
+  size,
+  light,
+}: {
+  name: MeteoconName;
+  size: number;
+  light: boolean;
+}) {
+  const source = useMemo(() => {
+    let dark = lively.get(name);
+    if (!dark) {
+      dark = livelier(meteoconLottie[name]);
+      lively.set(name, dark);
+    }
+    if (!light) return dark;
+    let anim = lottieLight.get(name);
+    if (!anim) {
+      anim = lottieOnLight(dark);
+      lottieLight.set(name, anim);
+    }
+    return anim;
+  }, [name, light]);
+  return <LottieView source={source as AnimationObject} autoPlay loop style={{ width: size, height: size }} />;
+});
 
 /** A weather condition (Meteocons); the label is its accessible name. */
 export function WeatherGlyph({
@@ -91,16 +121,21 @@ export function WeatherGlyph({
   /** Drawn on the dark sky: keep the white clouds in both themes. */
   onSky?: boolean;
   /**
-   * Gentle motion (the website plays the Meteocons' own SMIL, which react-native-svg cannot): the sun
-   * turns, clouds drift, rain and snow bob. For the few big icons only; a 48-hour table stays still.
+   * The Meteocon's own animation (Lottie, the same motion as the website's SMIL). Every weather
+   * icon in the app asks for it; still when the reader asked for reduced motion.
    */
   animated?: boolean;
 }) {
   const { colorScheme } = useColorScheme();
-  const icon = <Meteocon name={glyph.icon} size={size} light={onSky ? false : colorScheme !== "dark"} />;
+  const reduced = useReducedMotion();
+  const light = onSky ? false : colorScheme !== "dark";
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={glyph.label}>
-      {animated ? <Moving name={glyph.icon} size={size}>{icon}</Moving> : icon}
+      {animated && !reduced ? (
+        <LottieMeteocon name={glyph.icon} size={size} light={light} />
+      ) : (
+        <Meteocon name={glyph.icon} size={size} light={light} />
+      )}
     </View>
   );
 }
@@ -151,7 +186,7 @@ export function UvDot({ uv }: { uv: WeatherUv }) {
   );
 }
 
-/** The mark beside a fact: the wind's arrow, or its Meteocon. */
+/** The mark beside a fact: the wind's arrow, or its Meteocon, animated unless the reader asked for less motion. */
 export function FactIcon({
   icon,
   size = 22,
@@ -160,9 +195,15 @@ export function FactIcon({
   size?: number;
 }) {
   const { colorScheme } = useColorScheme();
+  const reduced = useReducedMotion();
   if (icon.kind === "arrow")
     return <WindArrow wind={{ arrowDeg: icon.deg }} size={size - 4} />;
-  return <Meteocon name={icon.name} size={size} light={colorScheme !== "dark"} />;
+  const light = colorScheme !== "dark";
+  return reduced ? (
+    <Meteocon name={icon.name} size={size} light={light} />
+  ) : (
+    <LottieMeteocon name={icon.name} size={size} light={light} />
+  );
 }
 
 /** The weather now (home's today card): the place, then icon and temperature, then feels-like. */

@@ -322,7 +322,7 @@ function PlaceCard({
         </View>
         {s ? (
           <View className="flex-row items-center gap-2">
-            <WeatherGlyph glyph={s.glyph} size={24} />
+            <WeatherGlyph glyph={s.glyph} size={24} animated />
             <Text
               className={cn("flex-1", wc.placeCardMeta)}
               numberOfLines={1}

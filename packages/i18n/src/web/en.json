@@ -4583,6 +4583,7 @@
     "chart_v": "V",
     "chart_candles": "Candles",
     "chart_line": "Line",
+    "chart_hint_touch": "Touch for a day's price · two fingers for the change between",
     "chart_hint": "Pinch to zoom · drag to move · hold for the price · hold two fingers for the change between · double-tap to reset",
     "shares_open": "Open",
     "shares_high": "High",
@@ -4626,7 +4627,9 @@
     "menu": "More options",
     "reload": "Reload",
     "share": "Share",
-    "open_browser": "Open in browser"
+    "open_browser": "Open in browser",
+    "back": "Previous page",
+    "forward": "Next page"
   },
   "metals": {
     "title": "Gold and silver",
