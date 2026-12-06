@@ -57,7 +57,7 @@ def ask(key: str, doc_title: str, label: str, sanskrit: str, english: str | None
     body = {
         "model": MODEL,
         "temperature": 0.2,
-        "max_tokens": 6000,
+        "max_tokens": 16000,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
     }
     req = urllib.request.Request(
