@@ -100,8 +100,8 @@ export function skyDay(sky: Sky, input: SkyDayInput): SkyDay | null {
   const at = sunriseJd ?? dayStartJd - longitude / 360 + 0.5;
   const positions = sky.positionsAt(at);
   if (positions === null) return null;
-  const sun = positions.longitude[0];
-  const moon = positions.longitude[1];
+  const sun = positions.longitude[0]!;
+  const moon = positions.longitude[1]!;
 
   // Stored boundaries when there are any, else the same numbers from the positions.
   const fromPositions = {
@@ -137,9 +137,9 @@ export function skyDay(sky: Sky, input: SkyDayInput): SkyDay | null {
         : { rashi: Math.floor(lagnaDegrees / 30) + 1, longitude: lagnaDegrees },
     grahas: SIDDHANTA_BODIES.map((body, i) => ({
       body,
-      longitude: positions.longitude[i],
-      speed: positions.speed[i],
-      ...grahaAt(positions.longitude[i]),
+      longitude: positions.longitude[i]!,
+      speed: positions.speed[i]!,
+      ...grahaAt(positions.longitude[i]!),
     })),
     origin: sky.originAt(at),
   };

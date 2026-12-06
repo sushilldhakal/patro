@@ -5,9 +5,9 @@
  * Instants are whole microseconds since 1970 (UTC), as Python's datetime keeps them, so the
  * printed periods carry the server's microseconds.
  */
+import type { DashaExpandResponse, DashaTreeNode, DashaTreeResponse, VimshottariPayload, VimshottariPeriod } from "../../api-types";
 import { pyFloorDiv, pyInt, pyMod, pyRoundInt } from "../../panchanga/engine/py";
 
-type Json = Record<string, unknown>;
 
 /** `YEAR_DAYS`: the mean Gregorian year every dasha year is. */
 export const YEAR_DAYS = 365.2425;
@@ -65,7 +65,7 @@ export function parseIso(text: string): { us: number; offset: number } | null {
   let offset = 0;
   if (m[8] && m[8] !== "Z") {
     const [h, mi, s] = m[8].slice(1).split(":").map(Number);
-    offset = (m[8][0] === "-" ? -1 : 1) * (h * 3600 + mi * 60 + (s ?? 0));
+    offset = (m[8][0] === "-" ? -1 : 1) * (h! * 3600 + mi! * 60 + (s ?? 0));
   }
   const micros = m[7] ? Number(m[7].padEnd(6, "0")) : 0;
   const wall = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0));
@@ -104,26 +104,26 @@ export function vimshottariTimeline(moonLongitude: number, birthUs: number, cycl
   const count = VIMSHOTTARI.keys.length;
   const first = nakshatraIndex % count;
   const lord = VIMSHOTTARI.keys[first];
-  const balanceYears = (1 - pyMod(lon, span) / span) * VIMSHOTTARI.years[first];
-  const periods: Mahadasha[] = [{ lord, start: birthUs, end: addDays(birthUs, balanceYears * YEAR_DAYS), years: balanceYears }];
-  let cursor = periods[0].end;
+  const balanceYears = (1 - pyMod(lon, span) / span) * VIMSHOTTARI.years[first]!;
+  const periods: Mahadasha[] = [{ lord: lord!, start: birthUs, end: addDays(birthUs, balanceYears * YEAR_DAYS), years: balanceYears }];
+  let cursor = periods[0]!.end;
   for (let step = 1; step < count * cycles; step += 1) {
     const i = (first + step) % count;
-    const end = addDays(cursor, VIMSHOTTARI.years[i] * YEAR_DAYS);
-    periods.push({ lord: VIMSHOTTARI.keys[i], start: cursor, end, years: VIMSHOTTARI.years[i] });
+    const end = addDays(cursor, VIMSHOTTARI.years[i]! * YEAR_DAYS);
+    periods.push({ lord: VIMSHOTTARI.keys[i]!, start: cursor, end, years: VIMSHOTTARI.years[i]! });
     cursor = end;
   }
   return { nakshatraIndex, lord, balanceYears, periods };
 }
 
 /** `vimshottari_payload`: the header and the mahadasha sequence, printed in UTC. */
-export function vimshottariPayload(moonLongitude: number, birthUs: number, cycles: number): Json {
+export function vimshottariPayload(moonLongitude: number, birthUs: number, cycles: number): VimshottariPayload {
   const t = vimshottariTimeline(moonLongitude, birthUs, cycles);
-  const ne = (lord: string) => VIMSHOTTARI.namesNe[VIMSHOTTARI.keys.indexOf(lord)];
+  const ne = (lord: string) => VIMSHOTTARI.namesNe[VIMSHOTTARI.keys.indexOf(lord)]!;
   return {
     nakshatra_index: t.nakshatraIndex,
-    mahadasha_lord: t.lord,
-    mahadasha_lord_ne: ne(t.lord),
+    mahadasha_lord: t.lord!,
+    mahadasha_lord_ne: ne(t.lord!),
     balance_years: t.balanceYears,
     balance_label: yearsLabel(t.balanceYears),
     sequence: t.periods.map((p) => ({ lord: p.lord, lord_ne: ne(p.lord), start: isoAt(p.start, 0), end: isoAt(p.end, 0), years: p.years })),
@@ -135,7 +135,7 @@ export function vimshottariPayload(moonLongitude: number, birthUs: number, cycle
  * (`sub_periods_aware`), or null for a lord the system does not have or a date it cannot read.
  * Children print at `end`'s offset, as the server prints them.
  */
-export function dashaExpand(q: { lord: string; start: string; end: string; system?: string }): Json | null {
+export function dashaExpand(q: { lord: string; start: string; end: string; system?: string }): DashaExpandResponse | null {
   const system = q.system === "yogini" ? YOGINI : q.system === undefined || q.system === "vimshottari" ? VIMSHOTTARI : null;
   if (!system) return null;
   const first = system.keys.indexOf(q.lord);
@@ -146,18 +146,18 @@ export function dashaExpand(q: { lord: string; start: string; end: string; syste
   if (!(full > 0)) return null;
   let cursor = addDays(end.us, -full * YEAR_DAYS);
   const count = system.keys.length;
-  const children: Json[] = [];
+  const children: DashaTreeNode[] = [];
   for (let step = 0; step < count; step += 1) {
     const i = (first + step) % count;
-    const childEnd = step === count - 1 ? end.us : addDays(cursor, (system.years[i] * full) / system.cycleYears * YEAR_DAYS);
+    const childEnd = step === count - 1 ? end.us : addDays(cursor, (system.years[i]! * full) / system.cycleYears * YEAR_DAYS);
     if (childEnd <= start.us) {
       cursor = childEnd;
       continue;
     }
-    children.push({ lord: system.keys[i], lord_ne: system.namesNe[i], start: isoAt(Math.max(cursor, start.us), end.offset), end: isoAt(childEnd, end.offset) });
+    children.push({ lord: system.keys[i]!, lord_ne: system.namesNe[i]!, start: isoAt(Math.max(cursor, start.us), end.offset), end: isoAt(childEnd, end.offset) });
     cursor = childEnd;
   }
-  if (children.length) children[children.length - 1].end = isoAt(end.us, end.offset);
+  if (children.length) children[children.length - 1]!.end = isoAt(end.us, end.offset);
   return { lord: q.lord, system: q.system ?? "vimshottari", children };
 }
 
@@ -173,7 +173,7 @@ export function subPeriods(system: DashaSystem, first: number, start: number, en
   const out: [number, number, number][] = [];
   for (let step = 0; step < count; step += 1) {
     const i = (first + step) % count;
-    const childEnd = step === count - 1 ? end : addDays(cursor, (system.years[i] * full) / system.cycleYears * YEAR_DAYS);
+    const childEnd = step === count - 1 ? end : addDays(cursor, (system.years[i]! * full) / system.cycleYears * YEAR_DAYS);
     if (childEnd <= start) {
       cursor = childEnd;
       continue;
@@ -181,16 +181,16 @@ export function subPeriods(system: DashaSystem, first: number, start: number, en
     out.push([i, cursor >= start ? cursor : start, childEnd]);
     cursor = childEnd;
   }
-  if (out.length) out[out.length - 1][2] = end;
+  if (out.length) out[out.length - 1]![2] = end;
   return out;
 }
 
-function treeNode(system: DashaSystem, i: number, start: number, end: number, depth: number, parentFull: number | null): Json {
-  const node: Json = { lord: system.keys[i], lord_ne: system.namesNe[i], start: isoAt(start, 0), end: isoAt(end, 0) };
+function treeNode(system: DashaSystem, i: number, start: number, end: number, depth: number, parentFull: number | null): DashaTreeNode {
+  const node: DashaTreeNode = { lord: system.keys[i]!, lord_ne: system.namesNe[i]!, start: isoAt(start, 0), end: isoAt(end, 0) };
   if (depth > 1) {
     const full = parentFull ?? (end - start) / (YEAR_DAYS * US_PER_DAY);
     node.children = subPeriods(system, i, start, end, parentFull).map(([ci, cs, ce]) =>
-      treeNode(system, ci, cs, ce, depth - 1, (full * system.years[ci]) / system.cycleYears),
+      treeNode(system, ci, cs, ce, depth - 1, (full * system.years[ci]!) / system.cycleYears),
     );
   }
   return node;
@@ -207,7 +207,7 @@ interface Row {
 function mahadashas(system: DashaSystem, first: number, balance: number, full: (i: number) => number, birth: number, cycles: number): Row[] {
   const n = system.keys.length;
   const rows: Row[] = [{ i: first, start: birth, end: addDays(birth, balance * YEAR_DAYS), years: balance }];
-  let cursor = rows[0].end;
+  let cursor = rows[0]!.end;
   for (let step = 1; step < n * cycles; step += 1) {
     const i = (first + step) % n;
     const end = addDays(cursor, full(i) * YEAR_DAYS);
@@ -217,11 +217,11 @@ function mahadashas(system: DashaSystem, first: number, balance: number, full: (
   return rows;
 }
 
-const sequenceOf = (system: DashaSystem, rows: Row[]) =>
-  rows.map((r) => ({ lord: system.keys[r.i], lord_ne: system.namesNe[r.i], start: isoAt(r.start, 0), end: isoAt(r.end, 0), years: r.years }));
+const sequenceOf = (system: DashaSystem, rows: Row[]): VimshottariPeriod[] =>
+  rows.map((r) => ({ lord: system.keys[r.i]!, lord_ne: system.namesNe[r.i]!, start: isoAt(r.start, 0), end: isoAt(r.end, 0), years: r.years }));
 
 /** The three mahadashas around now (the one before, the running one, the next), as trees `depth` deep. */
-function tree(system: DashaSystem, rows: Row[], now: number, depth: number, mdFull: (i: number) => number): Json[] {
+function tree(system: DashaSystem, rows: Row[], now: number, depth: number, mdFull: (i: number) => number): DashaTreeNode[] {
   const current = rows.findIndex((m) => m.start <= now && now < m.end);
   const from = current < 0 ? 0 : Math.max(0, Math.min(Math.max(current - 1, 0), rows.length - 3));
   return rows.slice(from, from + 3).map((m) => treeNode(system, m.i, m.start, m.end, depth, mdFull(m.i)));
@@ -232,7 +232,7 @@ const cyclesFor = (birth: number, cycleYears: number, now: number) =>
   Math.max(1, Math.ceil((Math.max(0, (now - birth) / (YEAR_DAYS * US_PER_DAY)) + 10) / cycleYears));
 
 /** `dasha_trees`: the Vimshottari, Tribhagi and Yogini payloads of `/kundali/detail`. */
-export function dashaTrees(moonLongitude: number, birthUs: number, nowUs: number): { dasha: Json; tribhagiDasha: Json; yoginiDasha: Json; timeline: ReturnType<typeof vimshottariTimeline> } {
+export function dashaTrees(moonLongitude: number, birthUs: number, nowUs: number): { dasha: DashaTreeResponse; tribhagiDasha: DashaTreeResponse; yoginiDasha: DashaTreeResponse; timeline: ReturnType<typeof vimshottariTimeline> } {
   const span = 360 / 27;
   const lon = pyMod(moonLongitude, 360);
   const nak = pyInt(pyFloorDiv(lon, span));
@@ -243,18 +243,18 @@ export function dashaTrees(moonLongitude: number, birthUs: number, nowUs: number
   const cycles = cyclesFor(birthUs, 120, nowUs);
   const timeline = vimshottariTimeline(moonLongitude, birthUs, cycles);
   const vimRows: Row[] = timeline.periods.map((p) => ({ i: V.keys.indexOf(p.lord), start: p.start, end: p.end, years: p.years }));
-  const dasha = { ...vimshottariPayload(moonLongitude, birthUs, cycles), tree: tree(V, vimRows, nowUs, 3, (i) => V.years[i]), tree_depth: 3 };
+  const dasha = { ...vimshottariPayload(moonLongitude, birthUs, cycles), tree: tree(V, vimRows, nowUs, 3, (i) => V.years[i]!), tree_depth: 3 };
 
   const start = nak % 9;
-  const third = (i: number) => V.years[i] / 3;
+  const third = (i: number) => V.years[i]! / 3;
   const triBalance = (1 - fraction) * third(start);
   const triRows = mahadashas(V, start, triBalance, third, birthUs, cyclesFor(birthUs, 40, nowUs));
-  const tribhagiDasha = {
+  const tribhagiDasha: DashaTreeResponse = {
     system: "tribhagi",
     nakshatra_index: nak,
     tribhaga: Math.min(pyInt(pos / (span / 3)), 2) + 1,
-    mahadasha_lord: V.keys[start],
-    mahadasha_lord_ne: V.namesNe[start],
+    mahadasha_lord: V.keys[start]!,
+    mahadasha_lord_ne: V.namesNe[start]!,
     balance_years: triBalance,
     balance_label: yearsLabel(triBalance),
     sequence: sequenceOf(V, triRows),
@@ -264,18 +264,18 @@ export function dashaTrees(moonLongitude: number, birthUs: number, nowUs: number
 
   const Y = YOGINI;
   const yStart = (nak + 3) % 8;
-  const yBalance = (1 - fraction) * Y.years[yStart];
-  const yRows = mahadashas(Y, yStart, yBalance, (i) => Y.years[i], birthUs, cyclesFor(birthUs, 36, nowUs));
-  const yoginiDasha = {
+  const yBalance = (1 - fraction) * Y.years[yStart]!;
+  const yRows = mahadashas(Y, yStart, yBalance, (i) => Y.years[i]!, birthUs, cyclesFor(birthUs, 36, nowUs));
+  const yoginiDasha: DashaTreeResponse = {
     system: "yogini",
     nakshatra_index: nak,
-    mahadasha_lord: Y.keys[yStart],
-    mahadasha_lord_ne: Y.namesNe[yStart],
+    mahadasha_lord: Y.keys[yStart]!,
+    mahadasha_lord_ne: Y.namesNe[yStart]!,
     balance_years: yBalance,
     balance_label: yearsLabel(yBalance),
     cycle_years: 36,
     sequence: sequenceOf(Y, yRows),
-    tree: tree(Y, yRows, nowUs, 2, (i) => Y.years[i]),
+    tree: tree(Y, yRows, nowUs, 2, (i) => Y.years[i]!),
     tree_depth: 2,
   };
   return { dasha, tribhagiDasha, yoginiDasha, timeline };

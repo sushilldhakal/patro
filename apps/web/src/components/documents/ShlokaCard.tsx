@@ -29,7 +29,7 @@ export function ShlokaCard({ shloka, player, fullRecording }: Props) {
       onPlay={() => (playsFromFull ? fullRecording.toggleAt(shloka.id) : player.toggle(shloka.id))}
       onToggleMeaning={() => player.toggleMeaning(shloka.id)}
       onDetail={(kind, value) => void navigate({ to: "/veda/$kind", params: { kind }, search: { value } })}
-      registerRef={(node) => player.registerItemRef(shloka.id, node as HTMLElement | null)}
+      registerRef={(node) => player.registerItemRef(shloka.id, node)}
     />
   );
 }

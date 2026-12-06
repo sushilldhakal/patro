@@ -99,7 +99,7 @@ export function formatTimeInput(raw: string): string {
 export function parseBirthDateParts(raw: string): { y: number; m: number; d: number } | null {
   const s = toAsciiDigits(raw).trim();
   const sep = /(\d{4})\s*\D+\s*(\d{1,2})\s*\D+\s*(\d{1,2})/.exec(s);
-  if (sep) return { y: +sep[1], m: +sep[2], d: +sep[3] };
+  if (sep) return { y: +sep[1]!, m: +sep[2]!, d: +sep[3]! };
   const digits = s.replace(/\D/g, "");
   if (digits.length < 8) return null;
   return { y: +digits.slice(0, 4), m: +digits.slice(4, 6), d: +digits.slice(6, 8) };

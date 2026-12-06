@@ -126,11 +126,11 @@ export function WheelPanel({ sel, open, num, onClose }: WheelPanelProps) {
           <div className={wheelDl}>
             <div className={wheelDlRow}>
               <span className={wheelDlK}>{t("panchanga.wheel_panel.lord_planet")}</span>
-              <span className={wheelDlV}>{pick(RASHI_LORDS[sel.i], LORD_EN[RASHI_LORDS[sel.i]] ?? RASHI_LORDS[sel.i])}</span>
+              <span className={wheelDlV}>{pick(RASHI_LORDS[sel.i], LORD_EN[RASHI_LORDS[sel.i]!] ?? RASHI_LORDS[sel.i])}</span>
             </div>
             <div className={wheelDlRow}>
               <span className={wheelDlK}>{t("panchanga.wheel_panel.element")}</span>
-              <span className={wheelDlV}>{pick(RASHI_ELEM[sel.i], TATTVA_EN[RASHI_ELEM[sel.i]] ?? RASHI_ELEM[sel.i])}</span>
+              <span className={wheelDlV}>{pick(RASHI_ELEM[sel.i], TATTVA_EN[RASHI_ELEM[sel.i]!] ?? RASHI_ELEM[sel.i])}</span>
             </div>
             <div className={wheelDlRow}>
               <span className={wheelDlK}>{t("panchanga.wheel_panel.longitude")}</span>

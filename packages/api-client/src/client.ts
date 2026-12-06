@@ -19,7 +19,7 @@ import type {
   ConvertAdToBs,
   ConvertBsToAd,
   DashaSystem,
-  DashaTreeNode,
+  DashaExpandResponse,
   EclipseYearResponse,
   ElementDayResponse,
   ElementInfo,
@@ -82,6 +82,7 @@ import { normalizeLang, type Lang } from "@vedic-patro/domain/locale";
 import type { InstantQuery } from "@vedic-patro/domain/calendar/instant";
 import { rememberCity, type LocalCalendar, type SharedMonthStore } from "@vedic-patro/domain/festivals/local-calendar";
 import { apiErrorFrom, fetchWithTimeout, requestJson } from "./http";
+import { checkResponse } from "./response-shape";
 import { staticCitySearch, staticFestivalYear, staticLiveJson, staticNearestCity } from "./static-data";
 
 // ─── Cache versions ───────────────────────────────────────────────────────────
@@ -161,7 +162,7 @@ export function apiDataBaseUrl(): string {
 }
 
 export function get<T>(path: string): Promise<T> {
-  return current().get<T>(path);
+  return current().get<unknown>(path).then((body) => checkResponse<T>(path, body));
 }
 
 /**
@@ -194,7 +195,8 @@ export const sharedMonthStore: SharedMonthStore = {
 };
 
 /** The app's own answer, or null (no local calendar, switched off, outside its years, or any failure). */
-async function fromLocal<T>(ask: (local: LocalCalendar) => Promise<Record<string, unknown> | null>): Promise<T | null> {
+// `T` is the route's reply type; the engine method answers that route's shape (a union where one method serves several routes).
+async function fromLocal<T>(ask: (local: LocalCalendar) => Promise<object | null>): Promise<T | null> {
   const local = transport?.local;
   if (!local) return null;
   let method = "?";
@@ -291,7 +293,7 @@ export const fetchPanchangaAtTime = (
   const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)$/.exec(datetime.trim());
   if (!m || Number(m[1]) < 1583) return server();
   const jd = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86_400_000 + 2_440_587.5;
-  return fromLocal<PanchangaDay>((l) => l.atTime({ jd, clock: m[4], ayanamsha: options?.ayanamsha }, location)).then(
+  return fromLocal<PanchangaDay>((l) => l.atTime({ jd, clock: m[4]!, ayanamsha: options?.ayanamsha }, location)).then(
     (local) => local ?? server(),
   );
 };
@@ -487,9 +489,8 @@ export const fetchDashaChildren = (
   system: DashaSystem = "vimshottari",
 ) => {
   const params = new URLSearchParams({ lord, start, end, system });
-  type Expanded = { lord: string; system: string; children: DashaTreeNode[] };
-  return fromLocal<Expanded>((l) => l.kundali({ route: "expand", lord, start, end, system })).then(
-    (local) => local ?? get<Expanded>(`/kundali/dasha/expand?${params.toString()}`),
+  return fromLocal<DashaExpandResponse>((l) => l.kundali({ route: "expand", lord, start, end, system })).then(
+    (local) => local ?? get<DashaExpandResponse>(`/kundali/dasha/expand?${params.toString()}`),
   );
 };
 
@@ -1476,12 +1477,6 @@ export const fetchPanchangaAtMidnight = (date: string, era: "bs" | "ad" = "ad", 
           ),
         ).then(relinkDayDetail),
   );
-
-export function timeShort(v: PanchangaDay["sunrise"]): string {
-  if (!v) return "—";
-  if (typeof v === "string") return v.slice(0, 5);
-  return v.local_time_short?.slice(0, 5) ?? "—";
-}
 
 // ─── Rashifal ────────────────────────────────────────────────────────────────
 

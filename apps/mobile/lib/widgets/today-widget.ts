@@ -94,25 +94,25 @@ type Built = {
   panchanga: Record<string, PanchangaRow>;
 };
 
-type Limb = { name?: string; name_ne?: string; end?: string };
+type Limb = { name?: string | null; name_ne?: string | null; end?: string | null };
 /** The fields of `/panchanga/{date}` the widgets read. */
 type PanchangaRow = {
   tithi?: Limb;
   nakshatra?: Limb;
   yoga?: Limb;
   karana?: Limb;
-  paksha?: string;
-  paksha_ne?: string;
-  chandra_rashi?: string;
-  chandra_rashi_ne?: string;
+  paksha?: string | null;
+  paksha_ne?: string | null;
+  chandra_rashi?: string | null;
+  chandra_rashi_ne?: string | null;
   moon?: { rise?: string | null; set?: string | null };
-  ritu?: string;
-  ritu_ne?: string;
+  ritu?: string | null;
+  ritu_ne?: string | null;
 };
 
 const TITHI_ORDER = ["prati", "dwi", "tri", "chatur", "panch", "shash", "sapt", "asht", "nav", "dash", "ekad", "dwad", "trayo", "chaturd"];
 /** 1–30 from the tithi's English name and the paksha (शुक्ल 1–15, कृष्ण 16–30); null if unknown. */
-function tithiNumber(name: string | undefined, paksha: string | undefined): number | null {
+function tithiNumber(name: string | null | undefined, paksha: string | null | undefined): number | null {
   const n = (name ?? "").toLowerCase();
   if (!n) return null;
   if (n.startsWith("purn")) return 15;
@@ -159,7 +159,7 @@ async function gather(timezone: string, location: LocationParams | undefined): P
   dates.forEach((d, i) => {
     const row = day[i];
     if (!row) return;
-    panchanga[d] = row as unknown as PanchangaRow;
+    panchanga[d] = row;
     try {
       const all = buildDayTimePicks(row, d);
       for (const [kind, list] of [["shubh", all.shubh], ["ashubh", all.ashubh]] as const) {

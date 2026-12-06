@@ -4,6 +4,7 @@
  * file is byte for byte what the API would say. Off until an app calls {@link configureStaticData}
  * with a base URL; every miss (no manifest, 404, offline, timeout) falls back to the API.
  */
+import type { DocumentChapterPage, Shloka, VerseDetailKind, VerseDetailPage, VerseWithDocument } from "./documents";
 import type { City, NearestCityResponse } from "./types";
 
 interface StaticManifest {
@@ -299,7 +300,7 @@ export function valueKey(s: string): string {
 // ─── Paged chapters (catalog_documents.rs `chapter_page_conn`) ────────────────
 
 interface ChapterIndex {
-  header: Record<string, unknown>;
+  header: Omit<DocumentChapterPage, "verses" | "next_cursor" | "prev_cursor" | "total">;
   total: number;
   orders: number[];
   labels: (string | null)[];
@@ -357,7 +358,7 @@ export function chapterPageRange(
 }
 
 /** One page of a chapter from its static index and chunks, shaped as the API's paged answer. */
-export async function staticChapterPage<T>(slug: string, chapter: number, req: ChapterPageRequest): Promise<T | null> {
+export async function staticChapterPage(slug: string, chapter: number, req: ChapterPageRequest): Promise<DocumentChapterPage | null> {
   if (!SEGMENT.test(slug) || !Number.isInteger(chapter)) return null;
   if (req.direction && req.direction !== "next" && req.direction !== "prev") return null;
   const dir = `documents/${slug}/${chapter}`;
@@ -367,16 +368,16 @@ export async function staticChapterPage<T>(slug: string, chapter: number, req: C
   if (!range) return null; // the API answers "No such verse"
   const [start, end] = range;
   const positions = Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i);
-  const verses = await itemsAt<unknown>(dir, index.chunk, positions);
+  const verses = await itemsAt<Shloka>(dir, index.chunk, positions);
   if (!verses) return null;
   const empty = positions.length === 0;
   return {
     ...index.header,
     verses,
-    next_cursor: !empty && end < index.total ? index.orders[end - 1] : null,
-    prev_cursor: !empty && start > 0 ? index.orders[start] : null,
+    next_cursor: !empty && end < index.total ? (index.orders[end - 1] ?? null) : null,
+    prev_cursor: !empty && start > 0 ? (index.orders[start] ?? null) : null,
     total: index.total,
-  } as T;
+  };
 }
 
 // ─── Verse details (catalog_documents.rs `verses_with_detail`) ───────────────
@@ -391,11 +392,11 @@ interface DetailIndex {
 const DETAIL_KINDS = new Set(["devata", "rishi", "chhanda", "svara"]);
 
 /** Every verse sharing one detail value, a page at a time, optionally within one document. */
-export async function staticVerseDetailPage<T>(
-  kind: string,
+export async function staticVerseDetailPage(
+  kind: VerseDetailKind,
   value: string,
   { slug, offset = 0, limit = 50 }: { slug?: string; offset?: number; limit?: number },
-): Promise<T | null> {
+): Promise<VerseDetailPage | null> {
   const v = value.trim();
   if (!DETAIL_KINDS.has(kind) || !v || !Number.isInteger(offset) || offset < 0) return null;
   const lim = Math.min(Math.max(Math.trunc(limit), 1), 200);
@@ -404,9 +405,9 @@ export async function staticVerseDetailPage<T>(
   if (!index) return null;
   const all = index.slugs.map((_, i) => i);
   const scoped = slug ? all.filter((i) => index.slugs[i] === slug) : all;
-  const verses = await itemsAt<unknown>(dir, index.chunk, scoped.slice(offset, offset + lim));
+  const verses = await itemsAt<VerseWithDocument>(dir, index.chunk, scoped.slice(offset, offset + lim));
   if (!verses) return null;
-  return { kind, value: v, total: scoped.length, offset, verses } as T;
+  return { kind, value: v, total: scoped.length, offset, verses };
 }
 
 // ─── City search (geography/src/cities.rs `search`) ──────────────────────────

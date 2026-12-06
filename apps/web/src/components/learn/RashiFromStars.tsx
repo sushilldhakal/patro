@@ -90,13 +90,13 @@ function buildFigures(): Figure[] {
   const { stars, figures } = flattenSkyCulture();
   return RASHI_FIGURE_IDS.map((id) => {
     const f = figures.find((g) => g.figure.id === id)!;
-    const lons = f.starIndices.map((i) => norm(stars[i].lon - AYANAMSHA_J2000));
-    const ref = lons[0];
+    const lons = f.starIndices.map((i) => norm(stars[i]!.lon - AYANAMSHA_J2000));
+    const ref = lons[0]!;
     const unwrapped = lons.map((l) => ref + ((l - ref + 540) % 360) - 180);
     return {
       stars: f.starIndices.map((i, k) => {
-        const s = stars[i];
-        const [x, y] = polar(R_ECL + s.lat * LAT_SCALE, lons[k]);
+        const s = stars[i]!;
+        const [x, y] = polar(R_ECL + s.lat * LAT_SCALE, lons[k]!);
         return { x, y, r: Math.max(1.1, 3.6 - 0.55 * s.mag) };
       }),
       links: f.figure.links,
@@ -136,7 +136,7 @@ export function RashiFromStars() {
   /* each step reveals its twelve items one after another */
   const reveal = (k: number, i: number) => {
     const end = STEP_START[k + 1] ?? T_END;
-    return clamp01(((time - STEP_START[k]) / (end - STEP_START[k])) * 12 - i);
+    return clamp01(((time - STEP_START[k]!) / (end - STEP_START[k]!)) * 12 - i);
   };
   const starOp = (i: number) => reveal(0, i);
   const spanOp = (i: number) => reveal(1, i);
@@ -147,7 +147,7 @@ export function RashiFromStars() {
 
   /* the figure step 2 is currently drawing, for the readout */
   const spanIdx = Math.min(11, Math.max(0, Math.ceil(((time - STEP_START[1]) / (STEP_START[2] - STEP_START[1])) * 12) - 1));
-  const spanFig = FIGURES[spanIdx];
+  const spanFig = FIGURES[spanIdx]!;
 
   const ink = "var(--tm-ink)";
   const dim = "var(--tm-ink-dim)";
@@ -158,7 +158,7 @@ export function RashiFromStars() {
 
   const jump = (k: number) => {
     setPlaying(false);
-    setTime(k === 0 ? 0.001 : STEP_START[k] + 0.001);
+    setTime(k === 0 ? 0.001 : STEP_START[k]! + 0.001);
     setPlaying(true);
   };
 
@@ -250,7 +250,7 @@ export function RashiFromStars() {
           return (
             <g key={i} opacity={op * (step >= 2 ? 0.75 : 1)}>
               {f.links.map(([a, b], k) => (
-                <line key={k} x1={f.stars[a].x} y1={f.stars[a].y} x2={f.stars[b].x} y2={f.stars[b].y} stroke={teal} strokeWidth={1} opacity={0.7} />
+                <line key={k} x1={f.stars[a]!.x} y1={f.stars[a]!.y} x2={f.stars[b]!.x} y2={f.stars[b]!.y} stroke={teal} strokeWidth={1} opacity={0.7} />
               ))}
               {f.stars.map((s, k) => (
                 <circle key={k} cx={s.x} cy={s.y} r={s.r} fill={ink} />

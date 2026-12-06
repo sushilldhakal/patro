@@ -17,10 +17,10 @@ import {
   setBundleLoader,
   setLanguage,
   subscribe,
+  type Bundle,
   type Lang,
 } from "./runtime";
 
-type Bundle = Record<string, unknown>;
 
 export function setupI18n({
   bundles,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ComponentRef } from "react";
-import type { ScrollView, View } from "react-native";
+import type { ScrollView } from "react-native";
 import { useIsFocused, usePathname } from "expo-router";
 
 /**
@@ -14,14 +14,19 @@ export function setPageScroller(node: ComponentRef<typeof ScrollView> | null) {
   if (node) scroller = node;
 }
 
-export function scrollViewIntoView(target: ComponentRef<typeof View> | null, offset = 12) {
+/** A view that can say where it sits inside another (`View`'s `measureLayout`). */
+interface Measurable {
+  measureLayout(relativeTo: object | number, onSuccess: (x: number, y: number) => void, onFail?: () => void): void;
+}
+
+export function scrollViewIntoView(target: Measurable | null, offset = 12) {
   const host = scroller;
   if (!host || !target) return;
-  /* measureLayout wants a native ref, not a numeric node handle (newer RN). */
-  const content = (host as unknown as { getInnerViewRef?: () => unknown }).getInnerViewRef?.();
+  /* measureLayout wants a native ref, not a numeric node handle (newer RN); the typings do not list getInnerViewRef. */
+  const content = (host as ComponentRef<typeof ScrollView> & { getInnerViewRef?: () => object | null }).getInnerViewRef?.();
   if (!content) return;
   target.measureLayout(
-    content as Parameters<ComponentRef<typeof View>["measureLayout"]>[0],
+    content,
     (_x, y) => host.scrollTo({ y: Math.max(y - offset, 0), animated: true }),
     () => {},
   );

@@ -16,7 +16,8 @@ const io: SkyIo = {
     throw new Error("the bundled years need no server");
   },
 };
-type Case = { system: string; year: number; month: number; loc: string; response: Record<string, any> };
+type MonthRow = Record<string, unknown> & { date_ad: string; sunrise: string | null; sunset: string | null; moonrise: string | null; moonset: string | null; abhijit?: { start_time: string | null } | null };
+type Case = { system: string; year: number; month: number; loc: string; response: Record<string, unknown> & { calendar: MonthRow[]; location: Record<string, unknown> } };
 const cases = JSON.parse(readFileSync(new URL("./fixtures/month-lite.json", import.meta.url), "utf8")) as Case[];
 
 const minutes = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
@@ -45,11 +46,11 @@ for (const c of cases) {
     assert.ok(got);
     const want = c.response;
     for (const k of Object.keys(want)) if (k !== "calendar") assert.deepEqual(got[k], want[k], `header ${k}`);
-    const rows = got.calendar as Record<string, any>[];
+    const rows = got.calendar as MonthRow[];
     assert.equal(rows.length, want.calendar.length);
     const worst: Record<string, number> = {};
     rows.forEach((row, i) => {
-      const w = want.calendar[i];
+      const w = want.calendar[i]!;
       assert.deepEqual(Object.keys(row), Object.keys(w), `row ${i + 1} keys`);
       for (const k of Object.keys(w)) {
         if (["sunrise", "sunset", "moonrise", "moonset", "moonrise_local", "moonset_local", "abhijit"].includes(k)) continue;
@@ -60,7 +61,7 @@ for (const c of cases) {
       near(row.moonrise, w.moonrise, 3, `${w.date_ad} moonrise`);
       near(row.moonset, w.moonset, 3, `${w.date_ad} moonset`);
       assert.equal(Boolean(row.abhijit), Boolean(w.abhijit), `${w.date_ad} abhijit`);
-      if (w.abhijit) near(row.abhijit.start_time, w.abhijit.start_time, 1, `${w.date_ad} abhijit`);
+      if (w.abhijit) near(row.abhijit?.start_time ?? null, w.abhijit.start_time, 1, `${w.date_ad} abhijit`);
       worst.n = (worst.n ?? 0) + 1;
     });
   });

@@ -208,7 +208,7 @@ export type SuryaFigureProps = {
   /** The play button and slider, from the app that owns the clock. */
   controls: ReactNode;
   /** Website: the element the app watches to play only while it is on screen. */
-  registerRef?: (node: unknown) => void;
+  registerRef?: (node: HTMLElement | null) => void;
 };
 
 /** A Surya Siddhanta reference table: a table on wide screens, an accordion on phones. */
@@ -229,7 +229,7 @@ export type ShlokaCardProps = {
   /** Open the list of every mantra with this देवता / ऋषि / छन्द / स्वर. */
   onDetail?: (kind: VerseDetailKind, value: string) => void;
   /** Website scroll-into-view registration. The app list does not use it. */
-  registerRef?: (node: unknown) => void;
+  registerRef?: (node: HTMLElement | null) => void;
 };
 
 /**
@@ -535,12 +535,21 @@ export type DashaSystemPanelProps = {
   renderGraha: GrahaSlot;
 };
 
+/**
+ * A native view that can say where it sits inside another (React Native's `measureLayout`), named here
+ * without importing React Native: this contract is shared with the website. `relativeTo` is the app's
+ * scroller's inner view (a native ref, or an old numeric node handle).
+ */
+export interface MeasurableNode {
+  measureLayout(relativeTo: object | number, onSuccess: (x: number, y: number) => void, onFail?: () => void): void;
+}
+
 export type ShantiVidhiPanelProps = {
   grahaShanti?: GrahaShantiRecommendation;
   isError?: boolean;
   renderGraha: GrahaSlot;
   /** App scroll helper. The website scrolls the detail block itself. */
-  scrollIntoView?: (node: unknown) => void;
+  scrollIntoView?: (node: MeasurableNode | null) => void;
 };
 
 export type BhavaDetailDialogProps = {

@@ -3,6 +3,7 @@
  * `/planetary/positions`, `/kundali/vimshottari`, `/kundali/dasha/expand`. Each takes the birth
  * instant as a Julian Day (UT) and the place it is read at, and answers the server's shape.
  */
+import type { DayLagna, KundaliMilanResponse, KundaliResponse, MoonPhase, PlanetBlock, ResponseLocation, ShadbalaResponse, VimshottariResponse } from "../../api-types";
 import type { Sky } from "../../astronomy/sky";
 import { instantLagna, planetsWithExtras } from "../../panchanga/engine/at-time";
 import { moonPhase } from "../../panchanga/engine/blocks";
@@ -17,7 +18,20 @@ import { shadbala } from "./shadbala-engine";
 import { kundaliMilan, type MilanPartner } from "./milan-engine";
 import { parseIso, usFromJd, vimshottariPayload } from "./vimshottari-engine";
 
-type Json = Record<string, unknown>;
+/** The era a request was written in and its language, echoed only when it named one. */
+type EraEcho = { era?: string; language?: string };
+
+/** `/planetary/positions`. */
+export interface PlanetaryPositionsPayload extends EraEcho {
+  planets: Record<string, PlanetBlock>;
+  lagna: DayLagna;
+  moon_phase: MoonPhase;
+  anchor: "instant";
+  computed_at: string;
+  ayanamsha: string;
+  location: ResponseLocation;
+  query_instant: string;
+}
 /** Where the chart is read: the place block the server echoes. */
 export type KundaliPlace = Omit<DayInput, "year" | "month" | "day">;
 /** The era the request was written in, echoed with its language as the server does. */
@@ -71,11 +85,11 @@ export function momentJd(q: KundaliMoment, timeZone: string): number | null {
 }
 
 const ayanamshaKey = (sky: Sky) => (sky.system === "surya" ? "surya_siddhanta" : "lahiri");
-const echo = (q: KundaliEcho): Json => (q.era ? { era: q.era, language: q.language ?? eraLanguage(q.era) } : {});
+const echo = (q: KundaliEcho): EraEcho => (q.era ? { era: q.era, language: q.language ?? eraLanguage(q.era) } : {});
 const placeBlock = (place: KundaliPlace) => locationBlock({ ...place, year: 0, month: 0, day: 0 } as DayInput);
 
 /** `/planetary/positions`: the nine grahas and the lagna at an instant. */
-export function planetaryPositions(sky: Sky, jd: number, place: KundaliPlace, q: KundaliEcho = {}): Json | null {
+export function planetaryPositions(sky: Sky, jd: number, place: KundaliPlace, q: KundaliEcho = {}): PlanetaryPositionsPayload | null {
   const lagna = instantLagna(sky, jd, place.latitude, place.longitude);
   if (!lagna) return null;
   return {
@@ -92,7 +106,7 @@ export function planetaryPositions(sky: Sky, jd: number, place: KundaliPlace, q:
 }
 
 /** `/kundali/vimshottari`: the mahadasha sequence from the birth Moon (`cycles` 1 to 3). */
-export function vimshottari(sky: Sky, jd: number, place: KundaliPlace, cycles: number, q: KundaliEcho = {}): Json | null {
+export function vimshottari(sky: Sky, jd: number, place: KundaliPlace, cycles: number, q: KundaliEcho = {}): (VimshottariResponse & EraEcho) | null {
   if (!Number.isInteger(cycles) || cycles < 1 || cycles > 3) return null;
   // A dasha date moves ~1.8 h per arcsecond of Moon: read the text's own formula, not the fitted sky.
   const p = sky.system === "surya" ? null : sky.positionsAt(jd, 2, false);
@@ -100,16 +114,16 @@ export function vimshottari(sky: Sky, jd: number, place: KundaliPlace, cycles: n
   const moon = p ? p.longitude[1] : suryaLongitude("moon", jd);
   return {
     ayanamsha: "surya_siddhanta",
-    moon_longitude: pyRound(moon, 6),
+    moon_longitude: pyRound(moon!, 6),
     location: placeBlock(place),
     query_instant: wallIn(jd, place.timeZone).iso,
-    ...vimshottariPayload(moon, usFromJd(jd), cycles),
+    ...vimshottariPayload(moon!, usFromJd(jd), cycles),
     ...echo(q),
   };
 }
 
 /** `/shadbala`: sixfold strength at an instant. */
-export function shadbalaRoute(sky: Sky, jd: number, place: KundaliPlace, q: KundaliEcho = {}): Json | null {
+export function shadbalaRoute(sky: Sky, jd: number, place: KundaliPlace, q: KundaliEcho = {}): (ShadbalaResponse & EraEcho) | null {
   const payload = shadbala(sky, jd, place);
   return payload && { ...payload, location: placeBlock(place), query_instant: wallIn(jd, place.timeZone).iso, ...echo(q) };
 }
@@ -123,7 +137,7 @@ export interface MilanPerson {
 }
 
 /** `/kundali/milan`: Ashtakoota of two births, or null for the server. */
-export function milanRoute(sky: Sky, boy: MilanPerson, girl: MilanPerson, lang = "ne"): Json | null {
+export function milanRoute(sky: Sky, boy: MilanPerson, girl: MilanPerson, lang = "ne"): KundaliMilanResponse | null {
   const partner = (p: MilanPerson): MilanPartner | null => {
     const tz = p.timezone || "Asia/Kathmandu";
     const inNepal = p.lat !== undefined && p.lon !== undefined && p.lat >= 26.35 && p.lat <= 30.45 && p.lon >= 80.05 && p.lon <= 88.2;
@@ -140,20 +154,19 @@ export function milanRoute(sky: Sky, boy: MilanPerson, girl: MilanPerson, lang =
 }
 
 /** `/kundali/{date}?era=bs|ad`: the grahas at sunrise of a civil day (from the earlier device port). */
-export function kundaliDayRoute(sky: Sky, place: KundaliPlace, dateKey: string, era: string, q: KundaliEcho = {}): Json | null {
+export function kundaliDayRoute(sky: Sky, place: KundaliPlace, dateKey: string, era: string, q: KundaliEcho = {}): (KundaliResponse & EraEcho) | null {
   const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(dateKey);
   if (!m || (era !== "bs" && era !== "ad")) return null;
-  const jdn = era === "bs" ? bsToJdn(+m[1], +m[2], +m[3]) : civilJdn(+m[1], +m[2], +m[3]);
+  const jdn = era === "bs" ? bsToJdn(+m[1]!, +m[2]!, +m[3]!) : civilJdn(+m[1]!, +m[2]!, +m[3]!);
   if (jdn === null) return null;
   const c = civilFromJdn(jdn);
-  if (era === "ad" && (c.month !== +m[2] || c.day !== +m[3])) return null;
+  if (era === "ad" && (c.month !== +m[2]! || c.day !== +m[3]!)) return null;
   const day = buildDay(sky, { ...place, year: c.year, month: c.month, day: c.day });
   if (!day) return null;
-  const rows = (day.planets ?? {}) as Record<string, Json>;
-  const planets: Json = {};
-  for (const [name, pos] of Object.entries(rows)) planets[name] = `${String(pos.rashi_name ?? "")} ${pyMod(Number(pos.longitude ?? 0), 30).toFixed(1)}°`;
-  const bs = day.bs_date as Json;
-  const pad = (n: unknown) => String(n).padStart(2, "0");
+  const planets: Record<string, string> = {};
+  for (const [name, pos] of Object.entries(day.planets ?? {})) planets[name] = `${pos.rashi_name ?? ""} ${pyMod(pos.longitude ?? 0, 30).toFixed(1)}°`;
+  const bs = day.bs_date!;
+  const pad = (n: number) => String(n).padStart(2, "0");
   return {
     date_bs: `${bs.year}-${pad(bs.month)}-${pad(bs.day)}`,
     date_ad: `${String(c.year).padStart(4, "0")}-${pad(c.month)}-${pad(c.day)}`,

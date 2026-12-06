@@ -5,6 +5,12 @@
  *
  * Three parts read "now" (which dashas to show, how many cycles, Saturn's transit): the caller passes it.
  */
+import type {
+  AshtakavargaData, AshtakavargaSignRow, BhavaBalaData, BhavaBalaHouse, DmsParts, GhadiPalaVipala, JanmaAvakahadaData, KundaliBirthMeta,
+  KundaliDetailResponse, PanchangaDay, ReportHeader, ShadbalaResponse, ReportRecord, Upagraha, UpagrahaDetailRow, VargaChartEntry, VargaCharts, VimshopakaData,
+  VimshopakaGrade,
+} from "../../api-types";
+import type { GrahaDignity, GrahaRelation } from "../../vocabulary";
 import type { Sky } from "../../astronomy/sky";
 import { castAshtakavarga } from "../rashifal/engine";
 import { atTimeResponse } from "../../panchanga/engine/at-time";
@@ -28,10 +34,10 @@ import { dashaTrees, usFromJd, VIMSHOTTARI, vimshottariTimeline } from "./vimsho
 import { iterReport } from "./report-engine";
 import { fullYogaCatalog, yogasApi } from "./yogas-engine";
 
-type Json = Record<string, unknown>;
+type EraEcho = { era?: string; language?: string };
 const NAK_LORD = VIMSHOTTARI.keys as readonly GrahaKey[];
 
-function dmsParts(longitude: number): Json {
+function dmsParts(longitude: number): DmsParts {
   const lon = pyMod(longitude, 360);
   const rashi = pyInt(pyFloorDiv(lon, 30)) + 1;
   const d = pyMod(lon, 30);
@@ -53,40 +59,40 @@ function kpSubLord(longitude: number): GrahaKey {
   let cumulative = 0;
   for (let i = 0; i < 9; i += 1) {
     const k = (start + i) % 9;
-    cumulative += VIMSHOTTARI.years[k];
-    if (elapsed < cumulative) return NAK_LORD[k];
+    cumulative += VIMSHOTTARI.years[k]!;
+    if (elapsed < cumulative) return NAK_LORD[k]!;
   }
-  return NAK_LORD[start];
+  return NAK_LORD[start]!;
 }
 
-function dignityApi(g: GrahaKey, longitude: number, vr: number, division: number): string | null {
+function dignityApi(g: GrahaKey, longitude: number, vr: number, division: number): GrahaDignity | null {
   if (EXALT_SIGN[g] === undefined) return null;
   const raw = division === 1 ? dignity(g, longitude) : dignity(g, (vr - 1) * 30 + 1);
   return raw === "friend" ? "friend_house" : raw === "enemy" ? "enemy_house" : raw === "neutral" ? "neutral_house" : raw;
 }
-function relation(g: GrahaKey, owner: GrahaKey): string | null {
+function relation(g: GrahaKey, owner: GrahaKey): GrahaRelation | null {
   if (EXALT_SIGN[g] === undefined) return null;
   return g === owner ? "self" : FRIENDS[g].includes(owner) ? "friend" : ENEMIES[g].includes(owner) ? "enemy" : "neutral";
 }
 
-function vargaCharts(lagnaLon: number, planets: RawPlanet[]): Json {
-  const points: [GrahaKey | null, number, boolean][] = [[null, lagnaLon, false], ...ALL.map((g, i): [GrahaKey, number, boolean] => [g, planets[i].longitude, planets[i].retrograde])];
+function vargaCharts(lagnaLon: number, planets: RawPlanet[]): VargaCharts {
+  const points: [GrahaKey | null, number, boolean][] = [[null, lagnaLon, false], ...ALL.map((g, i): [GrahaKey, number, boolean] => [g, planets[i]!.longitude, planets[i]!.retrograde])];
   const key = (g: GrahaKey | null) => g ?? "lagna";
-  const entries: Json = {};
+  const entries: Record<string, VargaChartEntry[]> = {};
   for (const division of VARGA_DIVISIONS) {
-    entries[String(division)] = points.map(([g, lon, retro]) => {
+    entries[String(division)] = points.map(([g, lon, retro]): VargaChartEntry => {
       const vr = vargaRashi(division, lon);
       const [nak, pada] = nakshatraOf(lon);
-      const owner = SIGN_LORD[vr - 1];
+      const owner = SIGN_LORD[vr - 1]!;
       return {
-        key: key(g), vargaRashi: vr, dms: dmsParts(lon), nakshatraIndex: nak, pada, nakshatraLord: NAK_LORD[nak % 9], subLord: kpSubLord(lon), ownerKey: owner,
+        key: key(g), vargaRashi: vr, dms: dmsParts(lon), nakshatraIndex: nak, pada, nakshatraLord: NAK_LORD[nak % 9]!, subLord: kpSubLord(lon), ownerKey: owner,
         relation: g ? relation(g, owner) : null, dignity: g ? dignityApi(g, lon, vr, division) : null, retrograde: g !== null && retro,
       };
     });
   }
-  const pointMap: Json = {};
+  const pointMap: VargaCharts["points"] = {};
   for (const [g, lon, retro] of points) pointMap[key(g)] = retro ? { longitude: lon, retrograde: true } : { longitude: lon };
-  const owned: Json = {};
+  const owned: Record<string, number[]> = {};
   for (const g of ALL) owned[g] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((r) => SIGN_LORD[r - 1] === g);
   return { divisions: VARGA_DIVISIONS, points: pointMap, entries, ownedRashis: owned };
 }
@@ -111,27 +117,26 @@ function digBala(house: number, madhya: number): number {
 }
 const sbBenefic = (g: GrahaKey) => g === "moon" || g === "mercury" || g === "jupiter" || g === "venus";
 
-function bhavaBala(lagnaLon: number, lons: number[], sb: Json): Json {
-  const rows = (sb.planets as Json[]) ?? [];
-  const virupas = (g: GrahaKey) => (rows.find((r) => r.key === g)?.total_virupas as number) ?? 0;
+function bhavaBala(lagnaLon: number, lons: number[], sb: ShadbalaResponse): BhavaBalaData {
+  const virupas = (g: GrahaKey) => sb.planets.find((r) => r.key === g)?.total_virupas ?? 0;
   const norm = (x: number) => pyMod(x, 360);
-  const houses: Json[] = [];
+  const houses: BhavaBalaHouse[] = [];
   for (let house = 1; house <= 12; house += 1) {
     const madhya = norm(lagnaLon + (house - 1) * 30);
     const sign = pyInt(pyFloorDiv(madhya, 30)) % 12;
-    const lord = SIGN_LORD[sign];
+    const lord = SIGN_LORD[sign]!;
     const bhavadhipati = virupas(lord);
     const disha = digBala(house, madhya);
     let drishtiBase = 0;
     for (const g of SEVEN) {
-      const d = drishti(g, norm(madhya - lons[ALL.indexOf(g)]));
+      const d = drishti(g, norm(madhya - lons[ALL.indexOf(g)]!));
       drishtiBase += sbBenefic(g) ? d : -d;
     }
     let special = 0;
     const qualifiers: GrahaKey[] = [lord];
     for (const g of ["jupiter", "venus", "mercury"] as GrahaKey[]) if (!qualifiers.includes(g)) qualifiers.push(g);
     for (const g of qualifiers) {
-      const lon = lons[ALL.indexOf(g)];
+      const lon = lons[ALL.indexOf(g)]!;
       special += pyInt(pyFloorDiv(norm(lon), 30)) === sign ? 60 : drishti(g, norm(madhya - lon));
     }
     const drishtiTotal = drishtiBase + special;
@@ -142,25 +147,25 @@ function bhavaBala(lagnaLon: number, lons: number[], sb: Json): Json {
       totalPinda: pyRound(total, 2), rupas: pyRound(total / 60, 2), percent: pyRound((total / 500) * 100, 2),
     });
   }
-  const pinda = (i: number) => houses[i].totalPinda as number;
+  const pinda = (i: number) => houses[i]!.totalPinda;
   let strongest = 0;
   let weakest = 0;
   for (let i = 1; i < 12; i += 1) {
     if (pinda(i) > pinda(strongest)) strongest = i;
     if (pinda(i) < pinda(weakest)) weakest = i;
   }
-  const rulership: Json = {};
+  const rulership: Record<string, number> = {};
   for (const g of SEVEN) {
-    const ruled = houses.filter((h) => h.lordKey === g).map((h) => h.percent as number);
+    const ruled = houses.filter((h) => h.lordKey === g).map((h) => h.percent);
     if (ruled.length) rulership[g] = pyRound(ruled.reduce((a, b) => a + b, 0) / ruled.length, 2);
   }
-  const bhavaPercent: Json = {};
+  const bhavaPercent: NonNullable<BhavaBalaData["planetBhavaPercent"]> = {};
   for (const g of SEVEN) {
-    const off = norm(lons[ALL.indexOf(g)] - lagnaLon + 15);
+    const off = norm(lons[ALL.indexOf(g)]! - lagnaLon + 15);
     const signed = pyMod(off, 30) - 15;
     bhavaPercent[g] = { house: pyInt(pyFloorDiv(off, 30)) + 1, offsetFromMadhya: pyRound(signed, 4), percent: pyRound(Math.max(0, (1 - Math.abs(signed) / 15) * 100), 2) };
   }
-  return { houses, strongest: houses[strongest], weakest: houses[weakest], rulershipPercent: rulership, referenceVirupas: 500, planetBhavaPercent: bhavaPercent };
+  return { houses, strongest: houses[strongest]!, weakest: houses[weakest]!, rulershipPercent: rulership, referenceVirupas: 500, planetBhavaPercent: bhavaPercent };
 }
 
 // ── Vimshopaka ──
@@ -171,28 +176,28 @@ const CLASSIFICATIONS: [string, string, string, [number, number][]][] = [
   ["shodashavarga", "Shodashavarga (16)", "षोडशवर्ग (१६)", [[1, 3.5], [2, 1], [3, 1], [4, 0.5], [7, 0.5], [9, 3], [10, 0.5], [12, 0.5], [16, 2], [20, 0.5], [24, 0.5], [27, 0.5], [30, 1], [40, 0.5], [45, 0.5], [60, 4]]],
 ];
 const EXALT_DEG: Record<string, number> = { sun: 10, moon: 33, mars: 298, mercury: 165, jupiter: 95, venus: 357 };
-function vimshopaka(lons: number[]): Json {
+function vimshopaka(lons: number[]): VimshopakaData {
   const d1 = lons.map(signOf);
   const vishwa = (p: GrahaKey, sign: number) => {
-    const lord = SIGN_LORD[sign];
+    const lord = SIGN_LORD[sign]!;
     const exalt = signOf(EXALT_DEG[p] ?? 200);
     if (lord === p || sign === exalt) return 20;
     if (sign === (exalt + 6) % 12) return 0;
     const score = naturalRel(p, lord) + temporalRel(p, lord, d1);
     return score === 2 ? 18 : score === 1 ? 15 : score === 0 ? 10 : score === -1 ? 7 : 5;
   };
-  const grade = (s: number) => (s >= 15 ? "full" : s >= 10 ? "mediocre" : s >= 5 ? "little" : "incapable");
+  const grade = (s: number): VimshopakaGrade => (s >= 15 ? "full" : s >= 10 ? "mediocre" : s >= 5 ? "little" : "incapable");
   const NE7: Record<string, string> = { sun: "सूर्य", moon: "चन्द्र", mars: "मंगल", mercury: "बुध", jupiter: "बृहस्पति", venus: "शुक्र", saturn: "शनि" };
   return {
     classifications: CLASSIFICATIONS.map(([key, label, labelNe, table]) => ({ key, label, label_ne: labelNe, divisions: table.map(([d]) => d) })),
     planets: SEVEN.map((p) => {
-      const scores: Json = {};
+      const scores: VimshopakaData["planets"][number]["scores"] = {};
       for (const [key, , , table] of CLASSIFICATIONS) {
         let total = 0;
-        for (const [division, points] of table) total += (points * vishwa(p, vargaRashi(division, lons[ALL.indexOf(p)]) - 1)) / 20;
+        for (const [division, points] of table) total += (points * vishwa(p, vargaRashi(division, lons[ALL.indexOf(p)]!) - 1)) / 20;
         scores[key] = { score: pyRound(total, 2), grade: grade(total) };
       }
-      return { key: p, name: EN[p], name_ne: NE7[p], scores };
+      return { key: p, name: EN[p], name_ne: NE7[p]!, scores };
     }),
     max_score: 20,
     method: "Vimshopaka Bala (Parashari, 20-point varga strength)",
@@ -201,56 +206,55 @@ function vimshopaka(lons: number[]): Json {
 
 // ── Avakahada and birth facts ──
 const bi = (ne: string, en: string) => ({ ne, en });
-function avakahada(moonLon: number, moonRashi: number, lagnaRashi: number): Json {
+function avakahada(moonLon: number, moonRashi: number, lagnaRashi: number): JanmaAvakahadaData {
   const [nak, pada] = nakshatraOf(moonLon);
-  const [nameNe, nameEn, aksharas, charan, yoni, gana] = A.AVAKAHADA[nak];
+  const [nameNe, nameEn, aksharas, charan, yoni, gana] = A.AVAKAHADA[nak]!;
   const pi = Math.min(Math.max(pada, 1), 4) - 1;
-  const varna = (charan[pi] - 1) % 4;
+  const varna = (charan[pi]! - 1) % 4;
   const bhava = ((moonRashi + 12 - lagnaRashi) % 12) + 1;
   const rashiPaya = [1, 6, 11].includes(bhava) ? 0 : [2, 5, 9].includes(bhava) ? 1 : [3, 7, 10].includes(bhava) ? 2 : 3;
-  const np = A.NAKSHATRA_PAYA[nak] as number;
+  const np = A.NAKSHATRA_PAYA[nak]!;
   const yunja = nak < 9 ? 0 : nak < 18 ? 1 : 2;
   const [ganaNe, ganaEn] = gana === "देव" ? ["देव", "Deva"] : gana === "नर" ? ["मनुष्य", "Manushya"] : ["राक्षस", "Rakshasa"];
   return {
     nakshatra: bi(nameNe, nameEn), nakshatraIndex: nak, pada,
-    rashiPaya: bi(A.PAYA_NE[rashiPaya] as string, A.PAYA_EN[rashiPaya] as string),
-    nakshatraPaya: bi(A.PAYA_NE[np] as string, A.PAYA_EN[np] as string),
-    tattva: bi(A.ELEM_NE[(moonRashi - 1) % 4] as string, A.ELEM_EN[(moonRashi - 1) % 4] as string),
-    yunja: bi(A.YUNJA_NE[yunja] as string, A.YUNJA_EN[yunja] as string),
-    vashya: bi(A.VASHYA_NE[moonRashi - 1] as string, A.VASHYA_EN[moonRashi - 1] as string),
-    tara: bi(A.TARA_NE[nak % 9] as string, A.TARA_EN[nak % 9] as string),
+    rashiPaya: bi(A.PAYA_NE[rashiPaya]!, A.PAYA_EN[rashiPaya]!),
+    nakshatraPaya: bi(A.PAYA_NE[np]!, A.PAYA_EN[np]!),
+    tattva: bi(A.ELEM_NE[(moonRashi - 1) % 4]!, A.ELEM_EN[(moonRashi - 1) % 4]!),
+    yunja: bi(A.YUNJA_NE[yunja]!, A.YUNJA_EN[yunja]!),
+    vashya: bi(A.VASHYA_NE[moonRashi - 1]!, A.VASHYA_EN[moonRashi - 1]!),
+    tara: bi(A.TARA_NE[nak % 9]!, A.TARA_EN[nak % 9]!),
     gana: bi(ganaNe, ganaEn),
-    akshara: bi(aksharas[pi], aksharas[pi]),
-    nadi: bi(A.NADI_NE[nak % 3] as string, A.NADI_EN[nak % 3] as string),
-    asana: bi(A.ASANA_NE[pi] as string, A.ASANA_EN[pi] as string),
+    akshara: bi(aksharas[pi]!, aksharas[pi]!),
+    nadi: bi(A.NADI_NE[nak % 3]!, A.NADI_EN[nak % 3]!),
+    asana: bi(A.ASANA_NE[pi]!, A.ASANA_EN[pi]!),
     yoni: bi(yoni, yoni),
-    jati: bi(A.VARNA_NE[varna] as string, A.VARNA_EN[varna] as string),
+    jati: bi(A.VARNA_NE[varna]!, A.VARNA_EN[varna]!),
   };
 }
-function ghadi(totalSeconds: number): Json {
+function ghadi(totalSeconds: number): GhadiPalaVipala {
   const remaining = pyMod(totalSeconds, 1440);
   return { ghadi: pyInt(pyFloorDiv(totalSeconds, 1440)), pala: pyInt(pyFloorDiv(remaining, 24)), vipala: pyInt(pyMod(remaining, 24) * (60 / 24)) };
 }
-function belaantarMinutes(panchanga: Json): number {
-  const detail = (panchanga.detail as Json) ?? {};
-  const sc = (detail.solar_corrections ?? panchanga.solar_corrections) as Json | undefined;
-  const block = sc?.belaantar as Json | undefined;
+function belaantarMinutes(panchanga: PanchangaDay): number {
+  const sc = panchanga.detail?.solar_corrections ?? panchanga.solar_corrections;
+  const block = sc?.belaantar;
   if (!block || !Object.keys(block).length) return 0;
-  const total = ((block.minutes as number) ?? 0) + ((block.seconds as number) ?? 0) / 60;
+  const total = (block.minutes ?? 0) + (block.seconds ?? 0) / 60;
   return block.sign === "rin" ? -total : total;
 }
-const clockMinutes = (clock: unknown): number | null => {
+const clockMinutes = (clock: string | null | undefined): number | null => {
   if (typeof clock !== "string") return null;
   const [h, m] = clock.trim().split(":").map(Number);
-  return Number.isInteger(h) && Number.isInteger(m) ? h * 60 + m : null;
+  return Number.isInteger(h) && Number.isInteger(m) ? h! * 60 + m! : null;
 };
 const CHOGHADIYA_EN: Record<string, string> = { उद्वेग: "Udvega", चर: "Chara", लाभ: "Labha", अमृत: "Amrita", काल: "Kala", शुभ: "Shubha", रोग: "Roga" };
 /**
  * `_choghadiya_at_birth`. The server reads the weekday from `panchanga.vaara`, which the at-time block
  * does not have, so it always lays out Sunday's choghadiya; the device reads the birth day's own weekday.
  */
-function choghadiyaAtBirth(panchanga: Json, birthClock: string): Json | null {
-  const sun = (panchanga.sun as Json) ?? {};
+function choghadiyaAtBirth(panchanga: PanchangaDay, birthClock: string): KundaliBirthMeta["choghadiyaAtBirth"] {
+  const sun = panchanga.sun ?? {};
   const sr = clockMinutes(sun.sunrise);
   const ss = clockMinutes(sun.sunset);
   const birth = clockMinutes(birthClock);
@@ -258,21 +262,21 @@ function choghadiyaAtBirth(panchanga: Json, birthClock: string): Json | null {
   let dayG = (ss - sr) / 24;
   while (dayG < 0) dayG += 60;
   dayG = Math.min(dayG, 60);
-  const vaara = (((panchanga.detail as Json)?.vaara as Json)?.number as number) ?? 0;
+  const vaara = panchanga.detail?.vaara?.number ?? 0;
   let g = (birth - sr) / 24;
   while (g < 0) g += 60;
   g = Math.min(g, 60);
-  const seg = choghadiya(dayG, vaara).find((x) => (x.start_g as number) <= g && g < (x.end_g as number));
+  const seg = choghadiya(dayG, vaara).find((x) => x.start_g <= g && g < x.end_g);
   if (!seg) return null;
-  const nameNe = seg.name_ne as string;
+  const nameNe = seg.name_ne;
   const bad = Boolean(seg.bad);
   return { nameNe, nameEn: CHOGHADIYA_EN[nameNe] ?? null, quality: bad ? "अशुभ" : ["लाभ", "अमृत", "शुभ"].includes(nameNe) ? "शुभ" : "सामान्य", bad };
 }
-const upagrahas = (rows: Json[]) =>
+const upagrahas = (rows: Upagraha[]): UpagrahaDetailRow[] =>
   rows.map((row) => {
-    const lon = (row.longitude as number) ?? 0;
+    const lon = row.longitude;
     const [nak, pada] = nakshatraOf(lon);
-    return { key: row.key, name: row.name ?? null, name_ne: row.name_ne ?? null, longitude: lon, dms: dmsParts(lon), nakshatraIndex: nak, pada, nakshatraLord: NAK_LORD[nak % 9] };
+    return { key: row.key, name: row.name, name_ne: row.name_ne, longitude: lon, dms: dmsParts(lon), nakshatraIndex: nak, pada, nakshatraLord: NAK_LORD[nak % 9]! };
   });
 
 // ── Ashtakavarga ──
@@ -284,11 +288,11 @@ const GRAHAMANA = [5, 5, 8, 5, 10, 7, 5];
 function reduce(bav: number[], occupied: boolean[]): number[] {
   const out = [...bav];
   for (const group of TRIKONAS) {
-    const low = Math.min(...group.map((i) => out[i]));
-    for (const i of group) out[i] -= low;
+    const low = Math.min(...group.map((i) => out[i]!));
+    for (const i of group) out[i]! -= low;
   }
   for (const [a, b] of EKADHIPATYA) {
-    const [va, vb] = [out[a], out[b]];
+    const [va, vb] = [out[a]!, out[b]!];
     if (occupied[a] && occupied[b]) continue;
     if (!occupied[a] && !occupied[b]) {
       const v = va === vb ? 0 : Math.min(va, vb);
@@ -299,7 +303,7 @@ function reduce(bav: number[], occupied: boolean[]): number[] {
   }
   return out;
 }
-function ashtakavargaPayload(grahaLons: number[], lagnaLon: number): Json {
+function ashtakavargaPayload(grahaLons: number[], lagnaLon: number): AshtakavargaData {
   const signs = grahaLons.map(signOf);
   const lagnaSign = signOf(lagnaLon);
   const cast = castAshtakavarga(signs, lagnaSign);
@@ -308,19 +312,19 @@ function ashtakavargaPayload(grahaLons: number[], lagnaLon: number): Json {
   for (const s of signs) occupied[s] = true;
   const reduced = raw.map((r) => reduce(r, occupied));
   const rows = (table: number[][]) =>
-    Array.from({ length: 12 }, (_, sign) => ({
-      rashi: sign + 1, rashiEn: RASHI_NAMES[sign], rashiNe: RASHI_NAMES_NE[sign],
-      bindus: Object.fromEntries(CONTRIBUTORS.map((name, t) => [name, table[t][sign]])),
-      sarvashtaka: table.slice(1).reduce((a, t) => a + t[sign], 0),
+    Array.from({ length: 12 }, (_, sign): AshtakavargaSignRow => ({
+      rashi: sign + 1, rashiEn: RASHI_NAMES[sign]!, rashiNe: RASHI_NAMES_NE[sign]!,
+      bindus: Object.fromEntries(CONTRIBUTORS.map((name, t) => [name, table[t]![sign]!])),
+      sarvashtaka: table.slice(1).reduce((a, t) => a + t[sign]!, 0),
     }));
   const shodhya = CONTRIBUTORS.map((name, t) => {
-    const red = reduced[t];
-    const rashiPinda = red.reduce((a, v, s) => a + v * RASIMANA[s], 0);
-    const grahaPinda = red.reduce((a, v, s) => a + v * signs.reduce((x, gs, g) => x + (gs === s ? GRAHAMANA[g] : 0), 0), 0);
+    const red = reduced[t]!;
+    const rashiPinda = red.reduce((a, v, s) => a + v * RASIMANA[s]!, 0);
+    const grahaPinda = red.reduce((a, v, s) => a + v * signs.reduce((x, gs, g) => x + (gs === s ? GRAHAMANA[g] : 0)!, 0), 0);
     return { target: name, rashiPinda, grahaPinda, shodhyaPinda: rashiPinda + grahaPinda };
   });
-  const signMap: Json = { lagna: lagnaSign + 1 };
-  CONTRIBUTORS.slice(1).forEach((name, g) => (signMap[name] = signs[g] + 1));
+  const signMap: Record<string, number> = { lagna: lagnaSign + 1 };
+  CONTRIBUTORS.slice(1).forEach((name, g) => (signMap[name] = signs[g]! + 1));
   return { raw: rows(raw), reduced: rows(reduced), shodhyaPinda: shodhya, signs: signMap };
 }
 
@@ -331,7 +335,7 @@ export function kundaliDetail(
   place: Omit<DayInput, "year" | "month" | "day">,
   nowJd: number,
   q: { era?: string; language?: string; date?: string } = {},
-): Json | null {
+): (KundaliDetailResponse & EraEcho) | null {
   const zone = place.timeZone;
   const local = wallIn(jd, zone);
   const civil = civilFromJdn(local.jdn);
@@ -339,27 +343,27 @@ export function kundaliDetail(
   if (!panchanga) return null;
   // A moment named by era parts echoes them as `date` (YYYY-MM-DD in that era).
   if (q.date) panchanga.date = q.date;
-  const detail = panchanga.detail as Json;
-  const table = detail.planets as Record<string, Json>;
-  const lagnaLon = ((detail.instant_lagna as Json)?.longitude as number) ?? 0;
+  const detail = panchanga.detail;
+  const table = detail?.planets ?? {};
+  const lagnaLon = detail?.instant_lagna?.longitude ?? 0;
   const lagnaRashi = signOf(lagnaLon) + 1;
-  const raw: RawPlanet[] = ALL.map((g) => ({ longitude: (table[g]?.longitude as number) ?? 0, retrograde: Boolean(table[g]?.is_retrograde ?? table[g]?.retrograde) }));
+  const raw: RawPlanet[] = ALL.map((g) => ({ longitude: table[g]?.longitude ?? 0, retrograde: Boolean(table[g]?.is_retrograde) }));
   const lons = raw.map((r) => r.longitude);
   const sb = shadbala(sky, jd, place);
   if (!sb) return null;
-  const moonLon = lons[1];
-  const sunLon = lons[0];
+  const moonLon = lons[1]!;
+  const sunLon = lons[0]!;
   const nowUs = usFromJd(nowJd);
   // A dasha date moves ~1.8 h per arcsecond of Moon: the text's own formula, not the fitted sky.
-  const trees = dashaTrees(sky.system === "surya" ? suryaLongitude("moon", jd) : moonLon, usFromJd(jd), nowUs);
+  const trees = dashaTrees((sky.system === "surya" ? suryaLongitude("moon", jd) : moonLon)!, usFromJd(jd), nowUs);
 
   // The vedic day: sunrise to sunrise, the previous one when the birth is before today's sunrise.
   let times = dayTimes(sky, local.jdn, place);
   if (times && jd < times.sunrise) times = dayTimes(sky, local.jdn - 1, place);
   if (!times) return null;
   const isDay = times.sunrise <= jd && jd < times.sunset;
-  const rows = (detail.upagrahas as Json[]) ?? [];
-  const upLon = (key: string) => (rows.find((r) => r.key === key)?.longitude as number | undefined) ?? null;
+  const rows = detail?.upagrahas ?? [];
+  const upLon = (key: string) => rows.find((r) => r.key === key)?.longitude ?? null;
   const chart = buildChart(raw, { lagnaLon, shadbala: shadbalaFacts(sb), timeline: trees.timeline, now: nowUs, isDay, gulikaLon: upLon("gulika"), mandiLon: upLon("mandi") });
 
   const birthClock = local.hm;
@@ -368,15 +372,16 @@ export function kundaliDetail(
   const correction = belaantarMinutes(panchanga);
   const corrected = Math.max(0, delta - correction * 60);
   const [moonNak, moonPada] = nakshatraOf(moonLon);
-  const yogaIndex = (((panchanga.yoga as Json)?.number as number) ?? 1) - 1;
-  const yuddha = sb.yuddha && Object.keys(sb.yuddha as Json).length ? sb.yuddha : { wars: [], byPlanet: {} };
-  const combustion: Json = {};
+  const yogaBlock = panchanga.yoga;
+  const yogaIndex = ((yogaBlock && "number" in yogaBlock ? yogaBlock.number : undefined) ?? 1) - 1;
+  const yuddha = sb.yuddha ?? { wars: [], byPlanet: {} };
+  const combustion: Record<string, boolean | null> = {};
   for (const g of ALL) {
     if (g === "sun" || g === "rahu" || g === "ketu") combustion[g] = null;
     else if (g === "moon") combustion[g] = angularSep(moonLon, sunLon) < 12;
     else {
-      const orb = combustOrb(g, raw[ALL.indexOf(g)].retrograde);
-      combustion[g] = orb !== null && angularSep(lons[ALL.indexOf(g)], sunLon) < orb;
+      const orb = combustOrb(g, raw[ALL.indexOf(g)]!.retrograde);
+      combustion[g] = orb !== null && angularSep(lons[ALL.indexOf(g)]!, sunLon) < orb;
     }
   }
   const saturnNow = sky.positionsAt(nowJd, 7, false)?.longitude[6];
@@ -419,25 +424,25 @@ export function kundaliDetail(
  * `/kundali/report`'s records: the header, the meta record, every section, `done` (the server streams
  * them as NDJSON). The chart is read at `nowJd`, over one Vimshottari cycle.
  */
-export function kundaliReport(sky: Sky, jd: number, place: Omit<DayInput, "year" | "month" | "day">, nowJd: number, lang = "ne"): Json[] | null {
+export function kundaliReport(sky: Sky, jd: number, place: Omit<DayInput, "year" | "month" | "day">, nowJd: number, lang = "ne"): ReportRecord[] | null {
   const zone = place.timeZone;
   const local = wallIn(jd, zone);
   const civil = civilFromJdn(local.jdn);
   const panchanga = atTimeResponse(sky, { ...place, year: civil.year, month: civil.month, day: civil.day }, { clock: local.hms, surya: sky });
   if (!panchanga) return null;
-  const detail = panchanga.detail as Json;
-  const table = detail.planets as Record<string, Json>;
-  const raw: RawPlanet[] = ALL.map((g) => ({ longitude: (table[g]?.longitude as number) ?? 0, retrograde: Boolean(table[g]?.is_retrograde ?? table[g]?.retrograde) }));
+  const detail = panchanga.detail;
+  const table = detail?.planets ?? {};
+  const raw: RawPlanet[] = ALL.map((g) => ({ longitude: table[g]?.longitude ?? 0, retrograde: Boolean(table[g]?.is_retrograde) }));
   const sb = shadbala(sky, jd, place);
   if (!sb) return null;
   let times = dayTimes(sky, local.jdn, place);
   if (times && jd < times.sunrise) times = dayTimes(sky, local.jdn - 1, place);
-  const rows = (detail.upagrahas as Json[]) ?? [];
-  const upLon = (key: string) => (rows.find((r) => r.key === key)?.longitude as number | undefined) ?? null;
-  const moon = sky.system === "surya" ? suryaLongitude("moon", jd) : raw[1].longitude;
+  const rows = detail?.upagrahas ?? [];
+  const upLon = (key: string) => rows.find((r) => r.key === key)?.longitude ?? null;
+  const moon = sky.system === "surya" ? suryaLongitude("moon", jd) : raw[1]!.longitude;
   const nowUs = usFromJd(nowJd);
   const chart = buildChart(raw, {
-    lagnaLon: ((detail.instant_lagna as Json)?.longitude as number) ?? 0,
+    lagnaLon: detail?.instant_lagna?.longitude ?? 0,
     shadbala: shadbalaFacts(sb),
     timeline: vimshottariTimeline(moon, usFromJd(jd), 1),
     now: nowUs,
@@ -445,7 +450,7 @@ export function kundaliReport(sky: Sky, jd: number, place: Omit<DayInput, "year"
     gulikaLon: upLon("gulika"),
     mandiLon: upLon("mandi"),
   });
-  const header = {
+  const header: ReportHeader = {
     kind: "header",
     ayanamsha: sky.system === "drik" ? "lahiri" : "surya_siddhanta",
     location: locationBlock({ ...place, year: 0, month: 0, day: 0 } as DayInput),

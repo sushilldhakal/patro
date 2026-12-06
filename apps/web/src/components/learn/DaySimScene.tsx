@@ -545,9 +545,9 @@ function DaySimScene({
   ]);
   /* Raw texels: the globe's own shader writes final pixels and does no
      colour-space conversion of its own. See `makeEarthMaterial`. */
-  earthMap.colorSpace = THREE.NoColorSpace;
-  earthMap.anisotropy = 4;
-  const earthMat = useMemo(() => makeEarthMaterial(earthMap), [earthMap]);
+  earthMap!.colorSpace = THREE.NoColorSpace;
+  earthMap!.anisotropy = 4;
+  const earthMat = useMemo(() => makeEarthMaterial(earthMap!), [earthMap]);
   useEffect(() => () => earthMat.dispose(), [earthMat]);
 
   /* Only Earth carries a Moon (and therefore Rāhu / Ketu). A borrowed
@@ -560,7 +560,7 @@ function DaySimScene({
 
   useEffect(() => {
     if (planetBody === "earth") {
-      earthMat.uniforms.map.value = earthMap;
+      earthMat.uniforms.map.value = earthMap!;
       return;
     }
     let cancelled = false;
@@ -579,7 +579,7 @@ function DaySimScene({
     return () => {
       cancelled = true;
       if (earthMat.uniforms.map.value === tex) {
-        earthMat.uniforms.map.value = earthMap;
+        earthMat.uniforms.map.value = earthMap!;
       }
       tex.dispose();
     };

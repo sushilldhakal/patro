@@ -323,7 +323,7 @@ export function displaySpeedAt(
   const after = source.positionsAt( jdUt + 0.5);
   if (before === null || after === null) return null;
   const b = SIDDHANTA_BODY_INDEX[body];
-  let diff = after.longitude[b] - before.longitude[b];
+  let diff = after.longitude[b]! - before.longitude[b]!;
   diff -= 360 * Math.round(diff / 360);
   return diff;
 }
@@ -490,7 +490,7 @@ function sunAltitude(
   if (positions === null) return null;
   // RA/Dec are tropical: the stored longitude is sidereal, so add the
   // ayanamsha first — as `equation_of_time_days` does on the server.
-  const sayana = positions.longitude[SIDDHANTA_BODY_INDEX.sun] + positions.ayanamsha;
+  const sayana = positions.longitude[SIDDHANTA_BODY_INDEX.sun]! + positions.ayanamsha;
   const [ra, dec] = equatorial(sayana, obliquityAt(source, jdUt));
   const ramc = siderealDegrees(source, positions, jdUt, longitude);
   let hourAngle = wrap360(ramc - ra);
@@ -628,8 +628,8 @@ export function nextTithiBoundary(source: PositionSource, jdUt: number): number 
     const positions = source.positionsAt( jd);
     if (positions === null) return null;
     return tithiAt(
-      positions.longitude[SIDDHANTA_BODY_INDEX.sun],
-      positions.longitude[SIDDHANTA_BODY_INDEX.moon],
+      positions.longitude[SIDDHANTA_BODY_INDEX.sun]!,
+      positions.longitude[SIDDHANTA_BODY_INDEX.moon]!,
     ).number;
   };
   let previous = indexAt(jdUt);
@@ -650,7 +650,7 @@ export function nextNakshatraBoundary(source: PositionSource, jdUt: number): num
   const indexAt = (jd: number): number | null => {
     const positions = source.positionsAt( jd);
     if (positions === null) return null;
-    return grahaAt(positions.longitude[SIDDHANTA_BODY_INDEX.moon]).nakshatra;
+    return grahaAt(positions.longitude[SIDDHANTA_BODY_INDEX.moon]!).nakshatra;
   };
   let previous = indexAt(jdUt);
   if (previous === null) return null;

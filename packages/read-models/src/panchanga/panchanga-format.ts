@@ -1,6 +1,6 @@
 import { readerClock } from "@vedic-patro/domain/calendar/clock-style";
-import type { ApiHoraSlot, BalamBlock, NakshatraPadaSpan, NavataraTableBlock, PanchakaSegment, RashiSpan, UdayaLagnaRow } from "@vedic-patro/api-client";
-import type { CalendarDay, ElementStamp, Festival, NivasShoolBlock, PanchangaDay } from "@vedic-patro/api-client";
+import type { ApiHoraSlot, NakshatraPadaSpan, NavataraTableBlock, RashiSpan, UdayaLagnaRow } from "@vedic-patro/api-client";
+import type { CalendarDay, ElementStamp, Festival, NivasShoolBlock, PanchangaDay, PanchangaDayDetail } from "@vedic-patro/api-client";
 import { adToBS, BS_MONTH_NAMES, BS_MONTHS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
 import { getCalendarSystem, type CalendarSystem } from "@vedic-patro/domain/calendar/calendar-system";
 import { formatRashiDisplayNe, rashiNeFromNumber } from "@vedic-patro/domain/panchanga/rashi-i18n";
@@ -8,7 +8,7 @@ import { formatLocaleDigits } from "@vedic-patro/domain/locale";
 import { normalizeLang, pickLocale } from "@vedic-patro/domain/locale";
 import { addDaysCivilIso, civilDayDiffIso, civilIsoDatePart, formatCivilIsoParts, parseCivilIso, positiveGregorianCivilIso } from "@vedic-patro/domain/calendar/patro-day";
 import { formatGregorianEraYearLabel } from "@vedic-patro/domain/calendar/patro-headline-subtitle";
-import { type AayanBlock, type AbhijitMuhurtaInfo, type AngaDetail, type AuspiciousWindow, type AyanaMark, type DurationBlock, type InauspiciousWindow, type InstantLagna, LUNAR_MONTH_NE_TO_EN, type MonthFestivalEntry, type MoonTimeBlock, type MuhurtaDetail, type PlanetDetail, type PlanetRow, RITU_NAME_TO_SEASON, type RituBlock, type SolarCorrections, abhijitFromWindow, ayanaMarkFromName, dedupeDayFestivalNames, formatBsIsoDateNepali, formatClockNepali, formatEventDate, formatGregorianEventPartsLabel, formatMuhurtaRange, formatMuhurtaTimingEntry, formatPlanetGocharParts, formatTimeShort, getShraddhaLabel, hasNamedPurnimaFestival, isTithiOnlyLabel, lagnaRashiFromLongitude, longitudeToDegreeCells, nakshatraFieldsFromLongitude, normalizeFestKey, offsetBsIsoByCivilDayDelta, parseTimeToMinutes, planetDegreeCells, planetLabelPair, planetNakshatraFields, preferLocalizedName, rashiEnFromNumber, resolveFestivalAlias, resolveLagnaSiderealLongitude, tithiNameOnly, titleizeWords, toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
+import { type AayanBlock, type AbhijitMuhurtaInfo, type AngaDetail, type AuspiciousWindow, type AyanaMark, type InauspiciousWindow, type InstantLagna, LUNAR_MONTH_NE_TO_EN, type MonthFestivalEntry, type MoonTimeBlock, type MuhurtaDetail, type PlanetDetail, type PlanetRow, RITU_NAME_TO_SEASON, type RituBlock, type SolarCorrections, abhijitFromWindow, ayanaMarkFromName, dedupeDayFestivalNames, formatBsIsoDateNepali, formatClockNepali, formatEventDate, formatGregorianEventPartsLabel, formatMuhurtaRange, formatMuhurtaTimingEntry, formatPlanetGocharParts, formatTimeShort, getShraddhaLabel, hasNamedPurnimaFestival, isTithiOnlyLabel, lagnaRashiFromLongitude, longitudeToDegreeCells, nakshatraFieldsFromLongitude, normalizeFestKey, offsetBsIsoByCivilDayDelta, parseTimeToMinutes, planetDegreeCells, planetLabelPair, planetNakshatraFields, preferLocalizedName, rashiEnFromNumber, resolveFestivalAlias, resolveLagnaSiderealLongitude, tithiNameOnly, titleizeWords, toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
 
 export * from "@vedic-patro/domain/panchanga/panchanga-format";
 
@@ -18,7 +18,7 @@ export function getSunriseHours(p: PanchangaDay): number | undefined {
   if (!sr) return undefined;
   const [h, m] = sr.split(":").map((x) => Number(x));
   if (Number.isNaN(h)) return undefined;
-  return h + (Number.isNaN(m) ? 0 : m) / 60;
+  return h! + (Number.isNaN(m) ? 0 : m)! / 60;
 }
 
 /**
@@ -33,16 +33,13 @@ export function formatPakshaShortNe(p: PanchangaDay): string | undefined {
   const detail = getPanchangaDetail(p);
   const label =
     (detail?.paksha as { label_ne?: string } | undefined)?.label_ne ??
-    p.paksha?.label_ne ??
     p.paksha_ne;
   if (!label) return undefined;
   return label.replace(/\s*पक्ष\s*$/u, "").trim();
 }
 
-export function getPanchangaDetail(p: PanchangaDay) {
-  return (p as PanchangaDay & { detail?: Record<string, unknown> }).detail as
-    | Record<string, unknown>
-    | undefined;
+export function getPanchangaDetail(p: PanchangaDay): PanchangaDay["detail"] {
+  return p.detail;
 }
 
 export function getLagnaSpans(p: PanchangaDay) {
@@ -56,20 +53,12 @@ export function getLagnaSpans(p: PanchangaDay) {
 
 export function getSunrise(p: PanchangaDay): string | undefined {
   const detail = getPanchangaDetail(p);
-  const fromDetail = (detail?.sunrise as { local_time_short?: string } | undefined)?.local_time_short;
-  if (fromDetail) return fromDetail;
-  if (typeof p.sunrise === "object") return p.sunrise?.local_time_short;
-  if (typeof p.sunrise === "string") return p.sunrise;
-  return p.sun?.sunrise;
+  return detail?.sunrise?.local_time_short ?? p.sun?.sunrise ?? undefined;
 }
 
 export function getSunset(p: PanchangaDay): string | undefined {
   const detail = getPanchangaDetail(p);
-  const fromDetail = (detail?.sunset as { local_time_short?: string } | undefined)?.local_time_short;
-  if (fromDetail) return fromDetail;
-  if (typeof p.sunset === "object") return p.sunset?.local_time_short;
-  if (typeof p.sunset === "string") return p.sunset;
-  return p.sun?.sunset;
+  return detail?.sunset?.local_time_short ?? p.sun?.sunset ?? undefined;
 }
 
 export function getSunriseDisplay(p: PanchangaDay, lang?: string): string | undefined {
@@ -82,8 +71,8 @@ export function getSunsetDisplay(p: PanchangaDay, lang?: string): string | undef
 
 export function getSolarCorrections(p: PanchangaDay): SolarCorrections | undefined {
   const detail = getPanchangaDetail(p);
-  const fromDetail = detail?.solar_corrections as SolarCorrections | undefined;
-  const fromTop = (p as PanchangaDay & { solar_corrections?: SolarCorrections }).solar_corrections;
+  const fromDetail = detail?.solar_corrections;
+  const fromTop = p.solar_corrections ?? undefined;
   if (!fromDetail && !fromTop) return undefined;
   return {
     ...fromTop,
@@ -98,34 +87,26 @@ export function getSolarCorrections(p: PanchangaDay): SolarCorrections | undefin
   };
 }
 
-function getDetailValue<T>(p: PanchangaDay, key: string): T | undefined {
-  const detail = getPanchangaDetail(p);
-  return (detail?.[key] ?? (p as Record<string, unknown>)[key]) as T | undefined;
+function getDetailValue<K extends keyof PanchangaDayDetail>(p: PanchangaDay, key: K): PanchangaDayDetail[K] {
+  return p.detail?.[key];
 }
 
 export function getRituDisplayNe(p?: PanchangaDay | null): string | undefined {
   if (!p) return undefined;
-  const ritu = getDetailValue<RituBlock>(p, "ritu");
-  if (ritu?.name_ne) return ritu.name_ne;
-  if (typeof p.ritu === "object" && p.ritu?.name_ne) return p.ritu.name_ne;
-  return p.ritu_ne;
+  return getDetailValue(p, "ritu")?.name_ne ?? p.ritu_ne ?? undefined;
 }
 
 /** Locale-aware ritu label (Nepali name / English season or name). */
 export function getRituDisplay(p?: PanchangaDay | null, lang?: string): string | undefined {
   if (!p) return undefined;
-  const rawRitu = getDetailValue<RituBlock | string>(p, "ritu");
   // The server's one tropical (sayana) ritu.
-  const ritu = typeof rawRitu === "object" ? rawRitu : undefined;
-  const top = typeof p.ritu === "object" ? p.ritu : undefined;
-  const ne = ritu?.name_ne ?? top?.name_ne ?? p.ritu_ne;
-  const rituName =
-    ritu?.name ?? top?.name ?? (typeof rawRitu === "string" ? rawRitu : typeof p.ritu === "string" ? p.ritu : undefined);
+  const ritu = getDetailValue(p, "ritu");
+  const ne = ritu?.name_ne ?? p.ritu_ne ?? undefined;
+  const rituName = ritu?.name ?? p.ritu;
   // English leads with the season (Summer); the Sanskrit ritu name is the hint
   // underneath it, so the headline value is a word the reader knows.
   const en =
     ritu?.season ??
-    top?.season ??
     (rituName ? RITU_NAME_TO_SEASON[rituName] : undefined) ??
     rituName ??
     ne;
@@ -134,15 +115,13 @@ export function getRituDisplay(p?: PanchangaDay | null, lang?: string): string |
 
 export function getRituSeason(p?: PanchangaDay | null, lang?: string): string | undefined {
   if (!p) return undefined;
-  const ritu = getDetailValue<RituBlock>(p, "ritu");
-  const season =
-    ritu?.season ??
-    (typeof p.ritu === "object" ? p.ritu?.season : undefined);
+  const ritu = getDetailValue(p, "ritu");
+  const season = ritu?.season;
   if (!season) return undefined;
   // English shows the season as the headline value, so the hint carries the
   // Sanskrit name instead of repeating it.
   if (normalizeLang(lang) === "en") {
-    return ritu?.name ?? (typeof p.ritu === "object" ? p.ritu?.name : undefined) ?? season;
+    return ritu?.name ?? season;
   }
   const SEASON_NE: Record<string, string> = {
     Spring: "वसन्त",
@@ -198,25 +177,23 @@ export function formatAdShort(
 
 export function getRitu(p?: PanchangaDay | null): RituBlock | undefined {
   if (!p) return undefined;
-  return getDetailValue<RituBlock>(p, "ritu");
+  return getDetailValue(p, "ritu");
 }
 
 /** Sidereal companion. Absent on days cached before it was added. */
 export function getRituVedic(p?: PanchangaDay | null): RituBlock | undefined {
   if (!p) return undefined;
-  const block = getDetailValue<RituBlock>(p, "ritu_vedic");
-  return block && typeof block === "object" ? block : undefined;
+  return getDetailValue(p, "ritu_vedic");
 }
 
 export function getAayanVedic(p?: PanchangaDay | null): AayanBlock | undefined {
   if (!p) return undefined;
-  const block = getDetailValue<AayanBlock>(p, "aayan_vedic");
-  return block && typeof block === "object" ? block : undefined;
+  return getDetailValue(p, "aayan_vedic");
 }
 
 export function getAayan(p?: PanchangaDay | null): AayanBlock | undefined {
   if (!p) return undefined;
-  return getDetailValue<AayanBlock>(p, "aayan");
+  return getDetailValue(p, "aayan");
 }
 
 /** Home-aside ayana: mark (उ/द) plus a short locale name. */
@@ -289,10 +266,8 @@ function formatPatroMoonEventDate(
 
 function getMoonTimeBlock(p: PanchangaDay, key: "moonrise" | "moonset"): MoonTimeBlock | undefined {
   const detail = getPanchangaDetail(p);
-  const fromDetail = detail?.[key] as MoonTimeBlock | undefined;
+  const fromDetail = detail?.[key];
   if (fromDetail?.local_time_short) return fromDetail;
-  const top = p[key];
-  if (top?.local_time_short) return top;
   const fallback = key === "moonrise" ? p.moon?.rise : p.moon?.set;
   if (fallback) return { local_time_short: fallback };
   return undefined;
@@ -459,20 +434,12 @@ export function getMoonsetDisplay(p: PanchangaDay, lang?: string, calendar?: Cal
   return formatMoonEventDisplay(p, "moonset", lang, calendar);
 }
 
-export function getVaaraNe(p: PanchangaDay, fallback?: string): string | undefined {
-  const detail = getPanchangaDetail(p);
-  return (
-    (detail?.vaara as { name_ne?: string } | undefined)?.name_ne ??
-    fallback
-  );
+export function getVaaraNe(p: PanchangaDay, fallback?: string | null): string | undefined {
+  return getPanchangaDetail(p)?.vaara?.name_ne ?? fallback ?? undefined;
 }
 
-export function getVaaraEn(p: PanchangaDay, fallback?: string): string | undefined {
-  const detail = getPanchangaDetail(p);
-  return (
-    (detail?.vaara as { name_english?: string } | undefined)?.name_english ??
-    fallback
-  );
+export function getVaaraEn(p: PanchangaDay, fallback?: string | null): string | undefined {
+  return getPanchangaDetail(p)?.vaara?.name_english ?? fallback ?? undefined;
 }
 
 export function formatBsTitle(p: PanchangaDay, fallbackDay?: number, fallbackMonth?: number, fallbackYear?: number): string {
@@ -486,15 +453,15 @@ export function formatBsTitle(p: PanchangaDay, fallbackDay?: number, fallbackMon
   if (fallbackMonth && fallbackDay && fallbackYear) {
     return `${BS_MONTH_NAMES[fallbackMonth - 1]} ${fallbackDay}, ${fallbackYear}${weekdayEn ? `, ${weekdayEn}` : ""}`;
   }
-  return p.display?.bs_ne ?? p.date_bs ?? "—";
+  return detail?.display?.bs_ne ?? p.date_bs ?? "—";
 }
 
 function pakshaShortFromPanchanga(p: PanchangaDay): { ne?: string; en?: string } {
   const detail = getPanchangaDetail(p);
   const paksha = detail?.paksha as { label_en?: string; label_ne?: string; name?: string } | undefined;
-  const labelNe = paksha?.label_ne ?? p.paksha?.label_ne ?? p.paksha_ne ?? "";
-  const labelEn = paksha?.label_en ?? p.paksha?.label_en ?? "";
-  const name = (paksha?.name ?? (typeof p.paksha === "string" ? p.paksha : "")).toLowerCase();
+  const labelNe = paksha?.label_ne ?? p.paksha_ne ?? "";
+  const labelEn = paksha?.label_en ?? p.paksha ?? "";
+  const name = (paksha?.name ?? "").toLowerCase();
 
   if (labelNe.includes("शुक्ल") || /shukla/i.test(labelEn) || name === "shukla") {
     return { ne: "शुक्ल", en: "Shukla" };
@@ -518,9 +485,9 @@ export function formatPakshaLabel(
   const detail = p ? getPanchangaDetail(p) : undefined;
   const paksha = detail?.paksha as { label_en?: string; label_ne?: string } | undefined;
   const ne =
-    paksha?.label_ne ?? p?.paksha?.label_ne ?? p?.paksha_ne ?? fallbackNe ?? undefined;
+    paksha?.label_ne ?? p?.paksha_ne ?? fallbackNe ?? undefined;
   const enRaw =
-    paksha?.label_en ?? p?.paksha?.label_en ?? fallbackEn ?? undefined;
+    paksha?.label_en ?? p?.paksha ?? fallbackEn ?? undefined;
 
   if (normalizeLang(lang) !== "en") return ne ?? enRaw;
 
@@ -550,8 +517,8 @@ export function formatPakshaLabel(
 export function formatTithiWithPaksha(p: PanchangaDay, lang: "ne" | "en" = "ne"): string | undefined {
   const detail = getPanchangaDetail(p);
   const tithi = (detail?.tithi ?? p.tithi) as AngaDetail | undefined;
-  const tithiNe = tithiNameOnly(tithi?.name_ne ?? p.tithi?.name_ne);
-  const tithiEn = tithiNameOnly(tithi?.name ?? p.tithi?.name);
+  const tithiNe = tithiNameOnly(tithi?.name_ne ?? p.tithi?.name_ne ?? undefined);
+  const tithiEn = tithiNameOnly(tithi?.name ?? p.tithi?.name ?? undefined);
   const short = pakshaShortFromPanchanga(p);
 
   if (lang === "en") {
@@ -562,22 +529,33 @@ export function formatTithiWithPaksha(p: PanchangaDay, lang: "ne" | "en" = "ne")
   return tithiNe ?? tithiEn;
 }
 
+/** The tithi running at an at-time payload's instant (top-level `tithi`), not its
+ *  vedic day's sunrise tithi (`detail.tithi`). Kundali uses this: janma tithi is
+ *  the tithi at the birth moment. Paksha comes from the absolute number (1-15 shukla). */
+export function formatInstantTithiWithPaksha(p: PanchangaDay, lang: "ne" | "en" = "ne"): string | undefined {
+  const n = p.tithi && "number" in p.tithi ? p.tithi.number : undefined;
+  if (n == null) return formatTithiWithPaksha(p, lang);
+  const name = tithiNameOnly((lang === "en" ? p.tithi?.name : p.tithi?.name_ne) ?? undefined);
+  const paksha = n <= 15 ? (lang === "en" ? "Shukla" : "शुक्ल") : lang === "en" ? "Krishna" : "कृष्ण";
+  return name ? `${paksha} ${name}` : undefined;
+}
+
 export function formatPakshaTithiLine(p: PanchangaDay): string | undefined {
   const detail = getPanchangaDetail(p);
   const paksha = detail?.paksha as { label_en?: string; label_ne?: string; name?: string } | undefined;
   const tithi = (detail?.tithi ?? p.tithi) as AngaDetail | undefined;
 
   const tithiEn = tithi?.name ?? p.tithi?.name;
-  const pakshaEn = paksha?.label_en ?? p.paksha?.label_en;
+  const pakshaEn = paksha?.label_en ?? p.paksha;
   if (pakshaEn && tithiEn) {
     const base = pakshaEn.replace(/\s*paksha$/i, "").trim();
     return `${titleizeWords(base)} ${tithiEn}`;
   }
 
-  const labelNe = paksha?.label_ne ?? p.paksha?.label_ne;
+  const labelNe = paksha?.label_ne ?? p.paksha_ne;
   const tithiNe = tithi?.name_ne ?? p.tithi?.name_ne;
   if (labelNe && tithiNe) return `${labelNe} ${tithiNe}`;
-  return pakshaEn ?? tithiEn ?? labelNe ?? tithiNe;
+  return pakshaEn ?? tithiEn ?? labelNe ?? tithiNe ?? undefined;
 }
 
 export function getPakshaEmoji(p: PanchangaDay): string {
@@ -590,7 +568,7 @@ export function getPakshaEmoji(p: PanchangaDay): string {
 export function formatPakshaNepaliDisplay(p: PanchangaDay): string | undefined {
   const detail = getPanchangaDetail(p);
   const paksha = detail?.paksha as { label_ne?: string } | undefined;
-  const label = paksha?.label_ne ?? p.paksha?.label_ne ?? p.paksha_ne;
+  const label = paksha?.label_ne ?? p.paksha_ne;
   if (!label) return undefined;
   return `${label} ${getPakshaEmoji(p)}`;
 }
@@ -602,8 +580,7 @@ export function formatNepalSambatSubtitle(p: PanchangaDay): string | undefined {
   if (ns?.paksha_ne && ns.year != null) {
     return `${ns.paksha_ne}, ${ns.year} N.S.`;
   }
-  const display = detail?.display as { ns_ne?: string } | undefined;
-  return display?.ns_ne ?? p.display?.ns_ne;
+  return detail?.display?.ns_ne;
 }
 
 export function formatNepalSambatDisplay(
@@ -645,7 +622,7 @@ export function formatNepalSambatDisplay(
   if (ns?.label_ne) {
     return ns.year != null ? `ने.सं. ${toNepaliDigits(ns.year)} ${ns.label_ne}` : ns.label_ne;
   }
-  return p.display?.ns_ne;
+  return undefined;
 }
 
 export function formatShakaYear(p: PanchangaDay): string | undefined {
@@ -672,7 +649,7 @@ export function formatDurationFull(
   field: "dinamaan" | "ratrimana",
   lang: "ne" | "en" | "hi" = "ne",
 ): string | undefined {
-  const dm = getDetailValue<DurationBlock>(p, field);
+  const dm = getDetailValue(p, field);
   if (!dm) return undefined;
   if (lang === "en") {
     return (
@@ -695,7 +672,7 @@ export function formatMadhyahnaDisplay(
   p: PanchangaDay,
   lang: "ne" | "en" | "hi" = "ne",
 ): string | undefined {
-  const block = getDetailValue<{ local_time_short?: string; local_time?: string }>(p, "madhyahna");
+  const block = getDetailValue(p, "madhyahna");
   const time = block?.local_time_short ?? block?.local_time;
   const short = formatTimeShort(time);
   if (!short) return undefined;
@@ -725,31 +702,28 @@ export function getNakshatraPadaSpans(p: PanchangaDay) {
 
 export function getSuryaRashi(p: PanchangaDay) {
   const detail = getPanchangaDetail(p);
-  const block = (detail?.surya_rashi ?? p.surya_rashi) as
-    | { name_ne?: string; number?: number; name?: string }
-    | undefined;
+  const block = detail?.surya_rashi;
   if (block?.name_ne || block?.name) return block;
+  if (p.surya_rashi) return { name: p.surya_rashi, name_ne: p.surya_rashi_ne };
   if (p.surya_rashi_ne) return { name_ne: p.surya_rashi_ne };
   return undefined;
 }
 
 export function getSuryaNakshatra(p: PanchangaDay) {
   const detail = getPanchangaDetail(p);
-  const block = (detail?.surya_nakshatra ?? p.surya_nakshatra) as
-    | { name_ne?: string; name?: string }
-    | undefined;
+  const block = detail?.surya_nakshatra;
   return block?.name_ne || block?.name ? block : undefined;
 }
 
 export function getChandrabalam(p: PanchangaDay) {
   const detail = getPanchangaDetail(p);
   // Always from udaya (sunrise→next-sunrise) daily payload in detail.raw
-  return (detail?.chandrabalam ?? p.chandrabalam) as BalamBlock | undefined;
+  return detail?.chandrabalam;
 }
 
 export function getTarabalam(p: PanchangaDay) {
   const detail = getPanchangaDetail(p);
-  return (detail?.tarabalam ?? p.tarabalam) as BalamBlock | undefined;
+  return detail?.tarabalam;
 }
 
 export function getTarabalaTable(p: PanchangaDay) {
@@ -779,9 +753,7 @@ export function getHoraDaySlots(p: PanchangaDay) {
 
 export function getPanchakaRahita(p: PanchangaDay) {
   const detail = getPanchangaDetail(p);
-  const rows = (detail?.panchaka_rahita ?? p.panchaka_rahita) as
-    | PanchakaSegment[]
-    | undefined;
+  const rows = detail?.panchaka_rahita;
   return rows?.length ? rows : undefined;
 }
 
@@ -886,10 +858,10 @@ export function getPlanetRows(p: PanchangaDay): PlanetRow[] {
   const order = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu", "ketu"];
 
   return order
-    .filter((key) => key in planets)
+    .filter((key) => planets[key] != null) // a null entry (unknown body) would throw below
     .map((key) => {
       const { label, labelEn } = planetLabelPair(key);
-      const info = planets[key];
+      const info = planets[key]!;
       if (typeof info === "string") {
         return { key, label, labelEn, coords: info };
       }
@@ -970,11 +942,11 @@ export function getPlanetGocharLines(
   ] as const;
 
   return order
-    .filter((key) => key in planets)
+    .filter((key) => planets[key] != null) // a null entry (unknown body) would throw below
     .map((key) => {
       const { label: ne, labelEn: en } = planetLabelPair(key);
       const label = pickLocale(lang, ne, en);
-      const info = planets[key];
+      const info = planets[key]!;
       if (typeof info === "string") {
         return { key, label, degree: info, value: info };
       }
@@ -1331,5 +1303,5 @@ export function getDinVisheshLabels(
 }
 
 export function getNivasShool(p: PanchangaDay): NivasShoolBlock | undefined {
-  return getDetailValue<NivasShoolBlock>(p, "nivas_shool");
+  return getDetailValue(p, "nivas_shool") ?? p.nivas_shool ?? undefined;
 }

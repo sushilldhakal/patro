@@ -81,7 +81,7 @@ export default function DayDetailScreen() {
   });
   const p = query.data as (PanchangaDay & DayPayload) | undefined;
   const ne = nepaliTextStyle();
-  const pick = (en?: string, np?: string) => (lang === "en" ? en : np) ?? en ?? np ?? "";
+  const pick = (en?: string | null, np?: string | null) => (lang === "en" ? en : np) ?? en ?? np ?? "";
   const setAd = (iso: string) => router.setParams({ ad: iso });
 
   const bs = p?.bs_date ?? adToBS(adDate(ad));

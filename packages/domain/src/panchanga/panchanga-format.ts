@@ -157,11 +157,11 @@ type AngaEndLike = {
 function angaHoursFromSunrise(anga: AngaEndLike): number | undefined {
   if (anga.end_hours_clock) {
     const [h, m] = anga.end_hours_clock.split(":").map((x) => Number(x));
-    if (!Number.isNaN(h)) return h + (Number.isNaN(m) ? 0 : m) / 60;
+    if (!Number.isNaN(h)) return h! + (Number.isNaN(m) ? 0 : m)! / 60;
   }
   if (anga.end_ghati_clock) {
     const [g, pa] = anga.end_ghati_clock.split(":").map((x) => Number(x));
-    if (!Number.isNaN(g)) return ((g + (Number.isNaN(pa) ? 0 : pa) / 60) * 24) / 60;
+    if (!Number.isNaN(g)) return ((g! + (Number.isNaN(pa) ? 0 : pa)! / 60) * 24) / 60;
   }
   return undefined;
 }

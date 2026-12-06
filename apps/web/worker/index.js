@@ -28,7 +28,16 @@ export default {
     }
 
     if (url.pathname === "/panchanga" && OG_CRAWLER.test(ua)) {
-      return fetch(`${url.origin}/api/share/panchanga${url.search}`, { headers: { "user-agent": ua } });
+      // Server down or erroring: the crawler still gets the site's own page and its default card.
+      try {
+        const card = await fetch(`${url.origin}/api/share/panchanga${url.search}`, {
+          headers: { "user-agent": ua },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (card.ok) return card;
+      } catch {
+        /* fall through */
+      }
     }
     return env.ASSETS.fetch(request);
   },

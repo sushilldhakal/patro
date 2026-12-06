@@ -80,9 +80,9 @@ function renderSphere(tex: ImageData, size: number, axis: Vec, sun: Vec, elev: n
       const d = (j * size + i) * 4;
       /* The equator, so the 23.44° tilt reads even when the axis points toward or away from you. */
       const eq = Math.abs(lat) < EQ_HALF_WIDTH ? 0.75 : 0;
-      dst[d] = Math.min(255, src[s] * k * (1 - eq) + EQ_RGB[0] * eq);
-      dst[d + 1] = Math.min(255, src[s + 1] * k * (1 - eq) + EQ_RGB[1] * eq);
-      dst[d + 2] = Math.min(255, (src[s + 2] * k * 0.95 + 18 * (1 - day)) * (1 - eq) + EQ_RGB[2] * eq);
+      dst[d] = Math.min(255, src[s]! * k * (1 - eq) + EQ_RGB[0]! * eq);
+      dst[d + 1] = Math.min(255, src[s + 1]! * k * (1 - eq) + EQ_RGB[1]! * eq);
+      dst[d + 2] = Math.min(255, (src[s + 2]! * k * 0.95 + 18 * (1 - day)) * (1 - eq) + EQ_RGB[2]! * eq);
       /* Antialias the rim. */
       dst[d + 3] = Math.min(255, Math.max(0, (1 - Math.sqrt(rr)) * half * 255));
     }
@@ -134,7 +134,7 @@ export function EarthSphereGlobe({
   const href = useMemo(() => {
     if (!tex) return "";
     const [a0, a1, a2, s0, s1, s2] = key.split(",").map(Number);
-    return renderSphere(tex, Math.round(2 * r * DENSITY), unit([a0, a1, a2]), unit([s0, s1, s2]), elev);
+    return renderSphere(tex, Math.round(2 * r * DENSITY), unit([a0!, a1!, a2!]), unit([s0!, s1!, s2!]), elev);
   }, [tex, key, r, elev]);
 
   /* The axis on screen: x right, y down; `depth` > 0 means that end of the axis points toward the viewer. */

@@ -17,7 +17,7 @@ import { setLanguage, tFor } from "@vedic-patro/i18n/runtime";
 import { useLanguage } from "@vedic-patro/i18n/react";
 import { getStoredLanguage } from "@/lib/language-storage";
 import { light, mobileTypeScale, radius, space } from "@vedic-patro/design-tokens";
-import { QueryClient, focusManager, onlineManager, useQueryClient } from "@tanstack/react-query";
+import { QueryClient, focusManager, onlineManager, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import NetInfo from "@react-native-community/netinfo";
 import { ApiError, TimeoutError } from "@vedic-patro/api-client";
 import { OfflineMissError } from "@/lib/offline/offline-http";
@@ -204,7 +204,7 @@ for (const key of [["month"], ["panchanga", "year-wheel"], ["panchanga", "at-tim
  * on purpose (4xx: unsupported year, bad date), or for data that is simply not
  * downloaded while offline.
  */
-function isWorthRetrying(error: unknown): boolean {
+function isWorthRetrying(error: Error): boolean {
   if (error instanceof TimeoutError || error instanceof OfflineMissError || error instanceof OfflineUnavailableError) {
     return false;
   }
@@ -283,7 +283,7 @@ const asyncStoragePersister = createAsyncStoragePersister({
 // SQLite) — keep them out of this general-purpose persister so it stays small
 // and fast for everything else the user has recently viewed (a day's
 // panchanga, gochar, rashifal, festivals, holidays…).
-function shouldPersistQuery(query: { queryKey: readonly unknown[]; state: { status: string } }): boolean {
+function shouldPersistQuery(query: { queryKey: QueryKey; state: { status: string } }): boolean {
   // Only settled data: a pending query is dehydrated with a promise that cannot be saved,
   // and restoring it fails with "promise.then is not a function" (the whole cache is then discarded).
   if (query.state.status !== "success") return false;

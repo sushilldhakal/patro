@@ -21,7 +21,12 @@ export const LANGUAGES: readonly Lang[] = ["ne", "en"];
 /** New visitors read Nepali; it is also the fallback for missing English copy. */
 export const FALLBACK_LANGUAGE: Lang = "ne";
 
-type Bundle = Record<string, unknown>;
+/** A catalogue entry: text, a list, or a nested group of entries. */
+export type CatalogueValue = string | number | boolean | null | CatalogueValue[] | { [key: string]: CatalogueValue };
+/** One language's catalogue. */
+export type Bundle = { [key: string]: CatalogueValue };
+/** What fills a `{{name}}` placeholder. */
+export type InterpolationValues = Record<string, string | number | boolean | null | undefined>;
 
 export type TranslateOptions = {
   /** Language to read, instead of the current one. */
@@ -31,7 +36,7 @@ export type TranslateOptions = {
   /** Return a list/object value as is (with values filled in) instead of the key. */
   returnObjects?: boolean;
   /** Values for `{{name}}` placeholders. */
-  [value: string]: unknown;
+  [value: string]: string | number | boolean | null | undefined;
 };
 
 /** The `t` both apps call. `returnObjects` values come back typed as the caller asks. */
@@ -132,24 +137,24 @@ export function subscribe(listener: () => void): () => void {
 
 // ─── Lookup ──────────────────────────────────────────────────────────────────
 
-function lookup(bundle: Bundle | undefined, key: string): unknown {
-  let node: unknown = bundle;
+function lookup(bundle: Bundle | undefined, key: string): CatalogueValue | undefined {
+  let node: CatalogueValue | undefined = bundle;
   for (const segment of key.split(".")) {
-    if (node === null || typeof node !== "object") return undefined;
-    node = (node as Record<string, unknown>)[segment];
+    if (node === null || typeof node !== "object" || Array.isArray(node)) return undefined;
+    node = node[segment];
   }
   return node;
 }
 
 /** Fill `{{name}}` from `values`. A value that was not passed becomes empty, as with i18next. */
-export function interpolate(template: string, values?: Record<string, unknown>): string {
+export function interpolate(template: string, values?: InterpolationValues): string {
   return template.replace(/\{\{\s*-?\s*([\w.]+)\s*\}\}/g, (_, name: string) => {
     const value = values?.[name];
     return value === undefined || value === null ? "" : String(value);
   });
 }
 
-function fill(value: unknown, values: Record<string, unknown>): unknown {
+function fill(value: CatalogueValue, values: InterpolationValues): CatalogueValue {
   if (typeof value === "string") return interpolate(value, values);
   if (Array.isArray(value)) return value.map((item) => fill(item, values));
   if (value && typeof value === "object") {
@@ -159,14 +164,14 @@ function fill(value: unknown, values: Record<string, unknown>): unknown {
 }
 
 /** Raw catalogue value in a language, falling back to Nepali. */
-export function lookupKey(lang: Lang, key: string): unknown {
+export function lookupKey(lang: Lang, key: string): CatalogueValue | undefined {
   return lookup(bundles[lang], key) ?? (lang === FALLBACK_LANGUAGE ? undefined : lookup(bundles[FALLBACK_LANGUAGE], key));
 }
 
 /** Catalogue lookup in a given language. */
 export function translate(lang: Lang, key: string, options?: TranslateOptions): string;
 export function translate<T>(lang: Lang, key: string, options: TranslateOptions & { returnObjects: true }): T;
-export function translate(lang: Lang, key: string, options: TranslateOptions = {}): unknown {
+export function translate(lang: Lang, key: string, options: TranslateOptions = {}): CatalogueValue {
   const value = lookupKey(options.lng ? toLang(options.lng) : lang, key);
   if (typeof value === "string") return interpolate(value, options);
   if (value !== undefined && options.returnObjects) return fill(value, options);

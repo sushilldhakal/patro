@@ -5,6 +5,15 @@
 import { drikAyanamshaOf, type DrikAyanamsha } from "../astronomy/ayanamsha-modes";
 import type { Sky, SkySystem } from "../astronomy/sky";
 import type { FestivalPlace, FestivalSkies } from "./festival-payloads";
+import type { ElementDayResponse, ElementMonthResponse, ElementSpansResponse, FestivalsResponse, HolidaysResponse, PanchangaDay, UpcomingFestivalsResponse } from "../api-types";
+import type { ElementsList } from "../panchanga/engine/element";
+import type { SkyGregorianMonthPayload, SkyMonthPayload } from "../astronomy/sky-month";
+import type { FullMonthPayload } from "../panchanga/engine/month-full";
+
+/** A month as devices share it: without the caller's location echo and language. */
+type SharedMonth = Omit<SkyMonthPayload, "location" | "language">;
+type SharedGregorianMonth = Omit<SkyGregorianMonthPayload, "location" | "language">;
+export type LiteMonthPayload = SkyMonthPayload | SkyGregorianMonthPayload;
 
 /** The place fields a request carries (the API client's LocationParams). */
 export interface LocalPlaceQuery {
@@ -79,6 +88,23 @@ export type LocalKundaliQuery =
   | { route: "day"; date: string; era: string }
   | { route: "milan"; boy: import("../jyotish/kundali/engine").MilanPerson; girl: import("../jyotish/kundali/engine").MilanPerson; lang?: string; ayanamsha?: string };
 
+/** What a sait route answers: a month of every category, one category's year, its detail or its personal reading. */
+export type LocalSaitPayload =
+  | import("../api-types").SaitMonthAllResponse
+  | import("../api-types").SaitResponse
+  | import("../api-types").SaitDetailResponse
+  | import("../api-types").SaitPersonalizeResponse;
+
+/** What a kundali route answers, by route: expand, milan, vimshottari, shadbala, day, detail, report. */
+export type LocalKundaliPayload =
+  | import("../api-types").DashaExpandResponse
+  | import("../api-types").KundaliMilanResponse
+  | import("../api-types").VimshottariResponse
+  | import("../api-types").ShadbalaResponse
+  | import("../api-types").KundaliResponse
+  | import("../api-types").KundaliDetailResponse
+  | { records: import("../api-types").ReportRecord[] };
+
 /** One of the gochar routes: a day (`date` or `jd`), the BS year summary (`year`), a timeline (`from`/`to`), a graha year (`graha` + `year`) or graha sthiti (`sthiti`). */
 export interface LocalGocharQuery {
   date?: string;
@@ -104,13 +130,13 @@ export type LocalElementQuery =
 
 export interface LocalCalendar {
   /** A BS month grid (lite), or null for the server. */
-  month(q: LocalMonthQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  month(q: LocalMonthQuery, location?: LocalPlaceQuery): Promise<LiteMonthPayload | FullMonthPayload | null>;
   /** The scored rashifal for a day's window (`/panchanga/rashifal`), or null for the server. */
-  rashifal(q: LocalRashifalQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  rashifal(q: LocalRashifalQuery, location?: LocalPlaceQuery): Promise<import("../api-types").RashifalBlock | null>;
   /** The rashifal read against one birth chart (`/panchanga/rashifal/personal`), or null for the server. */
-  personalRashifal(q: LocalPersonalRashifalQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  personalRashifal(q: LocalPersonalRashifalQuery, location?: LocalPlaceQuery): Promise<import("../api-types").RashifalPersonal | null>;
   /** The birth Moon's nakshatra and rashi (`/panchanga/rashifal/janma`), or null for the server. */
-  janma(q: LocalJanmaQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  janma(q: LocalJanmaQuery, location?: LocalPlaceQuery): Promise<import("../api-types").JanmaRashi | null>;
   /** The sait listings (`/nepal/sait/{year}/{category}` and `/month/{m}`), or null for the server. */
   sait(
     q: {
@@ -125,44 +151,45 @@ export interface LocalCalendar {
       language?: string;
     },
     location?: LocalPlaceQuery,
-  ): Promise<Record<string, unknown> | null>;
+  ): Promise<LocalSaitPayload | null>;
   /** The gochar routes (transit table, ingress timelines, year summary, graha asta/vakri, graha sthiti), or null for the server. */
-  gochar(q: LocalGocharQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  gochar(q: LocalGocharQuery, location?: LocalPlaceQuery): Promise<import("../panchanga/engine/gochar").GocharRoutePayload | null>;
   /** The lite grid alone (what `month` builds on). */
-  liteMonth(q: LocalMonthQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
-  festivals(q: LocalListingQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
-  holidays(q: LocalListingQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  liteMonth(q: LocalMonthQuery, location?: LocalPlaceQuery): Promise<LiteMonthPayload | null>;
+  festivals(q: LocalListingQuery, location?: LocalPlaceQuery): Promise<FestivalsResponse | null>;
+  holidays(q: LocalListingQuery, location?: LocalPlaceQuery): Promise<HolidaysResponse | null>;
   upcoming(
     q: { days: number; limit: number; holidaysOnly: boolean },
     location?: LocalPlaceQuery,
-  ): Promise<Record<string, unknown> | null>;
+  ): Promise<UpcomingFestivalsResponse | null>;
   /** A day's panchanga (`/panchanga/{date}`, Surya Siddhanta, a known city or the default place), or null for the server. */
-  day(q: { date?: string; inputEra?: string; jd?: number; today?: boolean; era: string; language?: string; detail?: boolean; slim?: boolean; festivals?: boolean; midnight?: boolean; civil?: boolean }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  day(q: { date?: string; inputEra?: string; jd?: number; today?: boolean; era: string; language?: string; detail?: boolean; slim?: boolean; festivals?: boolean; midnight?: boolean; civil?: boolean }, location?: LocalPlaceQuery): Promise<PanchangaDay | null>;
   /** The panchanga at a clock on a civil day (`/panchanga/at-time?clock=` with `jd`, a typed date or today), or null for the server. */
-  atTime(q: { jd?: number; date?: string; inputEra?: string; today?: boolean; clock: string; era?: string; language?: string; ayanamsha?: string }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  atTime(q: { jd?: number; date?: string; inputEra?: string; today?: boolean; clock: string; era?: string; language?: string; ayanamsha?: string }, location?: LocalPlaceQuery): Promise<PanchangaDay | null>;
   /** The sunrise / sunset / ayana grid of a BS year (`/panchanga/year/{year}/sun`), or null for the server. */
-  yearSun(q: { year: number; era: string; language?: string }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  yearSun(q: { year: number; era: string; language?: string }, location?: LocalPlaceQuery): Promise<ReturnType<typeof import("../panchanga/engine/year").yearSunTimes>>;
   /** The year wheel's payload (`/panchanga/year/{year}?wheel=true`, a BS year), or null for the server. */
-  yearWheel(q: { year: number; era: string; month?: number }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  yearWheel(q: { year: number; era: string; month?: number }, location?: LocalPlaceQuery): Promise<ReturnType<typeof import("../panchanga/engine/year").yearWheel>>;
   /** An element route (`/panchanga/element/...`, `/panchanga/elements`, Surya Siddhanta), or null for the server. */
-  element(q: LocalElementQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  element(q: LocalElementQuery, location?: LocalPlaceQuery): Promise<ElementsList | ElementDayResponse | ElementMonthResponse | ElementSpansResponse | null>;
   /** The printable patro month (`/nepal/patro/{y}/{m}`, the default format), or null for the server. */
-  patro(q: { year: number; month: number }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  patro(q: { year: number; month: number }, location?: LocalPlaceQuery): Promise<import("../panchanga/engine/patro-month").PatroMonthPayload | null>;
   /** A graha year route (`/nepal/panchak/year/{year}`), or null for the server. */
-  grahaYear(q: { kind: "panchak"; year: number; era: string; language?: string }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  grahaYear(q: { kind: "panchak"; year: number; era: string; language?: string }, location?: LocalPlaceQuery): Promise<ReturnType<typeof import("../panchanga/engine/panchak").panchakYear>>;
   /** A kundali route made on the device, or null for the server. */
-  kundali(q: LocalKundaliQuery, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  /** The kundali route's payload: each route answers its own reply type, and the caller names the one it asked for. */
+  kundali(q: LocalKundaliQuery, location?: LocalPlaceQuery): Promise<LocalKundaliPayload | null>;
   /** The BS year's adhik and kshaya months (`/nepal/special-months/{year}`), or null for the server. */
-  specialMonths(q: { year: number }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  specialMonths(q: { year: number }, location?: LocalPlaceQuery): Promise<import("../api-types").SpecialMonthsResponse | null>;
   /** The current ऋतु, the next season starts and the ayanas (`/seasons/tropical`), or null for the server. */
-  seasons(location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  seasons(location?: LocalPlaceQuery): Promise<import("../api-types").TropicalSeasonsResponse | null>;
   /** The eclipses of a year (Surya Siddhanta only), or null for the server. */
-  eclipse(q: { kind: "solar" | "lunar"; year: number; era: string; language?: string }, location?: LocalPlaceQuery): Promise<Record<string, unknown> | null>;
+  eclipse(q: { kind: "solar" | "lunar"; year: number; era: string; language?: string }, location?: LocalPlaceQuery): Promise<import("../api-types").EclipseYearResponse | null>;
 }
 
 /** The shared store a month may be read from and offered to (the server's `/v1/shared/month/{key}`). */
 export interface SharedMonthStore {
-  /** The stored month, "miss" when the server has none yet, "error" when it could not be asked. */
+  /** The stored month (JSON another device sent: checked with `looksLikeMonth` before use), "miss" when the server has none yet, "error" when it could not be asked. */
   get(key: string): Promise<Record<string, unknown> | "miss" | "error">;
   /** Offers a month other devices at the same place can reuse. Fire and forget. */
   put(key: string, body: string): void;
@@ -250,11 +277,12 @@ export function coordinateName(place: { latitude: number; longitude: number }): 
   return best?.name ?? `${place.latitude.toFixed(2)}°, ${place.longitude.toFixed(2)}°`;
 }
 
-const MONTHS = new Map<string, Record<string, unknown>>();
-function remember(key: string, month: Record<string, unknown>): void {
-  MONTHS.delete(key);
-  MONTHS.set(key, month);
-  while (MONTHS.size > 36) MONTHS.delete(MONTHS.keys().next().value as string);
+const MONTHS = new Map<string, SharedMonth>();
+const AD_MONTHS = new Map<string, SharedGregorianMonth>();
+function remember<M>(months: Map<string, M>, key: string, month: M): void {
+  months.delete(key);
+  months.set(key, month);
+  while (months.size > 36) months.delete(months.keys().next().value as string);
 }
 
 const cell = (negative: string, positive: string, value: number) =>
@@ -266,7 +294,7 @@ function monthKey(calc: { system: SkySystem; ayanamsha: DrikAyanamsha }, q: Loca
   return [system, q.year, q.month, cell("s", "n", lat), cell("w", "e", lon), q.excludeInternational ? "x1" : "x0"].join(".");
 }
 
-function looksLikeMonth(v: Record<string, unknown>, q: LocalMonthQuery): boolean {
+function looksLikeMonth(v: Record<string, unknown>, q: LocalMonthQuery): v is Record<string, unknown> & SharedMonth {
   return v.year_bs === q.year && v.month_bs === q.month && Array.isArray(v.calendar) && v.calendar.length === v.month_length;
 }
 
@@ -281,10 +309,10 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
     await new Promise<void>((resolve) => setTimeout(resolve, 120));
     return options.loadSky(system);
   };
-  const run = async (
+  const run = async <T extends object>(
     location: LocalPlaceQuery | undefined,
-    make: (m: typeof import("./festival-payloads"), skies: FestivalSkies, place: FestivalPlace) => Record<string, unknown> | null | Promise<Record<string, unknown> | null>,
-  ): Promise<Record<string, unknown> | null> => {
+    make: (m: typeof import("./festival-payloads"), skies: FestivalSkies, place: FestivalPlace) => T | null | Promise<T | null>,
+  ): Promise<T | null> => {
     if (!options.enabled()) return null;
     try {
       const m = await import("./festival-payloads");
@@ -348,29 +376,28 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
     if (era === "ad") return jdnFromIso(q.date);
     if (era === "bs") {
       const [y, mo, d] = q.date.split("-").map(Number);
-      return bsToJdn(y, mo, d);
+      return bsToJdn(y!, mo!, d!);
     }
     return null;
   };
 
-  const FULL_MONTHS = new Map<string, Record<string, unknown>>();
+  const FULL_MONTHS = new Map<string, FullMonthPayload>();
 
   const calendar: LocalCalendar = {
     month: async (q, location) => {
       const lite = await calendar.liteMonth(q, location);
       if (!lite || !q.full) return lite;
       try {
-        const lat = (lite.location as { lat?: number }).lat;
-        const lon = (lite.location as { lon?: number }).lon;
+        const { lat, lon } = lite.location;
         const calc = options.system();
         if (!calc) return null;
-        const key = `${monthKey(calc, q, lat ?? 0, lon ?? 0)}.${q.slim ? "slim" : "full"}.${q.era}.${q.language ?? ""}.${(lite.location as { city_id?: number }).city_id ?? ""}`;
+        const key = `${monthKey(calc, q, lat ?? 0, lon ?? 0)}.${q.slim ? "slim" : "full"}.${q.era}.${q.language ?? ""}.${lite.location.city_id ?? ""}`;
         const memo = FULL_MONTHS.get(key);
         if (memo) return memo;
         const suryaSky = await loadSky("surya");
         const sky = calc.system === "surya" ? suryaSky : (await loadSky("drik")).withAyanamsha(calc.ayanamsha);
         const { fullMonth } = await import("../panchanga/engine/month-full");
-        const made = fullMonth(sky, suryaSky, lite, { slim: q.slim, era: q.era });
+        const made: FullMonthPayload | null = fullMonth(sky, suryaSky, lite, { slim: q.slim, era: q.era });
         if (!made) return null;
         FULL_MONTHS.delete(key);
         FULL_MONTHS.set(key, made);
@@ -397,14 +424,14 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
             name: place.cityName ?? (place.cityId !== undefined ? "" : "Kathmandu"),
             ...(place.cityId !== undefined ? { city_id: place.cityId } : {}),
           };
-          const memo = MONTHS.get(key);
-          const finish = (shared: Record<string, unknown>) => ({ ...shared, location: echo, language: q.language === "en" || q.language === "ne" ? q.language : "en" });
+          const memo = AD_MONTHS.get(key);
+          const finish = (shared: SharedGregorianMonth): SkyGregorianMonthPayload => ({ ...shared, location: echo, language: q.language === "en" || q.language === "ne" ? q.language : "en" });
           if (memo) return finish(memo);
           const { skyGregorianMonth } = await import("../astronomy/sky-month");
           const made = skyGregorianMonth(skies, { year: q.year, month: q.month, era: q.era as "ad" | "bc", excludeInternational: q.excludeInternational, language: q.language, place: { latitude: lat, longitude: lon, timeZone: place.timeZone } });
           if (!made) return null;
           const { location: _l, language: _g, ...shareable } = made;
-          remember(key, shareable);
+          remember(AD_MONTHS, key, shareable);
           return finish(shareable);
         });
       }
@@ -425,7 +452,7 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
           name: place.cityName ?? (place.cityId !== undefined ? "" : "Kathmandu"),
           ...(place.cityId !== undefined ? { city_id: place.cityId } : {}),
         };
-        const finish = (shared: Record<string, unknown>) => ({
+        const finish = (shared: SharedMonth): SkyMonthPayload => ({
           ...shared,
           location: echo,
           language: q.language === "en" || q.language === "ne" ? q.language : "ne",
@@ -436,7 +463,7 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
         if (options.shared) {
           const hit = await options.shared.get(key).catch(() => "error" as const);
           if (hit !== "miss" && hit !== "error" && looksLikeMonth(hit, q)) {
-            remember(key, hit);
+            remember(MONTHS, key, hit);
             return finish(hit);
           }
           missed = hit === "miss";
@@ -451,7 +478,7 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
         });
         if (!made) return null;
         const { location: _l, language: _g, ...shareable } = made;
-        remember(key, shareable);
+        remember(MONTHS, key, shareable);
         if (missed && options.shared) {
           try {
             options.shared.put(key, JSON.stringify(shareable));
@@ -661,12 +688,12 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
         const { jdnFromIso, bsToJdn } = await import("../astronomy/lunar-month");
         const { renderForEra, eraLanguage } = await import("../panchanga/engine/era-render");
         const where = ctx.place;
-        const render = (payload: Record<string, unknown> | null, era: string | undefined) => (payload && era ? renderForEra(payload, era, q.language ?? eraLanguage(era)) : payload);
+        const render = <T extends object>(payload: T | null, era: string | undefined): T | null => (payload && era ? renderForEra(payload, era, q.language ?? eraLanguage(era)) : payload);
         const dateKey = (key: string, era: string): number | null => {
           if (era === "ad") return jdnFromIso(key);
           if (era !== "bs") return null;
           const [y, m, d] = key.split("-").map(Number);
-          return bsToJdn(y, m, d);
+          return bsToJdn(y!, m!, d!);
         };
         if (q.sthiti !== undefined) {
           const jdn = dateKey(q.sthiti, q.era ?? "ad");

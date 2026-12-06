@@ -1,8 +1,9 @@
 /** The words around a family tree: dates, birth order, and what went wrong. */
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import { ApiError, isNetworkError } from "@vedic-patro/api-client";
 import { birthRank, type FamilyIndex, type FamilyPerson, type PastDate, type PersonKind } from "@vedic-patro/domain/family/family-tree";
 
-type T = (key: string, values?: Record<string, unknown>) => string;
+type T = (key: string, values?: InterpolationValues) => string;
 type Digits = (value: string | number | null | undefined) => string;
 
 /** "Around 1950 BS". */

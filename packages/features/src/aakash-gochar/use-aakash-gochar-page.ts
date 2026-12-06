@@ -134,7 +134,7 @@ export function useAakashGocharPage({ location, ready = true }: { location: Panc
     toggleSelected,
     gochar: query.data?.gochar,
     gocharAt,
-    ayanamsaDeg: query.data?.ayanamsa?.degrees,
+    ayanamsaDeg: query.data?.ayanamsa?.degrees ?? undefined,
     vedicStars: query.data?.vedic_stars,
     /** Show the loader instead of the scene (before it first appears). */
     showLoader: !ready || (query.isLoading && !skyShown),

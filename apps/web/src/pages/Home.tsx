@@ -225,12 +225,12 @@ export function Home() {
         staleTime: 1000 * 60 * 60,
       });
     };
-    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
-    const handle = ric ? ric(run, { timeout: 2500 }) : window.setTimeout(run, 1200);
+    // Safari before 18 has no requestIdleCallback.
+    const idle = "requestIdleCallback" in window;
+    const handle = idle ? window.requestIdleCallback(run, { timeout: 2500 }) : window.setTimeout(run, 1200);
     return () => {
       cancelled = true;
-      const cic = (window as unknown as { cancelIdleCallback?: (h: number) => void }).cancelIdleCallback;
-      if (ric && cic) cic(handle);
+      if (idle) window.cancelIdleCallback(handle);
       else window.clearTimeout(handle);
     };
   }, [queryClient, browseYear, browseMonth]);

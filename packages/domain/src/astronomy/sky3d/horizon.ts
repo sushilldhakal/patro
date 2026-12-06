@@ -41,7 +41,7 @@ function laskarSlopeDeg(u: number): number {
   let arcsec = 0;
   let power = 1;
   for (let i = 0; i < LASKAR.length; i += 1) {
-    arcsec += (i + 1) * LASKAR[i] * power;
+    arcsec += (i + 1) * LASKAR[i]! * power;
     power *= u;
   }
   return arcsec / 3600;

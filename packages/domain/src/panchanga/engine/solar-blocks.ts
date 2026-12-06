@@ -4,7 +4,8 @@ import { sunriseSunset } from "../../astronomy/siddhanta-offline";
 import type { Sky } from "../../astronomy/sky";
 import { drikFrame } from "../../astronomy/drik-source";
 import { utToTt } from "../../astronomy/drik-analytic";
-import { wholeSeconds, type Json, type Place } from "./blocks";
+import { wholeSeconds, type Place } from "./blocks";
+import type { SolarCorrection, SolarCorrections, TimezoneEra } from "../../api-types";
 import { pyInt, pyRound, pyRoundInt } from "./py";
 import { wallIn } from "./instant";
 
@@ -12,7 +13,7 @@ const GAURISHANKAR_MERIDIAN = 86.25;
 const REFERENCE_LATITUDE = 27.7172;
 const RAD = Math.PI / 180;
 
-function splitMinutes(total: number): Json {
+function splitMinutes(total: number): SolarCorrection {
   const dhan = total >= 0;
   const abs = Math.abs(total);
   let minutes = pyInt(abs);
@@ -40,7 +41,7 @@ function equationOfTimeDays(sky: Sky, jd: number): number {
   const p = sky.positionsAt(jd, 1, false);
   if (!p) return 0;
   const eps = (sky.system === "drik" ? drikFrame.obliquityAt(jd) : 24) * RAD;
-  const lam = (p.longitude[0] + p.ayanamsha) * RAD;
+  const lam = (p.longitude[0]! + p.ayanamsha) * RAD;
   const ra = (((Math.atan2(Math.sin(lam) * Math.cos(eps), Math.cos(lam)) / RAD) % 360) + 360) % 360;
   // Drik: the server's mean Sun (`DrikSky::equation_of_time_days`: Meeus' mean longitude over TT, less 0.0057183 deg),
   // not the file's fitted one, which differs by a few seconds of time.
@@ -50,7 +51,7 @@ function equationOfTimeDays(sky: Sky, jd: number): number {
   return d / 360;
 }
 
-const nepalEra = (jdn: number): Json => {
+const nepalEra = (jdn: number): TimezoneEra => {
   const c = civilFromJdn(jdn);
   const key = c.year * 10000 + c.month * 100 + c.day;
   if (key <= 19191231) return { key: "kmt", name_en: "Kathmandu Mean Time", name_ne: "काठमाडौं औसत सूर्य समय", utc_offset: "+05:41:16", utc_offset_seconds: 20476 };
@@ -60,7 +61,7 @@ const nepalEra = (jdn: number): Json => {
 
 const isNepalObserver = (lat: number, lon: number) => lat >= 26.35 && lat <= 30.45 && lon >= 80.05 && lon <= 88.2;
 
-export function solarCorrections(sky: Sky, jdn: number, place: Place, sunrise: number): Json {
+export function solarCorrections(sky: Sky, jdn: number, place: Place, sunrise: number): SolarCorrections {
   const zone = place.timeZone;
   const meridian = (utcOffsetMinutes(zone, jdn) / 60) * 15;
   const belaantar = -(equationOfTimeDays(sky, sunrise) * 24 * 60);
@@ -72,7 +73,7 @@ export function solarCorrections(sky: Sky, jdn: number, place: Place, sunrise: n
   const a = rise(place.latitude);
   const b = rise(REFERENCE_LATITUDE);
   const akshamsha = a !== null && b !== null ? ((a - b) * 86400) / 60 : null;
-  const out: Json = {
+  const out: SolarCorrections = {
     belaantar: { ...splitMinutes(belaantar), name_ne: "बेलान्तर", name_en: "Belaantar (equation of time)" },
     deshaantar: { ...splitMinutes(deshaantar), name_ne: "देशान्तर", name_en: "Deshaantar (longitude correction)", local_longitude: pyRound(place.longitude, 6), standard_meridian_longitude: pyRound(meridian, 6) },
     standard_meridian_longitude: meridian,

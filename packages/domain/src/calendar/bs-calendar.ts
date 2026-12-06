@@ -71,8 +71,9 @@ export type BikramSambatDate = {
 type BsMonthLengths = readonly [number, number, number, number, number, number, number, number, number, number, number, number]
 
 function asMonthLengths(lengths: number[]): BsMonthLengths {
-  if (lengths.length !== 12) throw new Error(`BS month length row must have 12 entries, got ${lengths.length}`)
-  return lengths as unknown as BsMonthLengths
+  const [a, b, c, d, e, f, g, h, i, j, k, l] = lengths
+  if (lengths.length !== 12 || l === undefined) throw new Error(`BS month length row must have 12 entries, got ${lengths.length}`)
+  return [a!, b!, c!, d!, e!, f!, g!, h!, i!, j!, k!, l]
 }
 
 /** Days since 1970-01-01 of a proleptic Gregorian date (astronomical years: 0 = 1 BCE). */
@@ -277,13 +278,13 @@ export function bsDateInTable(key: string, days: number): { year: number; month:
   const ms = days * 86_400_000
   let lo = 0
   let hi = starts.length - 1
-  if (hi < 0 || ms < starts[0].adMs) return null
+  if (hi < 0 || ms < starts[0]!.adMs) return null
   while (lo < hi) {
     const mid = (lo + hi + 1) >>> 1
-    if (starts[mid].adMs <= ms) lo = mid
+    if (starts[mid]!.adMs <= ms) lo = mid
     else hi = mid - 1
   }
-  const start = starts[lo]
+  const start = starts[lo]!
   const day = Math.floor((ms - start.adMs) / 86_400_000) + 1
   const length = table.lengths[start.year]?.[start.month - 1] ?? 32
   if (day > length) return null
@@ -434,13 +435,13 @@ export function shortWeekdayNe(name?: string | null): string | undefined {
 
 export function bsMonthLabel(month: number, lang?: string): string {
   const isEn = (lang ?? "ne").slice(0, 2) === "en";
-  return isEn ? BS_MONTH_NAMES[month - 1] : BS_MONTHS_NE[month - 1];
+  return isEn ? BS_MONTH_NAMES[month - 1]! : BS_MONTHS_NE[month - 1]!;
 }
 
 /** Gregorian month name, mirroring {@link bsMonthLabel}. */
 export function adMonthLabel(month: number, lang?: string): string {
   const isEn = (lang ?? "ne").slice(0, 2) === "en";
-  return isEn ? AD_MONTH_NAMES[month - 1] : AD_MONTH_NAMES_NE[month - 1];
+  return isEn ? AD_MONTH_NAMES[month - 1]! : AD_MONTH_NAMES_NE[month - 1]!;
 }
 
 const WEEKDAY_FULL_NE = [

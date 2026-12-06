@@ -70,11 +70,11 @@ function localDigits(value: number, lang: "ne" | "en"): string {
  */
 export function personalLine(day: GuidanceDay, lang: "ne" | "en"): string | null {
   const explicit = lang === "ne" ? day.personal_ne : day.personal_en;
-  if (explicit && explicit.length > 0) return explicit[0];
+  if (explicit && explicit.length > 0) return explicit[0]!;
   if (!day.personal_tone) return null;
   const field = day.personal_tone === "bad" || day.personal_tone === "worst" ? "careful" : "do";
   const lines = pickLines(day, lang, field);
-  return lines.length > 0 ? lines[lines.length - 1] : null;
+  return lines.length > 0 ? lines[lines.length - 1]! : null;
 }
 
 /** A stable small number from a string, so the pick is the same every time the schedule is rebuilt. */
@@ -118,10 +118,10 @@ function areasLine(day: GuidanceDay, lang: "ne" | "en"): string | null {
   );
   if (scored.length < 2) return null;
   const sorted = [...scored].sort((a, b) => b.percent - a.percent);
-  const best = sorted[0];
-  const worst = sorted[sorted.length - 1];
+  const best = sorted[0]!;
+  const worst = sorted[sorted.length - 1]!;
   if (best.percent === worst.percent) return null;
-  const area = (d: typeof best) => `${lang === "ne" ? d.label_ne : d.label_en} ${localDigits(d.percent, lang)}%`;
+  const area = (d: typeof best) => `${lang === "ne" ? d!.label_ne : d!.label_en} ${localDigits(d!.percent, lang)}%`;
   return `${tFor(lang, "ui.notifications.strong_area", { area: area(best) })} · ${tFor(lang, "ui.notifications.weak_area", { area: area(worst) })}`;
 }
 
@@ -164,7 +164,7 @@ export function briefingBody(day: GuidanceDay, lang: "ne" | "en", profileId = ""
         if (first) parts.push(first);
       }
     } else {
-      parts.push(shared[seedOf(`${profileId}|${day.date}`) % shared.length]);
+      parts.push(shared[seedOf(`${profileId}|${day.date}`) % shared.length]!);
     }
   }
   return clip(parts.length > 0 ? parts.join("\n") : lang === "ne" ? day.summary_ne : day.summary_en);

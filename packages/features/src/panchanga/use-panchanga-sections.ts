@@ -9,7 +9,7 @@ import { readerClock } from "@vedic-patro/domain/calendar/clock-style";
  * observances with the day's festivals, planets). Each app keeps its own section layout
  * and only draws these values.
  */
-import type { NivasShoolSegment, PanchangaDay } from "@vedic-patro/api-client";
+import type { DayAnga, NivasShoolSegment, PanchangaAnga, PanchangaDay } from "@vedic-patro/api-client";
 import {
   findCurrentUdayaLagna,
   getChandraBalamCards,
@@ -66,8 +66,6 @@ import { tithiIndexFromPanchanga } from "@vedic-patro/read-models/panchanga/tith
 import { useCalendarSystem, useLocale } from "@vedic-patro/i18n/react";
 import { useCalculationBasisLabel } from "../_shared";
 
-type AngaEnd = { name_ne?: string; name?: string; end_local_time?: string; end_ghati_clock?: string; end_hours_clock?: string };
-type Anga = AngaEnd & { next?: AngaEnd };
 
 /** An anga's name and end time, and the next one when it also ends today (a kshaya tithi). */
 export type AngaValue = { name: string; endTime?: string; next?: { name: string; endTime?: string } };
@@ -82,7 +80,7 @@ export function useSunMoonSamvatSection(p: PanchangaDay) {
     | { year?: number; month_name_ne?: string; month_name?: string; day?: number }
     | undefined;
   const shaka = formatShakaYear(p);
-  const samvatsara = bs?.year ? resolveSamvatsaraForBsYear(bs.year, p.samvatsara) : undefined;
+  const samvatsara = bs?.year ? resolveSamvatsaraForBsYear(bs.year, detail?.samvatsara) : undefined;
   return {
     tithiIndex: tithiIndexFromPanchanga(p),
     sunrise: getSunriseDisplay(p) ?? "—",
@@ -96,7 +94,7 @@ export function useSunMoonSamvatSection(p: PanchangaDay) {
     vikram:
       bs?.year && bs.day && (bs.month_name_ne || bs.month_name)
         ? `${digits(bs.year)} ${bilingualText(lang, bs.month_name_ne ?? bs.month_name ?? "", bs.month_name ?? bs.month_name_ne ?? "")} ${digits(bs.day)}`
-        : (p.display?.bs_ne ?? "—"),
+        : (detail?.display?.bs_ne ?? "—"),
     samvatsara: samvatsara ? bilingualText(lang, samvatsara.name_ne, samvatsara.name_en) : "—",
     shaka: shaka ? digits(shaka) : "—",
     nepalSambat: formatNepalSambatDisplay(p, lang) ?? "—",
@@ -115,14 +113,14 @@ export function usePanchangCoreSection(p: PanchangaDay) {
   // Day-night payloads measure anga end-times from midnight (not sunrise), so
   // the tomorrow/day-after offset counts from a 00:00 origin.
   const sunriseHours = angaEndOrigin(p);
-  const anga = (raw: unknown): AngaValue | null => {
-    const a = raw as Anga | undefined;
+  const anga = (a: DayAnga | PanchangaAnga | undefined): AngaValue | null => {
     if (!a) return null;
-    const next = a.next;
+    // The flat day anga names its successor as a string; only the block form carries its end.
+    const next = a.next && typeof a.next === "object" ? a.next : undefined;
     const nextName = next?.name_ne ?? next?.name;
     return {
       name: bilingualText(lang, a.name_ne ?? a.name ?? "—", a.name ?? a.name_ne ?? "—"),
-      endTime: angaEndWithDay(a, sunriseHours, lang) ?? undefined,
+      endTime: angaEndWithDay("end_local_time" in a ? a : { end_hours_clock: a.end_hours_clock ?? undefined, end_ghati_clock: a.end_ghati_clock ?? undefined }, sunriseHours, lang) ?? undefined,
       next: nextName
         ? { name: bilingualText(lang, nextName, next?.name ?? next?.name_ne ?? nextName), endTime: angaEndWithDay(next, sunriseHours, lang) ?? undefined }
         : undefined,
@@ -372,7 +370,7 @@ export function useDinVisheshSection(p: PanchangaDay) {
   const { t, lang, digits } = useLocale();
   const english = lang === "en";
   const saits = buildSaitRows(p.festival_saits, { t, lang, digits, selectedAdDate: p.date_ad ?? "" });
-  const pick = (text: { ne: string; en: string } | null | undefined) => (text ? (english ? text.en : text.ne) : null);
+  const pick = (text: { ne: string | null; en: string | null } | null | undefined) => (text ? (english ? text.en : text.ne) : null);
 
   const festivals = (p.festivals ?? []).map((f) => ({
     id: f.id,
@@ -380,7 +378,8 @@ export function useDinVisheshSection(p: PanchangaDay) {
     holiday: Boolean(f.is_public_holiday),
     when: pick(f.when),
     about: pick(f.about),
-    steps: (f.vidhi ? (english ? f.vidhi.en : f.vidhi.ne) : [])
+    // A language the book lacks is null: no steps rather than a crash.
+    steps: ((f.vidhi ? (english ? f.vidhi.en : f.vidhi.ne) : null) ?? [])
       .filter(Boolean)
       .map((text, i) => ({ key: `${i}`, number: `${digits(i + 1)}.`, text })),
     sait: saits.find((row) => row.kind === "festival" && row.festivalId === f.id) ?? null,

@@ -10,11 +10,14 @@ import {
   sankrantisInPeriod,
   type PatroObserver,
 } from "../../astronomy/lunar-month";
+import type { AdhikMonth, SpecialMonthsResponse } from "../../api-types";
 import { masaNe } from "./calendar-blocks";
 import { locationBlock, type DayInput } from "./day";
 import { BS_MONTH_NAMES, RASHI_NAMES } from "./tables.generated";
 
-type Json = Record<string, unknown>;
+type KshayaMaas = NonNullable<SpecialMonthsResponse["kshaya_maas"]>;
+/** An adhik month as the engine builds it: every field present. */
+type BuiltAdhik = Required<Omit<AdhikMonth, "note">>;
 
 function kshayaPossible(o: PatroObserver, year: number): boolean {
   let adhik = 0;
@@ -22,11 +25,11 @@ function kshayaPossible(o: PatroObserver, year: number): boolean {
   return adhik >= 2;
 }
 
-function kshayaInfo(o: PatroObserver, start: number, end: number): Json | null {
+function kshayaInfo(o: PatroObserver, start: number, end: number): KshayaMaas | null {
   const s = sankrantisInPeriod(o.sky, start, end);
   if (s.length < 2) return null;
-  const kept = BS_MONTH_NAMES[(s[0] + 11) % 12];
-  const dropped = BS_MONTH_NAMES[s[0]];
+  const kept = BS_MONTH_NAMES[(s[0]! + 11) % 12]!;
+  const dropped = BS_MONTH_NAMES[s[0]!]!;
   return {
     is_kshaya: true,
     month_name: kept,
@@ -35,19 +38,19 @@ function kshayaInfo(o: PatroObserver, start: number, end: number): Json | null {
     full_name_ne: `${masaNe(kept)}–${masaNe(dropped)} क्षय`,
     first_sankranti_rashi: s[0],
     second_sankranti_rashi: s[1],
-    first_rashi_name: RASHI_NAMES[s[0]],
-    second_rashi_name: RASHI_NAMES[s[1]],
-    description: `Kshaya Maas: Sun enters ${RASHI_NAMES[s[0]]} and ${RASHI_NAMES[s[1]]} within this single lunar month`,
+    first_rashi_name: RASHI_NAMES[s[0]!],
+    second_rashi_name: RASHI_NAMES[s[1]!],
+    description: `Kshaya Maas: Sun enters ${RASHI_NAMES[s[0]!]} and ${RASHI_NAMES[s[1]!]} within this single lunar month`,
   };
 }
 
 /** `special_months_for_gregorian_year`: adhik and kshaya months of one lunar year at the observer. */
-export function specialMonthsForGregorianYear(o: PatroObserver, gregorianYear: number): { adhik_months: Json[]; kshaya_maas: Json } {
+export function specialMonthsForGregorianYear(o: PatroObserver, gregorianYear: number): { adhik_months: BuiltAdhik[]; kshaya_maas: KshayaMaas } {
   const year = observedYear(o, gregorianYear);
-  const adhikMonths: Json[] = [];
+  const adhikMonths: BuiltAdhik[] = [];
   year.year.months.forEach((m, i) => {
     if (!m.isAdhik) return;
-    const d = year.days[i];
+    const d = year.days[i]!;
     adhikMonths.push({
       has_adhik_maas: true,
       month_name: m.name,
@@ -58,14 +61,14 @@ export function specialMonthsForGregorianYear(o: PatroObserver, gregorianYear: n
       purnima_date: isoFromJdn(d.purnima),
     });
   });
-  let kshaya: Json = { is_kshaya: false };
+  let kshaya: KshayaMaas = { is_kshaya: false };
   if (kshayaPossible(o, gregorianYear)) {
     for (let i = 0; i < year.year.months.length; i += 1) {
-      const m = year.year.months[i];
+      const m = year.year.months[i]!;
       const info = kshayaInfo(o, m.startAausi, m.endAausi);
       if (!info) continue;
-      info.start_date = isoFromJdn(year.days[i].first);
-      info.end_date = isoFromJdn(year.days[i].last);
+      info.start_date = isoFromJdn(year.days[i]!.first);
+      info.end_date = isoFromJdn(year.days[i]!.last);
       info.adhik_months = adhikMonths.map((a) => ({
         month_name: a.month_name,
         full_name_en: a.full_name_en,
@@ -81,28 +84,28 @@ export function specialMonthsForGregorianYear(o: PatroObserver, gregorianYear: n
 }
 
 /** The `/nepal/special-months/{bs_year}` payload, or null when the device cannot name the year. */
-export function specialMonthsPayload(sky: PatroObserver["sky"], place: Omit<DayInput, "year" | "month" | "day">, bsYear: number): Json | null {
+export function specialMonthsPayload(sky: PatroObserver["sky"], place: Omit<DayInput, "year" | "month" | "day">, bsYear: number): SpecialMonthsResponse | null {
   const first = bsMonth(bsYear, 1);
   const next = bsMonth(bsYear + 1, 1);
   if (!first || !next) return null;
   const [start, end] = [first.first, next.first - 1];
   const o: PatroObserver = { sky, latitude: place.latitude, longitude: place.longitude, timeZone: place.timeZone };
-  const byStart = new Map<string, Json>();
-  let kshaya: Json = { is_kshaya: false };
+  const byStart = new Map<string, BuiltAdhik>();
+  let kshaya: KshayaMaas = { is_kshaya: false };
   for (let g = civilFromJdn(start).year - 1; g <= civilFromJdn(end).year; g += 1) {
     const special = specialMonthsForGregorianYear(o, g);
     for (const month of special.adhik_months) {
-      const day = month.start_date as string;
+      const day = month.start_date;
       const jdn = jdnFromIso(day)!;
       if (start <= jdn && jdn <= end && !byStart.has(day)) byStart.set(day, month);
     }
     const k = special.kshaya_maas;
-    if (k.is_kshaya === true) {
-      const jdn = jdnFromIso(k.start_date as string)!;
+    if (k.is_kshaya === true && k.start_date) {
+      const jdn = jdnFromIso(k.start_date)!;
       if (start <= jdn && jdn <= end) kshaya = k;
     }
   }
-  const adhikMonths = [...byStart.keys()].sort().map((k) => byStart.get(k)!);
+  const adhikMonths: AdhikMonth[] = [...byStart.keys()].sort().map((k) => byStart.get(k)!);
   return {
     bs_year: bsYear,
     gregorian_range: { start: isoFromJdn(start), end: isoFromJdn(end) },

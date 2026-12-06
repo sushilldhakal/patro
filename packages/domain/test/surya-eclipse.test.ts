@@ -46,8 +46,8 @@ test("the year payload matches the server's whole response (key set, dates, loca
     const got = eclipseYearPayload({ kind: m[1] as "solar" | "lunar", year: Number(m[2]), era: q.get("era") ?? "bs", language: q.get("language") ?? undefined }, places[city]);
     assert.ok(got, c.path);
     assert.deepEqual(Object.keys(got).sort(), Object.keys(want).sort(), `${c.path} keys`);
-    for (const k of ["kind", "range_start_jd", "range_start_jd_date", "range_end_jd", "range_end_jd_date", "location", "era", "gregorian_range", "language", "bs_year", "ad_year"]) assert.deepEqual((got as any)[k], want[k], `${c.path} ${k}`);
-    (got.events as any[]).forEach((e, i) => assert.equal(e.date_jd_date, want.events[i].date_jd_date, `${c.path} date_jd_date ${i}`));
+    for (const k of ["kind", "range_start_jd", "range_start_jd_date", "range_end_jd", "range_end_jd_date", "location", "era", "gregorian_range", "language", "bs_year", "ad_year"]) assert.deepEqual(got[k], want[k], `${c.path} ${k}`);
+    (got.events as { date_jd_date: string }[]).forEach((e, i) => assert.equal(e.date_jd_date, want.events[i].date_jd_date, `${c.path} date_jd_date ${i}`));
     checked += 1;
   }
   assert.ok(checked >= 3, `checked ${checked}`);

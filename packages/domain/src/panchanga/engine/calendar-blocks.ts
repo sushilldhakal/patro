@@ -14,7 +14,8 @@ import {
   type PatroObserver,
 } from "../../astronomy/lunar-month";
 import { suryaJupiterSignIngresses } from "../../astronomy/surya-formulas";
-import { nepaliDigits, type Json } from "./blocks";
+import { nepaliDigits } from "./blocks";
+import type { DayLunarCalendar, DayLunarMonth, LunarMonthLayerBlock, NsDate, PakshaBlock, PanchangaDayDetail } from "../../api-types";
 import { SAMVATSARA } from "./samvatsara-data";
 import { BS_MONTH_NAMES, BS_MONTH_NAMES_NE, LUNAR_MASA_NE, MONTH_ABBR, VAARA_NAMES_NE } from "./tables.generated";
 
@@ -22,7 +23,7 @@ export type Paksha = "shukla" | "krishna";
 
 export const masaNe = (name: string): string => {
   const i = (BS_MONTH_NAMES as readonly string[]).indexOf(name);
-  return i < 0 ? name : LUNAR_MASA_NE[i];
+  return i < 0 ? name : LUNAR_MASA_NE[i]!;
 };
 
 interface MonthPayload {
@@ -36,7 +37,7 @@ interface MonthPayload {
   masa: string | null;
 }
 const unknown = (model: string): MonthPayload => ({ name: null, fullName: null, isAdhik: false, type: "unknown", model, window: null, solar: null, masa: null });
-const monthJson = (m: MonthPayload): Json => ({
+const monthJson = (m: MonthPayload): LunarMonthLayerBlock => ({
   name: m.name,
   name_ne: m.name === null ? null : masaNe(m.name),
   full_name: m.fullName ?? m.name,
@@ -54,7 +55,7 @@ const yearsAround = (jdn: number, o: PatroObserver) => {
   const y = civilFromJdn(jdn).year;
   return [observedYear(o, y - 1), observedYear(o, y), observedYear(o, y + 1)];
 };
-const pairs = (y: ReturnType<typeof observedYear>): Pair[] => y.year.months.map((m, i) => [m, y.days[i]]);
+const pairs = (y: ReturnType<typeof observedYear>): Pair[] => y.year.months.map((m, i) => [m, y.days[i]!]);
 const fullName = (m: LunarMonth) => (m.isAdhik ? `Adhik ${m.name}` : m.name);
 
 function amantaFor(jdn: number, o: PatroObserver): MonthPayload {
@@ -98,11 +99,11 @@ function purnimantaPaksha(jdn: number, paksha: Paksha, o: PatroObserver): MonthP
   let [month, days] = context.cur;
   if (paksha === "krishna" && jdn === days.first && context.prev) [month, days] = context.prev;
   const [name, isAdhik, type] = month.isAdhik ? [month.name, true, "adhik"] : paksha === "krishna" ? [nextMasa(month.name), false, "nija"] : [month.name, false, "nija"];
-  return { name, fullName: isAdhik ? `Adhik ${name}` : name, isAdhik, type, model: "purnimant", window: [days.first, days.last], solar: month.name, masa: name };
+  return { name: name!, fullName: (isAdhik ? `Adhik ${name}` : name)!, isAdhik, type, model: "purnimant", window: [days.first, days.last], solar: month.name, masa: name! };
 }
 
 /** `merge_lunar_month_for_day`: the amanta month plus the purnimanta fields. */
-export function lunarMonthBlock(jdn: number, paksha: Paksha, o: PatroObserver): Json {
+export function lunarMonthBlock(jdn: number, paksha: Paksha, o: PatroObserver): DayLunarMonth {
   const a = monthJson(amantaFor(jdn, o));
   const p = monthJson(purnimantaPaksha(jdn, paksha, o));
   return {
@@ -118,7 +119,7 @@ export function lunarMonthBlock(jdn: number, paksha: Paksha, o: PatroObserver): 
 }
 
 /** `get_lunar_calendar_layers`. */
-export function lunarCalendarBlock(jdn: number, paksha: Paksha, o: PatroObserver): Json {
+export function lunarCalendarBlock(jdn: number, paksha: Paksha, o: PatroObserver): DayLunarCalendar {
   const adhik = lunarYear(o.sky, civilFromJdn(jdn).year).adhikName;
   return {
     adhik_maas: { year_has_adhik: adhik !== null, name: adhik, name_ne: adhik === null ? null : `अधिक ${masaNe(adhik)}` },
@@ -129,12 +130,12 @@ export function lunarCalendarBlock(jdn: number, paksha: Paksha, o: PatroObserver
 }
 
 /** `paksha_block`: the paksha with its purnimanta month label. */
-export function pakshaBlock(lunar: Json, paksha: Paksha): Json {
-  const monthName = (lunar.purnimanta_name as string | null) ?? (lunar.name as string | null) ?? "Unknown";
+export function pakshaBlock(lunar: DayLunarMonth, paksha: Paksha): PakshaBlock {
+  const monthName = lunar.purnimanta_name ?? lunar.name ?? "Unknown";
   const isAdhik = Boolean(lunar.purnimanta_is_adhik ?? lunar.is_adhik);
   const monthNe = typeof lunar.purnimanta_name_ne === "string" && lunar.purnimanta_name_ne ? lunar.purnimanta_name_ne : (() => {
     const i = (BS_MONTH_NAMES as readonly string[]).indexOf(monthName);
-    return i < 0 ? monthName : BS_MONTH_NAMES_NE[i];
+    return i < 0 ? monthName : BS_MONTH_NAMES_NE[i]!;
   })();
   const pakshaNe = paksha === "shukla" ? "शुक्ल पक्ष" : "कृष्ण पक्ष";
   return {
@@ -174,7 +175,7 @@ function nsNewYear(bsYear: number, o: PatroObserver): number | null {
   return found;
 }
 
-export function nsDateBlock(args: { jdn: number; bsYear: number; display: number; absolute: number; tithiNameNe: string; paksha: Paksha; month: string | null; isAdhik: boolean }, o: PatroObserver): Json | null {
+export function nsDateBlock(args: { jdn: number; bsYear: number; display: number; absolute: number; tithiNameNe: string; paksha: Paksha; month: string | null; isAdhik: boolean }, o: PatroObserver): NsDate | null {
   const newYear = nsNewYear(args.bsYear, o);
   if (newYear === null) return null;
   const idx = args.month === null ? -1 : (BS_MONTH_NAMES as readonly string[]).indexOf(args.month);
@@ -200,7 +201,7 @@ export function nsDateBlock(args: { jdn: number; bsYear: number; display: number
 }
 
 /** `_display_headers`. */
-export function displayHeaders(jdn: number, bs: { year: number; month: number; day: number }, vaaraEnglish: string, ns: Json): Json {
+export function displayHeaders(jdn: number, bs: { year: number; month: number; day: number }, vaaraEnglish: string, ns: NsDate): NonNullable<PanchangaDayDetail["display"]> {
   const c = civilFromJdn(jdn);
   const weekday = jdn % 7; // Monday = 0
   return {
@@ -211,7 +212,7 @@ export function displayHeaders(jdn: number, bs: { year: number; month: number; d
 }
 
 /** The samvatsara of a BS year (the 60-year Jovian cycle from the text's mean Jupiter). */
-export function samvatsaraBlock(bsYear: number): Json | null {
+export function samvatsaraBlock(bsYear: number): PanchangaDayDetail["samvatsara"] | null {
   const jd = (y: number) => {
     const d = bsToJdn(y, 1, 1);
     return d === null ? null : suryaJupiterSignIngresses(d - 0.5);
@@ -220,7 +221,7 @@ export function samvatsaraBlock(bsYear: number): Json | null {
   const anchor = jd(2080);
   if (a === null || anchor === null) return null;
   const i = (((50 + a - anchor) % 60) + 60) % 60;
-  const [key, en, ne] = SAMVATSARA[i];
+  const [key, en, ne] = SAMVATSARA[i]!;
   return { key, name_en: en, name_ne: ne, cycle: i + 1, deity: i < 20 ? "brahma" : i < 40 ? "vishnu" : "shiva", index: i + 1 };
 }
 

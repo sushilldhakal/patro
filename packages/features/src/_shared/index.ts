@@ -51,7 +51,7 @@ export function useYearData<T>(
 export type PageStatus = "loading" | "error" | "ready";
 
 /** One status for a page from its query: loading only until the first data, then the data stays. */
-export function statusOf(query: { isLoading: boolean; isError: boolean; data?: unknown }): PageStatus {
+export function statusOf<T>(query: { isLoading: boolean; isError: boolean; data?: T }): PageStatus {
   if (query.data !== undefined) return "ready";
   if (query.isError) return "error";
   return "loading";

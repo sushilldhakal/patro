@@ -23,7 +23,7 @@ export type Paksha = "shukla" | "krishna";
 /** How a festival rule picks the civil day out of the tithi it names. */
 export type DateSelection = "udaya" | "boundary" | "madhyahna" | "aparahna" | "pradosh" | "para_yuta";
 
-export function dateSelectionFromRule(value: unknown): DateSelection {
+export function dateSelectionFromRule(value: string | undefined): DateSelection {
   switch (value) {
     case "boundary":
     case "madhyahna":
@@ -215,7 +215,7 @@ export function tithiNumber(sky: Sky, jd: number): number {
   const span = sky.spanAt("tithi", jd);
   if (span !== null) return span + 1;
   const p = sky.positionsAt(jd);
-  return p ? tithiAt(p.longitude[0], p.longitude[1]).number : 1;
+  return p ? tithiAt(p.longitude[0]!, p.longitude[1]!).number : 1;
 }
 
 /** When the tithi in force at `jd` began. */
@@ -292,7 +292,7 @@ export function sunRashi(sky: Sky, jd: number): number {
   const span = sky.spanAt("sankranti", jd);
   if (span !== null) return span;
   const p = sky.positionsAt(jd);
-  return p ? Math.floor((((p.longitude[0] % 360) + 360) % 360) / 30) % 12 : 0;
+  return p ? Math.floor((((p.longitude[0]! % 360) + 360) % 360) / 30) % 12 : 0;
 }
 
 // ---------------------------------------------------------------- lunar months
@@ -338,7 +338,7 @@ function computeLunarMonth(sky: Sky, start: number): LunarMonth | null {
     startAausi: start,
     endPurnima: purnima,
     endAausi: next,
-    name: MASA_NAMES[rashi],
+    name: MASA_NAMES[rashi]!,
     isAdhik: rashi === sunRashi(sky, next),
   };
 }
@@ -413,7 +413,7 @@ export interface PurnimantWindow {
 export function purnimantWindows(year: ObservedYear): PurnimantWindow[] {
   let prev: { instant: number; day: number } | null = null;
   return year.year.months.map((m, i) => {
-    const d = year.days[i];
+    const d = year.days[i]!;
     const window: PurnimantWindow = {
       start: prev ? prev.day + 1 : d.first,
       endPurnima: d.purnima,
@@ -610,7 +610,7 @@ function kshayaDrops(sky: Sky, name: string, gregorianYear: number): [number, nu
         civilFromJdn(utcJdn(m.startAausi)).year === gregorianYear || civilFromJdn(utcJdn(m.endAausi)).year === gregorianYear;
       if (!inYear) continue;
       const s = sankrantisInPeriod(sky, m.startAausi, m.endAausi);
-      if (s.length >= 2 && MASA_NAMES[s[0]] === name) out.push([utcJdn(m.startAausi), utcJdn(m.endAausi)]);
+      if (s.length >= 2 && MASA_NAMES[s[0]!] === name) out.push([utcJdn(m.startAausi), utcJdn(m.endAausi)]);
     }
   }
   return out;
@@ -668,11 +668,11 @@ export function findFestivalInLunarMonth(
     const a = key(c);
     const b = key(best);
     for (let i = 0; i < a.length; i += 1) {
-      if (a[i] < b[i]) {
+      if (a[i]! < b[i]!) {
         best = c;
         break;
       }
-      if (a[i] > b[i]) break;
+      if (a[i]! > b[i]!) break;
     }
   }
   if (!best) return null;
@@ -702,9 +702,9 @@ export function findFestivalWithKshayaRule(
     if (!kshayaPossible(sky, y)) continue;
     const months = lunarYear(sky, y).months;
     for (let i = 0; i < months.length; i += 1) {
-      const m = months[i];
+      const m = months[i]!;
       const s = sankrantisInPeriod(sky, m.startAausi, m.endAausi);
-      if (s.length < 2 || MASA_NAMES[s[0]] !== name) continue;
+      if (s.length < 2 || MASA_NAMES[s[0]!] !== name) continue;
       const next = months[i + 1] ?? lunarYear(sky, y + 1).months[0];
       if (!next) continue;
       const day = resolveTithiDay(observer, next, display, paksha, selection);
@@ -733,6 +733,6 @@ export function adhikMonthFirstDay(observer: PatroObserver, gregorianYear: numbe
   const year = observedYear(observer, gregorianYear);
   const i = year.year.months.findIndex((m) => m.isAdhik);
   if (i < 0) return null;
-  if (name && name !== year.year.months[i].name) return null;
-  return year.days[i].first;
+  if (name && name !== year.year.months[i]!.name) return null;
+  return year.days[i]!.first;
 }

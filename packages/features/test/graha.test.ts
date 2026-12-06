@@ -1,9 +1,10 @@
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { ASTA_ORDER, astaPeriodView, eraDayLabel, groupByGraha, vakriEventView } from "../src/graha/model";
 
-const t = (key: string, v?: Record<string, unknown>) => (v?.count !== undefined ? `${key}:${v.count}` : key);
+const t = (key: string, v?: InterpolationValues) => (v?.count !== undefined ? `${key}:${v.count}` : key);
 
 test("every graha gets a column, in order, unknown grahas after", () => {
   const groups = groupByGraha(ASTA_ORDER, [

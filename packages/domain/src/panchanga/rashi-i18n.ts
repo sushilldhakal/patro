@@ -77,7 +77,7 @@ function aliasKey(name: string): string {
 /** Map any API rashi label to 1–12. */
 export function rashiNumberFromName(name?: string | null): number | undefined {
   if (!name) return undefined;
-  const n = ALIAS_TO_NUM[aliasKey(name)];
+  const n = ALIAS_TO_NUM[aliasKey(name)]!;
   return n >= 1 && n <= 12 ? n : undefined;
 }
 

@@ -529,7 +529,7 @@ export function AakashGocharSky({
 
   const sim = useRef<SimState>({
     timeMs: date.getTime(),
-    secondsPerRealSecond: TIME_STEPS[DEFAULT_STEP_INDEX].seconds,
+    secondsPerRealSecond: TIME_STEPS[DEFAULT_STEP_INDEX]!.seconds,
     playing: true,
   });
   /* Opens on अन्तरिक्ष from above, so the rashi / नक्षत्र / month wheel
@@ -715,7 +715,7 @@ export function AakashGocharSky({
    * Just the city: the page's own label carries the country too — "काठमाडौँ,
    * NP" — which reads as a postal address once "रेखा" is appended to it.
    */
-  const placeName = placeLabel?.split(",")[0].trim() || pick(tFor(undefined, "learn.diagrams.city_kathmandu"), tFor("en", "learn.diagrams.city_kathmandu"));
+  const placeName = placeLabel?.split(",")[0]!.trim() || pick(tFor(undefined, "learn.diagrams.city_kathmandu"), tFor("en", "learn.diagrams.city_kathmandu"));
   /**
    * The clock, as one chosen step and two switches.
    *
@@ -727,7 +727,7 @@ export function AakashGocharSky({
   const [stepIndex, setStepIndex] = useState(DEFAULT_STEP_INDEX);
   const [playing, setPlaying] = useState(true);
   const [reverse, setReverse] = useState(false);
-  const speed = TIME_STEPS[stepIndex];
+  const speed = TIME_STEPS[stepIndex]!;
   /** Signed simulated seconds per real second. 0 is paused. */
   const timeRate = playing ? (reverse ? -speed.seconds : speed.seconds) : 0;
   /* Controlled when the page passes a key, uncontrolled otherwise — the inner
@@ -857,7 +857,7 @@ export function AakashGocharSky({
         setReverse(wantReverse);
         return;
       }
-      const delta = (wantReverse ? -1 : 1) * TIME_STEPS[stepIndex].seconds * 1000;
+      const delta = (wantReverse ? -1 : 1) * TIME_STEPS[stepIndex]!.seconds * 1000;
       sim.current.timeMs += delta;
     },
     [playing, stepIndex],
@@ -1011,7 +1011,7 @@ export function AakashGocharSky({
       const touches = [...pointers.current.values()].filter((p) => p.type === "touch");
       if (touches.length >= 2) {
         const [a, b] = touches;
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const dist = Math.hypot(a!.x - b!.x, a!.y - b!.y);
         if (!dist) return;
         if (!gestureStart.current.pinch) gestureStart.current.pinch = dist;
         view.current.distance = clampZoom(

@@ -14,26 +14,16 @@ function addDays(iso: string, days: number): string {
   return `${y}-${m}-${dd}`;
 }
 
-function rashiPair(value: unknown): { en?: string; ne?: string } {
-  if (!value) return {};
-  if (typeof value === "string") return { en: value };
-  const v = value as { name?: string; name_ne?: string };
-  return { en: v.name, ne: v.name_ne };
-}
-
 /** One year-wheel day → the plain `CalendarDay` shape month screens render. */
 function yearWheelDayToCalendarDay(day: YearWheelCalendarDay, lang: "ne" | "en"): CalendarDay {
   const weekdayIdx = parseCivilIsoToDate(day.date_ad).getDay();
   const p = day.panchanga;
-  const rashi = rashiPair(p?.chandra_rashi);
-  const sunrise = typeof p?.sunrise === "string" ? p.sunrise : p?.sunrise?.local_time_short;
-  const sunset = typeof p?.sunset === "string" ? p.sunset : p?.sunset?.local_time_short;
 
   return {
     // The wheel keeps the slimmed per-day state (planets, angas, lagna); month
     // screens that read `panchanga.*` (gochar, dainik kranti) need it too.
-    // Same server object the month endpoint embeds; the two typings just name it differently.
-    panchanga: p as unknown as CalendarDay["panchanga"],
+    // Same server object the month endpoint embeds.
+    panchanga: p,
     day: day.day,
     date_ad: day.date_ad,
     weekday: WEEKDAYS_NE[weekdayIdx]!,
@@ -43,18 +33,18 @@ function yearWheelDayToCalendarDay(day: YearWheelCalendarDay, lang: "ne" | "en")
     tithi_ne: p?.tithi?.name_ne,
     nakshatra: p?.nakshatra?.name,
     nakshatra_ne: p?.nakshatra?.name_ne,
-    paksha: p?.paksha?.label_en,
-    paksha_ne: p?.paksha?.label_ne ?? p?.paksha_ne,
+    paksha: p?.paksha,
+    paksha_ne: p?.paksha_ne,
     yoga: p?.yoga?.name,
     yoga_ne: p?.yoga?.name_ne,
     karana: p?.karana?.name,
     karana_ne: p?.karana?.name_ne,
-    chandra_rashi: rashi.en,
-    chandra_rashi_ne: rashi.ne,
-    sunrise: sunrise ?? day.sunrise,
-    sunset: sunset ?? day.sunset,
-    moonrise: p?.moonrise?.local_time_short ?? p?.moonrise?.local,
-    moonset: p?.moonset?.local_time_short ?? p?.moonset?.local,
+    chandra_rashi: p?.chandra_rashi,
+    chandra_rashi_ne: p?.chandra_rashi_ne,
+    sunrise: p?.sun?.sunrise ?? day.sunrise,
+    sunset: p?.sun?.sunset ?? day.sunset,
+    moonrise: p?.moon?.rise ?? undefined,
+    moonset: p?.moon?.set ?? undefined,
     // Names follow the UI language (BS is browsed in English too now).
     festivals: (p?.festivals ?? [])
       .map((f) => (lang === "en" ? (f.name_en ?? f.name ?? f.name_ne) : (f.name_ne ?? f.name_en ?? f.name)) ?? f.id ?? "")

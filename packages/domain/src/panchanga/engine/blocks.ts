@@ -30,8 +30,10 @@ import {
   YOGA_NAMES_NE,
 } from "./tables.generated";
 import { utcIso } from "./instant";
+import type { ApiHoraSlot, ChoghadiyaSlot, ClockStamp, DayDuration, MoonPhase, NakshatraPadaSpan, PanchangaAnga, RashiBlock, RashiSpan, SeasonBlock, SuryaNakshatra } from "../../api-types";
 
-export type Json = Record<string, unknown>;
+/** One node of a JSON payload, for code that walks or compares any route's reply. */
+export type JsonNode = string | number | boolean | null | undefined | object;
 export interface Place {
   latitude: number;
   longitude: number;
@@ -43,13 +45,13 @@ const PADA_SPAN = NAKSHATRA_SPAN / 4;
 const SYNODIC_MONTH_DAYS = 29.530588853;
 const SECONDS_IN_DAY = 86400;
 
-export const nepaliDigits = (n: number | string) => String(n).replace(/[0-9]/g, (d) => "०१२३४५६७८९"[Number(d)]);
+export const nepaliDigits = (n: number | string) => String(n).replace(/[0-9]/g, (d) => "०१२३४५६७८९"[Number(d)]!);
 
 /** The Sun and Moon (sidereal, in the sky's own ayanamsha) at an instant. */
 export function sunMoon(sky: Sky, jd: number): [number, number] {
   const p = sky.positionsAt(jd, 2, false);
   if (!p) throw new Error("no positions");
-  return [p.longitude[0], p.longitude[1]];
+  return [p.longitude[0]!, p.longitude[1]!];
 }
 
 // ---------------------------------------------------------------- the angas at an instant
@@ -84,7 +86,7 @@ export const karanaAt = (sky: Sky, jd: number) => {
 export function karanaName(number: number): { name: string; ne: string } {
   const i = number - 1;
   const index = i === 0 ? 10 : i >= 57 ? 7 + (i - 57) : (i - 1) % 7;
-  return { name: KARANA_NAMES[index], ne: KARANA_NAMES_NE[index] };
+  return { name: KARANA_NAMES[index]!, ne: KARANA_NAMES_NE[index]! };
 }
 /** The weekday (0 = Sunday) on the zone's clock at an instant. */
 export function varaAt(jd: number, timeZone: string): number {
@@ -109,7 +111,7 @@ export const startOf = (sky: Sky, kind: Kind, jd: number): number => {
 // ---------------------------------------------------------------- clocks
 
 type ShortClock = "nearest" | "truncated";
-export function timeBlock(jd: number, zone: string, short: ShortClock): Json {
+export function timeBlock(jd: number, zone: string, short: ShortClock): ClockStamp {
   const wall = wallIn(jd, zone);
   const shortHm = short === "nearest" ? wallIn(addSeconds(jd, 30), zone).hm : wall.hm;
   return { utc: utcIso(jd), local: wall.iso, local_time: wall.hms, local_time_short: shortHm };
@@ -135,7 +137,7 @@ function fromSunrise(end: number, sunrise: number, zone: string): FromSunrise {
   return { seconds: pyRoundInt(delta), ghati: `${ghati}:${p2(pala)}:${p2(vipala)}`, hours: `${hours}:${p2(minutes)}:${p2(seconds)}`, local: wallIn(end, zone).hms };
 }
 
-export function dayLength(from: number, to: number): Json {
+export function dayLength(from: number, to: number): DayDuration {
   const total = secondsSince(to, from);
   const ghadi = pyInt(pyFloorDiv(total, 1440));
   const remaining = pyMod(total, 1440);
@@ -171,7 +173,7 @@ interface Named {
   name_ne: string;
 }
 
-function endFields(target: Json, end: number, sunrise: number, zone: string): number {
+function endFields(target: PanchangaAnga, end: number, sunrise: number, zone: string): number {
   const f = fromSunrise(end, sunrise, zone);
   target.end_time = utcIso(end);
   target.end_ghati_clock = f.ghati;
@@ -180,9 +182,9 @@ function endFields(target: Json, end: number, sunrise: number, zone: string): nu
   return f.seconds;
 }
 
-function element(sunrise: number, zone: string, cur: Named, progress: number | null, span: [number, number], next: Named): Json {
+function element(sunrise: number, zone: string, cur: Named, progress: number | null, span: [number, number], next: Named): PanchangaAnga {
   const s = fromSunrise(span[0], sunrise, zone);
-  const block: Json = {
+  const block: PanchangaAnga = {
     number: cur.number,
     name: cur.name,
     name_ne: cur.name_ne,
@@ -199,26 +201,26 @@ function element(sunrise: number, zone: string, cur: Named, progress: number | n
 
 const nextCyclic = (cur: number, size: number) => (cur >= size ? 1 : cur + 1);
 
-function enrichNext(block: Json, end: number, sunrise: number, zone: string, findEnd: (jd: number) => number, third: (after: number, nextNumber: number) => Named): void {
+function enrichNext(block: PanchangaAnga, end: number, sunrise: number, zone: string, findEnd: (jd: number) => number, third: (after: number, nextNumber: number) => Named): void {
   const nextEnd = findEnd(addSeconds(end, 90));
-  const next = block.next as Json;
-  const nextNumber = next.number as number;
+  const next = block.next!;
+  const nextNumber = next.number!;
   if (endFields(next, nextEnd, sunrise, zone) >= SECONDS_IN_DAY) return;
   const after = addSeconds(nextEnd, 90);
   const named = third(after, nextNumber);
-  const t: Json = { number: named.number, name: named.name, name_ne: named.name_ne };
+  const t: PanchangaAnga = { number: named.number, name: named.name, name_ne: named.name_ne };
   endFields(t, findEnd(after), sunrise, zone);
   next.next = t;
 }
 
 const tithiNamed = (t: TithiInfo): Named => ({
   number: t.number,
-  name: t.display === 15 ? (t.paksha === "shukla" ? "Purnima" : "Aausi") : TITHI_NAMES[t.display - 1],
-  name_ne: t.display === 15 ? (t.paksha === "shukla" ? "पूर्णिमा" : "औंसी") : TITHI_NAMES_NE[t.display - 1],
+  name: (t.display === 15 ? (t.paksha === "shukla" ? "Purnima" : "Aausi") : TITHI_NAMES[t.display - 1])!,
+  name_ne: (t.display === 15 ? (t.paksha === "shukla" ? "पूर्णिमा" : "औंसी") : TITHI_NAMES_NE[t.display - 1])!,
 });
-const starNamed = (n: number, names: readonly string[], ne: readonly string[]): Named => ({ number: n, name: names[n - 1], name_ne: ne[n - 1] });
+const starNamed = (n: number, names: readonly string[], ne: readonly string[]): Named => ({ number: n, name: names[n - 1]!, name_ne: ne[n - 1]! });
 
-export function tithiBlock(sky: Sky, at: number, origin: number, zone: string, info: TithiInfo): Json {
+export function tithiBlock(sky: Sky, at: number, origin: number, zone: string, info: TithiInfo): PanchangaAnga {
   const start = startOf(sky, "tithi", at);
   const end = endOf(sky, "tithi", at);
   const next = tithiInfo(sky, addSeconds(end, 90));
@@ -227,7 +229,7 @@ export function tithiBlock(sky: Sky, at: number, origin: number, zone: string, i
   return block;
 }
 
-export function nakshatraBlock(sky: Sky, at: number, origin: number, zone: string): Json {
+export function nakshatraBlock(sky: Sky, at: number, origin: number, zone: string): PanchangaAnga {
   const nak = nakshatraAt(sky, at);
   const pada = Math.min(pyInt(pyMod(nak.moon, NAKSHATRA_SPAN) / PADA_SPAN) + 1, 4);
   const start = startOf(sky, "nakshatra", at);
@@ -238,7 +240,7 @@ export function nakshatraBlock(sky: Sky, at: number, origin: number, zone: strin
   return block;
 }
 
-export function yogaBlock(sky: Sky, at: number, origin: number, zone: string): Json {
+export function yogaBlock(sky: Sky, at: number, origin: number, zone: string): PanchangaAnga {
   const y = yogaAt(sky, at);
   const start = startOf(sky, "yoga", at);
   const end = endOf(sky, "yoga", at);
@@ -252,21 +254,21 @@ const karanaNamed = (sky: Sky, jd: number): Named => {
   const n = karanaName(k.number);
   return { number: k.number, name: n.name, name_ne: n.ne };
 };
-export function karanaBlock(sky: Sky, at: number, origin: number, zone: string): Json {
+export function karanaBlock(sky: Sky, at: number, origin: number, zone: string): PanchangaAnga {
   const start = startOf(sky, "karana", at);
   const end = endOf(sky, "karana", at);
   const next = karanaNamed(sky, addSeconds(end, 90));
   const block = element(origin, zone, karanaNamed(sky, at), null, [start, end], next);
-  endFields(block.next as Json, endOf(sky, "karana", addSeconds(end, 90)), origin, zone);
+  endFields(block.next!, endOf(sky, "karana", addSeconds(end, 90)), origin, zone);
   return block;
 }
 
-export function rashiPayload(longitude: number): Json {
+export function rashiPayload(longitude: number): RashiBlock {
   const index = pyInt(longitude / 30) % 12;
   return { number: index + 1, name: RASHI_NAMES[index], name_ne: RASHI_NAMES_NE[index], longitude: pyRound(longitude, 6), progress: pyRound(pyMod(longitude, 30) / 30, 4) };
 }
 
-export function moonPhase(sky: Sky, jd: number): Json {
+export function moonPhase(sky: Sky, jd: number): MoonPhase {
   const [sun, moon] = sunMoon(sky, jd);
   const elongation = pyMod(moon - sun, 360);
   const index = pyInt(pyFloorDiv(pyMod(elongation + 22.5, 360), 45));
@@ -286,7 +288,7 @@ export function moonPhase(sky: Sky, jd: number): Json {
   };
 }
 
-function attachEnd(span: Json, end: number, sunrise: number, dayEnd: number, zone: string): void {
+function attachEnd(span: RashiSpan | NakshatraPadaSpan, end: number, sunrise: number, dayEnd: number, zone: string): void {
   if (end >= dayEnd) return;
   const f = fromSunrise(end, sunrise, zone);
   span.end_time = utcIso(end);
@@ -296,13 +298,13 @@ function attachEnd(span: Json, end: number, sunrise: number, dayEnd: number, zon
   span.end_ghati_clock = f.ghati;
 }
 
-export function chandraRashiSpans(sky: Sky, sunrise: number, nextSunrise: number, zone: string): Json[] {
-  const spans: Json[] = [];
+export function chandraRashiSpans(sky: Sky, sunrise: number, nextSunrise: number, zone: string): RashiSpan[] {
+  const spans: RashiSpan[] = [];
   let cursor = sunrise;
   while (cursor < nextSunrise && spans.length < 4) {
     const index = pyInt(sunMoon(sky, cursor)[1] / 30) % 12;
     const end = Math.min(endOf(sky, "moonRashi", cursor), nextSunrise);
-    const span: Json = { number: index + 1, name: RASHI_NAMES[index], name_ne: RASHI_NAMES_NE[index] };
+    const span: RashiSpan = { number: index + 1, name: RASHI_NAMES[index], name_ne: RASHI_NAMES_NE[index] };
     attachEnd(span, end, sunrise, nextSunrise, zone);
     spans.push(span);
     if (end >= nextSunrise) break;
@@ -311,8 +313,8 @@ export function chandraRashiSpans(sky: Sky, sunrise: number, nextSunrise: number
   return spans;
 }
 
-export function nakshatraPadaSpans(sky: Sky, sunrise: number, nextSunrise: number, zone: string): Json[] {
-  const spans: Json[] = [];
+export function nakshatraPadaSpans(sky: Sky, sunrise: number, nextSunrise: number, zone: string): NakshatraPadaSpan[] {
+  const spans: NakshatraPadaSpan[] = [];
   let cursor = sunrise;
   while (cursor < nextSunrise && spans.length < 8) {
     const moon = sunMoon(sky, cursor)[1];
@@ -320,7 +322,7 @@ export function nakshatraPadaSpans(sky: Sky, sunrise: number, nextSunrise: numbe
     if (number > 27) number = 1;
     const pada = Math.min(pyInt(pyMod(moon, NAKSHATRA_SPAN) / PADA_SPAN) + 1, 4);
     const end = Math.min(endOf(sky, "pada", cursor), nextSunrise);
-    const span: Json = { nakshatra_number: number, nakshatra_name: NAKSHATRA_NAMES[number - 1], nakshatra_name_ne: NAKSHATRA_NAMES_NE[number - 1], pada, pada_ne: nepaliDigits(pada) };
+    const span: NakshatraPadaSpan = { nakshatra_number: number, nakshatra_name: NAKSHATRA_NAMES[number - 1], nakshatra_name_ne: NAKSHATRA_NAMES_NE[number - 1], pada, pada_ne: nepaliDigits(pada) };
     attachEnd(span, end, sunrise, nextSunrise, zone);
     spans.push(span);
     if (end >= nextSunrise) break;
@@ -329,7 +331,7 @@ export function nakshatraPadaSpans(sky: Sky, sunrise: number, nextSunrise: numbe
   return spans;
 }
 
-export function suryaNakshatra(sunLongitude: number): Json {
+export function suryaNakshatra(sunLongitude: number): SuryaNakshatra {
   let number = pyInt(sunLongitude / NAKSHATRA_SPAN) + 1;
   if (number > 27) number = 1;
   return { number, name: NAKSHATRA_NAMES[number - 1], name_ne: NAKSHATRA_NAMES_NE[number - 1] };
@@ -339,13 +341,13 @@ export function suryaNakshatra(sunLongitude: number): Json {
 
 const sunRashiNumber = (lon: number) => (pyInt(Math.floor(lon / 30)) % 12) + 1;
 
-function rituFrom(lon: number, lat: number, basis: string): Json {
+function rituFrom(lon: number, lat: number, basis: NonNullable<SeasonBlock["basis"]>): SeasonBlock {
   const slot = pyInt(pyFloorDiv(pyMod(lon - 330, 360), 60));
   const i = lat < 0 ? (slot + 3) % 6 : slot;
-  const [number, name, sanskrit, ne, season] = RITU[i];
+  const [number, name, sanskrit, ne, season] = RITU[i]!;
   return { number, name, name_sanskrit: sanskrit, name_ne: ne, season, solar_slot: slot, sun_rashi: sunRashiNumber(lon), basis };
 }
-function ayanaFrom(lon: number, basis: string): Json {
+function ayanaFrom(lon: number, basis: NonNullable<SeasonBlock["basis"]>): SeasonBlock {
   const uttara = !(lon >= 90 && lon < 270);
   return {
     name: uttara ? "Uttarayana" : "Dakshinayana",
@@ -360,7 +362,7 @@ function ayanaFrom(lon: number, basis: string): Json {
 export function tropicalSun(sky: Sky, jd: number): number {
   const p = sky.positionsAt(jd, 1, false);
   if (!p) throw new Error("no positions");
-  return pyMod(p.longitude[0] + p.ayanamsha, 360);
+  return pyMod(p.longitude[0]! + p.ayanamsha, 360);
 }
 export const rituAt = (sky: Sky, jd: number, lat: number) => rituFrom(tropicalSun(sky, jd), lat, lat < 0 ? "tropical_southern" : "tropical");
 export const rituVedic = (sky: Sky, jd: number, lat: number) => rituFrom(pyMod(sunMoon(sky, jd)[0], 360), lat, "sidereal");
@@ -410,11 +412,11 @@ export { wholeSeconds, VAARA_NAMES, VAARA_NAMES_NE };
 // ---------------------------------------------------------------- choghadiya and hora
 
 /** `build_choghadiya`: eight day and eight night segments in ghati coordinates. */
-export function choghadiya(dayGhati: number, vaara: number): Json[] {
+export function choghadiya(dayGhati: number, vaara: number): ChoghadiyaSlot[] {
   const dSeg = dayGhati / 8;
   const nSeg = (60 - dayGhati) / 8;
   const dow = vaara % 7;
-  const seg = (c: readonly [string, string, string, string, boolean], start: number, end: number, phase: string): Json => ({
+  const seg = (c: readonly [string, string, string, string, boolean], start: number, end: number, phase: "day" | "night"): ChoghadiyaSlot => ({
     name_ne: c[0],
     name_en: c[1],
     name: c[1],
@@ -425,25 +427,25 @@ export function choghadiya(dayGhati: number, vaara: number): Json[] {
     bad: c[4],
     phase,
   });
-  const out: Json[] = [];
-  for (let i = 0; i < 8; i += 1) out.push(seg(CHOGHADIYA[(CHO_DAY_START[dow] + i) % 7], i * dSeg, (i + 1) * dSeg, "day"));
-  for (let i = 0; i < 8; i += 1) out.push(seg(CHOGHADIYA[(CHO_NIGHT_START[dow] + 5 * i) % 7], dayGhati + i * nSeg, dayGhati + (i + 1) * nSeg, "night"));
+  const out: ChoghadiyaSlot[] = [];
+  for (let i = 0; i < 8; i += 1) out.push(seg(CHOGHADIYA[(CHO_DAY_START[dow]! + i) % 7]!, i * dSeg, (i + 1) * dSeg, "day"));
+  for (let i = 0; i < 8; i += 1) out.push(seg(CHOGHADIYA[(CHO_NIGHT_START[dow]! + 5 * i) % 7]!, dayGhati + i * nSeg, dayGhati + (i + 1) * nSeg, "night"));
   return out;
 }
 
 function horaLord(vaara: number, index: number): string {
-  const start = Math.max(0, HORA_SEQUENCE.indexOf(DAY_LORD[vaara % 7]));
-  return HORA_SEQUENCE[(start + index) % 7];
+  const start = Math.max(0, HORA_SEQUENCE.indexOf(DAY_LORD[vaara % 7]!));
+  return HORA_SEQUENCE[(start + index) % 7]!;
 }
 
 /** `build_hora`: twelve day and twelve night slots. */
-export function hora(sunrise: number, sunset: number, nextSunrise: number, vaara: number, zone: string): Json[] {
+export function hora(sunrise: number, sunset: number, nextSunrise: number, vaara: number, zone: string): ApiHoraSlot[] {
   const dayS = secondsSince(sunset, sunrise);
   const nightS = secondsSince(nextSunrise, sunset);
   const dayGhati = Math.min((dayS / (dayS + nightS)) * 60, 60);
   const [dayHora, nightHora] = [dayS / 12, nightS / 12];
   const [dayG, nightG] = [dayGhati / 12, (60 - dayGhati) / 12];
-  const slot = (index: number, night: boolean, planet: string, start: number, end: number, sg: number, eg: number): Json => {
+  const slot = (index: number, night: boolean, planet: string, start: number, end: number, sg: number, eg: number): ApiHoraSlot => {
     const row = HORA_PLANETS.find((p) => p[0] === planet) ?? HORA_PLANETS[0];
     const bad = row[3];
     return {
@@ -462,7 +464,7 @@ export function hora(sunrise: number, sunset: number, nextSunrise: number, vaara
       end_g: pyRound(eg, 4),
     };
   };
-  const out: Json[] = [];
+  const out: ApiHoraSlot[] = [];
   for (let i = 0; i < 12; i += 1) out.push(slot(i + 1, false, horaLord(vaara, i), addSeconds(sunrise, i * dayHora), addSeconds(sunrise, (i + 1) * dayHora), i * dayG, (i + 1) * dayG));
   for (let i = 0; i < 12; i += 1) out.push(slot(i + 1, true, horaLord(vaara, 12 + i), addSeconds(sunset, i * nightHora), addSeconds(sunset, (i + 1) * nightHora), dayGhati + i * nightG, dayGhati + (i + 1) * nightG));
   return out;

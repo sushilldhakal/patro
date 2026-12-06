@@ -1,4 +1,4 @@
-import { memo, useCallback, useId, useMemo, useRef, type ReactNode } from "react";
+import { memo, useCallback, useId, useMemo, useRef, type ComponentProps, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import Svg, { Circle, ClipPath, Defs, G, Line, Path, Polygon, Text as SvgText } from "react-native-svg";
 import { Box, Text } from "@vedic-patro/ui";
@@ -18,7 +18,8 @@ import { ZoomStage } from "../../panchanga/native/ZoomStage";
 
 /** SVG labels only: see svg-font.ts. */
 const fonts = svgFonts;
-const press = (fn: () => void): any => fn;
+// Returning the event satisfies both halves of onPress's type; react-native-svg ignores the result.
+const press = (fn: () => void): ComponentProps<typeof Polygon>["onPress"] => (event: object) => (fn(), event);
 
 const {
   PURUSHA_OPACITY, DEG_OUTER, DEG_INNER, GUNA_OUTER, GUNA_INNER, DIR16_OUTER, DIR16_INNER,

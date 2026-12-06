@@ -1,9 +1,10 @@
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { WeatherForecastResponse } from "@vedic-patro/api-client";
 import { buildWeatherView, compassPoint, daylightAt, hourlyRows, placeHourKey, uvLevel, weatherKind } from "../src/weather/model";
 
-const text = { t: (k: string, v?: Record<string, unknown>) => (v ? `${k}:${JSON.stringify(v)}` : k), digits: (s: string | number) => String(s), lang: "en" };
+const text = { t: (k: string, v?: InterpolationValues) => (v ? `${k}:${JSON.stringify(v)}` : k), digits: (s: string | number) => String(s), lang: "en" };
 
 const data = {
   location: { name: "Kathmandu", latitude: 27.7, longitude: 85.3 },

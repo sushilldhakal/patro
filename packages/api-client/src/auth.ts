@@ -60,13 +60,13 @@ function raw(path: string, init: RequestInit = {}): Promise<Response> {
   });
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+async function postJson<T>(path: string, body: object): Promise<T> {
   const res = await raw(path, { method: "POST", body: JSON.stringify(body) });
   if (!res.ok) throw await authErrorFrom(res, path);
   return res.json() as Promise<T>;
 }
 
-async function postNoContent(path: string, body: unknown): Promise<void> {
+async function postNoContent(path: string, body: object): Promise<void> {
   const res = await raw(path, { method: "POST", body: JSON.stringify(body) });
   if (!res.ok) throw await authErrorFrom(res, path);
 }
@@ -270,4 +270,4 @@ export const fetchSkyFavourites = () => authFetch<{ ids?: string[] }>(SKY_FAVOUR
 
 /** Replace the signed-in account's starred sky objects. */
 export const putSkyFavourites = (ids: string[]) =>
-  authFetch<unknown>(SKY_FAVOURITES, { method: "PUT", body: JSON.stringify({ ids }) });
+  authFetch<{ ids?: string[] }>(SKY_FAVOURITES, { method: "PUT", body: JSON.stringify({ ids }) });

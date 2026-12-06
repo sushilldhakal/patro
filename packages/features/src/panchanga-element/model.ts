@@ -4,8 +4,8 @@ import { readerClock } from "@vedic-patro/domain/calendar/clock-style";
  * (tithi, nakshatra, …: begins → ends), and the rows of a per-day table
  * (choghadiya, hora, lagna, chandrabala/tarabala tables, …). Both apps draw these.
  */
-import type { ElementSpan } from "@vedic-patro/api-client";
-import { choghadiyaBoard, horaBoard, lagnaBoard, panchakaBoard, pushkaraBoard, type MuhurtaBoard } from "./muhurta-board";
+import type { ApiHoraSlot, ChoghadiyaSlot, ElementData, ElementSpan, ElementTableRow, PanchakaSegment, PushkaraLagnaRow, PushkaraNavamshaHit, UdayaLagnaRow } from "@vedic-patro/api-client";
+import { choghadiyaBoard, horaBoard, lagnaBoard, panchakaBoard, pushkaraBoard, type BoardInput, type MuhurtaBoard } from "./muhurta-board";
 
 export * from "./muhurta-board";
 import { formatElementStampDisplay } from "@vedic-patro/read-models/panchanga/panchanga-format";
@@ -15,14 +15,13 @@ import { clockFromGhati, parseHHMM } from "@vedic-patro/domain/panchanga/time-fo
 import type { TFunction } from "@vedic-patro/i18n/react";
 import type { CalendarSystem } from "@vedic-patro/domain/calendar/calendar-system";
 
-type AnyRow = Record<string, unknown>;
 type Text = { t: TFunction; lang: string; digits: (v: string | number) => string; calendar?: CalendarSystem };
 
 /** Auspicious / inauspicious, as the API writes a row's quality (Nepali). */
 const SHUBHA = "\u0936\u0941\u092d"; // copy-ok: API value
 const ASHUBHA = "\u0905\u0936\u0941\u092d"; // copy-ok: API value
 
-const pick = (lang: string, ne: unknown, en: unknown) => String((lang === "en" ? en : ne) ?? "");
+const pick = (lang: string, ne: string | undefined, en: string | undefined) => (lang === "en" ? en : ne) ?? "";
 
 export type SpanBoundaryView = { label: string; time: string; when: string };
 export type SpanCard = {
@@ -155,7 +154,7 @@ export type ToneRowView = {
   /** Glyph for moon/star strength rows. */
   glyph?: { kind: "rashi" | "nakshatra"; name: string; number: number };
   /** The raw API row (each app's row icon reads it). */
-  raw: AnyRow;
+  raw: ElementTableRow;
 };
 
 export type ElementTableView =
@@ -164,29 +163,56 @@ export type ElementTableView =
   | { kind: "segments"; rows: ToneRowView[] }
   | { kind: "message"; text: string };
 
-function segmentTime(it: AnyRow, sunriseMin: number | null, digits: Text["digits"]): string | undefined {
-  if (it.start_local_time_short) return `${digits(readerClock(String(it.start_local_time_short)))}–${digits(readerClock(String(it.end_local_time_short ?? "")))}`;
-  if (typeof it.start_g === "number") {
+function segmentTime(it: SegmentRow, sunriseMin: number | null, digits: Text["digits"]): string | undefined {
+  if (it.start_local_time_short) return `${digits(readerClock(it.start_local_time_short))}–${digits(readerClock(it.end_local_time_short ?? ""))}`;
+  if (typeof it.start_g === "number" && typeof it.end_g === "number") {
     const a = clockFromGhati(sunriseMin, it.start_g);
-    const b = clockFromGhati(sunriseMin, it.end_g as number);
+    const b = clockFromGhati(sunriseMin, it.end_g);
     if (a && b) return `${digits(readerClock(a))}–${digits(readerClock(b))}`;
   }
   return undefined;
 }
 
-/** The per-day tables drawn as a muhurta board. */
-const BOARDS: Record<string, typeof choghadiyaBoard> = {
-  choghadiya: choghadiyaBoard,
-  hora: horaBoard,
-  lagna: lagnaBoard,
-  "panchaka-rahita": panchakaBoard,
-  pushkara: pushkaraBoard,
+/** The per-day tables drawn as a muhurta board; the element id says which table the rows are. */
+function boardFor(elementId: string, rows: ElementTableRow[], input: Omit<BoardInput<never>, "rows">, text: Text): MuhurtaBoard | null {
+  switch (elementId) {
+    case "choghadiya":
+      return choghadiyaBoard({ ...input, rows: rows as ChoghadiyaSlot[] }, text);
+    case "hora":
+      return horaBoard({ ...input, rows: rows as ApiHoraSlot[] }, text);
+    case "lagna":
+      return lagnaBoard({ ...input, rows: rows as UdayaLagnaRow[] }, text);
+    case "panchaka-rahita":
+      return panchakaBoard({ ...input, rows: rows as PanchakaSegment[] }, text);
+    case "pushkara":
+      return pushkaraBoard({ ...input, rows: rows as PushkaraLagnaRow[] }, text);
+    default:
+      return null;
+  }
+}
+
+/** What the plain segment list reads from a row of any table. */
+type SegmentRow = {
+  name?: string;
+  name_ne?: string;
+  planet_ne?: string;
+  planet_en?: string;
+  lagna?: string;
+  lagna_ne?: string;
+  good?: boolean;
+  bad?: boolean;
+  tone?: string;
+  pushkara_navamsha?: PushkaraNavamshaHit[];
+  start_local_time_short?: string;
+  end_local_time_short?: string;
+  start_g?: number;
+  end_g?: number;
 };
 
 /** One element's per-day payload as rows. */
 /** `nowMin` is the clock (minutes after midnight) when the browsed day is today: the boards mark the slot it falls in. */
 export function elementTable(
-  data: unknown,
+  data: ElementData,
   sunrise: string | undefined,
   elementId: string,
   text: Text,
@@ -197,19 +223,18 @@ export function elementTable(
   const sunriseMin = parseHHMM(sunrise);
 
   // Object with a `rows` array → moon/star strength table (chandrabala/tarabala).
-  if (data && typeof data === "object" && Array.isArray((data as AnyRow).rows)) {
-    const obj = data as AnyRow;
-    const anchor = pick(lang, obj.moon_label ?? obj.label_ne, obj.moon_label_en ?? obj.label_en);
+  if (data && "rows" in data) {
+    const anchor = pick(lang, data.moon_label, data.moon_label_en);
     return {
       kind: "strength",
       anchor: anchor ? { label: t("common.moon_sign"), value: anchor } : undefined,
-      rows: (obj.rows as AnyRow[]).map((r, i) => ({
+      rows: data.rows.map((r, i) => ({
         key: String(i),
         label: pick(lang, r.name, r.name_en ?? r.name),
-        trailing: `${r.house != null ? formatChandraHouse(Number(r.house), lang) : String(r.tara ?? "")}${r.quality ? ` · ${String(r.quality)}` : ""}`.trim() || undefined,
+        trailing: `${r.house != null ? formatChandraHouse(r.house, lang) : (r.tara ?? "")}${r.quality ? ` · ${r.quality}` : ""}`.trim() || undefined,
         good: r.tone === "good" || r.quality === SHUBHA,
         bad: r.tone === "bad" || r.quality === ASHUBHA,
-        glyph: { kind: elementId === "tarabala" ? "nakshatra" : "rashi", name: String(r.name ?? ""), number: typeof r.number === "number" ? r.number : i + 1 },
+        glyph: { kind: elementId === "tarabala" ? "nakshatra" : "rashi", name: r.name, number: i + 1 },
         raw: r,
       })),
     };
@@ -217,25 +242,28 @@ export function elementTable(
 
   // Array of time segments (choghadiya / hora / lagna / panchaka / pushkara).
   if (Array.isArray(data)) {
-    const rows = data as AnyRow[];
+    const rows: ElementTableRow[] = data;
     if (rows.length === 0) return { kind: "message", text: t("element_page.no_entries_day") };
-    const board = BOARDS[elementId];
-    if (board) return { kind: "board", board: board({ rows, sunrise, sunset, nowMin }, text) };
+    const board = boardFor(elementId, rows, { sunrise, sunset, nowMin }, text);
+    if (board) return { kind: "board", board };
     return {
       kind: "segments",
-      rows: rows.map((it, i) => ({
-        key: String(i),
-        label: pick(
-          lang,
-          it.name_ne ?? it.planet_ne ?? it.lagna_ne ?? it.name ?? it.lagna ?? "—",
-          it.name ?? it.planet_en ?? it.lagna ?? it.name_ne ?? "—",
-        ),
-        trailing: segmentTime(it, sunriseMin, digits),
-        good: it.good === true || it.tone === "good",
-        bad: it.bad === true || it.good === false,
-        badge: Array.isArray(it.pushkara_navamsha) && it.pushkara_navamsha.length > 0 ? t("common.pushkara") : undefined,
-        raw: it,
-      })),
+      rows: rows.map((row, i) => {
+        const it: SegmentRow = row;
+        return {
+          key: String(i),
+          label: pick(
+            lang,
+            it.name_ne ?? it.planet_ne ?? it.lagna_ne ?? it.name ?? it.lagna ?? "—",
+            it.name ?? it.planet_en ?? it.lagna ?? it.name_ne ?? "—",
+          ),
+          trailing: segmentTime(it, sunriseMin, digits),
+          good: it.good === true || it.tone === "good",
+          bad: it.bad === true || it.good === false,
+          badge: it.pushkara_navamsha?.length ? t("common.pushkara") : undefined,
+          raw: row,
+        };
+      }),
     };
   }
 

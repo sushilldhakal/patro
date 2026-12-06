@@ -89,10 +89,13 @@ export async function markPhoneCalendarAsked(): Promise<void> {
  * One sync at a time. The notification sync, the phone-calendars card, the permission prompt and every
  * save all start one; two that overlap both read "not imported yet" and create the same event twice.
  */
-let queue: Promise<unknown> = Promise.resolve();
+let queue: Promise<void> = Promise.resolve();
 function serial<T>(run: () => Promise<T>): Promise<T> {
   const next = queue.then(run, run);
-  queue = next.catch(() => undefined);
+  queue = next.then(
+    () => undefined,
+    () => undefined,
+  );
   return next;
 }
 

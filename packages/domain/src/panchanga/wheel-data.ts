@@ -331,7 +331,7 @@ export function scrubGToClock(g: number, sunriseMin: number): string {
 export function clockToScrubG(clock: string, sunriseMin: number): number {
   const [hh, mm] = clock.split(":").map(Number);
   if (Number.isNaN(hh) || Number.isNaN(mm)) return 30;
-  const mins = hh * 60 + (mm ?? 0);
+  const mins = hh! * 60 + (mm ?? 0);
   let ghati = (mins - sunriseMin) / 24;
   if (ghati < 0) ghati += 60;
   return Math.max(0, Math.min(60, ghati));

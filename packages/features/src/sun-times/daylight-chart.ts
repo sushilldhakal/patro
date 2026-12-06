@@ -3,6 +3,7 @@
  * daylight band between them, plus a day-length strip (sunset − sunrise)
  * and the four tropical hinges (ayana turns + equinoxes).
  */
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import type { SunYearResponse } from "@vedic-patro/api-client";
 import { formatClockNepali, isAyanaNorthMark, type AyanaMark } from "@vedic-patro/domain/panchanga/panchanga-format";
 import { parseHHMM } from "@vedic-patro/domain/panchanga/time-format";
@@ -11,7 +12,7 @@ import { type Lang } from "@vedic-patro/i18n/runtime";
 import { spanText } from "../common/now-hero";
 import type { SunLayout } from "./model";
 
-type T = (key: string, values?: Record<string, unknown>) => string;
+type T = (key: string, values?: InterpolationValues) => string;
 type Digits = (v: string | number) => string;
 
 export type SunDaylightChartPoint = {

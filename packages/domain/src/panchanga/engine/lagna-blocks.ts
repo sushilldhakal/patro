@@ -3,7 +3,8 @@
 // serve the Surya Siddhanta and Drik alike.
 import { lagnaAt, wrap360 } from "../../astronomy/siddhanta-offline";
 import type { Sky } from "../../astronomy/sky";
-import { karanaAt, nakshatraAt, tithiInfo, type Json, type Place } from "./blocks";
+import { karanaAt, nakshatraAt, tithiInfo, type Place } from "./blocks";
+import type { DayLagna, LagnaSpan, PanchakaSegment, PlanetBlock, PushkaraNavamshaHit, UdayaLagnaRow } from "../../api-types";
 import { pyInt, pyMod, pyRound, pyRoundInt } from "./py";
 import { addSeconds, secondsSince, utcIso, wallIn } from "./instant";
 import { RASHI_NAMES, RASHI_NAMES_NE } from "./tables.generated";
@@ -44,11 +45,11 @@ export function spashtaGrahas(sky: Sky, jd: number): Graha[] {
   if (!at || !ahead || !behind) throw new Error("no positions");
   const grahas = ORDER.map((key): Graha => {
     const i = BODY_INDEX[key];
-    let diff = ahead.longitude[i] - behind.longitude[i];
+    let diff = ahead.longitude[i]! - behind.longitude[i]!;
     diff -= 360 * Math.round(diff / 360);
-    return { key, longitude: stableRound(pyMod(at.longitude[i], 360)), speed: stableRound(diff) };
+    return { key, longitude: stableRound(pyMod(at.longitude[i]!, 360)), speed: stableRound(diff) };
   });
-  const rahu = grahas[7];
+  const rahu = grahas[7]!;
   grahas.push({ key: "ketu", longitude: stableRound(pyMod(rahu.longitude + 180, 360)), speed: stableRound(-rahu.speed) });
   return grahas;
 }
@@ -70,10 +71,10 @@ export function isCombust(g: Graha, sun: number): boolean {
 }
 
 /** `spashta_table`: every graha at sunrise, in the text's order with Ketu last. */
-export function planetTable(sky: Sky, jd: number): Json {
+export function planetTable(sky: Sky, jd: number): Record<string, PlanetBlock> {
   const grahas = spashtaGrahas(sky, jd);
-  const sun = grahas[0].longitude;
-  const row = (key: string): Json => {
+  const sun = grahas[0]!.longitude;
+  const row = (key: string): PlanetBlock => {
     const g = grahas.find((x) => x.key === key) as Graha;
     const i = pyInt(g.longitude / 30) % 12;
     return {
@@ -89,7 +90,7 @@ export function planetTable(sky: Sky, jd: number): Json {
       is_combust: isCombust(g, sun),
     };
   };
-  const out: Json = {};
+  const out: Record<string, PlanetBlock> = {};
   for (const k of ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "rahu", "ketu"]) out[k] = row(k);
   return out;
 }
@@ -156,7 +157,7 @@ export function nextLagnaBoundary(sky: Sky, jd: number, lat: number, lon: number
   return nextAscendantCrossing(sky, jd, lat, lon, target) ?? jd + FALLBACK_SPAN_DAYS;
 }
 
-export function lagnaBlock(sky: Sky, jd: number, lat: number, lon: number): Json | null {
+export function lagnaBlock(sky: Sky, jd: number, lat: number, lon: number): DayLagna | null {
   const asc = ascendant(sky, jd, lat, lon);
   if (asc === null) return null;
   const i = pyInt(asc / 30) % 12;
@@ -167,8 +168,8 @@ export function lagnaBlock(sky: Sky, jd: number, lat: number, lon: number): Json
 
 const NAVAMSHA_DEG = 30 / 9;
 const pushkaraDegrees = (rashi: number): [number, number] => {
-  const [a, b] = [[7, 9], [3, 5], [6, 8], [1, 3]][(rashi - 1) % 4];
-  return [(a - 1) * NAVAMSHA_DEG, (b - 1) * NAVAMSHA_DEG];
+  const [a, b] = [[7, 9], [3, 5], [6, 8], [1, 3]][(rashi - 1) % 4]!;
+  return [(a! - 1) * NAVAMSHA_DEG, (b! - 1) * NAVAMSHA_DEG];
 };
 const dmsLabel = (deg: number) => {
   let d = pyInt(deg);
@@ -184,7 +185,7 @@ interface Span {
   number: number;
   start: number;
   end: number;
-  row: Json;
+  row: LagnaSpan;
 }
 
 function fromSunriseClocks(t: number, sunrise: number, zone: string) {
@@ -246,7 +247,7 @@ export function lagnaSpans(sky: Sky, sunrise: number, nextSunrise: number, place
   }
   // Pushkara navamsha crossings inside each span.
   for (const span of spans) {
-    const hits: Json[] = [];
+    const hits: PushkaraNavamshaHit[] = [];
     for (const deg of pushkaraDegrees(span.number)) {
       let at: number | null = null;
       if (span.end > span.start) {
@@ -267,11 +268,11 @@ export function lagnaSpans(sky: Sky, sunrise: number, nextSunrise: number, place
   return spans;
 }
 
-export const lagnaRows = (spans: Span[]): Json[] => spans.map((s) => s.row);
+export const lagnaRows = (spans: Span[]): LagnaSpan[] => spans.map((s) => s.row);
 
 /** `build_udaya_lagna`: the lagna spans with short clock fields. */
-export function udayaLagna(spans: Span[]): Json[] {
-  const short = (t: unknown) => String(t).slice(0, 5);
+export function udayaLagna(spans: Span[]): UdayaLagnaRow[] {
+  const short = (t: string | undefined) => String(t).slice(0, 5);
   return spans.map(({ row: r }) => ({
     number: r.number,
     name: r.name,
@@ -292,8 +293,8 @@ const panchakaLabel = (rem: number): [string, string, boolean] =>
   rem === 1 ? ["Mrityu Panchaka", "मृत्यु पञ्चक", false] : rem === 2 ? ["Agni Panchaka", "अग्नि पञ्चक", false] : rem === 4 ? ["Raja Panchaka", "राज पञ्चक", false] : rem === 6 ? ["Chora Panchaka", "चोर पञ्चक", false] : rem === 8 ? ["Roga Panchaka", "रोग पञ्चक", false] : ["Shubha Muhurta", "शुभ मुहूर्त", true];
 
 /** `build_panchaka_rahita`: (tithi + vaara + nakshatra + lagna) mod 9 per span, equal neighbours merged. */
-export function panchakaRahita(sky: Sky, sunrise: number, spans: Span[], vaara: number, zone: string): Json[] {
-  const merged: Json[] = [];
+export function panchakaRahita(sky: Sky, sunrise: number, spans: Span[], vaara: number, zone: string): PanchakaSegment[] {
+  const merged: PanchakaSegment[] = [];
   const short = (t: string) => t.slice(0, 5);
   for (const span of spans) {
     const rem = (tithiInfo(sky, span.start).number + vaara + 1 + nakshatraAt(sky, span.start).number + span.number) % 9;

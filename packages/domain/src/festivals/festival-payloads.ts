@@ -15,10 +15,12 @@ import {
   type FestivalEntry,
 } from "./festival-engine";
 import overridesBook from "./rules/holiday_overrides_v1.json";
+import type { FestivalRule, HolidayOverride } from "./festival-rule";
+import type { FestivalListingStamp, FestivalsResponse, HolidaysResponse, ResponseLocation, UpcomingFestivalsResponse } from "../api-types";
 
-type Row = FestivalEntry & Record<string, unknown>;
-type Rule = Record<string, unknown>;
-const OVERRIDES = (overridesBook as { bs_years: Record<string, Record<string, Rule>> }).bs_years;
+/** A listed festival: the engine's row, with its BS dates (and, upcoming, the days to it) once a route adds them. */
+type Row = FestivalEntry & { bs_start_date?: string; bs_end_date?: string; days_until?: number };
+const OVERRIDES = (overridesBook as { bs_years: Record<string, Record<string, HolidayOverride>> }).bs_years;
 
 const RULE_VERSION = "v3";
 const ENGINE_VERSION = "1.0.13+a6";
@@ -56,7 +58,7 @@ function isKathmandu(o: PatroObserver): boolean {
   return o.timeZone === KATHMANDU_PLACE.timeZone && o.latitude === KATHMANDU_PLACE.latitude && o.longitude === KATHMANDU_PLACE.longitude;
 }
 
-function locationJson(o: PatroObserver): Record<string, unknown> {
+function locationJson(o: PatroObserver): ResponseLocation {
   return { lat: o.latitude, lon: o.longitude, timezone: o.timeZone, name: isKathmandu(o) ? "Kathmandu" : "observer" };
 }
 
@@ -73,7 +75,7 @@ function bsYearRows(skies: FestivalSkies, o: PatroObserver, bsYear: number): Row
     yearCache.set(key, hit);
     return hit;
   }
-  const rows = generateBsFestivals({ observer: o, surya: skies.surya }, bsYear) as Row[];
+  const rows: Row[] = generateBsFestivals({ observer: o, surya: skies.surya }, bsYear);
   yearCache.set(key, rows);
   while (yearCache.size > 12) yearCache.delete(yearCache.keys().next().value as string);
   return rows;
@@ -97,7 +99,7 @@ const span = (row: Row): [number, number] | null => {
   return s === null || e === null ? null : [s, e];
 };
 
-function withBsDates(rows: Row[]): Row[] {
+function withBsDates<R extends Row>(rows: R[]): R[] {
   return rows.map((row) => ({
     ...row,
     bs_start_date: bsDateString(jdnFromIso(row.start_date)),
@@ -150,7 +152,7 @@ function mergeBsYearRows(years: number[], load: (y: number) => Row[], keep: (r: 
   return sortedByStart(out);
 }
 
-function stamp(payload: Record<string, unknown>, o: PatroObserver): Record<string, unknown> {
+function stamp<T extends object>(payload: T, o: PatroObserver): T & FestivalListingStamp {
   return {
     ...payload,
     rule_version: RULE_VERSION,
@@ -177,11 +179,11 @@ function applyTradition(rows: Row[], tradition: string): Row[] {
   });
 }
 
-const isListedHoliday = (r: { id: string; audience?: unknown }) =>
+const isListedHoliday = (r: { id: string; audience?: string }) =>
   isPublicHoliday(r.id) || (typeof r.audience === "string" && r.audience !== "");
 
-function holidayOverrideEntry(id: string, o: Rule): Row | null {
-  const merged: Rule = { ...rule(id), ...o };
+function holidayOverrideEntry(id: string, o: HolidayOverride): Row | null {
+  const merged: FestivalRule = { ...rule(id), ...o };
   const s = typeof o.start_date === "string" ? jdnFromIso(o.start_date) : null;
   const e = typeof o.end_date === "string" ? jdnFromIso(o.end_date) : null;
   if (s === null || e === null) return null;
@@ -205,8 +207,7 @@ function holidayOverrideEntry(id: string, o: Rule): Row | null {
 function bsHolidayRows(skies: FestivalSkies, o: PatroObserver, bsYear: number): Row[] {
   const merged: [string, Row][] = bsYearRows(skies, o, bsYear).filter(isListedHoliday).map((r) => [r.id, r]);
   for (const [id, ov] of Object.entries(OVERRIDES[String(bsYear)] ?? {})) {
-    const omit = ov.omit;
-    if (omit !== undefined && omit !== null && omit !== false && omit !== 0 && omit !== "") {
+    if (ov.omit) {
       const i = merged.findIndex(([k]) => k === id);
       if (i >= 0) merged.splice(i, 1);
       continue;
@@ -216,7 +217,7 @@ function bsHolidayRows(skies: FestivalSkies, o: PatroObserver, bsYear: number): 
     const entry = holidayOverrideEntry(id, ov);
     if (!entry) continue;
     const i = merged.findIndex(([k]) => k === id);
-    if (i >= 0) merged[i][1] = entry;
+    if (i >= 0) merged[i]![1] = entry;
     else merged.push([id, entry]);
   }
   return sortedByStart(merged.map(([, r]) => r).filter(isListedHoliday));
@@ -232,7 +233,7 @@ export interface ListingQuery {
 }
 
 /** The era layer's last touch: `era` and `language` at the top when the payload has none. */
-function rendered(out: Record<string, unknown>, q: ListingQuery): Record<string, unknown> {
+function rendered<T extends { era?: string; language?: string }>(out: T, q: ListingQuery): T {
   const l = q.language?.trim().toLowerCase();
   if (!("era" in out)) out.era = q.era;
   if (!("language" in out)) out.language = l === "en" || l === "ne" ? l : q.era === "ad" ? "en" : "ne";
@@ -246,7 +247,7 @@ function localYear(era: string, year: number): boolean {
 }
 
 /** `/nepal/festivals` (era bs or ad), or null when the server should answer. */
-export function festivalListingPayload(skies: FestivalSkies, place: FestivalPlace, q: ListingQuery): Record<string, unknown> | null {
+export function festivalListingPayload(skies: FestivalSkies, place: FestivalPlace, q: ListingQuery): FestivalsResponse | null {
   if (!localYear(q.era, q.year)) return null;
   if (q.month !== undefined && !(q.month >= 1 && q.month <= 12)) return null;
   const tradition = normalizeTradition(q.tradition);
@@ -256,7 +257,7 @@ export function festivalListingPayload(skies: FestivalSkies, place: FestivalPlac
     let rows = mergeBsYearRows([q.year + 56, q.year + 57], (y) => bsYearRows(skies, o, y), (r) => touchesAdYear(r, q.year));
     if (q.month !== undefined) rows = touchesAdMonth(rows, q.year, q.month);
     const festivals = applyTradition(withBsDates(rows), tradition);
-    const out: Record<string, unknown> = { ad_year: q.year, era: "ad", count: festivals.length, festivals };
+    const out: FestivalsResponse = { ad_year: q.year, era: "ad", count: festivals.length, festivals };
     if (q.tradition !== undefined) out.tradition = tradition;
     return rendered(out, q);
   }
@@ -266,18 +267,20 @@ export function festivalListingPayload(skies: FestivalSkies, place: FestivalPlac
   const rows = bsYearRows(skies, o, q.year);
   const picked = q.month !== undefined ? inBsMonth(rows, q.year, q.month) : rows;
   const festivals = applyTradition(withBsDates(picked), tradition);
-  const out: Record<string, unknown> = stamp(
-    {
-      bs_year: q.year,
-      gregorian_range: { start: isoFromJdn(range[0]), end: isoFromJdn(range[1]) },
-      location: locationJson(o),
-      count: rows.length,
-      festivals: rows,
-    },
-    o,
-  );
-  if (q.month !== undefined) out.bs_month = q.month;
-  out.era = q.era;
+  const out: FestivalsResponse = {
+    ...stamp(
+      {
+        bs_year: q.year,
+        gregorian_range: { start: isoFromJdn(range[0]), end: isoFromJdn(range[1]) },
+        location: locationJson(o),
+        count: rows.length,
+        festivals: rows,
+      },
+      o,
+    ),
+    ...(q.month !== undefined ? { bs_month: q.month } : {}),
+    era: q.era,
+  };
   out.count = festivals.length;
   out.festivals = festivals;
   if (q.tradition !== undefined) out.tradition = tradition;
@@ -285,7 +288,7 @@ export function festivalListingPayload(skies: FestivalSkies, place: FestivalPlac
 }
 
 /** `/nepal/holidays` (era bs or ad), or null when the server should answer. */
-export function holidayListingPayload(skies: FestivalSkies, place: FestivalPlace, q: ListingQuery): Record<string, unknown> | null {
+export function holidayListingPayload(skies: FestivalSkies, place: FestivalPlace, q: ListingQuery): HolidaysResponse | null {
   if (!localYear(q.era, q.year)) return null;
   if (q.month !== undefined && !(q.month >= 1 && q.month <= 12)) return null;
   const o = observerFor(skies.sky, place);
@@ -293,14 +296,14 @@ export function holidayListingPayload(skies: FestivalSkies, place: FestivalPlace
     let rows = mergeBsYearRows([q.year + 56, q.year + 57], (y) => bsHolidayRows(skies, o, y), (r) => touchesAdYear(r, q.year));
     if (q.month !== undefined) rows = touchesAdMonth(rows, q.year, q.month);
     const holidays = withBsDates(rows);
-    return rendered({ ad_year: q.year, era: "ad", count: holidays.length, holidays }, q);
+    return rendered<HolidaysResponse>({ ad_year: q.year, era: "ad", count: holidays.length, holidays }, q);
   }
   const range = bsYearRange(q.year);
   if (!range || q.year < FESTIVAL_STACK_MIN_YEAR) return null;
   let rows = bsHolidayRows(skies, o, q.year);
   if (q.month !== undefined) rows = inBsMonth(rows, q.year, q.month);
   const holidays = withBsDates(rows);
-  return rendered(
+  return rendered<HolidaysResponse>(
     {
       bs_year: q.year,
       era: q.era,
@@ -317,7 +320,7 @@ export function upcomingFestivalsPayload(
   skies: FestivalSkies,
   place: FestivalPlace,
   q: { days: number; limit: number; holidaysOnly: boolean; nowMs?: number },
-): Record<string, unknown> | null {
+): UpcomingFestivalsResponse | null {
   const nowJd = (q.nowMs ?? Date.now()) / 86_400_000 + 2440587.5;
   const start = localJdn(nowJd, place.timeZone);
   const y = civilFromJdn(start).year;
@@ -333,7 +336,7 @@ export function upcomingFestivalsPayload(
       return !q.holidaysOnly || r.is_public_holiday === true;
     },
   )
-    .map((r) => ({ ...r, days_until: (jdnFromIso(r.start_date) ?? start) - start }))
+    .map((r): Row & { days_until: number } => ({ ...r, days_until: (jdnFromIso(r.start_date) ?? start) - start }))
     .slice(0, Math.max(0, q.limit));
   const festivals = withBsDates(rows);
   return { from: isoFromJdn(start), days: q.days, count: festivals.length, festivals };

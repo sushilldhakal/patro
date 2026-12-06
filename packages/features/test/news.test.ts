@@ -1,9 +1,10 @@
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { NewsStory } from "@vedic-patro/api-client";
 import { agoLabel, newsCardView } from "../src/news/model";
 
-const text = { t: (k: string, v?: Record<string, unknown>) => (v ? `${k}:${JSON.stringify(v)}` : k), digits: (s: string | number) => String(s) };
+const text = { t: (k: string, v?: InterpolationValues) => (v ? `${k}:${JSON.stringify(v)}` : k), digits: (s: string | number) => String(s) };
 const now = 1_800_000_000_000;
 
 test("agoLabel steps from now to minutes, hours and days", () => {

@@ -291,7 +291,7 @@ export function AakashGocharSky({
 
   const sim = useRef<SimState>({
     timeMs: date.getTime(),
-    secondsPerRealSecond: TIME_STEPS[DEFAULT_STEP_INDEX].seconds,
+    secondsPerRealSecond: TIME_STEPS[DEFAULT_STEP_INDEX]!.seconds,
     playing: true,
   });
   /* Opens on the globe, so these have to match the framing the पृथ्वी गोला chip
@@ -745,7 +745,7 @@ export function AakashGocharSky({
     sim.current.timeMs = date.getTime();
   }, [date]);
 
-  const speed = TIME_STEPS[speedIndex];
+  const speed = TIME_STEPS[speedIndex]!;
 
   useEffect(() => {
     sim.current.playing = playing;
@@ -1049,7 +1049,7 @@ export function AakashGocharSky({
             multiTouch.current = true;
             if (touches.length < 2) return;
             const [a, b] = touches;
-            const raw = Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
+            const raw = Math.hypot(a!.pageX - b!.pageX, a!.pageY - b!.pageY);
             /* First frame of this pinch — take a baseline and change nothing. */
             if (!pinchSpan.current || raw <= 0) {
               pinchSpan.current = raw;
@@ -2478,7 +2478,7 @@ const SkyLabels = memo(function SkyLabels({
           );
         }
         if (label.kind === "rashi" && label.index) {
-          const Icon = RASHI_ICONS[label.index - 1];
+          const Icon = RASHI_ICONS[label.index - 1]!;
           /* Icon holds its own size — only the text gets the wide-zoom trim,
              same split the web draws (`RashiSkyGlyph size={iconSize}` next to
              a `beltFontSize` span): an icon shrinks cleanly at any size, a

@@ -9,7 +9,7 @@ export function ShantiVidhiPanel({ grahaShanti, isError }: { grahaShanti?: Graha
     <Shared
       grahaShanti={grahaShanti}
       isError={isError}
-      scrollIntoView={(node) => scrollViewIntoView(node as never)}
+      scrollIntoView={(node) => scrollViewIntoView(node)}
       renderGraha={({ graha, size }) => <GrahaPlanetIcon graha={graha as GrahaKey} size={size} />}
     />
   );

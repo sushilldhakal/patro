@@ -11,7 +11,7 @@ const File = ExpoFile as unknown as {
 };
 
 type Picked = { canceled: boolean; assets: { uri: string; fileName?: string | null }[] | null };
-type PhotoLibrary = { launchImageLibraryAsync: (options: Record<string, unknown>) => Promise<Picked> };
+type PhotoLibrary = { launchImageLibraryAsync: (options: { mediaTypes: string[]; quality: number; exif: boolean }) => Promise<Picked> };
 
 /**
  * The phone's photo library, in builds that carry expo-image-picker (Expo Go does; a store build does

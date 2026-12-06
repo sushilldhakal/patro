@@ -4,7 +4,8 @@
 import type { Sky } from "../../astronomy/sky";
 import { utcOffsetMinutes } from "../../astronomy/lunar-month";
 import { chandrabalaTable, chandrabalam, tarabalaTable, tarabalam } from "./bala-blocks";
-import { chandraRashiSpans, karanaBlock, nakshatraBlock, nakshatraPadaSpans, rashiPayload, sunMoon, tithiBlock, tithiInfo, yogaBlock, type Json, type Place } from "./blocks";
+import { chandraRashiSpans, karanaBlock, nakshatraBlock, nakshatraPadaSpans, rashiPayload, sunMoon, tithiBlock, tithiInfo, yogaBlock, type Place } from "./blocks";
+import type { DayLunarMonth, PanchangaDayDetail } from "../../api-types";
 import { pakshaBlock } from "./calendar-blocks";
 import { wallIn } from "./instant";
 import { lagnaBlock, lagnaRows, lagnaSpans, panchakaRahita, udayaLagna } from "./lagna-blocks";
@@ -27,15 +28,13 @@ function onClock<T>(value: T, zone: string): T {
   }
   if (Array.isArray(value)) return value.map((v) => onClock(v, zone)) as T;
   if (value && typeof value === "object") {
-    const out: Json = {};
-    for (const [k, v] of Object.entries(value as Json)) out[k] = onClock(v, zone);
-    return out as T;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, onClock(v, zone)])) as T;
   }
   return value;
 }
 
 /** The blocks `build_panchanga_civil_day` overlays onto the daily detail, in its order. `null` when no lagna can be placed. */
-export function midnightOverlay(sky: Sky, jdn: number, place: Place, lunar: Json, vaara: number): Json | null {
+export function midnightOverlay(sky: Sky, jdn: number, place: Place, lunar: DayLunarMonth, vaara: number): PanchangaDayDetail | null {
   const zone = place.timeZone;
   const midnight = localMidnight(jdn, zone);
   const nextMidnight = midnight + 1; // Python adds 24 absolute hours: a DST day ends an hour off its civil midnight
@@ -53,7 +52,7 @@ export function midnightOverlay(sky: Sky, jdn: number, place: Place, lunar: Json
   if (!spans) return null;
   const rashiSpans = chandraRashiSpans(sky, midnight, nextMidnight, zone);
   const padaSpans = nakshatraPadaSpans(sky, midnight, nextMidnight, zone);
-  const overlay: Json = {
+  const overlay: PanchangaDayDetail = {
     tithi,
     nakshatra,
     yoga,

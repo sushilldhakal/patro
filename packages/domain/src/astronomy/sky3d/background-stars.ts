@@ -5150,11 +5150,11 @@ export function flattenBackgroundStars(): FlatBackgroundStar[] {
   if (cached) return cached;
   const out: FlatBackgroundStar[] = new Array(BACKGROUND_STAR_COUNT);
   for (let i = 0; i < BACKGROUND_STAR_COUNT; i += 1) {
-    const ra = BACKGROUND_STARS[i * 3];
-    const dec = BACKGROUND_STARS[i * 3 + 1];
+    const ra = BACKGROUND_STARS[i * 3]!;
+    const dec = BACKGROUND_STARS[i * 3 + 1]!;
     const mag = BACKGROUND_STARS[i * 3 + 2];
     const { lon, lat } = equatorialToeclipticJ2000(ra, dec);
-    out[i] = { lon, lat, mag };
+    out[i] = { lon, lat, mag: mag! };
   }
   cached = out;
   return out;

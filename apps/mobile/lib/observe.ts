@@ -16,7 +16,7 @@ const observeAvailable =
     requireOptionalNativeModule("ExpoObserve") != null);
 
 type ObserveRootLike = {
-  wrap<P extends Record<string, unknown>>(Component: ComponentType<P>): ComponentType<P>;
+  wrap<P extends Record<string, unknown>>(Component: ComponentType<P>): ComponentType<P>; // expo-observe's own bound
 };
 
 const unavailableObserve = {

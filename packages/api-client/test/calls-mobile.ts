@@ -1,12 +1,14 @@
 // URL golden calls for apps/mobile/lib/api.ts. Signature-specific; keep the
 // arguments the screens and the offline pack use.
 import * as api from "@/lib/api";
+import type { LocationParams } from "@vedic-patro/api-client";
+import type { InstantQuery } from "@vedic-patro/domain/calendar/instant";
 import { setCalculationSystem } from "@vedic-patro/domain/calendar/calculation-system";
 // The goldens are the Surya Siddhanta: the default, so no siddhanta= in the URLs.
 setCalculationSystem("surya_siddhanta");
-const L = [undefined, { city_id: 1283240, timezone: "Asia/Kathmandu" }, { lat: 27.7, lon: 85.3, timezone: "Asia/Kathmandu" }, { city: "Pokhara", lat: 28.2, lon: 83.98 }] as any[];
-const moment = { inputEra: "bs", year: 2050, month: 5, day: 12, clock: "06:30" } as any;
-const a: any = api;
+const L: (LocationParams | undefined)[] = [undefined, { city_id: 1283240, timezone: "Asia/Kathmandu" }, { lat: 27.7, lon: 85.3, timezone: "Asia/Kathmandu" }, { city: "Pokhara", lat: 28.2, lon: 83.98 }];
+const moment: InstantQuery = { inputEra: "bs", year: 2050, month: 5, day: 12, clock: "06:30" };
+const a = api;
 export const calls: [string, () => unknown][] = [];
 const add = (n: string, f: () => unknown) => calls.push([n, f]);
 L.forEach((loc, i) => {
@@ -22,7 +24,7 @@ L.forEach((loc, i) => {
   add("fetchHolidays" + s, () => a.fetchHolidays(2083));
   add("fetchFestivals-ne" + s, () => a.fetchFestivals(2083, { language: "ne" }));
   add("fetchFestivals-en" + s, () => a.fetchFestivals(2083, { language: "en" }));
-  for (const p of ["daily", "monthly"]) add("fetchRashifal-" + p + s, () => a.fetchRashifal("2026-10-10", p, loc));
+  for (const p of ["daily", "monthly"] as const) add("fetchRashifal-" + p + s, () => a.fetchRashifal("2026-10-10", p, loc));
   add("fetchPersonalRashifal" + s, () => a.fetchPersonalRashifal("2026-10-10", "daily", { moment, birthLat: 27.7, birthLon: 85.3, birthTz: "Asia/Kathmandu" }, loc));
   add("fetchGochar" + s, () => a.fetchGochar("2026-10-10", "ad", loc));
   add("fetchGocharIngress" + s, () => a.fetchGocharIngress("2026-04-14", "2027-04-13", loc, { level: "rashi", era: "bs" }));
@@ -54,13 +56,13 @@ add("fetchBsToAd", () => a.fetchBsToAd("2083-06-24"));
 add("fetchYogaReference", () => a.fetchYogaReference());
 add("fetchBhavaReference", () => a.fetchBhavaReference());
 add("fetchDashaChildren", () => a.fetchDashaChildren("Sun", "2020-01-01", "2026-01-01", "vimshottari"));
-add("fetchKundaliMilan", () => a.fetchKundaliMilan({ moment, location: { city_id: 1 } }, { moment, location: { lat: 1, lon: 2 } }, { lang: "ne" }));
-add("fetchVastuSketch", () => a.fetchVastuSketch({ plot: { width: 10, depth: 12 } }));
+add("fetchKundaliMilan", () => a.fetchKundaliMilan({ moment, lat: 27.7, lon: 85.3, timezone: "Asia/Kathmandu" }, { moment, lat: 1, lon: 2, timezone: "UTC" }, { lang: "ne" }));
+add("fetchVastuSketch", () => a.fetchVastuSketch({ plot_width: 10, plot_depth: 12, facing: "east", plan: { bedrooms: 2, toilets: 1, bathrooms: 1, combined: 0, master_bedroom: 1, extras: [], mode: "flexible", storeys: 1, floors: {} } }));
 add("fetchPatroCapabilities", () => a.fetchPatroCapabilities());
 
 // ─── Documents ───────────────────────────────────────────────────────────────
 import * as docs from "@/lib/documents/api";
-const d: any = docs;
+const d = docs;
 add("fetchDocuments", () => d.fetchDocuments());
 add("fetchDocumentDetail", () => d.fetchDocumentDetail("hanuman chalisa"));
 add("fetchDocumentChapter", () => d.fetchDocumentChapter("bhagavad-gita", 3));
@@ -69,7 +71,7 @@ add("fetchVedaDaily", () => d.fetchVedaDaily("2026-10-10"));
 
 // ─── Auth and profiles (method and body are part of the record) ──────────────
 import * as auth from "@/lib/auth/client";
-const au: any = auth;
+const au = auth;
 add("apiSignup", () => au.apiSignup("a@b.np", "pw123456"));
 add("apiLogin", () => au.apiLogin("a@b.np", "pw123456"));
 add("apiGoogle", () => au.apiGoogle("google-id-token"));
@@ -80,12 +82,12 @@ add("apiVerifyEmail", () => au.apiVerifyEmail("verify-token"));
 add("apiMe", () => au.apiMe());
 add("apiResendVerification", () => au.apiResendVerification());
 add("listProfiles", () => au.listProfiles());
-add("createProfile", () => au.createProfile({ name: "राम", birth_era: "bs", birth_year: 2050 }));
-add("updateProfile", () => au.updateProfile("p-1", { name: "Ram" }));
+add("createProfile", () => au.createProfile({ full_name: "राम", birth_era: "bs", birth_date: "2050-05-12" }));
+add("updateProfile", () => au.updateProfile("p-1", { full_name: "Ram" }));
 add("deleteProfile", () => au.deleteProfile("p-1"));
 add("apiDeleteAccount", () => au.apiDeleteAccount());
 add("apiLogout", async () => {
-  await au.tokenStore.set({ access_token: "acc", refresh_token: "ref", token_type: "bearer" });
+  await au.tokenStore.set({ access_token: "acc", refresh_token: "ref", token_type: "bearer", expires_in: 3600 });
   await au.apiLogout();
 });
 add("apiApple", () => au.apiApple("apple-identity-token", "a@b.np"));

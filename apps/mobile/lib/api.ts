@@ -124,7 +124,6 @@ export {
   sunYearKeys,
   grahaSthitiRequestForDisplay,
   fetchPanchanga,
-  timeShort,
   rashifalKeys,
 } from "@vedic-patro/api-client";
 
@@ -569,16 +568,6 @@ export const fetchFestivals = (
 
 function normalizeMonthDay(day: CalendarDay): CalendarDay {
   const nested = day.panchanga;
-  const nestedRashi =
-    typeof nested?.chandra_rashi === "object"
-      ? {
-          en: (nested.chandra_rashi as { name?: string }).name,
-          ne: (nested.chandra_rashi as { name_ne?: string }).name_ne ?? nested.chandra_rashi_ne,
-        }
-      : {
-          en: typeof nested?.chandra_rashi === "string" ? nested.chandra_rashi : undefined,
-          ne: nested?.chandra_rashi_ne,
-        };
 
   return {
     ...day,
@@ -590,8 +579,8 @@ function normalizeMonthDay(day: CalendarDay): CalendarDay {
     karana_ne: day.karana_ne ?? nested?.karana?.name_ne,
     moonrise: day.moonrise ?? nested?.moon?.rise,
     moonset: day.moonset ?? nested?.moon?.set,
-    chandra_rashi: day.chandra_rashi ?? nestedRashi.en,
-    chandra_rashi_ne: day.chandra_rashi_ne ?? nestedRashi.ne,
+    chandra_rashi: day.chandra_rashi ?? nested?.chandra_rashi,
+    chandra_rashi_ne: day.chandra_rashi_ne ?? nested?.chandra_rashi_ne,
   };
 }
 

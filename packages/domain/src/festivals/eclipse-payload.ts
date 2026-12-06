@@ -2,6 +2,7 @@
 // eclipse rules on the server either). Null means "ask the server".
 import { bsDateOf, bsToJdn, civilFromJdn, civilJdn } from "../astronomy/lunar-month";
 import { suryaEclipseSpan } from "../astronomy/surya-eclipse";
+import type { EclipseYearResponse } from "../api-types";
 import { LOCAL_BS_YEARS, type FestivalPlace } from "./festival-payloads";
 
 export interface EclipseQuery {
@@ -17,7 +18,7 @@ const iso = (jdn: number) => {
   return `${pad(c.year, 4)}-${pad(c.month)}-${pad(c.day)}`;
 };
 
-export function eclipseYearPayload(q: EclipseQuery, place: FestivalPlace): Record<string, unknown> | null {
+export function eclipseYearPayload(q: EclipseQuery, place: FestivalPlace): EclipseYearResponse | null {
   if (q.kind !== "solar" && q.kind !== "lunar") return null;
   if (!Number.isInteger(q.year)) return null;
   let firstJdn: number;

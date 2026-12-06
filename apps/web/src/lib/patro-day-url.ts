@@ -23,10 +23,9 @@ import { adToBS, bsToAdOrNull, getBSMonthLength } from "@vedic-patro/domain/cale
 import { rememberedMonth } from "@vedic-patro/domain/calendar/remembered-browse";
 import { civilIsoFromDate, parseCivilIso } from "@vedic-patro/domain/calendar/patro-day";
 
-export type PatroDisplayContext = {
-  era: Era;
-  language: Language;
-};
+import type { PatroDayFetchState, PatroDisplayContext } from "@vedic-patro/domain/calendar/patro-day-state";
+
+export type { PatroDayFetchState, PatroDisplayContext };
 
 /**
  * Display context for a day that is presented as a Gregorian date, in the given UI language.
@@ -38,18 +37,6 @@ export type PatroDisplayContext = {
 export function adDisplayContext(language: Language): PatroDisplayContext {
   return { era: "ad", language };
 }
-
-export type PatroDayFetchState =
-  | { kind: "jd"; jd: number; display: PatroDisplayContext }
-  | { kind: "today"; display: PatroDisplayContext }
-  | {
-      kind: "input";
-      inputEra: Era;
-      year: number;
-      month: number;
-      day: number;
-      display: PatroDisplayContext;
-    };
 
 function toPositiveInt(raw: unknown): number | undefined {
   if (raw == null || raw === "") return undefined;

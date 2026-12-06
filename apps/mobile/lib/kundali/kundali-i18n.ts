@@ -40,7 +40,7 @@ export function bilingualKundali(
 
 export function formatChoghadiyaAtBirth(
   lang: "ne" | "en",
-  row: { nameNe: string; nameEn?: string; quality: string },
+  row: { nameNe: string; nameEn?: string | null; quality: string },
 ): string {
   const name = lang === "en" ? row.nameEn ?? row.nameNe : row.nameNe;
   let qualityLabel = row.quality;

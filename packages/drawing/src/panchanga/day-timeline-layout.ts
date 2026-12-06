@@ -73,14 +73,14 @@ export function minutesOnVedicChart(
 ): number | null {
   if (needleClock) {
     const [hh, mm] = needleClock.split(":").map(Number);
-    if (!Number.isNaN(hh) && !Number.isNaN(mm)) return hh * 60 + mm;
+    if (!Number.isNaN(hh) && !Number.isNaN(mm)) return hh! * 60 + mm!;
   }
   if (queryInstantLocal) {
     const [datePart, timePart] = queryInstantLocal.split(" ");
     if (!timePart) return null;
     const [hh, mm] = timePart.split(":").map(Number);
     if (Number.isNaN(hh) || Number.isNaN(mm)) return null;
-    const mins = hh * 60 + mm;
+    const mins = hh! * 60 + mm!;
     if (datePart === anchorDateAd) return mins;
     return 24 * 60 + mins;
   }

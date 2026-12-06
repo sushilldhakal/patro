@@ -229,7 +229,7 @@ export function dressGrid(object: THREE.LineSegments) {
 export function bakeHorizonGrid(pairs: HorizonPoint[]) {
   const object = dressGrid(makeDynamicSegments(pairs.length, GRID, GRID_OPACITY));
   for (let i = 0; i < pairs.length; i += 1) {
-    setPoint(object, i, altAzToVec3(pairs[i].alt, pairs[i].az, GRID_R));
+    setPoint(object, i, altAzToVec3(pairs[i]!.alt, pairs[i]!.az, GRID_R));
   }
   flushLine(object);
   return object;
@@ -545,7 +545,7 @@ export function sizeStarsByMagnitude(
 ) {
   const attr = points.geometry.getAttribute("aSize") as THREE.BufferAttribute;
   for (let i = 0; i < mags.length; i += 1) {
-    attr.setX(i, starPixelSize(mags[i], opts));
+    attr.setX(i, starPixelSize(mags[i]!, opts));
   }
   attr.needsUpdate = true;
 }
@@ -925,8 +925,8 @@ export function disposeEclipseShadow(shadow: EclipseShadow) {
 export function labelsMoved(prev: ScreenLabel[], next: ScreenLabel[]): boolean {
   if (prev.length !== next.length) return true;
   for (let i = 0; i < next.length; i += 1) {
-    const a = prev[i];
-    const b = next[i];
+    const a = prev[i]!;
+    const b = next[i]!;
     /* `dim` counts as movement: which राशि and नक्षत्र are lit changes on
        selection, and on a paused sky nothing else about the label does — so
        leaving it out froze the bright pair on whoever was picked first. */

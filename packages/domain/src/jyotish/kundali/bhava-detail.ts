@@ -59,7 +59,7 @@ export function subsetsOf3(keys: string[]): string[][] {
   for (let i = 0; i < keys.length; i++) {
     for (let j = i + 1; j < keys.length; j++) {
       for (let k = j + 1; k < keys.length; k++) {
-        out.push([keys[i], keys[j], keys[k]]);
+        out.push([keys[i]!, keys[j]!, keys[k]!]);
       }
     }
   }

@@ -144,7 +144,11 @@ export function DocumentChapterDetail() {
   const rememberVerse = useCallback(
     (label: string) => {
       if (!slug || !Number.isFinite(chapterNumber)) return;
-      sessionStorage.setItem(scrollKey(slug, chapterNumber), JSON.stringify({ verse: label }));
+      try {
+        sessionStorage.setItem(scrollKey(slug, chapterNumber), JSON.stringify({ verse: label }));
+      } catch {
+        /* storage blocked or full: the place is not remembered */
+      }
     },
     [slug, chapterNumber],
   );

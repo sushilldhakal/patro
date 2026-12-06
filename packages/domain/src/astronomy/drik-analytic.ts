@@ -102,8 +102,8 @@ function multiplesOf(args: number[]): { sin: number[][]; cos: number[][] } {
     const sk = [0, s1];
     const ck = [1, c1];
     for (let k = 2; k <= 4; k += 1) {
-      sk.push(sk[k - 1] * c1 + ck[k - 1] * s1);
-      ck.push(ck[k - 1] * c1 - sk[k - 1] * s1);
+      sk.push(sk[k - 1]! * c1 + ck[k - 1]! * s1);
+      ck.push(ck[k - 1]! * c1 - sk[k - 1]! * s1);
     }
     sin.push(sk);
     cos.push(ck);
@@ -123,15 +123,15 @@ function seriesAt(series: AnalyticSeries, t: number, multiples: ReturnType<typeo
     let s = 0;
     let c = 1;
     for (let i = 0; i < 5; i += 1) {
-      const k = term[i];
+      const k = term[i]!;
       if (k === 0) continue;
-      const ks = k < 0 ? -sin[i][-k] : sin[i][k];
-      const kc = k < 0 ? cos[i][-k] : cos[i][k];
-      const ns = s * kc + c * ks;
-      c = c * kc - s * ks;
+      const ks = k < 0 ? -sin[i]![-k]! : sin[i]![k];
+      const kc = k < 0 ? cos[i]![-k] : cos[i]![k];
+      const ns = s * kc! + c * ks!;
+      c = c * kc! - s * ks!;
       s = ns;
     }
-    value += term[5] * s + term[6] * c;
+    value += term[5]! * s + term[6]! * c;
   }
   return value;
 }
@@ -155,7 +155,7 @@ const PLANETS: Elements[] = [
   { a: [9.53667594, -0.00125060], e: [0.05386179, -0.00050991], i: [2.48599187, 0.00193609], l: [49.95424423, 1222.49362201], peri: [92.59887831, -0.41897216], node: [113.66242448, -0.28867794] },
 ];
 
-const at = (pair: number[], t: number): number => pair[0] + pair[1] * t;
+const at = (pair: number[], t: number): number => pair[0]! + pair[1]! * t;
 
 function heliocentric(el: Elements, t: number): [number, number, number] {
   const a = at(el.a, t);
@@ -180,15 +180,15 @@ function heliocentric(el: Elements, t: number): [number, number, number] {
 
 /** Geocentric longitude of a planet on the J2000 ecliptic, degrees. `row` indexes PLANETS. */
 function planetLongitudeJ2000(row: number, t: number): number {
-  const [px, py] = heliocentric(PLANETS[row], t);
-  const [ex, ey] = heliocentric(PLANETS[2], t);
+  const [px, py] = heliocentric(PLANETS[row]!, t);
+  const [ex, ey] = heliocentric(PLANETS[2]!, t);
   return wrap360(Math.atan2(py - ey, px - ex) / RAD);
 }
 
 /** Geocentric ecliptic latitude of a planet from the same elements, degrees. */
 function planetLatitudeJ2000(row: number, t: number): number {
-  const [px, py, pz] = heliocentric(PLANETS[row], t);
-  const [ex, ey, ez] = heliocentric(PLANETS[2], t);
+  const [px, py, pz] = heliocentric(PLANETS[row]!, t);
+  const [ex, ey, ez] = heliocentric(PLANETS[2]!, t);
   const dx = px - ex;
   const dy = py - ey;
   return Math.atan2(pz - ez, Math.hypot(dx, dy)) / RAD;
@@ -216,7 +216,7 @@ export function drikLatitudeAt(body: "sun" | "moon" | "mars" | "mercury" | "jupi
   if (body === "moon") {
     const [d, m, mp, f] = argumentsAt(t);
     let sum = 0;
-    for (const [kd, km, kmp, kf, amplitude] of MOON_LATITUDE_TERMS) sum += amplitude * Math.sin(kd * d + km * m + kmp * mp + kf * f);
+    for (const [kd, km, kmp, kf, amplitude] of MOON_LATITUDE_TERMS) sum += amplitude * Math.sin(kd * d! + km * m! + kmp * mp! + kf * f!);
     return sum / 1e6;
   }
   return planetLatitudeJ2000(PLANET_ROW[body], t);
@@ -237,7 +237,7 @@ function longitudesAt(jdUt: number, bodies = 8): number[] {
   // The orbit elements are fitted to 1800-2050; a polynomial fitted to the kernel over 3000 BCE to
   // 3000 CE takes out the drift of the slow mean motions (valid only over that span).
   const planet = (row: number, corr: number) =>
-    wrap360(planetLongitudeJ2000(row, t) - AYANAMSHA_J2000 + poly(t / 10, PLANET_CORRECTION[corr]));
+    wrap360(planetLongitudeJ2000(row, t) - AYANAMSHA_J2000 + poly(t / 10, PLANET_CORRECTION[corr]!));
   let shared: ReturnType<typeof multiplesOf> | undefined;
   const mult = () => (shared ??= multiplesOf(argumentsAt(t)));
   const each: (() => number)[] = [
@@ -263,7 +263,7 @@ export const drikAnalyticSource: PositionSource = {
     const before = speeds ? longitudesAt(jdUt - SPEED_DELTA, bodies) : longitude;
     const after = speeds ? longitudesAt(jdUt + SPEED_DELTA, bodies) : longitude;
     const speed = longitude.map((_, b) => {
-      let diff = after[b] - before[b];
+      let diff = after[b]! - before[b]!;
       diff -= 360 * Math.round(diff / 360);
       return diff / (2 * SPEED_DELTA);
     });

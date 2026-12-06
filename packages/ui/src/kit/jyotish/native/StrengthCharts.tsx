@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { View } from "react-native";
 import Svg, { G, Line, Polygon, Rect, Text as SvgText } from "react-native-svg";
 import { useColorScheme } from "nativewind";
@@ -45,8 +45,9 @@ function useRoles() {
 }
 
 /** react-native-svg's web typings (what app `tsc` resolves) reject `onPress`. */
-function svgPress(handler: () => void): any {
-  return handler;
+function svgPress(handler: () => void): ComponentProps<typeof Polygon>["onPress"] {
+  // Returning the event satisfies both halves of that type; react-native-svg ignores the result.
+  return (event: object) => (handler(), event);
 }
 
 function ColorMeter({ value, max, color }: { value: number; max: number; color: string }) {

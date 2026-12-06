@@ -114,7 +114,13 @@ export function TradingViewChart({
           send();
         }}
         onMessage={(e) => {
-          const m = JSON.parse(e.nativeEvent.data) as { at?: number; from?: number; err?: string };
+          let m: { at?: number; from?: number; err?: string };
+          // A non-JSON message (any script in the page may post) must not throw: that is fatal in release.
+          try {
+            m = JSON.parse(e.nativeEvent.data) as typeof m;
+          } catch {
+            return;
+          }
           if (m.err) {
             console.warn(`[market chart] ${m.err}`);
             return;

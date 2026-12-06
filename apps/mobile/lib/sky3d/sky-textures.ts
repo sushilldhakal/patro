@@ -30,7 +30,7 @@ export type SkyTextureKey = keyof typeof MODULES;
 export const SKY_TEXTURE_KEYS = Object.keys(MODULES) as SkyTextureKey[];
 
 /** What to hand `THREE.TextureLoader` for each texture, per platform. */
-export const SKY_TEXTURE_SOURCES: unknown[] = SKY_TEXTURE_KEYS.map((key) =>
+export const SKY_TEXTURE_SOURCES: (string | number)[] = SKY_TEXTURE_KEYS.map((key) =>
   Platform.OS === "web" ? Asset.fromModule(MODULES[key]).uri : MODULES[key],
 );
 
@@ -43,7 +43,7 @@ export const SKY_TEXTURE_SOURCES: unknown[] = SKY_TEXTURE_KEYS.map((key) =>
  * `kathmandu-ground.png` is the pre-alpha'd build of the web app's
  * `kathmandu.jpeg` — see `scripts/bake-kathmandu-ground.mjs`.
  */
-function source(mod: number): unknown {
+function source(mod: number): string | number {
   return Platform.OS === "web" ? Asset.fromModule(mod).uri : mod;
 }
 

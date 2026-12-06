@@ -46,9 +46,9 @@ function randomToken(): string {
 }
 
 /** Decode a JWT payload without verifying the signature (the server does that). */
-function decodeJwtPayload(token: string): Record<string, unknown> | null {
+function decodeJwtPayload(token: string): { nonce?: string; aud?: string } | null {
   try {
-    const part = token.split(".")[1];
+    const part = token.split(".")[1]!;
     const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
     const binary = atob(base64);
     const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));

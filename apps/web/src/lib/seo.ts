@@ -1,3 +1,4 @@
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import { LEARN_TOPICS_BY_SLUG } from "@/lib/learn/learn-topics-meta";
 import { PRERENDER_PATHS as ALL_PRERENDER_PATHS } from "@/lib/public-indexable-paths";
 import { ROUTE_SEO_KEYS, isNoindexPath } from "@/lib/app-routes";
@@ -52,7 +53,11 @@ export interface FaqItem {
   a: string;
 }
 
-type TFunc = (key: string, opts?: Record<string, unknown>) => string;
+/** A schema.org JSON-LD node. */
+type JsonLdValue = string | number | boolean | JsonLdValue[] | JsonLdNode;
+export type JsonLdNode = { [key: string]: JsonLdValue };
+
+type TFunc = (key: string, opts?: InterpolationValues) => string;
 
 const DEVANAGARI_DIGITS = lazyList("ne", "ui.learn.x_d8148326");
 
@@ -170,7 +175,7 @@ function shortTitle(title: string): string {
   return title.split("|")[0]!.trim();
 }
 
-function buildBreadcrumbs(pathname: string, meta: PageSeoMeta, t: TFunc): Record<string, unknown> | null {
+function buildBreadcrumbs(pathname: string, meta: PageSeoMeta, t: TFunc): JsonLdNode | null {
   const normalized = pathname.replace(/\/$/, "") || "/";
   if (normalized === "/") return null;
 
@@ -200,9 +205,9 @@ function buildBreadcrumbs(pathname: string, meta: PageSeoMeta, t: TFunc): Record
   };
 }
 
-export function buildJsonLd(meta: PageSeoMeta, pathname: string, t: TFunc): Record<string, unknown> {
+export function buildJsonLd(meta: PageSeoMeta, pathname: string, t: TFunc): JsonLdNode {
   const normalized = pathname.replace(/\/$/, "") || "/";
-  const graph: Record<string, unknown>[] = [];
+  const graph: JsonLdNode[] = [];
 
   if (normalized === "/") {
     graph.push(

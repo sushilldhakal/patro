@@ -9,7 +9,7 @@ export type FamilyInvitePreview = { tree: string; by: string };
 export type FamilyInvite = { id: string; role: FamilyRole; by: string; uses_left: number; expires_at: string };
 export type FamilyChangeAction = "approve" | "reject" | "undo" | "withdraw";
 
-const send = <T>(method: string, path: string, body?: unknown) =>
+const send = <T>(method: string, path: string, body?: object) =>
   authFetch<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 
 export const listFamilyTrees = () => authFetch<FamilyTreeSummary[]>("/banshabali");

@@ -1,3 +1,4 @@
+import type { PatroDayFetchState } from "@vedic-patro/domain/calendar/patro-day-state";
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { PanchangaDay, LocationParams } from "@vedic-patro/api-client";
@@ -279,7 +280,7 @@ interface Props {
   /** When set with {@link yearScrub}, the needle follows this clock instead of the wheel time slider. */
   clock?: string;
   /** When set, wheel scrub uses calendar at-time (BBS/BC) instead of raw `jd`. */
-  atTimeDayState?: unknown;
+  atTimeDayState?: PatroDayFetchState;
   skyBase: string;
   nodeIcon: { rahu: string; ketu: string };
   atTime: WheelAtTimeClient;

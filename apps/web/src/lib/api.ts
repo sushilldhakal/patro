@@ -123,7 +123,6 @@ export {
   sunYearKeys,
   grahaSthitiRequestForDisplay,
   fetchPanchanga,
-  timeShort,
   rashifalKeys,
 } from "@vedic-patro/api-client";
 

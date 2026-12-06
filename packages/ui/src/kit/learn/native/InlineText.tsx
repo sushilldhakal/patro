@@ -14,7 +14,7 @@ const MARK = {
 
 export function drawInline(parts: InlinePart[], openArticle: (slug: string) => void): ReactNode {
   if (parts.length === 0) return null;
-  if (parts.length === 1 && parts[0].kind === "text") return parts[0].text;
+  if (parts.length === 1 && parts[0]!.kind === "text") return parts[0]!.text;
   const nodes = parts.map((part, index) => {
     if (part.kind === "text") return part.text;
     if (part.kind === "link") {

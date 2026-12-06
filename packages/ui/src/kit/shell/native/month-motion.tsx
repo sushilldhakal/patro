@@ -87,7 +87,7 @@ export function monthSignature(days: DatedDay[]): string {
   const inside = days.filter((day) => !day.outsideMonth);
   const span = inside.length ? inside : days;
   if (!span.length) return "";
-  return `${span[0].date_ad}:${span[span.length - 1].date_ad}:${span.length}`;
+  return `${span[0]!.date_ad}:${span[span.length - 1]!.date_ad}:${span.length}`;
 }
 
 type Slot = "a" | "b";

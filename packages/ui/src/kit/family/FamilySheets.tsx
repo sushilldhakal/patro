@@ -1,3 +1,4 @@
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import { useState } from "react";
 import { brand } from "@vedic-patro/design-tokens";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -16,7 +17,7 @@ import { useSheetSave } from "./save";
 const ROLES: FamilyRole[] = ["owner", "reviewer", "contributor", "viewer"];
 
 /** The sheet's title; a person's sheet carries their card instead. */
-export function sheetTitle(page: FamilyTreePage, sheet: FamilySheet, t: (k: string, v?: Record<string, unknown>) => string): string | undefined {
+export function sheetTitle(page: FamilyTreePage, sheet: FamilySheet, t: (k: string, v?: InterpolationValues) => string): string | undefined {
   switch (sheet.kind) {
     case "person":
       return undefined;

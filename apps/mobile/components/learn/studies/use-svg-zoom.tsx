@@ -11,12 +11,13 @@
  */
 import { useCallback, useMemo, useRef, useState } from "react";
 import { PanResponder, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
+import type { SvgRefShim } from "../study/StudyDragLayer";
 
 type ViewState = { s: number; cx: number; cy: number };
 type Pt = { x: number; y: number };
 type Gesture = { dist: number; mid: Pt; view: ViewState };
 
-export function useSvgZoom(_svgRef: unknown, width: number, height: number, maxScale = 4, _mount?: unknown) {
+export function useSvgZoom(_svgRef: SvgRefShim, width: number, height: number, maxScale = 4, _mount?: boolean) {
   const viewRef = useRef<ViewState>({ s: 1, cx: width / 2, cy: height / 2 });
   const [view, setViewState] = useState<ViewState>(() => ({ s: 1, cx: width / 2, cy: height / 2 }));
   const box = useRef({ width: 1, height: 1 });

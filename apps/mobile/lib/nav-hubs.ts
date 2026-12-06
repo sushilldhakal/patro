@@ -60,7 +60,7 @@ export const HUBS: readonly Hub[] = [
           { href: "/dainikkranti", labelKey: "nav.dainikkranti", icon: "moon" },
         ],
       },
-      { id: "elements", titleKey: "ui.more.panchanga_elements", links: [...SPAN_IDS.filter((id) => !isJoinedAway(elementHref(id))).map((id) => element(id, SPAN_ICONS[id])), { href: "/suryakranti", labelKey: "ui.mobile_drawer_nav.sun_times", icon: "sunrise" }] },
+      { id: "elements", titleKey: "ui.more.panchanga_elements", links: [...SPAN_IDS.filter((id) => !isJoinedAway(elementHref(id))).map((id) => element(id, SPAN_ICONS[id]!)), { href: "/suryakranti", labelKey: "ui.mobile_drawer_nav.sun_times", icon: "sunrise" }] },
       {
         id: "calendar",
         titleKey: "ui.hubs.calendar_cycles",
@@ -96,7 +96,7 @@ export const HUBS: readonly Hub[] = [
         titleKey: "ui.hubs.today_muhurta",
         links: [
           { href: "/abhijit-muhurta", labelKey: "ui.sitemap_routes.abhijit", icon: "timer" },
-          ...SITEMAP_ELEMENT_IDS.filter((id) => id in TABLE_ICONS && !isJoinedAway(elementHref(id))).map((id) => element(id, TABLE_ICONS[id])),
+          ...SITEMAP_ELEMENT_IDS.filter((id) => id in TABLE_ICONS && !isJoinedAway(elementHref(id))).map((id) => element(id, TABLE_ICONS[id]!)),
           { href: "/panchak-patro", labelKey: "ui.sitemap_routes.panchak", icon: "calendar-x" },
           { href: "/shanti-vidhi", labelKey: "nav.shanti_vidhi", icon: "flower-2" },
         ],
@@ -169,7 +169,7 @@ export function hubOfPath(path: string): HubId | null {
       for (const link of section.links) {
         const p = pathOf(link.href);
         const hit = pathname === p || pathname.startsWith(`${p}/`);
-        if (hit && (!best || p.length > best.len)) best = { id: hub.id, len: p.length };
+        if (hit && (!best || p!.length > best.len)) best = { id: hub.id, len: p!.length };
       }
     }
   }

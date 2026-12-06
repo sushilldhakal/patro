@@ -234,7 +234,7 @@ export function verticalStepForFov(
 
 /** The finest spacing the cage is drawing at this field of view, arcminutes. */
 export function gridStepForFov(fovDeg: number): number {
-  let step = GRID_TIERS[0].step;
+  let step = GRID_TIERS[0]!.step;
   for (const tier of GRID_TIERS) {
     if (fovDeg < tier.maxFov) step = tier.step;
   }

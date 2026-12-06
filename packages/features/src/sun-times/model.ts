@@ -62,7 +62,7 @@ function ayanaOf(d: SunYearDay, lang: Lang): SunAyana | undefined {
   if (!d.ayana_mark) return undefined;
   const north = isAyanaNorthMark(d.ayana_mark);
   const fallback = tFor(lang, north ? "learn.study.declination.uttarayana" : "learn.study.declination.dakshinayana");
-  const label = lang === "en" ? (d.aayan ?? d.aayan_ne ?? fallback) : (d.aayan_ne ?? d.aayan);
+  const label = lang === "en" ? (d.aayan ?? d.aayan_ne ?? fallback) : (d.aayan_ne ?? d.aayan ?? undefined);
   return { short: formatAyanaMarkShort(d.ayana_mark, lang) ?? "", north, label };
 }
 

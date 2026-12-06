@@ -91,8 +91,8 @@ export function useElementPage({ name, location, month, day, atMin }: ElementPag
 
   // "Today" and "now" are the place's, not the device's: a phone abroad browsing Kathmandu
   // still gets Kathmandu's clock. The API names the zone when the saved location does not.
-  const apiZone = (dayQuery.data as { location?: { timezone?: unknown } } | undefined)?.location?.timezone ?? panchanga?.location?.timezone;
-  const timeZone = resolveTimeZone(typeof apiZone === "string" ? apiZone : undefined, params.timezone);
+  const apiZone = dayQuery.data?.location?.timezone ?? panchanga?.location?.timezone;
+  const timeZone = resolveTimeZone(apiZone, params.timezone);
   const todayAd = todayAdStringInTimezone(new Date(), timeZone);
 
   // Span pages mark the span the clock is in; a minute tick keeps it moving.
@@ -121,7 +121,7 @@ export function useElementPage({ name, location, month, day, atMin }: ElementPag
   }, [atMin, live, tick, timeZone, dateAd, yesterday]);
 
   const table = useMemo(
-    () => (dayQuery.data ? elementTable(dayQuery.data.data, dayQuery.data.sunrise, name ?? "", text, nowMin, dayQuery.data.sunset) : undefined),
+    () => (dayQuery.data ? elementTable(dayQuery.data.data, dayQuery.data.sunrise ?? undefined, name ?? "", text, nowMin, dayQuery.data.sunset ?? undefined) : undefined),
     [dayQuery.data, name, text, nowMin],
   );
 
@@ -150,7 +150,7 @@ export function useElementPage({ name, location, month, day, atMin }: ElementPag
     };
   }, [balam, panchanga, lang, t, nowMin, text]);
 
-  const statusOf = (loading: boolean, data: unknown): PageStatus => (data ? "ready" : loading ? "loading" : "error");
+  const statusOf = <T,>(loading: boolean, data: T): PageStatus => (data ? "ready" : loading ? "loading" : "error");
   const status: PageStatus = isSpan
     ? statusOf(spanQuery.isLoading, spanQuery.data)
     : balam

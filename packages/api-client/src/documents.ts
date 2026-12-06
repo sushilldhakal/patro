@@ -235,7 +235,7 @@ export const fetchDocumentChapterPage = (
   params.set("limit", String(limit));
   if (verse) params.set("verse", verse);
   params.set("v", DOCUMENTS_LIST_CACHE_VERSION);
-  return staticChapterPage<DocumentChapterPage>(slug, chapterNumber, { cursor, direction, limit, verse }).then(
+  return staticChapterPage(slug, chapterNumber, { cursor, direction, limit, verse }).then(
     (r) => r ?? get<DocumentChapterPage>(`/documents/${encodeURIComponent(slug)}/chapters/${chapterNumber}?${params}`),
   );
 };
@@ -293,7 +293,7 @@ export const fetchVerseDetailPage = (
   value: string,
   { slug, offset = 0, limit = 50 }: { slug?: string; offset?: number; limit?: number } = {},
 ) =>
-  staticVerseDetailPage<VerseDetailPage>(kind, value, { slug, offset, limit }).then(
+  staticVerseDetailPage(kind, value, { slug, offset, limit }).then(
     (r) =>
       r ??
       get<VerseDetailPage>(

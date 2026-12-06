@@ -525,7 +525,7 @@ export function flattenSkyCulture(): {
   const starIndex = (hip: number): number => {
     const existing = indexByHip.get(hip);
     if (existing != null) return existing;
-    const data = SKY_CULTURE_STARS[hip];
+    const data = SKY_CULTURE_STARS[hip]!;
     const { lon, lat } = equatorialToeclipticJ2000(data.ra, data.dec);
     const i = stars.length;
     stars.push({ hip, lon, lat, mag: data.mag, ne: data.ne ?? null, en: data.en ?? null });
@@ -535,7 +535,7 @@ export function flattenSkyCulture(): {
 
   for (const figure of SKY_CULTURE_FIGURES) {
     const starIndices = figure.hips.map(starIndex);
-    for (const [a, b] of figure.links) links.push([starIndices[a], starIndices[b]]);
+    for (const [a, b] of figure.links) links.push([starIndices[a]!, starIndices[b]!]);
     figures.push({ figure, starIndices });
   }
 

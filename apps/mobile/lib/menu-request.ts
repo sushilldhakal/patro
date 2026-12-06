@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import type { GestureResponderEvent } from "react-native";
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -57,7 +58,7 @@ const addReminderListeners = new Set<(date?: string) => void>();
  * ("YYYY-MM-DD") the form starts on that day. A button's press event may come in as the argument: only a
  * string counts.
  */
-export function requestAddReminder(date?: unknown) {
+export function requestAddReminder(date?: string | GestureResponderEvent) {
   const day = typeof date === "string" ? date : undefined;
   addReminderListeners.forEach((open) => open(day));
 }
@@ -96,8 +97,8 @@ const locationListeners = new Set<(onPick?: PlacePick) => void>();
  * With `onPick`, the place the reader chooses is handed back and the app's own place stays as it was.
  * (Used straight as an onPress handler too, so anything that is not a function is ignored.)
  */
-export function requestLocationPicker(onPick?: unknown) {
-  const pick = typeof onPick === "function" ? (onPick as PlacePick) : undefined;
+export function requestLocationPicker(onPick?: PlacePick | GestureResponderEvent) {
+  const pick = typeof onPick === "function" ? onPick : undefined;
   locationListeners.forEach((open) => open(pick));
 }
 

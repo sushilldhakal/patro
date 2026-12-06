@@ -21,18 +21,18 @@ export function vargaRashi(division: number, longitude: number): number {
     case 5: return from(odd ? 0 : 6, part(d, 6));
     case 6: return from(s, part(d, 5));
     case 7: return from(odd ? s : (s + 6) % 12, partN(d, 7));
-    case 8: return from(byModality(s, [0, 4, 8]), part(d, 3.75));
+    case 8: return from(byModality(s, [0, 4, 8])!, part(d, 3.75));
     case 9: return (idx((lon * 9) / 30) % 12) + 1;
     case 10: return from(odd ? s : (s + 8) % 12, part(d, 3));
     case 11: return from(odd ? 0 : 6, partN(d, 11));
     case 12: return from(s, part(d, 2.5));
-    case 16: return from(byModality(s, [0, 4, 8]), partN(d, 16));
-    case 20: return from(byModality(s, [0, 8, 4]), part(d, 1.5));
+    case 16: return from(byModality(s, [0, 4, 8])!, partN(d, 16));
+    case 20: return from(byModality(s, [0, 8, 4])!, part(d, 1.5));
     case 24: return from(odd ? 4 : 3, part(d, 1.25));
-    case 27: return from([0, 3, 6, 9][s % 4], partN(d, 27));
+    case 27: return from([0, 3, 6, 9][s % 4]!, partN(d, 27));
     case 30: return trimshamsha(s, d);
     case 40: return from(odd ? 0 : 6, part(d, 0.75));
-    case 45: return from(byModality(s, [0, 4, 8]), partN(d, 45));
+    case 45: return from(byModality(s, [0, 4, 8])!, partN(d, 45));
     case 60: return from(s, part(d, 0.5));
     default: return s + 1;
   }

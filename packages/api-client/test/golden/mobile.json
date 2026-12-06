@@ -471,10 +471,10 @@
   "https://www.vedicpatro.com/api/v1/kundali/dasha/expand?lord=Sun&start=2020-01-01&end=2026-01-01&system=vimshottari"
  ],
  "fetchKundaliMilan": [
-  "https://www.vedicpatro.com/api/v1/kundali/milan?boy_era=bs&boy_year=2050&boy_month=5&boy_day=12&boy_clock=06%3A30&girl_era=bs&girl_year=2050&girl_month=5&girl_day=12&girl_clock=06%3A30&lang=ne"
+  "https://www.vedicpatro.com/api/v1/kundali/milan?boy_era=bs&boy_year=2050&boy_month=5&boy_day=12&boy_clock=06%3A30&girl_era=bs&girl_year=2050&girl_month=5&girl_day=12&girl_clock=06%3A30&boy_lat=27.7&boy_lon=85.3&boy_timezone=Asia%2FKathmandu&girl_lat=1&girl_lon=2&girl_timezone=UTC&lang=ne"
  ],
  "fetchVastuSketch": [
-  "POST https://www.vedicpatro.com/api/v1/vastu/sketch {\"plot\":{\"width\":10,\"depth\":12}}"
+  "POST https://www.vedicpatro.com/api/v1/vastu/sketch {\"plot_width\":10,\"plot_depth\":12,\"facing\":\"east\",\"plan\":{\"bedrooms\":2,\"toilets\":1,\"bathrooms\":1,\"combined\":0,\"master_bedroom\":1,\"extras\":[],\"mode\":\"flexible\",\"storeys\":1,\"floors\":{}}}"
  ],
  "fetchPatroCapabilities": [
   "https://www.vedicpatro.com/api/meta/capabilities"
@@ -525,10 +525,10 @@
   "https://www.vedicpatro.com/api/profiles"
  ],
  "createProfile": [
-  "POST https://www.vedicpatro.com/api/profiles {\"name\":\"राम\",\"birth_era\":\"bs\",\"birth_year\":2050}"
+  "POST https://www.vedicpatro.com/api/profiles {\"full_name\":\"राम\",\"birth_era\":\"bs\",\"birth_date\":\"2050-05-12\"}"
  ],
  "updateProfile": [
-  "PATCH https://www.vedicpatro.com/api/profiles/p-1 {\"name\":\"Ram\"}"
+  "PATCH https://www.vedicpatro.com/api/profiles/p-1 {\"full_name\":\"Ram\"}"
  ],
  "deleteProfile": [
   "DELETE https://www.vedicpatro.com/api/profiles/p-1"

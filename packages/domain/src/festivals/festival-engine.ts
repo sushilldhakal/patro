@@ -28,12 +28,14 @@ import publicHolidays from "./rules/public_holidays_v1.json";
 import overridesBook from "./rules/holiday_overrides_v1.json";
 import monthTypes from "./rules/month_type_rules_v1.json";
 
-type Rule = Record<string, unknown>;
+import type { FestivalRule, HolidayOverride } from "./festival-rule";
+
+type Rule = FestivalRule;
 
 /** Every festival rule by id, in the file's order. */
 const RULES: Record<string, Rule> = (ruleBook as { festivals: Record<string, Rule> }).festivals;
 const PUBLIC = new Set<string>((publicHolidays as { holiday_ids: string[] }).holiday_ids);
-const OVERRIDES = (overridesBook as { bs_years: Record<string, Record<string, Rule>> }).bs_years;
+const OVERRIDES = (overridesBook as { bs_years: Record<string, Record<string, HolidayOverride>> }).bs_years;
 const ADHIK_ONLY = new Set<string>((monthTypes as { adhik_only_festivals: { ids: string[] } }).adhik_only_festivals.ids);
 const TRANSFER = (monthTypes as {
   kshaya_festival_transfer: { default: string; overrides: Record<string, { policy?: string }> };
@@ -42,17 +44,17 @@ const TRANSFER = (monthTypes as {
 /** One festival in a list, in the server's field order. */
 export interface FestivalEntry {
   id: string;
-  name_en: unknown;
-  name_ne: unknown;
+  name_en: string;
+  name_ne: string | null;
   start_date: string;
   end_date: string;
   duration_days: number;
-  type: unknown;
-  category: unknown;
-  importance: unknown;
+  type: string;
+  category: string | null;
+  importance: string | null;
   is_public_holiday: boolean;
-  notes: unknown;
-  audience?: unknown;
+  notes: string | null;
+  audience?: string;
 }
 
 /** Where and in which systems a festival calendar is computed. */
@@ -71,19 +73,19 @@ export function isPublicHoliday(id: string): boolean {
   return PUBLIC.has(id);
 }
 
-function int(r: Rule, key: string): number | null {
+function int(r: Rule, key: keyof Rule): number | null {
   const v = r[key];
   if (typeof v === "number") return Math.trunc(v);
   if (typeof v === "string" && /^-?\d+$/.test(v.trim())) return Number(v);
   return null;
 }
 
-function text(r: Rule, key: string): string | null {
+function text(r: Rule, key: keyof Rule): string | null {
   const v = r[key];
   return typeof v === "string" ? v : null;
 }
 
-function truthy(v: unknown): boolean {
+function truthy(v: string | number | boolean | undefined): boolean {
   if (v === null || v === undefined || v === false || v === 0 || v === "") return false;
   return true;
 }
@@ -150,7 +152,7 @@ function adFixed(r: Rule, gregorianYear: number): number | null {
 // 22.9 degrees in 2026), not a modern precession.
 function tropicalSun(sky: Sky, jd: number): number | null {
   const p = sky.positionsAt(jd, 1);
-  return p ? p.longitude[0] + p.ayanamsha : null;
+  return p ? p.longitude[0]! + p.ayanamsha : null;
 }
 
 const signedDiff = (deg: number) => ((((deg % 360) + 360) % 360) + 540) % 360 - 180;
@@ -232,12 +234,8 @@ export function computeFestivalDates(
   let end: number | null = null;
   const endTithi = int(r, "end_tithi");
   if (endTithi && kind === "lunar") {
-    const endRule: Rule = {};
-    for (const [k, v] of Object.entries(r)) {
-      if (!["end_tithi", "end_at", "end_extra_days", "end_date_selection"].includes(k)) endRule[k] = v;
-    }
-    endRule.tithi = r.end_tithi;
-    endRule.date_selection = r.end_date_selection ?? "udaya";
+    // `lunar` reads only the month, paksha, tithi and date selection, so the end_* keys may stay.
+    const endRule: Rule = { ...r, tithi: r.end_tithi, date_selection: r.end_date_selection ?? "udaya" };
     end = lunar(ctx, endRule, null, gregorianYear);
   } else {
     const target = text(r, "end_at");
@@ -336,11 +334,11 @@ function sortedByStart(map: Map<string, FestivalEntry>): FestivalEntry[] {
   return [...map.values()].map((f, i) => ({ f, i })).sort((a, b) => (a.f.start_date < b.f.start_date ? -1 : a.f.start_date > b.f.start_date ? 1 : a.i - b.i)).map((x) => x.f);
 }
 
-function overrideApplies(o: Rule): boolean {
+function overrideApplies(o: HolidayOverride): boolean {
   return o.type === "ad_fixed" || o.type === "announced";
 }
 
-function overrideEntry(id: string, o: Rule): FestivalEntry | null {
+function overrideEntry(id: string, o: HolidayOverride): FestivalEntry | null {
   const merged: Rule = { ...rule(id), ...o };
   const s = typeof o.start_date === "string" ? jdnFromIso(o.start_date) : null;
   const e = typeof o.end_date === "string" ? jdnFromIso(o.end_date) : null;

@@ -264,14 +264,14 @@ function isGenericPurnimaVrataId(id: string): boolean {
   return id.startsWith("purnima-vrata-");
 }
 
-function isNamedPurnimaFestivalEntry(h: { id: string; name_en?: string; name_ne?: string }): boolean {
+function isNamedPurnimaFestivalEntry(h: { id: string; name_en?: string; name_ne?: string | null }): boolean {
   if (isGenericPurnimaVrataId(h.id) || h.id.endsWith("-vrata")) return false;
   const nameEn = (h.name_en ?? "").toLowerCase();
   const nameNe = h.name_ne ?? "";
   return /purnima/.test(nameEn) || /पूर्णिमा|पुन्ही/.test(nameNe);
 }
 
-export function filterRedundantDayFestivals<T extends { id: string; name_en?: string; name_ne?: string }>(
+export function filterRedundantDayFestivals<T extends { id: string; name_en?: string; name_ne?: string | null }>(
   festivals: T[],
 ): T[] {
   const rows = festivals.filter((f) => !FESTIVAL_ALIAS_IDS.has(f.id));

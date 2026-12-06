@@ -220,7 +220,7 @@ export function suryaEclipseSpan(
       begin = found.partial?.[0] ?? null;
       end = found.partial?.[1] ?? null;
     }
-    const [ne, en] = NAMES[`${kind} ${found.type === "total" ? "total" : found.type === "annular" ? "annular" : "partial"}`] ?? NAMES[`${kind} partial`];
+    const [ne, en] = (NAMES[`${kind} ${found.type === "total" ? "total" : found.type === "annular" ? "annular" : "partial"}`] ?? NAMES[`${kind} partial`])!;
     const off = offset(max);
     events.push({
       kind,

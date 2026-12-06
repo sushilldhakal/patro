@@ -56,13 +56,10 @@ const COL_GAP = 18;
 
 const AD_MONTHS_NE = lazyList("ne", "ui.panchanga_og_preview.x_483e5df7");
 
-type AngaLike = { name?: string; name_ne?: string; end_local_time?: string } | undefined;
-
-function anga(p: PanchangaDay | undefined, key: "tithi" | "nakshatra" | "yoga" | "karana"): AngaLike {
+function anga(p: PanchangaDay | undefined, key: "tithi" | "nakshatra" | "yoga" | "karana"): PanchangaDay[typeof key] {
   if (!p) return undefined;
-  const detail = getPanchangaDetail(p);
-  const fromDetail = p.mode === "ephemeris" ? undefined : (detail?.[key] as AngaLike);
-  return fromDetail ?? ((p as unknown as Record<string, AngaLike>)[key]);
+  const fromDetail = p.mode === "ephemeris" ? undefined : getPanchangaDetail(p)?.[key];
+  return fromDetail ?? p[key];
 }
 
 /** `full=1` keeps the old standalone tall chart (no 630px frame, no panel). */
@@ -125,8 +122,7 @@ export function PanchangaOgPreview() {
     const mark = () => {
       document.getElementById("og-capture")?.setAttribute("data-og-ready", "1");
     };
-    const fontsReady = (document as { fonts?: { ready?: Promise<unknown> } }).fonts?.ready
-      ?? Promise.resolve();
+    const fontsReady: Promise<unknown> = document.fonts.ready;
     void fontsReady.then(() => {
       raf = requestAnimationFrame(() => requestAnimationFrame(mark));
       // rAF never fires in a backgrounded tab; don't leave the screenshotter
@@ -278,7 +274,7 @@ function SummaryPanel({ p }: { p: PanchangaDay | undefined }) {
     const a = anga(p, key);
     if (!a) return { value: "—", upto: "" };
     const name = bilingualText(lang, a.name_ne ?? a.name ?? "—", a.name ?? a.name_ne ?? "—");
-    const end = formatTimeShort(a.end_local_time);
+    const end = formatTimeShort("end_local_time" in a ? a.end_local_time : undefined);
     return { value: name, upto: end ? `${toNepaliDigits(end)} ${tFor(lang, "sections.until")}` : "" };
   };
 

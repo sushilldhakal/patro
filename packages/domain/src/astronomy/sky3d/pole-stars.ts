@@ -127,7 +127,7 @@ export function reigningPoleStar(
   if (placed.length === 0) return null;
   const precession = precessionSinceJ2000(dtDays);
   const poleLat = poleLatitude(eps);
-  let best = placed[0];
+  let best = placed[0]!;
   let bestSep = Infinity;
   for (const s of placed) {
     // Angular separation on the sphere between the star of date and the pole.

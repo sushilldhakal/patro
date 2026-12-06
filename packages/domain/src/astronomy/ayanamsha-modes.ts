@@ -19,7 +19,7 @@ const horner = (t: number, c: number[]) => c.reduceRight((acc, k) => acc * t + k
 
 function mul(a: Mat3, b: Mat3): Mat3 {
   const out: Mat3 = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-  for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) out[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
+  for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) out[i]![j] = a[i]![0]! * b[0][j]! + a[i]![1]! * b[1][j]! + a[i]![2]! * b[2][j]!;
   return out;
 }
 const rx = (phi: number, r: Mat3): Mat3 => {
@@ -32,8 +32,8 @@ const rz = (phi: number, r: Mat3): Mat3 => {
   const c = Math.cos(phi);
   return mul([[c, s, 0], [-s, c, 0], [0, 0, 1]], r);
 };
-const apply = (m: Mat3, v: number[]) => [0, 1, 2].map((i) => m[i][0] * v[0] + m[i][1] * v[1] + m[i][2] * v[2]);
-const applyT = (m: Mat3, v: number[]) => [0, 1, 2].map((i) => m[0][i] * v[0] + m[1][i] * v[1] + m[2][i] * v[2]);
+const apply = (m: Mat3, v: number[]) => [0, 1, 2].map((i) => m[i]![0]! * v[0]! + m[i]![1]! * v[1]! + m[i]![2]! * v[2]!);
+const applyT = (m: Mat3, v: number[]) => [0, 1, 2].map((i) => m[0][i]! * v[0]! + m[1][i]! * v[1]! + m[2][i]! * v[2]!);
 
 /** IAU 2006 mean obliquity, radians; `t` in Julian centuries of TT from J2000. */
 function meanObliquity(t: number): number {
@@ -55,7 +55,7 @@ function eclipticOfDate(t: number): Mat3 {
 }
 
 const centuries = (jdTt: number) => (jdTt - J2000) / 36525;
-const longitudeOf = (v: number[]) => (((Math.atan2(v[1], v[0]) / RAD) % 360) + 360) % 360;
+const longitudeOf = (v: number[]) => (((Math.atan2(v[1]!, v[0]!) / RAD) % 360) + 360) % 360;
 
 /** The ICRS direction of the point at tropical longitude `degrees` on the ecliptic of `epochJdTt`. */
 function zeroPoint(epochJdTt: number, degrees: number): number[] {

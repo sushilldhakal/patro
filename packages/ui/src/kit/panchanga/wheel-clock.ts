@@ -1,3 +1,4 @@
+import type { PatroDayFetchState } from "@vedic-patro/domain/calendar/patro-day-state";
 import type { LocationParams, PanchangaDay } from "@vedic-patro/api-client";
 
 export function parseClockParts(clock: string): { hour: number; minute: number } {
@@ -29,7 +30,7 @@ export type WheelAtTimeQuery = {
   clock?: string;
   datetime?: string;
   locationParams?: LocationParams;
-  dayState?: unknown;
+  dayState?: PatroDayFetchState;
   anchorJd?: number;
 };
 

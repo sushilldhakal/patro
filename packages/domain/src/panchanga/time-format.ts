@@ -18,5 +18,5 @@ export function parseHHMM(s?: string | null): number | null {
 export function localTimeShortFromIso(iso?: string | null): string | null {
   if (!iso) return null;
   const m = iso.match(/T(\d{2}:\d{2})/);
-  return m ? m[1] : null;
+  return m ? m[1]! : null;
 }

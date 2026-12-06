@@ -129,9 +129,9 @@ const SPECS: Record<SkyKind, Spec> = {
 const wrap = (deg: number) => ((deg % 360) + 360) % 360;
 const signed = (deg: number) => wrap(deg + 180) - 180;
 
-const angleOf = (spec: Spec, p: SiddhantaPositions) => wrap(spec.sun * p.longitude[0] + spec.moon * p.longitude[1]);
+const angleOf = (spec: Spec, p: SiddhantaPositions) => wrap(spec.sun * p.longitude[0]! + spec.moon * p.longitude[1]!);
 const speedOf = (spec: Spec, p: SiddhantaPositions) =>
-  Math.max(spec.sun * p.speed[0] + spec.moon * p.speed[1], spec.minSpeed);
+  Math.max(spec.sun * p.speed[0]! + spec.moon * p.speed[1]!, spec.minSpeed);
 
 export class Sky {
   readonly system: SkySystem;

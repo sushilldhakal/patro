@@ -3,7 +3,8 @@
 import type { Sky } from "../../astronomy/sky";
 import { buildDay, type DayInput } from "./day";
 import { eraLanguage, renderForEra } from "./era-render";
-import type { Json } from "./blocks";
+import type { JsonNode } from "./blocks";
+import type { DayAnga, PanchangaAnga, PanchangaDay, PanchangaDayDetail } from "../../api-types";
 import { wallIn } from "./instant";
 import { civilJdn } from "../../astronomy/lunar-month";
 import { dayFestivals } from "../../festivals/day-festivals";
@@ -32,18 +33,16 @@ export interface DayOptions {
   surya?: Sky;
 }
 
-const get = (o: unknown, ...path: string[]): unknown => path.reduce<unknown>((v, k) => (v && typeof v === "object" ? (v as Json)[k] : undefined), o) ?? null;
-
 const jdOfIso = (iso: string) => Date.parse(iso) / 86_400_000 + 2_440_587.5;
-function localStamp(iso: unknown, zone: string): string | null {
+function localStamp(iso: string | undefined, zone: string): string | null {
   if (typeof iso !== "string") return null;
   const w = wallIn(jdOfIso(iso), zone);
   return `${w.iso.slice(0, 10)} ${w.hm}`;
 }
 
-function elementState(block: Json, zone: string): Json {
-  const next = (block.next ?? null) as Json | null;
-  const out: Json = {
+function elementState(block: PanchangaAnga, zone: string): DayAnga {
+  const next = block.next ?? null;
+  const out: DayAnga = {
     name: block.name ?? null,
     name_ne: block.name_ne ?? null,
     start: localStamp(block.start_time, zone),
@@ -59,7 +58,7 @@ function elementState(block: Json, zone: string): Json {
     out.next_end_ghati_clock = next.end_ghati_clock ?? null;
     out.next_end_hours_clock = next.end_hours_clock ?? null;
   }
-  const third = next?.next as Json | undefined;
+  const third = next?.next;
   if (third && typeof third === "object") {
     out.next_next = third.name ?? null;
     out.next_next_ne = third.name_ne ?? null;
@@ -69,58 +68,61 @@ function elementState(block: Json, zone: string): Json {
   return out;
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const same = (a: JsonNode, b: JsonNode) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * The day response, or null when the engine cannot answer (no sunrise, a day outside the BS tables). `festivals` is not
  * part of it yet: the caller must not use this for a request with `festivals=true`.
  */
-export function dayState(sky: Sky, input: DayInput, options: DayOptions): Json | null {
+export function dayState(sky: Sky, input: DayInput, options: DayOptions): PanchangaDay | null {
   const base = buildDay(sky, input, options.lean);
   if (!base) return null;
   let f = base;
-  let overlay: Json | null = null;
+  let overlay: PanchangaDayDetail | null = null;
   if (options.midnight) {
-    overlay = midnightOverlay(sky, civilJdn(input.year, input.month, input.day), input, base.lunar_month as Json, (base.vaara as Json).number as number);
+    overlay = midnightOverlay(sky, civilJdn(input.year, input.month, input.day), input, base.lunar_month!, base.vaara!.number!);
     if (!overlay) return null;
     f = { ...base, ...overlay };
   }
   const zone = input.timeZone;
-  const bs = f.bs_date as Json;
-  const hora = (f.hora as Json[]) ?? [];
-  const out: Json = {};
+  const bs = f.bs_date!;
+  const hora = f.hora ?? [];
+  const out: PanchangaDay = {};
   out.date_bs = `${bs.year}-${String(bs.month).padStart(2, "0")}-${String(bs.day).padStart(2, "0")}`;
   out.date_ad = f.date_ad;
   out.jd_ut = f.jd_ut;
-  out.weekday = get(f.vaara, "name_ne");
-  out.weekday_en = get(f.vaara, "name_english");
-  out.sun = { sunrise: get(f.sunrise, "local_time_short"), sunset: get(f.sunset, "local_time_short"), noon: get(f.muhurta, "abhijit", "solar_noon") };
-  out.moon = { rise: get(f.moonrise, "local_time_short"), set: get(f.moonset, "local_time_short") };
-  for (const k of ["tithi", "nakshatra", "yoga", "karana"]) out[k] = elementState(f[k] as Json, zone);
-  out.paksha = get(f.paksha, "label_en");
-  out.paksha_ne = get(f.paksha, "label_ne");
-  out.chandra_rashi = get(f.chandra_rashi, "name");
-  out.chandra_rashi_ne = get(f.chandra_rashi, "name_ne");
+  out.weekday = f.vaara?.name_ne ?? null;
+  out.weekday_en = f.vaara?.name_english ?? null;
+  out.sun = { sunrise: f.sunrise?.local_time_short ?? null, sunset: f.sunset?.local_time_short ?? null, noon: f.muhurta?.abhijit?.solar_noon ?? null };
+  out.moon = { rise: f.moonrise?.local_time_short ?? null, set: f.moonset?.local_time_short ?? null };
+  out.tithi = elementState(f.tithi!, zone);
+  out.nakshatra = elementState(f.nakshatra!, zone);
+  out.yoga = elementState(f.yoga!, zone);
+  out.karana = elementState(f.karana!, zone);
+  out.paksha = f.paksha?.label_en ?? null;
+  out.paksha_ne = f.paksha?.label_ne ?? null;
+  out.chandra_rashi = f.chandra_rashi?.name ?? null;
+  out.chandra_rashi_ne = f.chandra_rashi?.name_ne ?? null;
   out.chandra_rashi_spans = base.chandra_rashi_spans ?? [];
-  out.surya_rashi = get(f.surya_rashi, "name");
-  out.surya_rashi_ne = get(f.surya_rashi, "name_ne");
-  out.ritu = get(f.ritu, "name");
-  out.ritu_ne = get(f.ritu, "name_ne");
-  out.ritu_vedic = get(f.ritu_vedic, "name");
-  out.ritu_vedic_ne = get(f.ritu_vedic, "name_ne");
-  out.aayan = get(f.aayan, "name");
-  out.aayan_ne = get(f.aayan, "name_ne");
-  out.aayan_vedic = get(f.aayan_vedic, "name");
-  out.aayan_vedic_ne = get(f.aayan_vedic, "name_ne");
-  out.ayana_mark = get(f.aayan, "kranti_mark");
-  out.lagna = get(f.lagna, "name");
-  out.lagna_ne = get(f.lagna, "name_ne");
+  out.surya_rashi = f.surya_rashi?.name ?? null;
+  out.surya_rashi_ne = f.surya_rashi?.name_ne ?? null;
+  out.ritu = f.ritu?.name ?? null;
+  out.ritu_ne = f.ritu?.name_ne ?? null;
+  out.ritu_vedic = f.ritu_vedic?.name ?? null;
+  out.ritu_vedic_ne = f.ritu_vedic?.name_ne ?? null;
+  out.aayan = f.aayan?.name ?? null;
+  out.aayan_ne = f.aayan?.name_ne ?? null;
+  out.aayan_vedic = f.aayan_vedic?.name ?? null;
+  out.aayan_vedic_ne = f.aayan_vedic?.name_ne ?? null;
+  out.ayana_mark = f.aayan?.kranti_mark ?? null;
+  out.lagna = f.lagna?.name ?? null;
+  out.lagna_ne = f.lagna?.name_ne ?? null;
   out.lagna_spans = f.lagna_spans ?? [];
   out.udaya_lagna = f.udaya_lagna ?? [];
   out.planets = f.planets ?? null;
   out.planets_anchor = f.planets_anchor ?? null;
   out.solar_corrections = f.solar_corrections ?? null;
-  out.dinamaan = get(f.dinamaan, "label_en");
+  out.dinamaan = f.dinamaan?.label_en ?? null;
   out.muhurta = f.muhurta ?? null;
   out.nivas_shool = f.nivas_shool ?? null;
   out.location = f.location ?? null;
@@ -148,14 +150,18 @@ export function dayState(sky: Sky, input: DayInput, options: DayOptions): Json |
   if (bundle?.saits) out.festival_saits = bundle.saits;
   if (options.slim) {
     delete out.rashifal;
-    const detail = out.detail as Json | undefined;
+    const detail = out.detail;
     if (detail) {
-      const kept: Json = {};
+      const kept: PanchangaDayDetail = {};
       const shared: string[] = [];
-      for (const [key, value] of Object.entries(detail)) {
+      const top = out as Record<string, JsonNode>;
+      const keep = <K extends keyof PanchangaDayDetail>(key: K) => {
+        kept[key] = detail[key];
+      };
+      for (const key of Object.keys(detail) as (keyof PanchangaDayDetail)[]) {
         if (key === "rashifal") continue;
-        if (key !== "detail" && key in out && same(out[key], value)) shared.push(key);
-        else kept[key] = value;
+        if (key in out && same(top[key], detail[key])) shared.push(key);
+        else keep(key);
       }
       out.detail = kept;
       out.detail_shared = shared;
@@ -172,7 +178,7 @@ export function dayState(sky: Sky, input: DayInput, options: DayOptions): Json |
   return out;
 }
 
-export function dayResponse(sky: Sky, input: DayInput, options: DayOptions): Json | null {
+export function dayResponse(sky: Sky, input: DayInput, options: DayOptions): PanchangaDay | null {
   const out = dayState(sky, input, options);
   return out && renderForEra(out, options.era, options.language ?? eraLanguage(options.era));
 }

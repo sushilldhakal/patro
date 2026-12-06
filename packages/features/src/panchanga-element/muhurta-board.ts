@@ -18,11 +18,15 @@ import { rashiNumberFromName } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { parseHHMM } from "@vedic-patro/domain/panchanga/time-format";
 import type { BalamCardItem } from "@vedic-patro/read-models/panchanga/balam-cards";
 import type { TFunction } from "@vedic-patro/i18n/react";
+import type { ApiHoraSlot, ChoghadiyaSlot, PanchakaSegment, PushkaraLagnaRow, PushkaraNavamshaHit, UdayaLagnaRow } from "@vedic-patro/api-client";
 
-type AnyRow = Record<string, unknown>;
+/** A row of one of the per-day tables, as the API sends it (or a balam card). */
+export type MuhurtaRow = ChoghadiyaSlot | ApiHoraSlot | UdayaLagnaRow | PanchakaSegment | PushkaraLagnaRow | BalamCardItem;
+/** What {@link rowSpan} reads: ghati offsets (choghadiya, hora) or local clocks (the lagna tables). */
+type TimedRow = { start_g?: number; end_g?: number; start_local_time_short?: string; start_local_time?: string; end_local_time_short?: string; end_local_time?: string };
 type Text = { t: TFunction; lang: string; digits: (v: string | number) => string };
 
-const pick = (lang: string, ne: unknown, en: unknown) => String((lang === "en" ? en : ne) ?? "");
+const pick = (lang: string, ne: string | undefined, en: string | undefined) => (lang === "en" ? en : ne) ?? "";
 
 /** Good / neutral / bad, or `plain` for slots that are neither (the lagnas). */
 export type MuhurtaTone = ChoghadiyaTone | "plain";
@@ -43,7 +47,7 @@ export type MuhurtaSlot = {
   /** Rashi or nakshatra glyph to draw before the name. */
   glyph?: { kind: "rashi" | "nakshatra"; name: string; number: number };
   /** The API row (hora rows draw their planet from it). */
-  raw: AnyRow;
+  raw: MuhurtaRow;
 };
 
 export type MuhurtaPhase = { id: "day" | "night"; title: string; range: string; slots: MuhurtaSlot[] };
@@ -80,7 +84,7 @@ type Entry = {
   tone: MuhurtaTone;
   badge?: string;
   glyph?: MuhurtaSlot["glyph"];
-  raw: AnyRow;
+  raw: MuhurtaRow;
 };
 
 type Spec = {
@@ -113,14 +117,14 @@ function duration(min: number, t: TFunction, digits: Text["digits"]): string {
 }
 
 /** A clock on the sunrise-to-sunrise day: times before sunrise belong to the night after. */
-function dayMinute(clock: unknown, sunriseMin: number): number {
-  const m = parseHHMM(typeof clock === "string" ? clock : undefined);
+function dayMinute(clock: string | undefined, sunriseMin: number): number {
+  const m = parseHHMM(clock);
   if (m == null) return NaN;
   return m < sunriseMin - 60 ? m + 1440 : m;
 }
 
 /** A row's start and end from its ghati (choghadiya, hora) or its local clock (the lagna tables). */
-function rowSpan(it: AnyRow, sunriseMin: number): { start: number; end: number } {
+function rowSpan(it: TimedRow, sunriseMin: number): { start: number; end: number } {
   if (typeof it.start_g === "number" && typeof it.end_g === "number") {
     return { start: sunriseMin + it.start_g * 24, end: sunriseMin + it.end_g * 24 };
   }
@@ -211,14 +215,14 @@ const dayNight = (t: TFunction, key: string) => ({ day: t(`${key}.day`), night: 
 
 /* ── the tables ────────────────────────────────────────────────────────── */
 
-export type BoardInput = { rows: readonly AnyRow[]; sunrise?: string; sunset?: string; nowMin?: number };
+export type BoardInput<R> = { rows: readonly R[]; sunrise?: string; sunset?: string; nowMin?: number };
 
-export function choghadiyaBoard({ rows, sunrise, sunset, nowMin }: BoardInput, text: Text): MuhurtaBoard {
+export function choghadiyaBoard({ rows, sunrise, sunset, nowMin }: BoardInput<ChoghadiyaSlot>, text: Text): MuhurtaBoard {
   const { t, lang } = text;
   const rise = parseHHMM(sunrise) ?? 360;
   const entries = rows.map((it): Entry => {
-    const nameNe = String(it.name_ne ?? it.name ?? "—");
-    const bad = it.bad as boolean | undefined;
+    const nameNe = it.name_ne ?? it.name ?? "—";
+    const bad = it.bad;
     return {
       ...rowSpan(it, rise),
       night: it.phase ? it.phase === "night" : undefined,
@@ -253,17 +257,17 @@ const HORA_LORDS = [
   ["saturn", "bad"],
 ] as const;
 
-export function horaBoard({ rows, sunrise, sunset, nowMin }: BoardInput, text: Text): MuhurtaBoard {
+export function horaBoard({ rows, sunrise, sunset, nowMin }: BoardInput<ApiHoraSlot>, text: Text): MuhurtaBoard {
   const { t, lang } = text;
   const rise = parseHHMM(sunrise) ?? 360;
   const entries = rows.map((it): Entry => {
-    const key = String(it.planet ?? "");
+    const key = it.planet ?? "";
     const bad = it.bad === true || it.tone === "bad";
     const known = HORA_LORDS.some(([k]) => k === key);
     return {
       ...rowSpan(it, rise),
       night: it.phase ? it.phase === "night" : undefined,
-      name: pick(lang, it.planet_ne ?? it.name_ne, it.planet_en ?? it.name),
+      name: pick(lang, it.planet_ne, it.planet_en),
       quality: known ? t(`hora_board.use.${key}`) : t(bad ? TONE_TITLE.bad : TONE_TITLE.good),
       tone: bad ? "bad" : "good",
       raw: it,
@@ -288,22 +292,20 @@ function lagnaNature(num: number): "chara" | "sthira" | "dvi" {
   return (["chara", "sthira", "dvi"] as const)[(num - 1) % 3]!;
 }
 
-type PushkaraMark = { local_time_short?: string; local_time?: string; degree_dms?: string };
-
-export function lagnaBoard({ rows, sunrise, sunset, nowMin }: BoardInput, text: Text): MuhurtaBoard {
+export function lagnaBoard({ rows, sunrise, sunset, nowMin }: BoardInput<UdayaLagnaRow>, text: Text): MuhurtaBoard {
   const { t, lang, digits } = text;
   const rise = parseHHMM(sunrise) ?? 360;
   const entries = rows.map((it): Entry => {
-    const num = typeof it.number === "number" ? it.number : (rashiNumberFromName(String(it.name_ne ?? it.name ?? "")) ?? 1);
-    const marks = (Array.isArray(it.pushkara_navamsha) ? it.pushkara_navamsha : []) as PushkaraMark[];
-    const times = marks.map((m) => digits(readerClock(String(m.local_time_short ?? m.local_time ?? "").slice(0, 5)))).filter(Boolean);
+    const num = it.number ?? rashiNumberFromName(it.name_ne ?? it.name ?? "") ?? 1;
+    const marks: PushkaraNavamshaHit[] = it.pushkara_navamsha ?? [];
+    const times = marks.map((m) => digits(readerClock((m.local_time_short ?? m.local_time ?? "").slice(0, 5)))).filter(Boolean);
     return {
       ...rowSpan(it, rise),
       name: pick(lang, it.name_ne ?? it.name, it.name ?? it.name_ne),
       quality: t(`muhurta_board.lagna.${lagnaNature(num)}`),
       tone: "plain",
       badge: times.length ? `${t("common.pushkara")} ${times.join(", ")}` : undefined,
-      glyph: { kind: "rashi", name: String(it.name_ne ?? it.name ?? ""), number: num },
+      glyph: { kind: "rashi", name: it.name_ne ?? it.name ?? "", number: num },
       raw: it,
     };
   });
@@ -325,11 +327,11 @@ const PANCHAKA_KEY: Record<string, string> = {
   "Roga Panchaka": "roga",
 };
 
-export function panchakaBoard({ rows, sunrise, sunset, nowMin }: BoardInput, text: Text): MuhurtaBoard {
+export function panchakaBoard({ rows, sunrise, sunset, nowMin }: BoardInput<PanchakaSegment>, text: Text): MuhurtaBoard {
   const { t, lang } = text;
   const rise = parseHHMM(sunrise) ?? 360;
   const entries = rows.map((it): Entry => {
-    const key = PANCHAKA_KEY[String(it.name ?? "")];
+    const key = PANCHAKA_KEY[it.name ?? ""];
     const good = it.good === true;
     return {
       ...rowSpan(it, rise),
@@ -355,14 +357,14 @@ export function panchakaBoard({ rows, sunrise, sunset, nowMin }: BoardInput, tex
 }
 
 /** Each pushkara navamsha is one ninth of its lagna (3°20′ of 30°). */
-export function pushkaraBoard({ rows, sunrise, sunset, nowMin }: BoardInput, text: Text): MuhurtaBoard {
+export function pushkaraBoard({ rows, sunrise, sunset, nowMin }: BoardInput<PushkaraLagnaRow>, text: Text): MuhurtaBoard {
   const { t, lang, digits } = text;
   const rise = parseHHMM(sunrise) ?? 360;
   const entries = rows.flatMap((it): Entry[] => {
     const lagna = rowSpan(it, rise);
     const name = pick(lang, it.lagna_ne ?? it.lagna, it.lagna ?? it.lagna_ne);
-    const num = rashiNumberFromName(String(it.lagna_ne ?? it.lagna ?? "")) ?? 1;
-    const marks = (Array.isArray(it.pushkara_navamsha) ? it.pushkara_navamsha : []) as PushkaraMark[];
+    const num = rashiNumberFromName(it.lagna_ne ?? it.lagna ?? "") ?? 1;
+    const marks = it.pushkara_navamsha;
     return marks.map((m) => {
       const start = dayMinute(m.local_time_short ?? m.local_time, rise);
       return {
@@ -370,9 +372,9 @@ export function pushkaraBoard({ rows, sunrise, sunset, nowMin }: BoardInput, tex
         end: start + (lagna.end - lagna.start) / 9,
         time: digits(clockOf(start)),
         name,
-        quality: t("muhurta_board.pushkara_at", { name, deg: digits(String(m.degree_dms ?? "")) }),
+        quality: t("muhurta_board.pushkara_at", { name, deg: digits(m.degree_dms ?? "") }),
         tone: "good",
-        glyph: { kind: "rashi", name: String(it.lagna_ne ?? it.lagna ?? ""), number: num },
+        glyph: { kind: "rashi", name: it.lagna_ne ?? it.lagna ?? "", number: num },
         raw: it,
       };
     });
@@ -410,7 +412,7 @@ export function balamBoard(
       quality: `${c.house != null ? formatChandraHouse(c.house, lang) : formatNavataraTara(c.tara, lang)} · ${formatNavataraQuality(c.quality, lang)}`,
       tone: BALAM_TONE[c.tone] ?? "neutral",
       glyph: { kind: variant === "tarabala" ? "nakshatra" : "rashi", name: c.name, number: c.number },
-      raw: c as unknown as AnyRow,
+      raw: c,
     };
   });
   return build(entries, rise, parseHHMM(input.sunset), input.nowMin, text, {

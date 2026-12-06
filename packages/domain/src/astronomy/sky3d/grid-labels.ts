@@ -110,7 +110,7 @@ function labelStepFor(fovDeg: number, heightPx: number, gridStep: number): numbe
     if (rung < gridStep || rung % gridStep !== 0) continue;
     if (rung * perMin >= MIN_LABEL_PITCH) return rung;
   }
-  return LADDER[LADDER.length - 1];
+  return LADDER[LADDER.length - 1]!;
 }
 
 /**
@@ -374,7 +374,7 @@ export function buildGridLabels({
   const seen = new Set<string>();
   for (const c of candidates) {
     if (seen.has(c.id)) continue;
-    const lane = lanes[c.side];
+    const lane = lanes[c.side]!;
     const sep =
       c.side === "left" || c.side === "right"
         ? SEP_VERTICAL
@@ -427,10 +427,10 @@ export function buildGridLabels({
   }
   spare.sort((a, b) => a.rank - b.rank || a.key - b.key);
   for (const c of spare) {
-    if (lanes.meridian.some((v) => Math.abs(v - c.key) < SEP_MERIDIAN)) continue;
+    if (lanes.meridian!.some((v) => Math.abs(v - c.key) < SEP_MERIDIAN)) continue;
     const box = boxFor(c);
     if (placed.some((r) => overlaps(r, box))) continue;
-    lanes.meridian.push(c.key);
+    lanes.meridian!.push(c.key);
     placed.push(box);
     out.push({ id: c.id, kind: c.kind, value: c.value, text: c.text, x: c.x, y: c.y, side: c.side });
   }

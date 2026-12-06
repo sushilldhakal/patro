@@ -25,7 +25,7 @@ import {
   getSunsetDisplay,
   getSuryaRashi,
   getVaaraNe,
-  formatTithiWithPaksha,
+  formatInstantTithiWithPaksha,
 } from "@vedic-patro/read-models/panchanga/panchanga-format";
 import { getAyanamshaModeInfo, type AyanamshaMode } from "@vedic-patro/domain/astronomy/ayanamsha";
 import { resolveTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
@@ -287,14 +287,15 @@ export function KundaliView({
   const panchangSummary = useMemo(() => {
     if (!data) return undefined;
     const pDetail = getPanchangaDetail(data);
-    const tithiNe = formatTithiWithPaksha(data, "ne");
-    const tithiEn = formatTithiWithPaksha(data, "en");
+    const tithiNe = formatInstantTithiWithPaksha(data, "ne");
+    const tithiEn = formatInstantTithiWithPaksha(data, "en");
     const vaaraNe = getVaaraNe(data, data.weekday);
+    // Birth-moment karana (top level), the sunrise day's only as a fallback.
     const karanaNe =
-      (pDetail?.karana as { name_ne?: string; name?: string } | undefined)?.name_ne ??
       data.karana?.name_ne ??
-      (pDetail?.karana as { name?: string } | undefined)?.name ??
-      data.karana?.name;
+      (pDetail?.karana as { name_ne?: string; name?: string } | undefined)?.name_ne ??
+      data.karana?.name ??
+      (pDetail?.karana as { name?: string } | undefined)?.name;
     const yogaIndex = detail?.birthMeta.yoga?.index;
     const yoga = yogaIndex != null ? { index: yogaIndex, ne: WHEEL_YOGAS[yogaIndex] ?? "—" } : undefined;
     return { tithiNe, tithiEn, vaaraNe, karanaNe, nakshatra: janmaNakshatra, yoga };
@@ -334,15 +335,9 @@ export function KundaliView({
   const aayanLabel = useMemo(() => {
     if (!data) return undefined;
     const pDetail = getPanchangaDetail(data);
-    const aayan = pDetail?.aayan as { name_ne?: string; name?: string } | undefined;
-    const topAayan = data.aayan;
-    const ne =
-      aayan?.name_ne ??
-      (typeof topAayan === "object" && topAayan ? topAayan.name_ne : undefined);
-    const en =
-      aayan?.name ??
-      (typeof topAayan === "object" && topAayan ? topAayan.name : undefined) ??
-      ne;
+    const aayan = pDetail?.aayan;
+    const ne = aayan?.name_ne ?? data.aayan_ne;
+    const en = aayan?.name ?? data.aayan ?? ne;
     return ne ? { ne, en: en ?? ne } : undefined;
   }, [data]);
 

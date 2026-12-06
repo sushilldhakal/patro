@@ -51,6 +51,7 @@ import {
   subscribe,
   t as tCurrent,
   translateList,
+  type InterpolationValues,
   type Lang,
   type TFunction,
   type TranslateOptions,
@@ -210,7 +211,7 @@ export function Trans({
   components = {},
 }: {
   i18nKey: string;
-  values?: Record<string, unknown>;
+  values?: InterpolationValues;
   components?: Record<string, ReactElement> | ReactElement[];
 }): ReactNode {
   const lang = useLanguage();

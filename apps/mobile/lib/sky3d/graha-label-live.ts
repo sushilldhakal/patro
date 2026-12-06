@@ -21,9 +21,19 @@ const KEYS: GrahaKey[] = ["sun", "moon", "mercury", "venus", "mars", "jupiter", 
 
 export const LIVE_GRAHA_KEYS = KEYS;
 
-export const liveGrahaLabels = Object.fromEntries(
-  KEYS.map((key) => [key, { x: makeMutable(0), y: makeMutable(0), on: makeMutable(0) }]),
-) as unknown as Record<GrahaKey, LiveGrahaLabel>;
+const label = (): LiveGrahaLabel => ({ x: makeMutable(0), y: makeMutable(0), on: makeMutable(0) });
+
+export const liveGrahaLabels: Record<GrahaKey, LiveGrahaLabel> = {
+  sun: label(),
+  moon: label(),
+  mercury: label(),
+  venus: label(),
+  mars: label(),
+  jupiter: label(),
+  saturn: label(),
+  rahu: label(),
+  ketu: label(),
+};
 
 export function hideAllLiveGrahaLabels() {
   for (const key of KEYS) {

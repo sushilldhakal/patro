@@ -237,7 +237,7 @@ export function nearestNepalCity(
   lat: number,
   lon: number,
 ): { city: NepalCity; distanceKm: number } {
-  let best = NEPAL_CITIES[0];
+  let best = NEPAL_CITIES[0]!;
   let bestKm = Infinity;
   for (const c of NEPAL_CITIES) {
     const km = haversineKm(lat, lon, c.lat, c.lon);

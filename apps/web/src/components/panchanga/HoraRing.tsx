@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PanchangaDay } from "@/lib/api";
+import { setLocalStorageItem } from "@/lib/browser";
 import { Fullscreen, Minimize2, Pause, Play } from "lucide-react";
 import {
   HORA_CX,
@@ -269,7 +270,7 @@ export function HoraRing({ p, isToday, timezone }: Props) {
   );
 
   const save = useCallback((p: number, pl: boolean) => {
-    localStorage.setItem(LS_KEY, JSON.stringify({ prog: p, playing: pl }));
+    setLocalStorageItem(LS_KEY, JSON.stringify({ prog: p, playing: pl }));
   }, []);
 
   const gHora = prog * HORA_TOTAL;

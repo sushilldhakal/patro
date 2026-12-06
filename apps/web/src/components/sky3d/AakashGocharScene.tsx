@@ -789,9 +789,9 @@ function SaturnRing({ texture, radius }: { texture: THREE.Texture; radius: numbe
     // Remap UVs radially so the ring strip texture reads outward, not around.
     const uv = geo.attributes.uv;
     const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i += 1) {
-      const r = Math.hypot(pos.getX(i), pos.getY(i));
-      uv.setXY(i, (r - inner) / (outer - inner), 1);
+    for (let i = 0; i < pos!.count; i += 1) {
+      const r = Math.hypot(pos!.getX(i), pos!.getY(i));
+      uv!.setXY(i, (r - inner) / (outer - inner), 1);
     }
     return geo;
   }, [radius]);
@@ -1148,14 +1148,14 @@ export function AakashGocharScene({
     const maxAnisotropy = gl.capabilities.getMaxAnisotropy?.() ?? 1;
     const map = {} as Record<SkyTextureKey, THREE.Texture>;
     SKY_TEXTURE_KEYS.forEach((key, i) => {
-      const tex = loaded[i];
+      const tex = loaded[i]!;
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = maxAnisotropy;
       tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = true;
       tex.needsUpdate = true;
-      map[key] = tex;
+      map[key]! = tex;
     });
     return map;
   }, [loaded, gl]);
@@ -1239,7 +1239,7 @@ export function AakashGocharScene({
         ...entry,
         sprite,
         material,
-        url: NEBULA_SOURCES[i],
+        url: NEBULA_SOURCES[i]!,
         loadState: "idle" as LoadState,
       };
     });
@@ -1264,7 +1264,7 @@ export function AakashGocharScene({
     nebulaField.forEach((entry, i) => {
       const key = entry.nebula.catalog || entry.nebula.id;
       const current = byDesignation.get(key);
-      if (current == null || entry.spanDeg > nebulaField[current].spanDeg) {
+      if (current == null || entry.spanDeg > nebulaField[current]!.spanDeg) {
         byDesignation.set(key, i);
       }
     });
@@ -1646,9 +1646,9 @@ export function AakashGocharScene({
     const junctionPoints = makeStarPoints(junction.length, illustration.amber77, 5, 0.95);
     const brightPoints = makeStarPoints(bright.length, illustration.sky96, 4, 0.82);
     const faintPoints = makeStarPoints(faint.length, illustration.sky84, 2.6, 0.58);
-    sizeStarsByMagnitude(junctionPoints, junction.map((i) => stars[i].mag), sizeOpts);
-    sizeStarsByMagnitude(brightPoints, bright.map((i) => stars[i].mag), sizeOpts);
-    sizeStarsByMagnitude(faintPoints, faint.map((i) => stars[i].mag), sizeOpts);
+    sizeStarsByMagnitude(junctionPoints, junction.map((i) => stars[i]!.mag), sizeOpts);
+    sizeStarsByMagnitude(brightPoints, bright.map((i) => stars[i]!.mag), sizeOpts);
+    sizeStarsByMagnitude(faintPoints, faint.map((i) => stars[i]!.mag), sizeOpts);
     return {
       stars,
       links,
@@ -1683,9 +1683,9 @@ export function AakashGocharScene({
     const namedPoints = makeStarPoints(named.length, illustration.amber77, 4.4, 0.9);
     const brightPoints = makeStarPoints(bright.length, illustration.sky93, 3.4, 0.7);
     const faintPoints = makeStarPoints(faint.length, illustration.sky77, 2, 0.45);
-    sizeStarsByMagnitude(namedPoints, named.map((i) => stars[i].mag), sizeOpts);
-    sizeStarsByMagnitude(brightPoints, bright.map((i) => stars[i].mag), sizeOpts);
-    sizeStarsByMagnitude(faintPoints, faint.map((i) => stars[i].mag), sizeOpts);
+    sizeStarsByMagnitude(namedPoints, named.map((i) => stars[i]!.mag), sizeOpts);
+    sizeStarsByMagnitude(brightPoints, bright.map((i) => stars[i]!.mag), sizeOpts);
+    sizeStarsByMagnitude(faintPoints, faint.map((i) => stars[i]!.mag), sizeOpts);
     return {
       stars,
       links,
@@ -1731,9 +1731,9 @@ export function AakashGocharScene({
     const brightPoints = makeStarPoints(bright.length, illustration.sky96, 2.6, 0.8);
     const midPoints = makeStarPoints(mid.length, illustration.sky91, 1.6, 0.5);
     const faintPoints = makeStarPoints(faint.length, illustration.sky77, 0.9, 0.22);
-    sizeStarsByMagnitude(brightPoints, bright.map((i) => stars[i].mag), sizeOpts);
-    sizeStarsByMagnitude(midPoints, mid.map((i) => stars[i].mag), sizeOpts);
-    sizeStarsByMagnitude(faintPoints, faint.map((i) => stars[i].mag), sizeOpts);
+    sizeStarsByMagnitude(brightPoints, bright.map((i) => stars[i]!.mag), sizeOpts);
+    sizeStarsByMagnitude(midPoints, mid.map((i) => stars[i]!.mag), sizeOpts);
+    sizeStarsByMagnitude(faintPoints, faint.map((i) => stars[i]!.mag), sizeOpts);
     return {
       stars,
       groups: [
@@ -1759,22 +1759,22 @@ export function AakashGocharScene({
     for (const [nak, indices] of starField.byNakshatra) {
       /* Longitudes inside a group can straddle 0°/360°, so they are measured
          against the first member rather than in absolute terms. */
-      const base = starField.stars[indices[0]].lon;
+      const base = starField.stars[indices[0]!]!.lon;
       const rel = indices.map((i) => {
-        let d = starField.stars[i].lon - base;
+        let d = starField.stars[i]!.lon - base;
         if (d > 180) d -= 360;
         if (d < -180) d += 360;
         return d;
       });
-      const lats = indices.map((i) => starField.stars[i].lat);
+      const lats = indices.map((i) => starField.stars[i]!.lat);
       const minLon = Math.min(...rel);
       const spanLon = Math.max(...rel) - minLon;
       const minLat = Math.min(...lats);
       const spanLat = Math.max(...lats) - minLat;
       const segStart = (nak - 1) * NAKSHATRA_ARC;
       indices.forEach((starIndex, k) => {
-        const u = spanLon > 1e-6 ? (rel[k] - minLon) / spanLon : 0.5;
-        const v = spanLat > 1e-6 ? (lats[k] - minLat) / spanLat : 0.5;
+        const u = spanLon > 1e-6 ? (rel[k]! - minLon) / spanLon : 0.5;
+        const v = spanLat > 1e-6 ? (lats[k]! - minLat) / spanLat : 0.5;
         const lon = segStart + (PANEL_INSET + u * (1 - 2 * PANEL_INSET)) * NAKSHATRA_ARC;
         const r = r0 + v * (r1 - r0);
         const a = lon * DEG;
@@ -2199,7 +2199,7 @@ export function AakashGocharScene({
       let starIndex = -1;
       const nVedic = vedicPickCount.current;
       for (let i = 0; i < nVedic; i += 1) {
-        const hit = vedicPickRef.current[i];
+        const hit = vedicPickRef.current[i]!;
         const centre = project(hit.world, rect, field, scratchPick);
         if (!centre) continue;
         const d = Math.hypot(centre.x - px, centre.y - py);
@@ -2211,7 +2211,7 @@ export function AakashGocharScene({
       }
       const nAst = asterismPickCount.current;
       for (let i = 0; i < nAst; i += 1) {
-        const hit = asterismPickRef.current[i];
+        const hit = asterismPickRef.current[i]!;
         const centre = project(hit.world, rect, field, scratchPick);
         if (!centre) continue;
         const d = Math.hypot(centre.x - px, centre.y - py);
@@ -2230,7 +2230,7 @@ export function AakashGocharScene({
          anywhere near its own edge to count, not just its exact centre. */
       const nNeb = nebulaPickCount.current;
       for (let i = 0; i < nNeb; i += 1) {
-        const hit = nebulaPickRef.current[i];
+        const hit = nebulaPickRef.current[i]!;
         const centre = project(hit.world, rect, field, scratchPick);
         if (!centre) continue;
         const d = Math.hypot(centre.x - px, centre.y - py);
@@ -2313,7 +2313,7 @@ export function AakashGocharScene({
         return;
       }
       if (hit.kind === "skystar") {
-        const star = starField.stars[hit.index];
+        const star = starField.stars[hit.index]!;
         const nak = NAKSHATRA_ASTERISMS[star.nakshatra - 1];
         const names = nak ? starOverlayNames(star, nak) : null;
         const payload = {
@@ -2340,7 +2340,7 @@ export function AakashGocharScene({
         return;
       }
       if (hit.kind === "nebula") {
-        const entry = nebulaField[nebulaMarkers[hit.index].nebulaIndex];
+        const entry = nebulaField[nebulaMarkers[hit.index]!.nebulaIndex]!;
         const payload = {
           id: `nebula:${entry.nebula.id}`,
           ne: entry.nebula.ne,
@@ -3326,7 +3326,7 @@ export function AakashGocharScene({
       if ((toggles.rashiBelt || toggles.nakshatraBelt) && zodiac) {
         for (const { src, object } of skyLines) {
           for (let i = 0; i < src.length; i += 1) {
-            setPoint(object, i, place(src[i].lon, src[i].lat, 0));
+            setPoint(object, i, place(src[i]!.lon, src[i]!.lat, 0));
           }
           flushLine(object);
         }
@@ -3343,17 +3343,17 @@ export function AakashGocharScene({
         const precession = precessionSinceJ2000(dtDays);
         const dpr = state.gl.getPixelRatio();
         for (const { indices, object } of starField.groups) {
-          (object.material as THREE.ShaderMaterial).uniforms.uPixelRatio.value = dpr;
+          (object.material as THREE.ShaderMaterial).uniforms.uPixelRatio!.value = dpr;
           for (let i = 0; i < indices.length; i += 1) {
-            const star = starField.stars[indices[i]];
-            setVertex(object, i, starPlace(indices[i], star.lon + precession - ayan, star.lat));
+            const star = starField.stars[indices[i]!]!;
+            setVertex(object, i, starPlace(indices[i]!, star.lon + precession - ayan, star.lat));
           }
           (object.geometry.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true;
         }
         for (let i = 0; i < starField.links.length; i += 1) {
-          const [a, b] = starField.links[i];
-          const sa = starField.stars[a];
-          const sb = starField.stars[b];
+          const [a, b] = starField.links[i]!;
+          const sa = starField.stars[a]!;
+          const sb = starField.stars[b]!;
           setVertex(starField.lines, i * 2, starPlace(a, sa.lon + precession - ayan, sa.lat));
           setVertex(starField.lines, i * 2 + 1, starPlace(b, sb.lon + precession - ayan, sb.lat));
         }
@@ -3367,17 +3367,17 @@ export function AakashGocharScene({
         const precession = precessionSinceJ2000(dtDays);
         const dpr = state.gl.getPixelRatio();
         for (const { indices, object } of cultureField.groups) {
-          (object.material as THREE.ShaderMaterial).uniforms.uPixelRatio.value = dpr;
+          (object.material as THREE.ShaderMaterial).uniforms.uPixelRatio!.value = dpr;
           for (let i = 0; i < indices.length; i += 1) {
-            const star = cultureField.stars[indices[i]];
+            const star = cultureField.stars[indices[i]!]!;
             setVertex(object, i, skyPlace(star.lon + precession - ayan, star.lat));
           }
           (object.geometry.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true;
         }
         for (let i = 0; i < cultureField.links.length; i += 1) {
-          const [a, b] = cultureField.links[i];
-          const sa = cultureField.stars[a];
-          const sb = cultureField.stars[b];
+          const [a, b] = cultureField.links[i]!;
+          const sa = cultureField.stars[a]!;
+          const sb = cultureField.stars[b]!;
           setVertex(cultureField.lines, i * 2, skyPlace(sa.lon + precession - ayan, sa.lat));
           setVertex(cultureField.lines, i * 2 + 1, skyPlace(sb.lon + precession - ayan, sb.lat));
         }
@@ -3391,9 +3391,9 @@ export function AakashGocharScene({
         const precession = precessionSinceJ2000(dtDays);
         const dpr = state.gl.getPixelRatio();
         for (const { indices, object } of backgroundField.groups) {
-          (object.material as THREE.ShaderMaterial).uniforms.uPixelRatio.value = dpr;
+          (object.material as THREE.ShaderMaterial).uniforms.uPixelRatio!.value = dpr;
           for (let i = 0; i < indices.length; i += 1) {
-            const star = backgroundField.stars[indices[i]];
+            const star = backgroundField.stars[indices[i]!]!;
             const lon = star.lon + precession - ayan;
             setVertex(
               object,
@@ -3439,7 +3439,7 @@ export function AakashGocharScene({
           const lat = tropic.id === "cancer" ? eps : -eps;
           tropic.lat = lat;
           for (let i = 0; i < tropic.src.length; i += 1) {
-            setVertex(tropic.object, i, geoToVec3(lat, tropic.src[i].lon, GLOBE_R * 1.01));
+            setVertex(tropic.object, i, geoToVec3(lat, tropic.src[i]!.lon, GLOBE_R * 1.01));
           }
           flushLine(tropic.object);
         }
@@ -3454,17 +3454,17 @@ export function AakashGocharScene({
         const precession = precessionSinceJ2000(dtDays);
         const dpr = state.gl.getPixelRatio();
         for (const object of [poleField.points, poleField.crown]) {
-          (object.material as THREE.ShaderMaterial).uniforms.uPixelRatio.value = dpr;
+          (object.material as THREE.ShaderMaterial).uniforms.uPixelRatio!.value = dpr;
         }
         for (let i = 0; i < poleField.stars.length; i += 1) {
-          const s = poleField.stars[i];
+          const s = poleField.stars[i]!;
           setVertex(poleField.points, i, skyPlace(s.lon + precession - ayan, s.lat));
         }
         (poleField.points.geometry.getAttribute("position") as THREE.BufferAttribute).needsUpdate =
           true;
 
         for (let i = 0; i < poleField.track.length; i += 1) {
-          const p = poleField.track[i];
+          const p = poleField.track[i]!;
           setPoint(poleField.trackLine, i, place(p.lon + precession - ayan, p.lat, DOME * 0.995));
         }
         flushLine(poleField.trackLine);
@@ -3610,8 +3610,8 @@ export function AakashGocharScene({
          circle floating over black sky". */
       let pickN = 0;
       for (let mi = 0; mi < nebulaMarkers.length; mi += 1) {
-        const { nebulaIndex, marker, markerMaterial } = nebulaMarkers[mi];
-        const entry = nebulaField[nebulaIndex];
+        const { nebulaIndex, marker, markerMaterial } = nebulaMarkers[mi]!;
+        const entry = nebulaField[nebulaIndex]!;
         const { spanDeg, lon, lat, widthRad, heightRad } = entry;
         const markerReveal = nebulaMarkerReveal(spanDeg, nebulaFov);
         marker.visible = markerReveal > 0;
@@ -3625,7 +3625,7 @@ export function AakashGocharScene({
            this list the same way it already reads grahas and वैदिक तारा
            (see the pointer handler below), so a marker with no photograph
            loaded yet is still a real target, not just a decoration. */
-        const slot = nebulaPickRef.current[pickN];
+        const slot = nebulaPickRef.current[pickN]!;
         slot.index = mi;
         slot.world.set(at[0], at[1], at[2]);
         slot.worldRadius = (radius * Math.max(widthRad, heightRad) * 1.08) / 2;
@@ -3645,21 +3645,21 @@ export function AakashGocharScene({
     const aimedVedic =
       aimedId && aimedId.startsWith("vedic:") ? Number(aimedId.slice(6)) : -1;
     if (toggles.vedicStars && zodiac && vedicStars && vedicStars.length > 0) {
-      (vedicField.points.material as THREE.ShaderMaterial).uniforms.uPixelRatio.value =
+      (vedicField.points.material as THREE.ShaderMaterial).uniforms.uPixelRatio!.value =
         state.gl.getPixelRatio();
-      (vedicField.crown.material as THREE.ShaderMaterial).uniforms.uPixelRatio.value =
+      (vedicField.crown.material as THREE.ShaderMaterial).uniforms.uPixelRatio!.value =
         state.gl.getPixelRatio();
       const n = Math.min(vedicStars.length, VEDIC_STAR_CAPACITY);
       const sizes = vedicField.points.geometry.getAttribute("aSize") as THREE.BufferAttribute;
       let crowned: [number, number, number] | null = null;
       const byEn = new Map<string, [number, number, number]>();
       for (let i = 0; i < n; i += 1) {
-        const s = vedicStars[i];
+        const s = vedicStars[i]!;
         const at = skyPlace(s.lon, s.lat);
         setVertex(vedicField.points, i, at);
         sizes.setX(i, vedicStarSize(s.mag));
-        vedicPickRef.current[i].index = i;
-        vedicPickRef.current[i].world.set(at[0], at[1], at[2]);
+        vedicPickRef.current[i]!.index = i;
+        vedicPickRef.current[i]!.world.set(at[0], at[1], at[2]);
         byEn.set(s.en, at);
         if (i === aimedVedic) crowned = at;
       }
@@ -3707,10 +3707,10 @@ export function AakashGocharScene({
       const precession = precessionSinceJ2000(dtDays);
       const n = starField.stars.length;
       for (let i = 0; i < n; i += 1) {
-        const s = starField.stars[i];
+        const s = starField.stars[i]!;
         const lon = s.lon + precession - ayan;
         const at = starPlace(i, lon, s.lat);
-        const slot = asterismPickRef.current[i];
+        const slot = asterismPickRef.current[i]!;
         slot.index = i;
         slot.lon = lon;
         slot.lat = s.lat;
@@ -3894,7 +3894,7 @@ export function AakashGocharScene({
     {
       const [glowLo, glowHi] = globe ? [8, 22] : [16, 30];
       const glowMat = horizonGlow.material as THREE.ShaderMaterial;
-      glowMat.uniforms.uIntensity.value = 0.16 * Math.max(0, Math.min(1, (closeField - glowLo) / (glowHi - glowLo)));
+      glowMat.uniforms.uIntensity!.value = 0.16 * Math.max(0, Math.min(1, (closeField - glowLo) / (glowHi - glowLo)));
     }
     if (collect && zodiac && toggles.constellations && !close) {
       const precession = precessionSinceJ2000(dtDays);
@@ -3904,7 +3904,7 @@ export function AakashGocharScene({
         let z = 0;
         let radius = 0;
         for (const i of indices) {
-          const s = starField.stars[i];
+          const s = starField.stars[i]!;
           const p = starPlace(i, s.lon + precession - ayan, s.lat);
           x += p[0];
           y += p[1];
@@ -3925,7 +3925,7 @@ export function AakashGocharScene({
           at = [(x / len) * radius, (y / len) * radius, (z / len) * radius];
         }
         if (labelVisible(at)) {
-          const junction = starField.stars[indices[0]];
+          const junction = starField.stars[indices[0]!]!;
           project(
             {
               id: `ast-${nak}`,
@@ -3947,7 +3947,7 @@ export function AakashGocharScene({
       const precession = precessionSinceJ2000(dtDays);
       const companionLimit = space ? (close ? 99 : -99) : companionMagLimit(closeField);
       for (let i = 0; i < starField.stars.length; i += 1) {
-        const s = starField.stars[i];
+        const s = starField.stars[i]!;
         if (!s.junction && s.mag > companionLimit) continue;
         const lon = s.lon + precession - ayan;
         const at = starPlace(i, lon, s.lat);
@@ -3983,7 +3983,7 @@ export function AakashGocharScene({
         let z = 0;
         let radius = 0;
         for (const i of starIndices) {
-          const s = cultureField.stars[i];
+          const s = cultureField.stars[i]!;
           const p = skyPlace(s.lon + precession - ayan, s.lat);
           x += p[0];
           y += p[1];
@@ -3993,7 +3993,7 @@ export function AakashGocharScene({
         const len = Math.hypot(x, y, z) || 1;
         const at: [number, number, number] = [(x / len) * radius, (y / len) * radius, (z / len) * radius];
         if (!labelVisible(at)) continue;
-        const anchor = cultureField.stars[starIndices[0]];
+        const anchor = cultureField.stars[starIndices[0]!]!;
         project(
           {
             id: `culture-${figure.id}`,
@@ -4014,7 +4014,7 @@ export function AakashGocharScene({
     if (collect && zodiac && toggles.constellations) {
       const precession = precessionSinceJ2000(dtDays);
       for (let i = 0; i < cultureField.stars.length; i += 1) {
-        const s = cultureField.stars[i];
+        const s = cultureField.stars[i]!;
         const names = cultureStarLabel(s);
         if (!names) continue;
         const lon = s.lon + precession - ayan;
@@ -4084,7 +4084,7 @@ export function AakashGocharScene({
        id keyed on the name would collide. */
     if (collect && zodiac && toggles.vedicStars && vedicStars) {
       for (let i = 0; i < vedicStars.length && i < VEDIC_STAR_CAPACITY; i += 1) {
-        const s = vedicStars[i];
+        const s = vedicStars[i]!;
         const at = skyPlace(s.lon, s.lat);
         if (!labelVisible(at)) continue;
         project(
@@ -4247,7 +4247,7 @@ export function AakashGocharScene({
       : null;
     if (gridOn && gridView) {
       for (let i = 0; i < GRID_TIERS.length; i += 1) {
-        if (horizonFov < GRID_TIERS[i].maxFov) activeIndex = i;
+        if (horizonFov < GRID_TIERS[i]!.maxFov) activeIndex = i;
       }
       /* The same ladder, asked with the field widened by 1/cos(alt) — so the
          verticals thin out as the pole is approached instead of collapsing
@@ -4255,16 +4255,16 @@ export function AakashGocharScene({
          almucantars and the cage is square again. */
       const azStep = verticalStepForFov(horizonFov, gridView.centreAlt);
       for (let i = 0; i < GRID_TIERS.length; i += 1) {
-        if (GRID_TIERS[i].step === azStep) azIndex = i;
+        if (GRID_TIERS[i]!.step === azStep) azIndex = i;
       }
     }
     let localAltTier: (typeof GRID_TIERS)[number] | null = null;
     let localAzTier: (typeof GRID_TIERS)[number] | null = null;
     for (let i = 0; i < GRID_TIERS.length; i += 1) {
-      const tier = GRID_TIERS[i];
+      const tier = GRID_TIERS[i]!;
       if (tier.local) {
-        if (i === activeIndex) localAltTier = tier;
-        if (i === azIndex) localAzTier = tier;
+        if (i === activeIndex) localAltTier! = tier;
+        if (i === azIndex) localAzTier! = tier;
       }
       /* Each family shows the baked whole-sky object for its own tier, unless
          that tier is fine enough to be drawn locally instead. */
@@ -4305,7 +4305,7 @@ export function AakashGocharScene({
         grid.localPairs,
       );
       for (let i = 0; i < count; i += 1) {
-        const p = grid.localPairs[i];
+        const p = grid.localPairs[i]!;
         setPoint(grid.local, i, altAzToVec3(p.alt, p.az, GRID_R));
       }
       grid.local.geometry.setDrawRange(0, count);
@@ -4612,7 +4612,7 @@ export function AakashGocharScene({
       trailBaseDt.current = dtDays;
     }
     if (trailCursor.current < GEO_BODY_ORDER.length) {
-      const key = GEO_BODY_ORDER[trailCursor.current];
+      const key = GEO_BODY_ORDER[trailCursor.current]!;
       trailCursor.current += 1;
       const line = trails[key];
       const shift = calibration[key] ?? 0;
@@ -4647,7 +4647,7 @@ export function AakashGocharScene({
         if (!samples) continue;
         const line = trails[key];
         for (let i = 0; i <= TRAIL_STEPS; i += 1) {
-          setPoint(line, i, place(samples[i * 2], samples[i * 2 + 1], DOME * 0.99));
+          setPoint(line, i, place(samples[i * 2]!, samples[i * 2 + 1]!, DOME * 0.99));
         }
         flushLine(line);
       }

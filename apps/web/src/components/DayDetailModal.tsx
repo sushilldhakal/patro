@@ -232,7 +232,7 @@ function DaySummary({
     formatAngaTransition(anga as Parameters<typeof formatAngaTransition>[0], lang) ??
     bilingualText(lang, anga?.name_ne ?? neFallback, anga?.name ?? anga?.name_ne ?? enFallback ?? neFallback);
   const vaara = bilingualText(lang, getVaaraNe(p, day.weekday_ne ?? day.weekday), day.weekday_en ?? day.weekday);
-  const pakshaDisplay = formatPakshaLabel(p, lang) ?? bilingualText(lang, formatPakshaNepaliDisplay(p), p.paksha?.label_en ?? formatPakshaNepaliDisplay(p));
+  const pakshaDisplay = formatPakshaLabel(p, lang) ?? bilingualText(lang, formatPakshaNepaliDisplay(p), p.paksha ?? formatPakshaNepaliDisplay(p));
   const nsSubtitle = formatNepalSambatSubtitle(p);
 
   return (
@@ -288,23 +288,18 @@ function PanchangaFull({
   const vaara = bilingualText(lang, getVaaraNe(p, day.weekday_ne ?? day.weekday), day.weekday_en ?? day.weekday);
   const paksha = formatPakshaLabel(p, lang) ?? bilingualText(lang, 
     formatPakshaNepaliDisplay(p) ??
-      (detail?.paksha as { label_ne?: string } | undefined)?.label_ne ??
-      p.paksha?.label_ne ??
+      detail?.paksha?.label_ne ??
       p.paksha_ne,
-    p.paksha?.label_en ?? p.paksha?.label_ne ?? p.paksha_ne,
+    p.paksha ?? p.paksha_ne,
   );
   const chandraNe = bilingualText(lang, 
-    (detail?.chandra_rashi as { name_ne?: string } | undefined)?.name_ne ??
-      p.chandra_rashi?.name_ne ??
-      (typeof p.chandra_rashi === "string" ? p.chandra_rashi : undefined),
-    (detail?.chandra_rashi as { name?: string } | undefined)?.name ??
-      p.chandra_rashi?.name ??
-      p.chandra_rashi?.name_ne,
+    detail?.chandra_rashi?.name_ne ?? p.chandra_rashi_ne ?? p.chandra_rashi,
+    detail?.chandra_rashi?.name ?? p.chandra_rashi ?? p.chandra_rashi_ne,
   );
   const ritu = bilingualText(lang, getRituDisplayNe(p), getRituDisplay(p, "en") ?? getRituDisplayNe(p));
   const aayan = bilingualText(lang, 
-    (detail?.aayan as { name_ne?: string } | undefined)?.name_ne ?? p.aayan?.name_ne ?? p.aayan?.name,
-    p.aayan?.name ?? p.aayan?.name_ne,
+    detail?.aayan?.name_ne ?? p.aayan_ne ?? p.aayan,
+    detail?.aayan?.name ?? p.aayan ?? p.aayan_ne,
   );
 
   const bs = (detail?.bs_date ?? p.bs_date) as

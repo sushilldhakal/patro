@@ -9,7 +9,71 @@ import type { Sky } from "../../astronomy/sky";
 import { civilFromJdn, civilJdn, bsDateOf, bsMonth, utcOffsetMinutes } from "../../astronomy/lunar-month";
 import { lagnaAt } from "../../astronomy/siddhanta-offline";
 import { moonRiseSet } from "../../astronomy/moon-rise";
-import { dayTimes, nepaliDigits, type Json, type Place } from "./blocks";
+import { dayTimes, nepaliDigits, type Place } from "./blocks";
+import type { AstaStamp, GocharGraha, GocharIngressEvent, GocharNextEntry, GocharResponse, GrahaAstaPeriod, GrahaSthitiRow, ResponseLocation } from "../../api-types";
+
+/** An ingress as the engine prints it, before its local stamp is attached. */
+export type GocharEntry = Omit<GocharIngressEvent, "entry_time_local"> & { entry_time_local?: string };
+/** The local stamp `attachLocalTime` adds. */
+interface LocalTime {
+  entry_time_local: string;
+  entry_time_local_short: string;
+  entry_jd: number;
+}
+
+/** `/nepal/gochar` for a day, before the era layer. */
+export interface GocharDayPayload extends Omit<GocharResponse, "date_bs"> {
+  date_bs: string | null;
+  anchor: "sunrise";
+  location: ResponseLocation;
+  upcoming_transits?: GocharEntry[];
+}
+export interface GocharIngressPayload {
+  from_jd: number;
+  to_jd: number;
+  level: GocharLevel;
+  location: ResponseLocation;
+  events: (GocharEntry & LocalTime & { entry_vedic_jd: number })[];
+}
+export interface GocharYearPayload {
+  bs_year: number;
+  range_start_jd: number;
+  range_end_jd: number;
+  location: ResponseLocation;
+  upcoming_transits: GocharEntry[];
+  monthly_snapshots: {
+    bs_month: number;
+    snapshot_date_ad: string;
+    snapshot_date_bs: string;
+    gochar: Record<string, { rashi?: string; deg_in_rashi?: number; motion?: string; vakri?: boolean }>;
+  }[];
+}
+export interface GrahaVakriPayload {
+  range_start_jd: number;
+  range_end_jd: number;
+  location: ResponseLocation;
+  grahas: readonly GrahaKey[];
+  events: (GocharEntry & LocalTime)[];
+}
+export interface GrahaAstaPayload {
+  range_start_jd: number;
+  range_end_jd: number;
+  location: ResponseLocation;
+  grahas: readonly GrahaKey[];
+  periods: GrahaAstaPeriod[];
+}
+/** Any gochar route's payload (`LocalCalendar.gochar` serves them all). */
+export type GocharRoutePayload = GocharDayPayload | GocharIngressPayload | GocharYearPayload | GrahaVakriPayload | GrahaAstaPayload | GrahaSthitiPayload;
+
+export interface GrahaSthitiPayload {
+  date_ad: string;
+  date_bs: string | null;
+  anchor: "sunrise";
+  timezone: string;
+  sunrise_local: string;
+  location: ResponseLocation;
+  rows: GrahaSthitiRow[];
+}
 import { dms, spashtaGrahas } from "./lagna-blocks";
 import { instantLagna, planetsWithExtras } from "./at-time";
 import { locationBlock } from "./day";
@@ -61,8 +125,8 @@ const MAX_DAILY_MOTION: Record<GrahaKey, number> = { sun: 1.5, moon: 20, mars: 1
 function positionLongitude(sky: Sky, g: GrahaKey, jd: number): number {
   const p = sky.positionsAt(jd, 8, false);
   if (!p) throw new Error("no positions");
-  if (g === "ketu") return stableRound(pyMod(pyMod(p.longitude[7], 360) + 180, 360));
-  return stableRound(pyMod(p.longitude[BODY_INDEX[g]], 360));
+  if (g === "ketu") return stableRound(pyMod(pyMod(p.longitude[7]!, 360) + 180, 360));
+  return stableRound(pyMod(p.longitude[BODY_INDEX[g]]!, 360));
 }
 /** `_longitude_for`: Ketu is the rounded Rahu + 180. */
 function longitudeFor(sky: Sky, g: GrahaKey, jd: number): number {
@@ -75,7 +139,7 @@ function speedFor(sky: Sky, g: GrahaKey, jd: number): number {
   const behind = sky.positionsAt(jd - 0.5, 8, false);
   if (!ahead || !behind) throw new Error("no positions");
   const i = BODY_INDEX[g === "ketu" ? "rahu" : g];
-  let diff = ahead.longitude[i] - behind.longitude[i];
+  let diff = ahead.longitude[i]! - behind.longitude[i]!;
   diff -= 360 * Math.round(diff / 360);
   const speed = stableRound(diff);
   return g === "ketu" ? -speed : speed;
@@ -151,11 +215,10 @@ export interface Ingress {
 }
 
 /** The entry dict in the server's key order (`Ingress::to_json`). */
-function entryJson(e: Ingress): Json {
+function entryJson(e: Ingress): GocharEntry {
   const [vedic, ne] = GRAHA_META[e.graha];
-  const m: Json = { graha: e.graha, graha_vedic: vedic, graha_ne: ne };
+  const m: GocharEntry = { graha: e.graha, graha_vedic: vedic, graha_ne: ne, level: e.kind.level };
   const k = e.kind;
-  m.level = k.level;
   if (k.level === "rashi") {
     m.from_rashi = RASHI_NAMES[k.from];
     m.from_rashi_ne = RASHI_NAMES_NE[k.from];
@@ -344,12 +407,9 @@ function ingressEntries(sky: Sky, from: number, until: number, level: GocharLeve
 // ---------------------------------------------------------------- local stamps
 
 /** `_attach_local_time`: the local stamp and the local civil day's JD, read from the printed instant. */
-function attachLocalTime(entry: Json, at: number, place: Place): number {
+function attachLocalTime<E extends GocharEntry>(entry: E, at: number, place: Place): E & LocalTime {
   const wall = wallIn(at, place.timeZone);
-  entry.entry_time_local = `${wall.iso.slice(0, 10)} ${wall.hm}`;
-  entry.entry_time_local_short = wall.hm;
-  entry.entry_jd = wall.jdn - 0.5;
-  return wall.jdn - 0.5;
+  return Object.assign(entry, { entry_time_local: `${wall.iso.slice(0, 10)} ${wall.hm}`, entry_time_local_short: wall.hm, entry_jd: wall.jdn - 0.5 });
 }
 
 /** The sunrise on a civil day as the server holds it (whole seconds). */
@@ -367,7 +427,7 @@ function sunriseWindow(sky: Sky, jdStart: number, jdEnd: number, place: Place): 
 
 // ---------------------------------------------------------------- the transit table
 
-function nakshatraFields(lon: number, out: Json): void {
+function nakshatraFields(lon: number, out: GocharGraha): void {
   const l = pyMod(lon, 360);
   const nak = pyInt(Math.floor(l / NAKSHATRA_SPAN)) % 27;
   const pos = l - nak * NAKSHATRA_SPAN;
@@ -375,16 +435,16 @@ function nakshatraFields(lon: number, out: Json): void {
   const elapsed = (pos / NAKSHATRA_SPAN) * 120;
   const start = nak % 9;
   let cumulative = 0;
-  let sub = DASHA_SEQUENCE[start];
+  let sub = DASHA_SEQUENCE[start]!;
   for (let i = 0; i < 9; i += 1) {
-    const lord = DASHA_SEQUENCE[(start + i) % 9];
+    const lord = DASHA_SEQUENCE[(start + i) % 9]!;
     cumulative += DASHA_YEARS[lord];
     if (elapsed < cumulative) {
       sub = lord;
       break;
     }
   }
-  const star = DASHA_SEQUENCE[nak % 9];
+  const star = DASHA_SEQUENCE[nak % 9]!;
   Object.assign(out, {
     nakshatra_no: nak + 1,
     nakshatra: NAKSHATRA_NAMES[nak],
@@ -400,7 +460,7 @@ function nakshatraFields(lon: number, out: Json): void {
 }
 
 /** `get_gochar_table`: every graha's row at an instant. */
-function gocharTable(sky: Sky, jd: number): [GrahaKey, Json][] {
+function gocharTable(sky: Sky, jd: number): [GrahaKey, GocharGraha][] {
   const rows = spashtaGrahas(sky, jd);
   return GRAHA_ALL.map((g) => {
     const row = rows.find((r) => r.key === g);
@@ -409,16 +469,16 @@ function gocharTable(sky: Sky, jd: number): [GrahaKey, Json][] {
     const rashi = pyInt(lon / 30) % 12;
     const [vedic, ne, symbol] = GRAHA_META[g];
     const retro = isRetrogradeAt(g, spd);
-    const combust = combustAt(g, lon, spd, rows[0].longitude);
-    const m: Json = {
+    const combust = combustAt(g, lon, spd, rows[0]!.longitude);
+    const m: GocharGraha = {
       name_vedic: vedic,
       name_ne: ne,
       symbol,
       longitude: pyRound(lon, 4),
       dms_absolute: dms(lon, 3),
       rashi_no: rashi + 1,
-      rashi: RASHI_NAMES[rashi],
-      rashi_ne: RASHI_NAMES_NE[rashi],
+      rashi: RASHI_NAMES[rashi]!,
+      rashi_ne: RASHI_NAMES_NE[rashi]!,
       deg_in_rashi: pyRound(pyMod(lon, 30), 4),
       dms_in_rashi: dms(pyMod(lon, 30), 2),
       speed_deg_day: pyRound(spd, 4),
@@ -456,20 +516,20 @@ const isoOfJdn = (jdn: number) => {
 };
 
 type PlaceBlock = Place & { name?: string; cityId?: number };
-const place = (p: PlaceBlock): Json => locationBlock({ year: 0, month: 0, day: 0, ...p });
+const place = (p: PlaceBlock): ResponseLocation => locationBlock({ year: 0, month: 0, day: 0, ...p });
 
 /** `build_gochar(jd, location, include_next_entry=True, include_upcoming=…)` for the civil day `jdn`. */
-export function gocharDay(sky: Sky, jdn: number, where: PlaceBlock, upcoming: boolean): Json | null {
+export function gocharDay(sky: Sky, jdn: number, where: PlaceBlock, upcoming: boolean): GocharDayPayload | null {
   const times = dayTimes(sky, jdn, where);
   if (!times) return null;
   const sunrise = times.sunrise;
-  const table: Json = {};
+  const table: Record<string, GocharGraha> = {};
   for (const [g, row] of gocharTable(sky, sunrise)) {
-    const stamp = (e: Ingress | null, keys: string[]): Json | null => {
+    const stamp = <K extends keyof GocharNextEntry & keyof GocharEntry>(e: Ingress | null, keys: ("entry_time_local" | K)[]): GocharNextEntry | null => {
       if (!e) return null;
-      const m = entryJson(e);
-      attachLocalTime(m, e.at, where);
-      return Object.fromEntries(keys.map((k) => [k, m[k]]));
+      const m = attachLocalTime(entryJson(e), e.at, where);
+      // Only the listed keys, in the server's order.
+      return Object.fromEntries(keys.map((k) => [k, m[k]])) as Pick<GocharEntry & LocalTime, "entry_time_local" | K>;
     };
     row.next_rashi_entry = stamp(nextRashiEntry(sky, g, sunrise), ["to_rashi", "to_rashi_ne", "entry_time_local", "entry_time_utc"]);
     row.next_nakshatra_entry = stamp(nextNakshatraEntry(sky, g, sunrise), ["to_nakshatra", "to_nakshatra_ne", "label_ne", "entry_time_local", "entry_time_local_short", "entry_time_utc"]);
@@ -477,7 +537,7 @@ export function gocharDay(sky: Sky, jdn: number, where: PlaceBlock, upcoming: bo
     table[g] = row;
   }
   const drik = sky.system === "drik";
-  const out: Json = {
+  const out: GocharDayPayload = {
     date_bs: bsLabel(jdn),
     date_ad: isoOfJdn(jdn),
     anchor: "sunrise",
@@ -492,36 +552,35 @@ export function gocharDay(sky: Sky, jdn: number, where: PlaceBlock, upcoming: bo
 }
 
 /** `build_gochar_ingress(jd_start, jd_end, location, level=, grahas=)`. */
-export function gocharIngress(sky: Sky, jdStart: number, jdEnd: number, where: PlaceBlock, level: GocharLevel, grahas?: GrahaKey[]): Json | null {
+export function gocharIngress(sky: Sky, jdStart: number, jdEnd: number, where: PlaceBlock, level: GocharLevel, grahas?: GrahaKey[]): GocharIngressPayload | null {
   const list = grahas ?? GRAHA_ALL.filter((g) => g !== "moon");
   const first = Math.floor(jdStart + 0.5);
   const after = Math.floor(jdEnd + 0.5) + 1;
   const from = sunriseOnJdn(sky, first, where);
   const until = sunriseOnJdn(sky, after, where);
-  const events: Json[] = [];
+  const events: GocharIngressPayload["events"] = [];
   for (const entry of ingressEntries(sky, from, until, level, list)) {
-    const m = entryJson(entry);
-    const entryJd = attachLocalTime(m, entry.at, where);
+    const m = attachLocalTime(entryJson(entry), entry.at, where);
+    const entryJd = m.entry_jd;
     const dayJdn = Math.floor(entryJd + 0.5);
-    m.entry_vedic_jd = entry.at < sunriseOnJdn(sky, dayJdn, where) ? dayJdn - 1 - 0.5 : entryJd;
-    events.push(m);
+    events.push(Object.assign(m, { entry_vedic_jd: entry.at < sunriseOnJdn(sky, dayJdn, where) ? dayJdn - 1 - 0.5 : entryJd }));
   }
   return { from_jd: jdStart, to_jd: jdEnd, level, location: place(where), events };
 }
 
 /** `build_gochar_year_summary(bs_year, location)`. */
-export function gocharYear(sky: Sky, bsYear: number, where: PlaceBlock): Json | null {
+export function gocharYear(sky: Sky, bsYear: number, where: PlaceBlock): GocharYearPayload | null {
   const first = bsMonth(bsYear, 1);
   const last = bsMonth(bsYear, 12);
   if (!first || !last) return null;
   const upcoming = upcomingRashiEntries(sky, sunriseOnJdn(sky, first.first, where), SLOW_GRAHAS, 4).map(entryJson);
-  const snapshots: Json[] = [];
+  const snapshots: GocharYearPayload["monthly_snapshots"] = [];
   for (let m = 1; m <= 12; m += 1) {
     const range = bsMonth(bsYear, m);
     if (!range) return null;
     const mid = Math.min(range.length, 15);
     const jdn = range.first + mid - 1;
-    const gochar: Json = {};
+    const gochar: GocharYearPayload["monthly_snapshots"][number]["gochar"] = {};
     for (const [g, row] of gocharTable(sky, sunriseOnJdn(sky, jdn, where))) {
       gochar[g] = { rashi: row.rashi, deg_in_rashi: row.deg_in_rashi, motion: row.motion, vakri: row.is_retrograde };
     }
@@ -540,18 +599,14 @@ export function gocharYear(sky: Sky, bsYear: number, where: PlaceBlock): Json | 
 // ---------------------------------------------------------------- graha detail
 
 /** `build_graha_vakri_span`. */
-export function grahaVakriSpan(sky: Sky, jdStart: number, jdEnd: number, where: PlaceBlock): Json {
+export function grahaVakriSpan(sky: Sky, jdStart: number, jdEnd: number, where: PlaceBlock): GrahaVakriPayload {
   const [from, until] = sunriseWindow(sky, jdStart, jdEnd, where);
-  const events = motionStations(sky, from, until, YEARLY_GRAHAS).map((e) => {
-    const m = entryJson(e);
-    attachLocalTime(m, e.at, where);
-    return m;
-  });
+  const events = motionStations(sky, from, until, YEARLY_GRAHAS).map((e) => attachLocalTime(entryJson(e), e.at, where));
   return { range_start_jd: jdStart, range_end_jd: jdEnd, location: place(where), grahas: YEARLY_GRAHAS, events };
 }
 
 interface Stamp {
-  value: Json;
+  value: AstaStamp;
   dayJd: number;
 }
 function stamp(at: number, where: Place): Stamp {
@@ -562,10 +617,10 @@ function stamp(at: number, where: Place): Stamp {
 interface Period {
   order: number;
   startIso: string;
-  value: Json;
+  value: GrahaAstaPeriod;
 }
-function period(order: number, graha: GrahaKey, start: Stamp | null, end: Stamp | null, hemisphere: string | null): Period {
-  const startIso = ((start ?? end)?.value.iso as string | undefined) ?? "";
+function period(order: number, graha: GrahaKey, start: Stamp | null, end: Stamp | null, hemisphere: "east" | "west" | null): Period {
+  const startIso = (start ?? end)?.value.iso ?? "";
   return {
     order,
     startIso,
@@ -645,7 +700,7 @@ function moonPeriods(sky: Sky, from: number, to: number, where: Place): Period[]
 }
 
 /** `build_graha_asta_span`. */
-export function grahaAstaSpan(sky: Sky, jdStart: number, jdEnd: number, where: PlaceBlock): Json {
+export function grahaAstaSpan(sky: Sky, jdStart: number, jdEnd: number, where: PlaceBlock): GrahaAstaPayload {
   const [from, until] = sunriseWindow(sky, jdStart, jdEnd, where);
   const periods = planetPeriods(sky, from, until, where);
   periods.push(...moonPeriods(sky, Math.floor(jdStart + 0.5), Math.floor(jdEnd + 0.5), where));
@@ -691,11 +746,11 @@ interface Sphuta {
   retrograde: boolean;
   combust: boolean;
 }
-function sphutaJson(r: Sphuta): Json {
+function sphutaJson(r: Sphuta): GrahaSthitiRow {
   const lon = pyMod(r.lon, 360);
   const nak = pyInt(Math.floor(lon / NAKSHATRA_SPAN)) % 27;
   const pada = Math.min(pyInt(pyMod(lon, NAKSHATRA_SPAN) / PADA_SPAN) + 1, 4);
-  const fields: Json = {};
+  const fields: GocharGraha = { name_ne: "", symbol: "" };
   nakshatraFields(lon, fields);
   return {
     graha: r.key,
@@ -703,13 +758,13 @@ function sphutaJson(r: Sphuta): Json {
     name_vedic: r.vedic,
     symbol: r.symbol,
     rekhamsha: dmsInRashi(r.lon),
-    rashi_ne: RASHI_NAMES_NE[pyInt(Math.floor(pyMod(r.lon, 360) / 30)) % 12],
-    nakshatra: NAKSHATRA_NAMES[nak],
-    nakshatra_ne: NAKSHATRA_NAMES_NE[nak],
+    rashi_ne: RASHI_NAMES_NE[pyInt(Math.floor(pyMod(r.lon, 360) / 30)) % 12]!,
+    nakshatra: NAKSHATRA_NAMES[nak]!,
+    nakshatra_ne: NAKSHATRA_NAMES_NE[nak]!,
     pada,
     pada_ne: nepaliDigits(pada),
-    nakshatra_lord_ne: fields.nakshatra_lord_ne,
-    sub_lord_ne: fields.sub_lord_ne,
+    nakshatra_lord_ne: fields.nakshatra_lord_ne!,
+    sub_lord_ne: fields.sub_lord_ne!,
     full_degree: pyRound(pyMod(r.lon, 360), 2),
     shara: dmsLatitude(r.coords[0]),
     shara_deg: pyRound(r.coords[0], 4),
@@ -722,18 +777,18 @@ function sphutaJson(r: Sphuta): Json {
 }
 
 /** `build_graha_sthiti(jd, location)`: the lagna and all nine grahas at sunrise. */
-export function grahaSthiti(sky: Sky, jdn: number, where: PlaceBlock): Json | null {
+export function grahaSthiti(sky: Sky, jdn: number, where: PlaceBlock): GrahaSthitiPayload | null {
   const times = dayTimes(sky, jdn, where);
   if (!times) return null;
   const sunrise = times.sunrise;
   const lagna = instantLagna(sky, sunrise, where.latitude, where.longitude);
   if (!lagna) return null;
-  const table = planetsWithExtras(sky, sunrise) as Record<string, Json>;
+  const table = planetsWithExtras(sky, sunrise);
   const spashta = spashtaGrahas(sky, sunrise);
-  const rows: Json[] = [
-    sphutaJson({ key: "lagna", nameNe: "लग्न", vedic: "Lagna", symbol: "↑", lon: lagnaAt(sky.source, sunrise, where.latitude, where.longitude) ?? 0, speed: lagna.speed as number, coords: [0, lagna.right_ascension as number, lagna.declination as number], retrograde: false, combust: false }),
+  const rows: GrahaSthitiRow[] = [
+    sphutaJson({ key: "lagna", nameNe: "लग्न", vedic: "Lagna", symbol: "↑", lon: lagnaAt(sky.source, sunrise, where.latitude, where.longitude) ?? 0, speed: lagna.speed!, coords: [0, lagna.right_ascension!, lagna.declination!], retrograde: false, combust: false }),
   ];
-  const sunLon = spashta[0].longitude;
+  const sunLon = spashta[0]!.longitude;
   for (const g of GRAHA_ALL) {
     const row = spashta.find((r) => r.key === g);
     const extra = table[g] ?? {};

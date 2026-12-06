@@ -10,6 +10,52 @@ import { moonRiseSet } from "./moon-rise";
 import type { Sky } from "./sky";
 import { skyDay } from "./sky-day";
 import { festivalsForDay, generateBsFestivals, type FestivalEntry } from "../festivals/festival-engine";
+import type { CalendarDay, PatroApiLimits, ResponseLocation } from "../api-types";
+
+/** One lite grid row: a day of `/panchanga/{year}/{month}` (the Moon's rise or set is null on a day without one). */
+export interface SkyMonthRow extends Omit<CalendarDay, "moonrise" | "moonrise_local" | "moonset" | "moonset_local" | "panchanga" | "ayana_mark"> {
+  ayana_mark: "उ" | "द";
+  moonrise: string | null;
+  moonrise_local: string | null;
+  moonset: string | null;
+  moonset_local: string | null;
+}
+
+/** The lunar month and grid fields both grids share. */
+interface GridHeader {
+  month_name: string;
+  month_name_ne: string;
+  month_start_ad: string;
+  month_length: number;
+  lunar_month: string | null;
+  lunar_month_full: string | null;
+  lunar_month_is_adhik: boolean;
+  lunar_month_type: "adhik" | "nija" | null;
+  location: ResponseLocation;
+  first_weekday: number;
+  limits: PatroApiLimits;
+  language?: string;
+}
+
+/** `/panchanga/{year}/{month}` (lite), a BS month. */
+export interface SkyMonthPayload extends GridHeader {
+  year_bs: number;
+  month_bs: number;
+  calendar: SkyMonthRow[];
+  grid_mode: "full_panchanga";
+  era?: string;
+}
+
+/** `/panchanga/ad/{y}/{m}`: each row with its BS date. */
+export interface SkyGregorianMonthPayload extends GridHeader {
+  era: "ad" | "bc";
+  month_ad: number;
+  year_bs: number | null;
+  month_bs: null;
+  year_ad?: number;
+  year_bc?: number;
+  calendar: (SkyMonthRow & { day_bs: number; month_bs: number; year_bs: number })[];
+}
 
 const TITHI = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"];
 const TITHI_NE = ["प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पञ्चमी", "षष्ठी", "सप्तमी", "अष्टमी", "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी"];
@@ -26,7 +72,7 @@ const RASHI_NE = ["मेष", "वृष", "मिथुन", "कर्कट"
 const BS_MONTH = ["Baishakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
 const BS_MONTH_NE = ["बैशाख", "जेठ", "असार", "श्रावण", "भाद्र", "आश्विन", "कार्तिक", "मंसिर", "पौष", "माघ", "फाल्गुन", "चैत्र"];
 
-const LIMITS = {
+const LIMITS: PatroApiLimits = {
   signed_year_min: -3891138, signed_year_max: 17053, ephemeris_signed_min: -3891137, ephemeris_signed_max: 17052,
   ad_year_min: 1, ad_year_max: 16995, bc_year_min: 1, bc_year_max: 3891194, bbs_url_year_max: 3891137,
   festival_stack_min_year: 60,
@@ -40,7 +86,7 @@ export interface MonthPlace {
   longitude: number;
   timeZone: string;
   /** The `location` object the server prints (the city as resolved); built here from the place when absent. */
-  location?: Record<string, unknown>;
+  location?: ResponseLocation;
 }
 
 export interface SkyMonthInput {
@@ -95,7 +141,7 @@ function festivalNames(list: FestivalEntry[], excludeInternational: boolean): st
 }
 
 interface GridRows {
-  rows: Record<string, unknown>[];
+  rows: SkyMonthRow[];
   /** The lunar month of the grid's middle day (the 15th, or the last day of a short grid). */
   midLunar: { name: string; full: string; adhik: boolean } | null;
 }
@@ -106,12 +152,12 @@ interface GridRows {
  */
 function gridRows(skies: SkyMonthSkies, input: Pick<SkyMonthInput, "place" | "excludeInternational" | "language">, jdns: number[], festivals: FestivalEntry[], observer: PatroObserver, firstJdn: number): GridRows | null {
   const { place } = input;
-  const rows: Record<string, unknown>[] = [];
+  const rows: SkyMonthRow[] = [];
   let midLunar: GridRows["midLunar"] = null;
   const lunar = [-1, 0, 1].map((d) => observedYear(observer, civilFromJdn(firstJdn).year + d));
   const middle = Math.min(jdns.length, 15) - 1;
   for (let offset = 0; offset < jdns.length; offset += 1) {
-    const jdn = jdns[offset];
+    const jdn = jdns[offset]!;
     const c = civilFromJdn(jdn);
     const off = utcOffsetMinutes(place.timeZone, jdn - 0.5 + 0.5);
     const day = skyDay(skies.sky, { year: c.year, month: c.month, day: c.day, latitude: place.latitude, longitude: place.longitude, utcOffsetMinutes: off });
@@ -126,16 +172,16 @@ function gridRows(skies: SkyMonthSkies, input: Pick<SkyMonthInput, "place" | "ex
     const moonset = moon.set !== null && (nextRise === null || moon.set < nextRise) ? moon.set : null;
     const tithiIndex = day.tithi.withinPaksha;
     const krishna = day.tithi.paksha === "krishna";
-    const tithiName = tithiIndex === 15 ? (krishna ? "Aausi" : "Purnima") : TITHI[tithiIndex - 1];
-    const tithiNe = tithiIndex === 15 ? (krishna ? "औंसी" : "पूर्णिमा") : TITHI_NE[tithiIndex - 1];
+    const tithiName = tithiIndex === 15 ? (krishna ? "Aausi" : "Purnima") : TITHI[tithiIndex - 1]!;
+    const tithiNe = tithiIndex === 15 ? (krishna ? "औंसी" : "पूर्णिमा") : TITHI_NE[tithiIndex - 1]!;
     const tropicalSun = (skies.sky.positionsAt(rise)?.longitude[0] ?? 0) + (skies.sky.positionsAt(rise)?.ayanamsha ?? 0);
     const sunDeg = ((tropicalSun % 360) + 360) % 360;
     const uttara = !(sunDeg >= 90 && sunDeg < 270);
     const k = karanaName(day.karana.number);
-    const row: Record<string, unknown> = {
+    const row: SkyMonthRow = {
       day: offset + 1,
       date_ad: isoFromJdn(jdn),
-      weekday: VAARA_NE[weekday],
+      weekday: VAARA_NE[weekday]!,
       weekday_en: VAARA_EN[weekday],
       weekday_ne: VAARA_NE[weekday],
       tithi: tithiName,
@@ -170,7 +216,7 @@ function gridRows(skies: SkyMonthSkies, input: Pick<SkyMonthInput, "place" | "ex
       for (const y of lunar) {
         const i = y.days.findIndex((d) => d.first <= jdn && jdn <= d.last);
         if (i >= 0) {
-          const m = y.year.months[i];
+          const m = y.year.months[i]!;
           midLunar = { name: m.name, full: m.isAdhik ? `Adhik ${m.name}` : m.name, adhik: m.isAdhik };
           break;
         }
@@ -181,7 +227,7 @@ function gridRows(skies: SkyMonthSkies, input: Pick<SkyMonthInput, "place" | "ex
 }
 
 /** The month grid, or null when the sky cannot answer for it. */
-export function skyMonth(skies: SkyMonthSkies, input: SkyMonthInput): Record<string, unknown> | null {
+export function skyMonth(skies: SkyMonthSkies, input: SkyMonthInput): SkyMonthPayload | null {
   const { bsYear, bsMonth: month, place } = input;
   if (!(month >= 1 && month <= 12) || bsYear < MONTH_BS_YEARS[0] || bsYear > MONTH_BS_YEARS[1]) return null;
   const range = bsMonth(bsYear, month);
@@ -196,8 +242,8 @@ export function skyMonth(skies: SkyMonthSkies, input: SkyMonthInput): Record<str
   return {
     year_bs: bsYear,
     month_bs: month,
-    month_name: BS_MONTH[month - 1],
-    month_name_ne: BS_MONTH_NE[month - 1],
+    month_name: BS_MONTH[month - 1]!,
+    month_name_ne: BS_MONTH_NE[month - 1]!,
     month_start_ad: `${start.year}-${pad(start.month)}-${pad(start.day)}`,
     month_length: range.length,
     lunar_month: midLunar?.name ?? null,
@@ -230,7 +276,7 @@ export interface SkyGregorianMonthInput {
  * A Gregorian month (`/panchanga/ad/{y}/{m}`): each day with its BS date, the lite row as the BS grid has it.
  * `build_gregorian_browse_month_calendar` on the server. Null when the sky cannot answer for a day of it.
  */
-export function skyGregorianMonth(skies: SkyMonthSkies, input: SkyGregorianMonthInput): Record<string, unknown> | null {
+export function skyGregorianMonth(skies: SkyMonthSkies, input: SkyGregorianMonthInput): SkyGregorianMonthPayload | null {
   const { era, month, place } = input;
   if (!(month >= 1 && month <= 12)) return null;
   const astro = era === "ad" ? input.year : 1 - input.year;
@@ -258,14 +304,14 @@ export function skyGregorianMonth(skies: SkyMonthSkies, input: SkyGregorianMonth
   const calendar = rows.map((row, i) => {
     const bs = bsDates[i] as { year: number; month: number; day: number };
     const { day: _d, date_ad: _a, ...rest } = row;
-    return { day: civilFromJdn(jdns[i]).day, date_ad: row.date_ad, day_bs: bs.day, month_bs: bs.month, year_bs: bs.year, ...rest };
+    return { day: civilFromJdn(jdns[i]!).day, date_ad: row.date_ad, day_bs: bs.day, month_bs: bs.month, year_bs: bs.year, ...rest };
   });
-  const mid = civilFromJdn(jdns[Math.min(14, length - 1)]);
-  const label = AD_MONTH[mid.month - 1];
+  const mid = civilFromJdn(jdns[Math.min(14, length - 1)]!);
+  const label = AD_MONTH[mid.month - 1]!;
   return {
     era,
     month_ad: month,
-    year_bs: bsYears.length === 1 ? bsYears[0] : null,
+    year_bs: bsYears.length === 1 ? bsYears[0]! : null,
     month_bs: null,
     month_name: label,
     month_name_ne: label,
@@ -277,7 +323,7 @@ export function skyGregorianMonth(skies: SkyMonthSkies, input: SkyGregorianMonth
     lunar_month_type: midLunar ? (midLunar.adhik ? "adhik" : "nija") : null,
     location: place.location ?? { lat: place.latitude, lon: place.longitude, timezone: place.timeZone, name: "observer" },
     calendar,
-    [era === "ad" ? "year_ad" : "year_bc"]: input.year,
+    ...(era === "ad" ? { year_ad: input.year } : { year_bc: input.year }),
     first_weekday: first % 7,
     limits: LIMITS,
     language: input.language === "en" || input.language === "ne" ? input.language : era === "ad" ? "en" : "en",

@@ -12,7 +12,6 @@ import { useLocale } from "@/lib/i18n";
 import { HUBS, type HubId, type HubLink, type HubSection } from "@/lib/nav-hubs";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useThemeColors } from "@/lib/theme-context";
-import type { PanchangaAnga } from "@/lib/api";
 import { getPanchangaDetail, getSunriseDisplay, getSunsetDisplay } from "@vedic-patro/read-models/panchanga/panchanga-format";
 import { formatBsDate } from "@vedic-patro/domain/calendar/bs-date-format";
 import { resolveRashiDisplay } from "@vedic-patro/domain/panchanga/rashi-i18n";
@@ -142,7 +141,7 @@ function SummaryCard({ title, href, facts }: { title?: string; href: string; fac
 function usePick() {
   const { pick } = useLocale();
   return {
-    anga: (a?: PanchangaAnga) => (a ? pick(a.name_ne ?? a.name, a.name ?? a.name_ne) : undefined),
+    anga: (a?: { name?: string | null; name_ne?: string | null }) => (a ? pick(a.name_ne ?? a.name ?? undefined, a.name ?? a.name_ne ?? undefined) : undefined),
     pick,
   };
 }
@@ -153,7 +152,7 @@ function PanchangaSummary() {
   const { lang, digits } = useLocale();
   const { anga } = usePick();
   // The day's vaara in the reader's language: `p.weekday` is the Nepali name, which showed in English too.
-  const vaara = p ? (getPanchangaDetail(p)?.vaara as { name_ne?: string; name_english?: string } | undefined) : undefined;
+  const vaara = p ? getPanchangaDetail(p)?.vaara : undefined;
   const weekday = lang === "en" ? (vaara?.name_english ?? p?.weekday) : (vaara?.name_ne ?? p?.weekday);
   const title = p ? [p.bs_date ? formatBsDate(p.bs_date, lang, digits) : null, weekday].filter(Boolean).join(" · ") : t("ui.home.today_s_panchanga");
   return (
@@ -175,16 +174,12 @@ function JyotishSummary() {
   const { p } = useTodayPanchanga();
   const { lang } = useLocale();
   const { anga, pick } = usePick();
-  // The client normalises these to a plain name plus `_ne` (lib/api.ts); older payloads keep an object.
-  const rashi = (r: unknown, ne?: string) =>
-    typeof r === "object" && r
-      ? resolveRashiDisplay((r as { name_ne?: string }).name_ne, (r as { name?: string }).name, lang)
-      : resolveRashiDisplay(ne, typeof r === "string" ? r : undefined, lang);
-  const ritu = typeof p?.ritu === "string" ? pick(p.ritu_ne ?? p.ritu, p.ritu) : pick(p?.ritu_ne ?? p?.ritu?.name_ne, p?.ritu?.name);
+  const rashi = (en?: string | null, ne?: string | null) => resolveRashiDisplay(ne ?? undefined, en ?? undefined, lang);
+  const ritu = pick(p?.ritu_ne ?? p?.ritu, p?.ritu);
   return (
     <SummaryCard title={t("nav.jyotish_rashifal")} href="/rashifal"
       facts={[
-        { label: t("ui.hubs.moon_sign"), value: rashi(p?.chandra_rashi, (p as { chandra_rashi_ne?: string } | undefined)?.chandra_rashi_ne) },
+        { label: t("ui.hubs.moon_sign"), value: rashi(p?.chandra_rashi, p?.chandra_rashi_ne) },
         { label: t("panchanga_elements.nakshatra.title"), value: anga(p?.nakshatra) },
         { label: t("ui.hubs.sun_sign"), value: rashi(p?.surya_rashi, p?.surya_rashi_ne) },
         { label: t("ui.hubs.season"), value: ritu },

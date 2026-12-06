@@ -19,7 +19,8 @@
     "check:design": "node scripts/check-design-drift.mjs",
     "check:classes": "node scripts/check-shared-classes.mjs",
     "check:copy": "node scripts/check-inline-copy.mjs",
-    "check:duplicates": "node scripts/check-duplicate-components.mjs"
+    "check:duplicates": "node scripts/check-duplicate-components.mjs",
+    "check:no-any": "node scripts/check-no-any.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",

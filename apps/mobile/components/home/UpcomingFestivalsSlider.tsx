@@ -134,8 +134,8 @@ export function UpcomingFestivalsSlider({
             ))
           : cards.map(({ first, extra }) => (
               <FestivalCard
-                key={first.id}
-                festival={first}
+                key={first!.id}
+                festival={first!}
                 extra={extra}
                 width={cardWidth}
               />
@@ -250,7 +250,7 @@ function bsDateOf(
 ): { year: number; month: number; day: number } | null {
   if (f.bs_start_date) {
     const [y, m, d] = f.bs_start_date.split("-").map(Number);
-    if (y && m >= 1 && m <= 12 && d >= 1) return { year: y, month: m, day: d };
+    if (y && m! >= 1 && m! <= 12 && d! >= 1) return { year: y, month: m!, day: d! };
   }
   if (f.start_date) {
     const [y, m, d] = f.start_date.split("-").map(Number);
