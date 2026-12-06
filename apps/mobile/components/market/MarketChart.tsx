@@ -24,7 +24,10 @@ import {
 export type { Candle } from "./chart-math";
 export type ChartLine = { label: string; color: string; values: number[] };
 
-const GUTTER = 66;
+/** Narrowest the price axis may be; it widens to fit the longest price on it. */
+const MIN_GUTTER = 66;
+/** Rough width of one digit of text-xs, for sizing the price axis before it is drawn. */
+const CHAR_PX = 7.5;
 const AXIS_H = 20;
 const PAD_TOP = 10;
 /** Narrowest a bar may be (px) before days merge into weeks or months. */
@@ -103,6 +106,10 @@ export function MarketChart({
     setMode(hasCandles ? "candle" : "line");
   }, [hasCandles]);
 
+  const closes = useMemo(() => candles?.map((c) => c.c) ?? lines?.[0]?.values ?? [], [candles, lines]);
+  // Sized from the dearest price in the data, so the axis does not jump while panning.
+  const dearest = useMemo(() => closes.reduce((m, c) => Math.max(m, c), 0), [closes]);
+  const GUTTER = Math.max(MIN_GUTTER, Math.ceil(format(dearest * 1.1).length * CHAR_PX) + 10);
   const plotW = Math.max(1, width - GUTTER);
   const showVolume = mode === "candle" && !!candles;
   const priceH = height - AXIS_H - PAD_TOP;
@@ -116,7 +123,6 @@ export function MarketChart({
   const xOf = (i: number) => ((i + 0.5 - v.start) / span) * plotW;
   const idxAt = (px: number) => Math.max(0, Math.min(n - 1, Math.floor(v.start + (px / plotW) * span)));
 
-  const closes = useMemo(() => candles?.map((c) => c.c) ?? lines?.[0]?.values ?? [], [candles, lines]);
   const bars = mode === "candle" && candles ? bucketCandles(candles, i0, i1, barSpan(span, plotW / MIN_BAR_PX)) : [];
   const shownLines: ChartLine[] = mode === "candle" ? [] : (lines ?? (candles ? [{ label: "", color: colors.primary, values: closes }] : []));
   const lineIdx = shownLines.length ? thinIndices(shownLines[0]!.values, i0, i1, MAX_LINE_POINTS) : [];
@@ -246,7 +252,9 @@ export function MarketChart({
   const day = range ? undefined : candles?.[at];
   const lastClose = closes[n - 1]!;
   const lastTone = n > 1 && lastClose < closes[n - 2]! ? down : up;
-  const xTicks = [0.08, 0.36, 0.64, 0.92].map((f) => idxAt(f * plotW));
+  // Three dates without the year (the crosshair tag shows it), so they never run into each other.
+  const xTicks = [1 / 6, 1 / 2, 5 / 6].map((f) => idxAt(f * plotW));
+  const tickW = plotW / 3;
   const clipId = `plot-${resetKey.replace(/\W/g, "")}`;
 
   return (
@@ -413,10 +421,10 @@ export function MarketChart({
                 <Text
                   key={k}
                   className="absolute text-xs text-muted-foreground"
-                  style={{ top: height - AXIS_H + 3, left: Math.min(Math.max(0, xOf(i) - 40), plotW - 80), width: 80, textAlign: "center" }}
+                  style={{ top: height - AXIS_H + 3, left: Math.min(Math.max(0, xOf(i) - tickW / 2), plotW - tickW), width: tickW, textAlign: "center" }}
                   numberOfLines={1}
                 >
-                  {labels[i]}
+                  {labels[i]!.replace(/,\s*[^,]+$/, "")}
                 </Text>
               ))
             : null}
