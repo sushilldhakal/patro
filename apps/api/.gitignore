@@ -121,3 +121,4 @@ data/documents.db-*
 # No trailing slash: a symlink of this name (a worktree pointing at the main checkout's crawl)
 # must not be committed either — checking such a commit out deleted the real folder once.
 data/vedcom_source
+data/meanings_progress
