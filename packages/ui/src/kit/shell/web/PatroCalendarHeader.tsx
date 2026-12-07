@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { calendarHeaderClasses as cls } from "@vedic-patro/design-tokens/classes/calendar-header-classes";
@@ -8,6 +8,7 @@ import { Grid, Box, Icon, Input, Pressable, Text } from "@vedic-patro/ui";
 import type { CalendarHeaderSegment, PatroCalendarHeaderProps, PatroMonthYearNavProps } from "../contract";
 import { shellIcons } from "../icon-nodes";
 import { PatroHeaderLocation } from "./PatroHeaderLocation";
+import { PhoneHeaderSlot } from "./PhoneHeaderSlot";
 
 /** Date badge, month and year panel, prev/next, calendar toggle and location. One row from `lg`. */
 export function PatroCalendarHeader({
@@ -243,21 +244,4 @@ function ViewDropdown({ segments, label }: { segments: CalendarHeaderSegment[]; 
       ) : null}
     </div>
   );
-}
-
-/** The site header's slot for a page's own control on phones (the app keeps it in the top bar). */
-const PHONE_SLOT_ID = "header-page-actions";
-const PHONE_MQ = "(max-width: 767.98px)";
-
-/** On phones, moves its children into the site header's right side; elsewhere renders them in place. */
-function PhoneHeaderSlot({ children }: { children: ReactNode }) {
-  const [target, setTarget] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    const mq = window.matchMedia(PHONE_MQ);
-    const sync = () => setTarget(mq.matches ? document.getElementById(PHONE_SLOT_ID) : null);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-  return target ? createPortal(children, target) : <>{children}</>;
 }

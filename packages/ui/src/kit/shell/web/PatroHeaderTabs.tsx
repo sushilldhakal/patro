@@ -3,6 +3,7 @@ import { calendarHeaderClasses as cls } from "@vedic-patro/design-tokens/classes
 import { Box, Icon, Pressable, Text } from "@vedic-patro/ui";
 import type { PatroHeaderSwapProps, PatroHeaderTabsProps } from "../contract";
 import { shellIcons } from "../icon-nodes";
+import { PhoneHeaderSlot } from "./PhoneHeaderSlot";
 
 /** Segmented toggle (era, day cycle). The phone swap is a sibling the header shows with CSS. */
 export function PatroHeaderTabs({ tabs, label, className }: PatroHeaderTabsProps) {
@@ -25,16 +26,18 @@ export function PatroHeaderTabs({ tabs, label, className }: PatroHeaderTabsProps
   );
 }
 
-/** One button that offers the view that is not active. Shown below the xs breakpoint. */
+/** One button that offers the view that is not active. Phones only; it sits in the site header's top bar. */
 export function PatroHeaderSwap({ tabs, className }: PatroHeaderSwapProps) {
   const other = tabs.find((tab) => !tab.active);
   if (!other || tabs.length !== 2) return null;
   return (
-    <Box className={className}>
-      <Pressable label={other.label} onPress={other.onPress} className={cls.swapButton} webClassName={cn("hover:bg-muted", cls.webDenseControl, cls.webDenseSwap)}>
-        <Icon node={shellIcons.arrowLeftRight} size="sm" tone="secondary" />
-        <Text className={cls.swapLabel} webClassName={cls.webDenseSwapLabel}>{other.label}</Text>
-      </Pressable>
-    </Box>
+    <PhoneHeaderSlot>
+      <Box className={className}>
+        <Pressable label={other.label} onPress={other.onPress} className={cls.swapButton} webClassName={cn("hover:bg-muted", cls.webDenseControl, cls.webDenseSwap)}>
+          <Icon node={shellIcons.arrowLeftRight} size="sm" tone="secondary" />
+          <Text className={cls.swapLabel} webClassName={cls.webDenseSwapLabel}>{other.label}</Text>
+        </Pressable>
+      </Box>
+    </PhoneHeaderSlot>
   );
 }
