@@ -5,6 +5,8 @@
  * to the element in each app.
  */
 export const shellClasses = {
+  /** Website page body inside the shell: tighter gaps on phones. */
+  pageStack: "min-w-0 max-w-full space-y-6 overflow-x-hidden md:space-y-8",
   // ── Header ────────────────────────────────────────────────────────────────
   header: "border-b border-border bg-background/80",
   headerInner: "mx-auto max-w-page items-center px-4",

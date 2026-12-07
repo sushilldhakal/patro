@@ -4,7 +4,7 @@ import { playPlaylistItem, shlokaAnchor } from "@vedic-patro/features/documents"
 import { useLocale } from "@vedic-patro/i18n/react";
 import { PlaylistsView } from "@vedic-patro/ui/kit/player";
 import { AuthDialog } from "@/components/auth/AuthDialog";
-import { MarketHeader } from "@/components/market/MarketParts";
+import { MarketHeader } from "@/components/market/MarketWebParts";
 import { PageShell } from "@/components/PageShell";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useRouteLoading } from "@/lib/route-loading";

@@ -3,6 +3,7 @@ import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftRight, Clock, Gem, Repeat, TrendingUp, type LucideIcon } from "lucide-react";
 import { brand, illustration, withAlpha } from "@vedic-patro/design-tokens";
 import { cn } from "@vedic-patro/design-tokens/cn";
+import { marketClasses as mk } from "../components/market/market-classes";
 import { navMenuClasses as nav } from "@vedic-patro/design-tokens/classes/shell/nav-menu-classes";
 import {
   convertForex,
@@ -32,7 +33,7 @@ import {
   RateTable,
   SearchField,
   SymbolAvatar,
-} from "@/components/market/MarketParts";
+} from "@/components/market/MarketWebParts";
 import { useLocale } from "@/i18n/locale";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useRouteLoading } from "@/lib/route-loading";
@@ -90,14 +91,14 @@ function Hero({ tint, Icon, kicker, title, body, chip }: { tint: string; Icon: L
       className="rounded-3xl border p-4"
       style={{ borderColor: withAlpha(tint, 0.35), backgroundImage: `linear-gradient(to bottom, ${withAlpha(tint, 0.32)}, ${withAlpha(tint, 0.06)})` }}
     >
-      <p className="m-0 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+      <p className={mk.noteLabel}>
         <Icon size={18} aria-hidden />
         {kicker}
       </p>
       <h2 className="mt-2 mb-0 text-2xl font-extrabold">{title}</h2>
-      <p className="mt-1 mb-0 text-base leading-relaxed text-muted-foreground">{body}</p>
+      <p className={mk.noteBody}>{body}</p>
       {chip ? (
-        <p className="mt-3 mb-0 inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-sm">
+        <p className={mk.notePill}>
           <Clock size={16} aria-hidden className="text-muted-foreground" />
           {chip}
         </p>
@@ -108,8 +109,8 @@ function Hero({ tint, Icon, kicker, title, body, chip }: { tint: string; Icon: L
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-4">
-      <h2 className="m-0 flex items-center gap-2 text-lg font-bold">
+    <section className={mk.card}>
+      <h2 className={mk.cardTitle}>
         <span aria-hidden className="h-5 w-1 rounded-full bg-secondary" />
         {title}
       </h2>
@@ -120,7 +121,7 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 
 function AmountInput({ value, onChange, prefix, label }: { value: string; onChange: (v: string) => void; prefix: string; label: string }) {
   return (
-    <label className="flex items-center gap-2 rounded-2xl border border-border bg-background px-4 py-3">
+    <label className={mk.inputRow}>
       <span className="text-xl font-bold text-muted-foreground">{prefix}</span>
       <input
         inputMode="decimal"
@@ -128,7 +129,7 @@ function AmountInput({ value, onChange, prefix, label }: { value: string; onChan
         value={value}
         placeholder="0"
         onChange={(e) => onChange(e.target.value.replace(/[^0-9.]/g, ""))}
-        className="min-w-0 flex-1 bg-transparent text-xl font-bold outline-none"
+        className={mk.inputBare}
       />
     </label>
   );
@@ -136,7 +137,7 @@ function AmountInput({ value, onChange, prefix, label }: { value: string; onChan
 
 function ResultBox({ label, value, unit, line }: { label: string; value: string; unit: string; line: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border border-secondary/40 bg-secondary/10 p-4">
+    <div className={mk.resultBox}>
       <span className="text-sm font-semibold text-secondary">{label}</span>
       <span className="flex flex-wrap items-baseline gap-2">
         <span className="text-4xl font-extrabold tabular-nums">{value}</span>
@@ -200,7 +201,7 @@ function MetalsTab() {
                 key={c.id}
                 to="/metals/$metal"
                 params={{ metal: c.id }}
-                className="rounded-2xl border p-3 text-foreground no-underline hover:bg-muted/60"
+                className={mk.rowLink}
                 style={{ borderColor: withAlpha(metalTint(c.id), 0.4) }}
               >
                 <span className="text-lg font-bold">{c.name} ›</span>
@@ -247,7 +248,7 @@ function ForexTab() {
         value={code}
         onChange={(e) => set(e.target.value)}
         aria-label={`${label} ${code}`}
-        className="rounded-2xl border border-border bg-background px-4 py-3 text-xl font-bold"
+        className={mk.inputBox}
       >
         {options.map((o) => (
           <option key={o.code} value={o.code}>
@@ -294,7 +295,7 @@ function ForexTab() {
                   setFrom(to);
                   setTo(from);
                 }}
-                className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:opacity-90"
+                className={mk.roundAction}
               >
                 <ArrowLeftRight size={22} aria-hidden />
               </button>
@@ -425,9 +426,9 @@ function SharesTab() {
                   [t("market.shares_volume"), digits(nepseNumber(data.volume, 0))],
                   [t("market.shares_trades"), digits(nepseNumber(data.transactions, 0))],
                 ].map(([label, value]) => (
-                  <div key={label} className="min-w-0 flex-1 rounded-2xl border border-border bg-card p-3">
+                  <div key={label} className={mk.statBox}>
                     <span className="block text-xs text-muted-foreground">{label}</span>
-                    <span className="block truncate text-base font-bold tabular-nums">{value}</span>
+                    <span className={mk.statValue}>{value}</span>
                   </div>
                 ))}
               </div>
@@ -441,7 +442,7 @@ function SharesTab() {
               <MarketSection title={t("market.shares_list", { count: digits(data.scrips) })}>
                 {shown.map(quoteRow)}
                 {!all && rows.length > SHARES_FIRST ? (
-                  <button type="button" onClick={() => setAll(true)} className="rounded-full border border-border py-2.5 text-base font-semibold hover:bg-muted">
+                  <button type="button" onClick={() => setAll(true)} className={mk.pillButton}>
                     {t("market.shares_all", { count: digits(rows.length) })}
                   </button>
                 ) : null}
@@ -478,7 +479,7 @@ function TopMoversCard() {
             to="/nepse/$symbol"
             params={{ symbol: s.symbol }}
             aria-label={`${s.symbol} ${percent.toFixed(2)}%`}
-            className="flex flex-col items-center gap-0.5 py-1 text-foreground no-underline hover:opacity-80"
+            className={mk.iconLink}
           >
             <SymbolAvatar label={s.symbol} />
             <span className="max-w-full truncate text-sm font-semibold">{s.symbol}</span>
@@ -509,10 +510,10 @@ function MostTradedCard() {
             key={s.symbol}
             to="/nepse/$symbol"
             params={{ symbol: s.symbol }}
-            className="relative flex w-40 shrink-0 flex-col rounded-2xl border p-3 text-foreground no-underline hover:bg-muted/60"
+            className={mk.moverCard}
             style={{ borderColor: withAlpha(brand.blue, 0.35), backgroundColor: withAlpha(brand.blue, 0.06) }}
           >
-            <span aria-hidden className="absolute -top-1 right-2 text-5xl font-extrabold text-foreground/10">
+            <span aria-hidden className={mk.moverRank}>
               {digits(i + 1)}
             </span>
             <SymbolAvatar label={s.symbol} size={36} />

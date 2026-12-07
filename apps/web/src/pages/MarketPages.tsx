@@ -35,7 +35,7 @@ import {
   StarButton,
   SymbolAvatar,
   WatchQuoteRow,
-} from "@/components/market/MarketParts";
+} from "@/components/market/MarketWebParts";
 import { useWatchRows } from "@/components/market/watch-rows";
 import { useLocale } from "@/i18n/locale";
 import { useAuth } from "@/lib/auth/AuthContext";
