@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { calendarHeaderClasses as cls } from "@vedic-patro/design-tokens/classes/calendar-header-classes";
 import { calendarPickerClasses as pick } from "@vedic-patro/design-tokens/classes/calendar-picker-classes";
@@ -151,19 +152,21 @@ export function PatroCalendarHeader({
         </Pressable>
       </Box>
 
-      {segments && segments.length > 2 ? <ViewDropdown segments={segments} label={segmentsLabel} /> : null}
-      {segments && segments.length === 2 ? (
-        <Box className={cls.webSwap}>
-          {segments
-            .filter((seg) => !seg.active)
-            .map((seg) => (
-              <Pressable key={seg.key} label={seg.label} onPress={seg.onPress} className={cls.swapButton} webClassName={cn("hover:bg-muted", cls.webDenseControl, cls.webDenseSwap)}>
-                <Icon node={shellIcons.arrowLeftRight} size="sm" tone="secondary" />
-                <Text className={cls.swapLabel} webClassName={cls.webDenseSwapLabel}>{seg.label}</Text>
-              </Pressable>
-            ))}
-        </Box>
-      ) : null}
+      <PhoneHeaderSlot>
+        {segments && segments.length > 2 ? <ViewDropdown segments={segments} label={segmentsLabel} /> : null}
+        {segments && segments.length === 2 ? (
+          <Box className={cls.webSwap}>
+            {segments
+              .filter((seg) => !seg.active)
+              .map((seg) => (
+                <Pressable key={seg.key} label={seg.label} onPress={seg.onPress} className={cls.swapButton} webClassName={cn("hover:bg-muted", cls.webDenseControl, cls.webDenseSwap)}>
+                  <Icon node={shellIcons.arrowLeftRight} size="sm" tone="secondary" />
+                  <Text className={cls.swapLabel} webClassName={cls.webDenseSwapLabel}>{seg.label}</Text>
+                </Pressable>
+              ))}
+          </Box>
+        ) : null}
+      </PhoneHeaderSlot>
       {segments && (segments.length === 1 || segments.length === 2) ? (
         <Box className={cn(cls.segment, cls.webSegment)} label={segmentsLabel}>
           {segments.map((seg) => (
@@ -212,7 +215,11 @@ function ViewDropdown({ segments, label }: { segments: CalendarHeaderSegment[]; 
       </button>
       {open ? (
         <>
-          <button type="button" aria-label={label} onClick={() => setOpen(false)} className="fixed inset-0 z-40 cursor-default border-none bg-transparent" />
+          {/* On the body: inside the blurred site header a fixed layer would only cover the header. */}
+          {createPortal(
+            <button type="button" aria-label={label} onClick={() => setOpen(false)} className="fixed inset-0 z-40 cursor-default border-none bg-transparent" />,
+            document.body,
+          )}
           <div role="menu" className="absolute right-0 z-50 mt-2 flex min-w-48 flex-col overflow-hidden rounded-2xl border border-border bg-card p-1 shadow-lg">
             {segments.map((seg) => (
               <button
@@ -236,4 +243,21 @@ function ViewDropdown({ segments, label }: { segments: CalendarHeaderSegment[]; 
       ) : null}
     </div>
   );
+}
+
+/** The site header's slot for a page's own control on phones (the app keeps it in the top bar). */
+const PHONE_SLOT_ID = "header-page-actions";
+const PHONE_MQ = "(max-width: 767.98px)";
+
+/** On phones, moves its children into the site header's right side; elsewhere renders them in place. */
+function PhoneHeaderSlot({ children }: { children: ReactNode }) {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE_MQ);
+    const sync = () => setTarget(mq.matches ? document.getElementById(PHONE_SLOT_ID) : null);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return target ? createPortal(children, target) : <>{children}</>;
 }
