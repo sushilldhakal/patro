@@ -1,6 +1,7 @@
 //! A user's recitation playlists (the audio player's "Save to playlist"): every playlist with its
 //! chapters and verses, kept whole as the app wrote it, like the watchlist. The app owns the order,
-//! names and ids; the server checks the shape and stores it.
+//! names and ids; the server checks the shape and stores it. One row per account in `user_playlists`
+//! (created at startup by `db::init`).
 
 use serde::{Deserialize, Serialize};
 

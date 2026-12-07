@@ -36,6 +36,7 @@ function change(next: Playlist[]) {
   if (!signedIn) return;
   if (saveTimer) clearTimeout(saveTimer);
   // A failed write keeps the copy on screen; the next change sends it all again.
+  // A failed PUT is dropped: the next change sends the whole list again.
   saveTimer = setTimeout(() => void authFetch("/playlists", { method: "PUT", body: JSON.stringify({ playlists: lists ?? [] }) }).catch(() => {}), SAVE_DELAY_MS);
 }
 
