@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { calendarHeaderClasses as cls } from "@vedic-patro/design-tokens/classes/calendar-header-classes";
+import { calendarPickerClasses as pick } from "@vedic-patro/design-tokens/classes/calendar-picker-classes";
 import { usePatroCalendarHeader, usePatroMonthYearNav } from "@vedic-patro/features/patro-date";
 import { Grid, Box, Icon, Input, Pressable, Text } from "@vedic-patro/ui";
 import type { CalendarHeaderSegment, PatroCalendarHeaderProps, PatroMonthYearNavProps } from "../contract";
@@ -30,6 +31,7 @@ export function PatroCalendarHeader({
   const { panel, labels, yearInput } = header;
   const monthOpen = panel === "month";
   const locationOpen = panel === "location";
+  const yearLine = [header.title.year, header.eraLabel, header.samvatsara].filter(Boolean).join(" ");
 
   return (
     <Box className={cn(cls.webRoot, className)}>
@@ -42,34 +44,41 @@ export function PatroCalendarHeader({
             <Text className={cls.badgeDaysText}>{header.dayRange}</Text>
           </Box>
         </Pressable>
-        <Box className="flex min-w-0 flex-col">
-          <Text as="h2" numberOfLines={1} className={cls.titleMain} webClassName={cls.webTitleMain}>
-            {[header.title.year, header.eraLabel, header.samvatsara].filter(Boolean).join(" ")}
-          </Text>
+        <Pressable
+          label={`${labels.picker}: ${yearLine}${nav.crossEraSubtitle ? `, ${nav.crossEraSubtitle}` : ""}`}
+          onPress={() => header.togglePanel("month")}
+          className={pick.webTitleButton}
+        >
+          <Box className={pick.webTitleChevron}>
+            <Text numberOfLines={1} className={cls.titleMain} webClassName={cls.webTitleMain}>
+              {yearLine}
+            </Text>
+            <Icon node={shellIcons.chevronDown} size="sm" tone="secondary" />
+          </Box>
           {nav.crossEraSubtitle ? (
             <Text numberOfLines={1} className={cls.titleSub} webClassName={cls.webTitleSub}>
               {nav.crossEraSubtitle}
             </Text>
           ) : null}
-        </Box>
+        </Pressable>
       </Box>
 
-      <Box className={cls.webNav}>
+      <Box className={cn(cls.webNav, pick.webPhoneContents)}>
         <Pressable
           label={labels.prevMonth}
           onPress={() => header.stepMonth(-1)}
           disabled={prevDisabled}
           className={cls.iconButton}
-          webClassName={cn("hover:bg-muted", cls.webDenseIcon)}
+          webClassName={cn("hover:bg-muted", cls.webDenseIcon, pick.webPhoneHidden)}
         >
           <Icon node={shellIcons.chevronLeft} size="md" tone="secondary" />
         </Pressable>
-        <Box className={cls.webMonthAnchor}>
+        <Box className={cn(cls.webMonthAnchor, pick.webPhoneContents)}>
           <Pressable
             label={labels.picker}
             onPress={() => header.togglePanel("month")}
             className={cn(cls.selectButton, monthOpen ? cls.selectButtonOpen : cls.selectButtonIdle, "w-full")}
-            webClassName={cn("hover:bg-muted", cls.webDenseControl)}
+            webClassName={cn("hover:bg-muted", cls.webDenseControl, pick.webPhoneHidden)}
           >
             <Text className={cn(cls.selectLabel, cls.webDenseText)} numberOfLines={1}>
               {header.title.month} {header.title.year}
@@ -136,7 +145,7 @@ export function PatroCalendarHeader({
           onPress={() => header.stepMonth(1)}
           disabled={nextDisabled}
           className={cls.iconButton}
-          webClassName={cn("hover:bg-muted", cls.webDenseIcon)}
+          webClassName={cn("hover:bg-muted", cls.webDenseIcon, pick.webPhoneHidden)}
         >
           <Icon node={shellIcons.chevronRight} size="md" tone="secondary" />
         </Pressable>
