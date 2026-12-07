@@ -8,6 +8,8 @@ import { setBarAccessoryHeight } from "@/lib/bar-accessory";
 import { useBreakpoint, useNavMode } from "@/lib/responsive";
 import { brand, withAlpha } from "@vedic-patro/design-tokens";
 import { PlaybackBar as Shared } from "@vedic-patro/ui/kit/jyotish";
+import { openFullPlayer } from "@vedic-patro/features/documents";
+import { useLocale } from "@/lib/i18n";
 
 /** Binds the shared transport to the app audio engine and the native slider. */
 export function PlaybackBar({
@@ -15,16 +17,15 @@ export function PlaybackBar({
   documentTitle,
   chapterTitle,
   close,
-  open,
 }: {
   audio: DocumentAudio & { foreign?: boolean };
   documentTitle: string;
   /** The chapter a full recording belongs to (an Atharvaveda kanda), named in the bar. */
   chapterTitle?: string;
-  /** The mini player on other pages: an X to stop, and a title that goes back to the text. */
+  /** The mini player on other pages: an X to stop. */
   close?: { label: string; onPress: () => void };
-  open?: { hint: string; onPress: () => void };
 }) {
+  const { t } = useLocale();
   const insets = useSafeAreaInsets();
   const { isTablet } = useBreakpoint();
   const barAtFoot = useNavMode() === "floating";
@@ -72,7 +73,8 @@ export function PlaybackBar({
       onDockHeight={setBarAccessoryHeight}
       renderSeek={(args) => <SeekSlider {...args} />}
       close={close}
-      open={open}
+      // The title opens the full player, on the document page and as the mini player elsewhere.
+      open={{ hint: t("documents.player_expand"), onPress: openFullPlayer }}
     />
   );
 }
@@ -81,16 +83,19 @@ export function PlaybackBar({
  * The thumb stays where the finger is while it drags: the player's position, updated four
  * times a second, no longer pulls it back. The recording seeks once, on release.
  */
-function SeekSlider({
+export function SeekSlider({
   value,
   max,
   label,
   onChange,
+  track = withAlpha(brand.offWhite, 0.25),
 }: {
   value: number;
   max: number;
   label: string;
   onChange: (seconds: number) => void;
+  /** The unplayed part: off-white on the brand band, a theme colour on a sheet. */
+  track?: string;
 }) {
   const [held, setHeld] = useState<number | null>(null);
   return (
@@ -109,7 +114,7 @@ function SeekSlider({
       }}
       // The player is a brand-teal band in both themes: saffron fill and thumb on an off-white track.
       minimumTrackTintColor={brand.saffron}
-      maximumTrackTintColor={withAlpha(brand.offWhite, 0.25)}
+      maximumTrackTintColor={track}
       thumbTintColor={brand.saffron}
       accessibilityLabel={label}
     />

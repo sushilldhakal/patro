@@ -1,18 +1,18 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
+import { openFullPlayer } from "@vedic-patro/features/documents";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { PlaybackBar } from "@/components/documents/PlaybackBar";
 import { closeDocumentAudio, useAudioEngine, useAudioSession } from "@/lib/document-audio-session";
 
 /**
  * The mini player: a document's recording keeps playing on every other page. It is the same bar the
- * document page shows, plus an X to stop it, and its title goes back to the text. Hidden on the page
+ * document page shows, plus an X to stop it, and its title opens the full player (DocumentFullPlayer). Hidden on the page
  * the recording belongs to (that page shows its own bar) and once the player is closed.
  */
 export function DocumentMiniPlayer() {
   const session = useAudioSession();
   const engine = useAudioEngine();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const navigate = useNavigate();
   const { t } = useLocale();
 
   const playback = engine && session && engine.key === session.key ? engine.playback : null;
@@ -52,7 +52,7 @@ export function DocumentMiniPlayer() {
       onNext={versePlayer.next}
       onPrev={versePlayer.prev}
       onSwitchToFull={playback.switchToFull}
-      open={{ hint: t("documents.open_player"), onPress: () => void navigate({ to: session.route }) }}
+      open={{ hint: t("documents.player_expand"), onPress: openFullPlayer }}
       close={{ label: t("documents.close_player"), onPress: closeDocumentAudio }}
     />
     </>

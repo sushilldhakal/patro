@@ -8,6 +8,8 @@ import {
   useDocumentDetail,
   useDocumentLibraryOptions,
   useDocumentSiblings,
+  openFullPlayer,
+  usePlayOnArrival,
 } from "@vedic-patro/features/documents";
 import { categoryGroup } from "@vedic-patro/domain/learn/document-categories";
 import { useLocale } from "@vedic-patro/i18n/react";
@@ -17,7 +19,7 @@ import { DocumentsBreadcrumb, type Crumb } from "@/components/documents/Document
 import { DocumentGroupHeading, DocumentJumpForm } from "@vedic-patro/ui/kit/jyotish";
 import { PlaybackBar } from "@/components/documents/PlaybackBar";
 import { ReaderRows } from "@/components/documents/ReaderRows";
-import { useDocumentPlaybackSession } from "@/lib/document-audio-session";
+import { playFromPlaylist, useDocumentPlaybackSession } from "@/lib/document-audio-session";
 import { documentsListSearch, type DocumentDetailSearch } from "@/lib/documents-api";
 import { useRouteLoading } from "@/lib/route-loading";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
@@ -54,6 +56,9 @@ export function DocumentDetail() {
   });
   const { player, versePlayer, fullAudio, mode, startFull, switchToFull, activeShloka, fullRecordingControls, hasSuktaAudio, suktaNumber, suktaLabel } = playback;
   const closePlayer = { label: t("documents.close_player"), onPress: playback.close };
+  const openPlayer = { hint: t("documents.player_expand"), onPress: openFullPlayer };
+  // A playlist row opened this page: play what it asked for once the verses are here.
+  usePlayOnArrival(`/documents/${slug ?? ""}`, page.shlokas.length > 0, (verse) => playFromPlaylist(playback, page.shlokas, verse));
 
   useEffect(() => {
     if (!doc) return;
@@ -219,6 +224,7 @@ export function DocumentDetail() {
           onPrevFull={playback.prevFull}
           onNextFull={playback.nextFull}
           close={closePlayer}
+          open={openPlayer}
         />}
       </PageShell>
     );
@@ -289,6 +295,7 @@ export function DocumentDetail() {
         onPrevFull={playback.prevFull}
         onNextFull={playback.nextFull}
         close={closePlayer}
+          open={openPlayer}
       />}
     </PageShell>
   );

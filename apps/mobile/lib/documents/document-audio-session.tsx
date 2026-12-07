@@ -221,3 +221,18 @@ function useIdleVerifiedClips(shlokas: Shloka[], skip: boolean): ReadonlySet<num
   }, [shlokas, skip]);
   return verified;
 }
+
+/**
+ * What a playlist row asked a document page to play (see `usePlayOnArrival`): that verse (its own
+ * clip, else its place in the full recording), or the whole chapter from the start.
+ */
+export function playFromPlaylist(audio: SessionAudio, shlokas: Shloka[], verse: string | undefined) {
+  const s = verse ? shlokas.find((x) => x.verse_label === verse) : undefined;
+  if (s?.audio_url) audio.playVerse(s.id);
+  else if (s?.full_audio_start != null && audio.full.available) audio.playFullAt(s.id);
+  else if (audio.full.available || audio.hasSuktaAudio) audio.startFull();
+  else {
+    const first = shlokas.find((x) => x.audio_url);
+    if (first) audio.playVerse(first.id);
+  }
+}

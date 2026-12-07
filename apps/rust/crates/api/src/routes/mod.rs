@@ -172,6 +172,7 @@ fn accounts() -> Router<AppState> {
         .route("/profiles", get(a::list_profiles).post(a::create_profile))
         .route("/watchlist", get(a::get_watchlist).put(a::put_watchlist))
         .route("/places", get(a::get_places).put(a::put_places))
+        .route("/playlists", get(a::get_playlists).put(a::put_playlists))
         .route(
             "/profiles/{profile_id}",
             get(a::get_profile)

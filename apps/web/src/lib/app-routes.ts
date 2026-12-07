@@ -90,6 +90,7 @@ export const ROUTES: RouteMeta[] = [
   { id: "account-events", path: "/account/events", noindex: true },
   { id: "market", path: "/market", noindex: true },
   { id: "watchlist", path: "/watchlist", noindex: true },
+  { id: "playlists", path: "/playlists", noindex: true },
   { id: "nepse-movers", path: "/nepse/movers", noindex: true },
   { id: "nepse-most-traded", path: "/nepse/most-traded", noindex: true },
   { id: "nepse-stock", path: "/nepse/$symbol", noindex: true },

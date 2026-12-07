@@ -45,6 +45,8 @@ import { AppSidebar } from "@/components/navigation/AppSidebar";
 import { DuoRail } from "@/components/navigation/DuoRail";
 import { AppOverlays } from "@/components/navigation/AppOverlays";
 import { GlobalAudioBar } from "@/components/documents/GlobalAudioBar";
+import { FullPlayerHost } from "@/components/documents/FullPlayerHost";
+import { usePlaylistsSync } from "@vedic-patro/features/documents";
 import { DocumentAudioHost } from "@/lib/documents/document-audio-session";
 import { LocaleProvider, useCalculationSystem } from "@/lib/i18n";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
@@ -550,6 +552,7 @@ function RootShell({
         </View>
       )}
       {ready && onboarded ? <AppOverlays /> : null}
+      {ready && onboarded ? <FullPlayerHost /> : null}
       {/* A document's recording plays on across pages; the mini player shows it everywhere else. */}
       {ready ? <DocumentAudioHost /> : null}
       {ready && onboarded ? <NotificationsRuntime /> : null}
@@ -612,6 +615,7 @@ const styles = StyleSheet.create({
 function WatchlistSync() {
   const { isAuthenticated } = useAuth();
   useWatchlistSync(isAuthenticated);
+  usePlaylistsSync(isAuthenticated);
   usePlacesSync(isAuthenticated);
   return null;
 }

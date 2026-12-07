@@ -1,6 +1,6 @@
 # Plan: full audio player and playlists (phone app + web)
 
-Status: approved idea, not started (written 2026-12-07). Pick this up in a new session by reading this file first.
+Status: built 2026-12-07 (local commit on main, not pushed, no OTA, server not deployed). What shipped and what was left out is under "Built" at the end.
 
 ## What the owner asked for
 
@@ -54,3 +54,13 @@ Playback has two modes: the whole chapter's recording (`fullAudio`), or verse by
 - Another session had uncommitted audio work for the Learn pages (`DayChapterPlayer.tsx`, `DayChapterChrome.tsx`, `chapter-tracks.ts`, `solar-chapters.ts`). Do not touch or commit those files; build around them.
 - Never push, OTA or deploy without the owner's yes. Commit only your own files.
 - The web's static data host only allows www.vedicpatro.com (CORS), so some data never loads on localhost.
+
+## Built (2026-12-07)
+
+- **Shared:** `packages/features/src/documents/use-full-player.ts` (current verse, up next, share text, save item, open/close store), `playlists.ts` (account store, `usePlaylistsSync`, `playPlaylistItem` + `usePlayOnArrival`), tests in `packages/features/test/playlists.test.ts`. Drawing: `packages/ui/src/kit/player/Player.tsx` (`FullPlayer`, `SavePlaylistSheet`, `PlaylistsView`), one file for both apps on the kit's `Sheet`.
+- **App:** `components/documents/FullPlayerHost.tsx` at the root; the bar's title (mini bar and the document page's own bar) opens the full player; `app/playlists.tsx`; Tools hub link.
+- **Web:** `components/documents/DocumentFullPlayer.tsx` in the root layout (also loads the account's playlists); `pages/Playlists.tsx` at `/playlists`; Tools hub link.
+- **Server:** one `user_playlists` row per account holding every playlist as JSON, `GET /playlists` → `{playlists}` and `PUT /playlists` replacing them all, exactly like `/watchlist` (not two tables and seven endpoints: the app owns names, order and ids, so one checked write covers create / rename / delete / add / remove / reorder). Not deployed.
+- A playlist row opens its page and starts it there (the verse's clip, its place in the full recording, or the whole chapter).
+
+Left out, on purpose (add when asked): repeat and speed (neither engine has them yet), Download, the document cover picture (the session does not carry `cover_image_url`; a headphones tile stands in), drag-up on the mini bar (a tap opens it; the sheet itself drags down to close), playing a whole playlist one item after another, and verse-follow for Rigveda sukta files (no verse times: the panel lists that sukta's verses).

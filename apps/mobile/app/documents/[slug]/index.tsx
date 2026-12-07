@@ -4,14 +4,14 @@ import { FlatList, Pressable, ScrollView, View } from "react-native";
 import { cardGridColumns } from "@vedic-patro/ui";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { useLocalSearchParams, usePathname, useRouter } from "expo-router";
-import { useDocumentDetail, useDocumentLibraryOptions, type DocumentChapterCard, type DocumentDetailPage } from "@vedic-patro/features/documents";
+import { useDocumentDetail, useDocumentLibraryOptions, usePlayOnArrival, type DocumentChapterCard, type DocumentDetailPage } from "@vedic-patro/features/documents";
 import { DocumentBackLink } from "@/components/documents/DocumentBackLink";
 import { DocumentGroupHeading, DocumentJumpForm } from "@vedic-patro/ui/kit/jyotish";
 import { DocumentReader } from "@/components/documents/DocumentReader";
 import { PlaybackBar } from "@/components/documents/PlaybackBar";
 import { ErrorState, LoadingState } from "@/components/ui/States";
 import { Text } from "@/components/ui/Text";
-import { useDocumentAudioSession } from "@/lib/documents/document-audio-session";
+import { playFromPlaylist, useDocumentAudioSession } from "@/lib/documents/document-audio-session";
 import { useThemeColors } from "@/lib/theme-context";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -103,15 +103,18 @@ export default function DocumentDetailScreen() {
   const library = useDocumentLibraryOptions();
   const windowWidth = useContentWidth();
   const { doc, copy } = page;
+  const pathname = usePathname();
   // The shared player: it keeps playing after the reader leaves this page.
   const audio = useDocumentAudioSession({
     key: `${slug}:`,
-    route: usePathname(),
+    route: pathname,
     shlokas: page.shlokas,
     fullAudioUrl: page.fullAudioUrl,
     documentTitle: page.title,
     complete: true,
   });
+  // A playlist row opened this page: play what it asked for once the verses are here.
+  usePlayOnArrival(pathname, page.shlokas.length > 0, (verse) => playFromPlaylist(audio, page.shlokas, verse));
   const [jumpKey, setJumpKey] = useState<{ key: string; nonce: number } | null>(null);
   const [jumpLabel, setJumpLabel] = useState<{ label: string; nonce: number } | null>(null);
   const bar = <PageBackBar title={page.header?.title ?? page.title ?? ""} fallback="/documents" />;

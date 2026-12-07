@@ -17,6 +17,7 @@ pub mod emailer;
 pub mod events;
 pub mod family;
 pub mod places;
+pub mod playlists;
 pub mod profiles;
 pub mod providers;
 pub mod pydt;

@@ -218,3 +218,18 @@ export function useDocumentPlaybackSession(inputs: SessionInputs): SessionPlayba
   // Waiting on another page's audio only while it sounds; otherwise this page takes over next frame.
   return sounding && !owner ? idle : { ...idle, foreign: false };
 }
+
+/**
+ * What a playlist row asked a document page to play (see `usePlayOnArrival`): that verse (its own
+ * clip, else its place in the full recording), or the whole chapter from the start.
+ */
+export function playFromPlaylist(p: SessionPlayback, shlokas: Shloka[], verse: string | undefined) {
+  const s = verse ? shlokas.find((x) => x.verse_label === verse) : undefined;
+  if (s?.audio_url) p.versePlayer.play(s.id);
+  else if (s?.full_audio_start != null && p.fullRecordingControls) p.fullRecordingControls.toggleAt(s.id);
+  else if (p.fullRecordingControls || p.hasSuktaAudio) p.startFull();
+  else {
+    const first = shlokas.find((x) => x.audio_url);
+    if (first) p.versePlayer.play(first.id);
+  }
+}

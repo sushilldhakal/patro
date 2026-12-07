@@ -926,6 +926,59 @@ pub async fn put_watchlist(
     run.await.unwrap_or_else(|r: Response| r)
 }
 
+/// `GET /playlists` — `{"playlists": [{id, name, items: [...]}, …]}`, the user's recitation playlists.
+pub async fn get_playlists(
+    State(state): State<AppState>,
+    AxumQuery(q): Q,
+    headers: HeaderMap,
+) -> Response {
+    let started = Instant::now();
+    let run = async {
+        let acc = layer(&state)?;
+        let user = current_user(acc, &headers).await?;
+        let lists = acc.get_playlists(&user.id).await.map_err(|e| error(&e))?;
+        Ok(json_status(
+            StatusCode::OK,
+            &serde_json::json!({ "playlists": lists }),
+            &q,
+            &headers,
+            started,
+        ))
+    };
+    run.await.unwrap_or_else(|r: Response| r)
+}
+
+/// `PUT /playlists` with `{"playlists": [...]}` — replaces them all (the app owns names and order).
+pub async fn put_playlists(
+    State(state): State<AppState>,
+    AxumQuery(q): Q,
+    headers: HeaderMap,
+    bytes: Bytes,
+) -> Response {
+    #[derive(serde::Deserialize)]
+    struct Body {
+        playlists: Vec<accounts::playlists::Playlist>,
+    }
+    let started = Instant::now();
+    let run = async {
+        let acc = layer(&state)?;
+        let user = current_user(acc, &headers).await?;
+        let body: Body = serde_json::from_slice(&bytes)
+            .map_err(|e| error(&accounts::AccountError::Unprocessable(e.to_string())))?;
+        acc.set_playlists(&user.id, &body.playlists)
+            .await
+            .map_err(|e| error(&e))?;
+        Ok(json_status(
+            StatusCode::OK,
+            &serde_json::json!({ "playlists": body.playlists }),
+            &q,
+            &headers,
+            started,
+        ))
+    };
+    run.await.unwrap_or_else(|r: Response| r)
+}
+
 /// `GET /places` — `{"places": [...], "primaryId": "..."}`, or `null` when never saved.
 pub async fn get_places(
     State(state): State<AppState>,

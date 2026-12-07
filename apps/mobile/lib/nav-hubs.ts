@@ -131,6 +131,7 @@ export const HUBS: readonly Hub[] = [
           { href: "/converter", labelKey: "nav.converter", icon: "calendar-sync" },
           { href: "/market", labelKey: "market.title", ion: "stats-chart" },
           { href: "/watchlist", labelKey: "market.watchlist", ion: "star-outline" },
+          { href: "/playlists", labelKey: "playlists.title", ion: "headset-outline" },
         ],
       },
       {

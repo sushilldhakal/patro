@@ -11,6 +11,7 @@ import { Header } from "./components/Header";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { DocumentMiniPlayer } from "./components/documents/DocumentMiniPlayer";
 import { DocumentAudioHost } from "./components/documents/DocumentAudioHost";
+import { DocumentFullPlayer } from "./components/documents/DocumentFullPlayer";
 import { AnalyticsTracker } from "./components/AnalyticsTracker";
 import { RouteSeo } from "./components/seo/RouteSeo";
 import { SiteFooter } from "./components/SiteFooter";
@@ -91,6 +92,7 @@ const SaitHub = lazyRoute(() => import("./pages/SaitHub"), "SaitHub");
 const Places = lazyRoute(() => import("./pages/Weather"), "Places");
 const Market = lazyRoute(() => import("./pages/Market"), "Market");
 const Watchlist = lazyRoute(() => import("./pages/MarketPages"), "Watchlist");
+const Playlists = lazyRoute(() => import("./pages/Playlists"), "Playlists");
 const NepseMovers = lazyRoute(() => import("./pages/MarketPages"), "NepseMovers");
 const NepseMostTraded = lazyRoute(() => import("./pages/MarketPages"), "NepseMostTraded");
 const NepseStock = lazyRoute(() => import("./pages/MarketPages"), "NepseStock");
@@ -136,6 +138,7 @@ const rootRoute = createRootRoute({
             {/* A document's recording keeps playing on every page, with its mini player. */}
             <DocumentAudioHost />
             <DocumentMiniPlayer />
+            <DocumentFullPlayer />
             <MobileBottomNav />
           </div>
         </RouteLoadingProvider>
@@ -398,6 +401,7 @@ const marketRoute = createRoute({
   component: Market,
 });
 const watchlistRoute = createRoute({ getParentRoute: () => rootRoute, path: "/watchlist", component: Watchlist });
+const playlistsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/playlists", component: Playlists });
 const nepseMoversRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/nepse/movers",
@@ -480,6 +484,7 @@ const routeTree = rootRoute.addChildren([
   placesRoute,
   marketRoute,
   watchlistRoute,
+  playlistsRoute,
   nepseMoversRoute,
   nepseMostTradedRoute,
   nepseStockRoute,

@@ -9,7 +9,7 @@ import { patroRouteLinkSearch, type PatroDayLinkBrowse } from "@/lib/url-state";
  * the same cards in the same order, with website addresses. Keep the two in step.
  */
 export type HubId = "panchanga" | "jyotish" | "tools";
-export type HubLink = { href: string; labelKey: string; icon: NavIconName | "map-pin" | "calendar" | "chart-column" };
+export type HubLink = { href: string; labelKey: string; icon: NavIconName | "map-pin" | "calendar" | "chart-column" | "headphones" };
 export type HubSection = { id: string; titleKey: string; links: HubLink[] };
 export type Hub = { id: HubId; href: string; titleKey: string; tabKey: string; icon: NavIconName; sections: HubSection[] };
 
@@ -190,6 +190,7 @@ export const HUBS: readonly Hub[] = [
           { href: "/converter", labelKey: "nav.converter", icon: "calendar-sync" },
           { href: "/market", labelKey: "market.title", icon: "chart-column" },
           { href: "/watchlist", labelKey: "market.watchlist", icon: "star" },
+          { href: "/playlists", labelKey: "playlists.title", icon: "headphones" },
         ],
       },
       {
@@ -244,6 +245,7 @@ const NO_SEARCH = new Set([
   "/account/events",
   "/market",
   "/watchlist",
+  "/playlists",
 ]);
 
 /** The search a hub link carries: the reader's place, and the day/month/year being browsed where the page has one. */
