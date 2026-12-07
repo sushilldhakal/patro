@@ -159,15 +159,25 @@ function DrawnSheet({
       y.set(windowHeight);
       onDismissed?.();
     };
+    /* An interrupted close never reports "finished": the timer still takes the Modal away, or its
+       invisible window would sit over the page and swallow every touch. */
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      unmount();
+    };
+    const fallback = setTimeout(finish, 900);
     if (isCenter) {
       open.set(
         withSpring(0, SPRING_SHEET, (finished) => {
-          if (finished) scheduleOnRN(unmount);
+          if (finished) scheduleOnRN(finish);
         }),
       );
     } else {
-      snapTo({ y: 1 }, unmount);
+      snapTo({ y: 1 }, finish);
     }
+    return () => clearTimeout(fallback);
     // snapTo is rebuilt every render; its inputs are the dependencies below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, mounted, measured, isCenter, closedY]);

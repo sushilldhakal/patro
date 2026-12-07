@@ -64,10 +64,15 @@ export function LocationPlacesPanelHost() {
  * a native modal, and a pushed page (app/places) or the sidebar would open underneath it.
  */
 export function LocationPlacesModal({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: PlacePick }) {
+  /* Mounted only while open: a hidden Modal left inside the sheet's own Modal stops that sheet from
+     dismissing on iOS, and an invisible window then covers the page (nothing scrolls or opens). */
+  if (!open) return null;
   return (
-    <Modal visible={open} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+    <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <ThemeScope style={{ flex: 1 }}>{open ? <Picker onClose={onClose} onPick={onPick} /> : null}</ThemeScope>
+        <ThemeScope style={{ flex: 1 }}>
+          <Picker onClose={onClose} onPick={onPick} />
+        </ThemeScope>
       </GestureHandlerRootView>
     </Modal>
   );
