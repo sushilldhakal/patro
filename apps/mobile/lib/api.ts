@@ -489,11 +489,14 @@ function reportLocalMiss(method: string, error?: unknown) {
   missReasons.delete(method);
   const key = `${method}:${error ? "error" : "null"}${reason ? `:${reason}` : ""}`;
   if (!reportLocalMisses || reportedLocalMisses.has(key)) return;
+  const system = skyChoiceOf(getCalculation())?.system ?? "none";
+  // Planned, not a miss: the phone computes only the Surya text's eclipses; Drik ones come from the server.
+  if (!error && method === "eclipse" && system !== "surya") return;
   reportedLocalMisses.add(key);
   Sentry.withScope((scope) => {
     scope.setTag("local_calendar", method);
     if (reason) scope.setTag("miss_reason", reason);
-    scope.setTag("sky_system", skyChoiceOf(getCalculation())?.system ?? "none");
+    scope.setTag("sky_system", system);
     if (error) Sentry.captureException(error);
     else Sentry.captureMessage(`Device calendar answered nothing: ${method}`, "warning");
   });
