@@ -89,6 +89,7 @@ export function SeekSlider({
   label,
   onChange,
   track = withAlpha(brand.offWhite, 0.25),
+  thumb = brand.saffron,
 }: {
   value: number;
   max: number;
@@ -96,6 +97,8 @@ export function SeekSlider({
   onChange: (seconds: number) => void;
   /** The unplayed part: off-white on the brand band, a theme colour on a sheet. */
   track?: string;
+  /** The played part and the thumb: saffron on the band, the text colour in the full player. */
+  thumb?: string;
 }) {
   const [held, setHeld] = useState<number | null>(null);
   return (
@@ -113,9 +116,9 @@ export function SeekSlider({
         onChange(at);
       }}
       // The player is a brand-teal band in both themes: saffron fill and thumb on an off-white track.
-      minimumTrackTintColor={brand.saffron}
+      minimumTrackTintColor={thumb}
       maximumTrackTintColor={track}
-      thumbTintColor={brand.saffron}
+      thumbTintColor={thumb}
       accessibilityLabel={label}
     />
   );

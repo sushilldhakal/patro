@@ -1,5 +1,10 @@
 import { useEffect, useRef } from "react";
-import { Animated, Easing } from "react-native";
+import { Animated, Easing, useWindowDimensions } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Reanimated, { interpolate, useAnimatedStyle, withSpring } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
+import { openFullPlayer } from "@vedic-patro/features/documents";
+import { OPEN_SPRING, SNAP_FRACTION, SNAP_VELOCITY, playerProgress } from "../../player/native/progress";
 import { DURATION, useReducedMotionPref } from "@vedic-patro/ui/motion";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
@@ -135,6 +140,35 @@ function Dock({
   );
 }
 
+/**
+ * A pull up on the bar raises the full player under the finger (kit/player PlayerShell); past a
+ * fifth of the screen, or with a flick, it opens. The bar fades as the player covers it.
+ */
+function PullUp({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
+  const { height } = useWindowDimensions();
+  const pan = Gesture.Pan()
+    .enabled(enabled)
+    .activeOffsetY([-8, 8])
+    .failOffsetX([-20, 20])
+    .onUpdate((e) => {
+      playerProgress.set(Math.min(1, Math.max(0, -e.translationY / height)));
+    })
+    .onEnd((e) => {
+      if (-e.translationY > height * SNAP_FRACTION || e.velocityY < -SNAP_VELOCITY) {
+        playerProgress.set(withSpring(1, { ...OPEN_SPRING, velocity: -e.velocityY / height }));
+        scheduleOnRN(openFullPlayer);
+        return;
+      }
+      playerProgress.set(withSpring(0, OPEN_SPRING));
+    });
+  const fade = useAnimatedStyle(() => ({ opacity: interpolate(playerProgress.get(), [0, 0.25], [1, 0], "clamp") }));
+  return (
+    <GestureDetector gesture={pan}>
+      <Reanimated.View style={[{ width: "100%" }, fade]}>{children}</Reanimated.View>
+    </GestureDetector>
+  );
+}
+
 export function PlaybackBar(props: PlaybackBarProps) {
   const bar = usePlaybackBar({
     mode: props.mode,
@@ -154,11 +188,13 @@ export function PlaybackBar(props: PlaybackBarProps) {
   if (bar.face === "hidden") return null;
   const dock = (children: React.ReactNode) => (
     <Dock bottom={bottom} inset={props.dockInset} onHeight={props.onDockHeight}>
-      <Box className={documentsClasses.barShell}>
-        <Box className={cn(documentsClasses.barInner, documentsClasses.barRow)} nativeClassName="flex-row items-center">
-          {children}
+      <PullUp enabled={Boolean(props.open) && bar.face !== "idle"}>
+        <Box className={documentsClasses.barShell}>
+          <Box className={cn(documentsClasses.barInner, documentsClasses.barRow)} nativeClassName="flex-row items-center">
+            {children}
+          </Box>
         </Box>
-      </Box>
+      </PullUp>
     </Dock>
   );
   if (bar.face === "idle") {

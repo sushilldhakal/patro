@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
 import { usePlaybackBar, useFullPlayer, usePlaylists, type PlaylistItem } from "@vedic-patro/features/documents";
@@ -6,13 +6,30 @@ import { Box, Button, Icon, Input, Pressable, Sheet, Text } from "@vedic-patro/u
 import { useLocale } from "@vedic-patro/i18n/react";
 import type { Shloka } from "@vedic-patro/api-client";
 import type { PlaybackBarProps, PlaybackSeekArgs } from "../jyotish/contract";
-import { iconBookOpen, iconCheck, iconChevronDown, iconChevronUp, iconHeadphones, iconPause, iconPlay, iconPlus, iconScrollText, iconSkipBack, iconSkipForward } from "../jyotish/icons";
-import { iconListPlus, iconShare, iconTrash } from "./icons";
+import { iconBookOpen, iconCheck, iconChevronDown, iconChevronUp, iconHeadphones, iconListMusic, iconPause, iconPlay, iconPlus, iconScrollText, iconSkipBack, iconSkipForward } from "../jyotish/icons";
+import { iconCopy, iconListPlus, iconShare, iconTrash } from "./icons";
+
+/** What the platform frame hands the player: the part a drag pulls down, and a scrolling area. */
+export type PlayerSlots = {
+  DragArea: ComponentType<{ children: ReactNode }>;
+  Scroll: ComponentType<{ children: ReactNode }>;
+};
+
+/** The frame each platform draws (native/PlayerShell, web/PlayerShell): the whole screen, sliding with the finger. */
+export type PlayerShellProps = {
+  open: boolean;
+  onClose: () => void;
+  /** App: the safe-area insets (the kit cannot read them). */
+  insetTop?: number;
+  insetBottom?: number;
+  children: (slots: PlayerSlots) => ReactNode;
+};
 
 /**
- * The full player: the mini bar pulled up. The document's title, the seek slider and the
- * transport, an action row (Shloka · Share · Save · back to the text), and in place of the
- * picture the Shloka panel: the verse sounding now with its meaning, then the verses after it.
+ * The full player: the mini bar pulled up, laid out like a music app. The picture, the title, a row
+ * of chips (Shloka · Save · Share · back to the text), the slider and the transport, and "Up next"
+ * at the foot. Shloka swaps the picture for the verse sounding now (its meaning folded away until
+ * asked for); Up next swaps it for the verses after it.
  */
 export type FullPlayerProps = Pick<
   PlaybackBarProps,
@@ -44,8 +61,9 @@ export type FullPlayerProps = Pick<
   | "onPrevFull"
   | "onNextFull"
 > & {
-  open: boolean;
-  onClose: () => void;
+  slots: PlayerSlots;
+  /** The chevron: back down to the mini bar. */
+  onCollapse: () => void;
   /** The session's verses, and the page they belong to. */
   shlokas: Shloka[];
   route: string;
@@ -58,8 +76,11 @@ export type FullPlayerProps = Pick<
   renderSeek: (args: PlaybackSeekArgs) => ReactNode;
 };
 
+type View = "art" | "shloka" | "queue";
+
 export function FullPlayer(props: FullPlayerProps) {
-  const [shlokaView, setShlokaView] = useState(false);
+  const { DragArea, Scroll } = props.slots;
+  const [view, setView] = useState<View>("art");
   const bar = usePlaybackBar({
     mode: props.mode,
     hasFullRecording: props.hasFullRecording,
@@ -91,102 +112,140 @@ export function FullPlayer(props: FullPlayerProps) {
   const toggle = full ? props.onToggleFull : verse ? props.onToggleVerse : bar.idle.startsFull ? props.onStartFull : () => props.onPlayThrough?.();
   const heading = full ? bar.full.heading : verse ? bar.verse.title : player.title;
   const times = full ? bar.full : verse && bar.verse.hasClip ? bar.verse : null;
+  const flip = (next: View) => setView((v) => (v === next ? "art" : next));
 
   return (
-    <Sheet open={props.open} onClose={props.onClose} title={player.title} closeLabel={copy.collapse} fullHeight maxHeightPercent={96}>
-      <Box className="flex-col gap-5 pb-6">
-        {shlokaView ? (
-          <ShlokaPanel player={player} onPlay={props.onPlayShloka} />
-        ) : (
-          <Box className="mx-auto mt-2 flex size-52 items-center justify-center rounded-3xl bg-ill-brand-blue-pressed" nativeClassName="items-center justify-center">
-            <Icon node={iconHeadphones} size={72} tone="onBrand" />
-          </Box>
-        )}
-
-        <Box className="flex-col items-center gap-1" nativeClassName="items-center">
-          <Text className="text-center text-xl font-semibold text-foreground" numberOfLines={2}>
-            {heading}
+    <Box className="min-h-0 flex-1 flex-col px-5">
+      <DragArea>
+        <Box className="flex flex-row items-center gap-2 py-2" nativeClassName="flex-row items-center">
+          <Pressable onPress={props.onCollapse} label={copy.collapse} className="flex size-11 items-center justify-center rounded-full" nativeClassName="items-center justify-center">
+            <Icon node={iconChevronDown} size={28} />
+          </Pressable>
+          <Text className="min-w-0 flex-1 text-center text-sm font-semibold text-muted-foreground" numberOfLines={1}>
+            {player.title}
           </Text>
-          {player.subtitle && player.subtitle !== heading ? <Text className="text-center text-sm text-muted-foreground">{player.subtitle}</Text> : null}
+          <Pressable onPress={props.onOpenText} label={copy.openText} className="flex size-11 items-center justify-center rounded-full" nativeClassName="items-center justify-center">
+            <Icon node={iconBookOpen} size={22} />
+          </Pressable>
         </Box>
-
-        {times ? (
-          <Box className="flex flex-row items-center gap-2" nativeClassName="flex-row items-center">
-            <Text className="w-10 text-xs tabular-nums text-muted-foreground">{times.current}</Text>
-            <Box className="min-w-0 flex-1">
-              {full ? (
-                props.renderSeek({ value: props.fullCurrentTime, max: props.fullDuration || 1, fillPct: bar.full.fillPct, label: bar.copy.seek, onChange: props.onSeekFull })
-              ) : (
-                <Box className="h-1 overflow-hidden rounded-full bg-muted">
-                  <Box className="h-full bg-secondary" widthPercent={bar.verse.fillPct} />
-                </Box>
-              )}
-            </Box>
-            <Text className="w-10 text-right text-xs tabular-nums text-muted-foreground">{times.total}</Text>
+        {view === "art" ? (
+          <Box className="mt-4 flex aspect-square w-full items-center justify-center rounded-3xl bg-ill-brand-blue-pressed" nativeClassName="items-center justify-center">
+            <Icon node={iconHeadphones} size={96} tone="onBrand" />
           </Box>
         ) : null}
+      </DragArea>
 
-        <Box className="flex flex-row items-center justify-center gap-6" nativeClassName="flex-row items-center justify-center">
-          <RoundButton
-            icon={iconSkipBack}
-            label={verse ? bar.copy.prevVerse : bar.copy.prevTrack}
-            disabled={verse ? !props.hasPrev : !full || !props.hasPrevFull}
-            onPress={verse ? props.onPrev : props.onPrevFull}
-          />
-          <Pressable
-            onPress={toggle}
-            disabled={verse && !bar.verse.hasClip}
-            label={full ? bar.full.toggleLabel : verse ? bar.verse.toggleLabel : bar.idle.title}
-            className="flex size-16 items-center justify-center rounded-full bg-secondary"
-            nativeClassName="items-center justify-center"
-          >
-            <Icon node={playing ? iconPause : iconPlay} size={28} tone="onSecondary" filled />
-          </Pressable>
-          <RoundButton
-            icon={iconSkipForward}
-            label={verse ? bar.copy.nextVerse : bar.copy.nextTrack}
-            disabled={verse ? !props.hasNext : !full || !props.hasNextFull}
-            onPress={verse ? props.onNext : props.onNextFull}
-          />
-        </Box>
+      {view === "art" ? <Box className="min-h-4 flex-1" /> : null}
+      {view === "shloka" ? (
+        <Scroll>
+          <ShlokaPanel player={player} />
+        </Scroll>
+      ) : null}
+      {view === "queue" ? (
+        <Scroll>
+          <QueuePanel player={player} onPlay={props.onPlayShloka} />
+        </Scroll>
+      ) : null}
 
-        <Box className="flex flex-row justify-center gap-2" nativeClassName="flex-row justify-center">
-          <Action icon={iconScrollText} label={copy.shloka} selected={shlokaView} onPress={() => setShlokaView((v) => !v)} />
-          <Action icon={iconShare} label={copy.share} onPress={() => props.onShare(player.share)} />
-          {player.item ? <Action icon={iconListPlus} label={copy.save} onPress={() => player.item && props.onSave(player.item)} /> : null}
-          <Action icon={iconBookOpen} label={copy.openText} onPress={props.onOpenText} />
+      <Box className="mt-4 flex-col">
+        <Text className="text-2xl font-bold text-foreground" numberOfLines={2}>
+          {heading}
+        </Text>
+        {player.subtitle && player.subtitle !== heading ? <Text className="mt-0.5 text-base text-muted-foreground">{player.subtitle}</Text> : null}
+      </Box>
+
+      <Box className="mt-4 flex flex-row gap-2" nativeClassName="flex-row">
+        <Chip icon={iconScrollText} label={copy.shloka} selected={view === "shloka"} onPress={() => flip("shloka")} />
+        {player.item ? <Chip icon={iconListPlus} label={copy.save} onPress={() => player.item && props.onSave(player.item)} /> : null}
+        <Chip icon={iconShare} label={copy.share} onPress={() => props.onShare(player.share)} />
+      </Box>
+
+      <Box className="mt-5 flex-col">
+        {full ? (
+          props.renderSeek({ value: props.fullCurrentTime, max: props.fullDuration || 1, fillPct: bar.full.fillPct, label: bar.copy.seek, onChange: props.onSeekFull })
+        ) : (
+          <Box className="my-2.5 h-1 overflow-hidden rounded-full bg-muted">
+            <Box className="h-full bg-foreground" widthPercent={verse ? bar.verse.fillPct : 0} />
+          </Box>
+        )}
+        <Box className="flex flex-row justify-between" nativeClassName="flex-row justify-between">
+          <Text className="text-xs tabular-nums text-muted-foreground">{times?.current ?? ""}</Text>
+          <Text className="text-xs tabular-nums text-muted-foreground">{times?.total ?? ""}</Text>
         </Box>
       </Box>
-    </Sheet>
+
+      <Box className="mt-3 flex flex-row items-center justify-center gap-10" nativeClassName="flex-row items-center justify-center">
+        <RoundButton
+          icon={iconSkipBack}
+          label={verse ? bar.copy.prevVerse : bar.copy.prevTrack}
+          disabled={verse ? !props.hasPrev : !full || !props.hasPrevFull}
+          onPress={verse ? props.onPrev : props.onPrevFull}
+        />
+        <Pressable
+          onPress={toggle}
+          disabled={verse && !bar.verse.hasClip}
+          label={full ? bar.full.toggleLabel : verse ? bar.verse.toggleLabel : bar.idle.title}
+          className="flex size-20 items-center justify-center rounded-full bg-primary"
+          nativeClassName="items-center justify-center"
+        >
+          <Icon node={playing ? iconPause : iconPlay} size={34} tone="onPrimary" filled />
+        </Pressable>
+        <RoundButton
+          icon={iconSkipForward}
+          label={verse ? bar.copy.nextVerse : bar.copy.nextTrack}
+          disabled={verse ? !props.hasNext : !full || !props.hasNextFull}
+          onPress={verse ? props.onNext : props.onNextFull}
+        />
+      </Box>
+
+      {/* The foot: like a music app's "Your queue" handle. */}
+      <Pressable onPress={() => flip("queue")} label={copy.upNext} selected={view === "queue"} className="mt-4 flex flex-col items-center gap-1.5 pb-2 pt-1" nativeClassName="items-center">
+        <Box className="h-1 w-10 rounded-full bg-muted-foreground/40" />
+        <Text className={cn("text-sm font-semibold", view === "queue" ? "text-foreground" : "text-muted-foreground")}>{copy.upNext}</Text>
+      </Pressable>
+    </Box>
   );
 }
 
-/** The verse sounding now, its meaning, then the verses after it (each plays on a tap). */
-function ShlokaPanel({ player, onPlay }: { player: ReturnType<typeof useFullPlayer>; onPlay: (id: number) => void }) {
-  const { current, upcoming, copy } = player;
+/** The verse sounding now; its meaning stays folded until the reader opens it. */
+function ShlokaPanel({ player }: { player: ReturnType<typeof useFullPlayer> }) {
+  const { current, copy } = player;
+  const [meaningOpen, setMeaningOpen] = useState(false);
+  // A new verse starts folded again.
+  useEffect(() => setMeaningOpen(false), [current?.id]);
+  if (!current) return <Text className="mt-4 text-sm text-muted-foreground">{copy.noVerse}</Text>;
   return (
-    <Box className="flex-col gap-3">
-      {current ? (
-        <Box className="flex-col gap-2 rounded-2xl bg-muted/50 p-4">
-          <Text className="text-sm font-semibold text-secondary">{current.label}</Text>
-          <Text className={documentsClasses.verseText}>{current.sanskrit}</Text>
-          {current.meaning ? (
-            <>
-              <Text className="mt-1 text-xs font-semibold uppercase text-muted-foreground">{copy.meaning}</Text>
-              <Text className="text-base leading-relaxed text-foreground">{current.meaning}</Text>
-            </>
-          ) : null}
-        </Box>
-      ) : (
-        <Text className="text-sm text-muted-foreground">{copy.noVerse}</Text>
-      )}
-      {upcoming.length ? <Text className="mt-2 text-sm font-semibold text-foreground">{copy.upNext}</Text> : null}
-      {upcoming.map((v) => (
-        <Pressable key={v.id} onPress={() => onPlay(v.id)} disabled={!v.canPlay} label={v.label} className={cn("flex flex-row gap-3 rounded-xl px-2 py-2", !v.canPlay && "opacity-50")} nativeClassName="flex-row">
-          <Text className="w-12 text-sm font-semibold text-secondary">{v.label}</Text>
-          <Text className="min-w-0 flex-1 font-vedic text-base text-foreground" numberOfLines={2}>
-            {v.sanskrit}
-          </Text>
+    <Box className="mt-4 flex-col gap-3">
+      <Text className="text-sm font-semibold text-secondary">{current.label}</Text>
+      <Text className={documentsClasses.verseText}>{current.sanskrit}</Text>
+      {current.meaning ? (
+        <>
+          <Pressable onPress={() => setMeaningOpen((v) => !v)} label={copy.meaning} selected={meaningOpen} className="flex flex-row items-center gap-1 self-start py-1" nativeClassName="flex-row items-center">
+            <Text className="text-sm font-semibold text-muted-foreground">{copy.meaning}</Text>
+            <Icon node={meaningOpen ? iconChevronUp : iconChevronDown} size={16} tone="muted" />
+          </Pressable>
+          {meaningOpen ? <Text className="text-base leading-relaxed text-foreground">{current.meaning}</Text> : null}
+        </>
+      ) : null}
+    </Box>
+  );
+}
+
+/** The verses after the one sounding; a tap plays one. */
+function QueuePanel({ player, onPlay }: { player: ReturnType<typeof useFullPlayer>; onPlay: (id: number) => void }) {
+  return (
+    <Box className="mt-3 flex-col gap-1">
+      {player.upcoming.map((v) => (
+        <Pressable key={v.id} onPress={() => onPlay(v.id)} disabled={!v.canPlay} label={v.label} className={cn("flex flex-row items-center gap-3 rounded-xl py-2", !v.canPlay && "opacity-50")} nativeClassName="flex-row items-center">
+          <Box className="flex size-12 items-center justify-center rounded-lg bg-ill-brand-blue-pressed" nativeClassName="items-center justify-center">
+            <Icon node={iconListMusic} size={18} tone="onBrand" />
+          </Box>
+          <Box className="min-w-0 flex-1 flex-col">
+            <Text className="text-sm font-semibold text-foreground">{v.label}</Text>
+            <Text className="font-vedic text-sm text-muted-foreground" numberOfLines={1}>
+              {v.sanskrit}
+            </Text>
+          </Box>
         </Pressable>
       ))}
     </Box>
@@ -196,24 +255,66 @@ function ShlokaPanel({ player, onPlay }: { player: ReturnType<typeof useFullPlay
 function RoundButton({ icon, label, disabled, onPress }: { icon: typeof iconPlay; label: string; disabled?: boolean; onPress?: () => void }) {
   const off = disabled || !onPress;
   return (
-    <Pressable onPress={onPress} disabled={off} label={label} className={cn("flex size-12 items-center justify-center rounded-full", off && "opacity-30")} nativeClassName="items-center justify-center">
-      <Icon node={icon} size={26} filled />
+    <Pressable onPress={onPress} disabled={off} label={label} className={cn("flex size-14 items-center justify-center rounded-full", off && "opacity-30")} nativeClassName="items-center justify-center">
+      <Icon node={icon} size={32} filled />
     </Pressable>
   );
 }
 
-function Action({ icon, label, selected, onPress }: { icon: typeof iconPlay; label: string; selected?: boolean; onPress: () => void }) {
+/** A rounded chip under the title, like a music app's Lyrics / Save / Share row. */
+function Chip({ icon, label, selected, onPress }: { icon: typeof iconPlay; label: string; selected?: boolean; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
       label={label}
       selected={selected}
-      className={cn("flex min-w-18 flex-col items-center gap-1 rounded-2xl px-3 py-2", selected ? "bg-secondary/15" : "bg-muted/60")}
-      nativeClassName="items-center"
+      className={cn("flex h-10 flex-row items-center gap-2 rounded-full px-4", selected ? "bg-primary" : "bg-muted")}
+      nativeClassName="flex-row items-center"
     >
-      <Icon node={icon} size={20} tone={selected ? "secondary" : "foreground"} />
-      <Text className={cn("text-xs font-medium", selected ? "text-secondary" : "text-foreground")}>{label}</Text>
+      <Icon node={icon} size={18} tone={selected ? "onPrimary" : "foreground"} />
+      <Text className={cn("text-sm font-semibold", selected ? "text-primary-foreground" : "text-foreground")}>{label}</Text>
     </Pressable>
+  );
+}
+
+export type ShareSheetProps = {
+  /** What to share; the sheet is closed while it is null. */
+  share: { text: string; url: string } | null;
+  onClose: () => void;
+  /** Puts text on the clipboard. */
+  onCopy: (text: string) => Promise<void>;
+  /** The system's share sheet, where there is one. */
+  onShareApps?: (share: { text: string; url: string }) => void;
+};
+
+/** Share: copy the link, copy the verse with its meaning, or hand it to another app. */
+export function ShareSheet({ share, onClose, onCopy, onShareApps }: ShareSheetProps) {
+  const { t } = useLocale();
+  const [copied, setCopied] = useState<"link" | "text" | null>(null);
+  useEffect(() => setCopied(null), [share]);
+  const copy = (what: "link" | "text") => {
+    if (!share) return;
+    void onCopy(what === "link" ? share.url : `${share.text}\n\n${share.url}`).then(
+      () => setCopied(what),
+      () => setCopied(null),
+    );
+  };
+  const row = (key: string, icon: typeof iconPlay, label: string, onPress: () => void, done?: boolean) => (
+    <Pressable key={key} onPress={onPress} label={label} className="flex flex-row items-center gap-4 rounded-xl py-2.5" nativeClassName="flex-row items-center">
+      <Box className="flex size-12 items-center justify-center rounded-full bg-muted" nativeClassName="items-center justify-center">
+        <Icon node={done ? iconCheck : icon} size={20} tone={done ? "success" : "foreground"} />
+      </Box>
+      <Text className="text-base text-foreground">{done ? t("documents.player_copied") : label}</Text>
+    </Pressable>
+  );
+  return (
+    <Sheet open={share != null} onClose={onClose} title={t("documents.player_share")} closeLabel={t("common.done")}>
+      <Box className="flex-col gap-1 pb-4">
+        {row("link", iconCopy, t("documents.share_copy_link"), () => copy("link"), copied === "link")}
+        {row("text", iconScrollText, t("documents.share_copy_text"), () => copy("text"), copied === "text")}
+        {onShareApps && share ? row("apps", iconShare, t("documents.share_other_apps"), () => onShareApps(share)) : null}
+      </Box>
+    </Sheet>
   );
 }
 
