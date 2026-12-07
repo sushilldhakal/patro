@@ -11,7 +11,7 @@ import { useLocale } from "@/lib/i18n";
 import { DEFAULT_PANCHANGA_LOCATION, type PanchangaLocation } from "@/lib/use-panchanga-location";
 import { ProfileForm as Shared } from "@vedic-patro/ui/kit/jyotish";
 import { DateField, TimeField } from "@/components/ui/WheelPickers";
-import { requestLocationPicker, type PlacePick } from "@/lib/menu-request";
+import { LocationPlacesModal } from "@/components/search/LocationPlacesScreen";
 
 export { EMPTY_PROFILE, profileToInput } from "@vedic-patro/features/account";
 
@@ -49,6 +49,7 @@ export function ProfileForm({
   const { lang } = useLocale();
   const [birthLocation, setBirthLocation] = useState<PanchangaLocation>(() => inputToLocation(initial));
   const saved = useSavedPlaces();
+  const [placesOpen, setPlacesOpen] = useState(false);
   return (
     <Shared
       initial={initial}
@@ -66,12 +67,16 @@ export function ProfileForm({
           onLocationChange={() => {}}
           open={false}
           onOpenChange={(next) => {
-            if (!next) return;
-            requestLocationPicker(((loc) => {
-              const picked = loc as PanchangaLocation;
-              setBirthLocation(picked);
-              onSelectLabel(picked.label, picked.params.lat, picked.params.lon, picked.params.timezone);
-            }) satisfies PlacePick);
+            if (next) setPlacesOpen(true);
+          }}
+        />
+        {/* Its own modal: the form sits in a sheet, and the app's picker page would open underneath it. */}
+        <LocationPlacesModal
+          open={placesOpen}
+          onClose={() => setPlacesOpen(false)}
+          onPick={(picked) => {
+            setBirthLocation(picked);
+            onSelectLabel(picked.label, picked.params.lat, picked.params.lon, picked.params.timezone);
           }}
         />
         {/* The reader's saved places (device, and the account when signed in): one tap fills the birth place. */}
@@ -85,7 +90,7 @@ export function ProfileForm({
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
                   onPress={() => {
-                    const picked = { label: p.label, params: p.params } as PanchangaLocation;
+                    const picked: PanchangaLocation = { label: p.label, params: p.params };
                     setBirthLocation(picked);
                     onSelectLabel(p.label, p.params.lat, p.params.lon, p.params.timezone);
                   }}

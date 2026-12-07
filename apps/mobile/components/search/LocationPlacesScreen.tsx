@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Dimensions } from "react-native";
+import { Dimensions, Modal } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { ThemeScope } from "@/lib/theme-context";
 import { router } from "expo-router";
 import { SidebarDrawer } from "@/components/AppHeader";
 import { isLargeScreenSize } from "@/lib/responsive";
@@ -54,6 +56,20 @@ export function LocationPlacesPanelHost() {
     <SidebarDrawer visible={visible} onClose={close} onDismissed={dismissed}>
       {request ? <Picker onClose={close} onPick={request.onPick} /> : null}
     </SidebarDrawer>
+  );
+}
+
+/**
+ * The same picker in its own full-screen modal, for a caller that is itself in a sheet (the profile form): a sheet is
+ * a native modal, and a pushed page (app/places) or the sidebar would open underneath it.
+ */
+export function LocationPlacesModal({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: PlacePick }) {
+  return (
+    <Modal visible={open} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <ThemeScope style={{ flex: 1 }}>{open ? <Picker onClose={onClose} onPick={onPick} /> : null}</ThemeScope>
+      </GestureHandlerRootView>
+    </Modal>
   );
 }
 
