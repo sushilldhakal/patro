@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { usePanchangaLocation } from "@/components/panchanga/use-panchanga-location";
 import { useCalendarEra } from "@/hooks/use-calendar-era";
 import { useLocale } from "@/i18n/locale";
-import { NAV_ICONS } from "@/lib/nav-icons";
+import { HUB_ICONS, NAV_ICONS } from "@/lib/nav-icons";
 import { HUBS, hubLinkSearch, joinedPageOf, type Hub } from "@/lib/nav-hubs";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { navMenuClasses as nav } from "@vedic-patro/design-tokens/classes/shell/nav-menu-classes";
@@ -45,7 +45,7 @@ export function HubPanel({ hub, header = true }: PanelProps) {
             <h3 className={nav.hubSectionTitle}>{t(section.titleKey)}</h3>
             <div className={nav.hubGrid}>
               {section.links.map((link) => {
-                const Icon = NAV_ICONS[link.icon];
+                const Icon = HUB_ICONS[link.icon];
                 return (
                   <Link
                     key={link.href}
@@ -90,7 +90,7 @@ export function JoinedPageTabs({ className }: { className?: string }) {
     <div role="tablist" aria-label={t(page.labelKey)} className={cn(nav.joinedTabs, className)}>
       {page.tabs.map((tab) => {
         const on = tab.href === pathname;
-        const Icon = NAV_ICONS[tab.icon];
+        const Icon = HUB_ICONS[tab.icon];
         return (
           <Link
             key={tab.href}

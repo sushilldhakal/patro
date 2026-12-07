@@ -47,7 +47,7 @@ export interface DocumentSummary {
 
 /** One book's commentary on a verse, in Nepali and English. */
 export interface ShlokaCommentary {
-  /** "ranganatha" | "pandey" | "kapileshwar" | "mishra" | "padya" (a Nepali verse rendering) */
+  /** "ranganatha" | "pandey" | "kapileshwar" | "mishra" | "padya" (a Nepali verse rendering) | "shankara" (Shankara's bhashya) | "ramatirtha" | "shankarananda" | "narayana" (their Dipikas) */
   key: string;
   ne?: string | null;
   en?: string | null;

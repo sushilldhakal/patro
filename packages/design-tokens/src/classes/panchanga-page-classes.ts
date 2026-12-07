@@ -215,7 +215,7 @@ export const panchangaPageClasses = {
     backLink: "text-sm",
     backLinkFooter: "mt-6",
     backLinkText: "font-semibold text-secondary",
-    shellMain: "mx-auto max-w-page-wide px-4 py-8",
+    shellMain: "mx-auto max-w-page-wide px-4 pt-3 pb-8 md:pt-8",
     shellRow: "items-start gap-6",
     shellContent: "min-w-0 flex-1 overflow-x-hidden",
     shellAppLinks: "mt-3 rounded-xl border border-border bg-card p-3",

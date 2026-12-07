@@ -26,6 +26,10 @@ const COMMENTARY_TITLE = {
   kapileshwar: "documents.commentary_kapileshwar",
   mishra: "documents.commentary_mishra",
   padya: "documents.commentary_padya",
+  shankara: "documents.commentary_shankara",
+  ramatirtha: "documents.commentary_ramatirtha",
+  shankarananda: "documents.commentary_shankarananda",
+  narayana: "documents.commentary_narayana",
 } as const;
 
 /** A verse with no clip of its own plays from its timestamp in the document's full recording. */

@@ -6,7 +6,7 @@ import {
   type CSSProperties,
   type TouchEvent,
 } from "react";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   Check,
   ChevronDown,
@@ -1046,3 +1046,56 @@ export function Weather() {
 }
 
 export default Weather;
+
+/**
+ * `/places`: the saved places (the weather page's list, same cards and search), as the app's place picker.
+ * Here a place is chosen for the whole site: picking a card, making one primary, or adding one from search.
+ */
+export function Places() {
+  const router = useRouter();
+  const { location, setLocation } = usePanchangaLocation();
+  const page = useWeatherPage({ location, locate: locateDevice, storage: PLACES_STORAGE });
+  const { places } = page;
+  useRouteLoading(false);
+
+  const close = () => (window.history.length > 1 ? router.history.back() : void router.navigate({ to: "/" }));
+  const choose = (p: WeatherPage["places"]["pages"][number] | undefined) => {
+    if (p) setLocation({ label: p.location.label || p.name, params: p.location.params });
+  };
+  // Open on arrival; closing the list (open → closed) leaves the page.
+  const { listOpen, setListOpen } = places;
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (listOpen) wasOpen.current = true;
+    else if (wasOpen.current) close();
+    else setListOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listOpen]);
+
+  const picked = useRef<PanchangaLocation | null>(null);
+  const pickerPage: WeatherPage = {
+    ...page,
+    places: {
+      ...places,
+      select: (i) => choose(places.pages[i]),
+      makePrimary: (id) => {
+        places.makePrimary(id);
+        choose(places.pages.find((x) => x.id === id));
+      },
+      pick: (next) => {
+        picked.current = next;
+        places.pick(next);
+      },
+      confirm: (primary) => {
+        places.confirm(primary);
+        if (picked.current) setLocation(picked.current);
+      },
+    },
+  };
+
+  return (
+    <PageShell showRelatedLinks={false}>
+      <PlacesDialogs page={pickerPage} location={location} />
+    </PageShell>
+  );
+}

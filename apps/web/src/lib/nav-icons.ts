@@ -5,6 +5,9 @@
  */
 import type { LucideIcon } from "lucide-react";
 import {
+  Calendar,
+  ChartColumn,
+  MapPin,
   ScrollText,
   Bell,
   Contrast,
@@ -129,6 +132,14 @@ export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   "leaf": Leaf,
   "timer": Timer,
   "chevron-right": ChevronRight,
+};
+
+/** Hub cards for pages only the hubs link to (the app draws these with its own icons). */
+export const HUB_ICONS: Record<NavIconName | "map-pin" | "calendar" | "chart-column", LucideIcon> = {
+  ...NAV_ICONS,
+  "map-pin": MapPin,
+  calendar: Calendar,
+  "chart-column": ChartColumn,
 };
 
 /** The icon a feature is shown with (same as in the app). */

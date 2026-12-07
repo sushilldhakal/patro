@@ -21,7 +21,7 @@ export function PageShell({ children, className, showRelatedLinks = true }: Prop
 
   if (inShell) {
     return (
-      <div className={cn("min-w-0 max-w-full space-y-8 overflow-x-hidden", className)}>
+      <div className={cn("min-w-0 max-w-full space-y-6 overflow-x-hidden md:space-y-8", className)}>
         {children}
         {showRelatedLinks ? <RelatedPageLinks /> : null}
       </div>

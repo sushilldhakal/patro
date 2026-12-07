@@ -5,11 +5,11 @@ import type { CalendarEra } from "@/lib/patro-era";
 import { patroRouteLinkSearch, type PatroDayLinkBrowse } from "@/lib/url-state";
 
 /**
- * The website's copy of the app's page categories (apps/mobile/lib/nav-hubs.ts + joined-pages.ts),
- * with website addresses. Pages the website does not have (market, places, my events) are left out.
+ * The website's copy of the app's page categories (apps/mobile/lib/nav-hubs.ts + joined-pages.ts):
+ * the same cards in the same order, with website addresses. Keep the two in step.
  */
 export type HubId = "panchanga" | "jyotish" | "tools";
-export type HubLink = { href: string; labelKey: string; icon: NavIconName };
+export type HubLink = { href: string; labelKey: string; icon: NavIconName | "map-pin" | "calendar" | "chart-column" };
 export type HubSection = { id: string; titleKey: string; links: HubLink[] };
 export type Hub = { id: HubId; href: string; titleKey: string; tabKey: string; icon: NavIconName; sections: HubSection[] };
 
@@ -113,23 +113,22 @@ export const HUBS: readonly Hub[] = [
           { href: "/dainikkranti", labelKey: "nav.dainikkranti", icon: "moon" },
         ],
       },
-      { id: "elements", titleKey: "ui.more.panchanga_elements", links: elementLinks(SPAN_ICONS) },
+      {
+        id: "elements",
+        titleKey: "ui.more.panchanga_elements",
+        links: [...elementLinks(SPAN_ICONS), { href: "/suryakranti", labelKey: "ui.mobile_drawer_nav.sun_times", icon: "sunrise" }],
+      },
       {
         id: "calendar",
         titleKey: "ui.hubs.calendar_cycles",
         links: [
           { href: "/panchanga/year", labelKey: "ui.sitemap_routes.year_wheel", icon: "chart-pie" },
-          { href: "/suryakranti", labelKey: "ui.mobile_drawer_nav.sun_times", icon: "sunrise" },
           { href: "/adhik-maas", labelKey: "adhik_page.malamas", icon: "calendar-plus" },
-          { href: "/ritu", labelKey: "sidebar_nav.items.ritu.label", icon: "leaf" },
-          { href: "/brahma-mana", labelKey: "sidebar_nav.items.brahma-mana.label", icon: "hourglass" },
-          { href: "/converter", labelKey: "nav.converter", icon: "calendar-sync" },
+          { href: "/holidays", labelKey: "ui.sitemap_routes.holidays", icon: "calendar-heart" },
+          { href: "/gochar", labelKey: "ui.gochar.gochar", icon: "route" },
+          { href: "/aakash-gochar", labelKey: "sidebar_nav.items.aakash-gochar.label", icon: "orbit" },
+          { href: ECLIPSE_PAGE.href, labelKey: ECLIPSE_PAGE.labelKey, icon: "eclipse" },
         ],
-      },
-      {
-        id: "festivals",
-        titleKey: "ui.hubs.holidays_festivals",
-        links: [{ href: "/holidays", labelKey: "ui.sitemap_routes.holidays", icon: "calendar-heart" }],
       },
     ],
   },
@@ -156,27 +155,19 @@ export const HUBS: readonly Hub[] = [
           { href: "/abhijit-muhurta", labelKey: "ui.sitemap_routes.abhijit", icon: "timer" },
           ...elementLinks(TABLE_ICONS),
           { href: "/panchak-patro", labelKey: "ui.sitemap_routes.panchak", icon: "calendar-x" },
+          { href: "/shanti-vidhi", labelKey: "nav.shanti_vidhi", icon: "flower-2" },
         ],
       },
       {
         id: "sait",
         titleKey: "ui.more.ceremony_muhurta",
         links: [
+          { href: "/sait", labelKey: "panchanga.tabs.sait", icon: "calendar-heart" },
           ...SITEMAP_SAIT_CATEGORIES.filter((id) => !isJoinedAway(saitHref(id))).map((id) => ({
             href: saitHref(id),
             labelKey: joinedLabelKey(saitHref(id)) ?? `sait.categories.${id}`,
             icon: SAIT_ICONS[id] ?? "calendar-heart",
           })),
-          { href: "/shanti-vidhi", labelKey: "nav.shanti_vidhi", icon: "flower-2" },
-        ],
-      },
-      {
-        id: "graha",
-        titleKey: "sidebar_nav.sections.graha.title",
-        links: [
-          { href: "/gochar", labelKey: "ui.gochar.gochar", icon: "route" },
-          { href: "/aakash-gochar", labelKey: "sidebar_nav.items.aakash-gochar.label", icon: "orbit" },
-          { href: ECLIPSE_PAGE.href, labelKey: ECLIPSE_PAGE.labelKey, icon: "eclipse" },
         ],
       },
     ],
@@ -193,7 +184,12 @@ export const HUBS: readonly Hub[] = [
         titleKey: "ui.hubs.daily",
         links: [
           { href: "/weather", labelKey: "sidebar_nav.items.weather.label", icon: "cloud-sun" },
+          { href: "/places", labelKey: "ui.settings.saved_places", icon: "map-pin" },
+          { href: "/account/events", labelKey: "ui.hubs.my_events", icon: "calendar" },
           { href: "/banshabali", labelKey: "nav.banshabali", icon: "network" },
+          { href: "/converter", labelKey: "nav.converter", icon: "calendar-sync" },
+          { href: "/market", labelKey: "market.title", icon: "chart-column" },
+          { href: "/watchlist", labelKey: "market.watchlist", icon: "star" },
         ],
       },
       {
@@ -203,17 +199,11 @@ export const HUBS: readonly Hub[] = [
           { href: "/news", labelKey: "sidebar_nav.items.news.label", icon: "newspaper" },
           { href: "/documents", labelKey: "nav.documents", icon: "book-marked" },
           { href: "/learn", labelKey: "nav.learn", icon: "book-open" },
+          { href: "/ritu", labelKey: "sidebar_nav.items.ritu.label", icon: "leaf" },
+          { href: "/brahma-mana", labelKey: "sidebar_nav.items.brahma-mana.label", icon: "hourglass" },
           { href: "/vastu", labelKey: "nav.vastu", icon: "compass" },
           { href: "/yantra", labelKey: "nav.yantra", icon: "triangle" },
           { href: "/panchanga/avakahada-chakra", labelKey: "ui.mobile_drawer_nav.avakahada", icon: "grid-3x3" },
-        ],
-      },
-      {
-        id: "more",
-        titleKey: "ui.more.more",
-        links: [
-          { href: "/more", labelKey: "ui.hubs.all_pages", icon: "ellipsis" },
-          { href: "/account", labelKey: "ui.common.account", icon: "user" },
         ],
       },
     ],
@@ -249,8 +239,11 @@ const NO_SEARCH = new Set([
   "/shanti-vidhi",
   "/aakash-gochar",
   "/panchanga/avakahada-chakra",
-  "/more",
-  "/account",
+  "/sait",
+  "/places",
+  "/account/events",
+  "/market",
+  "/watchlist",
 ]);
 
 /** The search a hub link carries: the reader's place, and the day/month/year being browsed where the page has one. */
