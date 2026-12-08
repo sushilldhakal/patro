@@ -9,10 +9,12 @@ import type { PlaybackBarProps, PlaybackSeekArgs } from "../jyotish/contract";
 import { iconBookOpen, iconCheck, iconChevronDown, iconChevronUp, iconHeadphones, iconListMusic, iconPause, iconPlay, iconPlus, iconScrollText, iconSkipBack, iconSkipForward } from "../jyotish/icons";
 import { iconCopy, iconListPlus, iconShare, iconTrash } from "./icons";
 
-/** What the platform frame hands the player: the part a drag pulls down, and a scrolling area. */
+/** What the platform frame hands the player: the part a drag pulls down, a scrolling area, and the
+ *  wrapper of the item that area brings into view (the verse sounding now). */
 export type PlayerSlots = {
   DragArea: ComponentType<{ children: ReactNode }>;
   Scroll: ComponentType<{ children: ReactNode }>;
+  Focus: ComponentType<{ children: ReactNode }>;
 };
 
 /** The frame each platform draws (native/PlayerShell, web/PlayerShell): the whole screen, sliding with the finger. */
@@ -138,7 +140,7 @@ export function FullPlayer(props: FullPlayerProps) {
       {view === "art" ? <Box className="min-h-4 flex-1" /> : null}
       {view === "shloka" ? (
         <Scroll>
-          <ShlokaPanel player={player} />
+          <ShlokaPanel player={player} Focus={props.slots.Focus} onPlay={props.onPlayShloka} />
         </Scroll>
       ) : null}
       {view === "queue" ? (
@@ -168,8 +170,8 @@ export function FullPlayer(props: FullPlayerProps) {
             <Box className="h-full bg-foreground" widthPercent={verse ? bar.verse.fillPct : 0} />
           </Box>
         )}
-        {/* The gap keeps the times clear of the iOS slider's thumb, which stands taller than its track. */}
-        <Box className="mt-1.5 flex flex-row justify-between" nativeClassName="mt-3.5 flex-row justify-between">
+        {/* With the slider, a gap keeps the times clear of the iOS thumb, which stands taller than its track. */}
+        <Box className={cn("flex flex-row justify-between", full && "mt-1.5")} nativeClassName={cn("flex-row justify-between", full && "mt-3.5")}>
           <Text className="text-xs tabular-nums text-muted-foreground">{times?.current ?? ""}</Text>
           <Text className="text-xs tabular-nums text-muted-foreground">{times?.total ?? ""}</Text>
         </Box>
@@ -209,25 +211,47 @@ export function FullPlayer(props: FullPlayerProps) {
 }
 
 /** The verse sounding now; its meaning stays folded until the reader opens it. */
-function ShlokaPanel({ player }: { player: ReturnType<typeof useFullPlayer> }) {
-  const { current, copy } = player;
-  const [meaningOpen, setMeaningOpen] = useState(false);
-  // A new verse starts folded again.
-  useEffect(() => setMeaningOpen(false), [current?.id]);
-  if (!current) return <Text className="mt-4 text-sm text-muted-foreground">{copy.noVerse}</Text>;
+/** Every verse of the recording, the one sounding marked and kept in view; a tap on another plays it. */
+function ShlokaPanel({ player, Focus, onPlay }: { player: ReturnType<typeof useFullPlayer>; Focus: PlayerSlots["Focus"]; onPlay: (id: number) => void }) {
+  const { current, verses, copy } = player;
+  // Meanings stay folded until asked for, one verse at a time or several.
+  const [openMeanings, setOpenMeanings] = useState<ReadonlySet<number>>(() => new Set());
+  const toggle = (id: number) =>
+    setOpenMeanings((was) => {
+      const next = new Set(was);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   return (
-    <Box className="mt-4 flex-col gap-3">
-      <Text className="text-sm font-semibold text-secondary">{current.label}</Text>
-      <Text className={documentsClasses.verseText}>{current.sanskrit}</Text>
-      {current.meaning ? (
-        <>
-          <Pressable onPress={() => setMeaningOpen((v) => !v)} label={copy.meaning} selected={meaningOpen} className="flex flex-row items-center gap-1 self-start py-1" nativeClassName="flex-row items-center">
-            <Text className="text-sm font-semibold text-muted-foreground">{copy.meaning}</Text>
-            <Icon node={meaningOpen ? iconChevronUp : iconChevronDown} size={16} tone="muted" />
-          </Pressable>
-          {meaningOpen ? <Text className="text-base leading-relaxed text-foreground">{current.meaning}</Text> : null}
-        </>
-      ) : null}
+    <Box className="mt-4 flex-col gap-2">
+      {current ? null : <Text className="text-sm text-muted-foreground">{copy.noVerse}</Text>}
+      {verses.map((v) => {
+        const now = v.id === current?.id;
+        const open = openMeanings.has(v.id);
+        const body = (
+          <Box className={cn("flex-col gap-2 rounded-2xl p-3", now && "bg-muted")}>
+            <Box className="flex flex-row items-center gap-2" nativeClassName="flex-row items-center">
+              <Text className={cn("min-w-0 flex-1 text-sm font-semibold", now ? "text-primary" : "text-secondary")}>{v.label}</Text>
+              {now ? null : (
+                <Pressable onPress={() => onPlay(v.id)} disabled={!v.canPlay} label={`${v.label} · ${copy.playVerse}`} className={cn("flex size-9 items-center justify-center rounded-full", !v.canPlay && "opacity-30")} nativeClassName="items-center justify-center">
+                  <Icon node={iconPlay} size={18} filled />
+                </Pressable>
+              )}
+            </Box>
+            <Text className={cn(documentsClasses.verseText, !now && "text-muted-foreground")}>{v.sanskrit}</Text>
+            {v.meaning ? (
+              <>
+                <Pressable onPress={() => toggle(v.id)} label={copy.meaning} selected={open} className="flex flex-row items-center gap-1 self-start py-1" nativeClassName="flex-row items-center">
+                  <Text className="text-sm font-semibold text-muted-foreground">{copy.meaning}</Text>
+                  <Icon node={open ? iconChevronUp : iconChevronDown} size={16} tone="muted" />
+                </Pressable>
+                {open ? <Text className="text-base leading-relaxed text-foreground">{v.meaning}</Text> : null}
+              </>
+            ) : null}
+          </Box>
+        );
+        return now ? <Focus key={v.id}>{body}</Focus> : <Box key={v.id}>{body}</Box>;
+      })}
     </Box>
   );
 }

@@ -13,7 +13,7 @@ export function Input({ value, onChange, onSubmit, placeholder, type = "text", m
       autoFocus={autoFocus}
       multiline={multiline}
       secureTextEntry={type === "password"}
-      keyboardType={type === "email" ? "email-address" : type === "number" ? "numeric" : "default"}
+      keyboardType={type === "email" ? "email-address" : type === "number" ? "numeric" : type === "digits" ? "number-pad" : "default"}
       autoCapitalize={type === "text" || type === "search" ? undefined : "none"}
       returnKeyType={type === "search" ? "search" : undefined}
       accessibilityLabel={label}

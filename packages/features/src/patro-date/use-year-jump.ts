@@ -8,7 +8,7 @@ import type { Era } from "@vedic-patro/domain/calendar/era";
 import { toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
 import { maxBrowseYearForEra } from "@vedic-patro/domain/calendar/patro-year-axis";
 import { useLocale } from "@vedic-patro/i18n/react";
-import { parseYearInput, shiftYearPage, yearPageStart, yearPageYears } from "./calendar-header-model";
+import { digitsToLatin, parseYearInput, shiftYearPage, yearPageStart, yearPageYears } from "./calendar-header-model";
 
 export function useYearJump({ era, year, onApply }: { era: Era; year: number; onApply: (year: number) => void }) {
   const { t, lang } = useLocale();
@@ -34,8 +34,10 @@ export function useYearJump({ era, year, onApply }: { era: Era; year: number; on
     input: {
       value: draft,
       invalid,
+      // Only digits, in the reader's digit set: a Latin "50" typed after "२०" reads "२०५०".
       onChange: (text: string) => {
-        setDraft(text);
+        const typed = digitsToLatin(text);
+        setDraft(typed ? toNepaliDigits(typed, lang) : "");
         setInvalid(false);
       },
       commit: () => {

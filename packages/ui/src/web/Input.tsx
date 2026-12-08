@@ -15,7 +15,8 @@ export function Input({ value, onChange, onSubmit, placeholder, type = "text", m
   return (
     <input
       {...common}
-      type={type}
+      type={type === "digits" ? "text" : type}
+      inputMode={type === "digits" ? "numeric" : undefined}
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={onSubmit ? (e) => e.key === "Enter" && onSubmit() : undefined}
     />

@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ComponentRef } from "react";
 import { Animated, Easing, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Reanimated, { interpolate, useAnimatedStyle, withSpring } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { openFullPlayer } from "@vedic-patro/features/documents";
-import { OPEN_SPRING, SNAP_FRACTION, SNAP_VELOCITY, playerProgress } from "../../player/native/progress";
+import { OPEN_SPRING, SNAP_FRACTION, SNAP_VELOCITY, playerFrom, playerProgress } from "../../player/native/progress";
 import { DURATION, useReducedMotionPref } from "@vedic-patro/ui/motion";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
@@ -146,12 +146,19 @@ function Dock({
  */
 function PullUp({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
   const { height } = useWindowDimensions();
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  // The player grows from the bar's top edge, so the bar's place on screen is noted for it.
+  const measure = () => ref.current?.measureInWindow((_x, y) => playerFrom.set(y));
   const pan = Gesture.Pan()
     .enabled(enabled)
     .activeOffsetY([-8, 8])
     .failOffsetX([-20, 20])
+    .onBegin(() => {
+      scheduleOnRN(measure);
+    })
     .onUpdate((e) => {
-      playerProgress.set(Math.min(1, Math.max(0, -e.translationY / height)));
+      // The panel's top edge stays under the finger: the whole way up is the bar's height from the top.
+      playerProgress.set(Math.min(1, Math.max(0, -e.translationY / (playerFrom.get() || height))));
     })
     .onEnd((e) => {
       if (-e.translationY > height * SNAP_FRACTION || e.velocityY < -SNAP_VELOCITY) {
@@ -166,7 +173,9 @@ function PullUp({ enabled, children }: { enabled: boolean; children: React.React
   return (
     <Reanimated.View style={fade}>
       <GestureDetector gesture={pan}>
-        <View style={{ width: "100%" }}>{children}</View>
+        <View ref={ref} onLayout={measure} style={{ width: "100%" }}>
+          {children}
+        </View>
       </GestureDetector>
     </Reanimated.View>
   );

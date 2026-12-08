@@ -1,4 +1,4 @@
 export { FullPlayer, SavePlaylistSheet, PlaylistsView, ShareSheet } from "../Player";
 export type { FullPlayerProps, SavePlaylistSheetProps, PlaylistsViewProps, PlayerShellProps, PlayerSlots, ShareSheetProps } from "../Player";
 export { PlayerShell } from "./PlayerShell";
-export { playerProgress } from "./progress";
+export { playerFrom, playerProgress } from "./progress";

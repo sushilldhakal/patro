@@ -115,7 +115,8 @@ export type TextProps = StyleProps & {
 
 // ─── Input ───────────────────────────────────────────────────────────────────
 
-export type InputType = "text" | "search" | "email" | "password" | "number";
+/** `digits`: whole numbers typed on a number pad (the app) or the numeric keyboard (the web); Devanagari digits still allowed. */
+export type InputType = "text" | "search" | "email" | "password" | "number" | "digits";
 
 /** `<input>` / `<textarea>` on the website, `TextInput` in the app. Controlled. */
 export type InputProps = StyleProps & {

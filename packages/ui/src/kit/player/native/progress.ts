@@ -5,6 +5,9 @@ import { Easing, makeMutable } from "react-native-reanimated";
  * (kit/jyotish PlaybackBar) and the player's own drag both write it, so the panel follows the finger.
  */
 export const playerProgress = makeMutable(0);
+/** Where the mini bar's top edge is on screen (0 until it is measured): the player grows up from
+ *  there, so it reads as the bar stretching into the whole screen. */
+export const playerFrom = makeMutable(0);
 
 /** Up: a spring that settles without overshoot. Down: a short ease. */
 export const OPEN_SPRING = { duration: 420, dampingRatio: 1 } as const;

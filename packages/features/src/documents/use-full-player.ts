@@ -1,6 +1,6 @@
 /**
  * The full player (the mini bar pulled up), shared by the app and the website: which verse is
- * sounding, the verses after it ("Up next"), the Shloka panel's text, what Share sends and what
+ * sounding, the verses after it ("Up next"), the Shloka panel's verses, what Share sends and what
  * Save puts in a playlist. Each app binds its own audio engine and draws it with the kit's FullPlayer.
  */
 import { useSyncExternalStore } from "react";
@@ -109,6 +109,8 @@ export function useFullPlayer({
     subtitle,
     current: current ? view(current) : null,
     upcoming: upcoming.map(view),
+    /** The Shloka panel's list: every verse of the page (a sukta file: that sukta's), the one sounding marked. */
+    verses: (at >= 0 ? shlokas : pool).map(view),
     /** What Save adds: this verse while verses play one by one, else the whole chapter. */
     item,
     share: { text: shareText, url },
@@ -120,6 +122,7 @@ export function useFullPlayer({
       save: t("documents.player_save"),
       openText: t("documents.open_player"),
       noVerse: t("documents.player_no_verse"),
+      playVerse: t("documents.play_verse"),
       meaning: t("documents.meaning"),
     },
   };

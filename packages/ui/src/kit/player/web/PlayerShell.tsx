@@ -4,6 +4,20 @@ import type { PlayerShellProps, PlayerSlots } from "../Player";
 
 const MOVE_MS = 320;
 
+/** Brings the verse sounding now to the top of the scrolling area (which is its offset parent). */
+function Focus({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    const el = ref.current;
+    const box = el?.offsetParent;
+    if (!el || !(box instanceof HTMLElement)) return;
+    box.scrollTo({ top: Math.max(0, el.offsetTop - 8), behavior: first.current ? "auto" : "smooth" });
+    first.current = false;
+  }, []);
+  return <div ref={ref}>{children}</div>;
+}
+
 /**
  * The full player's frame on the website: the whole window, sliding up from the mini bar and back
  * down; a drag down on its top half follows the pointer and closes it past a fifth of the window.
@@ -64,7 +78,8 @@ export function PlayerShell({ open, onClose, children }: PlayerShellProps) {
           {inner}
         </div>
       ),
-      Scroll: ({ children: inner }: { children: ReactNode }) => <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{inner}</div>,
+      Scroll: ({ children: inner }: { children: ReactNode }) => <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">{inner}</div>,
+      Focus,
     }),
     [onClose],
   );
