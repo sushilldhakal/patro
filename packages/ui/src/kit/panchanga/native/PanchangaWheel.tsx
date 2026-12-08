@@ -837,7 +837,11 @@ function WheelBody({
         pointerEvents="none"
         onLayout={(e) => {
           const h = Math.ceil(e.nativeEvent.layout.height);
-          setHeaderHs((prev) => (prev[fullscreen ? "full" : "inline"] === h ? prev : { ...prev, [fullscreen ? "full" : "inline"]: h }));
+          const key = fullscreen ? "full" : "inline";
+          // While the year plays, the text wraps to 1–3 lines day to day and the wheel (sized below it)
+          // shook up and down: during playback the space above it only grows.
+          const playing = (yearScrub?.direction ?? 0) !== 0;
+          setHeaderHs((prev) => (prev[key] === h || (playing && h < prev[key]) ? prev : { ...prev, [key]: h }));
         }}
         style={{
           position: "absolute",
