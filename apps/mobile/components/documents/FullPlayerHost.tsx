@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SeekSlider } from "@/components/documents/PlaybackBar";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useAudioEngine, useAudioSession } from "@/lib/documents/document-audio-session";
-import { requestSignIn } from "@/lib/menu-request";
+import { requestSignInAfterSheet } from "@/lib/menu-request";
 import { appPath } from "@/lib/routes";
 import { useThemeColors } from "@/lib/theme-context";
 
@@ -84,7 +84,7 @@ export function FullPlayerHost() {
         signedIn={isAuthenticated}
         onSignIn={() => {
           setSaving(null);
-          requestSignIn();
+          requestSignInAfterSheet();
         }}
       />
     </>

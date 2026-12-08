@@ -13,7 +13,7 @@ import { Text } from "@/components/ui/Text";
 import { IosMonthGrid, TimeWheel } from "@vedic-patro/ui/kit/events";
 import { listProfiles } from "@/lib/auth/client";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { requestSignIn } from "@/lib/menu-request";
+import { requestSignInAfterSheet } from "@/lib/menu-request";
 import {
   createEvent,
   deleteEvent,
@@ -552,7 +552,7 @@ export function EventForm({ initialKind, onClose, onSaved, editing, slot, initia
         </Group>
       ) : (
         <Group>
-          <Row label={t("events.invitees")} value={t("events.invitee_guest")} onPress={() => { onClose(); requestSignIn(); }} chevron />
+          <Row label={t("events.invitees")} value={t("events.invitee_guest")} onPress={() => { onClose(); requestSignInAfterSheet(); }} chevron />
           <Text className="pb-3 text-caption text-muted-foreground" style={nepaliTextStyle(12)}>{t("events.guest_note")}</Text>
         </Group>
       )}

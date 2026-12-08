@@ -26,6 +26,15 @@ export function requestSignIn() {
   signInListeners.forEach((open) => open());
 }
 
+/**
+ * Sign-in from inside a sheet that is closing: iOS drops (and can hang on) a dialog presented while
+ * another one is still being dismissed, so this waits out the sheet's exit first.
+ * shortcut: fixed delay longer than the Sheet's 200 ms exit; switch to an on-closed callback if Sheet gets one.
+ */
+export function requestSignInAfterSheet() {
+  setTimeout(requestSignIn, 350);
+}
+
 export function useSignInRequest(onOpen: () => void) {
   useEffect(() => {
     signInListeners.add(onOpen);
