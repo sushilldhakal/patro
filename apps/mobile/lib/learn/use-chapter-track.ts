@@ -3,9 +3,9 @@
  * narration and `AppState` for "the app was backgrounded". The clock itself is
  * shared with the website — see `@vedic-patro/features/learn` `useChapterTrack`.
  *
- * No recording exists yet for any chapter on either platform (see web's
- * `public/learn/audio/README.md`), so today every chapter takes the timer
- * path — but the audio path is real and wired up for the day one is dropped in.
+ * Only the Day chapters have recordings so far (web's `public/learn/audio`);
+ * every other chapter, and any recording that fails to load or start, takes
+ * the timer path.
  */
 
 import { AppState } from "react-native";
@@ -34,40 +34,81 @@ function audioPlayerEvents(player: AudioPlayer): {
   return player;
 }
 
+/* A recording that hasn't loaded (or started moving) by then is treated as
+   missing, so the chapter runs on its own timer instead of freezing at 00:00. */
+const LOAD_TIMEOUT_MS = 8000;
+const START_TIMEOUT_MS = 4000;
+
 function createAudio(): ChapterAudio {
   const player = createAudioPlayer(null, { updateInterval: 100 });
-  let onReady: (() => void) | null = null;
+  let events: Parameters<ChapterAudio["subscribe"]>[0] | null = null;
+  let loading: ReturnType<typeof setTimeout> | null = null;
+  let ready = false;
+  const clearLoading = () => {
+    if (loading) clearTimeout(loading);
+    loading = null;
+  };
   return {
     load: (src) => {
+      clearLoading();
+      ready = false;
       if (!src) return;
       player.replace(src);
-      onReady?.();
+      /* Ready is reported from `playbackStatusUpdate` once `isLoaded` — not here,
+         where AVPlayer has only been handed a URL. */
+      loading = setTimeout(() => {
+        loading = null;
+        if (!ready) events?.onError();
+      }, LOAD_TIMEOUT_MS);
     },
-    play: async (from) => {
-      await player.seekTo(from);
+    play: (from) => {
+      void player.seekTo(from);
       player.play();
+      /* Reject (→ timer fallback) if the position never moves. */
+      return new Promise<void>((resolve, reject) => {
+        const startedAt = player.currentTime;
+        const deadline = Date.now() + START_TIMEOUT_MS;
+        const check = () => {
+          if (player.playing && player.currentTime !== startedAt) return resolve();
+          if (Date.now() > deadline) {
+            player.pause();
+            return reject(new Error("narration did not start"));
+          }
+          setTimeout(check, 200);
+        };
+        check();
+      });
     },
     pause: () => player.pause(),
     seek: (s) => {
       void player.seekTo(s);
     },
-    /* Pushed through `playbackStatusUpdate` instead of polled. */
-    currentTime: () => null,
+    /* Polled every frame once loaded; `playbackStatusUpdate` alone is ~10Hz. */
+    currentTime: () => (player.isLoaded ? player.currentTime : null),
     setVolume: (v) => {
       player.volume = v;
     },
-    subscribe: (events) => {
-      onReady = events.onReady;
+    subscribe: (next) => {
+      events = next;
       const sub = audioPlayerEvents(player).addListener("playbackStatusUpdate", (status: AudioStatus) => {
-        events.onTime(status.currentTime);
-        if (status.didJustFinish) events.onEnded();
+        if (status.isLoaded && !ready) {
+          ready = true;
+          clearLoading();
+          next.onReady();
+        }
+        next.onTime(status.currentTime);
+        if (status.didJustFinish) next.onEnded();
       });
       return () => {
-        onReady = null;
+        events = null;
+        clearLoading();
         sub.remove();
       };
     },
-    dispose: () => player.remove(),
+    dispose: () => {
+      clearLoading();
+      player.remove();
+    },
   };
 }
 

@@ -69,8 +69,9 @@ export function RetrogradeLoop() {
   const H = 250;
   const sunX = W / 2;
   const sunY = 178;
-  const rE = 46;
-  const rM = 86;
+  const rE = 56;
+  /* Mars sits 1.52× further out than Earth. Drawn wider, its speed across the page matches Earth's and the sightline never swings back. */
+  const rM = 85;
   const skyY = 40;
 
   /* Equal steps of time; Earth runs about twice Mars's angular rate. */
