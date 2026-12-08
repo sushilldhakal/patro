@@ -973,6 +973,8 @@ function WheelBody({
         onOpenDatePicker={openCalendar}
       />
 
+      {/* A phone's wheel fills the width, so the legend would sit on the wheel itself: tablets and fullscreen only. */}
+      {isTablet || fullscreen ? (
       <View
         pointerEvents="none"
         style={{
@@ -991,24 +993,16 @@ function WheelBody({
             {copy.labels.currentNakTithi}
           </Text>
         </View>
-        {!isTablet && !fullscreen ? (
-          <Text className="text-sm" style={{ color: W_INK_FAINT }}>
-            {copy.labels.dragHint}
-          </Text>
-        ) : null}
-        {isTablet || fullscreen ? (
-          <>
-            <View className={`${wheelLegendRow} flex-row items-center gap-1.5`}>
-              <View className={wheelLegendDot} style={{ backgroundColor: illustration.orange53b }} />
-              <Text className="text-sm" style={{ color: W_INK_DIM }}>{copy.labels.sunSign}</Text>
-            </View>
-            <View className={`${wheelLegendRow} flex-row items-center gap-1.5`}>
-              <View className={wheelLegendDot} style={{ backgroundColor: illustration.sky84 }} />
-              <Text className="text-sm" style={{ color: W_INK_DIM }}>{copy.labels.moonSign}</Text>
-            </View>
-          </>
-        ) : null}
+        <View className={`${wheelLegendRow} flex-row items-center gap-1.5`}>
+          <View className={wheelLegendDot} style={{ backgroundColor: illustration.orange53b }} />
+          <Text className="text-sm" style={{ color: W_INK_DIM }}>{copy.labels.sunSign}</Text>
+        </View>
+        <View className={`${wheelLegendRow} flex-row items-center gap-1.5`}>
+          <View className={wheelLegendDot} style={{ backgroundColor: illustration.sky84 }} />
+          <Text className="text-sm" style={{ color: W_INK_DIM }}>{copy.labels.moonSign}</Text>
+        </View>
       </View>
+      ) : null}
 
       {yearScrub ? (
         <WheelRangeDock
