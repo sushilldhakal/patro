@@ -5,7 +5,6 @@ import { DIAGRAM_IDS } from "../src/learn/diagram-ids.ts";
 import { assertLearnLibrary, buildLearnViews, LEARN_LIBRARY, LEARN_SECTIONS } from "../src/learn/learn-library.ts";
 import { MERGED_PAGES, RETIRED_SLUG_REDIRECTS } from "../src/learn/merged-pages.ts";
 import { ARTICLE_SPLITS } from "../src/learn/articles/regroup.ts";
-import { playgroundFor } from "../src/learn/playground-config.ts";
 import { parseInlineMarkup } from "../src/learn/article-model.ts";
 
 const views = buildLearnViews(LEARN_SECTIONS, LEARN_LIBRARY);
@@ -104,8 +103,8 @@ test("only published topics are shown; drafts and planned topics count as upcomi
 });
 
 test("every diagram is shown exactly once on the pages readers can see", () => {
-  /* A page that runs a guided tour shows the tour in place of its prose. */
-  const visible = views.published.filter((topic) => !playgroundFor(topic.slug)?.guided);
+  /* A page that runs a guided tour shows the tour above its prose, so every published page counts. */
+  const visible = views.published;
   const shown = new Map<string, string[]>();
   for (const topic of visible) {
     const merged = MERGED_PAGES.find((page) => page.slug === topic.slug);

@@ -88,7 +88,7 @@ export function LearnArticleView({
             can watch, and the reader should meet it before the words. */}
         {article.playground ? <DayPlayground key={topic.slug} config={article.playground} title={copy.playgroundTitle} /> : null}
 
-        {article.hasGuidedTour ? null : merged ? (
+        {merged ? (
           <MergedArticleBody page={merged} scrollRef={scrollRef} initialChapter={initialChapter} />
         ) : data ? (
           <ArticleBody article={data} />

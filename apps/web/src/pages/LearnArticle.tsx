@@ -61,7 +61,7 @@ export function LearnArticle() {
               it on its own opening state. */}
           {article.playground ? <DayPlaygroundDiagram key={topic.slug} slug={topic.slug} config={article.playground} /> : null}
 
-          {article.hasGuidedTour || !Content ? null : <Content />}
+          {Content ? <Content /> : null}
 
           <nav className={cn(learnPageClasses.navRow, "mt-12")}>
             {prev ? (

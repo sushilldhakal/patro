@@ -35,7 +35,6 @@ export function useLearnArticle(slug: string | undefined) {
       : undefined,
     playground,
     /** A narrated tour explains the topic itself; the prose below would repeat it. */
-    hasGuidedTour: Boolean(playground?.guided),
     prev: neighbour(prev),
     next: neighbour(next),
     copy: {
