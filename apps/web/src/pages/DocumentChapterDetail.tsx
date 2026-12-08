@@ -167,7 +167,7 @@ export function DocumentChapterDetail() {
       className={cn(documentsClasses.readerBarBack, "transition-colors hover:text-foreground")}
     >
       <ArrowLeft className="size-4 shrink-0" />
-      <span className="truncate">{copy.backToChapters}</span>
+      <span className={documentsClasses.readerBarBackLabelWeb}>{copy.backToChapters}</span>
     </Link>
   ) : (
     <Link
@@ -176,7 +176,7 @@ export function DocumentChapterDetail() {
       className={cn(documentsClasses.readerBarBack, "transition-colors hover:text-foreground")}
     >
       <ArrowLeft className="size-4 shrink-0" />
-      <span className="truncate">{copy.backToList}</span>
+      <span className={documentsClasses.readerBarBackLabelWeb}>{copy.backToList}</span>
     </Link>
   );
 
@@ -203,13 +203,13 @@ export function DocumentChapterDetail() {
 
   return (
     <PageShell showRelatedLinks={false} className={`${SHELL} pb-28`}>
-      <header className={documentsClasses.readerBar}>
-        <div className={documentsClasses.readerBarSlot}>{backLink}</div>
-        <div className={documentsClasses.readerBarHeading}>
+      <header className={cn(documentsClasses.readerBar, documentsClasses.readerBarWebPhone)}>
+        <div className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarBackSlotWebPhone)}>{backLink}</div>
+        <div className={cn(documentsClasses.readerBarHeading, documentsClasses.readerBarTitleWebPhone)}>
           <h1 className={documentsClasses.readerBarName}>{page.docTitle}</h1>
           {page.displayTitle ? <p className={documentsClasses.readerBarChapter}>{page.displayTitle}</p> : null}
         </div>
-        <p className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarSide)}>{page.progress}</p>
+        <p className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarSide, documentsClasses.readerBarSideWebPhone)}>{page.progress}</p>
       </header>
 
       <DocumentJumpForm

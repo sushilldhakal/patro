@@ -93,19 +93,19 @@ export function DocumentDetail() {
 
   const { header } = page;
   const readerBar = (
-    <header className={documentsClasses.readerBar}>
-      <div className={documentsClasses.readerBarSlot}>
+    <header className={cn(documentsClasses.readerBar, documentsClasses.readerBarWebPhone)}>
+      <div className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarBackSlotWebPhone)}>
         <Link
           to="/documents"
           search={documentsListSearch(category ?? "all", topic, view)}
           className={cn(documentsClasses.readerBarBack, "transition-colors hover:text-foreground")}
         >
           <ArrowLeft className="size-4 shrink-0" />
-          <span className="truncate">{copy.backToList}</span>
+          <span className={documentsClasses.readerBarBackLabelWeb}>{copy.backToList}</span>
         </Link>
       </div>
-      <h1 className={documentsClasses.readerBarTitle}>{header.title}</h1>
-      <p className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarSide)}>{header.subtitle}</p>
+      <h1 className={cn(documentsClasses.readerBarTitle, documentsClasses.readerBarTitleWebPhone)}>{header.title}</h1>
+      <p className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarSide, documentsClasses.readerBarSideWebPhone)}>{header.subtitle}</p>
     </header>
   );
 

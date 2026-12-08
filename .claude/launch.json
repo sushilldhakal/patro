@@ -139,6 +139,7 @@
       "runtimeExecutable": "env",
       "runtimeArgs": [
         "VITE_DEV_API_TARGET=https://www.vedicpatro.com/api",
+        "VITE_STATIC_DATA_URL=off",
         "npm",
         "run",
         "dev",
