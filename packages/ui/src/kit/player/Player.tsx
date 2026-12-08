@@ -356,6 +356,9 @@ export type SavePlaylistSheetProps = {
  * playlist with its tile, name, count and a bookmark that fills when this item is in it; Done at the foot.
  * Guests are asked to sign in.
  */
+/** The playlist name box (the shared Input has no look of its own). */
+const nameField = "h-11 w-full rounded-xl border border-border bg-background px-3 text-base text-foreground";
+
 export function SavePlaylistSheet({ item, onClose, signedIn, onSignIn }: SavePlaylistSheetProps) {
   const { t, digits } = useLocale();
   const store = usePlaylists();
@@ -394,7 +397,7 @@ export function SavePlaylistSheet({ item, onClose, signedIn, onSignIn }: SavePla
           {naming ? (
             <Box className="flex flex-row items-center gap-2 pb-2" nativeClassName="flex-row items-center">
               <Box className="min-w-0 flex-1">
-                <Input value={name} onChange={setName} onSubmit={create} autoFocus placeholder={t("playlists.name")} label={t("playlists.name")} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-base text-foreground" />
+                <Input value={name} onChange={setName} onSubmit={create} autoFocus placeholder={t("playlists.name")} label={t("playlists.name")} className={nameField} />
               </Box>
               <Button label={t("playlists.create")} onPress={create} disabled={!name.trim()} />
             </Box>
@@ -442,6 +445,13 @@ export function PlaylistsView({ signedIn, onSignIn, onPlay }: PlaylistsViewProps
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [naming, setNaming] = useState(false);
+  const create = () => {
+    if (!name.trim()) return;
+    store.create(name);
+    setName("");
+    setNaming(false);
+  };
 
   if (!signedIn) {
     return (
@@ -455,11 +465,21 @@ export function PlaylistsView({ signedIn, onSignIn, onPlay }: PlaylistsViewProps
 
   return (
     <Box className="flex-col gap-3">
-      <Box className="flex flex-row items-center gap-2" nativeClassName="flex-row items-center">
-        <Box className="min-w-0 flex-1">
-          <Input value={name} onChange={setName} onSubmit={() => (store.create(name), setName(""))} placeholder={t("playlists.new")} label={t("playlists.new")} />
-        </Box>
-        <Button label={t("playlists.create")} onPress={() => (store.create(name), setName(""))} disabled={!name.trim()} />
+      <Box className="rounded-3xl border border-border bg-card p-3">
+        <Pressable onPress={() => setNaming((v) => !v)} label={t("playlists.new")} className="flex flex-row items-center gap-3 p-1" nativeClassName="flex-row items-center">
+          <Box className="flex size-11 items-center justify-center rounded-xl border border-border bg-background" nativeClassName="items-center justify-center">
+            <Icon node={iconPlus} size={20} tone="foreground" />
+          </Box>
+          <Text className="min-w-0 flex-1 text-base font-semibold text-foreground">{t("playlists.new")}</Text>
+        </Pressable>
+        {naming ? (
+          <Box className="mt-2 flex flex-row items-center gap-2" nativeClassName="flex-row items-center">
+            <Box className="min-w-0 flex-1">
+              <Input value={name} onChange={setName} onSubmit={create} autoFocus placeholder={t("playlists.name")} label={t("playlists.name")} className={nameField} />
+            </Box>
+            <Button label={t("playlists.create")} onPress={create} disabled={!name.trim()} />
+          </Box>
+        ) : null}
       </Box>
       {store.lists.length === 0 ? <Text className="text-sm text-muted-foreground">{t("playlists.empty")}</Text> : null}
       {store.lists.map((p) => {
@@ -497,7 +517,7 @@ export function PlaylistsView({ signedIn, onSignIn, onPlay }: PlaylistsViewProps
                 {renaming?.id === p.id ? (
                   <Box className="mt-2 flex flex-row items-center gap-2" nativeClassName="flex-row items-center">
                     <Box className="min-w-0 flex-1">
-                      <Input value={renaming.name} onChange={(v) => setRenaming({ id: p.id, name: v })} autoFocus label={t("playlists.name")} />
+                      <Input value={renaming.name} onChange={(v) => setRenaming({ id: p.id, name: v })} autoFocus label={t("playlists.name")} className={nameField} />
                     </Box>
                     <Button label={t("common.save")} onPress={() => (store.rename(p.id, renaming.name), setRenaming(null))} disabled={!renaming.name.trim()} />
                   </Box>
