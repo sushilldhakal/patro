@@ -390,7 +390,7 @@ export function SavePlaylistSheet({ item, onClose, signedIn, onSignIn }: SavePla
             : null}
           <Box className="mt-2 flex flex-row items-center gap-2" nativeClassName="flex-row items-center">
             <Box className="min-w-0 flex-1">
-              <Input value={name} onChange={setName} onSubmit={create} placeholder={t("playlists.name")} label={t("playlists.name")} />
+              <Input value={name} onChange={setName} onSubmit={create} placeholder={t("playlists.name")} label={t("playlists.name")} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-base text-foreground" />
             </Box>
             <Button label={t("playlists.create")} icon={<Icon node={iconPlus} size={16} tone="onPrimary" />} onPress={create} disabled={!name.trim()} />
           </Box>
