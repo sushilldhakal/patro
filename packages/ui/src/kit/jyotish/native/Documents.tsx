@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Animated, Easing, useWindowDimensions } from "react-native";
+import { Animated, Easing, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Reanimated, { interpolate, useAnimatedStyle, withSpring } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -163,9 +163,13 @@ function PullUp({ enabled, children }: { enabled: boolean; children: React.React
     });
   const fade = useAnimatedStyle(() => ({ opacity: interpolate(playerProgress.get(), [0, 0.25], [1, 0], "clamp") }));
   return (
-    <GestureDetector gesture={pan}>
-      <Reanimated.View style={[{ width: "100%" }, fade]}>{children}</Reanimated.View>
-    </GestureDetector>
+    // The detector adds its own host view; inside the dock (alignItems center) it would size to the
+    // one-line title and push the buttons off screen, so the full width sits on the outer view.
+    <Reanimated.View style={[{ width: "100%" }, fade]}>
+      <GestureDetector gesture={pan}>
+        <View style={{ width: "100%" }}>{children}</View>
+      </GestureDetector>
+    </Reanimated.View>
   );
 }
 
