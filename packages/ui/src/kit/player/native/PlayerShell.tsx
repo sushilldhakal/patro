@@ -34,9 +34,15 @@ export function PlayerShell({ open, onClose, insetTop, insetBottom, children }: 
     return () => sub.remove();
   }, [open, onClose]);
 
+  // Static styles live in here too: an array of plain + animated styles lost the plain half on
+  // the app (the panel collapsed to its content's height and never moved).
+  const shadow = nativeShadow("lg");
   const panel = useAnimatedStyle(() => {
     const p = playerProgress.get();
     return {
+      ...shadow,
+      flex: 1,
+      overflow: "hidden",
       transform: [{ translateY: (1 - p) * height }],
       // The corners round off as it leaves, so it reads as one card sliding down into the bar.
       borderTopLeftRadius: interpolate(p, [0.85, 1], [24, 0], "clamp"),
@@ -76,12 +82,17 @@ export function PlayerShell({ open, onClose, insetTop, insetBottom, children }: 
 
   if (!shown) return null;
   return (
-    <Animated.View
-      className="bg-background"
-      style={[{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, zIndex: 100, overflow: "hidden", paddingTop: insetTop, paddingBottom: insetBottom }, nativeShadow("lg"), panel]}
+    // The host sits in the root, whose box has no height of its own: top/bottom 0 there gave the
+    // panel no height at all, so it takes the window's height.
+    <View
+      style={{ position: "absolute", left: 0, right: 0, top: 0, height, zIndex: 100 }}
       accessibilityViewIsModal
     >
-      {children(slots)}
-    </Animated.View>
+      <Animated.View style={panel}>
+        <View className="bg-background" style={{ flex: 1, paddingTop: insetTop, paddingBottom: insetBottom }}>
+          {children(slots)}
+        </View>
+      </Animated.View>
+    </View>
   );
 }

@@ -168,7 +168,8 @@ export function FullPlayer(props: FullPlayerProps) {
             <Box className="h-full bg-foreground" widthPercent={verse ? bar.verse.fillPct : 0} />
           </Box>
         )}
-        <Box className="flex flex-row justify-between" nativeClassName="flex-row justify-between">
+        {/* The gap keeps the times clear of the iOS slider's thumb, which stands taller than its track. */}
+        <Box className="mt-1.5 flex flex-row justify-between" nativeClassName="mt-3.5 flex-row justify-between">
           <Text className="text-xs tabular-nums text-muted-foreground">{times?.current ?? ""}</Text>
           <Text className="text-xs tabular-nums text-muted-foreground">{times?.total ?? ""}</Text>
         </Box>

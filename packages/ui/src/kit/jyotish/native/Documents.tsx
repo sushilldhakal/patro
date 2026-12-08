@@ -133,7 +133,7 @@ function Dock({
     <Animated.View
       pointerEvents="box-none"
       onLayout={(e) => onHeight?.(e.nativeEvent.layout.height)}
-      style={{ position: "absolute", left: inset, right: inset, bottom: offset, alignItems: "center" }}
+      style={{ position: "absolute", left: inset, right: inset, bottom: offset }}
     >
       {children}
     </Animated.View>
@@ -161,11 +161,10 @@ function PullUp({ enabled, children }: { enabled: boolean; children: React.React
       }
       playerProgress.set(withSpring(0, OPEN_SPRING));
     });
-  const fade = useAnimatedStyle(() => ({ opacity: interpolate(playerProgress.get(), [0, 0.25], [1, 0], "clamp") }));
+  // The width sits inside the animated style: a [plain, animated] array loses the plain half on the app.
+  const fade = useAnimatedStyle(() => ({ width: "100%", opacity: interpolate(playerProgress.get(), [0, 0.25], [1, 0], "clamp") }));
   return (
-    // The detector adds its own host view; inside the dock (alignItems center) it would size to the
-    // one-line title and push the buttons off screen, so the full width sits on the outer view.
-    <Reanimated.View style={[{ width: "100%" }, fade]}>
+    <Reanimated.View style={fade}>
       <GestureDetector gesture={pan}>
         <View style={{ width: "100%" }}>{children}</View>
       </GestureDetector>
