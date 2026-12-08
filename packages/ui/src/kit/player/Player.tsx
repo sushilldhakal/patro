@@ -7,7 +7,7 @@ import { useLocale } from "@vedic-patro/i18n/react";
 import type { Shloka } from "@vedic-patro/api-client";
 import type { PlaybackBarProps, PlaybackSeekArgs } from "../jyotish/contract";
 import { iconBookOpen, iconCheck, iconChevronDown, iconChevronUp, iconHeadphones, iconListMusic, iconPause, iconPlay, iconPlus, iconScrollText, iconSkipBack, iconSkipForward } from "../jyotish/icons";
-import { iconCopy, iconListPlus, iconShare, iconTrash } from "./icons";
+import { iconBookmark, iconCopy, iconListPlus, iconShare, iconTrash } from "./icons";
 
 /** What the platform frame hands the player: the part a drag pulls down, a scrolling area, and the
  *  wrapper of the item that area brings into view (the verse sounding now). */
@@ -351,18 +351,31 @@ export type SavePlaylistSheetProps = {
   onSignIn: () => void;
 };
 
-/** "Save to playlist": the reader's playlists with ticks, and a new one. Guests are asked to sign in. */
+/**
+ * "Save to playlist", like a music app's: "+ New playlist" first (it opens the name field), then each
+ * playlist with its tile, name, count and a bookmark that fills when this item is in it; Done at the foot.
+ * Guests are asked to sign in.
+ */
 export function SavePlaylistSheet({ item, onClose, signedIn, onSignIn }: SavePlaylistSheetProps) {
   const { t, digits } = useLocale();
   const store = usePlaylists();
+  const [naming, setNaming] = useState(false);
   const [name, setName] = useState("");
   const create = () => {
     if (!item || !name.trim()) return;
     store.create(name, item);
     setName("");
+    setNaming(false);
   };
+  const close = () => {
+    setNaming(false);
+    setName("");
+    onClose();
+  };
+  const tile = "flex size-14 items-center justify-center rounded-lg";
+  const row = "flex flex-row items-center gap-4 py-2";
   return (
-    <Sheet open={item != null} onClose={onClose} title={t("playlists.save_to")} closeLabel={t("common.done")}>
+    <Sheet open={item != null} onClose={close} title={t("playlists.save_to")} closeLabel={t("common.done")}>
       {!signedIn ? (
         <Box className="flex-col gap-3 pb-4">
           <Text className="text-base text-foreground">{t("playlists.sign_in")}</Text>
@@ -372,27 +385,41 @@ export function SavePlaylistSheet({ item, onClose, signedIn, onSignIn }: SavePla
         <Text className="pb-4 text-sm text-muted-foreground">{t("playlists.loading")}</Text>
       ) : (
         <Box className="flex-col gap-1 pb-4">
+          <Pressable onPress={() => setNaming((v) => !v)} label={t("playlists.new")} className={row} nativeClassName="flex-row items-center">
+            <Box className={cn(tile, "border border-border bg-background")} nativeClassName="items-center justify-center">
+              <Icon node={iconPlus} size="md" tone="foreground" />
+            </Box>
+            <Text className="min-w-0 flex-1 text-base text-foreground">{t("playlists.new")}</Text>
+          </Pressable>
+          {naming ? (
+            <Box className="flex flex-row items-center gap-2 pb-2" nativeClassName="flex-row items-center">
+              <Box className="min-w-0 flex-1">
+                <Input value={name} onChange={setName} onSubmit={create} autoFocus placeholder={t("playlists.name")} label={t("playlists.name")} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-base text-foreground" />
+              </Box>
+              <Button label={t("playlists.create")} onPress={create} disabled={!name.trim()} />
+            </Box>
+          ) : null}
           {item
             ? store.lists.map((p) => {
                 const on = store.has(p.id, item);
                 return (
-                  <Pressable key={p.id} onPress={() => store.toggle(p.id, item)} role="checkbox" selected={on} label={p.name} className="flex flex-row items-center gap-3 rounded-xl px-2 py-3" nativeClassName="flex-row items-center">
-                    <Box className={cn("flex size-6 items-center justify-center rounded-md border", on ? "border-secondary bg-secondary" : "border-border")} nativeClassName="items-center justify-center">
-                      {on ? <Icon node={iconCheck} size={16} tone="onSecondary" /> : null}
+                  <Pressable key={p.id} onPress={() => store.toggle(p.id, item)} role="checkbox" selected={on} label={p.name} className={row} nativeClassName="flex-row items-center">
+                    <Box className={cn(tile, "bg-secondary")} nativeClassName="items-center justify-center">
+                      <Icon node={iconListMusic} size="md" tone="onSecondary" />
                     </Box>
-                    <Text className="min-w-0 flex-1 text-base text-foreground" numberOfLines={1}>
-                      {p.name}
-                    </Text>
-                    <Text className="text-xs text-muted-foreground">{t("playlists.count", { count: digits(p.items.length) })}</Text>
+                    <Box className="min-w-0 flex-1 flex-col gap-0.5">
+                      <Text className="text-base text-foreground" numberOfLines={1}>
+                        {p.name}
+                      </Text>
+                      <Text className="text-sm text-muted-foreground">{t("playlists.count", { count: digits(p.items.length) })}</Text>
+                    </Box>
+                    <Icon node={iconBookmark} size="md" tone={on ? "primary" : "foreground"} filled={on} />
                   </Pressable>
                 );
               })
             : null}
-          <Box className="mt-2 flex flex-row items-center gap-2" nativeClassName="flex-row items-center">
-            <Box className="min-w-0 flex-1">
-              <Input value={name} onChange={setName} onSubmit={create} placeholder={t("playlists.name")} label={t("playlists.name")} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-base text-foreground" />
-            </Box>
-            <Button label={t("playlists.create")} icon={<Icon node={iconPlus} size={16} tone="onPrimary" />} onPress={create} disabled={!name.trim()} />
+          <Box className="mt-4">
+            <Button label={t("common.done")} variant="outline" onPress={close} className="w-full rounded-full" />
           </Box>
         </Box>
       )}
