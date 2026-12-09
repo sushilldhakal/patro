@@ -44,8 +44,8 @@ export function LearnArticle() {
 
   const Content = LEARN_TOPICS_BY_SLUG[topic.slug]?.Content;
   // The narrated day tour keeps its own player; every other page with a scene plays it in the 3D lab.
-  // The celestial-sphere page draws its own 3D sphere beside its lessons, so it gets neither.
-  const ownScene = topic.slug === "celestial-sphere";
+  // The celestial-sphere and sky-rotation pages draw their own 3D sphere beside their lessons, so they get neither.
+  const ownScene = topic.slug === "celestial-sphere" || topic.slug === "sky-rotation";
   const labPage = topic.slug === "earth-rotation-day" || ownScene ? undefined : labPageFor(topic.slug);
 
   return (

@@ -18,10 +18,24 @@ export type SphereLayerKey =
   | "earthGrid"
   | "horizon"
   | "labels"
-  | "starNames";
+  | "starNames"
+  | "constellations"
+  | "zodiacBelt"
+  | "trails"
+  | "orbits";
+
+/**
+ * What one page draws: which stages show each part of the shared model, and
+ * where the camera stands for each stage (three.js coordinates).
+ */
+export type SphereBook = {
+  stagesOf: Record<string, readonly number[]>;
+  poses: Record<number, [number, number, number]>;
+};
 
 export type SphereSim = {
-  stage: SphereStage;
+  book: SphereBook;
+  stage: number;
   /** Simulated instant, UTC ms. */
   timeMs: number;
   playing: boolean;
@@ -55,8 +69,9 @@ export const HOME = { lat: 27.7172, lon: 85.324, tzMin: 345 };
 /** Simulated seconds per real second that each stage opens with. */
 export const STAGE_SPEED: Record<SphereStage, number> = { 1: 3600, 2: 3600, 3: 432000, 4: 3600, 5: 3600, 6: 600 };
 
-export function newSphereSim(reducedMotion: boolean): SphereSim {
+export function newSphereSim(reducedMotion: boolean, book: SphereBook = CELESTIAL_BOOK): SphereSim {
   return {
+    book,
     stage: 1,
     timeMs: Date.now(),
     playing: !reducedMotion,
@@ -77,6 +92,10 @@ export function newSphereSim(reducedMotion: boolean): SphereSim {
       horizon: true,
       labels: true,
       starNames: true,
+      constellations: true,
+      zodiacBelt: true,
+      trails: true,
+      orbits: false,
     },
     marker: { ra: 330, dec: 22 },
     markerVersion: 0,
@@ -108,6 +127,21 @@ export const STAGES_OF: Record<string, readonly SphereStage[]> = {
   zodiac: [6],
   meridian: [6],
   lagna: [6],
+};
+
+/** The celestial-sphere page's book. */
+export const CELESTIAL_BOOK: SphereBook = {
+  stagesOf: STAGES_OF,
+  poses: {
+    // Ground view (zenith up, east +x, south +z): from the south, a little above the horizon.
+    1: [7, 5.5, 15],
+    2: [14, 3.2, 9],
+    3: [7, 10, 13.5],
+    4: [12, 5, 11],
+    5: [12, 5, 11],
+    // Ground view: from the south-south-east and above, so the eastern horizon (where the lagna rises) is in front, right of the Earth.
+    6: [5.5, 7, 15],
+  },
 };
 
 /** Per-frame astronomy the scene's parts share (computed once by the driver). */

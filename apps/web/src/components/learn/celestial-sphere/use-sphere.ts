@@ -39,3 +39,9 @@ export function usePoll<T>(read: () => T, same: (a: T, b: T) => boolean = Object
   }, []);
   return value;
 }
+
+/** Local date and time on the reader's chosen clock. */
+export const localParts = (ms: number, tzMin: number) => {
+  const iso = new Date(ms + tzMin * 60000).toISOString();
+  return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
+};

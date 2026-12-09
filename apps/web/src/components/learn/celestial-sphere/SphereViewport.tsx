@@ -3,7 +3,8 @@
  * over it as real type, and the toolbar. Code-split (three.js is paid for only
  * here) and client-only; the page body owns the simulation and the words.
  */
-import { Suspense, useState, type MutableRefObject } from "react";
+import { Suspense, useState, type MutableRefObject, type ReactNode } from "react";
+import type * as THREE from "three";
 import { createPortal } from "react-dom";
 import { Canvas } from "@react-three/fiber";
 import { ChevronLeft, ChevronRight, Earth, Layers, Maximize2, Minimize2, Minus, Pause, Play, Plus, RotateCcw, Sparkles } from "lucide-react";
@@ -21,11 +22,11 @@ import { usePoll, type SphereUi } from "./use-sphere";
 import { SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "./sphere-sim";
 
 const GLASS = "border border-white/10 bg-black/45 backdrop-blur-md";
-const BTN = "grid size-9 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-white";
+const BTN = "grid size-8 sm:size-9 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-white";
 // U+FE0E asks for the text glyph, not the emoji picture.
 const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"].map((g) => `${g}\uFE0E`);
 
-const SPEEDS: { value: number; label: Bi }[] = [
+const SPHERE_SPEEDS: { value: number; label: Bi }[] = [
   { value: 1, label: SPHERE_UI.speedReal },
   { value: 60, label: SPHERE_UI.speedMinute },
   { value: 600, label: SPHERE_UI.speedTen },
@@ -34,7 +35,7 @@ const SPEEDS: { value: number; label: Bi }[] = [
   { value: 432000, label: SPHERE_UI.speedWeek },
 ];
 
-const LAYER_KEYS: { key: SphereLayerKey; label: Bi }[] = [
+const SPHERE_LAYER_KEYS: { key: SphereLayerKey; label: Bi }[] = [
   { key: "earthEquator", label: SPHERE_UI.earthEquator },
   { key: "celestialEquator", label: SPHERE_UI.celestialEquator },
   { key: "axis", label: SPHERE_UI.axis },
@@ -57,9 +58,21 @@ type Props = {
   onReset: () => void;
   onStep: (dir: 1 | -1) => void;
   stageTitles: Bi[];
+  /** Layer switches offered in the toolbar. */
+  layerKeys?: { key: SphereLayerKey; label: Bi }[];
+  speeds?: { value: number; label: Bi }[];
+  /** Page-specific parts of the model, drawn in the equatorial frame. */
+  scene?: (glow: THREE.Texture) => ReactNode;
+  /** Page-specific labels, made with the same label helper. */
+  labels?: (label: LabelFn) => ReactNode;
+  /** Overlay drawn over the canvas (a big readout). */
+  hud?: ReactNode;
 };
 
-export default function SphereViewport({ sim, frame, registry, ui, set, onReset, onStep, stageTitles }: Props) {
+export type LabelOpts = { layer?: SphereLayerKey; strong?: boolean; dim?: boolean; lift?: boolean };
+export type LabelFn = (id: string, text: string, color: string, opts?: LabelOpts) => ReactNode;
+
+export default function SphereViewport({ sim, frame, registry, ui, set, onReset, onStep, stageTitles, layerKeys = SPHERE_LAYER_KEYS, speeds = SPHERE_SPEEDS, scene, labels, hud }: Props) {
   const lang = useLanguage();
   const pick = (v: Bi) => (lang === "ne" ? v.ne : v.en);
   const digits = useLocaleDigits();
@@ -74,7 +87,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
   });
 
   /** One label: a DOM node the scene moves to its anchor each frame. */
-  const label = (id: string, text: string, color: string, opts: { layer?: SphereLayerKey; strong?: boolean; dim?: boolean; lift?: boolean } = {}) => (
+  const label: LabelFn = (id, text, color, opts = {}) => (
     <div
       key={id}
       ref={(el) => {
@@ -111,7 +124,9 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
         aria-label={pick(stageTitles[stageIdx]!)}
       >
         <Suspense fallback={null}>
-          <SphereScene sim={sim} frame={frame} registry={registry} />
+          <SphereScene sim={sim} frame={frame} registry={registry}>
+            {scene}
+          </SphereScene>
         </Suspense>
       </Canvas>
 
@@ -145,7 +160,9 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
         {SPHERE_STARS.map((s) => label(`star-${s.key}`, pick(s.name), C.sun, { layer: "starNames" }))}
         {rashi.map((n, k) => label(`sign-${k}`, `${SIGN_GLYPHS[k]} ${n}`, k % 2 ? C.zodiacB : C.zodiacA, { layer: "starNames" }))}
         {Array.from({ length: 12 }, (_, i) => label(`grid-${i}`, gridLabel(i), C.grid))}
+        {labels?.(label)}
       </div>
+      {hud}
 
       {/* Lesson and progress. */}
       <div className="absolute inset-x-3 top-3 flex items-center gap-2">
@@ -154,10 +171,10 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
             <ChevronLeft className="size-4" />
           </button>
           <span className="truncate text-xs font-semibold">
-            <span className="mr-1.5 text-[var(--tm-amber)]">{digits(ui.stage)}/{digits(6)}</span>
+            <span className="mr-1.5 text-[var(--tm-amber)]">{digits(ui.stage)}/{digits(stageTitles.length)}</span>
             {pick(stageTitles[stageIdx]!)}
           </span>
-          <button type="button" className={BTN} onClick={() => onStep(1)} disabled={ui.stage === 6} aria-label={pick(SPHERE_UI.next)}>
+          <button type="button" className={BTN} onClick={() => onStep(1)} disabled={ui.stage === stageTitles.length} aria-label={pick(SPHERE_UI.next)}>
             <ChevronRight className="size-4" />
           </button>
         </div>
@@ -169,7 +186,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
       </div>
 
       {/* Time, view and layers. */}
-      <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-center gap-2">
+      <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-center gap-1.5 sm:gap-2">
         <div className={cn(GLASS, "relative flex items-center rounded-full p-0.5")}>
           <button type="button" className={BTN} onClick={() => set({ playing: !ui.playing })} aria-label={pick(ui.playing ? SPHERE_UI.pause : SPHERE_UI.play)}>
             {ui.playing ? <Pause className="size-4" /> : <Play className="size-4" />}
@@ -183,7 +200,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
             aria-label={pick(SPHERE_UI.speed)}
             className="h-8 rounded-full bg-transparent px-2 text-xs text-white outline-none [&>option]:text-black"
           >
-            {SPEEDS.map((s) => (
+            {speeds.map((s) => (
               <option key={s.value} value={s.value}>
                 {pick(s.label)}
               </option>
@@ -194,7 +211,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
           </button>
           {layersOpen ? (
             <div className={cn(GLASS, "absolute bottom-11 left-0 z-10 w-56 rounded-xl p-2 text-xs text-white")}>
-              {LAYER_KEYS.map(({ key, label: l }) => (
+              {layerKeys.map(({ key, label: l }) => (
                 <label key={key} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-white/10">
                   <input type="checkbox" checked={ui.layers[key]} onChange={(e) => set({ layers: { ...ui.layers, [key]: e.target.checked } })} />
                   {pick(l)}
@@ -211,7 +228,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
               aria-pressed={ui.view === v}
               title={pick(v === "stars" ? SPHERE_UI.viewStars : SPHERE_UI.viewGround)}
               onClick={() => set({ view: v })}
-              className={cn("rounded-full px-2.5 py-1.5 transition-colors sm:px-3", ui.view === v ? "bg-white/90 text-black" : "text-white/80 hover:text-white")}
+              className={cn("rounded-full px-2 py-1.5 transition-colors sm:px-3", ui.view === v ? "bg-white/90 text-black" : "text-white/80 hover:text-white")}
             >
               <span className="flex items-center gap-1.5">
                 {v === "stars" ? <Sparkles className="size-3.5" /> : <Earth className="size-3.5" />}

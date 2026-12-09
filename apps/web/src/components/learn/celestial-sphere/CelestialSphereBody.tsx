@@ -40,7 +40,7 @@ import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { ArticleBody } from "@/lib/learn/article-render";
 import { HOME, STAGE_SPEED, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "./sphere-sim";
-import { uiOf, usePoll, type SphereUi } from "./use-sphere";
+import { localParts, uiOf, usePoll, type SphereUi } from "./use-sphere";
 
 const Viewport = lazy(() => importWithRetry(() => import("./SphereViewport")));
 
@@ -127,7 +127,7 @@ export function CelestialSphereBody({ page }: { page: MergedPage }) {
     Object.assign(simRef.current, {
       timeMs: Date.now(),
       ...HOME,
-      speed: STAGE_SPEED[s.stage],
+      speed: STAGE_SPEED[s.stage as SphereStage],
       playing: !s.reducedMotion,
       view: s.stage === 1 || s.stage === 6 ? "ground" : "stars",
       coord: "equatorial",
@@ -256,9 +256,9 @@ export function CelestialSphereBody({ page }: { page: MergedPage }) {
   );
 }
 
-type Pick = (v: Bi) => string;
+export type Pick = (v: Bi) => string;
 
-function LayerChips({ keys, ui, set, pick }: { keys: SphereLayerKey[]; ui: SphereUi; set: (p: Partial<SphereUi>) => void; pick: Pick }) {
+export function LayerChips({ keys, ui, set, pick }: { keys: SphereLayerKey[]; ui: SphereUi; set: (p: Partial<SphereUi>) => void; pick: Pick }) {
   return (
     <div className={S.chips}>
       {keys.map((k) => (
@@ -269,11 +269,11 @@ function LayerChips({ keys, ui, set, pick }: { keys: SphereLayerKey[]; ui: Spher
     </div>
   );
 }
-type Digits = (v: string | number) => string;
+export type Digits = (v: string | number) => string;
 type SimRef = MutableRefObject<SphereSim>;
 type FrameRef = MutableRefObject<SphereFrame>;
 
-function Checkpoint({ check, pick }: { check: SphereCheck; pick: Pick }) {
+export function Checkpoint({ check, pick }: { check: SphereCheck; pick: Pick }) {
   const [chosen, setChosen] = useState<number | null>(null);
   const right = chosen === check.answer;
   return (
@@ -304,7 +304,7 @@ function Checkpoint({ check, pick }: { check: SphereCheck; pick: Pick }) {
   );
 }
 
-function Read({ label, value }: { label: string; value: string }) {
+export function Read({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div className={S.readLabel}>{label}</div>
@@ -313,11 +313,6 @@ function Read({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Local date and time on the reader's chosen clock. */
-const localParts = (ms: number, tzMin: number) => {
-  const iso = new Date(ms + tzMin * 60000).toISOString();
-  return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
-};
 
 function SunJumps({ simRef, pick, digits, tzMin, onJump }: { simRef: SimRef; pick: Pick; digits: Digits; tzMin: number; onJump: () => void }) {
   // Re-read once per simulated hour; the Sun moves 0.04° in that time.

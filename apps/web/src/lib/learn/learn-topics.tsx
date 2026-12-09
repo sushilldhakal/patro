@@ -1,6 +1,7 @@
 import { SuryaSiddhantaHistory } from "@/components/learn/SuryaSiddhantaHistory";
 import { ArticleBody } from "./article-render";
 import { CelestialSphereBody } from "@/components/learn/celestial-sphere/CelestialSphereBody";
+import { SkyRotationBody } from "@/components/learn/sky-rotation/SkyRotationBody";
 import { MERGED_BY_SLUG, type MergedPage } from "./merged-pages";
 import { useLocale } from "@/i18n/locale";
 import { tmChapter, tmChapterNav, tmChapterNavLabel, tmChapterTitle } from "@/lib/learn-classes";
@@ -116,6 +117,7 @@ function contentForSlug(slug: string): () => React.ReactNode {
   const merged = MERGED_BY_SLUG[slug];
   // The celestial-sphere chapters are taught beside one interactive 3D sphere.
   if (merged && slug === "celestial-sphere") return () => <CelestialSphereBody page={merged} />;
+  if (merged && slug === "sky-rotation") return () => <SkyRotationBody page={merged} />;
   if (merged) return () => <MergedBody page={merged} />;
 
   const component = COMPONENT_CONTENT_BY_SLUG[slug];

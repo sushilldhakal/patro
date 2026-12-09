@@ -29,10 +29,11 @@ import {
   wrap360,
   type Vec3,
 } from "@vedic-patro/domain/learn/celestial-sphere";
-import { SPHERE_STARS, type SphereStage } from "@vedic-patro/domain/learn/celestial-sphere-copy";
+import { SPHERE_STARS } from "@vedic-patro/domain/learn/celestial-sphere-copy";
 import { ATMOSPHERE_FRAG, ATMOSPHERE_VERT } from "../moon-lab/LabBodies";
 import { LAB_TEXTURES } from "../moon-lab/lab-sim";
-import { R, SPHERE_COLORS, STAGES_OF, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "./sphere-sim";
+import { blank, circleXY, glowTexture, sample, setLine, shows, useDisposable } from "./sphere-kit";
+import { R, SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "./sphere-sim";
 
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
@@ -42,53 +43,9 @@ type SimRef = MutableRefObject<SphereSim>;
 type FrameRef = MutableRefObject<SphereFrame>;
 type Common = { sim: SimRef; frame: FrameRef };
 
-/** Is a part drawn: its stage is current and (if it has one) its layer switch is on. */
-const shows = (s: SphereSim, part: string, layer?: SphereLayerKey) =>
-  (STAGES_OF[part] ?? []).includes(s.stage) && (layer ? s.layers[layer] : true);
-
-/* ── Geometry helpers ──────────────────────────────────────────────── */
-
-const flat = (pts: Vec3[], r = 1) => pts.flatMap(([x, y, z]) => [x * r, y * r, z * r]);
-
-/** Points along a parameterised curve. */
-function sample(n: number, f: (t: number) => Vec3, r = 1): number[] {
-  const out: Vec3[] = [];
-  for (let i = 0; i <= n; i++) out.push(f(i / n));
-  return flat(out, r);
-}
-
-const circleXY = (r: number, n = 192) => sample(n, (t) => [Math.cos(t * TAU), Math.sin(t * TAU), 0], r);
-
-/**
- * Rewrites a line's points in place (same point count), so a line that moves
- * every drag or frame reuses its GPU buffer instead of leaking a new one.
- */
-function setLine(lines: Line2[], pts: number[]) {
-  const segs = pts.length / 3 - 1;
-  for (const l of lines) {
-    const attr = l.geometry.attributes.instanceStart as THREE.InterleavedBufferAttribute | undefined;
-    const arr = attr?.data.array as Float32Array | undefined;
-    if (!attr || !arr || arr.length !== segs * 6) {
-      l.geometry.setPositions(pts);
-      continue;
-    }
-    for (let i = 0; i < segs; i++) for (let k = 0; k < 6; k++) arr[i * 6 + k] = pts[i * 3 + k]!;
-    attr.data.needsUpdate = true;
-  }
-}
-
-/** Zeroed points for a line that is filled in later through {@link setLine}. */
-const blank = (segments: number) => new Array<number>((segments + 1) * 3).fill(0);
-
-function useDisposable<T extends { dispose: () => void }>(make: () => T): T {
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const value = useMemo(() => make(), []);
-  useEffect(() => () => value.dispose(), [value]);
-  return value;
-}
 
 /** A crisp screen-width line with an optional soft glow under it. */
-function GLine({
+export function GLine({
   points,
   color,
   width = 1.6,
@@ -146,7 +103,7 @@ function GLine({
  * `userData.alpha` so the labels can follow. Not nested: it owns the opacity
  * of every material under it (scaled from each material's own base opacity).
  */
-function Fade({ on, children, rate = 3.2 }: { on: () => boolean; children: ReactNode; rate?: number }) {
+export function Fade({ on, children, rate = 3.2 }: { on: () => boolean; children: ReactNode; rate?: number }) {
   const ref = useRef<THREE.Group>(null);
   const alpha = useRef(0);
   useFrame((_, dt) => {
@@ -174,7 +131,7 @@ function Fade({ on, children, rate = 3.2 }: { on: () => boolean; children: React
 }
 
 /** An invisible point a DOM label follows. */
-function Anchor({ id, registry, position }: { id: string; registry: LabelRegistry; position: Vec3 }) {
+export function Anchor({ id, registry, position }: { id: string; registry: LabelRegistry; position: Vec3 }) {
   return (
     <object3D
       position={position}
@@ -187,24 +144,8 @@ function Anchor({ id, registry, position }: { id: string; registry: LabelRegistr
   );
 }
 
-function glowTexture(): THREE.CanvasTexture {
-  const size = 128;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const g = canvas.getContext("2d")!;
-  const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, "white");
-  grad.addColorStop(0.25, "rgba(255,255,255,0.45)"); // design-ok: alpha ramp of a mask, tinted by the sprite colour
-  grad.addColorStop(1, "rgba(255,255,255,0)"); // design-ok
-  g.fillStyle = grad;
-  g.fillRect(0, 0, size, size);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
 /** A small glowing dot (a pole, an equinox, the marker). */
-function Dot({ position, color, size = 0.09, glow }: { position: Vec3; color: string; size?: number; glow: THREE.Texture }) {
+export function Dot({ position, color, size = 0.09, glow }: { position: Vec3; color: string; size?: number; glow: THREE.Texture }) {
   return (
     <group position={position}>
       <mesh>
@@ -239,17 +180,7 @@ function Driver({ sim, frame }: Common) {
 
 /** Where each stage puts the camera (three.js coordinates, looking at the Earth). */
 function stagePose(s: SphereSim): THREE.Vector3 {
-  const poses: Record<SphereStage, [number, number, number]> = {
-    // Ground view (zenith up, east +x, south +z): from the south, a little above the horizon.
-    1: [7, 5.5, 15],
-    2: [14, 3.2, 9],
-    3: [7, 10, 13.5],
-    4: [12, 5, 11],
-    5: [12, 5, 11],
-    // Ground view: from the south-south-east and above, so the eastern horizon (where the lagna rises) is in front, right of the Earth.
-    6: [5.5, 7, 15],
-  };
-  return new THREE.Vector3(...poses[s.stage]);
+  return new THREE.Vector3(...(s.book.poses[s.stage] ?? [12, 5, 11]));
 }
 
 function CameraRig({ sim }: { sim: SimRef }) {
@@ -553,7 +484,7 @@ function EclipticParts({ sim, frame, registry, glow }: Common & { registry: Labe
       if (halo.current && !s.reducedMotion) halo.current.scale.setScalar(0.95 + Math.sin(clock.elapsedTime * 3) * 0.18);
     }
     // In the lagna lesson the rising sign lights up.
-    const rising = s.stage === 6 && f.asc !== null ? signOf(f.asc - zero).sign : -1;
+    const rising = shows(s, "lagna") && f.asc !== null ? signOf(f.asc - zero).sign : -1;
     arcRefs.forEach((r, k) => r.current.forEach((line, j) => (line.material.userData.base = (j === r.current.length - 1 ? 1 : 0.16) * (rising < 0 ? 0.75 : k === rising ? 1 : 0.35))));
   });
   const ecl = useMemo(() => circleXY(R), []);
@@ -896,7 +827,7 @@ const Q_STARS = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 
 /** Ground view targets: east → +x, zenith → +y (up), north → −z. */
 const GROUND_TARGET = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1));
 
-export function SphereScene({ sim, frame, registry }: Common & { registry: LabelRegistry }) {
+export function SphereScene({ sim, frame, registry, children }: Common & { registry: LabelRegistry; children?: (glow: THREE.Texture) => ReactNode }) {
   const sky = useRef<THREE.Group>(null);
   const blend = useRef(0);
   const glow = useDisposable(glowTexture);
@@ -933,6 +864,7 @@ export function SphereScene({ sim, frame, registry }: Common & { registry: Label
           <CoordGrid sim={sim} frame={frame} registry={registry} />
           <Marker sim={sim} frame={frame} registry={registry} glow={glow} />
           <Horizon sim={sim} frame={frame} registry={registry} glow={glow} />
+          {children?.(glow)}
         </group>
       </group>
       <LabelMover sim={sim} registry={registry} />
