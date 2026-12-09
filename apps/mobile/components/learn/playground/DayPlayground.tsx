@@ -87,7 +87,8 @@ import {
 import { trackFor } from "@vedic-patro/domain/learn/chapter-tracks";
 import { DayChapterBar, DayChapterWelcome } from "@/components/learn/playground/DayChapterPlayer";
 import { ChapterOverlay } from "@/components/learn/playground/ChapterOverlay";
-import { ChapterCaption, ChapterStill, ChapterTip } from "@vedic-patro/ui/kit/learn";
+import { ChapterCaption, ChapterStill, ChapterTip, MoonPhaseHud } from "@vedic-patro/ui/kit/learn";
+import { moonPhaseAt } from "@vedic-patro/domain/learn/tour-kit";
 import { EotGraph } from "@vedic-patro/ui/kit/learn";
 import PerfMeter, { type PerfSample } from "@/components/learn/playground/PerfMeter";
 import type { PlaygroundLabel } from "@/components/learn/playground/playground-labels";
@@ -1095,6 +1096,8 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
 
         {/* सूर्यको राशि, its बिक्रम month, and the equation of time. Off during
             a lesson unless the running chapter asks for it — see `showHud`. */}
+        {tourState?.moonHud ? <MoonPhaseHud phase={moonPhaseAt(day / (solarDaysPerYear + 1))} /> : null}
+
         {showHud ? (
           <View
             pointerEvents="none"

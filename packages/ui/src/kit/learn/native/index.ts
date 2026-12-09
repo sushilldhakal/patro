@@ -1,7 +1,7 @@
 import type { LearnKit } from "../contract";
 import { ArticleBody } from "./ArticleBody";
 import { ChapterOverlay } from "./ChapterOverlay";
-import { ChapterCaption, ChapterStill, ChapterTip } from "./ChapterAsides";
+import { ChapterCaption, ChapterStill, ChapterTip, MoonPhaseHud } from "./ChapterAsides";
 import { LearnTopicCard } from "./LearnCards";
 import { EotGraph } from "./EotGraph";
 import { EarthRotationDiagram } from "./EarthRotationDiagram";
@@ -25,6 +25,7 @@ export type {
   ChapterStillProps,
   ChapterTipProps,
   ChapterCaptionProps,
+  MoonPhaseHudProps,
   LearnTopicCardProps,
   EotGraphProps,
   EarthRotationDiagramProps,
@@ -41,6 +42,7 @@ export {
   ChapterStill,
   ChapterTip,
   ChapterCaption,
+  MoonPhaseHud,
   LearnTopicCard,
   EotGraph,
   EarthRotationDiagram,
@@ -64,6 +66,7 @@ export const learnKit = {
   ChapterStill,
   ChapterTip,
   ChapterCaption,
+  MoonPhaseHud,
   LearnTopicCard,
   EotGraph,
   EarthRotationDiagram,

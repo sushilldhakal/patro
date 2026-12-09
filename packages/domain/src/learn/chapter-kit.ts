@@ -114,6 +114,8 @@ export type ChapterSimState = {
    * hears the explanation. Unlike `tip` it stays up until the next keyframe
    * changes it.
    */
+  /** Show the Moon as seen from the Earth, with its tithi and paksha. */
+  moonHud: boolean;
   caption: string;
 } & SimToggles;
 
@@ -231,6 +233,7 @@ export function chapterState(partial: Partial<ChapterSimState> = {}): ChapterSim
     still: "",
     stillKey: "",
     tip: "",
+    moonHud: false,
     caption: "",
     ...cam(-5, 20, 30, 40),
     grid: false,

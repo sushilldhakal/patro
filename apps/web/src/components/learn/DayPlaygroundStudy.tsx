@@ -81,7 +81,8 @@ import {
 import { trackFor } from "@vedic-patro/domain/learn/chapter-tracks";
 import { DayChapterBar, DayChapterWelcome } from "./DayChapterPlayer";
 import { ChapterOverlay } from "./ChapterOverlay";
-import { ChapterCaption, ChapterStill, ChapterTip } from "@vedic-patro/ui/kit/learn";
+import { ChapterCaption, ChapterStill, ChapterTip, MoonPhaseHud } from "@vedic-patro/ui/kit/learn";
+import { moonPhaseAt } from "@vedic-patro/domain/learn/tour-kit";
 import { EotGraph } from "@vedic-patro/ui/kit/learn";
 import { labelPinCss } from "./scene-label-pin";
 import Scene, {
@@ -1049,6 +1050,8 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
         </div>
 
         {tour ? <DayChapterWelcome player={tour} /> : null}
+
+        {tourState?.moonHud ? <MoonPhaseHud phase={moonPhaseAt(day / (solarDaysPerYear + 1))} /> : null}
 
         {showHud ? (
           <div className="pointer-events-none absolute left-2 top-2 rounded-lg border border-white/15 bg-black/45 px-2.5 py-1.5 backdrop-blur sm:left-3 sm:top-3">

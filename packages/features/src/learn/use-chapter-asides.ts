@@ -8,6 +8,8 @@
 import { useEffect, useState } from "react";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { CHAPTER_CAPTIONS } from "@vedic-patro/domain/learn/chapter-captions";
+import { moonLitPath } from "@vedic-patro/domain/learn/tour-kit";
+import { TITHI_NAMES, TITHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 
 /** How long a chapter tip stays up before it retires itself. */
 export const CHAPTER_TIP_MS = 6000;
@@ -60,4 +62,29 @@ export function useChapterCaption(captionKey: string): string {
   const { lang } = useLocale();
   const line = CHAPTER_CAPTIONS[captionKey];
   return line ? (lang === "en" ? line.en : line.ne) : "";
+}
+
+/**
+ * The Moon as the Earth sees it, for a phase from `moonPhaseAt`: the lit
+ * shape, the tithi running, and which paksha it belongs to.
+ */
+export function useMoonPhaseHud(phase: number) {
+  const { t, lang } = useLocale();
+  const tithi = Math.min(29, Math.floor(phase * 30)); // 0..29
+  const shukla = tithi < 15;
+  const inPaksha = tithi % 15;
+  const name =
+    !shukla && inPaksha === 14
+      ? t("learn.amavasya")
+      : ((lang === "en" ? TITHI_NAMES : TITHI_NAMES_NE)[inPaksha] ?? "");
+  return {
+    litPath: moonLitPath(phase, 28, 24),
+    shukla,
+    pakshaLabel: t(shukla ? "learn.diagrams.paksha_shukla" : "learn.diagrams.paksha_krishna"),
+    shuklaShort: t("learn.shukla"),
+    krishnaShort: t("learn.krishna"),
+    tithiLabel: name,
+    /** Marker position along the month bar, 0..1. */
+    phase,
+  };
 }

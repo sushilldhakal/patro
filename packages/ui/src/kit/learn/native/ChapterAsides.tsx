@@ -1,11 +1,11 @@
 import { Image, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
 import { Box, Pressable, Text } from "@vedic-patro/ui";
 import { kitIcons } from "@vedic-patro/ui/classes";
-import { neutral } from "@vedic-patro/design-tokens";
+import { illustration, neutral, withAlpha } from "@vedic-patro/design-tokens";
 import { LEGAL_SITE } from "@vedic-patro/domain/identity/legal-copy";
-import { useChapterCaption, useChapterStill, useChapterTip } from "@vedic-patro/features/learn";
-import type { ChapterCaptionProps, ChapterStillProps, ChapterTipProps } from "../contract";
+import { useChapterCaption, useChapterStill, useChapterTip, useMoonPhaseHud } from "@vedic-patro/features/learn";
+import type { ChapterCaptionProps, ChapterStillProps, ChapterTipProps, MoonPhaseHudProps } from "../contract";
 
 function CloseMark({ size }: { size: number }) {
   return (
@@ -62,6 +62,37 @@ export function ChapterCaption({ captionKey }: ChapterCaptionProps) {
   return (
     <View accessibilityLiveRegion="polite" className="min-h-[4.25rem] items-center justify-center px-1">
       <Text className="text-center text-sm leading-relaxed text-white">{line}</Text>
+    </View>
+  );
+}
+
+/** The Moon as the Earth sees it, its tithi, and where the month stands. */
+export function MoonPhaseHud({ phase }: MoonPhaseHudProps) {
+  const m = useMoonPhaseHud(phase);
+  return (
+    <View pointerEvents="none" className="absolute left-2 top-2 z-10 w-44 rounded-xl border border-white/20 bg-black/75 p-2">
+      <View className="flex-row items-center gap-2">
+        <Svg width={40} height={40} viewBox="0 0 56 56">
+          <Circle cx={28} cy={28} r={24} fill={withAlpha(neutral.white, 0.1)} stroke={withAlpha(neutral.white, 0.3)} />
+          <Path d={m.litPath} fill={neutral.white} />
+        </Svg>
+        <View className="min-w-0 flex-1">
+          <Text className={m.shukla ? "text-sm font-bold text-white" : "text-sm font-bold text-amber-300"}>{m.pakshaLabel}</Text>
+          <Text className="text-xs text-white/80">{m.tithiLabel}</Text>
+        </View>
+      </View>
+      <View className="relative mt-2 h-2 flex-row">
+        <View className="flex-1 rounded-l-full bg-white/85" />
+        <View className="flex-1 rounded-r-full bg-white/15" />
+        <View
+          className="absolute -top-1 h-4 w-1 rounded-full"
+          style={{ left: `${m.phase * 100}%`, marginLeft: -2, backgroundColor: illustration.amber61 }}
+        />
+      </View>
+      <View className="mt-1 flex-row justify-between">
+        <Text className="text-xs font-semibold text-white/70">{m.shuklaShort}</Text>
+        <Text className="text-xs font-semibold text-white/70">{m.krishnaShort}</Text>
+      </View>
     </View>
   );
 }

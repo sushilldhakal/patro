@@ -27,6 +27,11 @@ export type ChapterTipProps = {
   tipKey: string;
 };
 
+export type MoonPhaseHudProps = {
+  /** 0 new moon, 0.5 full moon — from `moonPhaseAt`. */
+  phase: number;
+};
+
 export type ChapterCaptionProps = {
   captionKey: string;
 };
@@ -182,6 +187,7 @@ export type LearnKit = {
   ChapterStill: (props: ChapterStillProps) => ReactNode;
   ChapterTip: (props: ChapterTipProps) => ReactNode;
   ChapterCaption: (props: ChapterCaptionProps) => ReactNode;
+  MoonPhaseHud: (props: MoonPhaseHudProps) => ReactNode;
   LearnTopicCard: (props: LearnTopicCardProps) => ReactNode;
   EotGraph: (props: EotGraphProps) => ReactNode;
   EarthRotationDiagram: (props: EarthRotationDiagramProps) => ReactNode;

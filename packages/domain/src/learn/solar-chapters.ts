@@ -165,16 +165,19 @@ const phases: Chapter = {
     moon: true,
     sightline: true,
     moonSightline: true,
-    ...cam(2, 18, 14, 36),
+    moonHud: true,
+    ...cam(2, 30, 14, 36),
   }),
   frames: [
     kf({ orbitalPosition: NEW_MOON, caption: "solar.phase.1" }, { at: 1, duration: 1 }),
     kf({ caption: "solar.phase.2" }, { at: "6s", duration: 1 }),
-    kf({ caption: "solar.phase.3" }, { at: "17s", duration: 1 }),
+    kf({ caption: "solar.phase.3" }, { at: "16s", duration: 1 }),
     kf({ caption: "solar.phase.4" }, { at: "22s", duration: 1 }),
     kf({ caption: "solar.phase.5" }, { at: "33s", duration: 1 }),
-    kf({ orbitalPosition: NEW_MOON + SYNODIC * 0.5 }, { at: "18s", from: "4s", ease: "linear" }),
-    kf({ orbitalPosition: NEW_MOON + SYNODIC }, { at: "34s", from: "20s", ease: "linear" }),
+    /* Stops inside the Purnima tithi (the 15th twelfth-of-a-turn) so the
+       panel reads Purnima while the line says so, then walks on. */
+    kf({ orbitalPosition: NEW_MOON + SYNODIC * 0.485 }, { at: "16s", from: "4s", ease: "linear" }),
+    kf({ orbitalPosition: NEW_MOON + SYNODIC * 0.985 }, { at: "33s", from: "21s", ease: "linear" }),
     kf({ overlay: "moon-phases" }, { at: "34s", duration: 1 }),
     done("38s"),
   ],

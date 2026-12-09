@@ -7411,6 +7411,7 @@ export const strings = {
   "learn.pause": { ne: "रोक्नुहोस्", en: "Pause" },
   "learn.play": { ne: "चलाउनुहोस्", en: "Play" },
   "learn.purnima": { ne: "पूर्णिमा", en: "Purnima" },
+  "learn.amavasya": { ne: "अमावस्या", en: "Amavasya" },
   "learn.aunsi": { ne: "औंसी", en: "Aunsi" },
   "learn.total_days_2_lunar_months": { ne: "कुल दिन (२ चान्द्र मास)", en: "Total days (2 lunar months)" },
   "learn.lunar_month_day": { ne: "चान्द्र महिना · दिन", en: "Lunar month · day" },

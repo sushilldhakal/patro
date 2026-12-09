@@ -1,8 +1,8 @@
 import { Icon } from "@vedic-patro/ui";
 import { kitIcons } from "@vedic-patro/ui/classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { useChapterCaption, useChapterStill, useChapterTip } from "@vedic-patro/features/learn";
-import type { ChapterCaptionProps, ChapterStillProps, ChapterTipProps } from "../contract";
+import { useChapterCaption, useChapterStill, useChapterTip, useMoonPhaseHud } from "@vedic-patro/features/learn";
+import type { ChapterCaptionProps, ChapterStillProps, ChapterTipProps, MoonPhaseHudProps } from "../contract";
 
 /** Mount with `key={src}` so a failed picture does not hide the next one. */
 export function ChapterStill({ src, captionKey, onClose }: ChapterStillProps) {
@@ -52,5 +52,36 @@ export function ChapterCaption({ captionKey }: ChapterCaptionProps) {
     <p aria-live="polite" className="m-0 flex min-h-[3.5rem] items-center justify-center px-2 text-center text-sm leading-relaxed text-white sm:text-base">
       {line}
     </p>
+  );
+}
+
+/** The Moon as the Earth sees it, its tithi, and where the month stands. */
+export function MoonPhaseHud({ phase }: MoonPhaseHudProps) {
+  const m = useMoonPhaseHud(phase);
+  return (
+    <div className="pointer-events-none absolute left-2 top-2 z-10 w-60 rounded-xl border border-white/20 bg-black/70 p-3 backdrop-blur sm:left-3 sm:top-3">
+      <div className="flex items-center gap-2.5">
+        <svg width="76" height="76" viewBox="0 0 56 56" aria-hidden="true">
+          <circle cx="28" cy="28" r="24" className="fill-white/10 stroke-white/30" />
+          <path d={m.litPath} className="fill-white" />
+        </svg>
+        <div className="min-w-0">
+          <div className={m.shukla ? "text-lg font-bold leading-tight text-white" : "text-lg font-bold leading-tight text-amber-300"}>{m.pakshaLabel}</div>
+          <div className="mt-0.5 text-sm text-white/80">{m.tithiLabel}</div>
+        </div>
+      </div>
+      <div className="relative mt-3 flex h-2.5 rounded-full">
+        <div className="flex-1 rounded-l-full bg-white/85" />
+        <div className="flex-1 rounded-r-full bg-white/15" />
+        <div
+          className="absolute -top-1 h-4 w-1 -translate-x-1/2 rounded-full bg-amber-400"
+          style={{ left: `${m.phase * 100}%` }}
+        />
+      </div>
+      <div className="mt-1 flex justify-between text-xs font-semibold text-white/70">
+        <span>{m.shuklaShort}</span>
+        <span>{m.krishnaShort}</span>
+      </div>
+    </div>
   );
 }

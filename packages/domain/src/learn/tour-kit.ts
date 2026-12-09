@@ -51,7 +51,7 @@ export const VIEW = {
   /** On the Earth: the belt is the sky, the line through the Sun names the rashi. */
   sky: { cameraTarget: "planet", planetOrbit: false, trueSun: true, rashiBelt: true, sightline: true, hud: true, ...cam(0, 24, 20, 13) },
   /** The Earth, the Moon and the Sun together. */
-  moon: { cameraTarget: "planet", planetOrbit: false, trueSun: true, moon: true, sightline: true, moonSightline: true, ...cam(2, 30, 14, 36) },
+  moon: { cameraTarget: "planet", planetOrbit: false, trueSun: true, moon: true, sightline: true, moonSightline: true, moonHud: true, ...cam(2, 30, 14, 36) },
   /** The Moon against the nakshatra belt, seen from the Earth. */
   moonSky: { cameraTarget: "planet", planetOrbit: false, trueSun: true, moon: true, nakshatraBelt: true, moonSightline: true, hud: true, ...cam(0, 24, 20, 13) },
   /** Close on the turning Earth. */
@@ -114,4 +114,30 @@ export function tour(page: string, title: Bi, subtitle: Bi, scenes: Scene[]): To
     };
   });
   return { chapters, captions, titleKey: `${page}.title`, subtitleKey: `${page}.subtitle` };
+}
+
+/**
+ * Where the Moon is in its month at a point of the toy year, as a fraction:
+ * 0 new moon, 0.5 full moon, back to 1. Uses the scene's own anchor, so it
+ * agrees with where the Moon is drawn.
+ */
+export function moonPhaseAt(orbitalPosition: number): number {
+  const p = (orbitalPosition - NEW_MOON) / SYNODIC;
+  return p - Math.floor(p);
+}
+
+/**
+ * The lit part of the Moon as an SVG path, seen from the Earth (northern
+ * sky: it fills from the right while waxing). Centre `c`, radius `r`.
+ */
+export function moonLitPath(phase: number, c: number, r: number): string {
+  const waxing = phase < 0.5;
+  const k = Math.cos(2 * Math.PI * phase); // 1 at new, -1 at full
+  const rx = Math.abs(k) * r;
+  const side = waxing ? 1 : 0; // which half the bright limb is on
+  /* Crescent: the terminator bows towards the lit limb; gibbous: away. */
+  const crescent = k > 0;
+  const limb = `M ${c} ${c - r} A ${r} ${r} 0 0 ${side} ${c} ${c + r}`;
+  const term = `A ${rx} ${r} 0 0 ${crescent ? 1 - side : side} ${c} ${c - r}`;
+  return `${limb} ${term} Z`;
 }
