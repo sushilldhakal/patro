@@ -9,8 +9,12 @@ import {
 } from "expo-audio";
 import type { Shloka } from "@/lib/documents/api";
 import { armBackgroundPlayback, ensurePlaybackSession, playbackArtworkUrl } from "@/lib/audio-session";
+import { isExpoGo } from "@/lib/auth/google-oauth";
 import { isAudioAvailable } from "@vedic-patro/api-client";
 import { audioCoversAll, fullRecordingSteps, isNextSukta, isNextVerse, suktaTracksFrom, type FullStep } from "@vedic-patro/features/documents";
+
+/** Expo Go has no expo-audio playback service, so lock-screen controls only log errors there. */
+const LOCK_SCREEN = !isExpoGo();
 
 export type AudioMode = "full" | "verse" | null;
 
@@ -279,6 +283,7 @@ export function useDocumentAudio(
 
   const claimLockScreen = useCallback(
     (target: "verse" | "full", id?: number) => {
+      if (!LOCK_SCREEN) return;
       try {
         if (target === "verse") {
           playlist.setActiveForLockScreen(true, metadataFor(id), {
@@ -346,7 +351,7 @@ export function useDocumentAudio(
         setModeNow(null);
         return;
       }
-      try {
+      if (LOCK_SCREEN) try {
         playlist.updateLockScreenMetadata(metadataFor(id));
       } catch {
         /* not the lock-screen player right now */
@@ -406,7 +411,7 @@ export function useDocumentAudio(
         const at = suktaQueue().indexOf(sukta);
         if (at < 0) return;
         setModeNow("full");
-        try {
+        if (LOCK_SCREEN) try {
           suktaPlaylist.setActiveForLockScreen(true, metadataFor(undefined, sukta != null ? `Sukta ${sukta}` : undefined), {
             showNextTrack: true,
             showPreviousTrack: true,
@@ -437,7 +442,7 @@ export function useDocumentAudio(
         setModeNow(null);
         return;
       }
-      try {
+      if (LOCK_SCREEN) try {
         suktaPlaylist.updateLockScreenMetadata(metadataFor(undefined, sukta != null ? `Sukta ${sukta}` : undefined));
       } catch {
         /* not the lock-screen player right now */

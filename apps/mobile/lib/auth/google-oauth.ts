@@ -1,3 +1,4 @@
+import * as Application from "expo-application";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import { makeRedirectUri } from "expo-auth-session";
 import { Platform } from "react-native";
@@ -68,7 +69,8 @@ export function getGoogleClientIds() {
 }
 
 export function isExpoGo(): boolean {
-  return Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+  // A sideloaded Expo Go reports "bare", so its app id is checked too.
+  return Constants.executionEnvironment === ExecutionEnvironment.StoreClient || Application.applicationId === "host.exp.exponent";
 }
 
 /** Google sign-in is available on web and on dev/production native builds when configured. */
