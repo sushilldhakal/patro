@@ -23,6 +23,29 @@ export const MOON_INCL_Q = new THREE.Quaternion().setFromAxisAngle(
 
 export const AXIS_Y = new THREE.Vector3(0, 1, 0);
 
+/**
+ * Width ÷ height the chapter cameras were framed on — a desktop article canvas.
+ *
+ * The camera's field of view is vertical, so a narrower canvas keeps that
+ * same vertical slice and cuts the sides away. A phone looking at an orbit
+ * then shows empty sky, or a crop of the circle, and the bodies spend the
+ * chapter off screen.
+ */
+export const CHAPTER_ASPECT = 1.6;
+
+/**
+ * How far the camera should sit so a chapter framed at {@link CHAPTER_ASPECT}
+ * still fits on this canvas.
+ *
+ * Narrower than the reference, the camera pulls back by the same ratio the
+ * canvas lost in width. Wider than the reference, the framed distance stands:
+ * there is already room at the sides.
+ */
+export function framedDistance(distance: number, aspect: number): number {
+  if (!(aspect > 0) || aspect >= CHAPTER_ASPECT) return distance;
+  return distance * (CHAPTER_ASPECT / aspect);
+}
+
 /** Ellipse in the XZ plane, as a closed line. Equal radii give a circle. */
 export function ellipseGeometry(semiMajor: number, semiMinor: number, segments = 128) {
   const pts: number[] = [];

@@ -7451,12 +7451,71 @@ export const strings = {
     en: "From the day to the pole star — every unit of the calendar, in one sky.",
   },
   "learn.chapters.day_only_subtitle": {
-    ne: "सात अध्यायमा — दिन के हो, र किन एउटा घुर्णन मात्र काफी छैन।",
-    en: "Seven chapters — what a day is, and why one turn is not enough.",
+    ne: "छ अध्याय — दिन के हो, र किन एउटा घुर्णन मात्र काफी छैन।",
+    en: "Six chapters — what a day is, and why one turn is not enough.",
   },
+  "learn.chapters.solar_system_title": {
+    ne: "सूर्य, पृथ्वी र चन्द्र",
+    en: "The Sun, Earth and the Moon",
+  },
+  "learn.chapters.solar_system_subtitle": {
+    ne: "चार अध्याय — एक फेरो वर्ष हो, चन्द्रका दुई महिना, र आकाश पृथ्वीबाट किन लेखिन्छ।",
+    en: "Four chapters — one lap is the year, the Moon's two months, and why the sky is written from the Earth.",
+  },
+  "learn.chapters.sphere_title": {
+    ne: "आकाशीय गोला",
+    en: "The Celestial Sphere",
+  },
+  "learn.chapters.sphere_subtitle": {
+    ne: "दुई अध्याय — विषुवत् र क्रान्तिवृत्त, र सूर्य कुन राशिमा छ।",
+    en: "Two chapters — the equator and the ecliptic, and which rashi the Sun is in.",
+  },
+  "learn.chapters.rotation_title": {
+    ne: "आकाश किन घुम्छ",
+    en: "Why the Sky Turns",
+  },
+  "learn.chapters.rotation_subtitle": {
+    ne: "दुई अध्याय — घुम्ने पृथ्वी हो, र सूर्य राशि पेटीभित्रै हिँड्छ।",
+    en: "Two chapters — it is the Earth that turns, and the Sun stays inside the rashi belt.",
+  },
+  "learn.chapters.seasons_title": {
+    ne: "ऋतु किन फेरिन्छ",
+    en: "Why the Seasons Change",
+  },
+  "learn.chapters.seasons_subtitle": {
+    ne: "दुई अध्याय — दूरीले होइन, सूर्य उत्तर र दक्षिण सर्नाले।",
+    en: "Two chapters — not the distance, the Sun travelling north and south.",
+  },
+  "learn.chapters.part_sphere": { ne: "आकाशीय गोला", en: "The Celestial Sphere" },
+  "learn.chapters.part_sky": { ne: "आकाशको घुमाइ", en: "The Turning Sky" },
+  "learn.chapters.part_seasons": { ne: "ऋतु", en: "The Seasons" },
+  "learn.chapters.two_circles": { ne: "दुई वृत्त", en: "Two Circles" },
+  "learn.chapters.a_direction": { ne: "दिशा मात्र", en: "Only a Direction" },
+  "learn.chapters.earth_turns": { ne: "घुम्ने पृथ्वी हो", en: "It Is the Earth That Turns" },
+  "learn.chapters.the_belt": { ne: "राशि पेटी", en: "The Rashi Belt" },
+  "learn.chapters.not_distance": { ne: "दूरीले होइन", en: "Not the Distance" },
+  "learn.chapters.sun_north_south": { ne: "सूर्य उत्तर–दक्षिण", en: "The Sun Goes North and South" },
+  "learn.chapters.sankranti_title": { ne: "सङ्क्रान्ति", en: "Sankranti" },
+  "learn.chapters.sankranti_subtitle": {
+    ne: "तीन अध्याय — सूर्य अर्को राशिमा पस्छ, मेषमा वर्ष सुरु हुन्छ, र हरेक पसाइ नयाँ महिना हो।",
+    en: "Three chapters — the Sun enters the next rashi, the year begins at Mesha, and every crossing is a new month.",
+  },
+  "learn.chapters.part_sankranti": { ne: "सङ्क्रान्ति", en: "Sankranti" },
+  "learn.chapters.one_crossing": { ne: "एक पसाइ", en: "One Crossing" },
+  "learn.chapters.mesha_year": { ne: "मेषमा वर्ष सुरु", en: "The Year Begins at Mesha" },
+  "learn.chapters.every_month": { ne: "हरेक पसाइ, नयाँ महिना", en: "Every Crossing, a New Month" },
+  "learn.chapters.lunar_title": { ne: "चान्द्र महिना", en: "The Lunar Month" },
+  "learn.chapters.lunar_subtitle": {
+    ne: "दुई अध्याय — चन्द्र तारामा फर्कन्छ, अनि सूर्यमा। महिना सूर्यमा फर्कनु हो।",
+    en: "Two chapters — the Moon returns to the stars, then to the Sun. The month is the return to the Sun.",
+  },
+  "learn.chapters.part_lunar": { ne: "चान्द्र महिना", en: "The Lunar Month" },
+  "learn.chapters.star_circuit": { ne: "ताराको फेरो", en: "The Circuit of the Stars" },
+  "learn.chapters.back_to_sun": { ne: "सूर्यमा फर्कनु", en: "Back to the Sun" },
   "learn.chapters.welcome_title": { ne: "दिन के हो?", en: "What is a Day?" },
 
   /* The syllabus: parts, then the chapters in each. */
+  "learn.chapters.part_bodies": { ne: "सूर्य, पृथ्वी र चन्द्र", en: "The Sun, Earth and the Moon" },
   "learn.chapters.part_day": { ne: "भाग १ · दिन", en: "Part 1 · The Day" },
   "learn.chapters.part_week": { ne: "भाग २ · वार", en: "Part 2 · The Week" },
   "learn.chapters.part_month": { ne: "भाग ३ · महिना", en: "Part 3 · The Month" },
@@ -7482,6 +7541,9 @@ export const strings = {
   "learn.chapters.paksha": { ne: "शुक्ल र कृष्ण पक्ष", en: "The Two Fortnights" },
   "learn.chapters.adhik_maas": { ne: "अधिक मास किन चाहिन्छ", en: "Why There Is a Leap Month" },
   "learn.chapters.five_limbs": { ne: "पाँच अङ्ग एकै ठाउँमा", en: "The Five Limbs Together" },
+  "learn.chapters.one_lap": { ne: "एक फेरो, एक वर्ष", en: "One Lap, One Year" },
+  "learn.chapters.phases": { ne: "चन्द्रका कला", en: "Phases of the Moon" },
+  "learn.chapters.two_views": { ne: "दुई दृष्टिकोण", en: "Two Standpoints" },
 
   /* Stills a chapter holds up, and the hints it offers. */
   "learn.chapters.still_mesha": {
@@ -7515,6 +7577,10 @@ export const strings = {
   "learn.chapters.tip_layers": {
     ne: "सुझाव — तलका चिप्सले जुनसुकै तह खोल्न वा बन्द गर्न सकिन्छ।",
     en: "Tip: the chips below turn any layer on or off.",
+  },
+  "learn.chapters.tip_two_views": {
+    ne: "सुझाव — केन्द्रविन्दुबाट सूर्य वा पृथ्वी छानेर यही दृश्य आफैँ पल्टाउन सकिन्छ।",
+    en: "Tip: Focus switches this same view between the Sun and the Earth.",
   },
   "learn.playground.all": { ne: "सबै", en: "All" },
   "learn.playground.axial_tilt": { ne: "अक्ष झुकाव", en: "Axial tilt" },

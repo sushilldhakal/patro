@@ -1,8 +1,8 @@
 import { Icon } from "@vedic-patro/ui";
 import { kitIcons } from "@vedic-patro/ui/classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { useChapterStill, useChapterTip } from "@vedic-patro/features/learn";
-import type { ChapterStillProps, ChapterTipProps } from "../contract";
+import { useChapterCaption, useChapterStill, useChapterTip } from "@vedic-patro/features/learn";
+import type { ChapterCaptionProps, ChapterStillProps, ChapterTipProps } from "../contract";
 
 /** Mount with `key={src}` so a failed picture does not hide the next one. */
 export function ChapterStill({ src, captionKey, onClose }: ChapterStillProps) {
@@ -35,8 +35,22 @@ export function ChapterTip({ tipKey }: ChapterTipProps) {
   const tip = useChapterTip(tipKey);
   if (!tip) return null;
   return (
-    <div className="pointer-events-none absolute bottom-14 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/20 bg-black/75 px-3.5 py-1.5 text-xs font-semibold text-white/85 backdrop-blur">
+    <div className="pointer-events-none absolute top-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/20 bg-black/75 px-3.5 py-1.5 text-xs font-semibold text-white/85 backdrop-blur">
       {tip}
     </div>
+  );
+}
+
+/**
+ * The narration line, in its own strip above the transport — never over the
+ * scene, where it would cover the bodies it is talking about. The strip keeps
+ * a fixed height so the controls under it do not jump as lines change.
+ */
+export function ChapterCaption({ captionKey }: ChapterCaptionProps) {
+  const line = useChapterCaption(captionKey);
+  return (
+    <p aria-live="polite" className="m-0 flex min-h-[3.5rem] items-center justify-center px-2 text-center text-sm leading-relaxed text-white sm:text-base">
+      {line}
+    </p>
   );
 }

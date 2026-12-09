@@ -98,7 +98,7 @@ import type {
   CameraState,
   PlaygroundGlobe,
 } from "@vedic-patro/domain/learn/sim-types";
-import { PI2, AXIS_Y, ellipseGeometry, focalEllipseGeometry, makeLine, composeMoonPlane } from "@vedic-patro/drawing/learn/day-sim-geometry";
+import { PI2, AXIS_Y, ellipseGeometry, focalEllipseGeometry, framedDistance, makeLine, composeMoonPlane } from "@vedic-patro/drawing/learn/day-sim-geometry";
 
 export type {
   CameraTarget,
@@ -366,6 +366,7 @@ function DaySimScene({
   planetBody = "earth",
 }: SceneProps) {
   const cam = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
   const labels = usePlaygroundLabels(onLabels);
 
   /* ── native ── bundler modules, not URLs. See `playground-textures.ts`. All
@@ -1134,10 +1135,11 @@ function DaySimScene({
       shortestAngle((cameraFollow ? -M : 0) - followYaw.current) * Math.min(1, delta * 3);
     const yaw = v.yaw + followYaw.current;
     const cosPitch = Math.cos(v.pitch);
+    const distance = framedDistance(v.distance, size.width / Math.max(1, size.height));
     cam.position.set(
-      v.distance * cosPitch * Math.sin(yaw),
-      v.distance * Math.sin(v.pitch),
-      v.distance * cosPitch * Math.cos(yaw),
+      distance * cosPitch * Math.sin(yaw),
+      distance * Math.sin(v.pitch),
+      distance * cosPitch * Math.cos(yaw),
     );
     cam.lookAt(0, 0, 0);
 

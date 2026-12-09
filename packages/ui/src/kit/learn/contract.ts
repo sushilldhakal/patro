@@ -27,6 +27,10 @@ export type ChapterTipProps = {
   tipKey: string;
 };
 
+export type ChapterCaptionProps = {
+  captionKey: string;
+};
+
 export type ArticleBodyProps = {
   article: ArticleData;
   /** Continues section numbers across a merged chapter (0 → 01). */
@@ -177,6 +181,7 @@ export type LearnKit = {
   ChapterOverlay: (props: ChapterOverlayProps) => ReactNode;
   ChapterStill: (props: ChapterStillProps) => ReactNode;
   ChapterTip: (props: ChapterTipProps) => ReactNode;
+  ChapterCaption: (props: ChapterCaptionProps) => ReactNode;
   LearnTopicCard: (props: LearnTopicCardProps) => ReactNode;
   EotGraph: (props: EotGraphProps) => ReactNode;
   EarthRotationDiagram: (props: EarthRotationDiagramProps) => ReactNode;

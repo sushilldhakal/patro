@@ -4,8 +4,8 @@ import { Box, Pressable, Text } from "@vedic-patro/ui";
 import { kitIcons } from "@vedic-patro/ui/classes";
 import { neutral } from "@vedic-patro/design-tokens";
 import { LEGAL_SITE } from "@vedic-patro/domain/identity/legal-copy";
-import { useChapterStill, useChapterTip } from "@vedic-patro/features/learn";
-import type { ChapterStillProps, ChapterTipProps } from "../contract";
+import { useChapterCaption, useChapterStill, useChapterTip } from "@vedic-patro/features/learn";
+import type { ChapterCaptionProps, ChapterStillProps, ChapterTipProps } from "../contract";
 
 function CloseMark({ size }: { size: number }) {
   return (
@@ -46,8 +46,22 @@ export function ChapterTip({ tipKey }: ChapterTipProps) {
   const tip = useChapterTip(tipKey);
   if (!tip) return null;
   return (
-    <View pointerEvents="none" className="absolute bottom-14 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/20 bg-black/75 px-3.5 py-1.5">
+    <View pointerEvents="none" className="absolute top-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/20 bg-black/75 px-3.5 py-1.5">
       <Text className="text-xs font-semibold text-white/85">{tip}</Text>
+    </View>
+  );
+}
+
+/**
+ * The narration line, in its own strip above the transport — never over the
+ * scene, where it would cover the bodies it is talking about. The strip keeps
+ * a fixed height so the controls under it do not jump as lines change.
+ */
+export function ChapterCaption({ captionKey }: ChapterCaptionProps) {
+  const line = useChapterCaption(captionKey);
+  return (
+    <View accessibilityLiveRegion="polite" className="min-h-[4.25rem] items-center justify-center px-1">
+      <Text className="text-center text-sm leading-relaxed text-white">{line}</Text>
     </View>
   );
 }

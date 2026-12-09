@@ -79,7 +79,7 @@ import type {
   CameraState,
   PlaygroundGlobe,
 } from "@vedic-patro/domain/learn/sim-types";
-import { PI2, AXIS_Y, ellipseGeometry, focalEllipseGeometry, makeLine, composeMoonPlane } from "@vedic-patro/drawing/learn/day-sim-geometry";
+import { PI2, AXIS_Y, ellipseGeometry, focalEllipseGeometry, framedDistance, makeLine, composeMoonPlane } from "@vedic-patro/drawing/learn/day-sim-geometry";
 
 export type {
   CameraTarget,
@@ -224,22 +224,6 @@ function quadInOut(k: number): number {
   if ((k *= 2) < 1) return 0.5 * k * k;
   return -0.5 * (--k * (k - 2) - 1);
 }
-
-/**
- * The width:height every chapter's `cam()` distance was tuned against — this
- * scene's canvas on a normal desktop article width.
- *
- * A perspective camera's `fov` is its *vertical* field of view, so a fixed
- * `distance` frames the same vertical slice of the scene on any aspect —
- * portrait or landscape. On a tall phone canvas that slice is almost all
- * empty sky above and below two small, distant bodies, because the extra
- * *height* a portrait canvas has over the reference is height the scene was
- * never asked to fill. Scaling distance down by how much narrower the canvas
- * is than this reference pulls the camera in until the content fills the
- * short dimension the same way it does at the reference aspect, in both
- * axes — a dolly, not a stretch.
- */
-const REFERENCE_ASPECT = 1.6;
 
 export type SceneLabel = {
   id: string;
@@ -1467,9 +1451,7 @@ function DaySimScene({
       Math.min(1, delta * 3);
     const yaw = v.yaw + followYaw.current;
     const cosPitch = Math.cos(v.pitch);
-    const canvasAspect = size.width / size.height;
-    const aspectDistance =
-      canvasAspect < REFERENCE_ASPECT ? v.distance * (canvasAspect / REFERENCE_ASPECT) : v.distance;
+    const aspectDistance = framedDistance(v.distance, size.width / Math.max(1, size.height));
     cam.position.set(
       aspectDistance * cosPitch * Math.sin(yaw),
       aspectDistance * Math.sin(v.pitch),

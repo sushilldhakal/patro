@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale } from "@vedic-patro/i18n/react";
+import { CHAPTER_CAPTIONS } from "@vedic-patro/domain/learn/chapter-captions";
 
 /** How long a chapter tip stays up before it retires itself. */
 export const CHAPTER_TIP_MS = 6000;
@@ -52,4 +53,11 @@ export function useChapterTip(tipKey: string): string | null {
   }, []);
 
   return !tipKey || done ? null : t(tipKey);
+}
+
+/** The narration line a chapter is showing now, in the reader's language. */
+export function useChapterCaption(captionKey: string): string {
+  const { lang } = useLocale();
+  const line = CHAPTER_CAPTIONS[captionKey];
+  return line ? (lang === "en" ? line.en : line.ne) : "";
 }

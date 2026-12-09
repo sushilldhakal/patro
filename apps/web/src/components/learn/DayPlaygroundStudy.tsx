@@ -71,6 +71,7 @@ import {
 } from "@vedic-patro/domain/learn/playground-config";
 import { useChapterTrack } from "@/hooks/use-chapter-track";
 import {
+  chaptersHaveCaptions,
   cameraFromChapter,
   firstActiveAt,
   togglesFromChapter,
@@ -80,7 +81,7 @@ import {
 import { trackFor } from "@vedic-patro/domain/learn/chapter-tracks";
 import { DayChapterBar, DayChapterWelcome } from "./DayChapterPlayer";
 import { ChapterOverlay } from "./ChapterOverlay";
-import { ChapterStill, ChapterTip } from "@vedic-patro/ui/kit/learn";
+import { ChapterCaption, ChapterStill, ChapterTip } from "@vedic-patro/ui/kit/learn";
 import { EotGraph } from "@vedic-patro/ui/kit/learn";
 import { labelPinCss } from "./scene-label-pin";
 import Scene, {
@@ -150,6 +151,7 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
   const num = (v: number | string) => (ne ? toNepaliDigits(String(v)) : String(v));
 
   const track = useMemo(() => trackFor(config.guided), [config.guided]);
+  const hasCaptions = useMemo(() => (track ? chaptersHaveCaptions(track.chapters) : false), [track]);
   const tour = useChapterTrack(track);
   const freePlay = Boolean(tour?.chapter.free);
   const lesson = Boolean(tour) && !freePlay;
@@ -1433,6 +1435,7 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
           </div>
         )}
 
+        {tour && hasCaptions ? <ChapterCaption captionKey={tourState?.caption ?? ""} /> : null}
         {tour ? <DayChapterBar player={tour} /> : null}
 
         {showTransport && (

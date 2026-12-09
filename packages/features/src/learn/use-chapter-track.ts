@@ -107,7 +107,16 @@ export function useChapterTrack(track: ChapterTrack | null, platform: ChapterTra
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(true);
+  /* The opening card belongs to the one track that still starts with a welcome
+     chapter — the day tour. Every other page opens on its first lesson.
+     Reset when the track changes so a client-side move between pages does not
+     keep the previous page's card. */
+  const opensOnWelcome = track?.chapters[0]?.id === "welcome";
+  const [showWelcome, setShowWelcome] = useState(opensOnWelcome);
+  useEffect(() => {
+    setShowWelcome(opensOnWelcome);
+    setIndex(0);
+  }, [track?.id, opensOnWelcome]);
   const [hasAudio, setHasAudio] = useState(false);
   const [volume, setVolumeState] = useState(1);
 
@@ -339,7 +348,7 @@ export function useChapterTrack(track: ChapterTrack | null, platform: ChapterTra
       audioRef.current?.pause();
       playingRef.current = false;
       setPlaying(false);
-      setShowWelcome(next === 0);
+      setShowWelcome(next === 0 && chapters[0]?.id === "welcome");
       setIndex(next);
     },
     [count],

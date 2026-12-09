@@ -77,6 +77,7 @@ import {
 import { useChapterTrack } from "@/lib/learn/use-chapter-track";
 import { mixMeddle, type Meddle } from "@vedic-patro/domain/learn/chapter-player";
 import {
+  chaptersHaveCaptions,
   cameraFromChapter,
   firstActiveAt,
   togglesFromChapter,
@@ -86,7 +87,7 @@ import {
 import { trackFor } from "@vedic-patro/domain/learn/chapter-tracks";
 import { DayChapterBar, DayChapterWelcome } from "@/components/learn/playground/DayChapterPlayer";
 import { ChapterOverlay } from "@/components/learn/playground/ChapterOverlay";
-import { ChapterStill, ChapterTip } from "@vedic-patro/ui/kit/learn";
+import { ChapterCaption, ChapterStill, ChapterTip } from "@vedic-patro/ui/kit/learn";
 import { EotGraph } from "@vedic-patro/ui/kit/learn";
 import PerfMeter, { type PerfSample } from "@/components/learn/playground/PerfMeter";
 import type { PlaygroundLabel } from "@/components/learn/playground/playground-labels";
@@ -171,6 +172,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
   const num = (v: number | string) => (ne ? toNepaliDigits(String(v)) : String(v));
 
   const track = useMemo(() => trackFor(config.guided), [config.guided]);
+  const hasCaptions = useMemo(() => (track ? chaptersHaveCaptions(track.chapters) : false), [track]);
   const tour = useChapterTrack(track);
   const freePlay = Boolean(tour?.chapter.free);
   const lesson = Boolean(tour) && !freePlay;
@@ -1224,6 +1226,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
             : { backgroundColor: withAlpha(wheel.sky2, 0.92) }
         }
       >
+        {tour && hasCaptions ? <ChapterCaption captionKey={tourState?.caption ?? ""} /> : null}
         {tour ? (
           <DayChapterBar
             player={tour}
@@ -1241,7 +1244,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
           />
         ) : null}
 
-        {filterChips}
+        {tour ? null : filterChips}
 
         {showTransport ? (
           <View className="flex-row items-center gap-2">

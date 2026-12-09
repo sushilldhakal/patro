@@ -14,9 +14,14 @@
  *     पञ्चाङ्ग engine's own units are introduced in, in the order they are
  *     built on each other — not yet wired to a page, kept ready for one that
  *     wants the full syllabus.
- *   - **`day`** — the ported lab on its own, six narrated chapters ending at
- *     the original's `/playground`. This is what `/learn/earth-rotation-day`
- *     runs: that page is a day explainer, not the full calendar.
+ *   - **`day`** — the ported lab on its own, six narrated chapters. This is
+ *     what `/learn/earth-rotation-day` runs: that page is a day explainer,
+ *     not the full calendar.
+ *   - **`solar`** — the Sun, Earth and Moon, for `/learn/solar-system`.
+ *   - **`sphere`**, **`rotation`**, **`seasons`** — the next three sky pages.
+ *   - **`sankranti`**, **`lunar`** — the Sun crossing a rashi, and the lunar
+ *     month. None of these ends on a playground; a page's tour stops when
+ *     its question is answered.
  *
  * Adding a track is an entry in {@link CHAPTER_TRACKS} and a `guided` on the
  * topic in {@link ./playground-config}. Adding a chapter to one is an entry in
@@ -24,21 +29,24 @@
  */
 
 import { CALENDAR_CHAPTERS, FREE_PLAYGROUND } from "./calendar-chapters";
-import { DAY_CHAPTERS, DAY_PLAYGROUND } from "./day-chapters";
+import { DAY_CHAPTERS } from "./day-chapters";
+import { SOLAR_CHAPTERS } from "./solar-chapters";
+import { PAGE_TOURS } from "./page-tours";
 import type { Chapter } from "./chapter-kit";
 
-export type TrackId = "calendar" | "day";
+/** `calendar`, `day`, `solar`, or a Learn page slug with a tour in {@link PAGE_TOURS}. */
+export type TrackId = string;
 
 export type ChapterTrack = {
   id: TrackId;
-  /** Heading on the opening overlay — i18n key. */
+  /** Heading on the opening overlay — i18n key, or a tour's own caption key. */
   titleKey: string;
-  /** One line under it — i18n key. */
+  /** One line under it — i18n key, or a tour's own caption key. */
   subtitleKey: string;
   chapters: Chapter[];
 };
 
-export const CHAPTER_TRACKS: Record<TrackId, ChapterTrack> = {
+const FIXED_TRACKS: Record<string, ChapterTrack> = {
   calendar: {
     id: "calendar",
     titleKey: "learn.chapters.welcome_title",
@@ -49,8 +57,24 @@ export const CHAPTER_TRACKS: Record<TrackId, ChapterTrack> = {
     id: "day",
     titleKey: "learn.chapters.welcome_title",
     subtitleKey: "learn.chapters.day_only_subtitle",
-    chapters: [...DAY_CHAPTERS, DAY_PLAYGROUND],
+    chapters: DAY_CHAPTERS,
   },
+  solar: {
+    id: "solar",
+    titleKey: "learn.chapters.solar_system_title",
+    subtitleKey: "learn.chapters.solar_system_subtitle",
+    chapters: SOLAR_CHAPTERS,
+  },
+};
+
+export const CHAPTER_TRACKS: Record<TrackId, ChapterTrack> = {
+  ...FIXED_TRACKS,
+  ...Object.fromEntries(
+    Object.entries(PAGE_TOURS).map(([slug, t]) => [
+      slug,
+      { id: slug, titleKey: t.titleKey, subtitleKey: t.subtitleKey, chapters: t.chapters },
+    ]),
+  ),
 };
 
 export function trackFor(id: TrackId | undefined): ChapterTrack | null {

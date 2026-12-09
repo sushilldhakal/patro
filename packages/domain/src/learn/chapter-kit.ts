@@ -106,7 +106,19 @@ export type ChapterSimState = {
    * controls.
    */
   tip: string;
+  /**
+   * The narration line under the scene — a key into {@link ./chapter-captions}, or `""`.
+   *
+   * Only the day tour has a recorded voice. Every other tour says what it is
+   * showing in these lines instead, so a reader watching without sound still
+   * hears the explanation. Unlike `tip` it stays up until the next keyframe
+   * changes it.
+   */
+  caption: string;
 } & SimToggles;
+
+/** A narration line in both languages, keyed by the `caption` a keyframe sets. */
+export type Captions = Record<string, { ne: string; en: string }>;
 
 export type Chapter = {
   /** Unique within its track. Also the voiceover's filename — see {@link chapterAudioSources}. */
@@ -219,6 +231,7 @@ export function chapterState(partial: Partial<ChapterSimState> = {}): ChapterSim
     still: "",
     stillKey: "",
     tip: "",
+    caption: "",
     ...cam(-5, 20, 30, 40),
     grid: false,
     planetOrbit: true,
@@ -333,4 +346,9 @@ export function chapterAudioSources(
      name has nothing at that level. */
   const paths = names.flatMap((name) => [`${root}/${lang}/${track}/${name}`, `${root}/${track}/${name}`]);
   return paths.flatMap((n) => [`${n}.mp3`, `${n}.ogg`, `${n}.m4a`]);
+}
+
+/** Whether a track narrates in captions — only those reserve the caption strip. */
+export function chaptersHaveCaptions(chapters: Chapter[]): boolean {
+  return chapters.some((c) => Boolean(c.defaults.caption) || c.frames.some((f) => Boolean(f.state.caption)));
 }
