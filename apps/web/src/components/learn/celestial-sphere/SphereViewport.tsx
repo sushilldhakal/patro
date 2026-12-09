@@ -4,8 +4,9 @@
  * here) and client-only; the page body owns the simulation and the words.
  */
 import { Suspense, useState, type MutableRefObject } from "react";
+import { createPortal } from "react-dom";
 import { Canvas } from "@react-three/fiber";
-import { ChevronLeft, ChevronRight, Earth, Layers, Minus, Pause, Play, Plus, RotateCcw, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Earth, Layers, Maximize2, Minimize2, Minus, Pause, Play, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { useLanguage } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { illustration } from "@vedic-patro/design-tokens";
@@ -14,6 +15,7 @@ import { SPHERE_STARS, SPHERE_UI } from "@vedic-patro/domain/learn/celestial-sph
 import { signOf } from "@vedic-patro/domain/learn/celestial-sphere";
 import { RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { useLocaleDigits } from "@/i18n/digits";
+import { useFullscreen } from "@/lib/use-fullscreen";
 import { SphereScene } from "./SphereScene";
 import { usePoll, type SphereUi } from "./use-sphere";
 import { SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "./sphere-sim";
@@ -62,6 +64,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
   const pick = (v: Bi) => (lang === "ne" ? v.ne : v.en);
   const digits = useLocaleDigits();
   const [layersOpen, setLayersOpen] = useState(false);
+  const { active: fullscreen, ref: fullscreenRef, toggle: toggleFullscreen } = useFullscreen();
   const rashi = lang === "ne" ? RASHI_NAMES_NE : RASHI_NAMES;
   const lagna = usePoll(() => {
     const f = frame.current;
@@ -95,8 +98,11 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
   const gridLabel = (i: number) => (ui.coord === "ecliptic" ? `${digits(i * 30)}°` : `${digits(i * 2)}h`);
   const stageIdx = ui.stage - 1;
 
-  return (
-    <div className="relative size-full overflow-hidden rounded-2xl border border-[var(--tm-border)]" style={{ background: illustration.sky5 }}>
+  const body = (
+    <div
+      className={cn("relative size-full overflow-hidden", !fullscreen && "rounded-2xl border border-[var(--tm-border)]")}
+      style={{ background: illustration.sky5 }}
+    >
       <Canvas
         camera={{ position: [22, 12, 28], fov: 42, near: 0.05, far: 600 }}
         dpr={[1, 1.75]}
@@ -214,6 +220,11 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
             </button>
           ))}
         </div>
+        <div className={cn(GLASS, "flex items-center rounded-full p-0.5")}>
+          <button type="button" className={BTN} onClick={toggleFullscreen} aria-label={pick(fullscreen ? SPHERE_UI.exitFullscreen : SPHERE_UI.fullscreen)} title={pick(fullscreen ? SPHERE_UI.exitFullscreen : SPHERE_UI.fullscreen)}>
+            {fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+          </button>
+        </div>
         {/* Pinch and wheel zoom everywhere; the buttons only where there is room. */}
         <div className={cn(GLASS, "hidden items-center rounded-full p-0.5 sm:flex")}>
           <button type="button" className={BTN} onClick={() => (sim.current.zoomRequest = 1.25)} aria-label={pick(SPHERE_UI.zoomOut)}>
@@ -225,5 +236,21 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
         </div>
       </div>
     </div>
+  );
+
+  if (!fullscreen) return body;
+  // The page keeps a note where the view was; the view itself fills the screen above everything.
+  return (
+    <>
+      <div className="grid size-full place-items-center rounded-2xl border border-dashed border-[var(--tm-border)] px-4 text-center text-sm text-[var(--tm-ink-faint)]">
+        {pick(SPHERE_UI.fullscreenNotice)}
+      </div>
+      {createPortal(
+        <div ref={fullscreenRef} className="tm-tokens fixed inset-0 z-[100] overscroll-contain" style={{ background: illustration.sky5 }}>
+          {body}
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }

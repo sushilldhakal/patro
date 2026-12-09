@@ -365,6 +365,9 @@ export const SPHERE_UI = {
   speedHour: b("१ घ/से", "1 h/s"),
   speedFour: b("४ घ/से", "4 h/s"),
   speedWeek: b("५ दिन/से", "5 days/s"),
+  fullscreen: b("पूर्ण स्क्रिन", "Full screen"),
+  exitFullscreen: b("पूर्ण स्क्रिनबाट निस्कनुहोस्", "Exit full screen"),
+  fullscreenNotice: b("पूर्ण स्क्रिनमा खुलेको छ — बन्द गर्न Esc थिच्नुहोस्", "Open in full screen — press Esc to close"),
   sphereNote: b("गोला काल्पनिक हो — दिशा मात्र।", "The sphere is imaginary: directions only."),
 };
 
