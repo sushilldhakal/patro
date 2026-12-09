@@ -44,7 +44,8 @@ export function HubScreen({ id }: { id: HubId }) {
 function FitRow({ columns, minCell, children }: { columns: number[]; minCell: number; children: (cellWidth: number) => ReactNode }) {
   const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(0);
-  const cell = (n: number) => (width - GAP * (n - 1)) / n - 0.01;
+  // Whole dp: Android rounds each cell up to device pixels, so a fractional width wrapped the last column.
+  const cell = (n: number) => Math.floor((width - GAP * (n - 1)) / n);
   const n = columns.filter((c) => cell(c) >= minCell * Math.max(1, fontScale)).pop() ?? columns[0]!;
   return (
     <View className="flex-row flex-wrap" style={{ gap: GAP }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
