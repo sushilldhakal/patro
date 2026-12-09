@@ -180,13 +180,16 @@ function Driver({ sim, frame }: Common) {
 
 /** Where each stage puts the camera (three.js coordinates, looking at the Earth). */
 function stagePose(s: SphereSim): THREE.Vector3 {
-  return new THREE.Vector3(...(s.book.poses[s.stage] ?? [12, 5, 11]));
+  return new THREE.Vector3(...((s.space ? s.book.spacePoses?.[s.stage] : undefined) ?? s.book.poses[s.stage] ?? [12, 5, 11]));
 }
+
+const UP = new THREE.Vector3(0, 1, 0);
 
 function CameraRig({ sim }: { sim: SimRef }) {
   const { camera, gl, size } = useThree();
   const controls = useRef<OrbitControls | null>(null);
   const tween = useRef({ t: 1, from: new THREE.Vector3(), to: new THREE.Vector3(), token: -1 });
+  const focus = useRef({ step: new THREE.Vector3(), heading: 0 });
   useEffect(() => {
     const c = new OrbitControls(camera, gl.domElement);
     c.enableDamping = true;
@@ -209,22 +212,37 @@ function CameraRig({ sim }: { sim: SimRef }) {
     const s = sim.current;
     c.enabled = !s.dragging;
     const tw = tween.current;
+    // Follow the focus (the orbiting Earth): camera and target move together. Small steps (the Earth moving) are taken whole, jumps are eased.
+    const f = focus.current;
+    f.step.set(...s.focus).sub(c.target);
+    if (f.step.lengthSq() > 1e-10) {
+      if (f.step.length() > 0.5 && !s.reducedMotion) f.step.multiplyScalar(Math.min(1, dt * 4));
+      c.target.add(f.step);
+      camera.position.add(f.step);
+    }
+    // Circle with the heading: camera and both tween ends turn about the focus.
+    const dh = s.heading - f.heading;
+    f.heading = s.heading;
+    if (dh !== 0 && tw.token === s.cameraToken) {
+      camera.position.sub(c.target).applyAxisAngle(UP, dh).add(c.target);
+      tw.from.applyAxisAngle(UP, dh);
+      tw.to.applyAxisAngle(UP, dh);
+    }
     if (tw.token !== s.cameraToken) {
       tw.token = s.cameraToken;
-      tw.from.copy(camera.position);
+      tw.from.copy(camera.position).sub(c.target);
       // Portrait screens see less sideways: stand further back.
       const fit = Math.min(1.7, Math.max(1, 1.25 / (size.width / Math.max(1, size.height))));
-      tw.to.copy(stagePose(s)).multiplyScalar(fit);
+      tw.to.copy(stagePose(s)).multiplyScalar(fit).applyAxisAngle(UP, s.heading);
       tw.t = s.reducedMotion ? 1 : 0;
-      if (s.reducedMotion) camera.position.copy(tw.to);
-      c.target.set(0, 0, 0);
+      if (s.reducedMotion) camera.position.copy(tw.to).add(c.target);
     }
     if (tw.t < 1) {
       tw.t = Math.min(1, tw.t + dt / 1.6);
       const e = tw.t < 0.5 ? 4 * tw.t ** 3 : 1 - (-2 * tw.t + 2) ** 3 / 2;
       // Swing round the Earth rather than cutting through the sphere.
       const len = THREE.MathUtils.lerp(tw.from.length(), tw.to.length(), e);
-      camera.position.copy(tw.from).normalize().lerp(tw.to.clone().normalize(), e).normalize().multiplyScalar(len);
+      camera.position.copy(tw.from).normalize().lerp(tw.to.clone().normalize(), e).normalize().multiplyScalar(len).add(c.target);
     }
     if (s.zoomRequest !== 1) {
       const d = camera.position.distanceTo(c.target) * s.zoomRequest;
@@ -350,7 +368,12 @@ function Shell() {
 }
 
 /** Seeded stars: a few hundred projected on the sphere itself, thousands far beyond. */
-function Stars({ glow }: { glow: THREE.Texture }) {
+function Stars({ sim, glow }: { sim: SimRef; glow: THREE.Texture }) {
+  const nearPts = useRef<THREE.Points>(null);
+  // Out in space (the Sun-centred scene) only the distant stars remain; the near ones sit on the sphere.
+  useFrame(() => {
+    if (nearPts.current) nearPts.current.visible = !sim.current.space;
+  });
   const make = (n: number, radius: number, seed0: number, bright: number) => {
     let seed = seed0;
     const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -379,7 +402,7 @@ function Stars({ glow }: { glow: THREE.Texture }) {
       <points geometry={far}>
         <pointsMaterial size={1.4} sizeAttenuation={false} vertexColors transparent opacity={0.8} depthWrite={false} />
       </points>
-      <points geometry={near}>
+      <points ref={nearPts} geometry={near}>
         <pointsMaterial map={glow} size={0.075} sizeAttenuation vertexColors transparent opacity={0.95} depthWrite={false} blending={THREE.AdditiveBlending} />
       </points>
     </>
@@ -827,8 +850,15 @@ const Q_STARS = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 
 /** Ground view targets: east → +x, zenith → +y (up), north → −z. */
 const GROUND_TARGET = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1));
 
-export function SphereScene({ sim, frame, registry, children }: Common & { registry: LabelRegistry; children?: (glow: THREE.Texture) => ReactNode }) {
+export function SphereScene({
+  sim,
+  frame,
+  registry,
+  children,
+  space,
+}: Common & { registry: LabelRegistry; children?: (glow: THREE.Texture) => ReactNode; space?: (glow: THREE.Texture) => ReactNode }) {
   const sky = useRef<THREE.Group>(null);
+  const sphere = useRef<THREE.Group>(null);
   const blend = useRef(0);
   const glow = useDisposable(glowTexture);
   const scratch = useRef({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Vector3(), z: new THREE.Vector3(), n: new THREE.Vector3() });
@@ -837,7 +867,8 @@ export function SphereScene({ sim, frame, registry, children }: Common & { regis
     const g = sky.current;
     if (!g) return;
     // "With the Earth": the observer's horizon lies flat with the zenith up, and the sky wheels round the tilted pole.
-    const goal = s.view === "ground" ? 1 : 0;
+    if (sphere.current) sphere.current.visible = !s.space;
+    const goal = s.view === "ground" && !s.space ? 1 : 0;
     blend.current = s.reducedMotion ? goal : blend.current + (goal - blend.current) * Math.min(1, dt * 2.2);
     const k = scratch.current;
     const h = horizonFrame(s.lat, frame.current.lst);
@@ -852,11 +883,11 @@ export function SphereScene({ sim, frame, registry, children }: Common & { regis
       <ambientLight intensity={0.32} />
       {/* The equatorial frame, turned to the stars view or the observer's horizon. */}
       <group ref={sky}>
-        <group>
+        <Stars sim={sim} glow={glow} />
+        <group ref={sphere}>
           <SunLight frame={frame} />
           <Earth sim={sim} frame={frame} registry={registry} glow={glow} />
           <Shell />
-          <Stars glow={glow} />
           <BrightStars sim={sim} registry={registry} glow={glow} />
           <EquatorialParts sim={sim} registry={registry} glow={glow} />
           <EclipticParts sim={sim} frame={frame} registry={registry} glow={glow} />
@@ -867,6 +898,7 @@ export function SphereScene({ sim, frame, registry, children }: Common & { regis
           {children?.(glow)}
         </group>
       </group>
+      {space?.(glow)}
       <LabelMover sim={sim} registry={registry} />
     </>
   );

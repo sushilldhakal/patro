@@ -181,7 +181,7 @@ export const SEASONS_TOUR = tour(
           en: "The Earth's orbit is nearly a circle — its distance from the Sun changes by only about 3% in a year.",
         },
         {
-          ne: "पृथ्वी जनवरीमा सूर्यको सबैभन्दा नजिक हुन्छ — त्यतिबेला हामीकहाँ जाडो हुन्छ।",
+          ne: "पृथ्वी पुसमा सूर्यको सबैभन्दा नजिक हुन्छ — त्यतिबेला हामीकहाँ जाडो हुन्छ।",
           en: "The Earth is closest to the Sun in January — when it is winter here.",
         },
         {

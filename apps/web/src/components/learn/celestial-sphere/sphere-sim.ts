@@ -22,7 +22,12 @@ export type SphereLayerKey =
   | "constellations"
   | "zodiacBelt"
   | "trails"
-  | "orbits";
+  | "orbits"
+  | "seasons"
+  | "sunlight"
+  | "terminator"
+  | "equinox"
+  | "stellar";
 
 /**
  * What one page draws: which stages show each part of the shared model, and
@@ -31,6 +36,8 @@ export type SphereLayerKey =
 export type SphereBook = {
   stagesOf: Record<string, readonly number[]>;
   poses: Record<number, [number, number, number]>;
+  /** Camera per stage while the page's own space scene is shown (relative to `focus`). */
+  spacePoses?: Record<number, [number, number, number]>;
 };
 
 export type SphereSim = {
@@ -61,6 +68,12 @@ export type SphereSim = {
   cameraToken: number;
   /** Pending zoom from the +/− buttons, as a distance factor. */
   zoomRequest: number;
+  /** The page's own world-space scene (the Sun-centred orbit) in place of the sphere. */
+  space: boolean;
+  /** What the camera looks at and follows, world coordinates. */
+  focus: [number, number, number];
+  /** Turn of the camera about the world's up axis, rad: the camera circles with it (to ride along with the orbiting Earth). */
+  heading: number;
 };
 
 /** Kathmandu, and Nepal's UTC+5:45. */
@@ -96,6 +109,11 @@ export function newSphereSim(reducedMotion: boolean, book: SphereBook = CELESTIA
       zodiacBelt: true,
       trails: true,
       orbits: false,
+      seasons: true,
+      sunlight: true,
+      terminator: true,
+      equinox: true,
+      stellar: true,
     },
     marker: { ra: 330, dec: 22 },
     markerVersion: 0,
@@ -103,6 +121,9 @@ export function newSphereSim(reducedMotion: boolean, book: SphereBook = CELESTIA
     reducedMotion,
     cameraToken: 0,
     zoomRequest: 1,
+    space: false,
+    focus: [0, 0, 0],
+    heading: 0,
   };
 }
 

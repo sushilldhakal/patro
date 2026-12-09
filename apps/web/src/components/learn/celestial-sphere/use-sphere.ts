@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { adToBS, BS_MONTHS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
 import type { SphereSim } from "./sphere-sim";
 
 /** The parts of the simulation the controls show; everything else lives only in the sim ref. */
-export type SphereUi = Pick<SphereSim, "stage" | "playing" | "speed" | "view" | "coord" | "zodiac" | "layers" | "lat" | "lon" | "tzMin">;
+export type SphereUi = Pick<SphereSim, "stage" | "playing" | "speed" | "view" | "coord" | "zodiac" | "layers" | "lat" | "lon" | "tzMin" | "space">;
 
 export const uiOf = (s: SphereSim): SphereUi => ({
   stage: s.stage,
@@ -15,6 +16,7 @@ export const uiOf = (s: SphereSim): SphereUi => ({
   lat: s.lat,
   lon: s.lon,
   tzMin: s.tzMin,
+  space: s.space,
 });
 
 /**
@@ -44,4 +46,54 @@ export function usePoll<T>(read: () => T, same: (a: T, b: T) => boolean = Object
 export const localParts = (ms: number, tzMin: number) => {
   const iso = new Date(ms + tzMin * 60000).toISOString();
   return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
+};
+
+/**
+ * The lesson being read: the last section whose top has passed the reading
+ * line. Calls `enter` with its stage on scroll and fills the progress bar.
+ */
+export function useScrollStage(sections: readonly { slug: string; stage: number }[], enter: (stage: number) => void) {
+  const textCol = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const enterRef = useRef(enter);
+  useEffect(() => {
+    enterRef.current = enter;
+  });
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const line = window.innerHeight * (window.innerWidth >= 1024 ? 0.4 : 0.68);
+      let stage = sections[0]?.stage ?? 1;
+      for (const sec of sections) {
+        const el = document.getElementById(sec.slug);
+        if (el && el.getBoundingClientRect().top < line) stage = sec.stage;
+      }
+      enterRef.current(stage);
+      const box = textCol.current?.getBoundingClientRect();
+      if (box && bar.current) {
+        const done = Math.min(1, Math.max(0, (line - box.top) / Math.max(1, box.height)));
+        bar.current.style.width = `${(done * 100).toFixed(1)}%`;
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [sections]);
+  return { textCol, bar };
+}
+
+/** A local YYYY-MM-DD as the reader's calendar: Bikram Sambat with Nepali month names in Nepali, never an English month name. */
+export const calDate = (iso: string, ne: boolean) => {
+  if (!ne) return iso;
+  const bs = adToBS(new Date(`${iso}T00:00:00Z`));
+  return `${bs.year} ${BS_MONTHS_NE[bs.month - 1]} ${bs.day}`;
 };

@@ -352,7 +352,7 @@ export const YEAR_BEGINS_TOUR = tour(
           en: "Long ago this was where the Sun crossed the equator — the spring equinox. That is why Mesha became the first rashi.",
         },
         {
-          ne: "अयन-चलनले अहिले विषुव करिब २४ दिन अघि, मार्च २०–२१ तिर पर्छ; मेष सङ्क्रान्ति अप्रिलको मध्यमा।",
+          ne: "अयन-चलनले अहिले विषुव करिब २४ दिन अघि, चैत ६–७ तिर पर्छ; मेष सङ्क्रान्ति बैशाख १ मा।",
           en: "Precession has since moved the equinox about 24 days earlier, to 20–21 March; Mesha Sankranti now falls in mid-April.",
         },
       ],

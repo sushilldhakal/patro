@@ -21,7 +21,7 @@ export const siderealVsTropical: ArticleData = {
             {
               h: { ne: "सायन राशिचक्र", en: "Tropical zodiac" },
               p: {
-                ne: "शून्य = **वसन्त विषुव**। ऋतुसँग बाँधिएको; मेषको आरम्भ ग्रेगोरियन पात्रोमा सधैँ ~२१ मार्च।",
+                ne: "शून्य = **वसन्त विषुव**। ऋतुसँग बाँधिएको; मेषको आरम्भ ग्रेगोरियन पात्रोमा सधैँ तेस्रो महिनाको ~२१ गते।",
                 en: "Zero = the **vernal equinox**. Tied to the seasons; the start of Aries is always ~21 March.",
               },
             },
@@ -117,8 +117,8 @@ export const siderealVsTropical: ArticleData = {
         {
           kind: "note",
           text: {
-            ne: "अयनांशका कैयन् प्रणाली छन् — लाहिरी, रमन, केपी — र प्रत्येकले शून्य बिन्दु अलि फरक ठाउँमा राख्छ। नेपाल र भारतको सरकारी पात्रोले **लाहिरी** प्रयोग गर्छ।",
-            en: "There are several ayanamsha systems — Lahiri, Raman, KP — each placing the zero slightly differently. The official calendars of Nepal and India use **Lahiri**.",
+            ne: "अयनांशका कैयन् प्रणाली छन् — लाहिरी, रमन, केपी — र प्रत्येकले शून्य बिन्दु अलि फरक ठाउँमा राख्छ। भारतको राष्ट्रिय पञ्चाङ्गले **लाहिरी** अपनाएको छ र यो एपको निरयन गणना पनि पूर्वनिर्धारित रूपमा लाहिरीमै चल्छ; तर सबै पात्रोको गणना ठ्याक्कै एउटै हुँदैन।",
+            en: "There are several ayanamsha systems — Lahiri, Raman, KP — each placing the zero slightly differently. India's national almanac adopted **Lahiri**, and this app's sidereal reckoning uses Lahiri by default; but not every calendar computes it exactly the same way.",
           },
         },
       ],

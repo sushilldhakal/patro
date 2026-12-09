@@ -2,7 +2,7 @@
  * Canonical URLs: https://www.vedicpatro.com/privacy and /terms
  */
 export const LEGAL_UPDATED = "6 December 2026";
-export const LEGAL_UPDATED_NE = "६ डिसेम्बर २०२६";
+export const LEGAL_UPDATED_NE = "२०८३ मंसिर २०";
 export const LEGAL_CONTACT_EMAIL = "vedicnepalpatro@gmail.com";
 export const LEGAL_SITE = "https://www.vedicpatro.com";
 

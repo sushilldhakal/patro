@@ -6,16 +6,13 @@
  * one page state drive everything; the scene reads them every frame and the
  * readouts poll them, so a playing sky never re-renders the page.
  */
-import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { ArrowDown } from "lucide-react";
+import { lazy, Suspense, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type * as THREE from "three";
 import { useLanguage } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { sphereClasses as S } from "@vedic-patro/design-tokens/classes/sphere-classes";
-import { tmChapterNav, tmChapterNavLabel, tmChapterTitle } from "@vedic-patro/design-tokens/classes/learn-classes";
 import type { Bi } from "@vedic-patro/domain/learn/article-schema";
 import type { MergedPage } from "@vedic-patro/domain/learn/merged-pages";
-import { DATA_ARTICLES } from "@vedic-patro/domain/learn/articles/index";
 import { SPHERE_STARS, SPHERE_UI } from "@vedic-patro/domain/learn/celestial-sphere-copy";
 import { BODY_NAMES, CONSTELLATION_NAMES, ROT_INTRO, ROT_PARTS, ROT_SECTIONS, ROT_UI, ROT_WHY, type RotStage } from "@vedic-patro/domain/learn/sky-rotation-copy";
 import { formatDms, obliquityAt, signOf, wrap360 } from "@vedic-patro/domain/learn/celestial-sphere";
@@ -39,10 +36,10 @@ import { ayanamshaAt } from "@vedic-patro/domain/learn/celestial-sphere";
 import { RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
-import { ArticleBody } from "@/lib/learn/article-render";
-import { Checkpoint, LayerChips, Read, type Digits, type Pick } from "../celestial-sphere/CelestialSphereBody";
+import { LayerChips, Read, type Digits, type Pick } from "../celestial-sphere/CelestialSphereBody";
 import { HOME, SPHERE_COLORS, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "../celestial-sphere/sphere-sim";
-import { localParts, uiOf, usePoll, type SphereUi } from "../celestial-sphere/use-sphere";
+import { calDate, localParts, uiOf, usePoll, useScrollStage, type SphereUi } from "../celestial-sphere/use-sphere";
+import { LessonColumn } from "../celestial-sphere/LessonColumn";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
 import { RotParts } from "./RotParts";
 import { CLASS_COLOR, ROT_BOOK, ROT_FIGURES, ROT_STAGE_SPEED, ROT_STAGE_VIEW, bodyColor, newRotState, type RotState } from "./rot-sim";
@@ -88,11 +85,6 @@ const ZODIAC_OPTIONS = [
   { v: "tropical" as const, label: SPHERE_UI.tropical },
   { v: "sidereal" as const, label: SPHERE_UI.sidereal },
 ];
-
-const Prose = memo(function Prose({ slug }: { slug: string }) {
-  const data = DATA_ARTICLES[slug];
-  return data ? <ArticleBody article={data} hideSeeAlso /> : null;
-});
 
 const hm = (ms: number) => {
   const m = Math.round(Math.abs(ms) / 60000);
@@ -154,38 +146,7 @@ export function SkyRotationBody({ page }: { page: MergedPage }) {
     setRs({ ...rot.current });
   };
 
-  /* The lesson being read is the last one whose top has passed the reading line. */
-  const textCol = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let raf = 0;
-    const check = () => {
-      raf = 0;
-      const line = window.innerHeight * (window.innerWidth >= 1024 ? 0.4 : 0.68);
-      let stage: RotStage = 1;
-      for (const sec of ROT_SECTIONS) {
-        const el = document.getElementById(sec.slug);
-        if (el && el.getBoundingClientRect().top < line) stage = sec.stage;
-      }
-      enterStage(stage);
-      const box = textCol.current?.getBoundingClientRect();
-      if (box && bar.current) {
-        const done = Math.min(1, Math.max(0, (line - box.top) / Math.max(1, box.height)));
-        bar.current.style.width = `${(done * 100).toFixed(1)}%`;
-      }
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(check);
-    };
-    check();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
+  const { textCol, bar } = useScrollStage(ROT_SECTIONS, (st) => enterStage(st as RotStage));
 
   const goTo = (i: number) => document.getElementById(ROT_SECTIONS[i]?.slug ?? "")?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
   const reset = () => {
@@ -340,80 +301,21 @@ export function SkyRotationBody({ page }: { page: MergedPage }) {
         )}
       </div>
 
-      <div ref={textCol} className={S.textCol}>
-        <p className={S.intro}>{pick(ROT_INTRO)}</p>
-        <nav className={tmChapterNav} aria-label={pick(SPHERE_UI.progress)}>
-          <span className={tmChapterNavLabel}>{pick(SPHERE_UI.progress)}</span>
-          <ol>
-            {ROT_SECTIONS.map((sec, i) => (
-              <li key={sec.slug}>
-                <a href={`#${sec.slug}`} aria-current={ui.stage === sec.stage ? "step" : undefined}>
-                  <span>{digits(i + 1)}</span>
-                  {pick(sec.title)}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
-        {ROT_SECTIONS.map((sec, i) => {
-          const firstOfPart = ROT_SECTIONS.findIndex((x) => x.part === sec.part) === i;
-          const partIdx = ROT_PARTS.findIndex((p) => p.part === sec.part);
-          const partTitle = page.parts.find((p) => p.slug === sec.part)?.title ?? ROT_PARTS[partIdx]!.title;
-          return (
-            <section key={sec.slug} id={sec.slug} className={S.section}>
-              {firstOfPart ? (
-                <p className={S.partLabel}>
-                  {pick(ROT_UI.partLabel)} {digits(partIdx + 1)} · {pick(partTitle)}
-                </p>
-              ) : null}
-              <h2 className={tmChapterTitle}>
-                <span className={S.number}>{digits(String(i + 1).padStart(2, "0"))}</span>
-                {pick(sec.title)}
-              </h2>
-              <div className={S.lead}>
-                {sec.lead.map((p, k) => (
-                  <p key={k}>{pick(p)}</p>
-                ))}
-              </div>
-              <div className={S.card}>
-                <div className={S.cardTitle}>{pick(SPHERE_UI.inScene)}</div>
-                <ul className={S.lookList}>
-                  {sec.look.map((l, k) => (
-                    <li key={k}>• {pick(l)}</li>
-                  ))}
-                </ul>
-                <div className="mt-4 space-y-4">{controls[sec.stage]}</div>
-              </div>
-              <p className={S.note}>{pick(sec.note)}</p>
-              {WHY_OF[sec.stage].length ? (
-                <div className={S.whyGrid}>
-                  {WHY_OF[sec.stage].map((k) => (
-                    <div key={k} className={S.whyCard}>
-                      <h4>{pick(ROT_WHY[k]!.title)}</h4>
-                      <p>{pick(ROT_WHY[k]!.body)}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-              <Checkpoint check={sec.check} pick={pick} />
-              {firstOfPart ? (
-                <details className={S.details}>
-                  <summary>{pick(SPHERE_UI.readMore)}</summary>
-                  <div className="mt-3">
-                    <Prose slug={sec.part} />
-                  </div>
-                </details>
-              ) : null}
-              {i < ROT_SECTIONS.length - 1 ? (
-                <button type="button" className={S.nextBtn} onClick={() => goTo(i + 1)}>
-                  <ArrowDown className="size-4" /> {pick(SPHERE_UI.next)}: {pick(ROT_SECTIONS[i + 1]!.title)}
-                </button>
-              ) : null}
-            </section>
-          );
-        })}
-      </div>
+      <LessonColumn
+        page={page}
+        intro={ROT_INTRO}
+        lessons={ROT_SECTIONS}
+        parts={ROT_PARTS}
+        partLabel={ROT_UI.partLabel}
+        stage={ui.stage}
+        controls={controls}
+        why={ROT_WHY}
+        whyOf={WHY_OF}
+        textCol={textCol}
+        onGo={goTo}
+        pick={pick}
+        digits={digits}
+      />
     </div>
   );
 }
@@ -489,7 +391,7 @@ function Hud({ simRef, rot, pick, digits }: { simRef: SimRef; rot: RotRef; pick:
 
 /* ── Lesson controls ───────────────────────────────────────────────── */
 
-function Toggle<T extends string>({ value, options, onPick, pick }: { value: T; options: { v: T; label: Bi }[]; onPick: (v: T) => void; pick: Pick }) {
+export function Toggle<T extends string>({ value, options, onPick, pick }: { value: T; options: { v: T; label: Bi }[]; onPick: (v: T) => void; pick: Pick }) {
   return (
     <div className={S.chips}>
       {options.map((o) => (
@@ -690,8 +592,10 @@ function SpanTable({ pick, digits }: { pick: Pick; digits: Digits }) {
   );
 }
 
-function DatePick({ simRef, tzMin, pick, onChange, onSet }: { simRef: SimRef; tzMin: number; pick: Pick; onChange: () => void; onSet: () => void }) {
+export function DatePick({ simRef, tzMin, pick, onChange, onSet }: { simRef: SimRef; tzMin: number; pick: Pick; onChange: () => void; onSet: () => void }) {
   const day = usePoll(() => localParts(simRef.current.timeMs, tzMin).date);
+  const ne = useLanguage() === "ne";
+  const digits = useLocaleDigits();
   const setTo = (ms: number) => {
     simRef.current.timeMs = ms;
     onChange();
@@ -715,6 +619,8 @@ function DatePick({ simRef, tzMin, pick, onChange, onSet }: { simRef: SimRef; tz
           className={S.input}
         />
       </label>
+      {/* The native picker may spell English months; in Nepali the BS date beside it is the one to read. */}
+      {ne ? <span className={S.readValue}>{digits(calDate(day, true))}</span> : null}
       <button type="button" className={cn(S.chip, S.chipOff)} onClick={() => setTo(Date.now())}>
         {pick(ROT_UI.today)}
       </button>

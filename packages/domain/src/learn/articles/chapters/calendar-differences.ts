@@ -46,7 +46,7 @@ export const calendarDifferences: ArticleData = {
                 en: "Year start",
               },
               p: {
-                ne: "ग्रेगोरियन: जनवरी १; वि.सं.: बैशाख (मेष सङ्क्रान्ति); वैदिक चान्द्र: चैत्र शुक्ल प्रतिपदा।",
+                ne: "ग्रेगोरियन: पहिलो महिनाको १ गते; वि.सं.: बैशाख (मेष सङ्क्रान्ति); वैदिक चान्द्र: चैत्र शुक्ल प्रतिपदा।",
                 en: "Gregorian: Jan 1; BS: Baisakh (Mesha Sankranti); Vedic lunar: Chaitra Shukla Pratipada.",
               },
             },

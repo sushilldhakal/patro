@@ -3814,7 +3814,7 @@ export const strings = {
     en: "Annual sunrise & sunset · B.S. {{year}}",
   },
   "sun_times.ayana_note": {
-    ne: "प्रत्येक दिनको <strong>उ</strong> वा <strong>द</strong> सूर्योदयको बेला सूर्य कुन दिशातर्फ सर्दैछ भन्ने आधारमा तय हुन्छ — पूरै महिनाले होइन। वर्षमा दुई पटक अयनान्तमा परिवर्तन हुन्छ (जुन र डिसेम्बर)।",
+    ne: "प्रत्येक दिनको <strong>उ</strong> वा <strong>द</strong> सूर्योदयको बेला सूर्य कुन दिशातर्फ सर्दैछ भन्ने आधारमा तय हुन्छ — पूरै महिनाले होइन। वर्षमा दुई पटक अयनान्तमा परिवर्तन हुन्छ (असार र पुसमा)।",
     en: "Each day's <strong>N</strong> or <strong>S</strong> mark is set by which way the Sun is moving at sunrise — not by the whole month. It changes twice a year, at the solstices (June and December).",
   },
   "sun_times.ayana_title": { ne: "उत्तरायण र दक्षिणायन", en: "Uttarayana and Dakshinayana" },
@@ -5662,8 +5662,8 @@ export const strings = {
   "ritu.autumn": { ne: "शरद्", en: "Autumn" },
   "ritu.pre_winter": { ne: "हेमन्त", en: "Pre-winter" },
   "ritu.winter": { ne: "शिशिर", en: "Winter" },
-  "ritu.june_solstice": { ne: "जुन अयनान्त", en: "June solstice" },
-  "ritu.december_solstice": { ne: "डिसेम्बर अयनान्त", en: "December solstice" },
+  "ritu.june_solstice": { ne: "उत्तर अयनान्त", en: "June solstice" },
+  "ritu.december_solstice": { ne: "दक्षिण अयनान्त", en: "December solstice" },
   "ritu.southern_hemisphere_note": {
     ne: "दक्षिणी गोलार्धमा ऋतु ६ महिना उल्टो हुन्छ — माथिका नाम तपाईंको स्थानको वास्तविक ऋतु अनुसार मिलाइएका छन् (विषुव/अयनान्तका मिति उही नै हुन्)।",
     en: "In the southern hemisphere the seasons are reversed by 6 months — the names above are matched to your location's actual season (the equinox/solstice dates stay the same).",
@@ -5834,7 +5834,7 @@ export const strings = {
   },
   "seo_faq.converter.items": {
     ne: [
-      { q: "वि.सं. र ई.सं. मितिबीच कति वर्षको फरक छ?", a: "विक्रम सम्वत् ग्रेगोरियन क्यालेन्डरभन्दा लगभग ५६ वर्ष ८ महिना अगाडि छ। जस्तै ई.सं. {{adYear}} मा वि.सं. {{bsYearNe}} चलिरहेको छ। नेपाली नयाँ वर्ष वैशाख १ गते (अप्रिल मध्यतिर) सुरु हुन्छ।" },
+      { q: "वि.सं. र ई.सं. मितिबीच कति वर्षको फरक छ?", a: "विक्रम सम्वत् ग्रेगोरियन क्यालेन्डरभन्दा लगभग ५६ वर्ष ८ महिना अगाडि छ। जस्तै ई.सं. {{adYear}} मा वि.सं. {{bsYearNe}} चलिरहेको छ। नेपाली नयाँ वर्ष वैशाख १ गते (ई.सं.को चौथो महिनाको मध्यतिर) सुरु हुन्छ।" },
       { q: "नेपाली मितिलाई अङ्ग्रेजीमा कसरी बदल्ने?", a: "माथिको उपकरणमा वि.सं. → ई.सं. मोड रोजेर वर्ष, महिना र गते चयन गर्नुहोस् — अङ्ग्रेजी मिति, वार र पूरा विवरण तुरुन्तै देखिन्छ। उल्टो दिशामा ई.सं. → वि.सं. पनि उस्तै सजिलो छ।" },
       { q: "यो मिति रूपान्तरण कति शुद्ध छ?", a: "रूपान्तरण आधिकारिक नेपाली पात्रोको महिना–तालिकामा आधारित छ, त्यसैले जन्ममिति, कागजात र सरकारी प्रयोजनका लागि भरपर्दो छ।" },
       { q: "नेपाली महिनामा कति दिन हुन्छन्?", a: "नेपाली महिनामा २९ देखि ३२ दिनसम्म हुन्छन् र यो सङ्ख्या हरेक वर्ष फरक पर्न सक्छ, किनभने महिना सूर्यको राशि प्रवेश (सङ्क्रान्ति) अनुसार निर्धारण हुन्छ।" },
@@ -7724,18 +7724,18 @@ export const strings = {
   },
   "learn.diagrams.graha_meaning_venus": { ne: "प्रेम, सौन्दर्य — शुक्रवार", en: "Love, beauty — Friday" },
   "learn.diagrams.gregorian_jump_caption": {
-    ne: "जुलियन नियमको जम्मा भएको त्रुटि मिलाउन अक्टोबर १५८२ बाट दस दिन एकैचोटि हटाइयो — ४ गतेको भोलिपल्ट सिधै १५ गते भयो, र बीचका दस दिन कहीँ पनि अस्तित्वमा आएनन्। तर सबैले एकैचोटि अपनाएनन्, र त्रुटि चलिरहेकै हुनाले पछि अपनाउनेले झन् धेरै दिन हटाउनुपर्‍यो — बेलायतले ११, रुसले १३।",
+    ne: "जुलियन नियमको जम्मा भएको त्रुटि मिलाउन सन् १५८२ को दसौँ महिनाबाट दस दिन एकैचोटि हटाइयो — ४ गतेको भोलिपल्ट सिधै १५ गते भयो, र बीचका दस दिन कहीँ पनि अस्तित्वमा आएनन्। तर सबैले एकैचोटि अपनाएनन्, र त्रुटि चलिरहेकै हुनाले पछि अपनाउनेले झन् धेरै दिन हटाउनुपर्‍यो — बेलायतले ११, रुसले १३।",
     en: "Ten days were struck from October 1582 to clear the accumulated Julian error: the 4th was followed directly by the 15th, and the days between never existed anywhere. Adoption was not simultaneous, though, and because the error kept accruing, later adopters had to remove more days — eleven for Britain, thirteen for Russia.",
   },
   "learn.diagrams.gregorian_jump_label": {
-    ne: "अक्टोबर १५८२ मा हटाइएका दस दिन, र देशैपिच्छे फरक अपनाउने साल",
+    ne: "सन् १५८२ को दसौँ महिनामा हटाइएका दस दिन, र देशैपिच्छे फरक अपनाउने साल",
     en: "The ten days removed from October 1582, and the staggered adoption that followed",
   },
   "learn.diagrams.gregorian_jump_lost_days": {
     ne: "१० दिन हटाइयो — यी कहिल्यै भएनन्",
     en: "ten days removed — these never happened",
   },
-  "learn.diagrams.gregorian_jump_month": { ne: "अक्टोबर १५८२", en: "October 1582" },
+  "learn.diagrams.gregorian_jump_month": { ne: "सन् १५८२, दसौँ महिना", en: "October 1582" },
   "learn.diagrams.hierarchy_caption": {
     ne: "तीन गति, तीन धारा, एउटा मिति। पृथ्वीको घुर्णनले दिन र वार, सूर्यको राशि–गतिले सङ्क्रान्ति र सौर महिना, चन्द्र–सूर्य कोणले तिथि, पक्ष र चान्द्र मास — बीचका दुई धारा नै सौरमान र चान्द्रमान हुन्, र तीनै मिलेर पञ्चाङ्ग बन्छ।",
     en: "Three motions, three streams, one date. Earth's spin gives the day and the vaara, the Sun's travel through the zodiac gives sankranti and the solar month, the Moon's angle from the Sun gives tithi, paksha and the lunar month — the middle two streams are exactly sauramāna and chāndramāna, and all three together make the panchanga.",
@@ -9404,7 +9404,7 @@ export const strings = {
   "ui.learn.angle_deg": { ne: "कोण {{deg}}°", en: "Angle {{deg}}°" },
   "ui.learn.aphelion": { ne: "अपसौर", en: "Aphelion" },
   "ui.learn.aphelion_farthest": { ne: "अपसौर — सबैभन्दा टाढा", en: "Aphelion — farthest" },
-  "ui.learn.aphelion_july": { ne: "अपसौर (जुलाई)", en: "Aphelion (July)" },
+  "ui.learn.aphelion_july": { ne: "अपसौर (असार)", en: "Aphelion (July)" },
   "ui.learn.aries_0_sidereal": { ne: "मेष ०° (निरयन)", en: "Aries 0° (sidereal)" },
   "ui.learn.at_full_moon_earth_s_shadow": {
     ne: "पूर्णिमामा पृथ्वीको छायाँ चन्द्रतिर जान्छ। झुकावका कारण चन्द्र प्रायः त्यो छायाँभन्दा माथि वा तलबाट गुज्रन्छ; पात नजिक परेको पूर्णिमामा मात्र चन्द्र छायाँभित्र पस्छ — चन्द्र ग्रहण।",
@@ -9460,7 +9460,7 @@ export const strings = {
     en: "Earth's axis keeps pointing the same way all year — it does not tip toward the Sun and back. As Earth travels, the north pole leans sunward for half the orbit and away for the other half; that is the seasons, and the two equinoxes are where day and night come out equal.",
   },
   "ui.learn.earth_s_orbit_is_not_a": {
-    ne: "पृथ्वीको कक्ष पूरा वृत्त होइन, हल्का अण्डाकार हो (कक्ष यहाँ स्पष्ट देखिनका लागि बढाइचढाइ गरिएको)। पृथ्वी जनवरीतिर सूर्यको सबैभन्दा नजिक (उपसौर) र जुलाईतिर सबैभन्दा टाढा (अपसौर) हुन्छ — अर्थात् उत्तरी गोलार्धको जाडोमा नजिक। त्यसैले दूरीले ऋतु बनाउँदैन — दूरीले ऋतु बनाएको भए ठीक उल्टो हुनुपर्थ्यो; साँचो कारण अक्ष झुकाव हो।",
+    ne: "पृथ्वीको कक्ष पूरा वृत्त होइन, हल्का अण्डाकार हो (कक्ष यहाँ स्पष्ट देखिनका लागि बढाइचढाइ गरिएको)। पृथ्वी पुसतिर सूर्यको सबैभन्दा नजिक (उपसौर) र असारतिर सबैभन्दा टाढा (अपसौर) हुन्छ — अर्थात् उत्तरी गोलार्धको जाडोमा नजिक। त्यसैले दूरीले ऋतु बनाउँदैन — दूरीले ऋतु बनाएको भए ठीक उल्टो हुनुपर्थ्यो; साँचो कारण अक्ष झुकाव हो।",
     en: "Earth's orbit is not a perfect circle but a gentle ellipse (exaggerated here to be visible). Earth is closest to the Sun (perihelion) around January and farthest (aphelion) around July — that is, closest during the northern hemisphere's winter. So distance does not make the seasons — if it did, they'd run backwards; the real cause is the axial tilt.",
   },
   "ui.learn.earth_s_rotation_gives_the_day": {
@@ -9607,7 +9607,7 @@ export const strings = {
   "ui.learn.n3d_solar_month_lengths": { ne: "3D — सौर महिनाको लम्बाइ", en: "3D — solar month lengths" },
   "ui.learn.n3d_sun_earth_moon": { ne: "3D — सूर्य, पृथ्वी, चन्द्र", en: "3D — Sun, Earth, Moon" },
   "ui.learn.n3d_the_10_lost_days_of": {
-    ne: "3D — अक्टोबर १५८२ को १० दिन हराए",
+    ne: "3D — सन् १५८२ को दसौँ महिनाका १० दिन हराए",
     en: "3D — the 10 lost days of October 1582",
   },
   "ui.learn.n3d_the_computation_pipeline": { ne: "3D — गणना पाइपलाइन", en: "3D — the computation pipeline" },
@@ -9690,11 +9690,11 @@ export const strings = {
   "ui.learn.orbital_tilt": { ne: "कक्ष झुकाव", en: "Orbital tilt" },
   "ui.learn.perihelion": { ne: "उपसौर", en: "Perihelion" },
   "ui.learn.perihelion_closest": { ne: "उपसौर — सबैभन्दा नजिक", en: "Perihelion — closest" },
-  "ui.learn.perihelion_january": { ne: "उपसौर (जनवरी)", en: "Perihelion (January)" },
+  "ui.learn.perihelion_january": { ne: "उपसौर (पुस)", en: "Perihelion (January)" },
   "ui.learn.phases_shown": { ne: "देखाइएका चरण", en: "Phases shown" },
   "ui.learn.pole_s_path_cone": { ne: "ध्रुवको मार्ग (शङ्कु)", en: "Pole's path (cone)" },
   "ui.learn.pope_gregory_xiii_decreed_that_october": {
-    ne: "पोप ग्रेगोरी १३ ले १५८२ मा अक्टोबर ४ पछि सिधै अक्टोबर १५ लागू गरे — बीचका १० दिन क्यालेन्डरबाट हराए (हप्ताको क्रम भने अटुट रह्यो — बिहीबार पछि सिधै शुक्रबार)। हरेक देशले फरक-फरक समयमा अपनायो, र जति ढिलो अपनायो त्यति धेरै दिन हराउनुपर्‍यो — किनकि जुलियन र ग्रेगोरियनबीचको फरक हरेक शताब्दीको हिसाबले बढ्दै गयो।",
+    ne: "पोप ग्रेगोरी १३ ले १५८२ मा दसौँ महिनाको ४ गतेपछि सिधै १५ गते लागू गरे — बीचका १० दिन क्यालेन्डरबाट हराए (हप्ताको क्रम भने अटुट रह्यो — बिहीबार पछि सिधै शुक्रबार)। हरेक देशले फरक-फरक समयमा अपनायो, र जति ढिलो अपनायो त्यति धेरै दिन हराउनुपर्‍यो — किनकि जुलियन र ग्रेगोरियनबीचको फरक हरेक शताब्दीको हिसाबले बढ्दै गयो।",
     en: "Pope Gregory XIII decreed that October 4, 1582 was followed directly by October 15 — the ten days in between vanished from the calendar (the weekday sequence stayed unbroken — Thursday was followed straight by Friday). Different countries adopted the reform at different times, and the later they switched, the more days they had to drop — the Julian–Gregorian gap kept growing with every century.",
   },
   "ui.learn.precession_cone": { ne: "अक्ष चलन शंकु", en: "Precession cone" },

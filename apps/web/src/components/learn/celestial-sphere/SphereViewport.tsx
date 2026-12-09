@@ -67,12 +67,16 @@ type Props = {
   labels?: (label: LabelFn) => ReactNode;
   /** Overlay drawn over the canvas (a big readout). */
   hud?: ReactNode;
+  /** The page's own world-space scene, shown while `sim.space` is on. */
+  space?: (glow: THREE.Texture) => ReactNode;
+  /** Replaces the stars/ground switch. */
+  viewToggle?: ReactNode;
 };
 
 export type LabelOpts = { layer?: SphereLayerKey; strong?: boolean; dim?: boolean; lift?: boolean };
 export type LabelFn = (id: string, text: string, color: string, opts?: LabelOpts) => ReactNode;
 
-export default function SphereViewport({ sim, frame, registry, ui, set, onReset, onStep, stageTitles, layerKeys = SPHERE_LAYER_KEYS, speeds = SPHERE_SPEEDS, scene, labels, hud }: Props) {
+export default function SphereViewport({ sim, frame, registry, ui, set, onReset, onStep, stageTitles, layerKeys = SPHERE_LAYER_KEYS, speeds = SPHERE_SPEEDS, scene, labels, hud, space, viewToggle }: Props) {
   const lang = useLanguage();
   const pick = (v: Bi) => (lang === "ne" ? v.ne : v.en);
   const digits = useLocaleDigits();
@@ -124,7 +128,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
         aria-label={pick(stageTitles[stageIdx]!)}
       >
         <Suspense fallback={null}>
-          <SphereScene sim={sim} frame={frame} registry={registry}>
+          <SphereScene sim={sim} frame={frame} registry={registry} space={space}>
             {scene}
           </SphereScene>
         </Suspense>
@@ -220,7 +224,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
             </div>
           ) : null}
         </div>
-        <div className={cn(GLASS, "flex rounded-full p-0.5 text-xs")}>
+        {viewToggle ?? <div className={cn(GLASS, "flex rounded-full p-0.5 text-xs")}>
           {(["stars", "ground"] as const).map((v) => (
             <button
               key={v}
@@ -236,7 +240,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
               </span>
             </button>
           ))}
-        </div>
+        </div>}
         <div className={cn(GLASS, "flex items-center rounded-full p-0.5")}>
           <button type="button" className={BTN} onClick={toggleFullscreen} aria-label={pick(fullscreen ? SPHERE_UI.exitFullscreen : SPHERE_UI.fullscreen)} title={pick(fullscreen ? SPHERE_UI.exitFullscreen : SPHERE_UI.fullscreen)}>
             {fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}

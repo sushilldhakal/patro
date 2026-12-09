@@ -130,7 +130,7 @@ export const rashi: ArticleData = {
             [{ ne: "१", en: "1" }, { ne: "मेष", en: "Mesha" }, "0°–30°", { ne: "एरिज", en: "Aries" }, { ne: "बैशाख", en: "Baisakh" }],
             [{ ne: "२", en: "2" }, { ne: "वृषभ", en: "Vrishabha" }, "30°–60°", { ne: "टरेस", en: "Taurus" }, { ne: "जेठ", en: "Jestha" }],
             [{ ne: "३", en: "3" }, { ne: "मिथुन", en: "Mithuna" }, "60°–90°", { ne: "जेमिनी", en: "Gemini" }, { ne: "असार", en: "Asar" }],
-            [{ ne: "४", en: "4" }, { ne: "कर्क", en: "Karka" }, "90°–120°", { ne: "क्यान्सर", en: "Cancer" }, { ne: "साउन", en: "Shrawan" }],
+            [{ ne: "४", en: "4" }, { ne: "कर्कट", en: "Karka" }, "90°–120°", { ne: "क्यान्सर", en: "Cancer" }, { ne: "साउन", en: "Shrawan" }],
             [{ ne: "५", en: "5" }, { ne: "सिंह", en: "Simha" }, "120°–150°", { ne: "लिओ", en: "Leo" }, { ne: "भदौ", en: "Bhadra" }],
             [{ ne: "६", en: "6" }, { ne: "कन्या", en: "Kanya" }, "150°–180°", { ne: "भर्गो", en: "Virgo" }, { ne: "असोज", en: "Ashwin" }],
             [{ ne: "७", en: "7" }, { ne: "तुला", en: "Tula" }, "180°–210°", { ne: "लिब्रा", en: "Libra" }, { ne: "कात्तिक", en: "Kartik" }],
@@ -164,7 +164,7 @@ export const rashi: ArticleData = {
             [{ ne: "अग्नि", en: "Fire" }, "मेष · सिंह · धनु"],
             [{ ne: "पृथ्वी", en: "Earth" }, "वृषभ · कन्या · मकर"],
             [{ ne: "वायु", en: "Air" }, "मिथुन · तुला · कुम्भ"],
-            [{ ne: "जल", en: "Water" }, "कर्क · वृश्चिक · मीन"],
+            [{ ne: "जल", en: "Water" }, "कर्कट · वृश्चिक · मीन"],
           ],
         },
         {
@@ -172,7 +172,7 @@ export const rashi: ArticleData = {
           items: [
             {
               h: { ne: "चर", en: "Chara (Movable)" },
-              p: { ne: "मेष, कर्क, तुला, मकर — प्रत्येक ऋतुको आरम्भ।", en: "Mesha, Karka, Tula, Makara — each opens a season." },
+              p: { ne: "मेष, कर्कट, तुला, मकर — प्रत्येक ऋतुको आरम्भ।", en: "Mesha, Karka, Tula, Makara — each opens a season." },
             },
             {
               h: { ne: "स्थिर", en: "Sthira (Fixed)" },
@@ -212,8 +212,8 @@ export const rashi: ArticleData = {
           ],
           rows: [
             [{ ne: "सूर्य", en: "Sun" }, "सिंह"],
-            [{ ne: "चन्द्र", en: "Moon" }, "कर्क"],
-            [{ ne: "मंगल", en: "Mars" }, "मेष · वृश्चिक"],
+            [{ ne: "चन्द्र", en: "Moon" }, "कर्कट"],
+            [{ ne: "मङ्गल", en: "Mars" }, "मेष · वृश्चिक"],
             [{ ne: "बुध", en: "Mercury" }, "मिथुन · कन्या"],
             [{ ne: "बृहस्पति", en: "Jupiter" }, "धनु · मीन"],
             [{ ne: "शुक्र", en: "Venus" }, "वृषभ · तुला"],

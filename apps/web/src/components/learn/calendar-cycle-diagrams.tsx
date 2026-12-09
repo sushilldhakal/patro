@@ -220,7 +220,7 @@ export function YearLengthLadder() {
   );
 }
 
-/* ── अक्टोबर १५८२ — the ten days that never happened ─────────────────── */
+/* ── October 1582 — the ten days that never happened ─────────────────── */
 
 /**
  * The Gregorian jump, and the three centuries it took to spread.

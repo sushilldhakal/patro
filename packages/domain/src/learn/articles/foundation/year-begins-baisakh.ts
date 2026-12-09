@@ -126,20 +126,20 @@ export const yearBeginsBaisakh: ArticleData = {
       ],
     },
     {
-      title: { ne: "अप्रिल मध्यतिर किन पर्छ", en: "Why it lands in mid-April" },
+      title: { ne: "विषुवको २४ दिनपछि किन पर्छ", en: "Why it lands in mid-April" },
       eyebrow: "Sidereal reference",
       blocks: [
         {
           kind: "lede",
           text: {
-            ne: "नयाँ वर्ष सामान्यतया `१३`–`१५` अप्रिलतिर पर्छ। यसको कारण नेपाली पात्रोले *निरयन* (ताराको सन्दर्भ) राशिचक्र प्रयोग गर्नु हो, ग्रेगोरियनले प्रयोग गर्ने *सायन* (विषुवको सन्दर्भ) राशिचक्र होइन।",
+            ne: "नयाँ वर्ष सामान्यतया ई.सं.को चौथो महिनाको `१३`–`१५` गतेतिर पर्छ। यसको कारण नेपाली पात्रोले *निरयन* (ताराको सन्दर्भ) राशिचक्र प्रयोग गर्नु हो, ग्रेगोरियनले प्रयोग गर्ने *सायन* (विषुवको सन्दर्भ) राशिचक्र होइन।",
             en: "The new year usually falls around `13`–`15` April. The reason is that the Nepali calendar uses the *sidereal* zodiac — referenced to the stars — rather than the *tropical* zodiac referenced to the equinox, which underlies the Gregorian year.",
           },
         },
         {
           kind: "para",
           text: {
-            ne: "सायन प्रणालीमा मेषको आरम्भ वसन्त विषुव (करिब २१ मार्च) मा पर्छ। निरयन प्रणालीमा त्यही बिन्दु ~अयनांश~ (अहिले करिब `२४°`) ले पछाडि सरेको हुन्छ — र `२४°` सूर्यले पार गर्न झन्डै `२४` दिन लाग्छ। त्यसैले नयाँ वर्ष मार्चको अन्त्यमा नभई अप्रिल मध्यमा पर्छ।",
+            ne: "सायन प्रणालीमा मेषको आरम्भ वसन्त विषुव (करिब चैत ७) मा पर्छ। निरयन प्रणालीमा त्यही बिन्दु ~अयनांश~ (अहिले करिब `२४°`) ले पछाडि सरेको हुन्छ — र `२४°` सूर्यले पार गर्न झन्डै `२४` दिन लाग्छ। त्यसैले नयाँ वर्ष विषुवमा नभई करिब २४ दिनपछि पर्छ।",
             en: "In the tropical system the start of Mesha coincides with the vernal equinox (about 21 March). In the sidereal system that same point sits behind it by the ~ayanamsha~ — currently about `24°` — and the Sun needs roughly `24` days to cover `24°`. Hence a mid-April new year rather than a late-March one.",
           },
         },

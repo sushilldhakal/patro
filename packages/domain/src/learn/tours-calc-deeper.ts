@@ -804,7 +804,7 @@ export const LEAP_YEARS_TOUR = tour(
           en: "The Earth's lap is not exactly 365 days — it is about 365¼.",
         },
         {
-          ne: "३६५ दिनमा फेरो अझै पूरा भएको हुँदैन; चार वर्षमा एक दिन बाँकी जम्मा हुन्छ। ग्रेगोरियनले फेब्रुअरीमा एक दिन थप्छ।",
+          ne: "३६५ दिनमा फेरो अझै पूरा भएको हुँदैन; चार वर्षमा एक दिन बाँकी जम्मा हुन्छ। ग्रेगोरियनले दोस्रो महिनामा एक दिन थप्छ।",
           en: "After 365 days the lap is not quite done; in four years a whole day piles up. The Gregorian calendar adds one in February.",
         },
         {
