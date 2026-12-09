@@ -82,7 +82,7 @@ import { trackFor } from "@vedic-patro/domain/learn/chapter-tracks";
 import { DayChapterBar, DayChapterWelcome } from "./DayChapterPlayer";
 import { ChapterOverlay } from "./ChapterOverlay";
 import { ChapterCaption, ChapterStill, ChapterTip, MoonPhaseHud } from "@vedic-patro/ui/kit/learn";
-import { moonPhaseAt } from "@vedic-patro/domain/learn/tour-kit";
+import { useLiveMoonPhase } from "@vedic-patro/features/learn";
 import { EotGraph } from "@vedic-patro/ui/kit/learn";
 import { labelPinCss } from "./scene-label-pin";
 import Scene, {
@@ -839,7 +839,7 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
       <div className="flex flex-wrap gap-1.5">
         {items.map(([k, label, needs]) =>
           chip(
-            toggles[k],
+            toggles[k] ?? false,
             label,
             () => setToggle(k),
             k,
@@ -1051,7 +1051,7 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
 
         {tour ? <DayChapterWelcome player={tour} /> : null}
 
-        {tourState?.moonHud ? <MoonPhaseHud phase={moonPhaseAt(day / (solarDaysPerYear + 1))} /> : null}
+        {tourState?.moonHud ? <LiveMoonPhaseHud clock={clock} daysPerYear={solarDaysPerYear + 1} /> : null}
 
         {showHud ? (
           <div className="pointer-events-none absolute left-2 top-2 rounded-lg border border-white/15 bg-black/45 px-2.5 py-1.5 backdrop-blur sm:left-3 sm:top-3">
@@ -1754,4 +1754,9 @@ function EdSlider({
       />
     </label>
   );
+}
+
+/** The Moon panel, kept in step with the clock rather than the scene's sample. */
+function LiveMoonPhaseHud({ clock, daysPerYear }: { clock: { current: SimClock }; daysPerYear: number }) {
+  return <MoonPhaseHud phase={useLiveMoonPhase(clock, daysPerYear)} />;
 }

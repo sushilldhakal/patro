@@ -109,6 +109,8 @@ const MEAN_SUN_R = 0.42;
  * doing the work of saying which rashi the Sun is *seen* in.
  */
 const MOON_R = 0.27;
+/** How much larger the Moon is drawn when a tour is showing its phase. */
+const MOON_PHASE_SCALE = 2.6;
 /** Shadow grahas — points, not discs, but they still have to read at this scale. */
 const NODE_R = 0.16;
 /**
@@ -1151,8 +1153,8 @@ function DaySimScene({
      * and, worse, it already carries the frame shift that `push` is about to
      * add again. See the label block.
      */
-    const moonAt = (out: THREE.Vector3, lonDeg: number) =>
-      atLonInto(out, lonDeg, MOON_ORBIT).applyQuaternion(moonPlaneQ.current).add(planetPos);
+    const moonAt = (out: THREE.Vector3, lonDeg: number, radius = MOON_ORBIT) =>
+      atLonInto(out, lonDeg, radius).applyQuaternion(moonPlaneQ.current).add(planetPos);
     /** Rāhu at +MOON_ORBIT along the node line, Ketu at −, lifted clear for the name. */
     const nodeAt = (out: THREE.Vector3, signedRadius: number) => {
       out
@@ -1618,9 +1620,15 @@ function DaySimScene({
        * ten units off at any other. The matrix is also one frame stale, since
        * nothing has committed this frame's transforms yet.
        */
-      push("b-moon", "body", bodyNames.moon, moonAt(anchor, moonLonAt(day)).setY(MOON_R * 3.4), false);
-      push("b-rahu", "body", bodyNames.rahu, nodeAt(anchor, MOON_ORBIT), false);
-      push("b-ketu", "body", bodyNames.ketu, nodeAt(anchor, -MOON_ORBIT), false);
+      /* Phase view: the Moon is large and seen from above, so its name sits outside it, away from the Earth. */
+      const moonLabel = toggles.moonPhases
+        ? moonAt(anchor, moonLonAt(day), MOON_ORBIT + MOON_R * MOON_PHASE_SCALE + 0.45)
+        : moonAt(anchor, moonLonAt(day)).setY(MOON_R * 3.4);
+      push("b-moon", "body", bodyNames.moon, moonLabel, false);
+      if (!toggles.moonPhases) {
+        push("b-rahu", "body", bodyNames.rahu, nodeAt(anchor, MOON_ORBIT), false);
+        push("b-ketu", "body", bodyNames.ketu, nodeAt(anchor, -MOON_ORBIT), false);
+      }
     }
     /* Names sit a fixed clearance off the *surface*, not a multiple of the
        radius: scaled by radius the mean sun's name crowded its disc while the
@@ -1871,12 +1879,12 @@ function DaySimScene({
           <primitive object={lapArc.first} visible={showMoonLap} />
           <primitive object={lapArc.over} visible={showMoonLap} />
           <primitive object={monthStartTick} visible={showMoonLap} />
-          <mesh ref={moonMesh} visible={showMoon}>
+          <mesh ref={moonMesh} visible={showMoon} scale={toggles.moonPhases ? MOON_PHASE_SCALE : 1}>
             <sphereGeometry args={[MOON_R, 32, 24]} />
             <meshStandardMaterial map={moonMap} roughness={1} metalness={0} />
           </mesh>
           {/* Rāhu at +X, Ketu at −X of this axis; the axis itself is Ω. */}
-          <group ref={nodeAxis} visible={showMoon}>
+          <group ref={nodeAxis} visible={showMoon && !toggles.moonPhases}>
             <primitive object={nodeLine} />
             <group position={[MOON_ORBIT, 0, 0]}>
               <ShadowGraha color={COLOR.rahu} map={rahuIcon} />

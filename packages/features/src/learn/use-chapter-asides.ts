@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { CHAPTER_CAPTIONS } from "@vedic-patro/domain/learn/chapter-captions";
-import { moonLitPath } from "@vedic-patro/domain/learn/tour-kit";
+import { moonLitPath, moonPhaseAt } from "@vedic-patro/domain/learn/tour-kit";
 import { TITHI_NAMES, TITHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 
 /** How long a chapter tip stays up before it retires itself. */
@@ -87,4 +87,26 @@ export function useMoonPhaseHud(phase: number) {
     /** Marker position along the month bar, 0..1. */
     phase,
   };
+}
+
+/**
+ * The Moon's phase, read off the sim clock every frame.
+ *
+ * The scene's sampled snapshot arrives only every twelfth frame, so on a slow
+ * device the panel fell seconds behind the Moon it describes. Re-renders only
+ * when the phase has moved a visible amount.
+ */
+export function useLiveMoonPhase(clock: { current: { day: number } }, daysPerYear: number): number {
+  const [phase, setPhase] = useState(() => moonPhaseAt(clock.current.day / daysPerYear));
+  useEffect(() => {
+    let id = 0;
+    const tick = () => {
+      const next = moonPhaseAt(clock.current.day / daysPerYear);
+      setPhase((prev) => (Math.abs(prev - next) > 0.002 ? next : prev));
+      id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [clock, daysPerYear]);
+  return phase;
 }

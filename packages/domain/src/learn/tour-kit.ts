@@ -51,7 +51,7 @@ export const VIEW = {
   /** On the Earth: the belt is the sky, the line through the Sun names the rashi. */
   sky: { cameraTarget: "planet", planetOrbit: false, trueSun: true, rashiBelt: true, sightline: true, hud: true, ...cam(0, 24, 20, 13) },
   /** The Earth, the Moon and the Sun together. */
-  moon: { cameraTarget: "planet", planetOrbit: false, trueSun: true, moon: true, sightline: true, moonSightline: true, moonHud: true, ...cam(2, 30, 14, 36) },
+  moon: { cameraTarget: "planet", planetOrbit: false, trueSun: true, moon: true, sightline: true, moonSightline: true, moonHud: true, moonPhases: true, ...cam(0, 60, 0.5, 32) },
   /** The Moon against the nakshatra belt, seen from the Earth. */
   moonSky: { cameraTarget: "planet", planetOrbit: false, trueSun: true, moon: true, nakshatraBelt: true, moonSightline: true, hud: true, ...cam(0, 24, 20, 13) },
   /** Close on the turning Earth. */

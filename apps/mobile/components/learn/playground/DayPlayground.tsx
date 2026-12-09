@@ -88,7 +88,7 @@ import { trackFor } from "@vedic-patro/domain/learn/chapter-tracks";
 import { DayChapterBar, DayChapterWelcome } from "@/components/learn/playground/DayChapterPlayer";
 import { ChapterOverlay } from "@/components/learn/playground/ChapterOverlay";
 import { ChapterCaption, ChapterStill, ChapterTip, MoonPhaseHud } from "@vedic-patro/ui/kit/learn";
-import { moonPhaseAt } from "@vedic-patro/domain/learn/tour-kit";
+import { useLiveMoonPhase } from "@vedic-patro/features/learn";
 import { EotGraph } from "@vedic-patro/ui/kit/learn";
 import PerfMeter, { type PerfSample } from "@/components/learn/playground/PerfMeter";
 import type { PlaygroundLabel } from "@/components/learn/playground/playground-labels";
@@ -758,7 +758,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
       <View className="flex-row flex-wrap gap-1.5">
         {items.map(([k, label, needs]) =>
           chip(
-            toggles[k],
+            toggles[k] ?? false,
             label,
             () => setToggle(k),
             k,
@@ -1096,7 +1096,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
 
         {/* सूर्यको राशि, its बिक्रम month, and the equation of time. Off during
             a lesson unless the running chapter asks for it — see `showHud`. */}
-        {tourState?.moonHud ? <MoonPhaseHud phase={moonPhaseAt(day / (solarDaysPerYear + 1))} /> : null}
+        {tourState?.moonHud ? <LiveMoonPhaseHud clock={clock} daysPerYear={solarDaysPerYear + 1} /> : null}
 
         {showHud ? (
           <View
@@ -1467,3 +1467,8 @@ function RoundButton({
 }
 
 export default DayPlayground;
+
+/** The Moon panel, kept in step with the clock rather than the scene's sample. */
+function LiveMoonPhaseHud({ clock, daysPerYear }: { clock: { current: SimClock }; daysPerYear: number }) {
+  return <MoonPhaseHud phase={useLiveMoonPhase(clock, daysPerYear)} />;
+}

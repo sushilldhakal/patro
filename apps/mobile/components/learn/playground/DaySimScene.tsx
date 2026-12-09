@@ -120,6 +120,8 @@ const SUN_R = 0.9;
 const MEAN_SUN_R = 0.42;
 
 const MOON_R = 0.27;
+/** How much larger the Moon is drawn when a tour is showing its phase. */
+const MOON_PHASE_SCALE = 2.6;
 /** Shadow grahas — points, not discs, but they still have to read at this scale. */
 const NODE_R = 0.16;
 /**
@@ -884,8 +886,8 @@ function DaySimScene({
     const moonLonAt = (d: number) =>
       beltZeroDeg + MOON_ANCHOR_FROM_MESHA + MOON_LAPS_PER_YEAR * 360 * (d / daysPerYear);
     /** The Moon's place in the scene's own coordinates, for labels and tests. */
-    const moonAt = (out: THREE.Vector3, lonDeg: number) =>
-      atLonInto(out, lonDeg, MOON_ORBIT).applyQuaternion(moonPlaneQ.current).add(planetPos);
+    const moonAt = (out: THREE.Vector3, lonDeg: number, radius = MOON_ORBIT) =>
+      atLonInto(out, lonDeg, radius).applyQuaternion(moonPlaneQ.current).add(planetPos);
     /**
      * राहु at +MOON_ORBIT along the node line, केतु at −.
      *
@@ -1235,11 +1237,16 @@ function DaySimScene({
           "b-moon",
           "body",
           bodyNames.moon,
-          moonAt(anchor, moonLonAt(day)).setY(MOON_R * 3.4),
+          /* Phase view: the large Moon is seen from above, so its name sits outside it. */
+          toggles.moonPhases
+            ? moonAt(anchor, moonLonAt(day), MOON_ORBIT + MOON_R * MOON_PHASE_SCALE + 0.45)
+            : moonAt(anchor, moonLonAt(day)).setY(MOON_R * 3.4),
           false,
         );
-        push("b-rahu", "body", bodyNames.rahu, nodeAt(anchor, MOON_ORBIT), false);
-        push("b-ketu", "body", bodyNames.ketu, nodeAt(anchor, -MOON_ORBIT), false);
+        if (!toggles.moonPhases) {
+          push("b-rahu", "body", bodyNames.rahu, nodeAt(anchor, MOON_ORBIT), false);
+          push("b-ketu", "body", bodyNames.ketu, nodeAt(anchor, -MOON_ORBIT), false);
+        }
       }
       /* Names sit a fixed clearance off the *surface*, not a multiple of the
          radius: scaled by radius the mean sun's name crowded its disc while the
@@ -1461,12 +1468,12 @@ function DaySimScene({
             <primitive object={lapArc.first} visible={toggles.moonLap} />
             <primitive object={lapArc.over} visible={toggles.moonLap} />
             <primitive object={monthStartTick} visible={toggles.moonLap} />
-            <mesh ref={moonMesh} visible={toggles.moon}>
+            <mesh ref={moonMesh} visible={toggles.moon} scale={toggles.moonPhases ? MOON_PHASE_SCALE : 1}>
               <sphereGeometry args={[MOON_R, 32, 24]} />
               <meshStandardMaterial map={textures.moon} roughness={1} metalness={0} />
             </mesh>
             {/* राहु at +X, केतु at −X of this axis; the axis itself is Ω. */}
-            <group ref={nodeAxis} visible={toggles.moon}>
+            <group ref={nodeAxis} visible={toggles.moon && !toggles.moonPhases}>
               <primitive object={nodeLine} />
               <group position={[MOON_ORBIT, 0, 0]}>
                 <ShadowGraha color={COLOR.rahu} filled={false} />

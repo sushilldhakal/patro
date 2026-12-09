@@ -165,8 +165,9 @@ const phases: Chapter = {
     moon: true,
     sightline: true,
     moonSightline: true,
+    moonPhases: true,
     moonHud: true,
-    ...cam(2, 30, 14, 36),
+    ...cam(-1.5, 60, 1.3, 50),
   }),
   frames: [
     kf({ orbitalPosition: NEW_MOON, caption: "solar.phase.1" }, { at: 1, duration: 1 }),
