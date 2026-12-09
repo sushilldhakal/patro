@@ -61,6 +61,7 @@ export default defineConfig([
       'src/components/learn/DaySimScene.tsx',
       'src/components/learn/moon-lab/Lab{Belts,Bodies,Camera,OrbitPaths,Scene}.tsx',
       'src/components/learn/moon-lab/MoonFromEarth.tsx',
+      'src/components/learn/celestial-sphere/Sphere{Scene,Viewport}.tsx',
     ],
     rules: {
       'react-hooks/immutability': 'off',

@@ -1,0 +1,142 @@
+/**
+ * The celestial-sphere page's live state: one mutable object the render loop
+ * reads and advances every frame, so playing the sky never re-renders React.
+ * The page's controls write here; its readouts poll from here.
+ */
+import type * as THREE from "three";
+import { illustration } from "@vedic-patro/design-tokens";
+import type { SphereStage } from "@vedic-patro/domain/learn/celestial-sphere-copy";
+
+export type SphereLayerKey =
+  | "earthEquator"
+  | "celestialEquator"
+  | "axis"
+  | "poles"
+  | "planes"
+  | "ecliptic"
+  | "grid"
+  | "earthGrid"
+  | "horizon"
+  | "labels"
+  | "starNames";
+
+export type SphereSim = {
+  stage: SphereStage;
+  /** Simulated instant, UTC ms. */
+  timeMs: number;
+  playing: boolean;
+  /** Simulated seconds per real second. */
+  speed: number;
+  lat: number;
+  /** East-positive. */
+  lon: number;
+  /** Minutes east of UTC, for the clock the reader sees. */
+  tzMin: number;
+  /** "stars": the stars hold still and the Earth turns; "ground": the Earth holds still and the sky turns. */
+  view: "stars" | "ground";
+  coord: "equatorial" | "ecliptic";
+  zodiac: "tropical" | "sidereal";
+  layers: Record<SphereLayerKey, boolean>;
+  /** The draggable marker, RA/Dec in deg (fixed to the stars). */
+  marker: { ra: number; dec: number };
+  /** Bumped whenever the marker moves, so the arcs rebuild only then. */
+  markerVersion: number;
+  dragging: boolean;
+  reducedMotion: boolean;
+  /** Bumped to make the camera glide to the current stage's pose. */
+  cameraToken: number;
+  /** Pending zoom from the +/− buttons, as a distance factor. */
+  zoomRequest: number;
+};
+
+/** Kathmandu, and Nepal's UTC+5:45. */
+export const HOME = { lat: 27.7172, lon: 85.324, tzMin: 345 };
+
+/** Simulated seconds per real second that each stage opens with. */
+export const STAGE_SPEED: Record<SphereStage, number> = { 1: 3600, 2: 3600, 3: 432000, 4: 3600, 5: 3600, 6: 600 };
+
+export function newSphereSim(reducedMotion: boolean): SphereSim {
+  return {
+    stage: 1,
+    timeMs: Date.now(),
+    playing: !reducedMotion,
+    speed: STAGE_SPEED[1],
+    ...HOME,
+    view: "ground",
+    coord: "equatorial",
+    zodiac: "sidereal",
+    layers: {
+      earthEquator: true,
+      celestialEquator: true,
+      axis: true,
+      poles: true,
+      planes: true,
+      ecliptic: true,
+      grid: true,
+      earthGrid: true,
+      horizon: true,
+      labels: true,
+      starNames: true,
+    },
+    marker: { ra: 330, dec: 22 },
+    markerVersion: 0,
+    dragging: false,
+    reducedMotion,
+    cameraToken: 0,
+    zoomRequest: 1,
+  };
+}
+
+/** Which stages draw each part of the model; a layer switch can still hide it. */
+export const STAGES_OF: Record<string, readonly SphereStage[]> = {
+  horizon: [1, 6],
+  observer: [1, 6],
+  poles: [1, 2, 3, 4, 5, 6],
+  axis: [2, 3, 4, 5, 6],
+  earthEquator: [2, 3, 4],
+  celestialEquator: [2, 3, 4, 5, 6],
+  eqPlane: [2, 3],
+  ecliptic: [3, 4, 5, 6],
+  eclPlane: [3],
+  eclPoints: [3, 4, 5, 6],
+  sun: [3, 6],
+  tilt: [3, 5],
+  grid: [4, 5],
+  earthGrid: [4],
+  marker: [4, 5],
+  brightStars: [2, 4, 5],
+  zodiac: [6],
+  meridian: [6],
+  lagna: [6],
+};
+
+/** Per-frame astronomy the scene's parts share (computed once by the driver). */
+export type SphereFrame = {
+  gmst: number;
+  lst: number;
+  eps: number;
+  sunLon: number;
+  ayanamsha: number;
+  asc: number | null;
+};
+
+/** Label anchors and their DOM elements, joined by id; the scene moves each label every frame. */
+export type LabelRegistry = Map<string, { obj?: THREE.Object3D | null; el?: HTMLElement | null }>;
+
+/** Radius of the celestial sphere in scene units (the Earth's radius is 1). */
+export const R = 6;
+
+export const SPHERE_COLORS = {
+  celestialEquator: illustration.sky68,
+  ecliptic: illustration.amber70,
+  earthEquator: illustration.green66,
+  horizon: illustration.orange53c,
+  meridian: illustration.green70,
+  grid: illustration.sky67,
+  axis: illustration.sky91,
+  marker: illustration.pink70,
+  lagna: illustration.red71,
+  zodiacA: illustration.amber70,
+  zodiacB: illustration.teal55,
+  sun: illustration.amber92,
+};

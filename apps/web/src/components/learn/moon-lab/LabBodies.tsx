@@ -93,7 +93,7 @@ export function LabSun({ frame, sim, map }: BodyProps & { map: THREE.Texture }) 
   );
 }
 
-const ATMOSPHERE_VERT = /* glsl */ `
+export const ATMOSPHERE_VERT = /* glsl */ `
   varying vec3 vNormal;
   varying vec3 vView;
   void main() {
@@ -103,7 +103,7 @@ const ATMOSPHERE_VERT = /* glsl */ `
     gl_Position = projectionMatrix * mv;
   }
 `;
-const ATMOSPHERE_FRAG = /* glsl */ `
+export const ATMOSPHERE_FRAG = /* glsl */ `
   uniform vec3 uColor;
   uniform vec3 uSunDir;
   varying vec3 vNormal;

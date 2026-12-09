@@ -44,7 +44,9 @@ export function LearnArticle() {
 
   const Content = LEARN_TOPICS_BY_SLUG[topic.slug]?.Content;
   // The narrated day tour keeps its own player; every other page with a scene plays it in the 3D lab.
-  const labPage = topic.slug === "earth-rotation-day" ? undefined : labPageFor(topic.slug);
+  // The celestial-sphere page draws its own 3D sphere beside its lessons, so it gets neither.
+  const ownScene = topic.slug === "celestial-sphere";
+  const labPage = topic.slug === "earth-rotation-day" || ownScene ? undefined : labPageFor(topic.slug);
 
   return (
     <PageShell>
@@ -52,7 +54,8 @@ export function LearnArticle() {
         <ArrowLeft className="size-4" /> {copy.backToHub}
       </Link>
 
-      <article className={cn(tmPageShell, learnPageClasses.articleCard)}>
+      {/* overflow-clip, not hidden: it clips the same but lets a lesson's 3D view stay sticky. */}
+      <article className={cn(tmPageShell, learnPageClasses.articleCard, "overflow-clip")}>
         <div className={tmWrap}>
           <header className={tmHero}>
             <div className={tmHeroEyebrow}>{topic.sectionLabel}</div>
@@ -65,7 +68,7 @@ export function LearnArticle() {
               it on its own opening state. */}
           {labPage ? (
             <MoonLabDiagram key={topic.slug} page={labPage} />
-          ) : article.playground ? (
+          ) : article.playground && !ownScene ? (
             <DayPlaygroundDiagram key={topic.slug} slug={topic.slug} config={article.playground} />
           ) : null}
 
