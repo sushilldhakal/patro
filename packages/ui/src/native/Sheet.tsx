@@ -103,8 +103,8 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, full
       {/* A modal is its own native root: gestures inside it need their own handler root. */}
       <GestureHandlerRootView style={{ flex: 1 }}>
         {/* A form scrolls its focused field above the keyboard by itself on iOS; Android, drawn edge to
-            edge, never resizes the window, so there the panel is lifted. */}
-        <KeyboardAvoidingView behavior={(Platform.OS === "ios") !== Boolean(onSave) ? "padding" : undefined} className={cn("flex-1", top ? "justify-start" : center ? "justify-center px-5" : "justify-end")}>
+            edge, never resizes the window, so there every sheet (form or not) is lifted. */}
+        <KeyboardAvoidingView behavior={Platform.OS === "android" || !onSave ? "padding" : undefined} className={cn("flex-1", top ? "justify-start" : center ? "justify-center px-5" : "justify-end")}>
           {/* Colour and shape sit on plain views: NativeWind classes on a reanimated view are
               dropped, which left the panel see-through. */}
           {/* The backdrop is sized and coloured by plain styles: with classes it still came out
