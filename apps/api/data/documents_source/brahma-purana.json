@@ -26192,15 +26192,57 @@
         },
         {
           "verse_number": 49,
-          "verse_label": "49",
-          "sanskrit": "जय जय लोकपाल भक्तरक्षक जय जय प्रणतवत्सल जय जय भूतचरण जय जयादिदेव बहुकारण जय जय वासुदेव जय जयासुरसंहरण जय जय दिव्यमीन जय जय त्रिदशवर जय जय जलधिशयन १ जय जय योगिवर जय जय सूर्यनेत्र जय जय देवराज जय जय कैटभारे जय जय वेदवर जय जय कूर्मरूप जय जय यज्ञवर जय जय कमलनाभ जय जय शैलचर २ जय जय योगशायिञ् जय जय वेगधर जय जय विश्वमूर्ते जय जय चक्रधर जय जय भूतनाथ जय जय धरणीधर जय जय शेषशायिञ् जय जय पीतवासो जय जय सोमकान्त ३ जय जय योगवास जय जय दहनवक्त्र जय जय धर्मवास जय जय गुणनिधान जय जय श्रीनिवास जय जय गरुडगमन जय जय सुखनिवास जय जय धर्मकेतो जय जय महीनिवास ४ जय जय गहनचरित्र जय जय योगिगम्य जय जय मखनिवास जय जय वेदवेद्य जय शान्तिकर जय जय योगिचिन्त्य जय जय पुष्टिकर जय जय ज्ञानमूर्ते जय जय कमलाकर ५ जय जय भाववेद्य जय जय मुक्तिकर जय जय विमलदेह जय जय सत्त्वनिलय जय जय गुणसमृद्ध जय जय यज्ञकर जय जय गुणविहीन जय जय मोक्षकर जय जय भूशरण्य ६ जय जय कान्तियुत जय जय लोकशरण जय जय लक्ष्मीयुत जय जय पङ्कजाक्ष जय जय सृष्टिकर जय जय योगयुत जय जयातसीकुसुमश्यामदेह जय जय समुद्राविष्टदेह जय जय लक्ष्मीपङ्कजषट्चरण ७ जय जय भक्तवश जय जय लोककान्त जय जय परमशान्त जय जय परमसार जय जय चक्रधर जय जय भोगियुत जय जय नीलाम्बर जय जय शान्तिकर जय जय मोक्षकर जय जय कलुषहर",
-          "transliteration": "jaya jaya lokapāla bhaktarakṣaka jaya jaya praṇatavatsala jaya jaya bhūtacaraṇa jaya jayādideva bahukāraṇa jaya jaya vāsudeva jaya jayāsurasaṃharaṇa jaya jaya divyamīna jaya jaya tridaśavara jaya jaya jaladhiśayana 1 jaya jaya yogivara jaya jaya sūryanetra jaya jaya devarāja jaya jaya kaiṭabhāre jaya jaya vedavara jaya jaya kūrmarūpa jaya jaya yajñavara jaya jaya kamalanābha jaya jaya śailacara 2 jaya jaya yogaśāyiñ jaya jaya vegadhara jaya jaya viśvamūrte jaya jaya cakradhara jaya jaya bhūtanātha jaya jaya dharaṇīdhara jaya jaya śeṣaśāyiñ jaya jaya pītavāso jaya jaya somakānta 3 jaya jaya yogavāsa jaya jaya dahanavaktra jaya jaya dharmavāsa jaya jaya guṇanidhāna jaya jaya śrīnivāsa jaya jaya garuḍagamana jaya jaya sukhanivāsa jaya jaya dharmaketo jaya jaya mahīnivāsa 4 jaya jaya gahanacaritra jaya jaya yogigamya jaya jaya makhanivāsa jaya jaya vedavedya jaya śāntikara jaya jaya yogicintya jaya jaya puṣṭikara jaya jaya jñānamūrte jaya jaya kamalākara 5 jaya jaya bhāvavedya jaya jaya muktikara jaya jaya vimaladeha jaya jaya sattvanilaya jaya jaya guṇasamṛddha jaya jaya yajñakara jaya jaya guṇavihīna jaya jaya mokṣakara jaya jaya bhūśaraṇya 6 jaya jaya kāntiyuta jaya jaya lokaśaraṇa jaya jaya lakṣmīyuta jaya jaya paṅkajākṣa jaya jaya sṛṣṭikara jaya jaya yogayuta jaya jayātasīkusumaśyāmadeha jaya jaya samudrāviṣṭadeha jaya jaya lakṣmīpaṅkajaṣaṭcaraṇa 7 jaya jaya bhaktavaśa jaya jaya lokakānta jaya jaya paramaśānta jaya jaya paramasāra jaya jaya cakradhara jaya jaya bhogiyuta jaya jaya nīlāmbara jaya jaya śāntikara jaya jaya mokṣakara jaya jaya kaluṣahara"
+          "verse_label": "49.1",
+          "sanskrit": "जय जय लोकपाल भक्तरक्षक जय जय प्रणतवत्सल जय जय भूतचरण जय जयादिदेव बहुकारण जय जय वासुदेव जय जयासुरसंहरण जय जय दिव्यमीन जय जय त्रिदशवर जय जय जलधिशयन",
+          "transliteration": "jaya jaya lokapāla bhaktarakṣaka jaya jaya praṇatavatsala jaya jaya bhūtacaraṇa jaya jayādideva bahukāraṇa jaya jaya vāsudeva jaya jayāsurasaṃharaṇa jaya jaya divyamīna jaya jaya tridaśavara jaya jaya jaladhiśayana"
+        },
+        {
+          "verse_number": 49,
+          "verse_label": "49.2",
+          "sanskrit": "जय जय योगिवर जय जय सूर्यनेत्र जय जय देवराज जय जय कैटभारे जय जय वेदवर जय जय कूर्मरूप जय जय यज्ञवर जय जय कमलनाभ जय जय शैलचर",
+          "transliteration": "jaya jaya yogivara jaya jaya sūryanetra jaya jaya devarāja jaya jaya kaiṭabhāre jaya jaya vedavara jaya jaya kūrmarūpa jaya jaya yajñavara jaya jaya kamalanābha jaya jaya śailacara"
+        },
+        {
+          "verse_number": 49,
+          "verse_label": "49.3",
+          "sanskrit": "जय जय योगशायिञ् जय जय वेगधर जय जय विश्वमूर्ते जय जय चक्रधर जय जय भूतनाथ जय जय धरणीधर जय जय शेषशायिञ् जय जय पीतवासो जय जय सोमकान्त",
+          "transliteration": "jaya jaya yogaśāyiñ jaya jaya vegadhara jaya jaya viśvamūrte jaya jaya cakradhara jaya jaya bhūtanātha jaya jaya dharaṇīdhara jaya jaya śeṣaśāyiñ jaya jaya pītavāso jaya jaya somakānta"
+        },
+        {
+          "verse_number": 49,
+          "verse_label": "49.4",
+          "sanskrit": "जय जय योगवास जय जय दहनवक्त्र जय जय धर्मवास जय जय गुणनिधान जय जय श्रीनिवास जय जय गरुडगमन जय जय सुखनिवास जय जय धर्मकेतो जय जय महीनिवास",
+          "transliteration": "jaya jaya yogavāsa jaya jaya dahanavaktra jaya jaya dharmavāsa jaya jaya guṇanidhāna jaya jaya śrīnivāsa jaya jaya garuḍagamana jaya jaya sukhanivāsa jaya jaya dharmaketo jaya jaya mahīnivāsa"
+        },
+        {
+          "verse_number": 49,
+          "verse_label": "49.5",
+          "sanskrit": "जय जय गहनचरित्र जय जय योगिगम्य जय जय मखनिवास जय जय वेदवेद्य जय शान्तिकर जय जय योगिचिन्त्य जय जय पुष्टिकर जय जय ज्ञानमूर्ते जय जय कमलाकर",
+          "transliteration": "jaya jaya gahanacaritra jaya jaya yogigamya jaya jaya makhanivāsa jaya jaya vedavedya jaya śāntikara jaya jaya yogicintya jaya jaya puṣṭikara jaya jaya jñānamūrte jaya jaya kamalākara"
+        },
+        {
+          "verse_number": 49,
+          "verse_label": "49.6",
+          "sanskrit": "जय जय भाववेद्य जय जय मुक्तिकर जय जय विमलदेह जय जय सत्त्वनिलय जय जय गुणसमृद्ध जय जय यज्ञकर जय जय गुणविहीन जय जय मोक्षकर जय जय भूशरण्य",
+          "transliteration": "jaya jaya bhāvavedya jaya jaya muktikara jaya jaya vimaladeha jaya jaya sattvanilaya jaya jaya guṇasamṛddha jaya jaya yajñakara jaya jaya guṇavihīna jaya jaya mokṣakara jaya jaya bhūśaraṇya"
+        },
+        {
+          "verse_number": 49,
+          "verse_label": "49.7",
+          "sanskrit": "जय जय कान्तियुत जय जय लोकशरण जय जय लक्ष्मीयुत जय जय पङ्कजाक्ष जय जय सृष्टिकर जय जय योगयुत जय जयातसीकुसुमश्यामदेह जय जय समुद्राविष्टदेह जय जय लक्ष्मीपङ्कजषट्चरण",
+          "transliteration": "jaya jaya kāntiyuta jaya jaya lokaśaraṇa jaya jaya lakṣmīyuta jaya jaya paṅkajākṣa jaya jaya sṛṣṭikara jaya jaya yogayuta jaya jayātasīkusumaśyāmadeha jaya jaya samudrāviṣṭadeha jaya jaya lakṣmīpaṅkajaṣaṭcaraṇa"
+        },
+        {
+          "verse_number": 49,
+          "verse_label": "49.8",
+          "sanskrit": "जय जय भक्तवश जय जय लोककान्त जय जय परमशान्त जय जय परमसार जय जय चक्रधर जय जय भोगियुत जय जय नीलाम्बर जय जय शान्तिकर जय जय मोक्षकर जय जय कलुषहर",
+          "transliteration": "jaya jaya bhaktavaśa jaya jaya lokakānta jaya jaya paramaśānta jaya jaya paramasāra jaya jaya cakradhara jaya jaya bhogiyuta jaya jaya nīlāmbara jaya jaya śāntikara jaya jaya mokṣakara jaya jaya kaluṣahara"
         },
         {
           "verse_number": 50,
           "verse_label": "50",
-          "sanskrit": "८ जय कृष्ण जगन्नाथ जय संकर्षणानुज जय पद्मपलाशाक्ष जय वाञ्छाफलप्रद",
-          "transliteration": "8 jaya kṛṣṇa jagannātha jaya saṃkarṣaṇānuja jaya padmapalāśākṣa jaya vāñchāphalaprada"
+          "sanskrit": "जय कृष्ण जगन्नाथ जय संकर्षणानुज जय पद्मपलाशाक्ष जय वाञ्छाफलप्रद",
+          "transliteration": "jaya kṛṣṇa jagannātha jaya saṃkarṣaṇānuja jaya padmapalāśākṣa jaya vāñchāphalaprada"
         },
         {
           "verse_number": 51,
