@@ -20,6 +20,7 @@ import { useFullscreen } from "@/lib/use-fullscreen";
 import { SphereScene } from "./SphereScene";
 import { usePoll, type SphereUi } from "./use-sphere";
 import { SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "./sphere-sim";
+import { SceneBoundary } from "../SceneBoundary";
 
 const GLASS = "border border-white/10 bg-black/45 backdrop-blur-md";
 const BTN = "grid size-8 sm:size-9 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-white";
@@ -120,19 +121,21 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
       className={cn("relative size-full overflow-hidden", !fullscreen && "rounded-2xl border border-[var(--tm-border)]")}
       style={{ background: illustration.sky5 }}
     >
-      <Canvas
-        camera={{ position: [22, 12, 28], fov: 42, near: 0.05, far: 600 }}
-        dpr={[1, 1.75]}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => gl.setClearColor(illustration.sky5)}
-        aria-label={pick(stageTitles[stageIdx]!)}
-      >
-        <Suspense fallback={null}>
-          <SphereScene sim={sim} frame={frame} registry={registry} space={space}>
-            {scene}
-          </SphereScene>
-        </Suspense>
-      </Canvas>
+      <SceneBoundary>
+        <Canvas
+          camera={{ position: [22, 12, 28], fov: 42, near: 0.05, far: 600 }}
+          dpr={[1, 1.75]}
+          gl={{ antialias: true, powerPreference: "high-performance" }}
+          onCreated={({ gl }) => gl.setClearColor(illustration.sky5)}
+          aria-label={pick(stageTitles[stageIdx]!)}
+        >
+          <Suspense fallback={null}>
+            <SphereScene sim={sim} frame={frame} registry={registry} space={space}>
+              {scene}
+            </SphereScene>
+          </Suspense>
+        </Canvas>
+      </SceneBoundary>
 
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         {label("ncp", pick(SPHERE_UI.ncp), C.axis)}

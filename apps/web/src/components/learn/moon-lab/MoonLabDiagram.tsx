@@ -6,6 +6,7 @@
 import { lazy, Suspense, useSyncExternalStore } from "react";
 import { useTranslation } from "@vedic-patro/i18n/react";
 import type { LabPage } from "@vedic-patro/domain/learn/lab-scenes";
+import { SceneBoundary } from "../SceneBoundary";
 import { importWithRetry } from "@/lib/lazy-route";
 
 const Study = lazy(() => importWithRetry(() => import("./MoonLabStudy")).then((m) => ({ default: m.MoonLabStudy })));
@@ -33,8 +34,10 @@ export function MoonLabDiagram({ page }: { page?: LabPage }) {
   );
   if (!mounted) return <Placeholder />;
   return (
-    <Suspense fallback={<Placeholder />}>
-      <Study page={page} />
-    </Suspense>
+    <SceneBoundary>
+      <Suspense fallback={<Placeholder />}>
+        <Study page={page} />
+      </Suspense>
+    </SceneBoundary>
   );
 }

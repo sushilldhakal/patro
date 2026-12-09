@@ -11,6 +11,7 @@
 import { lazy, Suspense, useSyncExternalStore } from "react";
 import { useTranslation } from "@vedic-patro/i18n/react";
 
+import { SceneBoundary } from "./SceneBoundary";
 import { importWithRetry } from "@/lib/lazy-route";
 
 import type { PlaygroundConfig } from "@vedic-patro/domain/learn/playground-config";
@@ -49,9 +50,11 @@ export function DayPlaygroundDiagram({
   );
   if (!mounted) return <Placeholder />;
   return (
-    <Suspense fallback={<Placeholder />}>
-      <Study slug={slug} config={config} />
-    </Suspense>
+    <SceneBoundary>
+      <Suspense fallback={<Placeholder />}>
+        <Study slug={slug} config={config} />
+      </Suspense>
+    </SceneBoundary>
   );
 }
 

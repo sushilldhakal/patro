@@ -7037,6 +7037,7 @@
       "retrograde_red_span": "red span = retrograde — the sightline sliding back",
       "retrograde_star_backdrop": "the fixed-star backdrop — the apparent path",
       "scene_loading": "Preparing the sky…",
+      "scene_unavailable": "The 3D view could not open in this browser. The article below still reads.",
       "sidereal_day_caption": "A mark on Earth starts lined up with both the Sun and a distant star. After one full rotation — 23h 56m — the mark points at the star again, because the star is far enough away that its direction has not changed. But Earth has moved about 1° along its orbit in that time, so it must turn that extra 1° to bring the Sun overhead again: roughly four minutes. The angle is exaggerated here to be visible.",
       "sidereal_day_label": "Sidereal versus solar day — the four minutes added by 1° of orbital motion",
       "sidereal_day_total": "23h 56m (sidereal day) + 4m = 24 hours (solar day)",

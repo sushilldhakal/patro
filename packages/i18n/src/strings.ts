@@ -7874,6 +7874,7 @@ export const strings = {
     en: "the fixed-star backdrop — the apparent path",
   },
   "learn.diagrams.scene_loading": { ne: "आकाश तयार हुँदैछ…", en: "Preparing the sky…" },
+  "learn.diagrams.scene_unavailable": { ne: "यो ब्राउजरमा ३D दृश्य खुल्न सकेन। लेख तल पढ्न सकिन्छ।", en: "The 3D view could not open in this browser. The article below still reads." },
   "learn.diagrams.sidereal_day_caption": {
     ne: "पृथ्वीको एउटा दाग सुरुमा सूर्य र टाढाको तारा दुवैको सिधामा छ। एक पूरा घुर्णन (२३घ ५६मि) पछि त्यो दाग फेरि ताराकै सिधामा आइपुग्छ — तारा यति टाढा छ कि दिशा बदलिँदैन। तर त्यति बेरमा पृथ्वी कक्षमा ~१° सरिसकेको हुन्छ, त्यसैले सूर्यलाई फेरि ठीक माथि ल्याउन त्यो १° थप घुम्नुपर्छ, जुन करिब ४ मिनेट हो। चित्रमा कोण देखिने बनाउन बढाइएको छ।",
     en: "A mark on Earth starts lined up with both the Sun and a distant star. After one full rotation — 23h 56m — the mark points at the star again, because the star is far enough away that its direction has not changed. But Earth has moved about 1° along its orbit in that time, so it must turn that extra 1° to bring the Sun overhead again: roughly four minutes. The angle is exaggerated here to be visible.",

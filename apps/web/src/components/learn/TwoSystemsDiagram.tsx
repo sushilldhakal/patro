@@ -15,6 +15,7 @@
 import { lazy, Suspense, useSyncExternalStore } from "react";
 import { useTranslation } from "@vedic-patro/i18n/react";
 
+import { SceneBoundary } from "./SceneBoundary";
 import { importWithRetry } from "@/lib/lazy-route";
 
 const Study = lazy(() =>
@@ -49,9 +50,11 @@ export function TwoSystemsDiagram() {
   );
   if (!mounted) return <Placeholder />;
   return (
-    <Suspense fallback={<Placeholder />}>
-      <Study />
-    </Suspense>
+    <SceneBoundary>
+      <Suspense fallback={<Placeholder />}>
+        <Study />
+      </Suspense>
+    </SceneBoundary>
   );
 }
 
