@@ -1,14 +1,21 @@
 import { TextInput } from "react-native";
+import { useColorScheme } from "nativewind";
+import { mobileRoles } from "@vedic-patro/design-tokens";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import type { InputProps } from "../contract";
 
+const PLACEHOLDER = { light: mobileRoles("light").mutedForeground, dark: mobileRoles("dark").mutedForeground };
+
 export function Input({ value, onChange, onSubmit, placeholder, type = "text", multiline, disabled, autoFocus, label, className, nativeClassName, testID }: InputProps) {
+  const { colorScheme } = useColorScheme();
   return (
     <TextInput
       value={value}
       onChangeText={onChange}
       onSubmitEditing={onSubmit}
       placeholder={placeholder}
+      // Android's default placeholder grey vanished on dark fields.
+      placeholderTextColor={PLACEHOLDER[colorScheme === "dark" ? "dark" : "light"]}
       editable={!disabled}
       autoFocus={autoFocus}
       multiline={multiline}
