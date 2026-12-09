@@ -10864,6 +10864,19 @@ export const strings = {
     en: "Mean circular orbits are used, so times can differ from real dates by some hours.",
   },
   "learn.moon_lab.pick_phase": { ne: "कला छान्नुहोस्", en: "Choose a phase" },
+  "learn.moon_lab.prev_step": { ne: "अघिल्लो भाग", en: "Previous part" },
+  "learn.moon_lab.next_step": { ne: "अर्को भाग", en: "Next part" },
+  "learn.moon_lab.replay_step": { ne: "यो भाग फेरि", en: "Play this part again" },
+  "learn.moon_lab.steps": { ne: "भागहरू", en: "Parts" },
+  "learn.moon_lab.zoom_in": { ne: "नजिक", en: "Zoom in" },
+  "learn.moon_lab.zoom_out": { ne: "टाढा", en: "Zoom out" },
+  "learn.moon_lab.tithi": { ne: "तिथि", en: "Tithi" },
+  "learn.moon_lab.shukla": { ne: "शुक्ल", en: "Shukla" },
+  "learn.moon_lab.krishna": { ne: "कृष्ण", en: "Krishna" },
+  "learn.moon_lab.amavasya": { ne: "औंसी", en: "Amavasya" },
+  "learn.moon_lab.sun_rashi": { ne: "सूर्यको राशि", en: "Sun's rashi" },
+  "learn.moon_lab.moon_nakshatra": { ne: "चन्द्रको नक्षत्र", en: "Moon's nakshatra" },
+  "learn.moon_lab.close_picture": { ne: "चित्र बन्द", en: "Close picture" },
 } satisfies Record<string, Translatable>;
 
 export type StringKey = keyof typeof strings;

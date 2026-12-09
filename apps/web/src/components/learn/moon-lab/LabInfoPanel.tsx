@@ -4,17 +4,30 @@
  * values the drawing scale stands in for.
  */
 import { useState } from "react";
-import { useTranslation } from "@vedic-patro/i18n/react";
+import { useLanguage, useTranslation } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { ASTRO, SYNODIC_MONTH_DAYS, type LabState } from "@vedic-patro/domain/learn/moon-lab";
+import { LAB_AYANAMSHA_DEG } from "@vedic-patro/domain/learn/lab-scenes";
+import { TITHI_NAMES, TITHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { useLocaleDigits } from "@/i18n/digits";
 import type { LabSim } from "./lab-sim";
 
 type Tab = "now" | "why" | "values";
 const WHY = ["solar_eclipse", "lunar_eclipse", "months", "eastward", "same_side"] as const;
 
-export function LabInfoPanel({ state, sim }: { state: LabState; sim: Pick<LabSim, "frame" | "view"> }) {
+export function LabInfoPanel({
+  state,
+  sim,
+  rashiNames,
+  nakshatraNames,
+}: {
+  state: LabState;
+  sim: Pick<LabSim, "frame" | "view">;
+  rashiNames: readonly string[];
+  nakshatraNames: readonly string[];
+}) {
   const { t } = useTranslation();
+  const lang = useLanguage();
   const digits = useLocaleDigits();
   const [tab, setTab] = useState<Tab>("now");
   const fix = (n: number, d = 1) => digits(n.toFixed(d));
@@ -23,7 +36,17 @@ export function LabInfoPanel({ state, sim }: { state: LabState; sim: Pick<LabSim
   const h = Math.floor(ASTRO.siderealDayHours);
   const m = Math.round((ASTRO.siderealDayHours - h) * 60);
 
+  // What a panchanga would read off this moment (mean positions, sidereal by the lab's ayanamsha).
+  const sidereal = (lon: number) => (((lon - LAB_AYANAMSHA_DEG) % 360) + 360) % 360;
+  const tithiNo = Math.min(30, Math.floor(state.elongation / 12) + 1);
+  const tithiName =
+    tithiNo === 30
+      ? t("learn.moon_lab.amavasya")
+      : `${t(tithiNo <= 15 ? "learn.moon_lab.shukla" : "learn.moon_lab.krishna")} ${(lang === "ne" ? TITHI_NAMES_NE : TITHI_NAMES)[(tithiNo - 1) % 15]}`;
   const readouts: [string, string][] = [
+    [t("learn.moon_lab.tithi"), tithiName],
+    [t("learn.moon_lab.sun_rashi"), rashiNames[Math.floor(sidereal(state.sunLon) / 30)] ?? ""],
+    [t("learn.moon_lab.moon_nakshatra"), nakshatraNames[Math.floor(sidereal(state.moonLon) / (360 / 27))] ?? ""],
     [t("learn.moon_lab.illuminated"), `${digits(Math.round(state.illuminated * 100))}%`],
     [t("learn.moon_lab.elongation"), `${fix(state.elongation)}°`],
     [t("learn.moon_lab.separation"), `${fix(state.separation)}°`],

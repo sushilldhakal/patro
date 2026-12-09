@@ -3,15 +3,15 @@
  * frame from the shared model; every body, line, label and the camera read
  * that one frame, so all views agree by construction.
  */
-import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
+import { useRef, type MutableRefObject } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import { frameOrigin, labStateAt, toVisual, visualScale } from "@vedic-patro/domain/learn/moon-lab";
-import { illustration } from "@vedic-patro/design-tokens";
 import { LabEarth, LabMoon, LabStars, LabSun } from "./LabBodies";
 import { LabOrbitPaths } from "./LabOrbitPaths";
 import { LabCamera } from "./LabCamera";
-import { LAB_TEXTURES, toThree, transitionSeconds, type LabFrame, type LabSim } from "./lab-sim";
+import { LAB_TEXTURES, scriptDay, toThree, transitionSeconds, type LabFrame, type LabSim } from "./lab-sim";
+import { LabBelts } from "./LabBelts";
 
 
 /** DOM elements the scene moves every frame (labels ride over the canvas as real type). */
@@ -21,6 +21,8 @@ export type LabOverlay = {
   moon: HTMLElement | null;
   sunPointer: HTMLElement | null;
   sunArrow: HTMLElement | null;
+  /** Arrow beside the Moon's disc showing where its light comes from. */
+  sunlight: HTMLElement | null;
 };
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -30,7 +32,13 @@ function LabDriver({ sim, frame }: { sim: MutableRefObject<LabSim>; frame: Mutab
   useFrame((_, rawDt) => {
     // A tab that was hidden returns with a huge delta; cap it so the sky does not leap.
     const dt = Math.min(rawDt, 0.1);
-    if (sim.current.playing) sim.current.day += sim.current.speed * dt;
+    const sc = sim.current.script;
+    if (sc?.active) {
+      // A page step drives the clock along its walks; afterwards the reader has it.
+      sc.elapsed += dt;
+      sim.current.day = scriptDay(sc);
+      if (sc.elapsed >= sc.end) sc.active = false;
+    } else if (sim.current.playing) sim.current.day += sim.current.speed * dt;
     const goal = sim.current.frame === "geo" ? 1 : 0;
     const T = transitionSeconds(sim.current);
     const b = sim.current.blend;
@@ -45,29 +53,6 @@ function LabDriver({ sim, frame }: { sim: MutableRefObject<LabSim>; frame: Mutab
     toThree(toVisual(state, "moon", scale, origin), frame.current.moon);
   }, -1);
   return null;
-}
-
-/** In observation mode, an arrow beside the Moon showing which way sunlight travels. */
-function LabSunlight({ sim, frame }: { sim: MutableRefObject<LabSim>; frame: MutableRefObject<LabFrame> }) {
-  const arrow = useMemo(() => new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, illustration.amber70, 0.25, 0.14), []);
-  useEffect(() => () => arrow.dispose(), [arrow]);
-  const ref = useRef<THREE.ArrowHelper>(null);
-  const dirRef = useRef(new THREE.Vector3());
-  useFrame(() => {
-    const s = sim.current;
-    const f = frame.current;
-    const a = ref.current;
-    if (!a) return;
-    a.visible = s.view === "observe";
-    if (!a.visible) return;
-    const r = visualScale(s.bodySize).moonRadius;
-    const dir = dirRef.current.subVectors(f.moon, f.sun).normalize();
-    // Start upstream of the Moon so the head stops at its sunlit limb.
-    a.position.copy(f.moon).addScaledVector(dir, -r * 5.4);
-    a.setDirection(dir);
-    a.setLength(r * 3.6, r * 0.6, r * 0.35);
-  });
-  return <primitive ref={ref} object={arrow} />;
 }
 
 /** Projects each body to the screen and moves its label; points to the Sun when it is out of view. */
@@ -105,6 +90,28 @@ function LabLabels({
       if (show) el.style.transform = `translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px) translate(-50%, -120%)`;
     }
 
+    // Sunlight beside the Moon, in screen space so it never lies across the disc.
+    const light = o.sunlight;
+    if (light) {
+      const sep = f.state.separation;
+      const on = s.view === "observe" && sep > 25 && sep < 155;
+      light.style.opacity = on ? "1" : "0";
+      if (on) {
+        v.copy(f.moon).project(camera);
+        const mx = ((v.x + 1) / 2) * size.width;
+        const my = ((1 - v.y) / 2) * size.height;
+        v.copy(f.moon).addScaledVector(up, scale.moonRadius).project(camera);
+        const rPx = Math.abs(((1 - v.y) / 2) * size.height - my);
+        v.copy(f.sun).project(camera);
+        const flip = v.z > 1 ? -1 : 1;
+        const sx = ((flip * v.x + 1) / 2) * size.width - mx;
+        const sy = ((1 - flip * v.y) / 2) * size.height - my;
+        const a = Math.atan2(sy, sx);
+        const dist = rPx + 46;
+        light.style.transform = `translate(${mx + Math.cos(a) * dist}px, ${my + Math.sin(a) * dist}px) translate(-50%, -50%) rotate(${a + Math.PI}rad)`;
+      }
+    }
+
     const ptr = o.sunPointer;
     if (!ptr) return;
     v.copy(f.sun).project(camera);
@@ -127,11 +134,15 @@ export default function LabScene({
   frame,
   overlay,
   resetToken,
+  rashiNames,
+  nakshatraNames,
 }: {
   sim: MutableRefObject<LabSim>;
   frame: MutableRefObject<LabFrame>;
   overlay: MutableRefObject<LabOverlay>;
   resetToken: number;
+  rashiNames: readonly string[];
+  nakshatraNames: readonly string[];
 }) {
   const [sunMap, earthMap, cloudMap, moonMap] = useLoader(THREE.TextureLoader, LAB_TEXTURES) as THREE.Texture[];
   const textures = useRef({ sunMap, earthMap, moonMap });
@@ -157,7 +168,7 @@ export default function LabScene({
       <LabEarth frame={frame} sim={sim} map={earthMap!} clouds={cloudMap!} />
       <LabMoon frame={frame} sim={sim} map={moonMap!} />
       <LabOrbitPaths frame={frame} sim={sim} />
-      <LabSunlight frame={frame} sim={sim} />
+      <LabBelts frame={frame} sim={sim} rashiNames={rashiNames} nakshatraNames={nakshatraNames} />
       <LabCamera frame={frame} sim={sim} resetToken={resetToken} />
       <LabLabels frame={frame} sim={sim} overlay={overlay} />
     </>

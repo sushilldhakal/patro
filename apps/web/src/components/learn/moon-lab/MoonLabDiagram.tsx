@@ -5,6 +5,7 @@
  */
 import { lazy, Suspense, useSyncExternalStore } from "react";
 import { useTranslation } from "@vedic-patro/i18n/react";
+import type { LabPage } from "@vedic-patro/domain/learn/lab-scenes";
 import { importWithRetry } from "@/lib/lazy-route";
 
 const Study = lazy(() => importWithRetry(() => import("./MoonLabStudy")).then((m) => ({ default: m.MoonLabStudy })));
@@ -23,7 +24,8 @@ function Placeholder() {
 
 const noopSubscribe = () => () => {};
 
-export function MoonLabDiagram() {
+/** With `page`, the lab plays that Learn page's parts; without, it is the free lab. */
+export function MoonLabDiagram({ page }: { page?: LabPage }) {
   const mounted = useSyncExternalStore(
     noopSubscribe,
     () => true,
@@ -32,7 +34,7 @@ export function MoonLabDiagram() {
   if (!mounted) return <Placeholder />;
   return (
     <Suspense fallback={<Placeholder />}>
-      <Study />
+      <Study page={page} />
     </Suspense>
   );
 }

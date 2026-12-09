@@ -6674,7 +6674,20 @@
       "unit_hm": "{{h}} h {{m}} m",
       "scale_note": "Not to scale: bodies are enlarged and distances shortened, or Earth and Moon would be invisible. Directions and angles are true. The numbers above are the real values.",
       "model_note": "Mean circular orbits are used, so times can differ from real dates by some hours.",
-      "pick_phase": "Choose a phase"
+      "pick_phase": "Choose a phase",
+      "prev_step": "Previous part",
+      "next_step": "Next part",
+      "replay_step": "Play this part again",
+      "steps": "Parts",
+      "zoom_in": "Zoom in",
+      "zoom_out": "Zoom out",
+      "tithi": "Tithi",
+      "shukla": "Shukla",
+      "krishna": "Krishna",
+      "amavasya": "Amavasya",
+      "sun_rashi": "Sun's rashi",
+      "moon_nakshatra": "Moon's nakshatra",
+      "close_picture": "Close picture"
     }
   },
   "home_rashifal": {

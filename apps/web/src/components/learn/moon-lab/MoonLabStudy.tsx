@@ -9,8 +9,8 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Canvas } from "@react-three/fiber";
-import { ArrowRight, Maximize2, Minimize2, Pause, Play, Rewind, RotateCcw, SlidersHorizontal } from "lucide-react";
-import { useTranslation } from "@vedic-patro/i18n/react";
+import { ArrowRight, ChevronLeft, ChevronRight, Maximize2, Minimize2, Pause, Play, Repeat, Rewind, RotateCcw, SlidersHorizontal, ZoomIn, ZoomOut } from "lucide-react";
+import { useLanguage, useTranslation } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { illustration } from "@vedic-patro/design-tokens";
 import {
@@ -22,12 +22,15 @@ import {
   type Frame,
 } from "@vedic-patro/domain/learn/moon-lab";
 import { moonLitPath } from "@vedic-patro/domain/learn/tour-kit";
+import type { LabPage } from "@vedic-patro/domain/learn/lab-scenes";
+import { NAKSHATRA_NAMES, NAKSHATRA_NAMES_NE, RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
+import { ChapterOverlay } from "../ChapterOverlay";
 import { useLocaleDigits } from "@/i18n/digits";
 import { useFullscreen } from "@/lib/use-fullscreen";
 import LabScene, { type LabOverlay } from "./LabScene";
 import { MoonFromEarth } from "./MoonFromEarth";
 import { LabInfoPanel } from "./LabInfoPanel";
-import { emptyLabFrame, newLabSim, type LabSim, type LabView } from "./lab-sim";
+import { LAB_PRESETS, emptyLabFrame, newLabSim, type LabSim, type LabView } from "./lab-sim";
 
 const SPACE = illustration.sky5;
 const GLASS = "border border-white/10 bg-black/40 backdrop-blur-md";
@@ -95,8 +98,12 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   );
 }
 
-export function MoonLabStudy() {
+export function MoonLabStudy({ page }: { page?: LabPage }) {
   const { t } = useTranslation();
+  const lang = useLanguage();
+  const pick = (b: { ne: string; en: string }) => (lang === "ne" ? b.ne : b.en);
+  const rashiNames = lang === "ne" ? RASHI_NAMES_NE : RASHI_NAMES;
+  const nakshatraNames = lang === "ne" ? NAKSHATRA_NAMES_NE : NAKSHATRA_NAMES;
   const digits = useLocaleDigits();
   const reducedMotion = useMemo(
     () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true,
@@ -104,20 +111,76 @@ export function MoonLabStudy() {
   );
   const sim = useRef<LabSim>(newLabSim(reducedMotion));
   const frame = useRef(emptyLabFrame());
-  const overlay = useRef<LabOverlay>({ sun: null, earth: null, moon: null, sunPointer: null, sunArrow: null });
+  const overlay = useRef<LabOverlay>({ sun: null, earth: null, moon: null, sunPointer: null, sunArrow: null, sunlight: null });
   const [ui, setUi] = useState<LabSim>(() => newLabSim(reducedMotion));
   const set = (patch: Partial<LabSim>) => {
     Object.assign(sim.current, patch);
     setUi((u) => ({ ...u, ...patch }));
   };
   const [state, setState] = useState(() => labStateAt(0));
+
+  /* ── The page's own parts, played as steps ───────────────────────── */
+  const steps = page?.steps ?? [];
+  const [stepIdx, setStepIdx] = useState(0);
+  const step = steps[stepIdx];
+  /** Which narration line is current, whether the step is still playing, and the picture up (if any). */
+  const [script, setScript] = useState({ line: 0, active: false, picture: "" });
+  const closedPictures = useRef(new Set<string>());
+  /** The current step, for the poll below (a closure made on mount would see only the first). */
+  const stepIdxRef = useRef(0);
+  useEffect(() => {
+    stepIdxRef.current = stepIdx;
+  }, [stepIdx]);
+
+  const startStep = (i: number) => {
+    const st = steps[i];
+    if (!st) return;
+    const end = Math.max(1 + st.lines.length * st.gap, ...st.walks.map((w) => w.to));
+    sim.current.script = reducedMotion
+      ? null
+      : { active: true, elapsed: 0, startDay: st.startDay, walks: st.walks, end };
+    closedPictures.current.clear();
+    set({
+      frame: LAB_PRESETS[st.preset].frame,
+      view: "overview",
+      followEarth: false,
+      playing: false,
+      layers: st.layers,
+      cameraPreset: st.preset,
+      cameraToken: sim.current.cameraToken + 1,
+    });
+    sim.current.day = st.startDay;
+    setState(labStateAt(st.startDay));
+    setStepIdx(i);
+    setScript({ line: 0, active: !reducedMotion, picture: "" });
+  };
+  /** The reader takes the clock: the step stops driving time (its words stay). */
+  const takeOver = () => {
+    if (sim.current.script) sim.current.script.active = false;
+  };
+  useEffect(() => {
+    if (steps.length) startStep(0);
+    // Once, on open: the page's first part.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const id = window.setInterval(() => {
       const d = sim.current.day;
       setState((prev) => (Math.abs(prev.day - d) < 1e-5 ? prev : labStateAt(d)));
+      const sc = sim.current.script;
+      const st = steps[stepIdxRef.current];
+      if (!st) return;
+      const elapsed = sc ? sc.elapsed : Infinity;
+      const line = Math.min(st.lines.length - 1, Math.floor(elapsed / st.gap));
+      const due = st.overlays.filter((o) => o.at <= elapsed && !closedPictures.current.has(o.id)).at(-1)?.id ?? "";
+      const active = Boolean(sc?.active);
+      setScript((prev) => (prev.line === line && prev.active === active && prev.picture === due ? prev : { line, active, picture: due }));
     }, 125);
     return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   const [resetToken, setResetToken] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { active: fullscreen, ref: overlayRef, toggle: toggleFullscreen } = useFullscreen();
@@ -127,7 +190,12 @@ export function MoonLabStudy() {
     setState(labStateAt(day));
   };
   const reset = () => {
-    set({ day: 0, frame: "helio", view: "overview", followEarth: false, playing: !reducedMotion, speed: 1 });
+    set({ speed: 1 });
+    if (steps.length) {
+      startStep(0);
+      return;
+    }
+    set({ day: 0, frame: "helio", view: "overview", followEarth: false, playing: !reducedMotion });
     jumpTo(0);
     setResetToken((n) => n + 1);
   };
@@ -148,7 +216,7 @@ export function MoonLabStudy() {
         onCreated={({ gl }) => gl.setClearColor(SPACE)}
       >
         <Suspense fallback={null}>
-          <LabScene sim={sim} frame={frame} overlay={overlay} resetToken={resetToken} />
+          <LabScene sim={sim} frame={frame} overlay={overlay} resetToken={resetToken} rashiNames={rashiNames} nakshatraNames={nakshatraNames} />
         </Suspense>
       </Canvas>
 
@@ -173,7 +241,22 @@ export function MoonLabStudy() {
           </span>
           {t("learn.moon_lab.sun")}
         </div>
+        {/* Sunlight arriving at the Moon (From Earth), set beside the disc by the scene. */}
+        <div ref={(el) => void (overlay.current.sunlight = el)} className="absolute left-0 top-0 opacity-0" style={{ color: illustration.amber70 }}>
+          <ArrowRight size={26} strokeWidth={2.5} />
+        </div>
       </div>
+
+      {/* A picture the current part raises. */}
+      {script.picture ? (
+        <ChapterOverlay
+          id={script.picture}
+          onClose={() => {
+            closedPictures.current.add(script.picture);
+            setScript((p) => ({ ...p, picture: "" }));
+          }}
+        />
+      ) : null}
 
       {/* Frame and view. */}
       <div className="absolute left-3 top-3 flex max-w-[60%] flex-col items-start gap-2">
@@ -221,13 +304,59 @@ export function MoonLabStudy() {
 
       {/* Running annotation and the control bar. */}
       <div className="absolute inset-x-2 bottom-2 flex flex-col gap-2 sm:inset-x-3 sm:bottom-3">
-        <p className={cn(GLASS, "hidden max-w-xl rounded-xl px-3 py-2 text-xs leading-relaxed text-white/85 sm:block")} aria-live="polite">
-          {t(`learn.moon_lab.note_${state.phase}`)}
-        </p>
+        {step ? (
+          <div className={cn(GLASS, "max-w-2xl rounded-xl px-3 py-2")} aria-live="polite">
+            <div className="text-diagram-xs font-semibold uppercase tracking-wider" style={{ color: illustration.amber77 }}>
+              {digits(stepIdx + 1)}/{digits(steps.length)} · {pick(step.title)}
+            </div>
+            <p className="mt-0.5 text-sm leading-snug text-white">{pick(step.lines[script.line] ?? step.lines[0]!)}</p>
+            {step.lines.length > 1 && (
+              <div className="mt-1.5 flex gap-1">
+                {step.lines.map((_, i) => (
+                  <span key={i} className={cn("h-1 flex-1 rounded-full", i <= script.line ? "bg-white/80" : "bg-white/20")} />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className={cn(GLASS, "hidden max-w-xl rounded-xl px-3 py-2 text-xs leading-relaxed text-white/85 sm:block")} aria-live="polite">
+            {t(`learn.moon_lab.note_${state.phase}`)}
+          </p>
+        )}
         <div className={cn(GLASS, "relative rounded-2xl p-2")}>
+          {steps.length > 0 && (
+            <div className="mb-2 flex items-center gap-2">
+              <RoundButton label={t("learn.moon_lab.prev_step")} onClick={() => startStep(Math.max(0, stepIdx - 1))}>
+                <ChevronLeft size={16} />
+              </RoundButton>
+              <select
+                aria-label={t("learn.moon_lab.steps")}
+                value={stepIdx}
+                onChange={(e) => startStep(Number(e.target.value))}
+                className="h-9 min-w-0 flex-1 truncate rounded-full border-0 bg-white/10 px-3 text-xs text-white"
+              >
+                {steps.map((st, i) => (
+                  <option key={st.id} value={i} className="text-black">
+                    {digits(i + 1)}. {pick(st.title)}
+                  </option>
+                ))}
+              </select>
+              <RoundButton label={t("learn.moon_lab.replay_step")} onClick={() => startStep(stepIdx)}>
+                <Repeat size={16} />
+              </RoundButton>
+              <RoundButton label={t("learn.moon_lab.next_step")} onClick={() => startStep(Math.min(steps.length - 1, stepIdx + 1))}>
+                <ChevronRight size={16} />
+              </RoundButton>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2">
-            <RoundButton label={t(ui.playing ? "learn.moon_lab.pause" : "learn.moon_lab.play")} onClick={() => set({ playing: !ui.playing })}>
-              {ui.playing ? <Pause size={16} /> : <Play size={16} />}
+            <RoundButton label={t(ui.playing ? "learn.moon_lab.pause" : "learn.moon_lab.play")} onClick={() => {
+                const resume = !ui.playing || script.active;
+                takeOver();
+                setScript((p) => ({ ...p, active: false }));
+                set({ playing: resume });
+              }}>
+              {ui.playing || script.active ? <Pause size={16} /> : <Play size={16} />}
             </RoundButton>
             <RoundButton label={t("learn.moon_lab.reverse")} active={reverse} onClick={() => set({ speed: -ui.speed })}>
               <Rewind size={16} />
@@ -252,7 +381,10 @@ export function MoonLabStudy() {
                 max={SYNODIC_MONTH_DAYS}
                 step={0.01}
                 value={state.age}
-                onPointerDown={() => set({ playing: false })}
+                onPointerDown={() => {
+                  takeOver();
+                  set({ playing: false });
+                }}
                 onChange={(e) => jumpTo(monthStart(sim.current.day) + Number(e.target.value))}
                 className="min-w-0 flex-1 accent-white"
               />
@@ -261,6 +393,12 @@ export function MoonLabStudy() {
               </span>
             </div>
             <div className="ml-auto flex items-center gap-2 sm:ml-0">
+              <RoundButton label={t("learn.moon_lab.zoom_in")} onClick={() => void (sim.current.zoomRequest *= 0.75)}>
+                <ZoomIn size={16} />
+              </RoundButton>
+              <RoundButton label={t("learn.moon_lab.zoom_out")} onClick={() => void (sim.current.zoomRequest /= 0.75)}>
+                <ZoomOut size={16} />
+              </RoundButton>
               <RoundButton label={t("learn.moon_lab.settings")} active={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
                 <SlidersHorizontal size={16} />
               </RoundButton>
@@ -282,6 +420,7 @@ export function MoonLabStudy() {
                 aria-label={t(`learn.moon_lab.phase_${p}`)}
                 aria-pressed={state.phase === p}
                 onClick={() => {
+                  takeOver();
                   set({ playing: false });
                   jumpTo(dayOfPhase(sim.current.day, p));
                 }}
@@ -332,7 +471,7 @@ export function MoonLabStudy() {
         <div className="overflow-hidden rounded-2xl border border-[var(--tm-border)]" style={{ height: "clamp(520px, 76vh, 800px)" }}>
           {body}
         </div>
-        <LabInfoPanel state={state} sim={ui} />
+        <LabInfoPanel state={state} sim={ui} rashiNames={rashiNames} nakshatraNames={nakshatraNames} />
       </div>
     );
   }

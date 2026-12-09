@@ -79,7 +79,14 @@ export type Scene = {
   glide?: [number, State, number][];
 };
 
-export type Tour = { chapters: Chapter[]; captions: Captions; titleKey: string; subtitleKey: string };
+export type Tour = {
+  chapters: Chapter[];
+  captions: Captions;
+  titleKey: string;
+  subtitleKey: string;
+  /** The scenes as written, for players that read them directly (the website's 3D lab). */
+  scenes: Scene[];
+}
 
 const s = (n: number) => `${n}s`;
 
@@ -113,7 +120,7 @@ export function tour(page: string, title: Bi, subtitle: Bi, scenes: Scene[]): To
       frames,
     };
   });
-  return { chapters, captions, titleKey: `${page}.title`, subtitleKey: `${page}.subtitle` };
+  return { chapters, captions, titleKey: `${page}.title`, subtitleKey: `${page}.subtitle`, scenes };
 }
 
 /**

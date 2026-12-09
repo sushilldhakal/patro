@@ -59,7 +59,7 @@ export default defineConfig([
       'src/components/sky3d/AakashGocharScene.tsx',
       'src/components/learn/TwoSystemsScene.tsx',
       'src/components/learn/DaySimScene.tsx',
-      'src/components/learn/moon-lab/Lab{Bodies,Camera,OrbitPaths,Scene}.tsx',
+      'src/components/learn/moon-lab/Lab{Belts,Bodies,Camera,OrbitPaths,Scene}.tsx',
       'src/components/learn/moon-lab/MoonFromEarth.tsx',
     ],
     rules: {

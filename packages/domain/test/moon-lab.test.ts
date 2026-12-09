@@ -59,3 +59,31 @@ test("Moon keeps one face toward the Earth", () => {
     near(((s.moonSpin - s.moonLon + 360) % 360), 180, 1e-6);
   }
 });
+
+import { LAB_PAGES, labDayForTour, LAB_AYANAMSHA_DEG } from "../src/learn/lab-scenes";
+import { PAGE_TOURS } from "../src/learn/page-tours";
+import { moonPhaseAt } from "../src/learn/tour-kit";
+
+test("every toured page is a lab page with steps that open on a real day", () => {
+  for (const slug of [...Object.keys(PAGE_TOURS), "solar-system"]) {
+    const page = LAB_PAGES[slug];
+    assert.ok(page && page.steps.length > 0, slug);
+    for (const st of page.steps) {
+      assert.ok(Number.isFinite(st.startDay) && st.lines.length > 0, `${slug}/${st.id}`);
+      for (const w of st.walks) assert.ok(Number.isFinite(w.toDay) && w.to >= w.from, `${slug}/${st.id} walk`);
+    }
+  }
+});
+
+test("a tour position maps to a lab day with the same Moon phase and nearly the same Sun", () => {
+  for (const p of [0.1, 0.37, 0.8]) {
+    const d = labDayForTour(p, true);
+    const s = labStateAt(d);
+    near(s.elongation / 360, moonPhaseAt(p), 0.01, "phase");
+    const sid = ((s.sunLon - LAB_AYANAMSHA_DEG) % 360 + 360) % 360;
+    const gap = Math.abs(((sid - 360 * p + 540) % 360) - 180);
+    assert.ok(gap < 16, `sun ${sid} vs ${360 * p}`);
+    const exact = labStateAt(labDayForTour(p, false));
+    near(((exact.sunLon - LAB_AYANAMSHA_DEG - 360 * p) % 360 + 360) % 360 % 359.9, 0, 0.1, "sun exact");
+  }
+});
