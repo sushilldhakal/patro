@@ -67,6 +67,18 @@ export const solarSystem: ArticleData = {
             en: "At new moon the Moon is not seen; at full moon it shines fully.",
           },
         },
+        {
+          kind: "diagram",
+          id: "moon-lab",
+          heading: {
+            ne: "सूर्य, पृथ्वी र चन्द्र — आफैं चलाएर हेर्नुहोस्",
+            en: "Sun, Earth and Moon — try it yourself",
+          },
+          caption: {
+            ne: "सूर्यकेन्द्रित र पृथ्वीकेन्द्रित दृश्य उही स्थितिबाट बनेका छन्। चन्द्रको कला सूर्य–पृथ्वी–चन्द्रको कोणबाट आफैं बन्छ।",
+            en: "The heliocentric and geocentric views are drawn from the same positions. The Moon's phase comes from the Sun–Earth–Moon angle itself.",
+          },
+        },
       ],
     },
   ],

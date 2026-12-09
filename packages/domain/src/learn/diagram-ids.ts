@@ -7,6 +7,7 @@ export const DIAGRAM_IDS = [
   "earth-orbit",
   "earth-rotation",
   "sun-earth-moon",
+  "moon-lab",
   "ecliptic-belt",
   "declination-year",
   "ritu-wheel",

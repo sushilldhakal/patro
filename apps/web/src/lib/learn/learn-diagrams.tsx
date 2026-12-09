@@ -62,6 +62,7 @@ import { SolarMonthLengths } from "@/components/learn/SolarMonthLengths";
 import { SolarEclipseStudy } from "@/components/learn/SolarEclipseStudy";
 import { SunEarthMoonStudy } from "@/components/learn/SunEarthMoonStudy";
 import { TwoSystemsDiagram } from "@/components/learn/TwoSystemsDiagram";
+import { MoonLabDiagram } from "@/components/learn/moon-lab/MoonLabDiagram";
 import {
   AdhikSlip,
   AharganaSteps,
@@ -113,6 +114,8 @@ export const LEARN_DIAGRAMS = {
   "solar-month-lengths": SolarMonthLengths,
   /* 3D, client-only and code-split — see TwoSystemsDiagram. */
   "two-systems": TwoSystemsDiagram,
+  /* 3D, client-only and code-split, like two-systems. */
+  "moon-lab": MoonLabDiagram,
   "calendar-hierarchy": HierarchyDiagram,
 
   /* Zodiac reference frames */
