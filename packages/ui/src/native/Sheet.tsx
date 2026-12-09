@@ -67,13 +67,15 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, full
     }
   }, [open, mounted, reduced, shown, drag]);
 
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: shown.get() * SCRIM_OPACITY }));
+  const backdropStyle = useAnimatedStyle(() => ({ flex: 1, opacity: shown.get() * SCRIM_OPACITY }));
   const panelStyle = useAnimatedStyle(() => {
+    // Size keys live here: beside an animated style in one array, a plain style is dropped, and a full sheet collapsed to its header.
+    const size = { maxHeight: "100%" as const, flex: full ? 1 : undefined };
     const p = shown.get();
-    if (reduced) return { opacity: p };
-    if (center) return { opacity: p, transform: [{ scale: 0.96 + 0.04 * p }] };
+    if (reduced) return { ...size, opacity: p };
+    if (center) return { ...size, opacity: p, transform: [{ scale: 0.96 + 0.04 * p }] };
     const off = (1 - p) * (height.get() + 24);
-    return { transform: [{ translateY: top ? -off : off + drag.get() }] };
+    return { ...size, transform: [{ translateY: top ? -off : off + drag.get() }] };
   });
 
   const pan = Gesture.Pan()
@@ -108,7 +110,7 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, full
           {/* The backdrop is sized and coloured by plain styles: with classes it still came out
               without a size, so it neither dimmed the page nor caught a tap outside the panel. */}
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={closeLabel}>
-            <Animated.View pointerEvents="none" style={[{ flex: 1 }, backdropStyle]}>
+            <Animated.View pointerEvents="none" style={backdropStyle}>
               <View className="flex-1 bg-black" />
             </Animated.View>
           </Pressable>
@@ -120,7 +122,7 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, full
             <Animated.View
               accessibilityViewIsModal
               onLayout={onPanelLayout}
-              style={[{ maxHeight: "100%", flex: full ? 1 : undefined }, panelStyle]}
+              style={panelStyle}
             >
               <View
                 className={cn(top ? sheetClass.panelTop : center ? sheetClass.panelCenter : cn("pb-10", sheetClass.panel), className, nativeClassName)}
