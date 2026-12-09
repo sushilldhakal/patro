@@ -6,6 +6,7 @@ import {
   useAudioPlaylistStatus,
   type AudioMetadata,
   type AudioPlaylist,
+  type AudioPlaylistLoopMode,
 } from "expo-audio";
 import type { Shloka } from "@/lib/documents/api";
 import { armBackgroundPlayback, ensurePlaybackSession, playbackArtworkUrl } from "@/lib/audio-session";
@@ -140,6 +141,11 @@ export function useDocumentAudio(
   const fullStatus = useAudioPlayerStatus(fullPlayer);
 
   const [mode, setMode] = useState<AudioMode>(null);
+  /** Verse queue repeat: off, the whole queue, or the verse sounding now. Native, so it holds on the lock screen. */
+  const [repeat, setRepeat] = useState<AudioPlaylistLoopMode>("none");
+  useEffect(() => {
+    playlist.loop = repeat;
+  }, [playlist, repeat]);
   /* Which source the reader is on, read by the native listeners. Set together with the state: a
      track event can arrive before the render that would update it. */
   const modeRef = useRef<AudioMode>(null);
@@ -681,6 +687,8 @@ export function useDocumentAudio(
     switchToFull,
     /** Whether any verse here has a clip of its own. */
     hasVerseClips: shlokas.some((s) => Boolean(s.audio_url)),
+    repeat,
+    setRepeat,
   };
 }
 

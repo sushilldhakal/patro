@@ -17,7 +17,8 @@ export function GlobalAudioBar() {
   const { t } = useLocale();
 
   const audio = engine && session && engine.key === session.key ? engine.audio : null;
-  if (!audio || !session || audio.mode == null || pathname === session.route) return null;
+  // A playlist queue has no page of its own showing a bar, so its bar shows everywhere, the Playlists page too.
+  if (!audio || !session || audio.mode == null || (pathname === session.route && !session.key.startsWith("queue:"))) return null;
 
   return (
     <PlaybackBar

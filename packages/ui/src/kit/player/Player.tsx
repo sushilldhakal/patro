@@ -7,7 +7,7 @@ import { useLocale } from "@vedic-patro/i18n/react";
 import type { Shloka } from "@vedic-patro/api-client";
 import type { PlaybackBarProps, PlaybackSeekArgs } from "../jyotish/contract";
 import { iconBookOpen, iconCheck, iconChevronDown, iconChevronUp, iconHeadphones, iconListMusic, iconPause, iconPlay, iconPlus, iconScrollText, iconSkipBack, iconSkipForward } from "../jyotish/icons";
-import { iconBookmark, iconCopy, iconListPlus, iconShare, iconTrash } from "./icons";
+import { iconBookmark, iconCopy, iconListPlus, iconRepeat, iconRepeatOne, iconShare, iconTrash } from "./icons";
 
 /** What the platform frame hands the player: the part a drag pulls down, a scrolling area, and the
  *  wrapper of the item that area brings into view (the verse sounding now). */
@@ -76,11 +76,15 @@ export type FullPlayerProps = Pick<
   onOpenText: () => void;
   /** Each app's slider (the app's native one, the website's range input). */
   renderSeek: (args: PlaybackSeekArgs) => ReactNode;
+  /** Verse queue repeat (off, whole queue, this verse); the button shows while verses play. */
+  repeat?: PlaylistRepeat;
+  onRepeat?: () => void;
 };
 
 type View = "art" | "shloka" | "queue";
 
 export function FullPlayer(props: FullPlayerProps) {
+  const { t } = useLocale();
   const { DragArea, Scroll } = props.slots;
   const [view, setView] = useState<View>("art");
   const bar = usePlaybackBar({
@@ -177,7 +181,9 @@ export function FullPlayer(props: FullPlayerProps) {
         </Box>
       </Box>
 
-      <Box className="mt-3 flex flex-row items-center justify-center gap-10" nativeClassName="flex-row items-center justify-center">
+      <Box className={cn("mt-3 flex flex-row items-center justify-center", verse && props.onRepeat ? "gap-6" : "gap-10")} nativeClassName="flex-row items-center justify-center">
+        {/* Keeps play centred against the repeat button on the right. */}
+        {verse && props.onRepeat ? <Box className="size-9" /> : null}
         <RoundButton
           icon={iconSkipBack}
           label={verse ? bar.copy.prevVerse : bar.copy.prevTrack}
@@ -199,6 +205,14 @@ export function FullPlayer(props: FullPlayerProps) {
           disabled={verse ? !props.hasNext : !full || !props.hasNextFull}
           onPress={verse ? props.onNext : props.onNextFull}
         />
+        {verse && props.onRepeat ? (
+          <SmallButton
+            icon={props.repeat === "single" ? iconRepeatOne : iconRepeat}
+            label={t(props.repeat === "all" ? "playlists.repeat_all" : props.repeat === "single" ? "playlists.repeat_one" : "playlists.repeat_off")}
+            active={props.repeat != null && props.repeat !== "none"}
+            onPress={props.onRepeat}
+          />
+        ) : null}
       </Box>
 
       {/* The foot: like a music app's "Your queue" handle. */}
@@ -430,15 +444,25 @@ export function SavePlaylistSheet({ item, onClose, signedIn, onSignIn }: SavePla
   );
 }
 
+export type PlaylistRepeat = "none" | "all" | "single";
+
 export type PlaylistsViewProps = {
   signedIn: boolean;
   onSignIn: () => void;
-  /** A row was pressed: open its page and play it (see `playPlaylistItem`). */
-  onPlay: (item: PlaylistItem) => void;
+  /** A row was pressed: play the list from that item (the app), or open its page and play it there (the website). */
+  onPlay: (item: PlaylistItem, index: number, playlistId: string) => void;
+  /** Play a whole list from its first item; shows a play button on each list. */
+  onPlayAll?: (playlistId: string) => void;
+  /** The list sounding now, its item, and whether it is playing. */
+  now?: { playlistId: string; index: number | null; playing: boolean } | null;
+  /** Pause or resume the list sounding now. */
+  onToggle?: () => void;
+  repeat?: PlaylistRepeat;
+  onRepeat?: () => void;
 };
 
 /** The Playlists page: every playlist, open one to play, reorder or remove its items, rename or delete it. */
-export function PlaylistsView({ signedIn, onSignIn, onPlay }: PlaylistsViewProps) {
+export function PlaylistsView({ signedIn, onSignIn, onPlay, onPlayAll, now, onToggle, repeat = "none", onRepeat }: PlaylistsViewProps) {
   const { t, digits } = useLocale();
   const store = usePlaylists();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -446,6 +470,7 @@ export function PlaylistsView({ signedIn, onSignIn, onPlay }: PlaylistsViewProps
   const [deleting, setDeleting] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [naming, setNaming] = useState(false);
+  const listPlaying = (id: string) => now?.playlistId === id && now.playing;
   const create = () => {
     if (!name.trim()) return;
     store.create(name);
@@ -498,13 +523,25 @@ export function PlaylistsView({ signedIn, onSignIn, onPlay }: PlaylistsViewProps
               </Box>
               <Icon node={expanded ? iconChevronUp : iconChevronDown} size={18} tone="muted" />
             </Pressable>
+            {onPlayAll && p.items.length > 0 ? (
+              <Box className="mt-2 flex flex-row items-center gap-2" nativeClassName="flex-row items-center">
+                <Button
+                  label={listPlaying(p.id) ? t("playlists.pause") : t("playlists.play")}
+                  size="sm"
+                  onPress={() => (now?.playlistId === p.id && onToggle ? onToggle() : onPlayAll(p.id))}
+                />
+                {onRepeat ? <SmallButton icon={repeat === "single" ? iconRepeatOne : iconRepeat} label={t(repeat === "all" ? "playlists.repeat_all" : repeat === "single" ? "playlists.repeat_one" : "playlists.repeat_off")} active={repeat !== "none"} onPress={onRepeat} /> : null}
+              </Box>
+            ) : null}
             {expanded ? (
               <Box className="mt-2 flex-col gap-1">
                 {p.items.length === 0 ? <Text className="px-1 text-sm text-muted-foreground">{t("playlists.empty_list")}</Text> : null}
-                {p.items.map((item, i) => (
-                  <Box key={`${item.slug}:${item.chapter ?? ""}:${item.verse ?? ""}`} className="flex flex-row items-center gap-1 rounded-xl bg-muted/40 px-2 py-1" nativeClassName="flex-row items-center">
-                    <Pressable onPress={() => onPlay(item)} label={item.title} className="flex min-w-0 flex-1 flex-row items-center gap-2 py-2" nativeClassName="flex-row items-center">
-                      <Icon node={iconPlay} size={14} tone="secondary" filled />
+                {p.items.map((item, i) => {
+                  const current = now?.playlistId === p.id && now.index === i;
+                  return (
+                  <Box key={`${item.slug}:${item.chapter ?? ""}:${item.verse ?? ""}`} className={cn("flex flex-row items-center gap-1 rounded-xl px-2 py-1", current ? "bg-secondary/15" : "bg-muted/40")} nativeClassName="flex-row items-center">
+                    <Pressable onPress={() => (current && onToggle ? onToggle() : onPlay(item, i, p.id))} label={item.title} className="flex min-w-0 flex-1 flex-row items-center gap-2 py-2" nativeClassName="flex-row items-center">
+                      <Icon node={current && now.playing ? iconPause : iconPlay} size={14} tone="secondary" filled />
                       <Text className="min-w-0 flex-1 text-sm text-foreground" numberOfLines={2}>
                         {item.title}
                       </Text>
@@ -513,7 +550,8 @@ export function PlaylistsView({ signedIn, onSignIn, onPlay }: PlaylistsViewProps
                     <SmallButton icon={iconChevronDown} label={t("playlists.move_down")} disabled={i === p.items.length - 1} onPress={() => store.moveItem(p.id, i, 1)} />
                     <SmallButton icon={iconTrash} label={t("playlists.remove_item")} onPress={() => store.removeItem(p.id, i)} />
                   </Box>
-                ))}
+                  );
+                })}
                 {renaming?.id === p.id ? (
                   <Box className="mt-2 flex flex-row items-center gap-2" nativeClassName="flex-row items-center">
                     <Box className="min-w-0 flex-1">
@@ -544,10 +582,10 @@ export function PlaylistsView({ signedIn, onSignIn, onPlay }: PlaylistsViewProps
   );
 }
 
-function SmallButton({ icon, label, disabled, onPress }: { icon: typeof iconPlay; label: string; disabled?: boolean; onPress: () => void }) {
+function SmallButton({ icon, label, disabled, active, onPress }: { icon: typeof iconPlay; label: string; disabled?: boolean; active?: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} label={label} className={cn("flex size-9 items-center justify-center rounded-lg", disabled && "opacity-30")} nativeClassName="items-center justify-center">
-      <Icon node={icon} size={16} tone="muted" />
+    <Pressable onPress={onPress} disabled={disabled} label={label} className={cn("flex size-9 items-center justify-center rounded-lg", disabled && "opacity-30", active && "bg-secondary/15")} nativeClassName="items-center justify-center">
+      <Icon node={icon} size={16} tone={active ? "secondary" : "muted"} />
     </Pressable>
   );
 }

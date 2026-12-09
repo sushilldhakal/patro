@@ -29,3 +29,12 @@ export const iconCopy: IconNode = [
 ];
 
 export const iconBookmark: IconNode = [["path", { d: "m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" }]];
+
+export const iconRepeat: IconNode = [
+  ["path", { d: "m17 2 4 4-4 4" }],
+  ["path", { d: "M3 11v-1a4 4 0 0 1 4-4h14" }],
+  ["path", { d: "m7 22-4-4 4-4" }],
+  ["path", { d: "M21 13v1a4 4 0 0 1-4 4H3" }],
+];
+
+export const iconRepeatOne: IconNode = [...iconRepeat, ["path", { d: "M11 10h1v4" }]];

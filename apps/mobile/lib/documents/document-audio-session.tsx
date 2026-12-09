@@ -65,6 +65,17 @@ export function useAudioEngine() {
   return useSyncExternalStore(subscribeEngine, getEngine, getEngine);
 }
 
+/**
+ * Plays a queue of verses that no page shows (a playlist): `run` starts it once the player is up. Each
+ * call is a new session key, so the player is built afresh for this queue. Returns that key.
+ */
+export function playQueue(inputs: Omit<SessionInputs, "key">, run: (audio: DocumentAudio) => void): string {
+  const key = `queue:${Date.now()}`;
+  pending = { key, run };
+  setSession({ ...inputs, key });
+  return key;
+}
+
 /** Close the player: stop, drop the lock-screen controls (the host's cleanup does both), forget the session. */
 export function closeDocumentAudio() {
   pending = null;
@@ -184,6 +195,8 @@ export function useDocumentAudioSession(inputs: SessionInputs): SessionAudio {
       playFullAt: (id: number) => takeOver((a) => a.playFullAt(id)),
       switchToFull: () => {},
       hasVerseClips: playable.size > 0,
+      repeat: "none",
+      setRepeat: () => {},
     };
   }, [key, route, shlokas, fullAudioUrl, documentTitle, complete, chapterTitle, openMeaningIds, idleVerified]);
 

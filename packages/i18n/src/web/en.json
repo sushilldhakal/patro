@@ -6835,7 +6835,12 @@
     "remove_item": "Remove",
     "move_up": "Move up",
     "move_down": "Move down",
-    "loading": "Loading playlists…"
+    "loading": "Loading playlists…",
+    "play": "Play playlist",
+    "pause": "Pause",
+    "repeat_off": "Repeat: off",
+    "repeat_all": "Repeat: whole list",
+    "repeat_one": "Repeat: this one"
   },
   "events": {
     "phone_calendars": "Phone calendars",

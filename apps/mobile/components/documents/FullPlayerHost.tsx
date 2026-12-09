@@ -61,6 +61,8 @@ export function FullPlayerHost() {
               hasNextFull={audio.hasNextFull}
               onPrevFull={audio.prevFull}
               onNextFull={audio.nextFull}
+              repeat={audio.repeat}
+              onRepeat={() => audio.setRepeat(audio.repeat === "none" ? "all" : audio.repeat === "all" ? "single" : "none")}
               onPlayShloka={(id) => {
                 const s = session.shlokas.find((x) => x.id === id);
                 if (s?.audio_url) audio.playVerse(id);
