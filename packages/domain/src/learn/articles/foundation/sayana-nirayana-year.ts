@@ -525,6 +525,25 @@ export const sayanaNirayanaYear: ArticleData = {
           },
         },
         {
+          kind: "keys",
+          items: [
+            {
+              h: { ne: "एउटै महिना वर्षैपिच्छे किन फरक?", en: "Why the same month changes from year to year" },
+              p: {
+                ne: "महिनाको लम्बाइ दिनमा होइन, दुई सङ्क्रान्तिको **क्षण**बीचको समय हो — जस्तै साउन करिब `३१.४` दिन। पात्रोले भने पूरा दिन गन्छ: सङ्क्रान्ति दिनको कुन बेला पर्‍यो भन्ने नियमले गते १ त्यही दिन कि भोलि भन्ने तय गर्छ। त्यो क्षण हरेक वर्ष करिब ६ घण्टा पछि सर्छ (सौर वर्ष ३६५ दिन र ६ घण्टाभन्दा अलि बढीको), त्यसैले एक वर्ष ३१ दिनको महिना अर्को वर्ष ३२ दिनको हुन सक्छ।",
+                en: "A month's true length is the time between two sankranti **instants**, not a count of days — Shrawan is about `31.4` days. The patro counts whole days: where in the day the sankranti falls decides whether gate 1 is that day or the next. That instant comes about 6 hours later each year (the solar year is a little over 365 days and 6 hours), so a month that has 31 days one year can have 32 the next.",
+              },
+            },
+            {
+              h: { ne: "वर्ष सधैँ ३६५ दिनको किन हुँदैन?", en: "Why the year is not always 365 days" },
+              p: {
+                ne: "एक निरयन वर्ष (मेष सङ्क्रान्तिदेखि अर्को मेष सङ्क्रान्तिसम्म) `३६५.२५६` दिनको हुन्छ। बाह्र महिनाका पूरा दिन जोड्दा त्यसैले कुनै वर्ष ३६५ र कुनै वर्ष ३६६ दिन हुन्छ — ई.सं.को जस्तो चार वर्षमा एक पटकको निश्चित नियम छैन; कुन वर्ष ३६६ हुन्छ भन्ने मेष सङ्क्रान्ति दिनको कुन बेला पर्छ भन्नेले नै तय गर्छ।",
+                en: "One sidereal year (Mesha Sankranti to the next) is `365.256` days. Adding up the twelve months' whole days therefore gives 365 days in some years and 366 in others — there is no fixed every-fourth-year rule as in AD; which years get 366 is decided by where in the day Mesha Sankranti falls.",
+              },
+            },
+          ],
+        },
+        {
           kind: "para",
           text: {
             ne: "तर उपसौर र अपसौर सधैँ उही ठाउँमा रहँदैनन्। यहाँ दुई फरक कुरा छुट्याउनुपर्छ — **अयनान्त** पृथ्वीको अक्षले तय गर्छ, **उपसौर–अपसौर** कक्षाको आकार र दिशाले। दुवै बिस्तारै घुम्छन्, त्यसैले तिनको आपसी सम्बन्ध हजारौँ वर्षमा बदलिन्छ।",

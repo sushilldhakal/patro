@@ -4,7 +4,7 @@
  * redirects, which topic is shown, its header, playground, prev/next and copy.
  * The article body is drawn by each app's own renderer.
  */
-import { buildLearnViews, LEARN_LIBRARY, LEARN_SECTIONS } from "@vedic-patro/domain/learn/learn-library";
+import { buildLearnViews, LEARN_LIBRARY, LEARN_MODULES, LEARN_SECTIONS } from "@vedic-patro/domain/learn/learn-library";
 import { RETIRED_SLUG_REDIRECTS } from "@vedic-patro/domain/learn/merged-pages";
 import { playgroundFor } from "@vedic-patro/domain/learn/playground-config";
 import { useLocale } from "@vedic-patro/i18n/react";
@@ -21,7 +21,8 @@ export function useLearnArticle(slug: string | undefined) {
   const [redirectSlug, redirectAnchor] = retired ? retired.split("#") : [];
   const found = slug && !retired ? views.bySlug[slug] : undefined;
   const topic = found?.status === "published" ? found : undefined;
-  const section = topic ? views.sectionsById[topic.section] : undefined;
+  // A path's opening article has no section; its eyebrow is the path's name.
+  const section = topic ? (views.sectionsById[topic.section] ?? LEARN_MODULES.find((m) => m.opening === topic.slug)) : undefined;
   const playground = topic ? playgroundFor(topic.slug) : undefined;
   const { prev, next } = topic ? views.adjacentPublished(topic.slug) : { prev: null, next: null };
   const neighbour = (n: typeof prev): LearnNeighbour | null => (n ? { slug: n.slug, title: pick(n.title) } : null);

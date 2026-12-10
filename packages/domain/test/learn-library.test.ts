@@ -46,11 +46,11 @@ test("every merged chapter has a body", () => {
 test("the course runs nature → calendar → computation → history", () => {
   assert.deepEqual(
     LEARN_SECTIONS.map((section) => section.id),
-    ["start", "earth-sky", "sun", "moon", "panchanga", "calculation", "deeper", "comparison"],
+    ["earth-sky", "sun", "moon", "panchanga", "calculation", "deeper", "comparison"],
   );
   assert.deepEqual(
     views.published.map((topic) => topic.slug).slice(0, 7),
-    ["bikram-sambat", "earth-rotation-day", "solar-system", "celestial-sphere", "sky-rotation", "why-seasons", "sayana-nirayana-year"],
+    ["bikram-sambat", "earth-rotation-day", "solar-system", "celestial-sphere", "why-seasons", "sayana-nirayana-year", "rashi"],
   );
   /* Published topics run section by section, never doubling back. */
   const order = LEARN_SECTIONS.map((section) => section.id);

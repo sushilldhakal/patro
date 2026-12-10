@@ -91,7 +91,7 @@ export const SITE_LINK_BLURB_KEY: Record<string, string> = {
  * that is quietly one link short.
  */
 export const PAGE_LEARN_SLUGS: Record<string, string[]> = {
-  panchanga: ["what-is-panchang", "tithi", "nakshatra"],
+  panchanga: ["what-is-panchang", "lunar-month", "calc-tithi"],
   "panchanga-year": ["rashi", "what-is-panchang"],
   holidays: ["bikram-sambat", "calendar-differences"],
   converter: ["bikram-sambat", "calendar-differences"],
@@ -100,10 +100,10 @@ export const PAGE_LEARN_SLUGS: Record<string, string[]> = {
   "panchak-patro": ["nakshatra", "what-is-panchang"],
   ritu: ["why-seasons", "year-begins-baisakh"],
   "brahma-mana": ["ancient-calendars", "calendar-differences"],
-  gochar: ["sky-rotation", "gochar-eclipse-calc"],
-  "aakash-gochar": ["sky-rotation", "celestial-sphere"],
-  "graha-asta": ["solar-system", "sky-rotation"],
-  "graha-vakri": ["retrograde-motion", "sky-rotation"],
+  gochar: ["earth-rotation-day", "how-we-calculate"],
+  "aakash-gochar": ["earth-rotation-day", "celestial-sphere"],
+  "graha-asta": ["solar-system", "earth-rotation-day"],
+  "graha-vakri": ["ancient-planetary-motion", "earth-rotation-day"],
   "chandra-grahan": ["eclipses"],
   "surya-grahan": ["eclipses"],
   rashifal: ["rashi", "nakshatra"],
@@ -112,9 +112,9 @@ export const PAGE_LEARN_SLUGS: Record<string, string[]> = {
   "abhijit-muhurta": ["hora", "what-is-panchang"],
   "avakahada-chakra": ["nakshatra", "what-is-panchang"],
   "adhik-maas": ["adhik-kshaya-maas", "lunar-month"],
-  vastu: ["what-is-panchang", "sky-rotation"],
+  vastu: ["what-is-panchang", "earth-rotation-day"],
   documents: ["surya-siddhanta", "what-is-panchang"],
-  "element:tithi": ["tithi", "tithi-vriddhi-kshaya"],
+  "element:tithi": ["what-is-panchang", "calc-tithi"],
   "element:nakshatra": ["nakshatra"],
   "element:yoga": ["yoga"],
   "element:karana": ["karana"],
@@ -190,7 +190,7 @@ export function getRelatedLearnSlugs(pageId: string, limit = RELATED_LEARN_LIMIT
   if (mapped?.length) return mapped.slice(0, limit);
 
   if (pageId.startsWith("sait:")) {
-    return ["what-is-panchang", "tithi"].slice(0, limit);
+    return ["what-is-panchang", "calc-tithi"].slice(0, limit);
   }
 
   if (pageId === "learn-hub") return [];

@@ -50,7 +50,6 @@ export const SITEMAP_LEARN_SLUGS = [
   "earth-rotation-day",
   "solar-system",
   "celestial-sphere",
-  "sky-rotation",
   "why-seasons",
   "sayana-nirayana-year",
   "rashi",

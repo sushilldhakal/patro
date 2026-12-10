@@ -211,7 +211,7 @@ export function Learn() {
               <div className="space-y-8">
                 {module.sections.map((section) => (
                   <div key={section.id}>
-                    {module.showSectionHeads && (
+                    {module.showSectionHeads && !section.noHead && (
                       <div className={learnPageClasses.catHead}>
                         <div className={cn(learnPageClasses.catTitle, learnPageClasses.catTitleText)}>
                           <LibIcon icon={section.icon} className="h-4 w-4 text-secondary" />

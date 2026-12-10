@@ -127,7 +127,8 @@ function contentForSlug(slug: string): () => React.ReactNode {
   const merged = MERGED_BY_SLUG[slug];
   // The celestial-sphere chapters are taught beside one interactive 3D sphere.
   if (merged && slug === "celestial-sphere") return () => <CelestialSphereBody page={merged} />;
-  if (merged && slug === "sky-rotation") return () => <SkyRotationBody page={merged} />;
+  // Earth's rotation and the turning sky share one 3D sphere (the day articles read under its lessons).
+  if (merged && slug === "earth-rotation-day") return () => <SkyRotationBody page={merged} />;
   if (merged && slug === "why-seasons") return () => <SeasonsBody page={merged} />;
   if (merged && slug === "sayana-nirayana-year") return () => <SolarYearBody page={merged} />;
   if (slug === "rashi") return () => <RashiBody />;

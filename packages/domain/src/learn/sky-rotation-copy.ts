@@ -17,6 +17,8 @@ export interface RotSection {
   slug: string;
   /** The merged-page part it belongs to (its full article). */
   part: "sky-rotation" | "zodiac-belt";
+  /** Articles of the page read in full under this lesson (the day and the sidereal day). */
+  more?: readonly string[];
   stage: RotStage;
   title: Bi;
   lead: Bi[];
@@ -40,6 +42,7 @@ export const ROT_SECTIONS: RotSection[] = [
     slug: "sky-rotation",
     part: "sky-rotation",
     stage: 1,
+    more: ["what-is-a-day"],
     title: b("पृथ्वी घुम्छ, आकाश घुमेझैँ देखिन्छ", "The Earth turns; the sky seems to"),
     lead: [
       b(
@@ -102,6 +105,7 @@ export const ROT_SECTIONS: RotSection[] = [
     slug: "sidereal-day",
     part: "sky-rotation",
     stage: 3,
+    more: ["earth-rotation-day"],
     title: b("नाक्षत्र दिन र सौर दिन", "Sidereal day and solar day"),
     lead: [
       b(

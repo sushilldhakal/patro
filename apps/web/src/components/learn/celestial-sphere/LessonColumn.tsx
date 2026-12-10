@@ -14,7 +14,8 @@ import { SPHERE_UI, type SphereCheck } from "@vedic-patro/domain/learn/celestial
 import { ArticleBody } from "@/lib/learn/article-render";
 import { Checkpoint, type Digits, type Pick } from "./CelestialSphereBody";
 
-export type Lesson = { slug: string; part: string; stage: number; title: Bi; lead: Bi[]; look: Bi[]; note: Bi; check: SphereCheck };
+/** `more`: other articles of the page read in full under this lesson (their own anchors). */
+export type Lesson = { slug: string; part: string; more?: readonly string[]; stage: number; title: Bi; lead: Bi[]; look: Bi[]; note: Bi; check: SphereCheck };
 
 const Prose = memo(function Prose({ slug }: { slug: string }) {
   const data = DATA_ARTICLES[slug];
@@ -109,11 +110,16 @@ export function LessonColumn({
               </div>
             ) : null}
             <Checkpoint check={sec.check} pick={pick} />
-            {firstOfPart ? (
+            {firstOfPart || sec.more ? (
               <details className={S.details}>
                 <summary>{pick(SPHERE_UI.readMore)}</summary>
                 <div className="mt-3">
-                  <Prose slug={sec.part} />
+                  {(sec.more ?? []).map((slug) => (
+                    <div key={slug} id={slug} className="scroll-mt-24">
+                      <Prose slug={slug} />
+                    </div>
+                  ))}
+                  {firstOfPart ? <Prose slug={sec.part} /> : null}
                 </div>
               </details>
             ) : null}

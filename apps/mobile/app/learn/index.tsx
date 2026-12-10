@@ -254,7 +254,7 @@ export default function LearnScreen() {
                 <View className="gap-8">
                   {module.sections.map((section) => (
                     <View key={section.id}>
-                      {module.showSectionHeads ? (
+                      {module.showSectionHeads && !section.noHead ? (
                         <View className={learnPageClasses.catHeader}>
                           <View className={cn(learnPageClasses.catTitle, "min-w-0 flex-1")}>
                             <Ionicons name={LEARN_ICONS[section.icon]} size={16} color={colors.secondary} />

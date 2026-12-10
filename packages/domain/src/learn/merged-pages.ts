@@ -56,6 +56,8 @@ export const MERGED_PAGES: MergedPage[] = [
     parts: [
       P("what-is-a-day", "दिन र रात — एक दिन भनेको के हो?", "Day and night — what is a day?"),
       P("earth-rotation-day", "नाक्षत्र दिन र सौर दिन", "The sidereal day and the solar day"),
+      P("sky-rotation", "आकाश घुमेको किन देखिन्छ?", "Why does the sky appear to turn?"),
+      P("zodiac-belt", "ग्रहको मार्ग र राशि पट्टी", "The planets' path and the zodiac belt"),
     ],
   },
   {
@@ -74,13 +76,6 @@ export const MERGED_PAGES: MergedPage[] = [
       P("right-ascension", "देशान्तर र विषुवांश", "Longitude and right ascension"),
       P("coordinate-systems", "खगोलीय निर्देशाङ्कका दुई प्रमुख प्रणाली", "The two main coordinate systems"),
       P("sidereal-time", "नाक्षत्र काल र लग्न", "Sidereal time and the lagna"),
-    ],
-  },
-  {
-    slug: "sky-rotation",
-    parts: [
-      P("sky-rotation", "आकाश घुमेको किन देखिन्छ?", "Why does the sky appear to turn?"),
-      P("zodiac-belt", "ग्रहको मार्ग र राशि पट्टी", "The planets' path and the zodiac belt"),
     ],
   },
   {
