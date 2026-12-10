@@ -336,7 +336,7 @@ export const NAKSHATRA_TOUR = tour(
           en: "They start at Ashvini and end at Revati. The line shows which nakshatra the Moon is in now.",
         },
         {
-          ne: "हरेक नक्षत्रका चार पाद छन्, हरेक ३°२०′। नौ पाद मिलेर एक राशि बन्छ।",
+          ne: "हरेक नक्षत्रका चार पद छन्, हरेक ३°२०′। नौ पद मिलेर एक राशि बन्छ।",
           en: "Each nakshatra has four padas of 3°20′. Nine padas make one rashi.",
         },
       ],

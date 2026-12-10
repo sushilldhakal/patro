@@ -75,7 +75,7 @@ export type ScreenLabel = {
     | "nebula"
     | "grahadeg";
   /**
-   * 1–12 for rashi, 1–27 for nakshatra, 1–4 for a पाद; for a pole star, 1 marks
+   * 1–12 for rashi, 1–27 for nakshatra, 1–4 for a पद; for a pole star, 1 marks
    * the one the pole is nearest at the moment on screen.
    */
   index?: number;

@@ -375,7 +375,7 @@ export const siddhantaGola: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "स्पष्ट स्थान निकाल्नुअघि गोलाध्यायले *ज्या* सिकाउँछ। कुनै चापको भुजज्या आधार हो, कोटिज्या त्रिज्या र आधारको वर्गान्तरको वर्गमूल हो। तीन वटा बीउबाट आधा-आधा चाप काट्दै एउटा पादमा ३, ६, १२, २४ ज्या बनाइन्छ।",
+            ne: "स्पष्ट स्थान निकाल्नुअघि गोलाध्यायले *ज्या* सिकाउँछ। कुनै चापको भुजज्या आधार हो, कोटिज्या त्रिज्या र आधारको वर्गान्तरको वर्गमूल हो। तीन वटा बीउबाट आधा-आधा चाप काट्दै एउटा पदमा ३, ६, १२, २४ ज्या बनाइन्छ।",
             en: "Before the true place, the Goladhyaya teaches the *sine*. The bhuja-jya of an arc is the base, and the koti-jya is the square root of the difference of the squares of the radius and the base. From three seeds, halving the arc again and again, a quadrant is filled with 3, 6, 12, then 24 sines.",
           },
         },

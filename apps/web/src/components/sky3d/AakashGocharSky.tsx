@@ -1601,7 +1601,7 @@ export function AakashGocharSky({
     return Math.min(CLOSE_LABEL_SCALE_MAX, Math.sqrt(homeFov / Math.max(nowFov, 1)));
   })();
   /* Close enough for the belt to carry its detail — the same threshold the
-     scene uses to decide whether to offer पाद anchors at all, so the figures
+     scene uses to decide whether to offer पद anchors at all, so the figures
      and the quarter numbers arrive together rather than one zoom apart. */
   const labelDetail = (sample?.zoomDistance ?? Infinity) <= PADA_ZOOM;
 
@@ -2633,7 +2633,7 @@ const SkyLabels = memo(function SkyLabels({
       pixel size reads fine close up but disappears against the wider view
       once the belt has shrunk to a small ring in the middle of the screen. */
   scale?: number;
-  /** Close in: each नक्षत्र carries its figure over its name, and the पाद
+  /** Close in: each नक्षत्र carries its figure over its name, and the पद
       quarters are named. Further out both are clutter on a crowded ring. */
   detail?: boolean;
   /** Space-view wheel: Learn playground colours, and dim the inactive spans. */

@@ -1367,7 +1367,7 @@ export function AakashGocharSky({
   /**
    * नक्षत्र belt names: the short form (पू.फा, उ.भा…) until the camera has
    * pulled in past {@link PADA_ZOOM} — the same threshold the scene itself
-   * uses to decide whether a नक्षत्र is close enough to carry its पाद ticks,
+   * uses to decide whether a नक्षत्र is close enough to carry its पद ticks,
    * so the full name and the finer detail arrive together.
    */
   const nakshatraNamesExpanded = (sample?.zoomDistance ?? Infinity) <= PADA_ZOOM;

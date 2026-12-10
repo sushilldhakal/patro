@@ -81,7 +81,7 @@ export const LUNAR_UI = {
   panchangaNow: b("अहिलेको पञ्चाङ्ग (दृश्यको समयमा)", "The panchanga now (at the scene's time)"),
   yoga: b("योग", "Yoga"),
   karana: b("करण", "Karana"),
-  pada: b("पाद", "Pada"),
+  pada: b("पद", "Pada"),
   until: b("सम्म", "until"),
   sunMoonAngle: b("सूर्य–चन्द्र कोण", "Sun–Moon angle"),
   tithi: b("तिथि", "Tithi"),

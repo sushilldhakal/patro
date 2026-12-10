@@ -213,7 +213,7 @@ const SPACE_BODY_SCALE = 2.1;
 const PANEL_INSET = 0.14;
 /**
  * Camera distance at or below which the belt is close enough to carry its
- * detail: the पाद numbers, and the नक्षत्र's own figure beside its name.
+ * detail: the पद numbers, and the नक्षत्र's own figure beside its name.
  *
  * Above it they are a hundred and eight numbers stacked on a ring a few hundred
  * pixels across, which is worse than not having them.
@@ -3834,7 +3834,7 @@ export function AakashGocharScene({
           }
         }
 
-        /* पाद names belong to the globe/horizon band, where the camera can
+        /* पद names belong to the globe/horizon band, where the camera can
            push in on a strip of sky. On the space wheel they are 108 numbers
            stacked on a ring — the Learn playground does not draw them. */
         if (!space && view.current.distance <= PADA_ZOOM) {
