@@ -185,16 +185,33 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
             <ChevronRight className="size-4" />
           </button>
         </div>
-        <div className="ml-auto hidden gap-1 sm:flex" aria-hidden>
+        <div className="ml-auto hidden gap-1 xl:flex" aria-hidden>
           {stageTitles.map((_, i) => (
             <span key={i} className={cn("h-1.5 w-5 rounded-full transition-colors", i <= stageIdx ? "bg-[var(--tm-amber)]" : "bg-white/20")} />
           ))}
         </div>
+        {/* Full screen and zoom sit up here so the bottom bar always fits on one row. */}
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 xl:ml-0">
+          <div className={cn(GLASS, "flex items-center rounded-full p-0.5")}>
+            <button type="button" className={BTN} onClick={toggleFullscreen} aria-label={pick(fullscreen ? SPHERE_UI.exitFullscreen : SPHERE_UI.fullscreen)} title={pick(fullscreen ? SPHERE_UI.exitFullscreen : SPHERE_UI.fullscreen)}>
+              {fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+            </button>
+          </div>
+          {/* Pinch and wheel zoom everywhere; the buttons only where there is room. */}
+          <div className={cn(GLASS, "hidden items-center rounded-full p-0.5 sm:flex")}>
+            <button type="button" className={BTN} onClick={() => (sim.current.zoomRequest = 1.25)} aria-label={pick(SPHERE_UI.zoomOut)}>
+              <Minus className="size-4" />
+            </button>
+            <button type="button" className={BTN} onClick={() => (sim.current.zoomRequest = 0.8)} aria-label={pick(SPHERE_UI.zoomIn)}>
+              <Plus className="size-4" />
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Time, view and layers. */}
-      <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-center gap-1.5 sm:gap-2">
-        <div className={cn(GLASS, "relative flex items-center rounded-full p-0.5")}>
+      <div className="absolute inset-x-2 bottom-3 flex flex-nowrap items-end justify-center gap-1.5 sm:inset-x-3 sm:gap-2">
+        <div className={cn(GLASS, "relative flex shrink-0 items-center rounded-full p-0.5")}>
           <button type="button" className={BTN} onClick={() => set({ playing: !ui.playing })} aria-label={pick(ui.playing ? SPHERE_UI.pause : SPHERE_UI.play)}>
             {ui.playing ? <Pause className="size-4" /> : <Play className="size-4" />}
           </button>
@@ -205,7 +222,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
             value={ui.speed}
             onChange={(e) => set({ speed: Number(e.target.value), playing: true })}
             aria-label={pick(SPHERE_UI.speed)}
-            className="h-8 rounded-full bg-transparent px-2 text-xs text-white outline-none [&>option]:text-black"
+            className="h-8 rounded-full bg-transparent px-1 text-xs text-white outline-none sm:px-2 [&>option]:text-black"
           >
             {speeds.map((s) => (
               <option key={s.value} value={s.value}>
@@ -227,7 +244,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
             </div>
           ) : null}
         </div>
-        {viewToggle ?? <div className={cn(GLASS, "flex rounded-full p-0.5 text-xs")}>
+        {viewToggle ?? <div className={cn(GLASS, "flex shrink-0 rounded-full p-0.5 text-xs")}>
           {(["stars", "ground"] as const).map((v) => (
             <button
               key={v}
@@ -244,20 +261,6 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
             </button>
           ))}
         </div>}
-        <div className={cn(GLASS, "flex items-center rounded-full p-0.5")}>
-          <button type="button" className={BTN} onClick={toggleFullscreen} aria-label={pick(fullscreen ? SPHERE_UI.exitFullscreen : SPHERE_UI.fullscreen)} title={pick(fullscreen ? SPHERE_UI.exitFullscreen : SPHERE_UI.fullscreen)}>
-            {fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-          </button>
-        </div>
-        {/* Pinch and wheel zoom everywhere; the buttons only where there is room. */}
-        <div className={cn(GLASS, "hidden items-center rounded-full p-0.5 sm:flex")}>
-          <button type="button" className={BTN} onClick={() => (sim.current.zoomRequest = 1.25)} aria-label={pick(SPHERE_UI.zoomOut)}>
-            <Minus className="size-4" />
-          </button>
-          <button type="button" className={BTN} onClick={() => (sim.current.zoomRequest = 0.8)} aria-label={pick(SPHERE_UI.zoomIn)}>
-            <Plus className="size-4" />
-          </button>
-        </div>
       </div>
     </div>
   );

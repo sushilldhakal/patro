@@ -80,7 +80,7 @@ function RoundButton({ label, onClick, active, children }: { label: string; onCl
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-full transition-colors",
+        "grid size-8 shrink-0 place-items-center rounded-full transition-colors sm:size-9",
         active ? "bg-white/90 text-black" : "bg-white/10 text-white hover:bg-white/20",
       )}
     >
@@ -349,7 +349,7 @@ export function MoonLabStudy({ page }: { page?: LabPage }) {
               </RoundButton>
             </div>
           )}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <RoundButton label={t(ui.playing ? "learn.moon_lab.pause" : "learn.moon_lab.play")} onClick={() => {
                 const resume = !ui.playing || script.active;
                 takeOver();
@@ -365,7 +365,7 @@ export function MoonLabStudy({ page }: { page?: LabPage }) {
               aria-label={t("learn.moon_lab.speed")}
               value={speedAbs}
               onChange={(e) => set({ speed: Number(e.target.value) * (reverse ? -1 : 1) })}
-              className="h-9 rounded-full border-0 bg-white/10 px-3 text-xs text-white"
+              className="h-8 shrink-0 rounded-full border-0 bg-white/10 px-2 text-xs text-white sm:h-9 sm:px-3"
             >
               {SPEEDS.map((s) => (
                 <option key={s.key} value={s.days} className="text-black">
@@ -392,13 +392,16 @@ export function MoonLabStudy({ page }: { page?: LabPage }) {
                 {t("learn.moon_lab.age", { days: fix(state.age) })}
               </span>
             </div>
-            <div className="ml-auto flex items-center gap-2 sm:ml-0">
-              <RoundButton label={t("learn.moon_lab.zoom_in")} onClick={() => void (sim.current.zoomRequest *= 0.75)}>
-                <ZoomIn size={16} />
-              </RoundButton>
-              <RoundButton label={t("learn.moon_lab.zoom_out")} onClick={() => void (sim.current.zoomRequest /= 0.75)}>
-                <ZoomOut size={16} />
-              </RoundButton>
+            <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0 sm:gap-2">
+              {/* Pinch zooms on phones; the buttons only where the row has room, so the controls stay on one row. */}
+              <div className="hidden items-center gap-2 sm:flex">
+                <RoundButton label={t("learn.moon_lab.zoom_in")} onClick={() => void (sim.current.zoomRequest *= 0.75)}>
+                  <ZoomIn size={16} />
+                </RoundButton>
+                <RoundButton label={t("learn.moon_lab.zoom_out")} onClick={() => void (sim.current.zoomRequest /= 0.75)}>
+                  <ZoomOut size={16} />
+                </RoundButton>
+              </div>
               <RoundButton label={t("learn.moon_lab.settings")} active={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
                 <SlidersHorizontal size={16} />
               </RoundButton>
