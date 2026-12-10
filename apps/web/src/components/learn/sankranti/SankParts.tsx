@@ -13,10 +13,11 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { siderealSun } from "@vedic-patro/domain/learn/sankranti-lab";
+import { apsides } from "@vedic-patro/domain/learn/seasons";
 import { Anchor, Dot, Fade, GLine } from "../celestial-sphere/SphereScene";
 import { blank, sample, setLine, shows } from "../celestial-sphere/sphere-kit";
 import type { LabelRegistry, SphereLayerKey, SphereSim } from "../celestial-sphere/sphere-sim";
-import { RING_SID, RING_TROP, worldAt } from "../solar-year/year-sim";
+import { RING_SID, RING_TROP, earthWorld, worldAt } from "../solar-year/year-sim";
 import { SANK_COLORS as C, sidZero, tropZero, type SankState } from "./sank-sim";
 
 const DEG = Math.PI / 180;
@@ -191,6 +192,30 @@ function Offsets({ sim, sk, registry }: Omit<Props, "glow">) {
   );
 }
 
+/** Perihelion and aphelion of the shown year on the Earth's orbit (pages that list "sApsis"). */
+function Apsides({ sim, registry, glow }: Omit<Props, "sk">) {
+  const pts = useRef<(THREE.Group | null)[]>([]);
+  const year = useRef(NaN);
+  useFrame(() => {
+    const y = new Date(sim.current.timeMs).getUTCFullYear();
+    if (y === year.current || !on(sim.current, "sApsis")) return;
+    year.current = y;
+    const ap = apsides(y);
+    pts.current[0]?.position.set(...earthWorld(ap.perihelion));
+    pts.current[1]?.position.set(...earthWorld(ap.aphelion));
+  });
+  return (
+    <Fade on={() => on(sim.current, "sApsis", "seasons")}>
+      {["peri", "aph"].map((k, i) => (
+        <group key={k} ref={(g) => void (pts.current[i] = g)}>
+          <Dot position={[0, 0, 0]} color={C.arc} size={0.2} glow={glow} />
+          <Anchor id={`s-${k}`} registry={registry} position={[0, 0.9, 0]} />
+        </group>
+      ))}
+    </Fade>
+  );
+}
+
 export function SankParts(props: Props) {
   const { sim, sk, registry, glow } = props;
   const root = useRef<THREE.Group>(null);
@@ -205,6 +230,7 @@ export function SankParts(props: Props) {
       <Progress sim={sim} sk={sk} registry={registry} />
       <Seasons {...props} />
       <Offsets sim={sim} sk={sk} registry={registry} />
+      <Apsides sim={sim} registry={registry} glow={glow} />
     </group>
   );
 }

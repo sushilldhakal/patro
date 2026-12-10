@@ -22,12 +22,13 @@ import { YEAR_UI } from "@vedic-patro/domain/learn/solar-year-copy";
 import { formatDms } from "@vedic-patro/domain/learn/celestial-sphere";
 import { RASHIS } from "@vedic-patro/domain/learn/rashi-zodiac";
 import { ayanamshaOfSystem, pairGap, sankrantiYear, siderealSun, sunState, wrap360, type SankSystem } from "@vedic-patro/domain/learn/sankranti-lab";
-import { SANKRANTI_NAMES, SANK_INTRO, SANK_LOOK, SANK_SOURCES, SANK_STAGE_TITLES, SANK_UI as U, SOLAR_MONTHS, SYSTEM_NAMES, type SankStage } from "@vedic-patro/domain/learn/sankranti-lab-copy";
+import { SANKRANTI_NAMES, SANK_INTRO, SANK_LOOK, SANK_SOURCES, SANK_STAGE_TITLES, SANK_UI as U, SOLAR_MONTHS, SYSTEM_NAMES } from "@vedic-patro/domain/learn/sankranti-lab-copy";
+import { BAISAKH_UI } from "@vedic-patro/domain/learn/baisakh-lab-copy";
 import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { ArticleBody } from "@/lib/learn/article-render";
 import type { Pick } from "../celestial-sphere/CelestialSphereBody";
-import { newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey } from "../celestial-sphere/sphere-sim";
+import { newSphereSim, type LabelRegistry, type SphereBook, type SphereFrame, type SphereLayerKey } from "../celestial-sphere/sphere-sim";
 import { uiOf, usePoll, useScrollStage, type SphereUi } from "../celestial-sphere/use-sphere";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
 import { YearParts } from "../solar-year/YearParts";
@@ -54,7 +55,40 @@ const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/Sp
 const noopSubscribe = () => () => {};
 const MIN = 60000;
 
-type Section = { slug: string; part: number; stage: SankStage; article: ArticleData; offset: number };
+type Section = { slug: string; part: number; stage: number; article: ArticleData; offset: number };
+
+/** What the shared kit hands a page's lesson controls. */
+export type LessonKit = {
+  simRef: SimRef;
+  skRef: SkRef;
+  sk: SankState;
+  playing: boolean;
+  base: Base;
+  setSk: (patch: Partial<SankState>) => void;
+  setPlaying: (on: boolean) => void;
+  refresh: () => void;
+  jumpTo: (ms: number) => void;
+  toYear: (y: number) => void;
+  toYearOf: (rashi: number, y: number) => void;
+};
+
+/** One page built on this scene: its stage tables, words and per-lesson controls. */
+export type SankLesson = {
+  book: SphereBook;
+  /** The sankranti each lesson is about (absent: keep the current one). */
+  stageRashi: Partial<Record<number, number>>;
+  /** Where each lesson draws the ayanamsha arc. */
+  stageOffsets: Partial<Record<number, number[]>>;
+  /** Lessons that open with both rings. */
+  both: readonly number[];
+  intro: Bi;
+  titles: Record<number, Bi>;
+  look: Record<number, Bi[]>;
+  sources?: Bi[];
+  /** The lesson a timeline event scrolls to. */
+  sectionOf: (e: TimelineEvent) => number;
+  Controls: (props: { stage: number; k: LessonKit }) => ReactNode;
+};
 
 function sectionsOf(page: MergedPage): Section[] {
   const out: Section[] = [];
@@ -62,7 +96,7 @@ function sectionsOf(page: MergedPage): Section[] {
     const a = DATA_ARTICLES[p.slug];
     if (!a) return;
     a.sections.forEach((sec, i) => {
-      out.push({ slug: `${p.slug}-${i + 1}`, part, stage: (out.length + 1) as SankStage, offset: i, article: { ...a, sections: [sec] } as ArticleData });
+      out.push({ slug: `${p.slug}-${i + 1}`, part, stage: out.length + 1, offset: i, article: { ...a, sections: [sec] } as ArticleData });
     });
   });
   return out;
@@ -83,8 +117,6 @@ const SCALE_OPTIONS: { v: Scales; label: Bi }[] = [
   { v: "both", label: U.both },
   { v: "tropical", label: U.sayana },
 ];
-/** Lessons that open with both rings. */
-const BOTH_STAGES: readonly number[] = [5, 6, 8, 10];
 /** The section a timeline event belongs to: Mesha/equinox → lesson 3/5, Karka/June → 6, Makara/December → 9/10, the rest → the twelve. */
 const SECTION_OF_RASHI: Record<number, number> = { 0: 3, 3: 6, 9: 9 };
 const SECTION_OF_SEASON: Record<number, number> = { 0: 5, 1: 6, 2: 2, 3: 10 };
@@ -99,6 +131,10 @@ const hasWebgl = () => {
 };
 
 export function SankrantiBody({ page }: { page: MergedPage }) {
+  return <SankPage page={page} lesson={SANK_LESSON} />;
+}
+
+export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesson }) {
   const lang = useLanguage();
   const ne = lang === "ne";
   const pick: Pick = (v) => (ne ? v.ne : v.en);
@@ -106,7 +142,7 @@ export function SankrantiBody({ page }: { page: MergedPage }) {
   const sections = useMemo(() => sectionsOf(page), [page]);
   const reducedMotion = useMemo(() => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true, []);
   const [initial] = useState(() => {
-    const s = Object.assign(newSphereSim(reducedMotion, SANK_BOOK), { view: "stars" as const, zodiac: "sidereal" as const, playing: false, speed: 86400, space: true });
+    const s = Object.assign(newSphereSim(reducedMotion, lesson.book), { view: "stars" as const, zodiac: "sidereal" as const, playing: false, speed: 86400, space: true });
     s.layers = { ...s.layers, equinox: false, stellar: true, seasons: true, trails: true, zodiacBelt: true, grid: false, labels: true };
     return s;
   });
@@ -132,22 +168,22 @@ export function SankrantiBody({ page }: { page: MergedPage }) {
   const setScales = (v: Scales) => set({ layers: { ...simRef.current.layers, equinox: v !== "sidereal", stellar: v !== "tropical" } });
   const refresh = () => setUi(uiOf(simRef.current));
 
-  const enterStage = (stage: SankStage) => {
+  const enterStage = (stage: number) => {
     const s = simRef.current;
     if (s.stage === stage) return;
-    const rashi = STAGE_RASHI[stage];
-    Object.assign(skRef.current, { offsets: STAGE_OFFSETS[stage], ...(rashi === undefined ? {} : { rashi }) });
+    const rashi = lesson.stageRashi[stage];
+    Object.assign(skRef.current, { offsets: lesson.stageOffsets[stage] ?? [], ...(rashi === undefined ? {} : { rashi }) });
     setSkState({ ...skRef.current });
-    const both = BOTH_STAGES.includes(stage);
+    const both = lesson.both.includes(stage);
     Object.assign(s, { stage, space: true, cameraToken: s.cameraToken + 1, layers: { ...s.layers, equinox: both, stellar: true } });
     setUi(uiOf(s));
   };
-  const { textCol, bar } = useScrollStage(sections, (st) => enterStage(st as SankStage));
+  const { textCol, bar } = useScrollStage(sections, enterStage);
   const scrollToStage = (stage: number) => document.getElementById(sections[stage - 1]?.slug ?? "")?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   const reset = () => {
     const s = simRef.current;
     Object.assign(s, { timeMs: Date.now(), playing: false, cameraToken: s.cameraToken + 1 });
-    s.layers = { ...s.layers, labels: true, zodiacBelt: true, seasons: true, trails: true, stellar: true, equinox: BOTH_STAGES.includes(s.stage) };
+    s.layers = { ...s.layers, labels: true, zodiacBelt: true, seasons: true, trails: true, stellar: true, equinox: lesson.both.includes(s.stage) };
     setUi(uiOf(s));
   };
   /** Move the shared clock just past an instant (so the Sun reads inside the month it opens). */
@@ -155,7 +191,6 @@ export function SankrantiBody({ page }: { page: MergedPage }) {
     Object.assign(simRef.current, { timeMs: ms + MIN, playing: false });
     refresh();
   };
-  const pickRashi = (k: number) => setSk({ rashi: k });
   /** Same event, another year: the selected sankranti of that solar year. */
   const toYear = (y: number) => {
     const s = safe(() => sankrantiYear(y, skRef.current.sys)[skRef.current.rashi]!.ms);
@@ -168,16 +203,137 @@ export function SankrantiBody({ page }: { page: MergedPage }) {
   const onEvent = (e: TimelineEvent) => {
     jumpTo(e.ms);
     if (e.kind === "sankranti") setSk({ rashi: e.rashi });
-    scrollToStage(e.kind === "sankranti" ? (SECTION_OF_RASHI[e.rashi] ?? 2) : SECTION_OF_SEASON[e.index]!);
+    scrollToStage(lesson.sectionOf(e));
   };
 
   const base = { pick, digits, ne };
-  const when = <WhenControls simRef={simRef} playing={ui.playing} onPlay={() => set({ playing: !simRef.current.playing })} onChange={refresh} {...base} />;
+  const kit: LessonKit = { simRef, skRef, sk, playing: ui.playing, base, setSk, setPlaying: (on) => set({ playing: on }), refresh, jumpTo, toYear, toYearOf };
+
+  const space = (glow: THREE.Texture) => (
+    <>
+      <YearParts sim={simRef} year={year} frame={frame} registry={registry} glow={glow} />
+      <SankParts sim={simRef} sk={skRef} registry={registry} glow={glow} />
+    </>
+  );
+  const labels = (label: LabelFn) => <SankLabels label={label} simRef={simRef} skRef={skRef} {...base} />;
+  const titles = sections.map((s) => lesson.titles[s.stage]!);
+  const seeAlso: ArticleData = useMemo(() => {
+    const own = new Set(page.parts.map((p) => p.slug));
+    const slugs = [...new Set(page.parts.flatMap((p) => DATA_ARTICLES[p.slug]?.seeAlso ?? []))].filter((s) => !own.has(s));
+    return { slug: page.slug, seeAlso: slugs, sections: [] } as ArticleData;
+  }, [page]);
+
+  return (
+    <div className={S.layout}>
+      <div className={S.stageCol}>
+        <div className={S.progressTrack} aria-hidden>
+          <div ref={bar} className={S.progressBar} />
+        </div>
+        {mounted && webgl ? (
+          <Suspense fallback={<div className={S.placeholder}>…</div>}>
+            <Viewport
+              sim={simRef}
+              frame={frame}
+              registry={registry}
+              ui={ui}
+              set={set}
+              onReset={reset}
+              onStep={(d) => scrollToStage(ui.stage + d)}
+              stageTitles={titles}
+              layerKeys={LAYERS}
+              speeds={SANK_SPEEDS}
+              space={space}
+              labels={labels}
+              hud={<SankHud simRef={simRef} skRef={skRef} speed={ui.playing ? ui.speed : 0} {...base} />}
+              viewToggle={
+                <div className={S.toolGroup}>
+                  {SCALE_OPTIONS.map((o) => (
+                    <button key={o.v} type="button" aria-pressed={scales === o.v} onClick={() => setScales(o.v)} className={cn(S.toolBtn, scales === o.v ? S.toolOn : S.toolOff)}>
+                      {pick(o.label)}
+                    </button>
+                  ))}
+                </div>
+              }
+            />
+          </Suspense>
+        ) : (
+          <div className={S.placeholder}>{mounted ? pick(U.noWebgl) : "…"}</div>
+        )}
+      </div>
+
+      <div ref={textCol} className={S.textCol}>
+        <p className={S.intro}>{pick(lesson.intro)}</p>
+        <AnnualTimeline simRef={simRef} sk={skRef} onEvent={onEvent} {...base} />
+        <nav className={cn(tmChapterNav, "mt-6")} aria-label={pick(U.onPage)}>
+          <span className={tmChapterNavLabel}>{pick(U.onPage)}</span>
+          <ol>
+            {sections.map((sec, i) => (
+              <li key={sec.slug}>
+                <a href={`#${sec.slug}`} aria-current={ui.stage === sec.stage ? "step" : undefined}>
+                  <span>{digits(i + 1)}</span>
+                  {pick(sec.article.sections[0]!.title)}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        {sections.map((sec, i) => (
+          <div key={sec.slug}>
+            {i === 0 || sections[i - 1]!.part !== sec.part ? (
+              <h2 id={page.parts[sec.part]!.slug} className={cn(tmChapterTitle, "mt-10 scroll-mt-24")}>
+                {pick(page.parts[sec.part]!.title)}
+              </h2>
+            ) : null}
+            <div id={sec.slug} className={cn(S.section, "scroll-mt-24")}>
+              <ArticleBody article={sec.article} sectionOffset={sec.offset} hideSeeAlso />
+              <div className={S.card}>
+                <div className={S.cardTitle}>{pick(SPHERE_UI.inScene)}</div>
+                <ul className={S.lookList}>
+                  {(lesson.look[sec.stage] ?? []).map((l, k) => (
+                    <li key={k}>• {pick(l)}</li>
+                  ))}
+                </ul>
+                <div className="mt-4 space-y-4">
+                  <lesson.Controls stage={sec.stage} k={kit} />
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+        {lesson.sources ? (
+          <details className={cn(S.details, "mt-8")}>
+            <summary>{pick(U.sourcesTitle)}</summary>
+            <ul className={cn(S.prose, "mt-3 list-disc space-y-2 pl-5")}>
+              {lesson.sources.map((s, k) => (
+                <li key={k}>{pick(s)}</li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+        <h2 className={cn(tmChapterTitle, "mt-10")}>{pick(U.related)}</h2>
+        <ArticleBody article={seeAlso} />
+      </div>
+    </div>
+  );
+}
+
+type SimRef = { current: ReturnType<typeof newSphereSim> };
+type SkRef = { current: SankState };
+type D = (v: string | number) => string;
+type Base = { pick: Pick; digits: D; ne: boolean };
+
+/* ── The sankranti page's lessons ──────────────────────────────────── */
+
+function SankControls({ stage, k }: { stage: number; k: LessonKit }) {
+  const { simRef, skRef, sk, base, setSk, jumpTo, toYear, toYearOf, refresh } = k;
+  const { pick, ne } = base;
+  const pickRashi = (r: number) => setSk({ rashi: r });
+  const when = <WhenControls simRef={simRef} playing={k.playing} onPlay={() => k.setPlaying(!simRef.current.playing)} onChange={refresh} {...base} />;
   const system = <SystemPick value={sk.sys} onPick={(m: SankSystem) => setSk({ sys: m })} pick={pick} />;
   const chips = <SankrantiChips value={sk.rashi} onPick={pickRashi} pick={pick} />;
   const info = <SankrantiInfo simRef={simRef} sk={skRef} onJump={jumpTo} {...base} />;
 
-  const controls: Record<SankStage, ReactNode> = {
+  const controls: Record<number, ReactNode> = {
     1: (
       <>
         {when}
@@ -244,115 +400,21 @@ export function SankrantiBody({ page }: { page: MergedPage }) {
       </>
     ),
   };
-
-  const space = (glow: THREE.Texture) => (
-    <>
-      <YearParts sim={simRef} year={year} frame={frame} registry={registry} glow={glow} />
-      <SankParts sim={simRef} sk={skRef} registry={registry} glow={glow} />
-    </>
-  );
-  const labels = (label: LabelFn) => <SankLabels label={label} simRef={simRef} skRef={skRef} {...base} />;
-  const titles = sections.map((s) => SANK_STAGE_TITLES[s.stage]);
-  const seeAlso: ArticleData = useMemo(() => {
-    const own = new Set(page.parts.map((p) => p.slug));
-    const slugs = [...new Set(page.parts.flatMap((p) => DATA_ARTICLES[p.slug]?.seeAlso ?? []))].filter((s) => !own.has(s));
-    return { slug: page.slug, seeAlso: slugs, sections: [] } as ArticleData;
-  }, [page]);
-
-  return (
-    <div className={S.layout}>
-      <div className={S.stageCol}>
-        <div className={S.progressTrack} aria-hidden>
-          <div ref={bar} className={S.progressBar} />
-        </div>
-        {mounted && webgl ? (
-          <Suspense fallback={<div className={S.placeholder}>…</div>}>
-            <Viewport
-              sim={simRef}
-              frame={frame}
-              registry={registry}
-              ui={ui}
-              set={set}
-              onReset={reset}
-              onStep={(d) => scrollToStage(ui.stage + d)}
-              stageTitles={titles}
-              layerKeys={LAYERS}
-              speeds={SANK_SPEEDS}
-              space={space}
-              labels={labels}
-              hud={<SankHud simRef={simRef} skRef={skRef} speed={ui.playing ? ui.speed : 0} {...base} />}
-              viewToggle={
-                <div className={S.toolGroup}>
-                  {SCALE_OPTIONS.map((o) => (
-                    <button key={o.v} type="button" aria-pressed={scales === o.v} onClick={() => setScales(o.v)} className={cn(S.toolBtn, scales === o.v ? S.toolOn : S.toolOff)}>
-                      {pick(o.label)}
-                    </button>
-                  ))}
-                </div>
-              }
-            />
-          </Suspense>
-        ) : (
-          <div className={S.placeholder}>{mounted ? pick(U.noWebgl) : "…"}</div>
-        )}
-      </div>
-
-      <div ref={textCol} className={S.textCol}>
-        <p className={S.intro}>{pick(SANK_INTRO)}</p>
-        <AnnualTimeline simRef={simRef} sk={skRef} onEvent={onEvent} {...base} />
-        <nav className={cn(tmChapterNav, "mt-6")} aria-label={pick(U.onPage)}>
-          <span className={tmChapterNavLabel}>{pick(U.onPage)}</span>
-          <ol>
-            {sections.map((sec, i) => (
-              <li key={sec.slug}>
-                <a href={`#${sec.slug}`} aria-current={ui.stage === sec.stage ? "step" : undefined}>
-                  <span>{digits(i + 1)}</span>
-                  {pick(sec.article.sections[0]!.title)}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        {sections.map((sec, i) => (
-          <div key={sec.slug}>
-            {i === 0 || sections[i - 1]!.part !== sec.part ? (
-              <h2 id={page.parts[sec.part]!.slug} className={cn(tmChapterTitle, "mt-10 scroll-mt-24")}>
-                {pick(page.parts[sec.part]!.title)}
-              </h2>
-            ) : null}
-            <div id={sec.slug} className={cn(S.section, "scroll-mt-24")}>
-              <ArticleBody article={sec.article} sectionOffset={sec.offset} hideSeeAlso />
-              <div className={S.card}>
-                <div className={S.cardTitle}>{pick(SPHERE_UI.inScene)}</div>
-                <ul className={S.lookList}>
-                  {SANK_LOOK[sec.stage].map((l, k) => (
-                    <li key={k}>• {pick(l)}</li>
-                  ))}
-                </ul>
-                <div className="mt-4 space-y-4">{controls[sec.stage]}</div>
-              </div>
-            </div>
-          </div>
-        ))}
-        <details className={cn(S.details, "mt-8")}>
-          <summary>{pick(U.sourcesTitle)}</summary>
-          <ul className={cn(S.prose, "mt-3 list-disc space-y-2 pl-5")}>
-            {SANK_SOURCES.map((s, k) => (
-              <li key={k}>{pick(s)}</li>
-            ))}
-          </ul>
-        </details>
-        <h2 className={cn(tmChapterTitle, "mt-10")}>{pick(U.related)}</h2>
-        <ArticleBody article={seeAlso} />
-      </div>
-    </div>
-  );
+  return controls[stage] ?? null;
 }
 
-type SimRef = { current: ReturnType<typeof newSphereSim> };
-type SkRef = { current: SankState };
-type D = (v: string | number) => string;
-type Base = { pick: Pick; digits: D; ne: boolean };
+const SANK_LESSON: SankLesson = {
+  book: SANK_BOOK,
+  stageRashi: STAGE_RASHI,
+  stageOffsets: STAGE_OFFSETS,
+  both: [5, 6, 8, 10],
+  intro: SANK_INTRO,
+  titles: SANK_STAGE_TITLES,
+  look: SANK_LOOK,
+  sources: SANK_SOURCES,
+  sectionOf: (e) => (e.kind === "sankranti" ? (SECTION_OF_RASHI[e.rashi] ?? 2) : SECTION_OF_SEASON[e.index]!),
+  Controls: SankControls,
+};
 
 /** Lesson 9: the Sun's two longitudes at the Makara ingress. */
 function MakaraLongitudes({ simRef, skRef, pick, digits }: Base & { simRef: SimRef; skRef: SkRef }) {
@@ -434,6 +496,8 @@ function SankLabels({ label, simRef, skRef, pick, digits }: Base & { label: Labe
       {st ? label("s-progress", `${digits(st.degInRashi.toFixed(1))}° / ${digits(30)}°`, C.sun, { strong: true, ...o }) : null}
       {SEASONS.map((n, i) => label(`s-season-${i}`, `${pick(n)} · ${digits(i * 90)}°`, C.trop, { strong: i === 0, layer: "seasons", ...o }))}
       {gaps.map((g, i) => (g ? label(`s-offset-${i}`, `${pick(U.ayanamsha)} ${digits(g.deg.toFixed(2))}° · ${digits(g.days.toFixed(1))} ${pick(U.days)}`, C.arc, { strong: true, ...o }) : null))}
+      {label("s-peri", pick(BAISAKH_UI.perihelion), C.arc, { strong: true, layer: "seasons", ...o })}
+      {label("s-aph", pick(BAISAKH_UI.aphelion), C.arc, { strong: true, layer: "seasons", ...o })}
       {label("y-sun", pick(YEAR_UI.sun), C.sun, { strong: true, ...o })}
       {label("y-earth", pick(YEAR_UI.earth), C.trop, { strong: true, ...o })}
       {label("y-ecliptic", pick(YEAR_UI.ecliptic), C.path, o)}

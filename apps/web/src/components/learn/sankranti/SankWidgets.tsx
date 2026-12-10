@@ -472,7 +472,7 @@ export function AnnualTimeline({ simRef, sk, onEvent, pick, digits, ne }: Base &
           </g>
         ))}
         {seasons.map((e) => (
-          <g key={e.index} role="button" tabIndex={0} className="cursor-pointer focus:outline-none" onClick={() => onEvent({ kind: "season", index: e.index, ms: e.ms })} onKeyDown={(k) => (k.key === "Enter" || k.key === " ") && onEvent({ kind: "season", index: e.index, ms: e.ms })} aria-label={`${pick(seasonName[e.index]!)} ${fmtNpt(e.ms, ne, digits)}`}>
+          <g key={e.ms} role="button" tabIndex={0} className="cursor-pointer focus:outline-none" onClick={() => onEvent({ kind: "season", index: e.index, ms: e.ms })} onKeyDown={(k) => (k.key === "Enter" || k.key === " ") && onEvent({ kind: "season", index: e.index, ms: e.ms })} aria-label={`${pick(seasonName[e.index]!)} ${fmtNpt(e.ms, ne, digits)}`}>
             <rect x={x(e.ms) - 7} y="8" width="14" height="22" fill="transparent" />
             <path d={`M${x(e.ms)} 30 l-4 -7 h8 z`} fill={C.trop} />
             <text x={x(e.ms)} y="17" fontSize="7.5" textAnchor="middle" fill={C.trop}>

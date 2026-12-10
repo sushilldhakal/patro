@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { adToBS, BS_MONTHS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
+import { BAISAKH_UI as B } from "@vedic-patro/domain/learn/baisakh-lab-copy";
+import { adToBS, BS_MONTHS_NE, BS_OFFLINE_TABLE_START_YEAR, BS_SUPPORTED_END_YEAR } from "@vedic-patro/domain/calendar/bs-calendar";
 import type { SphereSim } from "./sphere-sim";
 
 /** The parts of the simulation the controls show; everything else lives only in the sim ref. */
@@ -94,6 +95,9 @@ export function useScrollStage(sections: readonly { slug: string; stage: number 
 /** A local YYYY-MM-DD as the reader's calendar: Bikram Sambat with Nepali month names in Nepali, never an English month name. */
 export const calDate = (iso: string, ne: boolean) => {
   if (!ne) return iso;
+  const [y, m, d] = iso.split("-").map(Number) as [number, number, number];
+  // Outside the BS table (AD ~−56…2943) no BS date is invented: AD year, month number, day.
+  if (y + 57 > BS_SUPPORTED_END_YEAR || y + 56 < BS_OFFLINE_TABLE_START_YEAR) return `${B.ad.ne} ${y} ${m} ${B.monthNo.ne} ${d} ${B.dayNo.ne}`;
   const bs = adToBS(new Date(`${iso}T00:00:00Z`));
   return `${bs.year} ${BS_MONTHS_NE[bs.month - 1]} ${bs.day}`;
 };

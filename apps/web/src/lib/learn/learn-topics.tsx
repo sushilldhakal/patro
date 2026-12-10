@@ -7,6 +7,7 @@ import { SolarYearBody } from "@/components/learn/solar-year/SolarYearBody";
 import { RashiBody } from "@/components/learn/rashi/RashiBody";
 import { AyanamshaBody } from "@/components/learn/ayanamsha/AyanamshaBody";
 import { SankrantiBody } from "@/components/learn/sankranti/SankrantiBody";
+import { BaisakhBody } from "@/components/learn/sankranti/BaisakhBody";
 import { MERGED_BY_SLUG, type MergedPage } from "./merged-pages";
 import { useLocale } from "@/i18n/locale";
 import { tmChapter, tmChapterNav, tmChapterNavLabel, tmChapterTitle } from "@/lib/learn-classes";
@@ -128,6 +129,7 @@ function contentForSlug(slug: string): () => React.ReactNode {
   if (slug === "rashi") return () => <RashiBody />;
   if (merged && slug === "sidereal-vs-tropical") return () => <AyanamshaBody page={merged} />;
   if (merged && slug === "sankranti") return () => <SankrantiBody page={merged} />;
+  if (merged && slug === "year-begins-baisakh") return () => <BaisakhBody page={merged} />;
   if (merged) return () => <MergedBody page={merged} />;
 
   const component = COMPONENT_CONTENT_BY_SLUG[slug];
