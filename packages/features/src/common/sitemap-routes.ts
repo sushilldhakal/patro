@@ -55,7 +55,6 @@ export const SITEMAP_LEARN_SLUGS = [
   "rashi",
   "sidereal-vs-tropical",
   "sankranti",
-  "year-begins-baisakh",
   "lunar-month",
   "what-is-panchang",
   "hora",

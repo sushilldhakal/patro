@@ -245,21 +245,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "sun",
     status: "published",
     icon: "Milestone",
-    title: { ne: "सङ्क्रान्ति र सौर महिना", en: "Sankranti and the Solar Month" },
+    title: { ne: "सङ्क्रान्ति, सौर महिना र वि.सं. वर्ष", en: "Sankranti, the Solar Month and the BS Year" },
     summary: {
-      ne: "सूर्य राशि फेर्ने क्षण, बाह्र सङ्क्रान्ति, र मेष, कर्क र मकर सङ्क्रान्ति।",
-      en: "The moment the Sun changes rashi, the twelve sankrantis, and Mesha, Karka and Makara Sankranti.",
-    },
-  },
-  {
-    slug: "year-begins-baisakh",
-    section: "sun",
-    status: "published",
-    icon: "CalendarClock",
-    title: { ne: "विक्रम सम्वत् र ऋतुको सम्बन्ध", en: "Bikram Sambat and the Seasons" },
-    summary: {
-      ne: "वर्ष वैशाखमा किन सुरु हुन्छ, महिना २९–३२ दिनका किन र वर्षैपिच्छे किन फेरिन्छन्, वर्ष सधैँ ३६५ दिनको किन हुँदैन, उपसौर–अपसौर, ऋतु र निरयन महिना, उत्तरायण पात्रोमा, र भविष्यको वि.सं.।",
-      en: "Why the year opens in Baisakh, why months run 29–32 days and change from year to year, why the year is not always 365 days, perihelion and aphelion, seasons against sidereal months, Uttarayana in the calendar, and where BS is heading.",
+      ne: "सूर्य राशि फेर्ने क्षण, बाह्र सङ्क्रान्ति, मेष, कर्क र मकर सङ्क्रान्ति; वर्ष वैशाखमा किन सुरु हुन्छ, महिना २९–३२ दिनका किन र वर्षैपिच्छे किन फेरिन्छन्, वर्ष ३६५ वा ३६६ दिनको किन, ऋतु र निरयन महिना, उत्तरायण पात्रोमा, र भविष्यको वि.सं.।",
+      en: "The moment the Sun changes rashi, the twelve sankrantis, Mesha, Karka and Makara Sankranti; why the year opens in Baisakh, why months run 29–32 days and change from year to year, why the year is 365 or 366 days, seasons against sidereal months, Uttarayana in the calendar, and where BS is heading.",
     },
   },
   {

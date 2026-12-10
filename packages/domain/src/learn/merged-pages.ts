@@ -116,11 +116,6 @@ export const MERGED_PAGES: MergedPage[] = [
       P("mesha-sankranti", "मेष सङ्क्रान्ति र वैशाखको सुरुवात", "Mesha Sankranti and the start of Baisakh"),
       P("karka-sankranti", "कर्क सङ्क्रान्ति", "Karka Sankranti"),
       P("makara-sankranti", "मकर सङ्क्रान्ति", "Makara Sankranti"),
-    ],
-  },
-  {
-    slug: "year-begins-baisakh",
-    parts: [
       P("year-begins-baisakh", "विक्रम सम्वत्को वर्ष वैशाखमा किन सुरु हुन्छ?", "Why the BS year begins in Baisakh"),
       P("month-lengths-apsides", "सौर महिना २९–३२ दिनका किन? — उपसौर र अपसौर", "Why solar months run 29–32 days — perihelion and aphelion"),
       P("ritu-drift", "ऋतु र निरयन महिनाको सम्बन्ध", "Seasons and the sidereal months"),

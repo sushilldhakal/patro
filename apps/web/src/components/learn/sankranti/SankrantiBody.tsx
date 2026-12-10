@@ -1,5 +1,5 @@
 /**
- * /learn/sankranti: the four chapters' own sections, each followed by a lesson
+ * The sankranti chapters' own sections (see ./BaisakhBody for the page), each followed by a lesson
  * card, beside one shared 3D view — the solar-year page's Sun-centred scene
  * (Sun, Earth on its orbit, the sight line to where the Sun appears) with this
  * page's sidereal ring, twelve sankranti boundaries, selected month, tropical
@@ -22,7 +22,7 @@ import { YEAR_UI } from "@vedic-patro/domain/learn/solar-year-copy";
 import { formatDms } from "@vedic-patro/domain/learn/celestial-sphere";
 import { RASHIS } from "@vedic-patro/domain/learn/rashi-zodiac";
 import { ayanamshaOfSystem, pairGap, sankrantiYear, siderealSun, sunState, wrap360, type SankSystem } from "@vedic-patro/domain/learn/sankranti-lab";
-import { SANKRANTI_NAMES, SANK_INTRO, SANK_LOOK, SANK_SOURCES, SANK_STAGE_TITLES, SANK_UI as U, SOLAR_MONTHS, SYSTEM_NAMES } from "@vedic-patro/domain/learn/sankranti-lab-copy";
+import { SANKRANTI_NAMES, SANK_UI as U, SOLAR_MONTHS, SYSTEM_NAMES } from "@vedic-patro/domain/learn/sankranti-lab-copy";
 import { BAISAKH_UI } from "@vedic-patro/domain/learn/baisakh-lab-copy";
 import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
@@ -34,7 +34,7 @@ import type { LabelFn } from "../celestial-sphere/SphereViewport";
 import { YearParts } from "../solar-year/YearParts";
 import { newYearState, type YearState } from "../solar-year/year-sim";
 import { SankParts } from "./SankParts";
-import { SANK_BOOK, SANK_COLORS as C, SANK_SPEEDS, STAGE_OFFSETS, STAGE_RASHI, newSankState, type SankState } from "./sank-sim";
+import { SANK_COLORS as C, SANK_SPEEDS, newSankState, type SankState } from "./sank-sim";
 import {
   AngularRuler,
   AnnualTimeline,
@@ -131,9 +131,6 @@ const SCALE_OPTIONS: { v: Scales; label: Bi }[] = [
   { v: "both", label: U.both },
   { v: "tropical", label: U.sayana },
 ];
-/** The section a timeline event belongs to: Mesha/equinox → lesson 3/5, Karka/June → 6, Makara/December → 9/10, the rest → the twelve. */
-const SECTION_OF_RASHI: Record<number, number> = { 0: 3, 3: 6, 9: 9 };
-const SECTION_OF_SEASON: Record<number, number> = { 0: 5, 1: 6, 2: 2, 3: 10 };
 
 const hasWebgl = () => {
   try {
@@ -143,10 +140,6 @@ const hasWebgl = () => {
     return false;
   }
 };
-
-export function SankrantiBody({ page }: { page: MergedPage }) {
-  return <SankPage page={page} lesson={SANK_LESSON} />;
-}
 
 export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesson }) {
   const lang = useLanguage();
@@ -347,7 +340,7 @@ export type Base = { pick: Pick; digits: D; ne: boolean };
 
 /* ── The sankranti page's lessons ──────────────────────────────────── */
 
-function SankControls({ stage, k }: { stage: number; k: LessonKit }) {
+export function SankControls({ stage, k }: { stage: number; k: LessonKit }) {
   const { simRef, skRef, sk, base, setSk, jumpTo, toYear, toYearOf, refresh } = k;
   const { pick, ne } = base;
   const pickRashi = (r: number) => setSk({ rashi: r });
@@ -426,18 +419,6 @@ function SankControls({ stage, k }: { stage: number; k: LessonKit }) {
   return controls[stage] ?? null;
 }
 
-const SANK_LESSON: SankLesson = {
-  book: SANK_BOOK,
-  stageRashi: STAGE_RASHI,
-  stageOffsets: STAGE_OFFSETS,
-  both: [5, 6, 8, 10],
-  intro: SANK_INTRO,
-  titles: SANK_STAGE_TITLES,
-  look: SANK_LOOK,
-  sources: SANK_SOURCES,
-  sectionOf: (e) => (e.kind === "sankranti" ? (SECTION_OF_RASHI[e.rashi] ?? 2) : SECTION_OF_SEASON[e.index]!),
-  Controls: SankControls,
-};
 
 /** Lesson 9: the Sun's two longitudes at the Makara ingress. */
 function MakaraLongitudes({ simRef, skRef, pick, digits }: Base & { simRef: SimRef; skRef: SkRef }) {

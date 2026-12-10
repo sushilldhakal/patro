@@ -98,7 +98,7 @@ export const PAGE_LEARN_SLUGS: Record<string, string[]> = {
   suryakranti: ["sankranti", "rashi"],
   dainikkranti: ["rashi", "what-is-panchang"],
   "panchak-patro": ["nakshatra", "what-is-panchang"],
-  ritu: ["why-seasons", "year-begins-baisakh"],
+  ritu: ["why-seasons", "sankranti"],
   "brahma-mana": ["ancient-calendars", "calendar-differences"],
   gochar: ["earth-rotation-day", "how-we-calculate"],
   "aakash-gochar": ["earth-rotation-day", "celestial-sphere"],

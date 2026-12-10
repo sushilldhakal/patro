@@ -1,5 +1,6 @@
 /**
- * /learn/year-begins-baisakh: the five chapters (why the year opens at Mesha,
+ * /learn/sankranti: the sankranti chapters (lessons 1–10, ./SankrantiBody)
+ * followed by the year-begins-baisakh chapters (lessons 11–22, here): the five chapters (why the year opens at Mesha,
  * why months run 29–32 days, seasons against sidereal months, ayana in the
  * calendar, where BS is heading) taught in the sankranti page's 3D scene and
  * shell (./SankrantiBody SankPage): one clock, one page state, one canvas.
@@ -16,14 +17,15 @@ import type { MergedPage } from "@vedic-patro/domain/learn/merged-pages";
 import { apsidesRow, driftDaysPerCentury, epochRow, EPOCH_YEARS, isPreciseEpoch, rituOfBsMonth, sayanaRitu, seasonsInMonths } from "@vedic-patro/domain/learn/baisakh-lab";
 import { BAISAKH_INTRO, BAISAKH_LOOK, BAISAKH_STAGE_TITLES, BAISAKH_UI as B } from "@vedic-patro/domain/learn/baisakh-lab-copy";
 import { bsMonthOfRashi, nepalTzMin, siderealSun, sunState, type SankSystem } from "@vedic-patro/domain/learn/sankranti-lab";
-import { SANK_UI as U, SYSTEM_NAMES } from "@vedic-patro/domain/learn/sankranti-lab-copy";
+import { SANK_INTRO, SANK_LOOK, SANK_SOURCES, SANK_STAGE_TITLES, SANK_UI as U, SYSTEM_NAMES } from "@vedic-patro/domain/learn/sankranti-lab-copy";
+import { SANK_BOOK, STAGE_OFFSETS, STAGE_RASHI } from "./sank-sim";
 import { RITU } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { Read } from "../celestial-sphere/CelestialSphereBody";
 import { localParts } from "../celestial-sphere/use-sphere";
 import type { SphereBook } from "../celestial-sphere/sphere-sim";
 import { bsMonthName, fmtDays, fmtNpt, rashiLabel, safe, useSnap } from "./sank-format";
 import { FourEvents, MonthTimeline, PairCompare, SankrantiInfo, SeasonStrip, SystemPick, WhenControls, YearStep } from "./SankWidgets";
-import { SankPage, type LessonKit, type SankLesson } from "./SankrantiBody";
+import { SankControls, SankPage, type LessonKit, type SankLesson } from "./SankrantiBody";
 
 const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const BOTH = [2, 3, 4, 6, 7, 8, 9, 10, 11, 12];
@@ -58,8 +60,56 @@ const LESSON: SankLesson = {
   Controls: BaisakhControls,
 };
 
-export function BaisakhBody({ page }: { page: MergedPage }) {
-  return <SankPage page={page} lesson={LESSON} />;
+/** The section a timeline event belongs to: Mesha/equinox → lesson 3/5, Karka/June → 6, Makara/December → 9/10, the rest → the twelve. */
+const SECTION_OF_RASHI: Record<number, number> = { 0: 3, 3: 6, 9: 9 };
+const SECTION_OF_SEASON: Record<number, number> = { 0: 5, 1: 6, 2: 2, 3: 10 };
+const SANK_LESSON: SankLesson = {
+  book: SANK_BOOK,
+  stageRashi: STAGE_RASHI,
+  stageOffsets: STAGE_OFFSETS,
+  both: [5, 6, 8, 10],
+  intro: SANK_INTRO,
+  titles: SANK_STAGE_TITLES,
+  look: SANK_LOOK,
+  sources: SANK_SOURCES,
+  sectionOf: (e) => (e.kind === "sankranti" ? (SECTION_OF_RASHI[e.rashi] ?? 2) : SECTION_OF_SEASON[e.index]!),
+  Controls: SankControls,
+};
+
+/** Lessons the sankranti chapters take before the Baisakh ones start. */
+const SANK_STAGES = 10;
+const shift = <T,>(rec: Partial<Record<number, T>>): Record<number, T> =>
+  Object.fromEntries(Object.entries(rec).map(([k, v]) => [Number(k) + SANK_STAGES, v as T]));
+const S1 = SANK_LESSON;
+const S2 = LESSON;
+const JOINED: SankLesson = {
+  book: {
+    stagesOf: Object.fromEntries(
+      [...new Set([...Object.keys(S1.book.stagesOf), ...Object.keys(S2.book.stagesOf)])].map((key) => [
+        key,
+        [...(S1.book.stagesOf[key] ?? []), ...(S2.book.stagesOf[key] ?? []).map((n) => n + SANK_STAGES)],
+      ]),
+    ),
+    poses: { ...S1.book.poses, ...shift(S2.book.poses) },
+    spacePoses: { ...S1.book.spacePoses, ...shift(S2.book.spacePoses ?? {}) },
+  },
+  stageRashi: { ...S1.stageRashi, ...shift(S2.stageRashi) },
+  stageOffsets: { ...S1.stageOffsets, ...shift(S2.stageOffsets) },
+  both: [...S1.both, ...S2.both.map((n) => n + SANK_STAGES)],
+  intro: S1.intro,
+  titles: { ...S1.titles, ...shift(S2.titles) },
+  look: { ...S1.look, ...shift(S2.look) },
+  sources: S1.sources,
+  sectionOf: S1.sectionOf,
+  Controls: JoinedControls,
+};
+
+function JoinedControls({ stage, k }: { stage: number; k: LessonKit }) {
+  return stage > SANK_STAGES ? <S2.Controls stage={stage - SANK_STAGES} k={k} /> : <S1.Controls stage={stage} k={k} />;
+}
+
+export function SankrantiYearBody({ page }: { page: MergedPage }) {
+  return <SankPage page={page} lesson={JOINED} />;
 }
 
 function BaisakhControls({ stage, k }: { stage: number; k: LessonKit }) {
