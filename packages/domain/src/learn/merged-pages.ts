@@ -171,11 +171,6 @@ export const MERGED_PAGES: MergedPage[] = [
     parts: [
       P("time-scales", "कुन घडीमा गणना गर्ने? — UT, TT र ΔT", "Which clock to compute in — UT, TT and ΔT"),
       P("julian-day", "जुलियन डे, समय क्षेत्र र समय मापन", "The Julian Day, time zones and time standards"),
-    ],
-  },
-  {
-    slug: "solar-longitude",
-    parts: [
       P("solar-longitude", "सूर्यको वास्तविक देशान्तर", "The Sun's true longitude"),
       P("lunar-longitude", "चन्द्रको वास्तविक देशान्तर", "The Moon's true longitude"),
       P("mean-vs-true-motion", "मध्यम गति र स्पष्ट गति", "Mean motion and true motion"),

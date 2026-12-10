@@ -267,10 +267,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "sun",
     status: "planned",
     icon: "Locate",
-    title: { ne: "वि.सं. मिति कसरी तय हुन्छ", en: "How a BS Date Is Fixed" },
+    title: { ne: "वि.सं. मिति कसरी तय र रूपान्तरण हुन्छ", en: "How a BS Date Is Fixed and Converted" },
     summary: {
-      ne: "एउटै नियमको शृङ्खला: सङ्क्रान्तिको क्षण, सूर्योदयको नियम, गते १, अनि महिना र वर्ष — बैशाख १ देखि कुनै पनि एक मितिसम्म।",
-      en: "One chain of rules: the sankranti instant, the sunrise rule, gate 1, then the month and the year — from Baisakh 1 to any single date.",
+      ne: "एउटै नियमको शृङ्खला: सङ्क्रान्तिको क्षण, सूर्योदयको नियम, गते १, अनि महिना र वर्ष — र तालिका होइन, जुलियन दिनमार्फत ई.सं. मा रूपान्तरण।",
+      en: "One chain of rules: the sankranti instant, the sunrise rule, gate 1, then the month and the year — and conversion to AD by computation through the Julian Day, not a lookup table.",
     },
   },
   {
@@ -311,21 +311,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "panchanga",
     status: "planned",
     icon: "SunMoon",
-    title: { ne: "दिन र रात कसरी बाँडिन्छ", en: "How Day and Night Are Divided" },
+    title: { ne: "दिनमान, रात्रिमान र मुहूर्त", en: "Day, Night and the Muhurta" },
     summary: {
-      ne: "सूर्योदयदेखि सूर्यास्तसम्मको दिनमान र रात्रिमान — वैदिक दिन घडीको २४ घण्टासँग किन मिल्दैन।",
-      en: "Dinamana and ratrimana, from sunrise to sunset — why the Vedic day does not match a 24-hour clock.",
-    },
-  },
-  {
-    slug: "muhurta",
-    section: "panchanga",
-    status: "planned",
-    icon: "Timer",
-    title: { ne: "मुहूर्त", en: "Muhurta" },
-    summary: {
-      ne: "दिनलाई ३० भागमा बाँड्ने वैदिक समय एकाइ र शुभ–अशुभ मुहूर्तको आधार।",
-      en: "The Vedic time unit that splits the day into thirty parts, and the basis of auspicious timing.",
+      ne: "सूर्योदयदेखि सूर्यास्तसम्मको दिनमान र रात्रिमान, दिनलाई ३० मुहूर्तमा बाँड्ने नियम, र शुभ–अशुभ मुहूर्तको आधार।",
+      en: "Dinamana and ratrimana from sunrise to sunset, the rule that splits the day into thirty muhurtas, and the basis of auspicious timing.",
     },
   },
   {
@@ -333,21 +322,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "calculation",
     status: "published",
     icon: "Timer",
-    title: { ne: "खगोलीय गणनाको आधार", en: "The Basis of Astronomical Computation" },
+    title: { ne: "गणनाको आधार: समय र सूर्य–चन्द्रको स्थिति", en: "The Basis of Computation: Time and the Sun's and Moon's Positions" },
     summary: {
-      ne: "कुन घडीमा गणना गर्ने (UT, TT, ΔT), पृथ्वीको घूर्णन किन सुस्ताउँदै छ, जुलियन डे, समय क्षेत्र र UTC — र वेदिक पात्रोले मितिलाई JD मा कसरी बदल्छ।",
-      en: "Which clock to compute in (UT, TT, ΔT), why Earth's rotation is slowing, the Julian Day, time zones and UTC — and how Vedic Patro turns a date into a JD.",
-    },
-  },
-  {
-    slug: "solar-longitude",
-    section: "calculation",
-    status: "published",
-    icon: "Sun",
-    title: { ne: "सूर्य र चन्द्रको स्थिति गणना", en: "Computing the Sun's and Moon's Positions" },
-    summary: {
-      ne: "सूर्य र चन्द्रको देशान्तर, चन्द्र गणना किन गाह्रो, मध्यम र स्पष्ट गति, र सिद्धान्तदेखि स्विस एफेमेरिससम्म।",
-      en: "The Sun's and Moon's longitudes, why the Moon is hard to compute, mean and true motion, and from the siddhantas to Swiss Ephemeris.",
+      ne: "कुन घडीमा गणना गर्ने (UT, TT, ΔT), जुलियन डे, समय क्षेत्र र UTC; अनि सूर्य र चन्द्रको देशान्तर, चन्द्र गणना किन गाह्रो, मध्यम र स्पष्ट गति।",
+      en: "Which clock to compute in (UT, TT, ΔT), the Julian Day, time zones and UTC; then the Sun's and Moon's longitudes, why the Moon is hard to compute, and mean and true motion.",
     },
   },
   {
@@ -392,17 +370,6 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     summary: {
       ne: "स्थान, समय र ग्रहस्थितिदेखि पञ्चाङ्गसम्मको पूरा क्रम, अनि गोचर र ग्रहणको गणना।",
       en: "The whole chain from place, time and positions to the panchanga, plus how gochar and eclipses are computed.",
-    },
-  },
-  {
-    slug: "bs-ad-conversion",
-    section: "calculation",
-    status: "planned",
-    icon: "ArrowLeftRight",
-    title: { ne: "वि.सं. र ई.सं. मिति कसरी रूपान्तरण हुन्छ", en: "How BS and AD Dates Are Converted" },
-    summary: {
-      ne: "तालिका होइन, गणना — जुलियन दिनमार्फत दुई पात्रोबीच मिति कसरी सारिन्छ।",
-      en: "Not a lookup table but a computation — how a date moves between the two calendars via the Julian Day.",
     },
   },
   {
@@ -454,10 +421,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "comparison",
     status: "planned",
     icon: "ScrollText",
-    title: { ne: "नेपाली पात्रोको ऐतिहासिक विकास", en: "How the Nepali Calendar Developed" },
+    title: { ne: "नेपाली पात्रो र प्राचीन खगोलको इतिहास", en: "The History of the Nepali Calendar and Ancient Astronomy" },
     summary: {
-      ne: "नेपालमा कालगणनाको इतिहास, नेपाल सम्वत्, पञ्चाङ्ग प्रकाशन, र आधुनिक पात्रोको सरकारी मान्यता।",
-      en: "The history of time reckoning in Nepal, Nepal Sambat, panchanga publishing, and the official calendar today.",
+      ne: "नेपालमा कालगणनाको इतिहास, नेपाल सम्वत्, पञ्चाङ्ग प्रकाशन र सरकारी मान्यता; प्राचीन अवलोकन र ग्रहण अभिलेखका प्रमाण, उज्जयिनीको देशान्तर परम्परा।",
+      en: "The history of time reckoning in Nepal, Nepal Sambat, panchanga publishing and the official calendar; the evidence of ancient observations and eclipse records, and the Ujjayini meridian.",
     },
   },
   {
@@ -469,17 +436,6 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     summary: {
       ne: "मयासुरको सूर्य सिद्धान्त — युग चक्र, नक्षत्रको स्थानान्तरण, सात दिने हप्ता, लाटदेव र उज्जयिनी, र वेदाङ्ग ज्योतिष।",
       en: "Mayasura's Surya Siddhanta — the yuga cycle, the shifting nakshatras, the seven-day week, Latadeva and Ujjayini, and the Vedanga Jyotisha.",
-    },
-  },
-  {
-    slug: "ancient-astronomy-evidence",
-    section: "comparison",
-    status: "planned",
-    icon: "Telescope",
-    title: { ne: "प्राचीन खगोलीय ज्ञानको ऐतिहासिक अध्ययन", en: "The Historical Study of Ancient Astronomy" },
-    summary: {
-      ne: "प्राचीन अवलोकन र ग्रहण अभिलेखका प्रमाण, उज्जयिनीको देशान्तर परम्परा, र सभ्यताबीच ज्ञानको आदानप्रदान।",
-      en: "The evidence of ancient observations and eclipse records, the Ujjayini meridian, and how knowledge moved between civilisations.",
     },
   },
 ];

@@ -60,7 +60,6 @@ export const SITEMAP_LEARN_SLUGS = [
   "what-is-panchang",
   "hora",
   "time-scales",
-  "solar-longitude",
   "calc-sunrise",
   "calc-tithi",
   "siddhanta-gola",
