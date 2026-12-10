@@ -300,7 +300,7 @@ export function MoonLabStudy({ page, side = false, stepRequest, infoSlot }: { pa
       </div>
 
       {/* The Moon as seen from Earth. */}
-      <div className={cn(GLASS, "absolute right-3 top-3 w-28 overflow-hidden rounded-2xl sm:w-36")}>
+      <div className={cn(GLASS, "absolute right-3 top-3 overflow-hidden rounded-2xl", side ? "w-20 lg:w-36" : "w-28 sm:w-36")}>
         <div className="aspect-square">
           <Suspense fallback={null}>
             <MoonFromEarth frame={frame} />
@@ -336,7 +336,8 @@ export function MoonLabStudy({ page, side = false, stepRequest, infoSlot }: { pa
         )}
         <div className={cn(GLASS, "relative rounded-2xl p-2")}>
           {steps.length > 0 && (
-            <div className="mb-2 flex items-center gap-2">
+            // In the pinned phone view the reader's scroll picks the part, so the part row, timeline and phase row give the scene their room.
+            <div className={cn("mb-2 flex items-center gap-2", side && "max-lg:hidden")}>
               <RoundButton label={t("learn.moon_lab.prev_step")} onClick={() => startStep(Math.max(0, stepIdx - 1))}>
                 <ChevronLeft size={16} />
               </RoundButton>
@@ -384,7 +385,7 @@ export function MoonLabStudy({ page, side = false, stepRequest, infoSlot }: { pa
                 </option>
               ))}
             </select>
-            <div className="order-last flex w-full min-w-0 items-center gap-2 sm:order-none sm:w-auto sm:flex-1">
+            <div className={cn("order-last flex w-full min-w-0 items-center gap-2 sm:order-none sm:w-auto sm:flex-1", side && "max-lg:hidden")}>
               <input
                 type="range"
                 aria-label={t("learn.moon_lab.timeline")}
@@ -425,7 +426,7 @@ export function MoonLabStudy({ page, side = false, stepRequest, infoSlot }: { pa
             </div>
           </div>
 
-          <div role="group" aria-label={t("learn.moon_lab.pick_phase")} className="mt-2 grid grid-cols-8 gap-1">
+          <div role="group" aria-label={t("learn.moon_lab.pick_phase")} className={cn("mt-2 grid grid-cols-8 gap-1", side && "max-lg:hidden")}>
             {PHASE_KEYS.map((p, i) => (
               <button
                 key={p}
