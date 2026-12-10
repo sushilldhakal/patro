@@ -37,7 +37,34 @@ export const LUNAR_LOOK: Record<number, Bi[]> = {
   6: [b("पूर्णिमामा चन्द्र बाहिरी घेराको कुन नक्षत्रमा छ — त्यसैबाट महिनाको नाम आयो।", "At the full moon, which nakshatra of the outer dial the Moon is in — that is where the month's name came from.")],
 };
 
+/** The shared scene on the other Learn pages: the Moon pages and the Sun pages. */
+export const SCENE_INTRO = {
+  lunar: b(
+    "तलको त्रिआयामिक दृश्यमा पृथ्वीसँगै चन्द्र घुम्छ। सूर्यतिरको र चन्द्रतिरको रेखाबीचको चाप सूर्य–चन्द्र कोण हो — भित्री घेराका ३० खण्ड तिथि, बाहिरी घेरा २७ नक्षत्र। पढ्दै जाँदा दृश्य सोही भागमा पुग्छ; चलाउनुहोस् वा मिति बदल्नुहोस् — हरेक अंक गणना गरिएको हो।",
+    "In the 3D view below the Moon circles the Earth as it orbits. The arc between the line to the Sun and the line to the Moon is the Sun–Moon angle — the inner dial's 30 segments are the tithis, the outer dial the 27 nakshatras. The view follows the part you read; play it or change the date — every figure is computed.",
+  ),
+  solar: b(
+    "तलको त्रिआयामिक दृश्यमा सूर्य, कक्षामा घुम्ने पृथ्वी, र पृथ्वीबाट सूर्य देखिने दिशा छ। सुनौलो घेरा निरयन राशि — सूर्य जुन राशिमा देखिन्छ, त्यही सौर महिना। चलाउनुहोस् वा मिति बदल्नुहोस् — हरेक अंक गणना गरिएको हो।",
+    "In the 3D view below are the Sun, the Earth on its orbit, and the line along which the Earth sees the Sun. The gold ring is the sidereal rashis — the rashi the Sun appears in is the solar month. Play it or change the date — every figure is computed.",
+  ),
+};
+export const SCENE_LOOK = {
+  lunar: [
+    b("पृथ्वीबाट सूर्यतिर र चन्द्रतिर दुई रेखा; बीचको गुलाबी चाप सूर्य–चन्द्र कोण।", "Two lines from the Earth, to the Sun and to the Moon; the pink arc between is the Sun–Moon angle."),
+    b("भित्री घेराको उज्यालो खण्ड अहिलेको तिथि (१२°), बाहिरी घेराको उज्यालो खण्ड चन्द्रको नक्षत्र (१३°२०′)।", "The lit segment of the inner dial is the tithi now (12°), the lit segment of the outer dial the Moon's nakshatra (13°20′)."),
+  ],
+  solar: [
+    b("पृथ्वीबाट सूर्यतिरको रेखा सुनौलो घेरामा जहाँ पुग्छ, सूर्य त्यही राशिमा देखिन्छ।", "Where the line from the Earth through the Sun meets the gold ring is the rashi the Sun appears in."),
+    b("उज्यालो चाप यो सौर महिनामा सूर्यले पार गरेको भाग; चलाउँदा अर्को सङ्क्रान्तितिर बढ्छ।", "The lit arc is how far the Sun has come this solar month; play and it moves on to the next sankranti."),
+  ],
+};
+
 export const LUNAR_UI = {
+  panchangaNow: b("अहिलेको पञ्चाङ्ग (दृश्यको समयमा)", "The panchanga now (at the scene's time)"),
+  yoga: b("योग", "Yoga"),
+  karana: b("करण", "Karana"),
+  pada: b("पाद", "Pada"),
+  until: b("सम्म", "until"),
   sunMoonAngle: b("सूर्य–चन्द्र कोण", "Sun–Moon angle"),
   tithi: b("तिथि", "Tithi"),
   paksha: b("पक्ष", "Paksha"),

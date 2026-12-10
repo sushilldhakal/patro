@@ -82,8 +82,11 @@ export type SankLesson = {
   /** Lessons that open with both rings. */
   both: readonly number[];
   intro: Bi;
+  /** Stage titles (absent: the section's own title). */
   titles: Record<number, Bi>;
   look: Record<number, Bi[]>;
+  /** What is in the scene, for lessons without their own `look`. */
+  lookAll?: Bi[];
   sources?: Bi[];
   /** The lesson a timeline event scrolls to. */
   sectionOf: (e: TimelineEvent) => number;
@@ -232,7 +235,7 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
       {lesson.Labels ? <lesson.Labels label={label} k={kit} /> : null}
     </>
   );
-  const titles = sections.map((s) => lesson.titles[s.stage]!);
+  const titles = sections.map((s) => lesson.titles[s.stage] ?? s.article.sections[0]!.title);
   const seeAlso: ArticleData = useMemo(() => {
     const own = new Set(page.parts.map((p) => p.slug));
     const slugs = [...new Set(page.parts.flatMap((p) => DATA_ARTICLES[p.slug]?.seeAlso ?? []))].filter((s) => !own.has(s));
@@ -295,7 +298,7 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
         </nav>
         {sections.map((sec, i) => (
           <div key={sec.slug}>
-            {i === 0 || sections[i - 1]!.part !== sec.part ? (
+            {page.parts.length > 1 && (i === 0 || sections[i - 1]!.part !== sec.part) ? (
               <h2 id={page.parts[sec.part]!.slug} className={cn(tmChapterTitle, "mt-10 scroll-mt-24")}>
                 {pick(page.parts[sec.part]!.title)}
               </h2>
@@ -305,7 +308,7 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
               <div className={S.card}>
                 <div className={S.cardTitle}>{pick(SPHERE_UI.inScene)}</div>
                 <ul className={S.lookList}>
-                  {(lesson.look[sec.stage] ?? []).map((l, k) => (
+                  {(lesson.look[sec.stage] ?? lesson.lookAll ?? []).map((l, k) => (
                     <li key={k}>• {pick(l)}</li>
                   ))}
                 </ul>

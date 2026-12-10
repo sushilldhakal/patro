@@ -193,3 +193,55 @@ export function nextKeyTithis(fromMs: number): { key: (typeof KEY_TITHIS)[number
     return { key, index, startMs, endMs: nextElongation((index + 1) * TITHI_DEG, startMs + 60000) };
   }).sort((a, b) => a.startMs - b.startMs);
 }
+
+export const YOGA_DEG = 360 / 27;
+/** The Moon's sidereal longitude (for the nakshatra edges, which are fixed among the stars). */
+const moonSid = (ms: number) => sunMoon(ms).moon;
+const sunPlusMoon = (ms: number) => {
+  const { sun, moon } = sunMoon(ms);
+  return wrap360(sun + moon);
+};
+
+/** First time the angle `f` (growing) was at `deg`, before `ms` (looking back up to `maxDays`). */
+function lastCrossing(f: (ms: number) => number, deg: number, ms: number, maxDays: number): number {
+  let t = nextCrossing(f, deg, ms - maxDays * DAY, 0.25, maxDays + 1);
+  for (;;) {
+    let n: number;
+    try {
+      n = nextCrossing(f, deg, t + 3600000, 0.25, maxDays);
+    } catch {
+      return t;
+    }
+    if (n > ms) return t;
+    t = n;
+  }
+}
+
+export interface LimbNow {
+  index: number;
+  startMs: number;
+  endMs: number;
+}
+/** The five limbs at `ms`, each with its solved start and end: tithi, nakshatra (and pada), yoga, karana (0–59 through the month). */
+export function panchangaAt(ms: number): { tithi: TithiNow; nakshatra: LimbNow & { pada: number }; yoga: LimbNow; karana: LimbNow } {
+  const tithi = tithiAt(ms);
+  const m = moonSid(ms);
+  const nk = Math.floor(m / NAKSHATRA_DEG);
+  const y = Math.floor(sunPlusMoon(ms) / YOGA_DEG);
+  const half = Math.floor(tithi.elongation / 6);
+  const kStart = half % 2 === 0 ? tithi.startMs : nextElongation(half * 6, tithi.startMs + 60000);
+  return {
+    tithi,
+    nakshatra: {
+      index: nk,
+      pada: Math.floor((m % NAKSHATRA_DEG) / (NAKSHATRA_DEG / 4)) + 1,
+      startMs: lastCrossing(moonSid, nk * NAKSHATRA_DEG, ms + 1, 2),
+      endMs: nextCrossing(moonSid, (nk + 1) * NAKSHATRA_DEG, ms, 0.25, 3),
+    },
+    yoga: { index: y, startMs: lastCrossing(sunPlusMoon, y * YOGA_DEG, ms + 1, 2), endMs: nextCrossing(sunPlusMoon, (y + 1) * YOGA_DEG, ms, 0.25, 3) },
+    karana: { index: half, startMs: kStart, endMs: nextElongation((half + 1) * 6, ms) },
+  };
+}
+
+/** The karana name index (0–10 into KARANA_NAMES) for half-tithi `k` (0–59): Kimstughna first, seven movable ×8, then Shakuni, Chatushpada, Naga. */
+export const karanaNameIndex = (k: number) => (k === 0 ? 10 : k >= 57 ? k - 50 : (k - 1) % 7);

@@ -3,6 +3,7 @@ import { useLearnArticle } from "@vedic-patro/features/learn";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { DayPlaygroundDiagram } from "@/components/learn/DayPlaygroundDiagram";
 import { MoonLabDiagram } from "@/components/learn/moon-lab/MoonLabDiagram";
+import { SCENE_PAGES } from "@/lib/learn/scene-pages";
 import { LabSideLayout } from "@/components/learn/moon-lab/LabSideLayout";
 import { labPageFor } from "@vedic-patro/domain/learn/lab-scenes";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -46,7 +47,7 @@ export function LearnArticle() {
   const Content = LEARN_TOPICS_BY_SLUG[topic.slug]?.Content;
   // The narrated day tour keeps its own player; every other page with a scene plays it in the 3D lab.
   // The celestial-sphere, sky-rotation, why-seasons, solar-year, rashi, sidereal-vs-tropical and sankranti pages draw their own 3D scene beside their lessons, so they get neither.
-  const ownScene = topic.slug === "celestial-sphere" || topic.slug === "sky-rotation" || topic.slug === "why-seasons" || topic.slug === "sayana-nirayana-year" || topic.slug === "rashi" || topic.slug === "sidereal-vs-tropical" || topic.slug === "sankranti" || topic.slug === "year-begins-baisakh" || topic.slug === "lunar-month";
+  const ownScene = topic.slug === "celestial-sphere" || topic.slug === "sky-rotation" || topic.slug === "why-seasons" || topic.slug === "sayana-nirayana-year" || topic.slug === "rashi" || topic.slug === "sidereal-vs-tropical" || topic.slug === "sankranti" || topic.slug === "year-begins-baisakh" || topic.slug === "lunar-month" || topic.slug in SCENE_PAGES;
   const labPage = topic.slug === "earth-rotation-day" || ownScene ? undefined : labPageFor(topic.slug);
 
   return (

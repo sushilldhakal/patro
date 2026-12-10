@@ -47,3 +47,12 @@ test("2026 has an adhik Jyeshtha; names follow the Sun, the nakshatra rule mostl
   assert.ok(ms.filter((m) => m.nakshatraMonth === m.month).length >= 6);
   assert.equal(nextKeyTithis(at("2026-01-01Z")).length, 5);
 });
+
+test("panchanga limbs: each now sits inside its own solved span; karana names", async () => {
+  const { panchangaAt, karanaNameIndex } = await import("../src/learn/lunar-lab");
+  const t = at("2026-12-10T06:00Z");
+  const p = panchangaAt(t);
+  for (const l of [p.tithi, p.nakshatra, p.yoga, p.karana]) assert.ok(l.startMs <= t && t < l.endMs, JSON.stringify(l));
+  assert.ok((p.nakshatra.endMs - p.nakshatra.startMs) / DAY > 0.8 && (p.nakshatra.endMs - p.nakshatra.startMs) / DAY < 1.4);
+  assert.deepEqual([0, 1, 7, 8, 56, 57, 58, 59].map(karanaNameIndex), [10, 0, 6, 0, 6, 7, 8, 9]);
+});

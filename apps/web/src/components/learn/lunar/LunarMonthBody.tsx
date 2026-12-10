@@ -113,7 +113,7 @@ function Bar({ label, value, frac, color, onClick }: { label: string; value: str
 
 /* ── Above the lessons: this month's thirty tithis ─────────────────── */
 
-function TithiStrip({ k }: { k: LessonKit }) {
+export function TithiStrip({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const { ms, nm, tithis } = useMonth(k);
   if (!tithis || nm === null) return null;
@@ -188,7 +188,7 @@ function LunarControls({ stage, k }: { stage: number; k: LessonKit }) {
 }
 
 /** Lesson 1: the tithi running now, its paksha, start, end and length. */
-function TithiNowCard({ k }: { k: LessonKit }) {
+export function TithiNowCard({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const t = useTithi(k);
   if (!t) return null;
@@ -207,7 +207,7 @@ function TithiNowCard({ k }: { k: LessonKit }) {
 const KEY_LABEL = { chaturthi: L.chaturthi, ekadashiShukla: L.ekadashiShukla, purnima: L.purnima, ekadashiKrishna: L.ekadashiKrishna, amavasya: L.amavasyaKey } as const;
 
 /** Lesson 2: the next tithis fasts and festivals are set by; each jumps the scene to it. */
-function KeyTithis({ k }: { k: LessonKit }) {
+export function KeyTithis({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const ms = useMinute(k);
   const hour = Math.floor(ms / HOUR);
@@ -341,7 +341,7 @@ function TithiLengths({ k }: { k: LessonKit }) {
 }
 
 /** Lesson 6: the next thirteen months — full-moon nakshatra, the name it gives, the patro's name, adhik. */
-function MonthNames({ k }: { k: LessonKit }) {
+export function MonthNames({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const ms = useMinute(k);
   const day = Math.floor(ms / DAY);
@@ -383,7 +383,7 @@ function MonthNames({ k }: { k: LessonKit }) {
 
 /* ── Over the canvas ───────────────────────────────────────────────── */
 
-function LunarHud({ k }: { k: LessonKit }) {
+export function LunarHud({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const t = useTithi(k);
   const ms = useMinute(k);
@@ -417,7 +417,7 @@ function LunarHud({ k }: { k: LessonKit }) {
   );
 }
 
-function LunarLabels({ label, k }: { label: LabelFn; k: LessonKit }) {
+export function LunarLabels({ label, k }: { label: LabelFn; k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const t = useTithi(k);
   const o = { dim: false } as const;
