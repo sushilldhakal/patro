@@ -13,7 +13,7 @@ import { sphereClasses as S } from "@vedic-patro/design-tokens/classes/sphere-cl
 import type { Bi } from "@vedic-patro/domain/learn/article-schema";
 import type { MergedPage } from "@vedic-patro/domain/learn/merged-pages";
 import { DAY, lunations, namedMonths, nextKeyTithis, prevNewMoon, siderealReturn, sunTravel, synodicReturn, tithiAt, tithisOfMonth, type TithiNow } from "@vedic-patro/domain/learn/lunar-lab";
-import { LUNAR_INTRO, LUNAR_LOOK, LUNAR_MONTH_NAMES, LUNAR_STAGE_TITLES, LUNAR_UI as L } from "@vedic-patro/domain/learn/lunar-lab-copy";
+import { LUNAR_INTRO, LUNAR_LOOK, LUNAR_MONTH_NAMES, LUNAR_STAGE_TITLES, LUNAR_UI as L, SCENE_LOOK } from "@vedic-patro/domain/learn/lunar-lab-copy";
 import { NAKSHATRA_NAMES, NAKSHATRA_NAMES_NE, TITHI_NAMES, TITHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { Read } from "../celestial-sphere/CelestialSphereBody";
 import type { SphereBook } from "../celestial-sphere/sphere-sim";
@@ -25,7 +25,7 @@ import { SankPage, type LessonKit, type SankLesson } from "../sankranti/Sankrant
 import { LunarParts } from "./LunarParts";
 import { LUNAR_COLORS as LC, anglesAt } from "./lunar-sim";
 
-const ALL = [1, 2, 3, 4, 5, 6];
+const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
 const HOUR = 3600000;
 const SOLAR_YEAR_DAYS = 365.2422;
 
@@ -35,13 +35,13 @@ const LUNAR_BOOK: SphereBook = {
     yOrbit: ALL,
     lOrbit: ALL,
     lRays: ALL,
-    lTithi: [1, 2, 3, 5],
-    lArc: [1, 2, 3, 5],
-    lNak: [4, 6],
+    lTithi: [1, 2, 3, 5, 7, 8, 9],
+    lArc: [1, 2, 3, 5, 7, 8, 9],
+    lNak: [4, 6, 10, 11, 12, 13],
   },
   poses: Object.fromEntries(ALL.map((k) => [k, [0, 26, 20]])) as Record<number, [number, number, number]>,
   // Riding beside the Earth: close over the dials, a little wider for the year and the nakshatra dial.
-  spacePoses: { 1: [0, 9, 8.5], 2: [0, 9, 8.5], 3: [0, 17, 15], 4: [0, 11.5, 10], 5: [0, 9, 8.5], 6: [0, 11.5, 10] },
+  spacePoses: { 1: [0, 9, 8.5], 2: [0, 9, 8.5], 3: [0, 17, 15], 4: [0, 11.5, 10], 5: [0, 9, 8.5], 6: [0, 11.5, 10], 7: [0, 17, 15], 8: [0, 17, 15], 9: [0, 17, 15], 10: [0, 11.5, 10], 11: [0, 11.5, 10], 12: [0, 11.5, 10], 13: [0, 11.5, 10] },
 };
 
 const LESSON: SankLesson = {
@@ -52,6 +52,7 @@ const LESSON: SankLesson = {
   intro: LUNAR_INTRO,
   titles: LUNAR_STAGE_TITLES,
   look: LUNAR_LOOK,
+  lookAll: SCENE_LOOK.lunar,
   sectionOf: () => 1,
   Controls: LunarControls,
   ride: ALL,
@@ -174,7 +175,7 @@ function LunarControls({ stage, k }: { stage: number; k: LessonKit }) {
         <KeyTithis k={k} />
       </>
     ),
-    3: <Drift k={k} />,
+    3: when,
     4: (
       <>
         <Returns k={k} />
@@ -183,6 +184,14 @@ function LunarControls({ stage, k }: { stage: number; k: LessonKit }) {
     ),
     5: <TithiLengths k={k} />,
     6: <MonthNames k={k} />,
+    // The solar–lunar gap and the adhik and kshaya months (chapters 3–4).
+    7: <Drift k={k} />,
+    8: when,
+    9: when,
+    10: <MonthNames k={k} />,
+    11: when,
+    12: when,
+    13: when,
   };
   return cards[stage] ?? null;
 }
@@ -312,7 +321,7 @@ function MonthLengths({ k }: { k: LessonKit }) {
 }
 
 /** Lesson 5: how long each of this month's thirty tithis lasts. */
-function TithiLengths({ k }: { k: LessonKit }) {
+export function TithiLengths({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const { ms, tithis } = useMonth(k);
   if (!tithis) return null;

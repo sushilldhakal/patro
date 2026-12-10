@@ -93,6 +93,8 @@ export type SankLesson = {
   Controls: (props: { stage: number; k: LessonKit }) => ReactNode;
   /** No sidereal/tropical switch over the canvas (the page draws neither ring). */
   noScales?: boolean;
+  /** Clock speed (simulated seconds per second) a lesson sets on entry. */
+  stageSpeed?: Partial<Record<number, number>>;
   /** Lessons where the camera rides beside the Earth. */
   ride?: readonly number[];
   /** The page's own parts over the shared scene, its labels, its readout over the canvas and the strip above the lessons (instead of the solar ones). */
@@ -188,6 +190,8 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
     setSkState({ ...skRef.current });
     const both = lesson.both.includes(stage);
     year.current.follow = lesson.ride?.includes(stage) ?? false;
+    const speed = lesson.stageSpeed?.[stage];
+    if (speed !== undefined) s.speed = speed;
     Object.assign(s, { stage, space: true, cameraToken: s.cameraToken + 1, layers: { ...s.layers, equinox: both, stellar: true } });
     setUi(uiOf(s));
   };

@@ -6,7 +6,7 @@ import { illustration } from "@vedic-patro/design-tokens";
 import { moonLatitude, sunMoon } from "@vedic-patro/domain/learn/lunar-lab";
 import { SANK_COLORS as C, sidZero } from "../sankranti/sank-sim";
 
-export const LUNAR_COLORS = { moon: illustration.violet70, sun: C.sun, tithi: C.sid, nak: C.trop, arc: C.arc };
+export const LUNAR_COLORS = { moon: illustration.violet70, sun: C.sun, tithi: C.sid, nak: C.trop, arc: C.arc, yoga: illustration.teal55, karana: illustration.sky91 };
 
 /** Scene angles of the Sun and Moon as seen from the Earth, cached per simulated minute (the series is not free). */
 const cache = { min: Number.NaN, sun: 0, moon: 0, lat: 0, zero: 0 };

@@ -10,6 +10,7 @@ import { SankrantiBody } from "@/components/learn/sankranti/SankrantiBody";
 import { BaisakhBody } from "@/components/learn/sankranti/BaisakhBody";
 import { LunarMonthBody } from "@/components/learn/lunar/LunarMonthBody";
 import { ScenePage } from "@/components/learn/lunar/ScenePage";
+import { PanchangaBody } from "@/components/learn/lunar/PanchangaBody";
 import { SCENE_PAGES } from "@/lib/learn/scene-pages";
 import { MERGED_BY_SLUG, type MergedPage } from "./merged-pages";
 import { useLocale } from "@/i18n/locale";
@@ -134,6 +135,7 @@ function contentForSlug(slug: string): () => React.ReactNode {
   if (merged && slug === "sankranti") return () => <SankrantiBody page={merged} />;
   if (merged && slug === "year-begins-baisakh") return () => <BaisakhBody page={merged} />;
   if (merged && slug === "lunar-month") return () => <LunarMonthBody page={merged} />;
+  if (merged && slug === "what-is-panchang") return () => <PanchangaBody page={merged} />;
   const kind = SCENE_PAGES[slug];
   if (kind) return () => <ScenePage slug={slug} merged={merged} kind={kind} />;
   if (merged) return () => <MergedBody page={merged} />;

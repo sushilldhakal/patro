@@ -104,7 +104,7 @@ function SolarControls({ k }: { stage: number; k: LessonKit }) {
 }
 
 /** Tithi, nakshatra (and pada), yoga and karana at the scene's time, each with when it ends. */
-function PanchangaNow({ k }: { k: LessonKit }) {
+export function PanchangaNow({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const ms = usePoll(() => Math.floor(k.simRef.current.timeMs / 60000) * 60000);
   const p = useMemo(() => safe(() => panchangaAt(ms)), [ms]);

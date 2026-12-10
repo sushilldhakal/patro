@@ -59,7 +59,25 @@ export const SCENE_LOOK = {
   ],
 };
 
+/** /learn/what-is-panchang: the five limbs on one page, each shown in the scene in turn. */
+export const PANCHANGA_INTRO = b(
+  "पञ्चाङ्गका पाँचै अङ्ग एउटै आकाशबाट आउँछन्। तलको त्रिआयामिक दृश्यमा पृथ्वीसँगै चन्द्र घुम्छ; पढ्दै जाँदा दृश्यले त्यही अङ्ग देखाउँछ — तिथि (सूर्य–चन्द्र कोण, १२°), करण (आधा तिथि, ६°), नक्षत्र (चन्द्र ताराबीच, १३°२०′), योग (सूर्य र चन्द्र जोड, १३°२०′) र वार (पृथ्वीको घुमाइ, सूर्योदयदेखि सूर्योदय)। हरेक अंक गणना गरिएको हो।",
+  "All five limbs of the panchanga come from one sky. In the 3D view below the Moon circles the Earth as it orbits; as you read, the view shows that limb — tithi (the Sun–Moon angle, 12°), karana (half a tithi, 6°), nakshatra (the Moon among the stars, 13°20′), yoga (the Sun and Moon added, 13°20′) and vāra (the Earth's turning, sunrise to sunrise). Every figure is computed.",
+);
+export const PANCHANGA_LOOK = {
+  all: [b("पाँचै घेरा सँगै: भित्र तिथि र करण, बीचमा नक्षत्र, बाहिर योग।", "All the dials together: tithi and karana inside, the nakshatras in the middle, the yogas outside.")],
+  tithi: [b("भित्री घेराका ३० खण्ड तिथि; गुलाबी चाप सूर्य–चन्द्र कोण, उज्यालो खण्ड अहिलेको तिथि।", "The inner dial's 30 segments are the tithis; the pink arc is the Sun–Moon angle, the lit segment the tithi now.")],
+  nak: [b("बीचको घेरा ताराबीच स्थिर २७ नक्षत्र; उज्यालो खण्डमा चन्द्र छ।", "The middle dial is the 27 nakshatras, fixed among the stars; the Moon is in the lit one.")],
+  yoga: [b("बाहिरी घेरामा सूर्य र चन्द्रका निरयन देशान्तर जोडिएको बिन्दु; त्यो पर्ने खण्ड अहिलेको योग।", "On the outer dial, the point where the Sun's and Moon's sidereal longitudes add up; the segment it falls in is the yoga now.")],
+  karana: [b("तिथिको हरेक खण्ड दुई भागमा — ६° का ६० करण; उज्यालो सानो खण्ड अहिलेको करण।", "Each tithi segment split in two — 60 karanas of 6°; the small lit segment is the karana now.")],
+  vara: [b("घडी एक घण्टा प्रति सेकेन्डमा: पृथ्वी घुम्छ, र हरेक सूर्योदयमा नयाँ वार सुरु हुन्छ।", "The clock runs an hour a second: the Earth turns, and each sunrise begins a new vāra.")],
+};
+
 export const LUNAR_UI = {
+  vara: b("वार", "Vāra"),
+  dayLord: b("दिनको स्वामी", "Lord of the day"),
+  varaNote: b("पञ्चाङ्गको वार सूर्योदयमा फेरिन्छ; यहाँ नेपाल समयको मितिको वार देखाइएको छ।", "The panchanga's vāra turns at sunrise; this shows the weekday of the Nepal-time date."),
+  yogaSum: b("सूर्य + चन्द्र", "Sun + Moon"),
   panchangaNow: b("अहिलेको पञ्चाङ्ग (दृश्यको समयमा)", "The panchanga now (at the scene's time)"),
   yoga: b("योग", "Yoga"),
   karana: b("करण", "Karana"),

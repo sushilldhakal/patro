@@ -185,13 +185,14 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
             <ChevronRight className="size-4" />
           </button>
         </div>
-        <div className="ml-auto hidden gap-1 xl:flex" aria-hidden>
+        {/* Long pages (more than a dozen lessons) skip the dots: they would crowd out the lesson title. */}
+        <div className={cn("ml-auto hidden gap-1", stageTitles.length <= 12 && "xl:flex")} aria-hidden>
           {stageTitles.map((_, i) => (
             <span key={i} className={cn("h-1.5 w-5 rounded-full transition-colors", i <= stageIdx ? "bg-[var(--tm-amber)]" : "bg-white/20")} />
           ))}
         </div>
         {/* Full screen and zoom sit up here so the bottom bar always fits on one row. */}
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 xl:ml-0">
+        <div className={cn("ml-auto flex shrink-0 items-center gap-1.5", stageTitles.length <= 12 && "xl:ml-0")}>
           <div className={cn(GLASS, "flex items-center rounded-full p-0.5")}>
             <button type="button" className={BTN} onClick={toggleFullscreen} aria-label={pick(fullscreen ? SPHERE_UI.exitFullscreen : SPHERE_UI.fullscreen)} title={pick(fullscreen ? SPHERE_UI.exitFullscreen : SPHERE_UI.fullscreen)}>
               {fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
