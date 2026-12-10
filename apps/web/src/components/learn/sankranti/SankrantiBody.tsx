@@ -88,6 +88,15 @@ export type SankLesson = {
   /** The lesson a timeline event scrolls to. */
   sectionOf: (e: TimelineEvent) => number;
   Controls: (props: { stage: number; k: LessonKit }) => ReactNode;
+  /** No sidereal/tropical switch over the canvas (the page draws neither ring). */
+  noScales?: boolean;
+  /** Lessons where the camera rides beside the Earth. */
+  ride?: readonly number[];
+  /** The page's own parts over the shared scene, its labels, its readout over the canvas and the strip above the lessons (instead of the solar ones). */
+  Space?: (p: { sim: SimRef; registry: LabelRegistry; glow: THREE.Texture }) => ReactNode;
+  Labels?: (p: { label: LabelFn; k: LessonKit }) => ReactNode;
+  Hud?: (p: { k: LessonKit }) => ReactNode;
+  Top?: (p: { k: LessonKit }) => ReactNode;
 };
 
 function sectionsOf(page: MergedPage): Section[] {
@@ -147,7 +156,7 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
     return s;
   });
   const simRef = useRef(initial);
-  const year = useRef<YearState>(newYearState(initial.timeMs));
+  const year = useRef<YearState>({ ...newYearState(initial.timeMs), follow: lesson.ride?.includes(initial.stage) ?? false });
   const [initialSk] = useState(() => newSankState(safe(() => sunState(initial.timeMs, "lahiri").rashi) ?? 0));
   const skRef = useRef<SankState>(initialSk);
   const frame = useRef<SphereFrame>({ gmst: 0, lst: 0, eps: 23.44, sunLon: 0, ayanamsha: 24, asc: null });
@@ -175,6 +184,7 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
     Object.assign(skRef.current, { offsets: lesson.stageOffsets[stage] ?? [], ...(rashi === undefined ? {} : { rashi }) });
     setSkState({ ...skRef.current });
     const both = lesson.both.includes(stage);
+    year.current.follow = lesson.ride?.includes(stage) ?? false;
     Object.assign(s, { stage, space: true, cameraToken: s.cameraToken + 1, layers: { ...s.layers, equinox: both, stellar: true } });
     setUi(uiOf(s));
   };
@@ -213,9 +223,15 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
     <>
       <YearParts sim={simRef} year={year} frame={frame} registry={registry} glow={glow} />
       <SankParts sim={simRef} sk={skRef} registry={registry} glow={glow} />
+      {lesson.Space ? <lesson.Space sim={simRef} registry={registry} glow={glow} /> : null}
     </>
   );
-  const labels = (label: LabelFn) => <SankLabels label={label} simRef={simRef} skRef={skRef} {...base} />;
+  const labels = (label: LabelFn) => (
+    <>
+      <SankLabels label={label} simRef={simRef} skRef={skRef} {...base} />
+      {lesson.Labels ? <lesson.Labels label={label} k={kit} /> : null}
+    </>
+  );
   const titles = sections.map((s) => lesson.titles[s.stage]!);
   const seeAlso: ArticleData = useMemo(() => {
     const own = new Set(page.parts.map((p) => p.slug));
@@ -244,9 +260,9 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
               speeds={SANK_SPEEDS}
               space={space}
               labels={labels}
-              hud={<SankHud simRef={simRef} skRef={skRef} speed={ui.playing ? ui.speed : 0} {...base} />}
+              hud={lesson.Hud ? <lesson.Hud k={kit} /> : <SankHud simRef={simRef} skRef={skRef} speed={ui.playing ? ui.speed : 0} {...base} />}
               viewToggle={
-                <div className={S.toolGroup}>
+                lesson.noScales ? <></> : <div className={S.toolGroup}>
                   {SCALE_OPTIONS.map((o) => (
                     <button key={o.v} type="button" aria-pressed={scales === o.v} onClick={() => setScales(o.v)} className={cn(S.toolBtn, scales === o.v ? S.toolOn : S.toolOff)}>
                       {pick(o.label)}
@@ -263,7 +279,7 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
 
       <div ref={textCol} className={S.textCol}>
         <p className={S.intro}>{pick(lesson.intro)}</p>
-        <AnnualTimeline simRef={simRef} sk={skRef} onEvent={onEvent} {...base} />
+        {lesson.Top ? <lesson.Top k={kit} /> : <AnnualTimeline simRef={simRef} sk={skRef} onEvent={onEvent} {...base} />}
         <nav className={cn(tmChapterNav, "mt-6")} aria-label={pick(U.onPage)}>
           <span className={tmChapterNavLabel}>{pick(U.onPage)}</span>
           <ol>
@@ -317,10 +333,10 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
   );
 }
 
-type SimRef = { current: ReturnType<typeof newSphereSim> };
+export type SimRef = { current: ReturnType<typeof newSphereSim> };
 type SkRef = { current: SankState };
 type D = (v: string | number) => string;
-type Base = { pick: Pick; digits: D; ne: boolean };
+export type Base = { pick: Pick; digits: D; ne: boolean };
 
 /* ── The sankranti page's lessons ──────────────────────────────────── */
 
