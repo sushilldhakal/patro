@@ -98,7 +98,12 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   );
 }
 
-export function MoonLabStudy({ page }: { page?: LabPage }) {
+/**
+ * `side`: the lab fills a sticky column beside the page's text, and its info panel goes to `infoSlot`
+ * (an element in the text column) so the scene keeps the column's full height;
+ * `stepRequest`: the part the reader has scrolled to, played when it changes.
+ */
+export function MoonLabStudy({ page, side = false, stepRequest, infoSlot }: { page?: LabPage; side?: boolean; stepRequest?: number; infoSlot?: HTMLElement | null }) {
   const { t } = useTranslation();
   const lang = useLanguage();
   const pick = (b: { ne: string; en: string }) => (lang === "ne" ? b.ne : b.en);
@@ -180,6 +185,12 @@ export function MoonLabStudy({ page }: { page?: LabPage }) {
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (stepRequest !== undefined && stepRequest !== stepIdxRef.current) startStep(stepRequest);
+    // Only when the reader scrolls to another part.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepRequest]);
 
   const [resetToken, setResetToken] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -468,6 +479,14 @@ export function MoonLabStudy({ page }: { page?: LabPage }) {
     </div>
   );
 
+  if (!fullscreen && side) {
+    return (
+      <>
+        <div className="h-full overflow-hidden rounded-2xl border border-[var(--tm-border)]">{body}</div>
+        {infoSlot ? createPortal(<LabInfoPanel state={state} sim={ui} rashiNames={rashiNames} nakshatraNames={nakshatraNames} />, infoSlot) : null}
+      </>
+    );
+  }
   if (!fullscreen) {
     return (
       <div className="mt-5">

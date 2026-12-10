@@ -5,6 +5,8 @@ export const sphereClasses = {
   progressTrack: "absolute inset-x-3 top-0 z-10 h-0.5 overflow-hidden rounded-full bg-white/10 lg:top-[-6px]",
   progressBar: "h-full w-0 bg-[var(--tm-amber)] transition-[width] duration-150",
   textCol: "min-w-0 space-y-10 pt-6 lg:order-1 lg:pt-0",
+  /** The Sun–Earth–Moon lab as a sticky column beside a page's text (desktop only; phones keep it above the text). */
+  labStageCol: "sticky top-20 order-2 h-[calc(100svh-6.5rem)]",
   intro: "text-base leading-relaxed text-[var(--tm-ink-dim)]",
   section: "scroll-mt-[calc(46svh+5rem)] border-t border-[var(--tm-border)] pt-8 first-of-type:border-t-0 lg:scroll-mt-24",
   number: "mr-2 font-num text-[var(--tm-amber)]",

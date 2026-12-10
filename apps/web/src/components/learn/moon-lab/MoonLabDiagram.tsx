@@ -11,12 +11,12 @@ import { importWithRetry } from "@/lib/lazy-route";
 
 const Study = lazy(() => importWithRetry(() => import("./MoonLabStudy")).then((m) => ({ default: m.MoonLabStudy })));
 
-function Placeholder() {
+function Placeholder({ side }: { side?: boolean }) {
   const { t } = useTranslation();
   return (
     <div
-      className="mt-5 grid place-items-center rounded-2xl border border-[var(--tm-border)] bg-[color-mix(in_srgb,var(--tm-teal)_6%,transparent)] text-sm text-[var(--tm-ink-faint)]"
-      style={{ height: "clamp(520px, 76vh, 800px)" }}
+      className={`${side ? "" : "mt-5 "}grid place-items-center rounded-2xl border border-[var(--tm-border)] bg-[color-mix(in_srgb,var(--tm-teal)_6%,transparent)] text-sm text-[var(--tm-ink-faint)]`}
+      style={{ height: side ? "100%" : "clamp(520px, 76vh, 800px)" }}
     >
       {t("learn.diagrams.scene_loading")}
     </div>
@@ -26,17 +26,17 @@ function Placeholder() {
 const noopSubscribe = () => () => {};
 
 /** With `page`, the lab plays that Learn page's parts; without, it is the free lab. */
-export function MoonLabDiagram({ page }: { page?: LabPage }) {
+export function MoonLabDiagram({ page, side, stepRequest, infoSlot }: { page?: LabPage; side?: boolean; stepRequest?: number; infoSlot?: HTMLElement | null }) {
   const mounted = useSyncExternalStore(
     noopSubscribe,
     () => true,
     () => false,
   );
-  if (!mounted) return <Placeholder />;
+  if (!mounted) return <Placeholder side={side} />;
   return (
     <SceneBoundary>
-      <Suspense fallback={<Placeholder />}>
-        <Study page={page} />
+      <Suspense fallback={<Placeholder side={side} />}>
+        <Study page={page} side={side} stepRequest={stepRequest} infoSlot={infoSlot} />
       </Suspense>
     </SceneBoundary>
   );

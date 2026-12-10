@@ -3,6 +3,7 @@ import { useLearnArticle } from "@vedic-patro/features/learn";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { DayPlaygroundDiagram } from "@/components/learn/DayPlaygroundDiagram";
 import { MoonLabDiagram } from "@/components/learn/moon-lab/MoonLabDiagram";
+import { LabSideLayout } from "@/components/learn/moon-lab/LabSideLayout";
 import { labPageFor } from "@vedic-patro/domain/learn/lab-scenes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { useRouteLoading } from "@/lib/route-loading";
@@ -66,13 +67,20 @@ export function LearnArticle() {
           {/* The playground sits above the prose: a topic you can watch should
               be met before the words. Keyed by slug so another topic remounts
               it on its own opening state. */}
-          {labPage ? (
-            <MoonLabDiagram key={topic.slug} page={labPage} />
-          ) : article.playground && !ownScene ? (
-            <DayPlaygroundDiagram key={topic.slug} slug={topic.slug} config={article.playground} />
-          ) : null}
-
-          {Content ? <Content /> : null}
+          {labPage && Content ? (
+            <LabSideLayout key={topic.slug} page={labPage}>
+              <Content />
+            </LabSideLayout>
+          ) : (
+            <>
+              {labPage ? (
+                <MoonLabDiagram key={topic.slug} page={labPage} />
+              ) : article.playground && !ownScene ? (
+                <DayPlaygroundDiagram key={topic.slug} slug={topic.slug} config={article.playground} />
+              ) : null}
+              {Content ? <Content /> : null}
+            </>
+          )}
 
           <nav className={cn(learnPageClasses.navRow, "mt-12")}>
             {prev ? (
