@@ -699,7 +699,7 @@ function BodyReadout({ simRef, rot, pick, digits, lang }: { simRef: SimRef; rot:
 
 function MotionCompare({ motion, onPick, pick }: { motion: RotState["motion"]; onPick: (m: RotState["motion"]) => void; pick: Pick }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3">
       {(["daily", "stars"] as const).map((m) => (
         <button key={m} type="button" aria-pressed={motion === m} onClick={() => onPick(m)} className={cn(S.motionCard, motion === m ? S.motionOn : S.motionOff)}>
           <span className="block text-sm font-semibold text-[var(--tm-ink)]">

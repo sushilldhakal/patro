@@ -313,7 +313,7 @@ function AnchorCompare({ k }: { k: LessonKit }) {
     <div className="space-y-3">
       <div className={S.readLabel}>{pick(B.anchorTitle)}</div>
       <EpochYear k={k} year={year} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3">
         <div className={S.readGrid}>
           <div className={S.cardTitle}>{pick(B.anchorStars)}</div>
           <Read label={pick(B.baisakh1)} value={adAt(r.meshaMs, k.base)} />

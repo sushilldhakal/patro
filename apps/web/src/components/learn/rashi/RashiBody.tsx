@@ -512,7 +512,7 @@ function UsePanel({ use, onPick, simRef, rsRef, zodiac, pick, digits }: { use: R
   const cur = RASHI_USES.find((u) => u.key === use)!;
   return (
     <div className="space-y-3">
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2">
         {RASHI_USES.map((u) => (
           <button key={u.key} type="button" aria-pressed={use === u.key} onClick={() => onPick(u.key)} className={cn(S.motionCard, use === u.key ? S.motionOn : S.motionOff)}>
             <span className="block text-sm font-semibold text-[var(--tm-ink)]">
@@ -639,7 +639,7 @@ function Classify({ rs, setRs, pick }: { rs: RashiState; setRs: (p: Partial<Rash
   return (
     <div className="space-y-4">
       <div className={S.readLabel}>{pick(RASHI_UI.qualities)}</div>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2">
         {QUALITIES.map((q) => {
           const on = g.kind === "quality" && g.q === q;
           return (
@@ -656,7 +656,7 @@ function Classify({ rs, setRs, pick }: { rs: RashiState; setRs: (p: Partial<Rash
       {g.kind === "quality" ? <p className={S.prose}>{pick(QUALITY_NOTES[g.q])}</p> : null}
 
       <p className="text-sm font-semibold text-[var(--tm-ink)]">{pick(RASHI_UI.elements)}</p>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2">
         {ELEMENTS.map((e) => {
           const on = g.kind === "element" && g.e === e;
           return (

@@ -261,7 +261,7 @@ export function YearSlider({ year, onYear, pick, digits }: Base & { year: number
 export function SystemCards({ value, onPick, ms, pick, digits }: Base & { value: AyanSystem; onPick: (m: AyanSystem) => void; ms: number }) {
   const rows = compareSystems(new Date(ms));
   return (
-    <div className="grid gap-2 sm:grid-cols-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2">
       {rows.map((r) => (
         <button key={r.mode} type="button" aria-pressed={value === r.mode} onClick={() => onPick(r.mode)} className={cn(S.motionCard, value === r.mode ? S.motionOn : S.motionOff)}>
           <span className="block text-sm font-semibold text-[var(--tm-ink)]">{pick(SYSTEM_INFO[r.mode].name)}</span>

@@ -57,7 +57,7 @@ export const tmFcard = cn(
 );
 
 export const tmKeys =
-  "mt-5 grid grid-cols-1 phone:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5";
+  "mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3.5";
 
 export const tmKey = cn(
   tmCardBase,
@@ -118,7 +118,7 @@ export const tmCalc = cn(
  * page is filled and a narrow one simply stacks them.
  */
 export const tmCases =
-  "mt-5 grid grid-cols-1 phone:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 items-stretch gap-3.5";
+  "mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-stretch gap-3.5";
 
 /** One calculation inside `tmCases` — the grid owns the spacing, so no top margin. */
 export const tmCalcCase = cn(tmCalc, "mt-0 h-full");
@@ -156,7 +156,7 @@ export const tmCalcResult =
  */
 export const tmChapterNav = cn(
   "mb-10 rounded-[14px] border border-[var(--tm-border)] bg-[var(--tm-card)] px-5 py-4",
-  "[&_ol]:m-0 [&_ol]:grid [&_ol]:list-none [&_ol]:gap-x-6 [&_ol]:gap-y-1.5 [&_ol]:p-0 sm:[&_ol]:grid-cols-2",
+  "[&_ol]:m-0 [&_ol]:grid [&_ol]:list-none [&_ol]:gap-x-6 [&_ol]:gap-y-1.5 [&_ol]:p-0 [&_ol]:grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))]",
   "[&_a]:flex [&_a]:items-baseline [&_a]:gap-2 [&_a]:text-sm [&_a]:text-[var(--tm-ink-dim)] [&_a]:no-underline",
   "[&_a:hover]:text-[var(--tm-ink)]",
   "[&_a>span]:font-num [&_a>span]:text-diagram-sm [&_a>span]:font-semibold [&_a>span]:text-[var(--tm-amber)]",
@@ -180,7 +180,7 @@ export const tmListMarker =
 
 /** "See also" strip at the foot of an article. */
 export const tmSeeAlso =
-  "mt-12 grid gap-2.5 border-t border-[var(--tm-border)] pt-6 sm:grid-cols-2";
+  "mt-12 grid gap-2.5 border-t border-[var(--tm-border)] pt-6 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]";
 
 export const tmSeeAlsoItem =
   "group flex items-center gap-2.5 rounded-xl border border-[var(--tm-border)] bg-[var(--tm-card)] px-4 py-3 text-sm font-semibold text-[var(--tm-ink)] transition-colors hover:border-[var(--tm-teal)]";
@@ -263,7 +263,7 @@ export const learnStatPill =
 export const edControls = "flex flex-col items-stretch gap-3.5 px-3.5 pb-1.5";
 
 export const edReadout =
-  "grid w-full grid-cols-2 items-start gap-x-[18px] gap-y-2.5 max-[720px]:gap-4 min-[560px]:grid-cols-4";
+  "grid w-full grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] items-start gap-x-[18px] gap-y-2.5";
 
 export const edRo = "flex min-w-0 flex-col gap-0.5";
 

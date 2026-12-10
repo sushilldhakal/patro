@@ -628,7 +628,7 @@ function ThreeYears({ simRef, pick, digits, ne, onSeek }: Common & { ne: boolean
     { title: U.calendarYear, meta: U.calendarMeta, go: U.calendarGo, color: C.surya },
   ];
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
       {cards.map((c, k) => (
         <button key={k} type="button" onClick={() => go(k)} className={cn(S.motionCard, arrived?.k === k ? S.motionOn : S.motionOff)} style={{ borderColor: arrived?.k === k ? c.color : undefined }}>
           <span className="block text-sm font-semibold" style={{ color: c.color }}>
@@ -878,7 +878,7 @@ function SuryaReadout({ year, pick, digits }: Common) {
         <Read label={pick(U.ssAyana)} value={digits(formatDms(chalana, false))} />
         <Read label={pick(U.tropMinusSs)} value={digits(formatDms(realGap))} />
       </div>
-      <div className="grid grid-cols-3 gap-2 text-center">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-2 text-center">
         {[
           { l: U.tropicalYear, v: tropicalYearDays(centuriesOf(d)), c: C.sayana },
           { l: U.siderealYear, v: SIDEREAL_YEAR_DAYS, c: C.nirayana },
@@ -935,7 +935,7 @@ function BikramSambat({ pick, digits, ne, onSeek }: Common & { ne: boolean; onSe
   const hours = (data.lahiri - mesha) / 3600000;
   return (
     <div className="space-y-4">
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2">
         {BS_LAYERS.map((l, i) => (
           <div key={i} className={S.whyCard}>
             <h4>{pick(l.title)}</h4>
@@ -1058,7 +1058,7 @@ function WhichCorrect({ pick }: { pick: Pick }) {
           <p className="text-sm text-[var(--tm-ink)]">{pick(U.nirayanaBest)}</p>
         </div>
       </div>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2">
         {YEAR_PROS.map((p, i) => (
           <div key={i} className={S.whyCard} style={{ borderColor: p.tone === "sayana" ? C.sayana : C.nirayana }}>
             <h4>

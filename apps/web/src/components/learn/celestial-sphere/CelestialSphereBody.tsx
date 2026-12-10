@@ -478,7 +478,7 @@ function LagnaPanel({
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
         <label className={S.field}>
           {pick(SPHERE_UI.latitude)}: {digits(formatDms(ui.lat))}
           <input type="range" min={-90} max={90} step={0.1} value={ui.lat} onChange={(e) => set({ lat: Number(e.target.value) })} />
