@@ -198,7 +198,7 @@ export function SankLessonScreen({ page, lesson, header, footer }: { page: Merge
   const seeAlso: ArticleData = useMemo(() => {
     const own = new Set(page.parts.map((p) => p.slug));
     const slugs = [...new Set(page.parts.flatMap((p) => DATA_ARTICLES[p.slug]?.seeAlso ?? []))].filter((s) => !own.has(s));
-    return { slug: page.slug, seeAlso: slugs, sections: [] } as unknown as ArticleData;
+    return { slug: page.slug, seeAlso: slugs, sections: [] } as ArticleData;
   }, [page]);
   const [sourcesOpen, setSourcesOpen] = useState(false);
 
