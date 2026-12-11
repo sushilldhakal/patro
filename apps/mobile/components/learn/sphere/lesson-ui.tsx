@@ -6,12 +6,14 @@
  */
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
+import Slider from "@react-native-community/slider";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { illustration, withAlpha } from "@vedic-patro/design-tokens";
 import type { Pick } from "@vedic-patro/ui/sphere3d/sim/text";
 import { SANK_UI } from "@vedic-patro/domain/learn/sankranti-lab-copy";
 import { Text } from "@/components/ui/Text";
 import { nepaliTextStyle } from "@/lib/nepali-text";
+import { useThemeColors } from "@/lib/theme-context";
 
 const NE = nepaliTextStyle();
 
@@ -42,14 +44,17 @@ export function Small({ children, className }: { children: ReactNode; className?
   );
 }
 
-export function Chip({ label, on = false, onPress, className }: { label: string; on?: boolean; onPress: () => void; className?: string }) {
+/** `dot`: a colour swatch before the label (a planet's or a class's colour). */
+export function Chip({ label, on = false, onPress, className, dot, disabled }: { label: string; on?: boolean; onPress: () => void; className?: string; dot?: string; disabled?: boolean }) {
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ selected: on }}
-      className={cn("rounded-full border px-3 py-1.5 active:opacity-70", on ? "border-transparent bg-secondary" : "border-border", className)}
+      accessibilityState={{ selected: on, disabled }}
+      className={cn("flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 active:opacity-70", on ? "border-transparent bg-secondary" : "border-border", disabled && "opacity-50", className)}
     >
+      {dot ? <View className="size-2 rounded-full" style={{ backgroundColor: dot }} /> : null}
       <Text className={cn("text-xs font-medium", on ? "text-secondary-foreground" : "text-muted-foreground")} style={NE}>
         {label}
       </Text>
@@ -168,6 +173,42 @@ export function Hud({ title, extra, cells }: { title: string; extra?: string; ce
           </View>
         ))}
       </View>
+    </View>
+  );
+}
+
+/** A labelled slider (the website's `<input type="range">`); `onChange` fires while dragging. */
+export function Range({ label, value, min, max, step, onChange, onDone }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; onDone?: (v: number) => void }) {
+  const colors = useThemeColors();
+  return (
+    <View>
+      <Text className="text-xs text-muted-foreground" style={NE}>
+        {label}
+      </Text>
+      <Slider
+        minimumValue={min}
+        maximumValue={max}
+        step={step}
+        value={value}
+        onValueChange={onChange}
+        onSlidingComplete={onDone}
+        minimumTrackTintColor={illustration.amber70}
+        maximumTrackTintColor={colors.border}
+        thumbTintColor={illustration.amber70}
+        accessibilityLabel={label}
+      />
+    </View>
+  );
+}
+
+/** A coloured dot and its name (a legend entry). */
+export function Legend({ color, label }: { color: string; label: string }) {
+  return (
+    <View className="flex-row items-center gap-1.5">
+      <View className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
+      <Text className="text-xs text-muted-foreground" style={NE}>
+        {label}
+      </Text>
     </View>
   );
 }
