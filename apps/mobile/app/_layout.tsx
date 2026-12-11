@@ -96,7 +96,9 @@ export const unstable_settings = { anchor: "(tabs)" };
  * stays off. No personal data is attached.
  */
 const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
-const sentryNavigation = Sentry.reactNavigationIntegration({ enableTimeToInitialDisplay: true });
+// Time-to-initial-display is off: its async RNSentry.getNewScreenTimeToDisplay call crashed the JS
+// thread with EXC_BAD_ACCESS in RuntimeScheduler on iOS 27 (PATRO-1K). Screen-load timing is not worth a crash.
+const sentryNavigation = Sentry.reactNavigationIntegration();
 Sentry.init({
   dsn: SENTRY_DSN,
   enabled: Boolean(SENTRY_DSN) && !__DEV__ && Platform.OS !== "web",
