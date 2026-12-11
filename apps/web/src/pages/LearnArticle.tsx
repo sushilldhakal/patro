@@ -3,7 +3,7 @@ import { useLearnArticle } from "@vedic-patro/features/learn";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { DayPlaygroundDiagram } from "@/components/learn/DayPlaygroundDiagram";
 import { MoonLabDiagram } from "@/components/learn/moon-lab/MoonLabDiagram";
-import { SCENE_PAGES } from "@/lib/learn/scene-pages";
+import { SCENE_PAGES } from "@vedic-patro/ui/sphere3d/sim/scene-pages";
 import { LabSideLayout } from "@/components/learn/moon-lab/LabSideLayout";
 import { labPageFor } from "@vedic-patro/domain/learn/lab-scenes";
 import { cn } from "@vedic-patro/design-tokens/cn";

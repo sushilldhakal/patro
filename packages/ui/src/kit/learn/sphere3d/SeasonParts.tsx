@@ -6,18 +6,18 @@
  * and the observer's circle of latitude. Shown while `sim.space` is on.
  */
 import { useMemo, useRef, type MutableRefObject } from "react";
-import { useFrame, useLoader } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { illustration, midnight } from "@vedic-patro/design-tokens";
 import { equatorialVec, type Vec3 } from "@vedic-patro/domain/learn/celestial-sphere";
 import { SUNRISE_ALTITUDE, TROPICAL_YEAR_DAYS, apsides, seasonEvents, type SeasonEvent } from "@vedic-patro/domain/learn/seasons";
-import { ATMOSPHERE_FRAG, ATMOSPHERE_VERT } from "../moon-lab/LabBodies";
-import { LAB_TEXTURES } from "../moon-lab/lab-sim";
-import { Anchor, Dot, Fade, GLine } from "../celestial-sphere/SphereScene";
-import { sample, setLine, shows, useDisposable } from "../celestial-sphere/sphere-kit";
-import { SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "../celestial-sphere/sphere-sim";
-import { AU_UNITS, SUN_RADIUS, earthAt, earthLongitude, type SeasonState } from "./season-sim";
+import { ATMOSPHERE_FRAG, ATMOSPHERE_VERT } from "./sim/atmosphere";
+import { useSphereTextures } from "./sim/textures";
+import { Anchor, Dot, Fade, GLine } from "./SphereScene";
+import { sample, setLine, shows, useDisposable } from "./sim/sphere-kit";
+import { SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "./sim/sphere-sim";
+import { AU_UNITS, SUN_RADIUS, earthAt, earthLongitude, type SeasonState } from "./sim/season-sim";
 
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
@@ -341,7 +341,7 @@ function Earth({ sim, season, frame, registry, glow, map, clouds }: Props & { ma
 }
 
 export function SeasonParts(props: Props) {
-  const [sunMap, map, clouds] = useLoader(THREE.TextureLoader, [LAB_TEXTURES[0]!, LAB_TEXTURES[1]!, LAB_TEXTURES[2]!]) as [THREE.Texture, THREE.Texture, THREE.Texture];
+  const [sunMap, map, clouds] = useSphereTextures(["sun", "earth", "earthclouds"]) as [THREE.Texture, THREE.Texture, THREE.Texture];
   const root = useRef<THREE.Group>(null);
   useFrame(() => {
     if (root.current) root.current.visible = props.sim.current.space;

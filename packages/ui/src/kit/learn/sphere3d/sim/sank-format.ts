@@ -4,9 +4,9 @@ import { BS_MONTHS_NE, BS_MONTH_NAMES } from "@vedic-patro/domain/calendar/bs-ca
 import { bsMonthOfRashi, bsYearOfMesha, nepalTzMin, sankrantiYear, splitDuration, type SankSystem } from "@vedic-patro/domain/learn/sankranti-lab";
 import { SANK_UI as U, SOLAR_MONTHS } from "@vedic-patro/domain/learn/sankranti-lab-copy";
 import { RASHIS } from "@vedic-patro/domain/learn/rashi-zodiac";
-import type { Digits, Pick } from "../celestial-sphere/CelestialSphereBody";
-import { calDate, localParts, usePoll } from "../celestial-sphere/use-sphere";
-import type { SphereSim } from "../celestial-sphere/sphere-sim";
+import type { Digits, Pick } from "./text";
+import { calDate, localParts, usePoll } from "./use-sphere";
+import type { SphereSim } from "./sphere-sim";
 import type { SankState } from "./sank-sim";
 
 export type SimRef = MutableRefObject<SphereSim>;

@@ -8,7 +8,7 @@
 import { sunLongitude } from "@vedic-patro/domain/learn/celestial-sphere";
 import { sunDistanceAU } from "@vedic-patro/domain/learn/seasons";
 import type { SeasonStage } from "@vedic-patro/domain/learn/seasons-copy";
-import type { SphereBook, SphereSim } from "../celestial-sphere/sphere-sim";
+import type { SphereBook, SphereSim } from "./sphere-sim";
 
 const DEG = Math.PI / 180;
 

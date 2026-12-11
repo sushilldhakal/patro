@@ -27,13 +27,13 @@ import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { ArticleBody } from "@/lib/learn/article-render";
 import { Read, type Pick } from "../celestial-sphere/CelestialSphereBody";
-import { newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey } from "../celestial-sphere/sphere-sim";
+import { newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { uiOf, usePoll, useScrollStage, type SphereUi } from "../celestial-sphere/use-sphere";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
 import { Toggle } from "../sky-rotation/SkyRotationBody";
-import { YearParts } from "../solar-year/YearParts";
-import { aim, msOfYear, newYearState, yearOfMs, type YearState } from "../solar-year/year-sim";
-import { AyanParts } from "./AyanParts";
+import { YearParts } from "@vedic-patro/ui/sphere3d/YearParts";
+import { aim, msOfYear, newYearState, yearOfMs, type YearState } from "@vedic-patro/ui/sphere3d/sim/year-sim";
+import { AyanParts } from "@vedic-patro/ui/sphere3d/AyanParts";
 import {
   AyanBig,
   BodyChips,
@@ -52,8 +52,8 @@ import {
   WhenControls,
   YearSlider,
 } from "./AyanWidgets";
-import { inRashi, yearText } from "./ayan-format";
-import { AYAN_BOOK, AYAN_COLORS as C, EPOCH_STAGES, FOLLOW_STAGES, REAL_YEARS_PER_S, SPACE_STAGES, TEACH_YEARS_PER_S, liveAyanamsha, newAyanState, type AyanState } from "./ayan-sim";
+import { inRashi, yearText } from "@vedic-patro/ui/sphere3d/sim/ayan-format";
+import { AYAN_BOOK, AYAN_COLORS as C, EPOCH_STAGES, FOLLOW_STAGES, REAL_YEARS_PER_S, SPACE_STAGES, TEACH_YEARS_PER_S, liveAyanamsha, newAyanState, type AyanState } from "@vedic-patro/ui/sphere3d/sim/ayan-sim";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 const noopSubscribe = () => () => {};

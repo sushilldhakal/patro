@@ -8,16 +8,16 @@
  * `sim.space` is on; no part computes astronomy of its own.
  */
 import { useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
-import { useFrame, useLoader } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { obliquityAt, wrap360, type Vec3 } from "@vedic-patro/domain/learn/celestial-sphere";
 import { constellationSpans } from "@vedic-patro/domain/learn/sky-rotation";
 import { SIDEREAL_YEAR_DAYS, centuriesOf, precessionDeg } from "@vedic-patro/domain/learn/solar-year";
-import { LAB_TEXTURES } from "../moon-lab/lab-sim";
-import { Anchor, Dot, Fade, GLine } from "../celestial-sphere/SphereScene";
-import { sample, setLine, shows } from "../celestial-sphere/sphere-kit";
-import type { LabelRegistry, SphereFrame, SphereLayerKey, SphereSim } from "../celestial-sphere/sphere-sim";
+import { useSphereTextures } from "./sim/textures";
+import { Anchor, Dot, Fade, GLine } from "./SphereScene";
+import { sample, setLine, shows } from "./sim/sphere-kit";
+import type { LabelRegistry, SphereFrame, SphereLayerKey, SphereSim } from "./sim/sphere-sim";
 import {
   AU,
   DAY,
@@ -35,7 +35,7 @@ import {
   suryaZeroAngle,
   worldAt,
   type YearState,
-} from "./year-sim";
+} from "./sim/year-sim";
 
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
@@ -431,7 +431,7 @@ function Earth({ sim, year, frame, registry, glow, map }: Props & { map: THREE.T
 /* ── The whole scene ───────────────────────────────────────────────── */
 
 export function YearParts(props: Props) {
-  const [sunMap, map] = useLoader(THREE.TextureLoader, [LAB_TEXTURES[0]!, LAB_TEXTURES[1]!]) as [THREE.Texture, THREE.Texture];
+  const [sunMap, map] = useSphereTextures(["sun", "earth"]) as [THREE.Texture, THREE.Texture];
   const root = useRef<THREE.Group>(null);
   const once = useRef(false);
   useFrame(() => {

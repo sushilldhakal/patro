@@ -17,15 +17,16 @@ import { LUNAR_UI as L, SCENE_INTRO, SCENE_LOOK } from "@vedic-patro/domain/lear
 import { KARANA_NAMES, KARANA_NAMES_NE, NAKSHATRA_NAMES, NAKSHATRA_NAMES_NE, TITHI_NAMES, TITHI_NAMES_NE, YOGA_NAMES, YOGA_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { sphereClasses as S } from "@vedic-patro/design-tokens/classes/sphere-classes";
 import { Read } from "../celestial-sphere/CelestialSphereBody";
-import type { SphereBook } from "../celestial-sphere/sphere-sim";
+import type { SphereBook } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { usePoll } from "../celestial-sphere/use-sphere";
-import { fmtNpt, safe } from "../sankranti/sank-format";
+import { fmtNpt, safe } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 import { SankrantiInfo, WhenControls } from "../sankranti/SankWidgets";
 import { SankPage, type LessonKit, type SankLesson } from "../sankranti/SankrantiBody";
 import { KeyTithis, LunarHud, LunarLabels, MonthNames, TithiStrip } from "./LunarMonthBody";
-import { LunarParts } from "./LunarParts";
+import { LunarParts } from "@vedic-patro/ui/sphere3d/LunarParts";
+import type { SceneKind } from "@vedic-patro/ui/sphere3d/sim/scene-pages";
 
-export type SceneKind = "lunar" | "solar";
+export type { SceneKind };
 
 const STAGES = Array.from({ length: 40 }, (_, i) => i + 1);
 const pose = (p: [number, number, number]) => Object.fromEntries(STAGES.map((k) => [k, p])) as Record<number, [number, number, number]>;

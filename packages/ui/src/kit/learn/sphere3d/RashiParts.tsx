@@ -20,10 +20,10 @@ import { SKY_BODIES, ZODIAC_BELT_HALF_WIDTH, bodyAt, constellationSpans, precess
 import { SKY_CULTURE_STARS } from "@vedic-patro/domain/astronomy/sky3d/sky-culture";
 import { GRAHA_COLOR } from "@vedic-patro/domain/astronomy/sky3d/geocentric-model";
 import { RASHIS, degreeInRashi, rashiIndex } from "@vedic-patro/domain/learn/rashi-zodiac";
-import { Anchor, Dot, Fade, GLine } from "../celestial-sphere/SphereScene";
-import { blank, sample, setLine, shows, useDisposable } from "../celestial-sphere/sphere-kit";
-import { R, SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereSim } from "../celestial-sphere/sphere-sim";
-import { CONS_COLOR, LORD_COLOR, ZODIAC_FIGURES, frameZero, groupMembers, liveAyanamsha, sliceColor, spanWidth, sunRashiNow, type RashiState } from "./rashi-sim";
+import { Anchor, Dot, Fade, GLine } from "./SphereScene";
+import { blank, sample, setLine, shows, useDisposable } from "./sim/sphere-kit";
+import { R, SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereSim } from "./sim/sphere-sim";
+import { CONS_COLOR, LORD_COLOR, ZODIAC_FIGURES, frameZero, groupMembers, liveAyanamsha, sliceColor, spanWidth, sunRashiNow, type RashiState } from "./sim/rashi-sim";
 
 const DEG = Math.PI / 180;
 const HALF = ZODIAC_BELT_HALF_WIDTH;

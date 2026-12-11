@@ -7,8 +7,8 @@
  */
 import type { AyanStage } from "@vedic-patro/domain/learn/ayanamsha-lab-copy";
 import { ayanamshaAt, type AyanSystem, type SkyBody } from "@vedic-patro/domain/learn/ayanamsha-lab";
-import type { SphereBook } from "../celestial-sphere/sphere-sim";
-import { YEAR_COLORS } from "../solar-year/year-sim";
+import type { SphereBook } from "./sphere-sim";
+import { YEAR_COLORS } from "./year-sim";
 
 export type AyanState = {
   body: SkyBody;

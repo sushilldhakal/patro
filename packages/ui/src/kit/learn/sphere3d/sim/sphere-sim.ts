@@ -175,8 +175,23 @@ export type SphereFrame = {
   asc: number | null;
 };
 
-/** Label anchors and their DOM elements, joined by id; the scene moves each label every frame. */
-export type LabelRegistry = Map<string, { obj?: THREE.Object3D | null; el?: HTMLElement | null }>;
+/**
+ * Where a label is drawn: each app's text node behind one small interface
+ * (a DOM element on the website, a native view in the app). The scene calls
+ * `place` every frame with the label's opacity and its anchor in canvas pixels.
+ */
+export type LabelSink = {
+  /** The layer switch that hides it (besides the master "labels" switch). */
+  layer?: SphereLayerKey;
+  /** Stays bright on the sphere's far side. */
+  noDim?: boolean;
+  /** Sits above its point instead of centred on it. */
+  lift?: boolean;
+  place: (alpha: number, x: number, y: number) => void;
+};
+
+/** Label anchors and where each is drawn, joined by id; the scene moves each label every frame. */
+export type LabelRegistry = Map<string, { obj?: THREE.Object3D | null; el?: LabelSink | null }>;
 
 /** Radius of the celestial sphere in scene units (the Earth's radius is 1). */
 export const R = 6;

@@ -55,19 +55,28 @@ export function useDisposable<T extends { dispose: () => void }>(make: () => T):
   return value;
 }
 
-export function glowTexture(): THREE.CanvasTexture {
-  const size = 128;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const g = canvas.getContext("2d")!;
-  const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, "white");
-  grad.addColorStop(0.25, "rgba(255,255,255,0.45)"); // design-ok: alpha ramp of a mask, tinted by the sprite colour
-  grad.addColorStop(1, "rgba(255,255,255,0)"); // design-ok
-  g.fillStyle = grad;
-  g.fillRect(0, 0, size, size);
-  const tex = new THREE.CanvasTexture(canvas);
+/**
+ * A soft round glow (white, alpha falling off from the centre) for sprites,
+ * tinted by each sprite's colour. Built from pixels so it needs no 2D canvas
+ * (the app's GL context has none).
+ */
+export function glowTexture(): THREE.DataTexture {
+  const size = 64;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const r = Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) / (size / 2);
+      // The web's radial gradient: 1 at the centre, 0.45 at a quarter, 0 at the rim.
+      const a = r >= 1 ? 0 : r < 0.25 ? 1 - (r / 0.25) * 0.55 : 0.45 * (1 - (r - 0.25) / 0.75);
+      const i = (y * size + x) * 4;
+      data[i] = data[i + 1] = data[i + 2] = 255;
+      data[i + 3] = Math.round(a * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
   return tex;
 }
-

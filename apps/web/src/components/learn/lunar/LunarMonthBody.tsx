@@ -16,14 +16,14 @@ import { DAY, lunations, namedMonths, nextKeyTithis, prevNewMoon, siderealReturn
 import { LUNAR_INTRO, LUNAR_LOOK, LUNAR_MONTH_NAMES, LUNAR_STAGE_TITLES, LUNAR_UI as L, SCENE_LOOK } from "@vedic-patro/domain/learn/lunar-lab-copy";
 import { NAKSHATRA_NAMES, NAKSHATRA_NAMES_NE, TITHI_NAMES, TITHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { Read } from "../celestial-sphere/CelestialSphereBody";
-import type { SphereBook } from "../celestial-sphere/sphere-sim";
+import type { SphereBook } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { usePoll } from "../celestial-sphere/use-sphere";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
-import { fmtNpt, safe } from "../sankranti/sank-format";
+import { fmtNpt, safe } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 import { WhenControls } from "../sankranti/SankWidgets";
 import { SankPage, type LessonKit, type SankLesson } from "../sankranti/SankrantiBody";
-import { LunarParts } from "./LunarParts";
-import { LUNAR_COLORS as LC, anglesAt } from "./lunar-sim";
+import { LunarParts } from "@vedic-patro/ui/sphere3d/LunarParts";
+import { LUNAR_COLORS as LC, anglesAt } from "@vedic-patro/ui/sphere3d/sim/lunar-sim";
 
 const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
 const HOUR = 3600000;

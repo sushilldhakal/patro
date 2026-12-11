@@ -18,12 +18,12 @@ import { apsidesRow, driftDaysPerCentury, epochRow, EPOCH_YEARS, isPreciseEpoch,
 import { BAISAKH_INTRO, BAISAKH_LOOK, BAISAKH_STAGE_TITLES, BAISAKH_UI as B } from "@vedic-patro/domain/learn/baisakh-lab-copy";
 import { bsMonthOfRashi, nepalTzMin, siderealSun, sunState, type SankSystem } from "@vedic-patro/domain/learn/sankranti-lab";
 import { SANK_INTRO, SANK_LOOK, SANK_SOURCES, SANK_STAGE_TITLES, SANK_UI as U, SYSTEM_NAMES } from "@vedic-patro/domain/learn/sankranti-lab-copy";
-import { SANK_BOOK, STAGE_OFFSETS, STAGE_RASHI } from "./sank-sim";
+import { SANK_BOOK, STAGE_OFFSETS, STAGE_RASHI } from "@vedic-patro/ui/sphere3d/sim/sank-sim";
 import { RITU } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { Read } from "../celestial-sphere/CelestialSphereBody";
 import { localParts } from "../celestial-sphere/use-sphere";
-import type { SphereBook } from "../celestial-sphere/sphere-sim";
-import { bsMonthName, fmtDays, fmtNpt, rashiLabel, safe, useSnap } from "./sank-format";
+import type { SphereBook } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
+import { bsMonthName, fmtDays, fmtNpt, rashiLabel, safe, useSnap } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 import { FourEvents, MonthTimeline, PairCompare, SankrantiInfo, SeasonStrip, SystemPick, WhenControls, YearStep } from "./SankWidgets";
 import { SankControls, SankPage, type LessonKit, type SankLesson } from "./SankrantiBody";
 

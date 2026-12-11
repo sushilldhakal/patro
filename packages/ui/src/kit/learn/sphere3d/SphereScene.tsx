@@ -7,9 +7,8 @@
  * places itself from that.
  */
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
-import { useFrame, useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
@@ -30,10 +29,11 @@ import {
   type Vec3,
 } from "@vedic-patro/domain/learn/celestial-sphere";
 import { SPHERE_STARS } from "@vedic-patro/domain/learn/celestial-sphere-copy";
-import { ATMOSPHERE_FRAG, ATMOSPHERE_VERT } from "../moon-lab/LabBodies";
-import { LAB_TEXTURES } from "../moon-lab/lab-sim";
-import { blank, circleXY, glowTexture, sample, setLine, shows, useDisposable } from "./sphere-kit";
-import { R, SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "./sphere-sim";
+import { ATMOSPHERE_FRAG, ATMOSPHERE_VERT } from "./sim/atmosphere";
+import { useSphereTextures } from "./sim/textures";
+import { useSphereControlsFactory, type SphereControls } from "./sim/controls";
+import { blank, circleXY, glowTexture, sample, setLine, shows, useDisposable } from "./sim/sphere-kit";
+import { R, SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereSim } from "./sim/sphere-sim";
 
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
@@ -130,7 +130,7 @@ export function Fade({ on, children, rate = 3.2 }: { on: () => boolean; children
   return <group ref={ref}>{children}</group>;
 }
 
-/** An invisible point a DOM label follows. */
+/** An invisible point a label follows. */
 export function Anchor({ id, registry, position }: { id: string; registry: LabelRegistry; position: Vec3 }) {
   return (
     <object3D
@@ -187,25 +187,21 @@ const UP = new THREE.Vector3(0, 1, 0);
 
 function CameraRig({ sim }: { sim: SimRef }) {
   const { camera, gl, size } = useThree();
-  const controls = useRef<OrbitControls | null>(null);
+  const makeControls = useSphereControlsFactory();
+  const controls = useRef<SphereControls | null>(null);
   const tween = useRef({ t: 1, from: new THREE.Vector3(), to: new THREE.Vector3(), token: -1 });
   const focus = useRef({ step: new THREE.Vector3(), heading: 0 });
   useEffect(() => {
-    const c = new OrbitControls(camera, gl.domElement);
-    c.enableDamping = true;
-    c.dampingFactor = 0.08;
+    const c = makeControls(camera, gl);
     c.minDistance = 2.4;
     c.maxDistance = 46;
-    c.rotateSpeed = 0.7;
-    c.zoomSpeed = 0.8;
     controls.current = c;
-    const stopTween = () => (tween.current.t = 1);
-    c.addEventListener("start", stopTween);
+    const off = c.onStart(() => (tween.current.t = 1));
     return () => {
-      c.removeEventListener("start", stopTween);
+      off();
       c.dispose();
     };
-  }, [camera, gl]);
+  }, [camera, gl, makeControls]);
   useFrame((_, dt) => {
     const c = controls.current;
     if (!c) return;
@@ -258,7 +254,7 @@ function CameraRig({ sim }: { sim: SimRef }) {
 /* ── Bodies ────────────────────────────────────────────────────────── */
 
 function Earth({ sim, frame, registry, glow }: Common & { registry: LabelRegistry; glow: THREE.Texture }) {
-  const [map, clouds] = useLoader(THREE.TextureLoader, [LAB_TEXTURES[1]!, LAB_TEXTURES[2]!]) as [THREE.Texture, THREE.Texture];
+  const [map, clouds] = useSphereTextures(["earth", "earthclouds"]) as [THREE.Texture, THREE.Texture];
   const textures = useRef({ map });
   const prepared = useRef(false);
   const spin = useRef<THREE.Group>(null);
@@ -666,21 +662,24 @@ function Marker({ sim, frame, registry, glow }: Common & { registry: LabelRegist
   const foot = useRef<THREE.Group>(null);
   const seen = useRef("");
   const local = useRef(new THREE.Vector3());
-  const canvasRef = useRef<HTMLElement | null>(null);
+  /** The canvas the pointer is over (the website shows a grab cursor on it; a native view has no style to set). */
+  const canvasRef = useRef<{ style?: { cursor: string } } | null>(null);
   const cursor = (c: string) => {
-    if (canvasRef.current) canvasRef.current.style.cursor = c;
+    if (canvasRef.current?.style) canvasRef.current.style.cursor = c;
+  };
+  const end = () => {
+    if (!sim.current.dragging) return;
+    sim.current.dragging = false;
+    cursor("");
   };
   useEffect(() => {
-    const end = () => {
-      if (!sim.current.dragging) return;
-      sim.current.dragging = false;
-      cursor("");
-    };
-    window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end);
+    // A release anywhere ends the drag (the website's page; the app ends it on the canvas below).
+    const page = globalThis as { addEventListener?: (t: string, f: () => void) => void; removeEventListener?: (t: string, f: () => void) => void };
+    page.addEventListener?.("pointerup", end);
+    page.addEventListener?.("pointercancel", end);
     return () => {
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
+      page.removeEventListener?.("pointerup", end);
+      page.removeEventListener?.("pointercancel", end);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -724,7 +723,7 @@ function Marker({ sim, frame, registry, glow }: Common & { registry: LabelRegist
   return (
     <Fade on={() => shows(sim.current, "marker")}>
       {/* Invisible sphere the pointer slides on while dragging. */}
-      <mesh onPointerMove={toMarker}>
+      <mesh onPointerMove={toMarker} onPointerUp={end}>
         <sphereGeometry args={[R, 48, 32]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} side={THREE.DoubleSide} />
       </mesh>
@@ -741,11 +740,11 @@ function Marker({ sim, frame, registry, glow }: Common & { registry: LabelRegist
             if (!shows(sim.current, "marker")) return;
             e.stopPropagation();
             sim.current.dragging = true;
-            canvasRef.current = e.nativeEvent.target as HTMLElement;
+            canvasRef.current = e.nativeEvent.target as { style?: { cursor: string } } | null;
             cursor("grabbing");
           }}
           onPointerOver={(e) => {
-            canvasRef.current = e.nativeEvent.target as HTMLElement;
+            canvasRef.current = e.nativeEvent.target as { style?: { cursor: string } } | null;
             cursor(sim.current.dragging ? "grabbing" : "grab");
           }}
           onPointerOut={() => !sim.current.dragging && cursor("")}
@@ -813,7 +812,7 @@ function SunLight({ frame }: { frame: FrameRef }) {
   return <directionalLight ref={light} intensity={2.6} color={illustration.amber92} />;
 }
 
-/** Moves every DOM label to its anchor; fades it with its layer and dims it on the sphere's far side. */
+/** Moves every label to its anchor; fades it with its layer and dims it on the sphere's far side. */
 function LabelMover({ sim, registry }: { sim: SimRef; registry: LabelRegistry }) {
   const v = useRef(new THREE.Vector3());
   useFrame(({ camera, size }) => {
@@ -828,17 +827,14 @@ function LabelMover({ sim, registry }: { sim: SimRef; registry: LabelRegistry })
         else if (typeof node.userData.alpha === "number") a *= node.userData.alpha as number;
         node = node.parent;
       }
-      const layer = el.dataset.layer as SphereLayerKey | undefined;
-      if (!s.layers.labels || (layer && !s.layers[layer])) a = 0;
+      if (!s.layers.labels || (el.layer && !s.layers[el.layer])) a = 0;
       if (a > 0.01) {
         obj.getWorldPosition(p);
-        if (p.dot(camera.position) < 0 && el.dataset.dim !== "no") a *= 0.4;
+        if (p.dot(camera.position) < 0 && !el.noDim) a *= 0.4;
         p.project(camera);
         if (p.z > 1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05) a = 0;
       }
-      el.style.opacity = a.toFixed(3);
-      // A lifted label sits above its point, clear of the labels around it.
-      if (a > 0.01) el.style.transform = `translate(${((p.x + 1) / 2) * size.width}px, ${((1 - p.y) / 2) * size.height}px) translate(-50%, ${el.dataset.lift ? "-170%" : "-50%"})`;
+      el.place(a, ((p.x + 1) / 2) * size.width, ((1 - p.y) / 2) * size.height);
     }
   });
   return null;

@@ -7,6 +7,8 @@ import { Ionicons } from "@/components/icons/Ionicons";
 import { AppShell } from "@/components/AppShell";
 import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { LearnArticleView } from "@/components/learn/LearnArticleView";
+import { sphereScreenFor } from "@/components/learn/sphere/sphere-pages";
+import { MERGED_BY_SLUG } from "@/lib/learn/merged-pages";
 import { Text } from "@/components/ui/Text";
 import { useThemeColors } from "@/lib/theme-context";
 import { learnPageClasses } from "@vedic-patro/design-tokens/classes/learn-page-classes";
@@ -27,6 +29,9 @@ export default function LearnArticleScreen() {
   const article = useLearnArticle(resolveSlug(params.slug));
   const { copy } = article;
   const headerHasBack = useHeaderHasBack();
+  // A page taught beside a 3D scene scrolls its own lessons under the pinned scene, so the shell does not scroll.
+  const slug = article.topic?.slug;
+  const pinned = slug ? sphereScreenFor(slug, MERGED_BY_SLUG[slug]) !== null : false;
 
   if (article.redirect) {
     const { slug, anchor } = article.redirect;
@@ -34,7 +39,7 @@ export default function LearnArticleScreen() {
   }
 
   return (
-    <AppShell scroll scrollRef={scrollRef} showHeader={false} title={copy.navTitle}>
+    <AppShell scroll={!pinned} scrollRef={scrollRef} showHeader={false} title={copy.navTitle}>
       <PageBackBar title={copy.navTitle} subtitle={article.topic?.sectionLabel} fallback="/learn" />
       {/* Web's "← Learn" link above the article; the app has the top bar's back key instead. */}
       {headerHasBack ? null : (
@@ -48,7 +53,7 @@ export default function LearnArticleScreen() {
         </Pressable>
       )}
       {article.topic ? (
-        <LearnArticleView article={article} scrollRef={scrollRef} initialChapter={params.chapter} />
+        <LearnArticleView key={slug} article={article} scrollRef={scrollRef} initialChapter={params.chapter} />
       ) : (
         <View className={cn(learnPageClasses.notFound, "justify-center")}>
           <Text className="text-center text-sm text-foreground">{copy.notFound}</Text>

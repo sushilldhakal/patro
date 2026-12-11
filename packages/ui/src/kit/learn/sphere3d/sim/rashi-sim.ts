@@ -10,7 +10,7 @@ import { SKY_CULTURE_FIGURES } from "@vedic-patro/domain/astronomy/sky3d/sky-cul
 import { RASHIS, ayanamshaOf, rashiIndex, rashisOfElement, rashisOfLord, rashisOfQuality, type DrikAyanamsha, type Element, type Lord, type Quality } from "@vedic-patro/domain/learn/rashi-zodiac";
 import type { RashiStage, RashiUse } from "@vedic-patro/domain/learn/rashi-zodiac-copy";
 import { eclipticVec, obliquityAt, wrap360 } from "@vedic-patro/domain/learn/celestial-sphere";
-import type { SphereBook, SphereSim } from "../celestial-sphere/sphere-sim";
+import type { SphereBook, SphereSim } from "./sphere-sim";
 
 /** The twelve zodiac star figures (the sky culture's names for Sagittarius and Capricornus are Bow and Crocodile). */
 const FIGURE_NAMES = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpius", "Bow", "Crocodile", "Aquarius", "Pisces"];
