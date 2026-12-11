@@ -59,11 +59,11 @@ import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { ArticleBody } from "@/lib/learn/article-render";
 import { Read, type Digits, type Pick } from "../celestial-sphere/CelestialSphereBody";
-import { SPHERE_COLORS, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "../celestial-sphere/sphere-sim";
+import { SPHERE_COLORS, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { calDate, localParts, uiOf, usePoll, useScrollStage, type SphereUi } from "../celestial-sphere/use-sphere";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
 import { Toggle } from "../sky-rotation/SkyRotationBody";
-import { RashiParts } from "./RashiParts";
+import { RashiParts } from "@vedic-patro/ui/sphere3d/RashiParts";
 import {
   CONS_COLOR,
   ELEMENT_COLOR,
@@ -80,7 +80,7 @@ import {
   sliceColor,
   type BandLayer,
   type RashiState,
-} from "./rashi-sim";
+} from "@vedic-patro/ui/sphere3d/sim/rashi-sim";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 

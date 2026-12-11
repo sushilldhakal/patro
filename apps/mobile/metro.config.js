@@ -121,6 +121,12 @@ finalConfig.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName === "@vedic-patro/ui/motion") {
     return { type: "sourceFile", filePath: path.resolve(__dirname, "../../packages/ui/src/native/motion.ts") };
   }
+  /* The Learn 3D scenes, one copy for both apps (packages/ui/src/kit/learn/sphere3d): `sim/*` are .ts, the parts .tsx. */
+  const sphere = /^@vedic-patro\/ui\/sphere3d\/((?:sim\/)?[\w-]+)$/.exec(moduleName);
+  if (sphere) {
+    const ext = sphere[1].startsWith("sim/") ? "ts" : "tsx";
+    return { type: "sourceFile", filePath: path.resolve(__dirname, `../../packages/ui/src/kit/learn/sphere3d/${sphere[1]}.${ext}`) };
+  }
   const kit = /^@vedic-patro\/ui\/kit\/([\w-]+)$/.exec(moduleName);
   if (kit) {
     return { type: "sourceFile", filePath: path.resolve(__dirname, `../../packages/ui/src/kit/${kit[1]}/native/index.ts`) };

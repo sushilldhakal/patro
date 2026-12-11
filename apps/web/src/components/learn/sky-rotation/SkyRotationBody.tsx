@@ -37,12 +37,12 @@ import { RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engin
 import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { LayerChips, Read, type Digits, type Pick } from "../celestial-sphere/CelestialSphereBody";
-import { HOME, SPHERE_COLORS, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "../celestial-sphere/sphere-sim";
+import { HOME, SPHERE_COLORS, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { calDate, localParts, uiOf, usePoll, useScrollStage, type SphereUi } from "../celestial-sphere/use-sphere";
 import { LessonColumn } from "../celestial-sphere/LessonColumn";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
-import { RotParts } from "./RotParts";
-import { CLASS_COLOR, ROT_BOOK, ROT_FIGURES, ROT_STAGE_SPEED, ROT_STAGE_VIEW, bodyColor, newRotState, type RotState } from "./rot-sim";
+import { RotParts } from "@vedic-patro/ui/sphere3d/RotParts";
+import { CLASS_COLOR, ROT_BOOK, ROT_FIGURES, ROT_STAGE_SPEED, ROT_STAGE_VIEW, bodyColor, newRotState, type RotState } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 

@@ -21,7 +21,7 @@ import {
 } from "@vedic-patro/domain/learn/solar-year";
 import { sunLongitude, wrap360 } from "@vedic-patro/domain/learn/celestial-sphere";
 import { sunDistanceAU } from "@vedic-patro/domain/learn/seasons";
-import type { SphereBook } from "../celestial-sphere/sphere-sim";
+import type { SphereBook } from "./sphere-sim";
 
 const DEG = Math.PI / 180;
 export const DAY = 86400000;

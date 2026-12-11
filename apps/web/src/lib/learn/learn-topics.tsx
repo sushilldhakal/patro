@@ -10,7 +10,7 @@ import { SankrantiYearBody } from "@/components/learn/sankranti/BaisakhBody";
 import { LunarMonthBody } from "@/components/learn/lunar/LunarMonthBody";
 import { ScenePage } from "@/components/learn/lunar/ScenePage";
 import { PanchangaBody } from "@/components/learn/lunar/PanchangaBody";
-import { SCENE_PAGES } from "@/lib/learn/scene-pages";
+import { SCENE_PAGES } from "@vedic-patro/ui/sphere3d/sim/scene-pages";
 import { MERGED_BY_SLUG, type MergedPage } from "./merged-pages";
 import { useLocale } from "@/i18n/locale";
 import { tmChapter, tmChapterNav, tmChapterNavLabel, tmChapterTitle } from "@/lib/learn-classes";

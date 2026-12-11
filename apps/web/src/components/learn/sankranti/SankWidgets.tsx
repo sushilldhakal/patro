@@ -29,8 +29,8 @@ import { RASHIS } from "@vedic-patro/domain/learn/rashi-zodiac";
 import type { Digits, Pick } from "../celestial-sphere/CelestialSphereBody";
 import { Read } from "../celestial-sphere/CelestialSphereBody";
 import { localParts, usePoll } from "../celestial-sphere/use-sphere";
-import { SANK_COLORS as C } from "./sank-sim";
-import { bsMonthName, fmtDay, fmtDays, fmtDur, fmtNpt, fmtUtc, rashiLabel, safe, solarYearOf, useSnap, yearLabel, type SimRef, type SkRef } from "./sank-format";
+import { SANK_COLORS as C } from "@vedic-patro/ui/sphere3d/sim/sank-sim";
+import { bsMonthName, fmtDay, fmtDays, fmtDur, fmtNpt, fmtUtc, rashiLabel, safe, solarYearOf, useSnap, yearLabel, type SimRef, type SkRef } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 
 type Base = { pick: Pick; digits: Digits; ne: boolean };
 

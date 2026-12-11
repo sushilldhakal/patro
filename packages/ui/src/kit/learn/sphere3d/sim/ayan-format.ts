@@ -4,7 +4,7 @@ import { divisionOf } from "@vedic-patro/domain/learn/ayanamsha-lab";
 import { AYAN_UI as U } from "@vedic-patro/domain/learn/ayanamsha-lab-copy";
 import { formatDms } from "@vedic-patro/domain/learn/celestial-sphere";
 import { NAKSHATRA_NAMES, NAKSHATRA_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
-import type { Digits, Pick } from "../celestial-sphere/CelestialSphereBody";
+import type { Digits, Pick } from "./text";
 
 export const rashiName = (k: number, pick: Pick) => `${RASHIS[k]!.glyph} ${pick({ ne: RASHIS[k]!.ne, en: RASHIS[k]!.en })}`;
 export const nakName = (k: number, pick: Pick) => pick({ ne: NAKSHATRA_NAMES_NE[k]!, en: NAKSHATRA_NAMES[k]! });

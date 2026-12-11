@@ -4,7 +4,7 @@
  */
 import { illustration } from "@vedic-patro/design-tokens";
 import { moonLatitude, sunMoon } from "@vedic-patro/domain/learn/lunar-lab";
-import { SANK_COLORS as C, sidZero } from "../sankranti/sank-sim";
+import { SANK_COLORS as C, sidZero } from "./sank-sim";
 
 export const LUNAR_COLORS = { moon: illustration.violet70, sun: C.sun, tithi: C.sid, nak: C.trop, arc: C.arc, yoga: illustration.teal55, karana: illustration.sky91 };
 

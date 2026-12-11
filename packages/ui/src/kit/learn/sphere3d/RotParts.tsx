@@ -30,10 +30,10 @@ import {
   type SkyBody,
 } from "@vedic-patro/domain/learn/sky-rotation";
 import { SKY_CULTURE_STARS } from "@vedic-patro/domain/astronomy/sky3d/sky-culture";
-import { Anchor, Dot, Fade, GLine } from "../celestial-sphere/SphereScene";
-import { blank, sample, setLine, shows, useDisposable } from "../celestial-sphere/sphere-kit";
-import { R, SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereSim } from "../celestial-sphere/sphere-sim";
-import { CLASS_COLOR, ROT_FIGURES, bodyColor, type RotState } from "./rot-sim";
+import { Anchor, Dot, Fade, GLine } from "./SphereScene";
+import { blank, sample, setLine, shows, useDisposable } from "./sim/sphere-kit";
+import { R, SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereSim } from "./sim/sphere-sim";
+import { CLASS_COLOR, ROT_FIGURES, bodyColor, type RotState } from "./sim/rot-sim";
 
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;

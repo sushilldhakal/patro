@@ -15,10 +15,10 @@ import { SKY_BODIES, type SkyBody } from "@vedic-patro/domain/learn/ayanamsha-la
 import { wrap360, type Vec3 } from "@vedic-patro/domain/learn/celestial-sphere";
 import { bodyAt } from "@vedic-patro/domain/learn/sky-rotation";
 import { GRAHA_COLOR } from "@vedic-patro/domain/astronomy/sky3d/geocentric-model";
-import { Anchor, Dot, Fade, GLine } from "../celestial-sphere/SphereScene";
-import { blank, sample, setLine, shows } from "../celestial-sphere/sphere-kit";
-import { R, type LabelRegistry, type SphereFrame, type SphereSim } from "../celestial-sphere/sphere-sim";
-import { AYAN_COLORS as C, liveAyanamsha, type AyanState } from "./ayan-sim";
+import { Anchor, Dot, Fade, GLine } from "./SphereScene";
+import { blank, sample, setLine, shows } from "./sim/sphere-kit";
+import { R, type LabelRegistry, type SphereFrame, type SphereSim } from "./sim/sphere-sim";
+import { AYAN_COLORS as C, liveAyanamsha, type AyanState } from "./sim/ayan-sim";
 
 const DEG = Math.PI / 180;
 /** Radii of the two scales: tropical just outside the sphere, sidereal just inside, both in the ecliptic plane. */

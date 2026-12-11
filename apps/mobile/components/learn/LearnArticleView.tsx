@@ -11,6 +11,7 @@ import { MergedArticleBody } from "@/components/learn/MergedArticleBody";
 import { ArticleBody } from "@/components/learn/article-render";
 import { hrefForLearnSlug } from "@/lib/learn/learn-href";
 import { DayPlayground } from "@/components/learn/playground/DayPlayground";
+import { sphereScreenFor } from "@/components/learn/sphere/sphere-pages";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useThemeColors } from "@/lib/theme-context";
 import { learnPageClasses } from "@vedic-patro/design-tokens/classes/learn-page-classes";
@@ -68,21 +69,52 @@ export function LearnArticleView({
     );
   }
 
+  const scene = sphereScreenFor(topic.slug, merged);
+  const hero = (
+    <View className={cn("items-center pb-5", scene ? "pt-2" : "pt-12")}>
+      <Text className="text-center text-xs font-semibold uppercase tracking-eyebrow-wide text-accent" style={nepaliTextStyle()}>
+        {topic.sectionLabel}
+      </Text>
+      <Text className="mt-3.5 text-center text-3xl font-bold leading-tight tracking-tight text-foreground" style={nepaliTextStyle()}>
+        {topic.title}
+      </Text>
+      <Text className="mt-4 max-w-2xl text-center text-base leading-relaxed text-muted-foreground" style={nepaliTextStyle()}>
+        {topic.summary}
+      </Text>
+    </View>
+  );
+  const nav = (
+    <>
+      <View className={cn(learnPageClasses.navRow, "mt-4")}>
+        {prev ? (
+          <TopicNavCard topic={prev} kicker={copy.prev} direction="prev" onPress={() => router.push(hrefForLearnSlug(prev.slug))} />
+        ) : (
+          <View className="hidden flex-1 sm:flex" />
+        )}
+        {next ? (
+          <TopicNavCard topic={next} kicker={copy.next} direction="next" onPress={() => router.push(hrefForLearnSlug(next.slug))} />
+        ) : (
+          <View className="hidden flex-1 sm:flex" />
+        )}
+      </View>
+
+      <Pressable onPress={() => router.push("/learn")} className={cn(learnPageClasses.inlineLink, "-mt-2 flex-row justify-center active:opacity-80")}>
+        <Ionicons name="book-outline" size={16} color={colors.secondary} />
+        <Text className={learnPageClasses.inlineLinkText} style={nepaliTextStyle()}>
+          {copy.allTopics}
+        </Text>
+      </Pressable>
+    </>
+  );
+
+  // Pages taught beside a 3D scene: the scene is pinned on top and the hero, lessons and links scroll under it.
+  if (scene) return <View className="min-h-0 flex-1">{scene({ header: hero, footer: <View className="gap-6">{nav}</View> })}</View>;
+
   return (
     <View className={learnPageClasses.articleCard}>
       <View className="gap-8 px-4 py-8 sm:px-6">
         {/* Hero: category eyebrow, title, summary — as web's article header. */}
-        <View className="items-center pb-5 pt-12">
-          <Text className="text-center text-xs font-semibold uppercase tracking-eyebrow-wide text-accent" style={nepaliTextStyle()}>
-            {topic.sectionLabel}
-          </Text>
-          <Text className="mt-3.5 text-center text-3xl font-bold leading-tight tracking-tight text-foreground" style={nepaliTextStyle()}>
-            {topic.title}
-          </Text>
-          <Text className="mt-4 max-w-2xl text-center text-base leading-relaxed text-muted-foreground" style={nepaliTextStyle()}>
-            {topic.summary}
-          </Text>
-        </View>
+        {hero}
 
         {/* Above the prose, as on web: a topic that has a playground is one you
             can watch, and the reader should meet it before the words. */}
@@ -94,25 +126,7 @@ export function LearnArticleView({
           <ArticleBody article={data} />
         ) : null}
 
-        <View className={cn(learnPageClasses.navRow, "mt-4")}>
-          {prev ? (
-            <TopicNavCard topic={prev} kicker={copy.prev} direction="prev" onPress={() => router.push(hrefForLearnSlug(prev.slug))} />
-          ) : (
-            <View className="hidden flex-1 sm:flex" />
-          )}
-          {next ? (
-            <TopicNavCard topic={next} kicker={copy.next} direction="next" onPress={() => router.push(hrefForLearnSlug(next.slug))} />
-          ) : (
-            <View className="hidden flex-1 sm:flex" />
-          )}
-        </View>
-
-        <Pressable onPress={() => router.push("/learn")} className={cn(learnPageClasses.inlineLink, "-mt-2 flex-row justify-center active:opacity-80")}>
-          <Ionicons name="book-outline" size={16} color={colors.secondary} />
-          <Text className={learnPageClasses.inlineLinkText} style={nepaliTextStyle()}>
-            {copy.allTopics}
-          </Text>
-        </Pressable>
+        {nav}
       </View>
     </View>
   );

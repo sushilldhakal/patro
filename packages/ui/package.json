@@ -24,6 +24,8 @@
       "react-native": "./src/native/motion.ts",
       "default": "./src/web/motion.ts"
     },
+    "./sphere3d/sim/*": "./src/kit/learn/sphere3d/sim/*.ts",
+    "./sphere3d/*": "./src/kit/learn/sphere3d/*.tsx",
     "./kit/*": {
       "react-native": "./src/kit/*/native/index.ts",
       "default": "./src/kit/*/web/index.ts"

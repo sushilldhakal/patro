@@ -8,7 +8,7 @@ import { SKY_BODIES, type SkyBody } from "@vedic-patro/domain/learn/sky-rotation
 import { illustration } from "@vedic-patro/design-tokens";
 import { SKY_CULTURE_FIGURES } from "@vedic-patro/domain/astronomy/sky3d/sky-culture";
 import { GRAHA_COLOR } from "@vedic-patro/domain/astronomy/sky3d/geocentric-model";
-import type { SphereBook } from "../celestial-sphere/sphere-sim";
+import type { SphereBook } from "./sphere-sim";
 
 /** The star figures drawn on this page: the twelve rashi, and the figures that circle the poles. */
 const FIGURE_NAMES = ["7 Sages", "Trishanku", "Dolphin", "Deer Hunter", "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpius", "Bow", "Crocodile", "Aquarius", "Pisces"];

@@ -62,13 +62,13 @@ import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { Read, type Digits, type Pick } from "../celestial-sphere/CelestialSphereBody";
 import { LessonColumn } from "../celestial-sphere/LessonColumn";
-import { HOME, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "../celestial-sphere/sphere-sim";
+import { HOME, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { localParts, uiOf, usePoll, useScrollStage, type SphereUi } from "../celestial-sphere/use-sphere";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
-import { Constellations, ZodiacBelt } from "../sky-rotation/RotParts";
+import { Constellations, ZodiacBelt } from "@vedic-patro/ui/sphere3d/RotParts";
 import { Toggle } from "../sky-rotation/SkyRotationBody";
-import { newRotState, type RotState } from "../sky-rotation/rot-sim";
-import { YearParts } from "./YearParts";
+import { newRotState, type RotState } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
+import { YearParts } from "@vedic-patro/ui/sphere3d/YearParts";
 import {
   DAY,
   EPOCH_STAGES,
@@ -82,7 +82,7 @@ import {
   yearOfMs,
   type YearState,
   type ZodiacView,
-} from "./year-sim";
+} from "@vedic-patro/ui/sphere3d/sim/year-sim";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 

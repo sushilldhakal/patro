@@ -14,11 +14,11 @@ import * as THREE from "three";
 import type { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { siderealSun } from "@vedic-patro/domain/learn/sankranti-lab";
 import { apsides } from "@vedic-patro/domain/learn/seasons";
-import { Anchor, Dot, Fade, GLine } from "../celestial-sphere/SphereScene";
-import { blank, sample, setLine, shows } from "../celestial-sphere/sphere-kit";
-import type { LabelRegistry, SphereLayerKey, SphereSim } from "../celestial-sphere/sphere-sim";
-import { RING_SID, RING_TROP, earthWorld, worldAt } from "../solar-year/year-sim";
-import { SANK_COLORS as C, sidZero, tropZero, type SankState } from "./sank-sim";
+import { Anchor, Dot, Fade, GLine } from "./SphereScene";
+import { blank, sample, setLine, shows } from "./sim/sphere-kit";
+import type { LabelRegistry, SphereLayerKey, SphereSim } from "./sim/sphere-sim";
+import { RING_SID, RING_TROP, earthWorld, worldAt } from "./sim/year-sim";
+import { SANK_COLORS as C, sidZero, tropZero, type SankState } from "./sim/sank-sim";
 
 const DEG = Math.PI / 180;
 const SEL_N = 48;

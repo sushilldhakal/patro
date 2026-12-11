@@ -10,8 +10,8 @@ import { centuriesOf, precessionDeg } from "@vedic-patro/domain/learn/solar-year
 import { ayanamshaOfSystem, wrap360, type SankSystem } from "@vedic-patro/domain/learn/sankranti-lab";
 import { SANK_UI, type SankStage } from "@vedic-patro/domain/learn/sankranti-lab-copy";
 import { YEAR_UI } from "@vedic-patro/domain/learn/solar-year-copy";
-import type { SphereBook } from "../celestial-sphere/sphere-sim";
-import { YEAR_COLORS } from "../solar-year/year-sim";
+import type { SphereBook } from "./sphere-sim";
+import { YEAR_COLORS } from "./year-sim";
 
 export type SankState = {
   sys: SankSystem;

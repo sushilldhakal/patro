@@ -41,9 +41,9 @@ import { formatDms, wrap360 } from "@vedic-patro/domain/learn/celestial-sphere";
 import { GRAHA_COLOR } from "@vedic-patro/domain/astronomy/sky3d/geocentric-model";
 import { Read, type Digits, type Pick } from "../celestial-sphere/CelestialSphereBody";
 import { calDate, localParts, usePoll } from "../celestial-sphere/use-sphere";
-import { HOME, type SphereSim } from "../celestial-sphere/sphere-sim";
-import { inRashi, nakName, rashiName, yearText } from "./ayan-format";
-import { AYAN_COLORS as C, type AyanState } from "./ayan-sim";
+import { HOME, type SphereSim } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
+import { inRashi, nakName, rashiName, yearText } from "@vedic-patro/ui/sphere3d/sim/ayan-format";
+import { AYAN_COLORS as C, type AyanState } from "@vedic-patro/ui/sphere3d/sim/ayan-sim";
 
 export type SimRef = { current: SphereSim };
 export type AsRef = { current: AyanState };

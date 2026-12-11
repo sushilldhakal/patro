@@ -28,13 +28,13 @@ import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { ArticleBody } from "@/lib/learn/article-render";
 import type { Pick } from "../celestial-sphere/CelestialSphereBody";
-import { newSphereSim, type LabelRegistry, type SphereBook, type SphereFrame, type SphereLayerKey } from "../celestial-sphere/sphere-sim";
+import { newSphereSim, type LabelRegistry, type SphereBook, type SphereFrame, type SphereLayerKey } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { uiOf, usePoll, useScrollStage, type SphereUi } from "../celestial-sphere/use-sphere";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
-import { YearParts } from "../solar-year/YearParts";
-import { newYearState, type YearState } from "../solar-year/year-sim";
-import { SankParts } from "./SankParts";
-import { SANK_COLORS as C, SANK_SPEEDS, newSankState, type SankState } from "./sank-sim";
+import { YearParts } from "@vedic-patro/ui/sphere3d/YearParts";
+import { newYearState, type YearState } from "@vedic-patro/ui/sphere3d/sim/year-sim";
+import { SankParts } from "@vedic-patro/ui/sphere3d/SankParts";
+import { SANK_COLORS as C, SANK_SPEEDS, newSankState, type SankState } from "@vedic-patro/ui/sphere3d/sim/sank-sim";
 import {
   AngularRuler,
   AnnualTimeline,
@@ -49,7 +49,7 @@ import {
   WhenControls,
   type TimelineEvent,
 } from "./SankWidgets";
-import { fmtNpt, rashiLabel, safe, solarYearOf } from "./sank-format";
+import { fmtNpt, rashiLabel, safe, solarYearOf } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 const noopSubscribe = () => () => {};

@@ -39,14 +39,14 @@ import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { LayerChips, Read, type Digits, type Pick } from "../celestial-sphere/CelestialSphereBody";
 import { LessonColumn } from "../celestial-sphere/LessonColumn";
-import { HOME, SPHERE_COLORS, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "../celestial-sphere/sphere-sim";
+import { HOME, SPHERE_COLORS, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { calDate, localParts, uiOf, usePoll, useScrollStage, type SphereUi } from "../celestial-sphere/use-sphere";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
-import { Constellations, ZodiacBelt } from "../sky-rotation/RotParts";
+import { Constellations, ZodiacBelt } from "@vedic-patro/ui/sphere3d/RotParts";
 import { DatePick, Toggle } from "../sky-rotation/SkyRotationBody";
-import { ROT_FIGURES, newRotState, type RotState } from "../sky-rotation/rot-sim";
-import { SeasonParts } from "./SeasonParts";
-import { FOLLOW_STAGES, SEASON_BOOK, SEASON_STAGE_SPEED, SPACE_STAGES, TRUE_TILT, aim, newSeasonState, type SeasonState } from "./season-sim";
+import { ROT_FIGURES, newRotState, type RotState } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
+import { SeasonParts } from "@vedic-patro/ui/sphere3d/SeasonParts";
+import { FOLLOW_STAGES, SEASON_BOOK, SEASON_STAGE_SPEED, SPACE_STAGES, TRUE_TILT, aim, newSeasonState, type SeasonState } from "@vedic-patro/ui/sphere3d/sim/season-sim";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 

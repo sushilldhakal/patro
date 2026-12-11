@@ -39,8 +39,9 @@ import { RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engin
 import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { ArticleBody } from "@/lib/learn/article-render";
-import { HOME, STAGE_SPEED, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "./sphere-sim";
+import { HOME, STAGE_SPEED, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { localParts, uiOf, usePoll, type SphereUi } from "./use-sphere";
+import type { Digits, Pick } from "@vedic-patro/ui/sphere3d/sim/text";
 
 const Viewport = lazy(() => importWithRetry(() => import("./SphereViewport")));
 
@@ -256,7 +257,7 @@ export function CelestialSphereBody({ page }: { page: MergedPage }) {
   );
 }
 
-export type Pick = (v: Bi) => string;
+export type { Digits, Pick } from "@vedic-patro/ui/sphere3d/sim/text";
 
 export function LayerChips({ keys, ui, set, pick }: { keys: SphereLayerKey[]; ui: SphereUi; set: (p: Partial<SphereUi>) => void; pick: Pick }) {
   return (
@@ -269,7 +270,6 @@ export function LayerChips({ keys, ui, set, pick }: { keys: SphereLayerKey[]; ui
     </div>
   );
 }
-export type Digits = (v: string | number) => string;
 type SimRef = MutableRefObject<SphereSim>;
 type FrameRef = MutableRefObject<SphereFrame>;
 

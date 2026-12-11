@@ -17,10 +17,18 @@ import { signOf } from "@vedic-patro/domain/learn/celestial-sphere";
 import { RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { useLocaleDigits } from "@/i18n/digits";
 import { useFullscreen } from "@/lib/use-fullscreen";
-import { SphereScene } from "./SphereScene";
+import { SphereScene } from "@vedic-patro/ui/sphere3d/SphereScene";
 import { usePoll, type SphereUi } from "./use-sphere";
-import { SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "./sphere-sim";
+import { SPHERE_COLORS, type LabelRegistry, type LabelSink, type SphereFrame, type SphereLayerKey, type SphereSim } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
+import { SphereTexturesProvider, type SphereTextureSources } from "@vedic-patro/ui/sphere3d/sim/textures";
 import { SceneBoundary } from "../SceneBoundary";
+
+const LAB_TEXTURE_SOURCES: SphereTextureSources = {
+  sun: `${import.meta.env.BASE_URL}sky3d/sun.jpg`,
+  earth: `${import.meta.env.BASE_URL}sky3d/earth.jpg`,
+  earthclouds: `${import.meta.env.BASE_URL}sky3d/earthclouds.jpg`,
+  moon: `${import.meta.env.BASE_URL}sky3d/moon.jpg`,
+};
 
 const GLASS = "border border-white/10 bg-black/45 backdrop-blur-md";
 const BTN = "grid size-8 sm:size-9 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-white";
@@ -74,6 +82,21 @@ type Props = {
   viewToggle?: ReactNode;
 };
 
+/** A DOM label as the scene's label sink: moved with a transform, faded with opacity. */
+function domLabel(el: HTMLElement, opts: LabelOpts): LabelSink {
+  const lift = opts.lift ? "-170%" : "-50%";
+  return {
+    layer: opts.layer,
+    noDim: opts.dim === false,
+    lift: opts.lift,
+    place: (a, x, y) => {
+      el.style.opacity = a.toFixed(3);
+      // A lifted label sits above its point, clear of the labels around it.
+      if (a > 0.01) el.style.transform = `translate(${x}px, ${y}px) translate(-50%, ${lift})`;
+    },
+  };
+}
+
 export type LabelOpts = { layer?: SphereLayerKey; strong?: boolean; dim?: boolean; lift?: boolean };
 export type LabelFn = (id: string, text: string, color: string, opts?: LabelOpts) => ReactNode;
 
@@ -97,12 +120,9 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
       key={id}
       ref={(el) => {
         const e = registry.get(id) ?? {};
-        e.el = el;
+        e.el = el ? domLabel(el, opts) : null;
         registry.set(id, e);
       }}
-      data-layer={opts.layer}
-      data-dim={opts.dim === false ? "no" : undefined}
-      data-lift={opts.lift ? "1" : undefined}
       className={cn(
         "absolute left-0 top-0 whitespace-nowrap rounded-full px-1.5 py-px font-medium opacity-0 [text-shadow:0_1px_3px_black] will-change-transform",
         opts.strong ? "border border-white/15 bg-black/55 text-xs" : "text-diagram-sm",
@@ -130,9 +150,11 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
           aria-label={pick(stageTitles[stageIdx]!)}
         >
           <Suspense fallback={null}>
-            <SphereScene sim={sim} frame={frame} registry={registry} space={space}>
-              {scene}
-            </SphereScene>
+            <SphereTexturesProvider value={LAB_TEXTURE_SOURCES}>
+              <SphereScene sim={sim} frame={frame} registry={registry} space={space}>
+                {scene}
+              </SphereScene>
+            </SphereTexturesProvider>
           </Suspense>
         </Canvas>
       </SceneBoundary>

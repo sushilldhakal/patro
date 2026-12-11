@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { ASTRO, visualScale } from "@vedic-patro/domain/learn/moon-lab";
 import { illustration, midnight } from "@vedic-patro/design-tokens";
 import type { LabFrame, LabSim } from "./lab-sim";
+import { ATMOSPHERE_FRAG, ATMOSPHERE_VERT } from "@vedic-patro/ui/sphere3d/sim/atmosphere";
 
 type BodyProps = { frame: MutableRefObject<LabFrame>; sim: MutableRefObject<LabSim> };
 
@@ -92,28 +93,6 @@ export function LabSun({ frame, sim, map }: BodyProps & { map: THREE.Texture }) 
     </group>
   );
 }
-
-export const ATMOSPHERE_VERT = /* glsl */ `
-  varying vec3 vNormal;
-  varying vec3 vView;
-  void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    vNormal = normalize(normalMatrix * normal);
-    vView = normalize(-mv.xyz);
-    gl_Position = projectionMatrix * mv;
-  }
-`;
-export const ATMOSPHERE_FRAG = /* glsl */ `
-  uniform vec3 uColor;
-  uniform vec3 uSunDir;
-  varying vec3 vNormal;
-  varying vec3 vView;
-  void main() {
-    float rim = pow(1.0 - max(dot(vNormal, vView), 0.0), 2.5);
-    float day = smoothstep(-0.25, 0.45, dot(vNormal, uSunDir));
-    gl_FragColor = vec4(uColor * rim * day * 1.4, rim * day);
-  }
-`;
 
 /** Earth: day map, drifting clouds, a sunlit atmospheric rim, its tilted axis and its sidereal spin. */
 export function LabEarth({ frame, sim, map, clouds }: BodyProps & { map: THREE.Texture; clouds: THREE.Texture }) {

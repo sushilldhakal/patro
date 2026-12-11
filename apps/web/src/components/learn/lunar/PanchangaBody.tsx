@@ -17,16 +17,16 @@ import { nepalTzMin } from "@vedic-patro/domain/learn/sankranti-lab";
 import { HORA_PLANETS, KARANA_NAMES, KARANA_NAMES_NE, NAKSHATRA_NAMES, NAKSHATRA_NAMES_NE, TITHI_NAMES, TITHI_NAMES_NE, VAARA_ENGLISH, VAARA_NAMES_NE, YOGA_NAMES, YOGA_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { karanaNameIndex } from "@vedic-patro/domain/learn/lunar-lab";
 import { Read } from "../celestial-sphere/CelestialSphereBody";
-import type { SphereBook } from "../celestial-sphere/sphere-sim";
+import type { SphereBook } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { usePoll } from "../celestial-sphere/use-sphere";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
-import { fmtNpt, safe } from "../sankranti/sank-format";
+import { fmtNpt, safe } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 import { WhenControls } from "../sankranti/SankWidgets";
 import { SankPage, type LessonKit, type SankLesson } from "../sankranti/SankrantiBody";
 import { KeyTithis, LunarLabels, TithiLengths, TithiNowCard, TithiStrip } from "./LunarMonthBody";
-import { LunarParts } from "./LunarParts";
+import { LunarParts } from "@vedic-patro/ui/sphere3d/LunarParts";
 import { PanchangaNow } from "./ScenePage";
-import { LUNAR_COLORS as LC } from "./lunar-sim";
+import { LUNAR_COLORS as LC } from "@vedic-patro/ui/sphere3d/sim/lunar-sim";
 
 type Limb = "all" | "tithi" | "nak" | "yoga" | "karana" | "vara";
 const LIMB_OF_PART: Record<string, Limb> = {
