@@ -11,6 +11,8 @@ import { SankrantiYearScreen } from "./sankranti-lessons";
 import { CelestialSphereScreen } from "./celestial-lessons";
 import { SkyRotationScreen } from "./rotation-lessons";
 import { SeasonsScreen } from "./seasons-lessons";
+import { SolarYearScreen } from "./solar-lessons";
+import { RashiScreen } from "./rashi-lessons";
 
 type Screen = (p: { header?: ReactNode; footer?: ReactNode }) => ReactNode;
 
@@ -19,6 +21,8 @@ export function sphereScreenFor(slug: string, merged: MergedPage | undefined): S
   if (merged && slug === "celestial-sphere") return ({ header, footer }) => <CelestialSphereScreen page={merged} header={header} footer={footer} />;
   if (merged && slug === "earth-rotation-day") return ({ header, footer }) => <SkyRotationScreen page={merged} header={header} footer={footer} />;
   if (merged && slug === "why-seasons") return ({ header, footer }) => <SeasonsScreen page={merged} header={header} footer={footer} />;
+  if (merged && slug === "sayana-nirayana-year") return ({ header, footer }) => <SolarYearScreen page={merged} header={header} footer={footer} />;
+  if (slug === "rashi") return ({ header, footer }) => <RashiScreen header={header} footer={footer} />;
   if (merged && slug === "sankranti") return ({ header, footer }) => <SankrantiYearScreen page={merged} header={header} footer={footer} />;
   if (merged && slug === "lunar-month") return ({ header, footer }) => <LunarMonthScreen page={merged} header={header} footer={footer} />;
   if (merged && slug === "what-is-panchang") return ({ header, footer }) => <PanchangaScreen page={merged} header={header} footer={footer} />;
