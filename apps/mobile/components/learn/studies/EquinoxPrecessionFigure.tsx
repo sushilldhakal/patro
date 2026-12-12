@@ -1,7 +1,24 @@
 import { Circle, Defs, Ellipse, G, Line, Path, RadialGradient, Stop, Text as SvgText } from "react-native-svg";
 import { STUDY_FONT, useTm } from "@/components/learn/study/study-ink";
 import { useSvgRefShim } from "@/components/learn/study/StudyDragLayer";
-import { StudyCaption, StudyCard, StudyControls, StudyHl, StudyPlayButton, StudyPresetButton, StudyPresetRow, StudyRange, StudyReadoutGrid, StudyRo, StudyRoK, StudyRoV, StudyScrubRow, StudySliderLabel, StudySliderRow, StudySvg } from "@/components/learn/study/StudyCard";
+import {
+  StudyCaption,
+  StudyCard,
+  StudyControls,
+  StudyHl,
+  StudyPlayButton,
+  StudyPresetButton,
+  StudyPresetRow,
+  StudyRange,
+  StudyReadoutGrid,
+  StudyRo,
+  StudyRoK,
+  StudyRoV,
+  StudyScrubRow,
+  StudySliderLabel,
+  StudySliderRow,
+  StudySvg,
+} from "@/components/learn/study/StudyCard";
 import { STUDY_FRAME_MS, useStudyLive } from "@/components/learn/study/use-study-clock";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@vedic-patro/i18n/react";
@@ -13,7 +30,8 @@ import { useSvgZoom } from "@/components/learn/studies/use-svg-zoom";
 import { ZoomBar } from "@/components/learn/studies/ZoomBarFigure";
 
 import { illustration } from "@vedic-patro/design-tokens";
-import { alphaOf, rashiIndex } from "@vedic-patro/drawing/learn/figures/equinox-precession";
+import { alphaOf, rashiIndex, projPlane, D2R, CX, CY, RX, RY } from "@vedic-patro/drawing/learn/figures/equinox-precession";
+import { proj3 } from "@vedic-patro/drawing/learn/figures/equinox-precession";
 /**
  * अयन चलन — how the *tropical* spring-equinox point (सायन ०°, "Point 0") slowly
  * regresses through the FIXED *sidereal* zodiac (निरयन राशि), and why that is the
@@ -33,8 +51,6 @@ import { alphaOf, rashiIndex } from "@vedic-patro/drawing/learn/figures/equinox-
  */
 
 const TAU = Math.PI * 2;
-const D2R = Math.PI / 180;
-
 /* precession rate, degrees / year (≈ 50.2879″) */
 const RATE = 50.2879 / 3600;
 /* obliquity of the ecliptic (axial tilt) */
@@ -51,22 +67,8 @@ const norm360 = (a: number) => ((a % 360) + 360) % 360;
 
 /* ---- geometry ---------------------------------------------------------- */
 const VB = { W: 900, H: 560 };
-const CX = 450;
-const CY = 268;
-const RX = 300; // ecliptic horizontal radius
-const RY = 134; // ecliptic vertical radius (perspective squash)
-const ZY = 104; // screen rise per unit of ecliptic-north (out-of-plane)
+ // screen rise per unit of ecliptic-north (out-of-plane)
 
-/** project an ecliptic-plane direction (z = 0) at in-plane angle α, scaled by f. */
-function projPlane(alphaDeg: number, f: number): [number, number] {
-  const a = alphaDeg * D2R;
-  return [CX + RX * f * Math.cos(a), CY - RY * f * Math.sin(a)];
-}
-
-/** project a full 3-vector (unit-ish) to screen. +z = ecliptic north (up). */
-function proj3(x: number, y: number, z: number, f = 1): [number, number] {
-  return [CX + RX * f * x, CY - RY * f * y - ZY * f * z];
-}
 const fmtPt = (p: [number, number]) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
 
 /**

@@ -1,3 +1,4 @@
+export { parseTimeToMinutes } from "./panchanga-format";
 import { readerClock } from "../calendar/clock-style";
 import { toNepaliDigits } from "./panchanga-format";
 import { toWesternRashi } from "./rashi-i18n";
@@ -249,12 +250,6 @@ export type LagnaSpanBlock = {
 
 export const G_MAX_PAD = 2.5;
 
-export function parseTimeToMinutes(time?: string | null): number | null {
-  if (!time) return null;
-  const m = time.match(/(\d{1,2}):(\d{2})/);
-  if (!m) return null;
-  return Number(m[1]) * 60 + Number(m[2]);
-}
 
 /** Ghati:pala[:vipala] from sunrise — canonical panchanga position on 0–60 scale. */
 export function parseGhatiClock(clock?: string | null): number | null {

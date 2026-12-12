@@ -2,6 +2,7 @@ import { Linking, Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
 import { deviceStore } from "@/lib/device-store";
 import { reviewUrl } from "@/lib/store-links";
+import { daysBetween } from "@vedic-patro/domain/calendar/event-time";
 
 /**
  * When to ask for a store review, without getting in the way:
@@ -39,7 +40,6 @@ const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
 
 async function read(): Promise<State> {
   const s = await deviceStore.get<State>(KEY).catch(() => null);

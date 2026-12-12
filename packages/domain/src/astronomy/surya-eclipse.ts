@@ -156,7 +156,8 @@ function solarLocal(newMoon: number, lat: number, lon: number): { visible: boole
 
 export interface EclipseEvent {
   kind: "solar" | "lunar";
-  type: EclipseType;
+  /** "penumbral" only from Drik (the text has no penumbra). */
+  type: EclipseType | "penumbral";
   type_ne: string;
   type_en: string;
   max_utc: string;
@@ -165,8 +166,8 @@ export interface EclipseEvent {
   visible: boolean;
   begin_local: string | null;
   end_local: string | null;
-  penumbral_begin_local: null;
-  penumbral_end_local: null;
+  penumbral_begin_local: string | null;
+  penumbral_end_local: string | null;
 }
 
 const NAMES: Record<string, [string, string]> = {

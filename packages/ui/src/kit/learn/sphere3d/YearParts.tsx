@@ -16,7 +16,7 @@ import { constellationSpans } from "@vedic-patro/domain/learn/sky-rotation";
 import { SIDEREAL_YEAR_DAYS, centuriesOf, precessionDeg } from "@vedic-patro/domain/learn/solar-year";
 import { useSphereTextures } from "./sim/textures";
 import { Anchor, Dot, Fade, GLine } from "./SphereScene";
-import { sample, setLine, shows } from "./sim/sphere-kit";
+import { sample, setLine } from "./sim/sphere-kit";
 import type { LabelRegistry, SphereFrame, SphereLayerKey, SphereSim } from "./sim/sphere-sim";
 import {
   AU,
@@ -36,6 +36,8 @@ import {
   worldAt,
   type YearState,
 } from "./sim/year-sim";
+import { arc } from "./sim/year-sim";
+import { inSpace } from "./sim/sphere-kit";
 
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
@@ -50,9 +52,6 @@ type Props = {
   glow: THREE.Texture;
 };
 
-const inSpace = (s: SphereSim, part: string, layer?: SphereLayerKey) => s.space && shows(s, part, layer);
-/** Points of an arc on the ecliptic plane, deg from `from` to `to` (to > from). */
-const arc = (r: number, from: number, to: number, n = 96, h = 0) => sample(n, (t) => worldAt(from + (to - from) * t, r, h));
 const circle = (r: number, n = 192) => arc(r, 0, 360, n);
 /** The direction of ecliptic (λ, β) in the world. */
 const eclDir = (lon: number, lat: number): Vec3 => [Math.cos(lat * DEG) * Math.cos(lon * DEG), Math.sin(lat * DEG), -Math.cos(lat * DEG) * Math.sin(lon * DEG)];

@@ -4,6 +4,7 @@ import {
   bsDateOf,
   bsToJdn,
   civilFromJdn,
+  GREGORIAN_CUTOVER_JDN,
   findFestivalInLunarMonth,
   isoFromJdn,
   lunarYear,
@@ -204,9 +205,12 @@ export function nsDateBlock(args: { jdn: number; bsYear: number; display: number
 export function displayHeaders(jdn: number, bs: { year: number; month: number; day: number }, vaaraEnglish: string, ns: NsDate): NonNullable<PanchangaDayDetail["display"]> {
   const c = civilFromJdn(jdn);
   const weekday = jdn % 7; // Monday = 0
+  // Before the cutover the server prints `_display_headers_civil`: a BBS year and the ISO date.
+  const julian = jdn < GREGORIAN_CUTOVER_JDN;
+  const year = julian && bs.year < 0 ? `BBS ${nepaliDigits(Math.abs(bs.year))}` : `वि.सं. ${nepaliDigits(bs.year)}`;
   return {
-    bs_ne: `वि.सं. ${nepaliDigits(bs.year)} ${BS_MONTH_NAMES_NE[bs.month - 1]} ${nepaliDigits(bs.day)} ${VAARA_NAMES_NE[(weekday + 1) % 7]}`,
-    gregorian_en: `${c.year} ${MONTH_ABBR[c.month - 1]} ${c.day}, ${vaaraEnglish}`,
+    bs_ne: `${year} ${BS_MONTH_NAMES_NE[bs.month - 1]} ${nepaliDigits(bs.day)} ${VAARA_NAMES_NE[(weekday + 1) % 7]}`,
+    gregorian_en: julian ? `${isoFromJdn(jdn)} ${vaaraEnglish}` : `${c.year} ${MONTH_ABBR[c.month - 1]} ${c.day}, ${vaaraEnglish}`,
     ns_ne: `ने.सं. ${nepaliDigits(Number(ns.year ?? 0))} ${String(ns.label_ne ?? "")}`,
   };
 }

@@ -30,7 +30,6 @@ import {
   ingressesFrom,
   matchesRashi,
   rashiIndex,
-  rashiRange,
   rashisOfLord,
   yearIngresses,
   type DrikAyanamsha,
@@ -81,6 +80,7 @@ import {
   type BandLayer,
   type RashiState,
 } from "@vedic-patro/ui/sphere3d/sim/rashi-sim";
+import { rangeText } from "@vedic-patro/ui/sphere3d/sim/rashi-sim";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 
@@ -326,11 +326,6 @@ export function RashiBody() {
 type SimRef = { current: SphereSim };
 type RsRef = { current: RashiState };
 type FrameRef = { current: SphereFrame };
-
-const rangeText = (k: number, digits: Digits) => {
-  const { from, to } = rashiRange(k);
-  return digits(`${from}°–${to}°`);
-};
 
 /* ── Labels over the canvas ────────────────────────────────────────── */
 

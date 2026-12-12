@@ -105,3 +105,5 @@ export function composeMoonPlane(
   qNodeInv.copy(qNode).invert();
   return out.copy(solar).multiply(qNode).multiply(MOON_INCL_Q).multiply(qNodeInv);
 }
+
+/** The Moon's absolute position — Earth's, plus its own geocentric offset. */

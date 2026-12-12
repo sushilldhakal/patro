@@ -48,11 +48,14 @@ export interface PatroObserver {
 
 const CUTOVER_JD = 2299160.5; // 1582-10-15 00:00 UT
 const CUTOVER_JDN = 2299161;
+/** 1582-10-15, the first Gregorian day: before it days are labelled in the Julian calendar. */
+export const GREGORIAN_CUTOVER_JDN = CUTOVER_JDN;
 /**
- * The first day this device answers: the Gregorian cutover. Before it the server reads days on the
- * Julian calendar with another builder, so those requests stay with the server.
+ * The first day this device answers: every day the sky can give (the Surya formulas for any date, the
+ * Drik series back to 3000 BCE). Before the cutover a day takes the server's Julian-path shape (basic
+ * muhurta, lagna spans without pushkara navamsha).
  */
-export const FIRST_DEVICE_JDN = CUTOVER_JDN;
+export const FIRST_DEVICE_JDN = -1e12;
 const DAY = 1;
 
 /** Julian Day Number of a civil date: Gregorian from 1582-10-15, Julian before. */
@@ -108,7 +111,8 @@ const UNIX_DAY_JDN = 2440588;
 // ---------------------------------------------------------------- the place's clock
 
 const offsetCache = new Map<string, [number, number]>();
-let referenceYearMs = Date.UTC(2026, 0, 15);
+// The server reads a zone's modern offset at 2000-06-15 noon (`Zone::reference_offset_seconds`).
+let referenceYearMs = Date.UTC(2000, 5, 15, 12);
 
 /**
  * The zone's UTC offset in minutes at an instant (its modern offset before 1582, as the server), exact

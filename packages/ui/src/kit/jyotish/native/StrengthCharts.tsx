@@ -11,6 +11,7 @@ import { useBhavaBalaChart, useShadbalaChart, type BhavaBalaTone, type ShadbalaM
 import { columnStack } from "../column-stack";
 import type { BhavaBalaChartProps, ShadbalaChartProps } from "../contract";
 import { iconCheck, iconChevronLeft, iconChevronRight, iconX } from "../icons";
+import { useRoles } from "../../../native/text-style";
 
 const BRAND_FILL: Record<string, string> = {
   "var(--brand-saffron)": brand.saffron,
@@ -38,11 +39,6 @@ const BAND_DOT: Record<StrengthBand, string> = {
   average: "bg-muted-foreground",
   weak: "bg-destructive",
 };
-
-function useRoles() {
-  const { colorScheme } = useColorScheme();
-  return mobileRoles(colorScheme === "dark" ? "dark" : "light");
-}
 
 /** react-native-svg's web typings (what app `tsc` resolves) reject `onPress`. */
 function svgPress(handler: () => void): ComponentProps<typeof Polygon>["onPress"] {

@@ -248,3 +248,7 @@ export function disposeObject(root: THREE.Object3D) {
     else mat?.dispose?.();
   });
 }
+
+export function buildMonthRing() {
+  return diagramLine(makeLine(ellipseGeometry(MONTH_R, MONTH_R), 0xe3d9a8, 0.5));
+}

@@ -7,7 +7,7 @@ import { chandrabalaTable, chandrabalam, tarabalaTable, tarabalam } from "./bala
 import { chandraRashiSpans, karanaBlock, nakshatraBlock, nakshatraPadaSpans, rashiPayload, sunMoon, tithiBlock, tithiInfo, yogaBlock, type Place } from "./blocks";
 import type { DayLunarMonth, PanchangaDayDetail } from "../../api-types";
 import { pakshaBlock } from "./calendar-blocks";
-import { wallIn } from "./instant";
+import { jdOfIso, wallIn } from "./instant";
 import { lagnaBlock, lagnaRows, lagnaSpans, panchakaRahita, udayaLagna } from "./lagna-blocks";
 
 /** The UT instant of local 00:00 on a civil day (`jdn`), on the zone's clock at that moment. */
@@ -19,7 +19,6 @@ export function localMidnight(jdn: number, zone: string): number {
 }
 
 const ISO_UTC = /^(-?\d{4,}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?)\+00:00$/;
-const jdOfIso = (iso: string) => Date.parse(iso) / 86_400_000 + 2_440_587.5;
 
 /** Prints every UTC instant in a tree on the observer's clock. */
 function onClock<T>(value: T, zone: string): T {

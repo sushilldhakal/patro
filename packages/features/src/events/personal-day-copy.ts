@@ -16,7 +16,8 @@ const TONE_KEY = {
   worst: "calendar.personal_tone_worst",
 } as const;
 
-const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+/** Minutes after midnight as `HH:MM`. */
+export const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
 /** "अष्टम चन्द्र", "from 14:20, Saturn retrograde"… one reason in the reader's language. */
 export function personalReasonPhrase(reason: SlotReason, tx: Text): string {

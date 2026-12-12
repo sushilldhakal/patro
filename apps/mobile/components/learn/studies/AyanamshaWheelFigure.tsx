@@ -1,6 +1,23 @@
 import { Circle, Defs, G, Line, Marker, Path, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { STUDY_FONT, useTm } from "@/components/learn/study/study-ink";
-import { StudyCaption, StudyCard, StudyControls, StudyHl, StudyPlayButton, StudyPresetButton, StudyPresetRow, StudyRange, StudyReadoutGrid, StudyRo, StudyRoK, StudyRoV, StudyScrubRow, StudySliderLabel, StudySliderRow, StudySvg } from "@/components/learn/study/StudyCard";
+import {
+  StudyCaption,
+  StudyCard,
+  StudyControls,
+  StudyHl,
+  StudyPlayButton,
+  StudyPresetButton,
+  StudyPresetRow,
+  StudyRange,
+  StudyReadoutGrid,
+  StudyRo,
+  StudyRoK,
+  StudyRoV,
+  StudyScrubRow,
+  StudySliderLabel,
+  StudySliderRow,
+  StudySvg,
+} from "@/components/learn/study/StudyCard";
 import { STUDY_FRAME_MS, useStudyLive } from "@/components/learn/study/use-study-clock";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@vedic-patro/i18n/react";
@@ -9,7 +26,19 @@ import { useLocale } from "@vedic-patro/i18n/react";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 
 import { illustration } from "@vedic-patro/design-tokens";
-import { CX, CY, ceToBs, polar, pt } from "@vedic-patro/drawing/learn/figures/ayanamsha-wheel";
+import {
+  CX,
+  CY,
+  ceToBs,
+  polar,
+  pt,
+  sectorPath,
+  computeModel,
+  type SystemKey,
+  SYSTEMS,
+  ayanamsha,
+} from "@vedic-patro/drawing/learn/figures/ayanamsha-wheel";
+import { rashiIndex } from "@vedic-patro/drawing/learn/figures/equinox-precession";
 /**
  * Ayanāṁśa (अयनांश) study — why the *sāyana* (tropical) and *nirayana*
  * (sidereal) zodiacs disagree, and by how much.
@@ -26,23 +55,6 @@ import { CX, CY, ceToBs, polar, pt } from "@vedic-patro/drawing/learn/figures/ay
 
 const TAU = Math.PI * 2;
 
-/* precession rate, degrees / year (≈ 50.2879″) */
-const RATE = 50.2879 / 3600;
-
-/* each system's ayanāṁśa at year 2000 CE (degrees) */
-const SYSTEMS = {
-  lahiri: { key: "learn.study.ayanamsha.system_lahiri", base2000: 23.85 },
-  raman: { key: "learn.study.ayanamsha.system_raman", base2000: 22.5 },
-  kp: { key: "learn.study.ayanamsha.system_kp", base2000: 23.71 },
-} as const;
-type SystemKey = keyof typeof SYSTEMS;
-
-function ayanamsha(year: number, sys: SystemKey): number {
-  return Math.max(0, SYSTEMS[sys].base2000 + (year - 2000) * RATE);
-}
-
-const rashiIndex = (lon: number) => Math.floor((((lon % 360) + 360) % 360) / 30);
-
 /* ---- geometry ---------------------------------------------------------- */
 const VB = { W: 640, H: 640 };
 const R_OUT = 250; // outer edge of the rāśi band
@@ -50,35 +62,6 @@ const R_IN = 206; // inner edge of the rāśi band
 const R_LABEL = 228; // rāśi names
 const R_RIM = 196; // where reference radii / arcs live
 const R_PLANET = 150; // graha dot circle
-
-/** annular sector from a0 → a1 (CCW, a1 > a0). */
-function sectorPath(rIn: number, rOut: number, a0: number, a1: number): string {
-  const large = a1 - a0 > 180 ? 1 : 0;
-  const [x1, y1] = polar(rOut, a0);
-  const [x2, y2] = polar(rOut, a1);
-  const [x3, y3] = polar(rIn, a1);
-  const [x4, y4] = polar(rIn, a0);
-  return [
-    `M${x1.toFixed(2)},${y1.toFixed(2)}`,
-    `A${rOut},${rOut} 0 ${large} 0 ${x2.toFixed(2)},${y2.toFixed(2)}`,
-    `L${x3.toFixed(2)},${y3.toFixed(2)}`,
-    `A${rIn},${rIn} 0 ${large} 1 ${x4.toFixed(2)},${y4.toFixed(2)}`,
-    "Z",
-  ].join(" ");
-}
-
-interface Model {
-  year: number;
-  sys: SystemKey;
-  A: number; // ayanāṁśa, deg
-  graha: number; // sidereal longitude of the sample graha, deg
-  equinoxLon: number; // sidereal longitude of the spring-equinox point
-}
-
-function computeModel(year: number, sys: SystemKey, graha: number): Model {
-  const A = ayanamsha(year, sys);
-  return { year, sys, A, graha, equinoxLon: (360 - (A % 360)) % 360 };
-}
 
 export function AyanamshaWheel() {
   const tm = useTm();

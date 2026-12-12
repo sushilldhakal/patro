@@ -1,5 +1,5 @@
 // Solar corrections: Belaantar, Deshaantar and Akshamsha (`panchanga::blocks_solar`).
-import { civilFromJdn, utcOffsetMinutes } from "../../astronomy/lunar-month";
+import { civilFromJdn, civilJdn, GREGORIAN_CUTOVER_JDN, utcOffsetMinutes } from "../../astronomy/lunar-month";
 import { sunriseSunset } from "../../astronomy/siddhanta-offline";
 import type { Sky } from "../../astronomy/sky";
 import { drikFrame } from "../../astronomy/drik-source";
@@ -61,8 +61,10 @@ const nepalEra = (jdn: number): TimezoneEra => {
 
 const isNepalObserver = (lat: number, lon: number) => lat >= 26.35 && lat <= 30.45 && lon >= 80.05 && lon <= 88.2;
 
-export function solarCorrections(sky: Sky, jdn: number, place: Place, sunrise: number): SolarCorrections {
+export function solarCorrections(sky: Sky, dayJdn: number, place: Place, sunrise: number): SolarCorrections {
   const zone = place.timeZone;
+  // Before the cutover the server probes 2020-06-15 for the meridian, the era and the akshamsha sunrises.
+  const jdn = dayJdn < GREGORIAN_CUTOVER_JDN ? civilJdn(2020, 6, 15) : dayJdn;
   const meridian = (utcOffsetMinutes(zone, jdn) / 60) * 15;
   const belaantar = -(equationOfTimeDays(sky, sunrise) * 24 * 60);
   const deshaantar = (place.longitude - meridian) * 4;

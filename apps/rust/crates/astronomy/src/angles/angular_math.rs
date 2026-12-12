@@ -1,5 +1,19 @@
 //! Degree arithmetic on the circle, with Python's float `%` semantics.
 
+/// `x % m` with Python's semantics: the result takes the divisor's sign, and an
+/// exact zero is `+0.0` for a positive divisor (Rust's `rem_euclid` can give `-0.0`).
+#[must_use]
+pub fn py_mod(x: f64, m: f64) -> f64 {
+    let r = x % m;
+    if r == 0.0 {
+        0.0_f64.copysign(m)
+    } else if (m < 0.0) != (r < 0.0) {
+        r + m
+    } else {
+        r
+    }
+}
+
 /// `deg % 360` as Python computes it: always in [0, 360), never −0.0.
 #[must_use]
 pub fn wrap360(deg: f64) -> f64 {

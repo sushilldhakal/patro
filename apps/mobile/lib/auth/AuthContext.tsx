@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, type ReactNode } from "react";
-import { useAuthSession } from "@vedic-patro/features/account";
+import { useCallback, useEffect, type ReactNode } from "react";
+import { createAuthContext, type AuthContextBase, useAuthSession } from "@vedic-patro/features/account";
 import {
   apiApple,
   apiDeleteAccount,
@@ -52,23 +52,14 @@ let resumeDeclined = false;
 
 const USER_CACHE_KEY = "device:auth_user";
 
-interface AuthContextValue {
-  user: AuthUser | null;
-  loading: boolean;
-  isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string) => Promise<void>;
-  loginWithGoogle: (idToken: string) => Promise<void>;
-  loginWithFacebook: (accessToken: string) => Promise<void>;
+interface AuthContextValue extends AuthContextBase<AuthUser> {
   loginWithApple: (identityToken: string, email?: string | null) => Promise<void>;
-  logout: () => Promise<void>;
   /** Sign back in with Face ID to the session parked at sign-out. False when cancelled or none is parked. */
   resumeWithBiometrics: () => Promise<boolean>;
-  deleteAccount: () => Promise<void>;
-  refreshUser: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+const { AuthContext, useAuth } = createAuthContext<AuthContextValue>();
+export { useAuth };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const session = useAuthSession<AuthUser>({
@@ -166,8 +157,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within <AuthProvider>");
-  return ctx;
-}

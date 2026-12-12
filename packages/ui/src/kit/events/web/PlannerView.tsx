@@ -8,6 +8,7 @@ import {
   layoutDay,
   movedTimes,
   personalizeSlots,
+  personalReasonPhrase,
   placeBestSlots,
   plannerDays,
   dashaNotes,
@@ -22,13 +23,12 @@ import {
   type BestSlot,
   type DayBlock,
   type PersonalColumn,
-  type SlotMark,
-  type SlotReason,
 } from "@vedic-patro/features/events";
 import { Icon } from "@vedic-patro/ui";
 import type { PersonalDayChipProps, PlannerViewProps } from "../contract";
 import { eventKindOf, eventTimeText } from "../event-text";
 import { iconBriefcase, iconChevronLeft, iconChevronRight, iconPlus, iconStar, iconSun } from "../icons";
+import { hhmm, slotCopy, type PlannerText } from "../planner-copy";
 
 /**
  * The home calendar's planner views drawn the way Apple Calendar draws them: a week strip with the shown
@@ -46,8 +46,6 @@ const KIND = {
   task: { fill: "bg-success/15", bar: "bg-success", text: "text-success" },
   appointment: { fill: "bg-warning/20", bar: "bg-warning", text: "text-warning" },
 } as const;
-
-const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
 export function PlannerView(props: PlannerViewProps) {
   return (
@@ -424,12 +422,6 @@ function Block({ block, drag, onDown, onMove, onUp }: { block: DayBlock; drag: D
   );
 }
 
-type PlannerText = ReturnType<typeof usePlannerText>;
-
-function rangeClock(tx: PlannerText, start: number, end: number): string {
-  const endText = end >= 1440 ? tx.digits("24:00") : tx.clock(end);
-  return `${tx.clock(start)}–${endText}`;
-}
 
 const TONE_KEY = {
   best: "calendar.personal_tone_best",
@@ -446,39 +438,7 @@ function toneChip(tone: PersonalColumn["tone"]): string {
   return "bg-muted text-muted-foreground";
 }
 
-function reasonPhrase(reason: SlotReason, tx: PlannerText): string {
-  const name = tx.lang === "en" ? reason.nameEn : reason.nameNe;
-  const lord = tx.lang === "en" ? reason.lordEn : reason.lordNe;
-  const body =
-    reason.code === "ashtama" ? tx.t("calendar.personal_ashtama")
-    : reason.code === "tara" ? tx.t("calendar.personal_tara", { name: name ?? "" })
-    : reason.code === "asta" ? tx.t("calendar.personal_asta", { lord: lord ?? "" })
-    : reason.code === "vakri" ? tx.t("calendar.personal_vakri", { lord: lord ?? "" })
-    : reason.code === "chandra" ? tx.t("calendar.personal_chandra")
-    : reason.code === "weak" ? tx.t("calendar.personal_chandra_weak")
-    : reason.code === "janma" ? tx.t("calendar.personal_janma")
-    : tx.t("calendar.personal_remedy");
-  if (reason.fromMin == null) return body;
-  return tx.t("calendar.personal_from", { time: tx.digits(hhmm(reason.fromMin)), reason: body });
-}
 
-function reasonText(mark: SlotMark, tx: PlannerText): string {
-  if (mark.kind === "plain") return "";
-  return mark.reasons.map((reason) => reasonPhrase(reason, tx)).join(" · ");
-}
-
-function slotCopy(slot: BestSlot, mark: SlotMark, tx: PlannerText): { intent: string; short: string; names: string; clock: string; title: string; suggested: string; reason: string } {
-  const names = slot.sources.map((s) => (tx.lang === "en" ? s.nameEn : s.nameNe)).join(" · ");
-  const clock = rangeClock(tx, slot.startMin, slot.endMin);
-  const base = tx.t(slot.intent === "material" ? "calendar.best_material" : "calendar.best_spiritual");
-  const baseShort = tx.t(slot.intent === "material" ? "calendar.best_material_short" : "calendar.best_spiritual_short");
-  const intent = mark.kind === "routine" ? tx.t("calendar.personal_routine") : mark.kind === "review" ? tx.t("calendar.personal_review") : base;
-  const short = mark.kind === "routine" ? tx.t("calendar.personal_routine_short") : mark.kind === "review" ? tx.t("calendar.personal_review_short") : baseShort;
-  const reason = reasonText(mark, tx);
-  const badge = mark.kind === "best" ? tx.t("calendar.personal_best") : "";
-  const suggested = mark.kind === "routine" || mark.kind === "review" ? intent : names;
-  return { intent, short, names, clock, reason, suggested, title: [badge, intent, reason, clock].filter(Boolean).join(" · ") };
-}
 
 /** A suggestion in the grid. A timed event, task or appointment that overlaps it hides it. */
 function BestPlaceholders({ date, slots, column, events, hourH, week, tx, onCreateAt }: { date: string; slots: BestSlot[]; column: PersonalColumn | null; events: CalendarEvent[]; hourH: number; week: boolean; tx: PlannerText; onCreateAt: PlannerViewProps["onCreateAt"] }) {
@@ -565,7 +525,7 @@ function PersonalChip({ date, column, week, open, onToggle, onOpen, tx }: { date
   if (!column) return null;
   const tone = tx.t(TONE_KEY[column.tone ?? "neutral"]);
   const reason = strongestReason(column);
-  const detail = reason ? reasonPhrase(reason, tx) : "";
+  const detail = reason ? personalReasonPhrase(reason, tx) : "";
   const label = week ? tone : [tx.t("calendar.personal_day"), tone, detail].filter(Boolean).join(" · ");
   const sections = [
     ["calendar.personal_do", tx.lang === "en" ? column.doEn : column.doNe],
@@ -583,7 +543,7 @@ function PersonalChip({ date, column, week, open, onToggle, onOpen, tx }: { date
         <div role="dialog" aria-label={`${label} ${date}`} className="absolute left-0 z-30 mt-1 w-56 rounded-lg border border-border bg-card p-2 text-xs text-foreground shadow-md">
           <p className="m-0 font-semibold">{column.profileName}</p>
           {dashaNotes(column).map((note) => (
-            <p key={`${note.code}:${note.lordEn}`} className="m-0 mt-1 text-muted-foreground">{reasonPhrase(note, tx)}</p>
+            <p key={`${note.code}:${note.lordEn}`} className="m-0 mt-1 text-muted-foreground">{personalReasonPhrase(note, tx)}</p>
           ))}
           {sections.map(([key, lines]) => lines.length === 0 ? null : (
             <div key={key} className="mt-1.5">

@@ -8,41 +8,15 @@ import { toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
 import { moonSunFacingRotation } from "@vedic-patro/domain/astronomy/moon-phase-svg";
 import { EarthGlobeImage, EARTH_AXIAL_TILT } from "@/components/learn/studies/EarthGlobeImageFigure";
 import { SYNODIC_MONTH } from "@vedic-patro/features/_learn-math/sun-earth-moon-math";
-import {
-  tithiIndexFromElongation,
-  tithiNum,
-} from "@vedic-patro/domain/panchanga/tithi-wheel-data";
+import { tithiIndexFromElongation, tithiNum } from "@vedic-patro/domain/panchanga/tithi-wheel-data";
 import { MoonPhaseDisc } from "@/components/learn/figures/MoonPhaseDiscFigure";
 
 import { illustration } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
-import { EARTH_ARC_SYNODIC, ED, RAD, SUN_EARTH_D, buildEarthTraveledPath, buildMoonSweepPath, earthOrbitDegFromLunarDay, earthPosFromLunarDay, edPos, moonAngle, sunDirFromEarth } from "@vedic-patro/features/_learn-math/elongation-diagram-figure";
+import { EARTH_ARC_SYNODIC, ED, RAD, SUN_EARTH_D, buildEarthTraveledPath, earthOrbitDegFromLunarDay, earthPosFromLunarDay, edPos, moonAngle, sunDirFromEarth, computeSweepSegments } from "@vedic-patro/features/_learn-math/elongation-diagram-figure";
 const ED_VB = `${-ED.padL} ${-ED.padT} ${ED.W + ED.padL + ED.padR} ${ED.H + ED.padT + ED.padB}`;
 
 const ARC_R = ED.ringOut + 36;
-export function earthOrbitDegFromElongation(E: number): number {
-  return (E / 360) * EARTH_ARC_SYNODIC;
-}
-
-export function earthPosFromElongation(E: number): [number, number] {
-  const a = earthOrbitDegFromElongation(E) * RAD;
-  return [ED.sunX + SUN_EARTH_D * Math.cos(a), ED.sunY - SUN_EARTH_D * Math.sin(a)];
-}
-
-function computeSweepSegments(elapsedDay: number, arcR: number): { d: string; opacity: number }[] {
-  const completeMonths = Math.floor(elapsedDay / SYNODIC_MONTH);
-  const segments: { d: string; opacity: number }[] = [];
-  for (let m = 0; m < completeMonths; m++) {
-    const path = buildMoonSweepPath(m * SYNODIC_MONTH, (m + 1) * SYNODIC_MONTH, arcR);
-    if (path) segments.push({ d: path, opacity: 0.5 });
-  }
-  const partialStart = completeMonths * SYNODIC_MONTH;
-  if (elapsedDay > partialStart + 0.02) {
-    const path = buildMoonSweepPath(partialStart, elapsedDay, arcR);
-    if (path) segments.push({ d: path, opacity: 1 });
-  }
-  return segments;
-}
 
 const SUN_RAYS = Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2;

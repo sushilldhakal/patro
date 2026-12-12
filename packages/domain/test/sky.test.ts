@@ -173,3 +173,15 @@ test("sky: a bad batch is never cached, and a bad cached copy is fetched again",
   assert.ok(writes.length >= 1, "the unreadable cached copy was replaced by a good download");
   assert.equal(good.originAt(JD_2026), "server");
 });
+
+test("Drik asks the server only for days past its built-in series; Surya never", async () => {
+  const io: SkyIo = { bundled: async () => null, readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("offline"); } };
+  const drik = new Sky("drik", io);
+  assert.equal(drik.needsServer(JD_2026, JD_2026 + 30), false, "inside 3000 BCE-3000 CE the series answers");
+  assert.equal(drik.originAt(JD_2026), "approximate");
+  const past = 2_900_000; // about 3229 CE
+  assert.equal(drik.needsServer(past, past + 30), true);
+  assert.equal(drik.originAt(past), "server");
+  assert.equal(drik.positionsAt(past), null, "no made-up positions past the series");
+  assert.equal(new Sky("surya", io).needsServer(past, past + 30), false);
+});

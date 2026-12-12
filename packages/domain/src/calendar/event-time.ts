@@ -59,6 +59,21 @@ export function addMinutes(time: string, minutes: number): { time: string; daySh
 }
 
 /** "2026-11-20" moved by `days`. */
+/** Minutes after midnight of an `HH:MM` clock (missing parts read as 0). */
+export const clockMinutes = (time: string): number => {
+  const [h, m] = time.split(":").map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+};
+
+/** Days since 1970-01-01 of a calendar day (`YYYY-MM-DD`), with no time zone in the middle. */
+export const dayNumber = (iso: string): number => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return Date.UTC(y!, m! - 1, d!) / 86_400_000;
+};
+
+/** Whole days from one calendar day to another (negative when `to` is earlier). */
+export const daysBetween = (from: string, to: string): number => dayNumber(to) - dayNumber(from);
+
 export function shiftDate(date: string, days: number): string {
   const [y, m, d] = date.split("-").map(Number);
   const t = new Date(Date.UTC(y!, m! - 1, d! + days));

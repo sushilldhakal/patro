@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { useAuthSession } from "@vedic-patro/features/account";
+import { useEffect, type ReactNode } from "react";
+import { createAuthContext, type AuthContextBase, useAuthSession } from "@vedic-patro/features/account";
 import {
   apiDeleteAccount,
   apiFacebook,
@@ -19,20 +19,10 @@ import {
 } from "./facebook-sdk";
 import { consumeGoogleRedirect } from "./google-redirect";
 
-interface AuthContextValue {
-  user: AuthUser | null;
-  loading: boolean;
-  isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string) => Promise<void>;
-  loginWithGoogle: (idToken: string) => Promise<void>;
-  loginWithFacebook: (accessToken: string) => Promise<void>;
-  logout: () => Promise<void>;
-  deleteAccount: () => Promise<void>;
-  refreshUser: () => Promise<void>;
-}
+type AuthContextValue = AuthContextBase<AuthUser>;
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+const { AuthContext, useAuth } = createAuthContext<AuthContextValue>();
+export { useAuth };
 
 export function AuthProvider({ children, ssr = false }: { children: ReactNode; ssr?: boolean }) {
   const session = useAuthSession<AuthUser>({
@@ -109,8 +99,3 @@ export function AuthProvider({ children, ssr = false }: { children: ReactNode; s
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within <AuthProvider>");
-  return ctx;
-}

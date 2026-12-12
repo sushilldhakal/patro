@@ -15,7 +15,7 @@ import { lagnaBlock, planetTable } from "./lagna-blocks";
 import { localInstant } from "./midnight";
 import { eraLanguage, renderForEra } from "./era-render";
 import { pyInt, pyMod, pyRound } from "./py";
-import { utcIso, wallIn } from "./instant";
+import { jdOfIso, utcIso, wallIn } from "./instant";
 
 const RAD = Math.PI / 180;
 /** The text's fixed obliquity of the ecliptic. */
@@ -135,7 +135,6 @@ function upagrahas(sky: Sky, instant: number, day: { sunrise: number; sunset: nu
 
 const MUHURTA_KEYS = ["hora_duration_minutes", "muhurta_duration_minutes", "rahu_kalam", "yamaganda", "gulika", "abhijit"] as const;
 type MuhurtaNow = NonNullable<PanchangaAtTime["muhurta_now"]>;
-const jdOfIso = (iso: string) => Date.parse(iso) / 86_400_000 + 2_440_587.5;
 
 /** `compute_muhurta_now`: each window of the day's muhurta block, flagged `active`. */
 function muhurtaNow(muhurta: DayMuhurta, instant: number): MuhurtaNow {

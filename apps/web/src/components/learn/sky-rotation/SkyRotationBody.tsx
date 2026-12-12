@@ -45,6 +45,7 @@ import { RotParts } from "@vedic-patro/ui/sphere3d/RotParts";
 import { CLASS_COLOR, ROT_BOOK, ROT_FIGURES, ROT_STAGE_SPEED, ROT_STAGE_VIEW, bodyColor, newRotState, type RotState } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 import { aimBook } from "@vedic-patro/ui/sphere3d/sim/sky-rotation-figure";
+import { hm } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 
@@ -86,11 +87,6 @@ const ZODIAC_OPTIONS = [
   { v: "tropical" as const, label: SPHERE_UI.tropical },
   { v: "sidereal" as const, label: SPHERE_UI.sidereal },
 ];
-
-const hm = (ms: number) => {
-  const m = Math.round(Math.abs(ms) / 60000);
-  return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
-};
 
 export function SkyRotationBody({ page }: { page: MergedPage }) {
   const lang = useLanguage();

@@ -7,7 +7,7 @@ import { marketClasses as mk } from "../components/market/market-classes";
 import { navMenuClasses as nav } from "@vedic-patro/design-tokens/classes/shell/nav-menu-classes";
 import {
   convertForex,
-  lakhGrouped,
+  money,
   metalCost,
   nepseCrore,
   nepseNumber,
@@ -154,10 +154,7 @@ const Wide = ({ children }: { children: ReactNode }) => <div className="grid gap
 /** 148.66 → "१४८.६६", 160000 → "१,६०,०००.००": lakh grouping, two decimals. */
 function useMoney() {
   const { digits } = useLocale();
-  return (v: number) => {
-    const [whole, frac] = Math.abs(v).toFixed(2).split(".");
-    return digits(`${v < 0 ? "-" : ""}${lakhGrouped(Number(whole))}.${frac}`);
-  };
+  return (v: number) => digits(money(v));
 }
 
 function MetalsTab() {

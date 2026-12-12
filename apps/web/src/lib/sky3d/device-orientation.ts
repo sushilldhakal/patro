@@ -104,7 +104,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { dampHeading } from "@vedic-patro/domain/geography/compass-heading";
-import { screenAngleDeg } from "@/lib/compass-heading";
+import { needsIOSPermission, screenAngleDeg, type IOSOrientationEventConstructor } from "@/lib/compass-heading";
 
 export type OrientationPermissionState =
   | "unnecessary"
@@ -139,18 +139,6 @@ type IOSOrientationEvent = DeviceOrientationEvent & {
   /** Degrees of slop, or negative when CoreLocation says the reading is junk. */
   webkitCompassAccuracy?: number;
 };
-type IOSOrientationEventConstructor = typeof DeviceOrientationEvent & {
-  requestPermission?: () => Promise<"granted" | "denied">;
-};
-
-function needsIOSPermission(): boolean {
-  // Called from `useState`'s initializer, which also runs during SSR —
-  // `window` does not exist there, so this has to check before touching it.
-  if (typeof window === "undefined") return false;
-  const ctor = window.DeviceOrientationEvent as IOSOrientationEventConstructor | undefined;
-  return typeof ctor?.requestPermission === "function";
-}
-
 const DEG = Math.PI / 180;
 
 /* Scratch objects the conversion below writes into every event — this runs

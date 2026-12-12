@@ -48,6 +48,8 @@ import { ROT_FIGURES, newRotState, type RotState } from "@vedic-patro/ui/sphere3
 import { SeasonParts } from "@vedic-patro/ui/sphere3d/SeasonParts";
 import { FOLLOW_STAGES, SEASON_BOOK, SEASON_STAGE_SPEED, SPACE_STAGES, TRUE_TILT, aim, newSeasonState, type SeasonState } from "@vedic-patro/ui/sphere3d/sim/season-sim";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
+import { hm } from "@vedic-patro/ui/sphere3d/sim/season-sim";
+import { declOf } from "@vedic-patro/ui/sphere3d/sim/season-sim";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 
@@ -83,10 +85,6 @@ const HEMI_OPTIONS = [
   { v: "south" as const, label: SEASON_UI.southH },
 ];
 
-const hm = (hours: number, pick: Pick) => {
-  const m = Math.round(hours * 60);
-  return `${Math.floor(m / 60)}${pick(SEASON_UI.hourShort)} ${String(m % 60).padStart(2, "0")}${pick(SEASON_UI.minuteShort)}`;
-};
 /** Noon UTC on the middle of each month: BS months in Nepali, Gregorian in English; plus which bar holds `iso`. */
 function monthMids(iso: string, ne: boolean): { dates: Date[]; current: number } {
   if (ne) {
@@ -98,9 +96,6 @@ function monthMids(iso: string, ne: boolean): { dates: Date[]; current: number }
   return { dates: Array.from({ length: 12 }, (_, m) => new Date(Date.UTC(y, m, 15, 12))), current: Number(iso.slice(5, 7)) - 1 };
 }
 const fixed = (v: number, n: number) => (Math.abs(v) < 0.5 * 10 ** -n ? 0 : v).toFixed(n);
-/** The Sun's declination for a date with the tilt the page is showing. */
-const declOf = (ms: number, tilt: number) => solarDeclination(sunLongitude(new Date(ms)), tilt);
-
 export function SeasonsBody({ page }: { page: MergedPage }) {
   const lang = useLanguage();
   const pick: Pick = (v) => (lang === "ne" ? v.ne : v.en);

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { illustration } from "@vedic-patro/design-tokens";
 import { type Vec, cross, dot } from "@vedic-patro/drawing/learn/figures/earth-sphere-globe";
+import { unit } from "@vedic-patro/drawing/learn/figures/earth-sphere-globe";
 
 const EARTH_MAP = `${import.meta.env.BASE_URL}sky3d/earth.jpg`;
 const TEX_W = 1024;
@@ -32,11 +33,6 @@ function loadTexture(): Promise<ImageData | null> {
   });
   return texture;
 }
-
-const unit = (a: Vec): Vec => {
-  const l = Math.hypot(a[0], a[1], a[2]) || 1;
-  return [a[0] / l, a[1] / l, a[2] / l];
-};
 
 /** Orthographic render of the textured, Sun-lit sphere; returns a PNG data URL. */
 function renderSphere(tex: ImageData, size: number, axis: Vec, sun: Vec, elev: number): string {

@@ -39,7 +39,7 @@ import { EarthTextureGlobe } from "./EarthTextureGlobe";
 import { RashiGlyph } from "./rashi-icons";
 import { useSvgZoom } from "./use-svg-zoom";
 import { ZoomBar } from "./ZoomBar";
-import { D2R, alphaOf, norm360, orbitR } from "@vedic-patro/drawing/learn/figures/apsides-orbit";
+import { D2R, alphaOf, norm360, orbitR, projPlane, CX, CY, RX, RY } from "@vedic-patro/drawing/learn/figures/apsides-orbit";
 
 /**
  * Perihelion (उपसौर) and aphelion (अपसौर) against the seasons, Sun-centred.
@@ -66,20 +66,11 @@ const SPEED = 600;
 const RELIABLE_YEARS = 20000;
 const TILT = 23.44;
 const VB = { W: 900, H: 700 };
-const CX = 450;
-const CY = 372;
-const RX = 270;
-/* Seen from well above the plane, so the orbit's oval is not flattened away. */
-const RY = 196;
 /** The camera's height above the orbit plane that gives the RY/RX squash (radians). */
 const VIEW_ELEV = Math.asin(RY / RX);
 const BAND_IN = 1.06;
 const BAND_OUT = 1.4;
 
-function projPlane(alphaDeg: number, f: number): [number, number] {
-  const a = alphaDeg * D2R;
-  return [CX + RX * f * Math.cos(a), CY - RY * f * Math.sin(a)];
-}
 /** Seasons in the order the Sun reaches them from the March equinox (k × 90°). */
 const SEASONS = [
   { key: "learn.study.spring_equinox" },

@@ -45,6 +45,7 @@ import { Bar, Chip, Chips, Hud, Legend, Range, Read, ReadGrid, Row, Small } from
 import { DatePick, LayerChips, SphereLessons, Toggle, useBase, useSphereSim } from "./SphereLessons";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 import { aimBook } from "@vedic-patro/ui/sphere3d/sim/sky-rotation-figure";
+import { hm } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
 
 const NE = nepaliTextStyle();
 const SPEEDS: { value: number; label: Bi }[] = [
@@ -83,11 +84,6 @@ const ZODIAC_OPTIONS = [
   { v: "tropical" as const, label: SPHERE_UI.tropical },
   { v: "sidereal" as const, label: SPHERE_UI.sidereal },
 ];
-
-const hm = (ms: number) => {
-  const m = Math.round(Math.abs(ms) / 60000);
-  return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
-};
 
 type SimRef = MutableRefObject<SphereSim>;
 type RotRef = MutableRefObject<RotState>;

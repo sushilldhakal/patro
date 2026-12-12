@@ -11,6 +11,8 @@ import { AdhikMassDiagram, SunriseTimeline } from "./tithi-mechanics-diagrams";
 import { useLocale, bilingualText } from "@/i18n/locale";
 import { tmCardCap, tmCardPadLg, tmFcard, tmFormula, tmHero, tmHeroEyebrow, tmHeroSub, tmHeroTitle, tmKey, tmKeys, tmLede, tmNote, tmPageShell, tmSecEn, tmSecHead, tmSecKicker, tmSecTitle, tmSection, tmWrap, edControls, edPlayBtn, edPresets, edPreset, edReadout, edRo, edRoK, edRoV, edScrubWrap } from "@/lib/learn-classes";
 import { tFor } from "@vedic-patro/i18n/runtime";
+import { lunarDayFromElongation } from "@vedic-patro/features/_learn-math/elongation-diagram-figure";
+import { elongationFromLunarDay } from "@vedic-patro/features/_learn-math/elongation-diagram-figure";
 
 const PRESETS = [
   { get ne() { return tFor("ne", "ui.tithi_mechanics.aaushi"); }, get en() { return tFor("en", "ui.tithi_mechanics.aaushi"); }, day: 0 },
@@ -21,14 +23,6 @@ const PRESETS = [
 
 /** One simulated day per second — full two-month run ~60 s. */
 const LUNAR_DAYS_PER_SEC = 1;
-
-function elongationFromLunarDay(day: number): number {
-  return ((day % SYNODIC_MONTH) / SYNODIC_MONTH) * 360;
-}
-
-function lunarDayFromElongation(E: number, monthStart: number): number {
-  return monthStart + ((((E % 360) + 360) % 360) / 360) * SYNODIC_MONTH;
-}
 
 /** ~30 fps — smooth motion without React choking on 60 full SVG rebuilds/sec. */
 const ANIM_FRAME_MS = 33;

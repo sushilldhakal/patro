@@ -14,11 +14,12 @@ type IOSOrientationEvent = DeviceOrientationEvent & {
   webkitCompassHeading?: number;
 };
 
-type IOSOrientationEventConstructor = typeof DeviceOrientationEvent & {
+export type IOSOrientationEventConstructor = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<"granted" | "denied">;
 };
 
-function needsIOSPermission(): boolean {
+/** Whether iOS gates orientation events behind a prompt (also safe during SSR, where `window` is missing). */
+export function needsIOSPermission(): boolean {
   if (typeof window === "undefined") return false;
   const ctor = window.DeviceOrientationEvent as IOSOrientationEventConstructor | undefined;
   return typeof ctor?.requestPermission === "function";

@@ -1,10 +1,11 @@
 import { RouterProvider, type AnyRouter } from "@tanstack/react-router";
 import { restoreClockStyle } from "@/lib/clock-pref";
-import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api";
 import { ThemeProvider } from "next-themes";
 import { HelmetProvider } from "react-helmet-async";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { useCalculationQueryReset } from "@vedic-patro/features/common";
 import { useCalculationSystem, useTranslation } from "@vedic-patro/i18n/react";
 import i18n, { ensureEnglishBundle } from "./i18n/index";
 import { router } from "./router.tsx";
@@ -98,15 +99,7 @@ function CapabilitiesBootstrap() {
  * dates, so on a switch every cached response is dropped and the screens on show fetch again.
  */
 function CalculationSystemQueryReset() {
-  // The whole calculation: the system and drik's ayanamsha.
-  const { key } = useCalculationSystem();
-  const queryClient = useQueryClient();
-  const previous = useRef(key);
-  useEffect(() => {
-    if (previous.current === key) return;
-    previous.current = key;
-    void queryClient.resetQueries();
-  }, [key, queryClient]);
+  useCalculationQueryReset();
   return null;
 }
 

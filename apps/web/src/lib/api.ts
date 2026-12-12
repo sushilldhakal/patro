@@ -137,6 +137,7 @@ import type {
 } from "@vedic-patro/api-client";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { fetchPanchangaAtTimeLocal, fetchPanchangaDayLocal } from "@vedic-patro/api-client";
+import { browserResultStore } from "./result-store";
 import { makeLocalCalendar, skyChoiceOf } from "@vedic-patro/domain/festivals/local-calendar";
 import { STALE_CHUNK } from "./lazy-route";
 import { skyLocalEnabled } from "./sky-day";
@@ -466,6 +467,7 @@ configureApiClient({
     calendarInWorker(
       makeLocalCalendar({
         shared: sharedMonthStore,
+        results: browserResultStore(import.meta.url),
         loadSky: async (system) => (await import("./sky")).getSky(system),
         system: () => skyChoiceOf(getCalculation()),
         enabled: skyLocalEnabled,

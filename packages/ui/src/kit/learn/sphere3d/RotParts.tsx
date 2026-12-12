@@ -32,7 +32,7 @@ import {
 import { SKY_CULTURE_STARS } from "@vedic-patro/domain/astronomy/sky3d/sky-culture";
 import { Anchor, Dot, Fade, GLine } from "./SphereScene";
 import { blank, sample, setLine, shows, useDisposable } from "./sim/sphere-kit";
-import { R, SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereSim } from "./sim/sphere-sim";
+import { R, SPHERE_COLORS, ecl, type LabelRegistry, type SphereFrame, type SphereSim } from "./sim/sphere-sim";
 import { CLASS_COLOR, ROT_FIGURES, bodyColor, type RotState } from "./sim/rot-sim";
 
 const DEG = Math.PI / 180;
@@ -210,7 +210,6 @@ function BeltSlice({ from, width, color, opacity }: { from: number; width: numbe
   );
 }
 
-const ecl = (lon: number, lat: number, r = R): Vec3 => [Math.cos(lat * DEG) * Math.cos(lon * DEG) * r, Math.cos(lat * DEG) * Math.sin(lon * DEG) * r, Math.sin(lat * DEG) * r];
 const SPANS = constellationSpans(EPOCH);
 const spanWidth = (s: { from: number; to: number }) => wrap360(s.to - s.from);
 

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BAISAKH_UI as B } from "@vedic-patro/domain/learn/baisakh-lab-copy";
 import { adToBS, BS_MONTHS_NE, BS_OFFLINE_TABLE_START_YEAR, BS_SUPPORTED_END_YEAR } from "@vedic-patro/domain/calendar/bs-calendar";
 import type { SphereSim } from "./sphere-sim";
@@ -58,3 +59,11 @@ export const calDate = (iso: string, ne: boolean) => {
   const bs = adToBS(new Date(`${iso}T00:00:00Z`));
   return `${bs.year} ${BS_MONTHS_NE[bs.month - 1]} ${bs.day}`;
 };
+
+/** Segments in a day-scene arc ring; `setRingArc` trims by index count, so it must match. */
+export const ARC_SEGMENTS = 180;
+
+/** A full flat ring, built once per radius pair; arcs are drawn by trimming its index range. */
+export function useArcGeometry(inner: number, outer: number) {
+  return useMemo(() => new THREE.RingGeometry(inner, outer, ARC_SEGMENTS, 1, 0, Math.PI * 2), [inner, outer]);
+}

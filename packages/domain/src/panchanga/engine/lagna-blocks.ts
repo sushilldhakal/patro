@@ -208,7 +208,7 @@ function fromSunriseClocks(t: number, sunrise: number, zone: string) {
  * ending at the next sunrise (stretching the twelfth to it, as the old code did, made that sign last hours
  * too long and hid the true change).
  */
-export function lagnaSpans(sky: Sky, sunrise: number, nextSunrise: number, place: Place): Span[] | null {
+export function lagnaSpans(sky: Sky, sunrise: number, nextSunrise: number, place: Place, pushkara = true): Span[] | null {
   const { latitude: lat, longitude: lon, timeZone: zone } = place;
   const spans: Span[] = [];
   let cursor = sunrise;
@@ -245,7 +245,8 @@ export function lagnaSpans(sky: Sky, sunrise: number, nextSunrise: number, place
     cursor = end;
     if (last) break;
   }
-  // Pushkara navamsha crossings inside each span.
+  // Pushkara navamsha crossings inside each span (the server's Julian-day path leaves them out).
+  if (!pushkara) return spans;
   for (const span of spans) {
     const hits: PushkaraNavamshaHit[] = [];
     for (const deg of pushkaraDegrees(span.number)) {

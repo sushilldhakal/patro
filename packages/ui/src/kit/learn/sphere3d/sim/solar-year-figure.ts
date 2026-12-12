@@ -41,3 +41,8 @@ export function tithiName(n: number, ne: boolean, pick: Pick) {
   if (n === 15) return names[14]!;
   return `${pick(n < 15 ? U.shukla : U.krishna)} ${names[(n - 1) % 15]}`;
 }
+
+export const yearLabel = (y: number, pick: Pick, digits: Digits) => {
+  const r = Math.round(y);
+  return r <= 0 ? `${pick(U.bce)} ${digits(1 - r)}` : `${digits(r)} ${pick(U.ce)}`;
+};

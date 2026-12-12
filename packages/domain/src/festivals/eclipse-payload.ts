@@ -1,6 +1,7 @@
-// `/nepal/eclipse/{solar,lunar}/year/{year}` made on the client (Surya Siddhanta only; Drik has no
-// eclipse rules on the server either). Null means "ask the server".
+// `/nepal/eclipse/{solar,lunar}/year/{year}` made on the client, by the Surya Siddhanta or Drik.
+// Null means "ask the server".
 import { bsDateOf, bsToJdn, civilFromJdn, civilJdn } from "../astronomy/lunar-month";
+import { drikEclipseSpan } from "../astronomy/drik-eclipse";
 import { suryaEclipseSpan } from "../astronomy/surya-eclipse";
 import type { EclipseYearResponse } from "../api-types";
 import { LOCAL_BS_YEARS, type FestivalPlace } from "./festival-payloads";
@@ -18,7 +19,7 @@ const iso = (jdn: number) => {
   return `${pad(c.year, 4)}-${pad(c.month)}-${pad(c.day)}`;
 };
 
-export function eclipseYearPayload(q: EclipseQuery, place: FestivalPlace): EclipseYearResponse | null {
+export function eclipseYearPayload(q: EclipseQuery, place: FestivalPlace, system: "surya" | "drik" = "surya"): EclipseYearResponse | null {
   if (q.kind !== "solar" && q.kind !== "lunar") return null;
   if (!Number.isInteger(q.year)) return null;
   let firstJdn: number;
@@ -37,7 +38,7 @@ export function eclipseYearPayload(q: EclipseQuery, place: FestivalPlace): Eclip
   } else return null;
   const startJd = firstJdn - 0.5;
   const endJd = lastJdn - 0.5;
-  const made = suryaEclipseSpan(startJd, endJd, q.kind, place);
+  const made = (system === "drik" ? drikEclipseSpan : suryaEclipseSpan)(startJd, endJd, q.kind, place);
   if (!made) return null;
   const dateOf = (jdn: number) => {
     if (q.era === "ad") return iso(jdn);

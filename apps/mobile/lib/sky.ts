@@ -1,7 +1,7 @@
 // The phone's sky: BS 1950 to 2150 for both systems is inside the app, read straight from
-// `apps/web/public/sky/` with no network. Outside those years a nine-year batch comes from the server,
-// is kept in the cache folder, and is read like the bundled file. With no stored data and no
-// connection, the built-in fallback answers (see `@vedic-patro/domain/astronomy/sky`).
+// `apps/web/public/sky/` with no network. Outside those years the built-in fallback answers; only Drik
+// days past 3000 BCE to 3000 CE take a nine-year batch from the server, kept in the cache folder and
+// read like the bundled file (see `@vedic-patro/domain/astronomy/sky`).
 import { Asset } from "expo-asset";
 import { File } from "expo-file-system";
 import * as FileSystem from "expo-file-system/legacy";
@@ -103,7 +103,7 @@ const opened = new Map<SkySystem, Promise<Sky>>();
 export function getSky(system: SkySystem): Promise<Sky> {
   let sky = opened.get(system);
   if (!sky) {
-    // Low-memory phones load no bundled sky file, only small server batches (see `lean`).
+    // Low-memory phones load no bundled sky file: the fallback answers (see `lean`).
     const created = new Sky(system, io, { lean: IS_LOW_MEMORY_DEVICE });
     sky = created.open().then(
       () => created,

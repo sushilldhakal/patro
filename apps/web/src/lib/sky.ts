@@ -1,7 +1,7 @@
 // The browser's sky: BS 1950 to 2150 for both systems is fetched once from `/sky/` (static files,
-// kept by the browser cache), and only for the system the page uses. Outside those years a
-// nine-year batch comes from the server and is kept in Cache Storage. With no stored data and no
-// connection, the built-in fallback answers (see `@vedic-patro/domain/astronomy/sky`).
+// kept by the browser cache), and only for the system the page uses. Outside those years the built-in
+// fallback answers; only Drik days past 3000 BCE to 3000 CE take a nine-year batch from the server,
+// kept in Cache Storage (see `@vedic-patro/domain/astronomy/sky`).
 import { Sky, SKY_DATA_VERSION, type SkyIo, type SkySystem } from "@vedic-patro/domain/astronomy/sky";
 
 import { getBytes } from "@vedic-patro/api-client";

@@ -15,17 +15,17 @@ import { formatDms } from "@vedic-patro/domain/learn/celestial-sphere";
 import type { MergedPage } from "@vedic-patro/domain/learn/merged-pages";
 import { apsidesRow, driftDaysPerCentury, epochRow, EPOCH_YEARS, isPreciseEpoch, rituOfBsMonth, sayanaRitu, seasonsInMonths } from "@vedic-patro/domain/learn/baisakh-lab";
 import { BAISAKH_INTRO, BAISAKH_LOOK, BAISAKH_STAGE_TITLES, BAISAKH_UI as B } from "@vedic-patro/domain/learn/baisakh-lab-copy";
-import { bsMonthOfRashi, nepalTzMin, siderealSun, sunState, type SankSystem } from "@vedic-patro/domain/learn/sankranti-lab";
+import { bsMonthOfRashi, siderealSun, sunState, type SankSystem } from "@vedic-patro/domain/learn/sankranti-lab";
 import { SANK_INTRO, SANK_LOOK, SANK_SOURCES, SANK_STAGE_TITLES, SANK_UI as U, SYSTEM_NAMES } from "@vedic-patro/domain/learn/sankranti-lab-copy";
 import { RITU } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { SANK_BOOK, STAGE_OFFSETS, STAGE_RASHI } from "@vedic-patro/ui/sphere3d/sim/sank-sim";
-import { localParts } from "@vedic-patro/ui/sphere3d/sim/use-sphere";
 import type { SphereBook } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { bsMonthName, fmtDays, fmtNpt, rashiLabel, safe, useSnap } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 import { useThemeColors } from "@/lib/theme-context";
 import { SankControls, SankLessonScreen, type LessonKit, type SankLesson } from "./SankLessonScreen";
 import { FourEvents, MonthTimeline, PairCompare, SankrantiInfo, SeasonStrip, SystemPick, WhenControls, YearStep, type Base } from "./sank-cards";
 import { Chip, Chips, ErrorNote, Read, ReadGrid, Row, Small } from "./lesson-ui";
+import { placeOf, gapText, adAt } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 
 const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const BOTH = [2, 3, 4, 6, 7, 8, 9, 10, 11, 12];
@@ -198,19 +198,6 @@ function BaisakhControls({ stage, k }: { stage: number; k: LessonKit }) {
 
 const yearOfSnap = (ms: number) => new Date(ms).getUTCFullYear();
 const RITU_NAME = (i: number, ne: boolean) => (ne ? RITU[i]![3] : RITU[i]![1]);
-/** A sidereal longitude as "rashi deg°", rounded first so 179.99° reads Tula 0.0°, not Kanya 30.0°. */
-const placeOf = (lon: number, { pick, digits }: Base) => {
-  const l = (Math.round(lon * 10) / 10) % 360;
-  return `${rashiLabel(Math.floor(l / 30), pick)} ${digits((l % 30).toFixed(1))}°`;
-};
-/** Days between Mesha and the equinox, as "same day" or "n days after/before". */
-const gapText = (days: number, { pick, digits }: Base) => (Math.abs(days) < 0.5 ? pick(B.sameDay) : `${fmtDays(Math.abs(days), pick, digits)} ${pick(days < 0 ? B.before : B.after)}`);
-/** An instant on the Nepal clock as an AD date (Nepali: month number, never an English month name). */
-const adAt = (ms: number, { ne, digits }: Base) => {
-  const { date, time } = localParts(ms, nepalTzMin(ms));
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  return ne ? `${B.ad.ne} ${digits(y)} ${digits(m)} ${B.monthNo.ne} ${digits(d)} ${B.dayNo.ne} · ${digits(time)}` : `${date} · ${time}`;
-};
 const fixed2 = (x: number) => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2);
 
 /** A year from 0 to 3000 CE, with the years the chapter names; picking one moves the clock to its Mesha sankranti. */

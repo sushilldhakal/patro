@@ -113,6 +113,8 @@ import { formatPoleYear } from "@vedic-patro/domain/astronomy/sky3d/pole-year";
 
 import { effect, illustration, midnight, neutral, wheel, withAlpha } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
+import { isAppleTouch } from "@/lib/use-fullscreen";
+import { LABEL_SCALE_MAX, clampPitch, beltFontSize } from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
 const Scene = memo(AakashGocharScene);
 
 const CANVAS_BG = wheel.sky2;
@@ -335,23 +337,9 @@ const SENSOR_RELEASE_SLOP = 40;
  * alone cannot tell them apart. A real Mac has no touch points; every iPad has
  * five. The pair together is the test.
  */
-function isAppleTouch(): boolean {
-  if (typeof navigator === "undefined") return false;
-  return navigator.maxTouchPoints > 1 && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);
-}
 
 const CONTROL_SELECTOR = "button, input, select, [role='button'], [data-sky-controls]";
 
-/**
- * The most the belt text is allowed to grow as the camera pulls back.
- *
- * Deliberately small. The idea behind growing it at all is sound — the belt
- * shrinks to a ring in the middle of the screen and fixed-size text goes with
- * it — but at 2.4 the rashi names came out near thirty points, big enough to
- * smother the ring they name and each other. The far zoom is where there is
- * *least* room between labels, not most.
- */
-const LABEL_SCALE_MAX = 1.3;
 /** Close-up: names grow as the lens tightens, capped so a 1° crop is not a wall of type. */
 const CLOSE_LABEL_SCALE_MAX = 2.8;
 
@@ -367,25 +355,6 @@ const CLOSE_LABEL_SCALE_MAX = 2.8;
  * and the centre of the grid could not be looked at at all.
  */
 const DOME_PITCH_MAX = Math.PI / 2;
-/**
- * अन्तरिक्ष and पृथ्वी गोला stop short of it, and have to.
- *
- * Those two orbit the target and aim with `lookAt`, which needs an up vector
- * that is not parallel to the view — exactly at the pole it is, and the frame
- * rolls right over. This is the original limit, kept where it is load-bearing.
- */
-const ORBIT_PITCH_MAX = 1.52;
-function clampPitch(p: number, max: number = ORBIT_PITCH_MAX) {
-  return Math.max(-max, Math.min(max, p));
-}
-/**
- * Points shaved off the belt text at the widest zoom, ramped in with the scale.
- *
- * With the cap above this very nearly cancels the growth, which is the point:
- * out at the far end the names hold their own size instead of swelling.
- */
-const LABEL_WIDE_TRIM = 3;
-
 /**
  * A नक्षत्र's figure, drawn in the overlay's own colour.
  *
@@ -417,10 +386,6 @@ function NakshatraFigure({ svg, size }: { svg?: string; size: number }) {
 /** Overlay font size that grows with zoom-in, without the belt's far-zoom trim. */
 const zoomFont = (base: number, scale: number) =>
   Math.min(22, Math.round(base * scale * 10) / 10);
-
-/** Belt-label font size at `scale`, with the wide-zoom trim applied. */
-const beltFontSize = (base: number, scale: number) =>
-  base * scale - (LABEL_WIDE_TRIM * (scale - 1)) / (LABEL_SCALE_MAX - 1);
 
 export type AakashGocharSkyProps = {
   /** Gochar rows for {@link date} — the API longitudes the model is pinned to. */

@@ -1,0 +1,107 @@
+/**
+ * The market watchlist (`share:NABIL`, `forex:USD`, `metal:gold`) shared by the website and the app:
+ * kept on the device and, once signed in, on the account. Each app passes how it stores the list
+ * (localStorage, the device store).
+ */
+import { useEffect, useSyncExternalStore } from "react";
+import { authFetch } from "@vedic-patro/api-client";
+
+export type WatchKind = "share" | "forex" | "metal";
+
+export interface WatchlistPlatform {
+  /** The list saved on this device (may resolve later). */
+  read: () => string[] | Promise<string[]>;
+  write: (ids: string[]) => void;
+}
+
+/** Changes wait this long before the account copy is written, so quick taps make one request. */
+const SAVE_DELAY_MS = 800;
+const EMPTY: string[] = [];
+
+export function createWatchlist(platform: WatchlistPlatform) {
+  let ids: string[] = [];
+  let signedIn = false;
+  let saveTimer: ReturnType<typeof setTimeout> | null = null;
+  const listeners = new Set<() => void>();
+
+  const set = (next: string[]) => {
+    ids = next;
+    listeners.forEach((l) => l());
+    platform.write(ids);
+  };
+  const subscribe = (l: () => void) => {
+    listeners.add(l);
+    return () => void listeners.delete(l);
+  };
+  const saveToAccount = () => {
+    if (!signedIn) return;
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      // A failed write keeps the device copy; the next change or sign-in sends it again.
+      void authFetch("/watchlist", { method: "PUT", body: JSON.stringify({ items: ids }) }).catch(() => {});
+    }, SAVE_DELAY_MS);
+  };
+  void Promise.resolve(platform.read()).then((saved) => {
+    if (Array.isArray(saved) && saved.length && !ids.length) {
+      ids = saved.filter((x): x is string => typeof x === "string");
+      listeners.forEach((l) => l());
+    }
+  });
+
+  const useWatchlistAll = (): string[] => useSyncExternalStore(subscribe, () => ids, () => EMPTY);
+  const removeWatched = (entry: string) => {
+    set(ids.filter((x) => x !== entry));
+    saveToAccount();
+  };
+
+  return {
+    /**
+     * Keeps the list on the signed-in account: on sign-in the account's list comes down (items starred
+     * here beforehand are added after it), and every change goes back up. Signing out clears the device
+     * copy, so the next person starts with an empty list.
+     */
+    useWatchlistSync(isAuthenticated: boolean) {
+      useEffect(() => {
+        if (!isAuthenticated) {
+          if (signedIn) set([]);
+          signedIn = false;
+          return;
+        }
+        signedIn = true;
+        let live = true;
+        void authFetch<{ items: string[] }>("/watchlist")
+          .then(({ items }) => {
+            if (!live) return;
+            const merged = [...items, ...ids.filter((x) => !items.includes(x))];
+            set(merged);
+            if (merged.length !== items.length) saveToAccount();
+          })
+          .catch(() => {});
+        return () => {
+          live = false;
+        };
+      }, [isAuthenticated]);
+    },
+    /** Starred items of one kind (scrips, currencies, metals), newest first. */
+    useWatchlist(kind: WatchKind) {
+      const prefix = `${kind}:`;
+      const mine = useWatchlistAll()
+        .filter((x) => x.startsWith(prefix))
+        .map((x) => x.slice(prefix.length));
+      return {
+        ids: mine,
+        has: (id: string) => mine.includes(id),
+        toggle: (id: string) => {
+          const full = prefix + id;
+          set(ids.includes(full) ? ids.filter((x) => x !== full) : [full, ...ids]);
+          saveToAccount();
+        },
+        remove: (id: string) => removeWatched(prefix + id),
+      };
+    },
+    /** Every starred item, newest first, as `kind:id`. */
+    useWatchlistAll,
+    /** Removes one `kind:id` entry. */
+    removeWatched,
+  };
+}

@@ -2,7 +2,22 @@ import { wheelFitScreen } from "@vedic-patro/design-tokens/classes/wheel-classes
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { edScrub } from "@/lib/diagram-classes";
-import { motSliderLabel, motSliderRow, tmCardCap, tmCardPadLg, edControls, edPlayBtn, edPresets, edPreset, edReadout, edRo, edRoK, edRoV, edScrubWrap, edSvg } from "@/lib/learn-classes";
+import {
+  motSliderLabel,
+  motSliderRow,
+  tmCardCap,
+  tmCardPadLg,
+  edControls,
+  edPlayBtn,
+  edPresets,
+  edPreset,
+  edReadout,
+  edRo,
+  edRoK,
+  edRoV,
+  edScrubWrap,
+  edSvg,
+} from "@/lib/learn-classes";
 import { Pause, Play } from "lucide-react";
 import { useTranslation } from "@vedic-patro/i18n/react";
 import { useLocaleDigits } from "@/i18n/digits";
@@ -11,6 +26,23 @@ import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { BS_MONTHS_NE, BS_MONTH_NAMES } from "@vedic-patro/domain/calendar/bs-calendar";
 import { flattenSkyCulture } from "@vedic-patro/domain/astronomy/sky3d/sky-culture";
 import { illustration } from "@vedic-patro/design-tokens";
+import {
+  clamp01,
+  norm,
+  VB,
+  CX,
+  CY,
+  R_ECL,
+  LAT_SCALE,
+  R_SLICE_IN,
+  R_SLICE_OUT,
+  R_SPAN_IN,
+  R_SPAN_OUT,
+  R_OUTER_LABEL,
+  R_INNER_LABEL,
+  polar,
+  sectorPath,
+} from "@vedic-patro/drawing/learn/figures/rashi-from-stars";
 
 /**
  * How a राशि comes out of the stars — the same wheel as [[AyanamshaWheel]],
@@ -39,44 +71,6 @@ const RASHI_FIGURE_IDS = ["Meṣa", "Vṛṣa", "Mith", "Kark", "Simh", "Kany", 
 const STEP_START = [0, 4, 9, 14] as const;
 const T_END = 28;
 const T_INITIAL = STEP_START[1]; // all stars already drawn — never open on an empty wheel
-
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const norm = (lon: number) => ((lon % 360) + 360) % 360;
-
-/* ---- geometry ---------------------------------------------------------- */
-const VB = 640;
-const CX = 320;
-const CY = 320;
-const R_ECL = 190; // the ecliptic itself — latitude 0
-const LAT_SCALE = 2.8; // px per degree of ecliptic latitude
-const R_SLICE_IN = 100;
-const R_SLICE_OUT = 276;
-const R_SPAN_IN = 262;
-const R_SPAN_OUT = 270;
-const R_OUTER_LABEL = 290;
-const R_INNER_LABEL = 116;
-
-/** longitude (deg, CCW, 0 = 3 o'clock) → screen point at radius r */
-function polar(r: number, lonDeg: number): [number, number] {
-  const a = (lonDeg * Math.PI) / 180;
-  return [CX + r * Math.cos(a), CY - r * Math.sin(a)];
-}
-
-/** annular sector from a0 → a1 (CCW, a1 > a0). */
-function sectorPath(rIn: number, rOut: number, a0: number, a1: number): string {
-  const large = a1 - a0 > 180 ? 1 : 0;
-  const [x1, y1] = polar(rOut, a0);
-  const [x2, y2] = polar(rOut, a1);
-  const [x3, y3] = polar(rIn, a1);
-  const [x4, y4] = polar(rIn, a0);
-  return [
-    `M${x1.toFixed(2)},${y1.toFixed(2)}`,
-    `A${rOut},${rOut} 0 ${large} 0 ${x2.toFixed(2)},${y2.toFixed(2)}`,
-    `L${x3.toFixed(2)},${y3.toFixed(2)}`,
-    `A${rIn},${rIn} 0 ${large} 1 ${x4.toFixed(2)},${y4.toFixed(2)}`,
-    "Z",
-  ].join(" ");
-}
 
 type Figure = {
   stars: { x: number; y: number; r: number }[];

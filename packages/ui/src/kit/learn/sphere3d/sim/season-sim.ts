@@ -6,9 +6,11 @@
  * frame, so the two pictures share one sky.
  */
 import { sunLongitude } from "@vedic-patro/domain/learn/celestial-sphere";
-import { sunDistanceAU } from "@vedic-patro/domain/learn/seasons";
+import { solarDeclination, sunDistanceAU } from "@vedic-patro/domain/learn/seasons";
 import type { SeasonStage } from "@vedic-patro/domain/learn/seasons-copy";
 import type { SphereBook, SphereSim } from "./sphere-sim";
+import { SEASON_UI } from "@vedic-patro/domain/learn/seasons-copy";
+import type { Pick as CopyPick } from "./text";
 
 const DEG = Math.PI / 180;
 
@@ -87,3 +89,11 @@ export function aim(s: SphereSim, season: SeasonState) {
   s.focus = ride ? earthAt(new Date(s.timeMs)) : [0, 0, 0];
   s.heading = ride ? earthLongitude(new Date(s.timeMs)) * DEG : 0;
 }
+
+export const hm = (hours: number, pick: CopyPick) => {
+  const m = Math.round(hours * 60);
+  return `${Math.floor(m / 60)}${pick(SEASON_UI.hourShort)} ${String(m % 60).padStart(2, "0")}${pick(SEASON_UI.minuteShort)}`;
+};
+
+/** The Sun's declination for a date with the tilt the page is showing. */
+export const declOf = (ms: number, tilt: number) => solarDeclination(sunLongitude(new Date(ms)), tilt);

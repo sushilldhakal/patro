@@ -6,6 +6,7 @@ import { skyNotice } from "@vedic-patro/domain/astronomy/sky-notice";
 import { makeLocalCalendar, type LocalCalendar } from "@vedic-patro/domain/festivals/local-calendar";
 
 import type { CalendarWorkerReply, CalendarWorkerRequest } from "./calendar-worker-protocol";
+import { browserResultStore } from "./result-store";
 import { getSky } from "./sky";
 
 // The page's tsconfig types `self` as a Window; in this file it is the worker scope.
@@ -16,6 +17,7 @@ skyNotice.subscribe(() => post({ type: "notice", approximate: skyNotice.get() })
 
 /** One calendar per calculation choice, so calls in flight keep the choice they were sent with. */
 const calendars = new Map<string, LocalCalendar>();
+const results = browserResultStore(self.location.href);
 function calendarFor(request: Extract<CalendarWorkerRequest, { type: "call" }>): LocalCalendar {
   const key = JSON.stringify([request.system, request.enabled]);
   let calendar = calendars.get(key);
@@ -23,6 +25,7 @@ function calendarFor(request: Extract<CalendarWorkerRequest, { type: "call" }>):
     const { system, enabled } = request;
     calendar = makeLocalCalendar({
       shared: sharedMonthStore,
+      results,
       loadSky: getSky,
       system: () => system,
       enabled: () => enabled,

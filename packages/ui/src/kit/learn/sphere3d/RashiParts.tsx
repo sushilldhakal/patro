@@ -22,7 +22,7 @@ import { GRAHA_COLOR } from "@vedic-patro/domain/astronomy/sky3d/geocentric-mode
 import { RASHIS, degreeInRashi, rashiIndex } from "@vedic-patro/domain/learn/rashi-zodiac";
 import { Anchor, Dot, Fade, GLine } from "./SphereScene";
 import { blank, sample, setLine, shows, useDisposable } from "./sim/sphere-kit";
-import { R, SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereSim } from "./sim/sphere-sim";
+import { R, SPHERE_COLORS, ecl, type LabelRegistry, type SphereFrame, type SphereSim } from "./sim/sphere-sim";
 import { CONS_COLOR, LORD_COLOR, ZODIAC_FIGURES, frameZero, groupMembers, liveAyanamsha, sliceColor, spanWidth, sunRashiNow, type RashiState } from "./sim/rashi-sim";
 
 const DEG = Math.PI / 180;
@@ -37,7 +37,6 @@ type Props = {
 };
 
 /** A point in the ecliptic frame (z to the ecliptic pole), at longitude/latitude in degrees. */
-const ecl = (lon: number, lat: number, r = R): Vec3 => [Math.cos(lat * DEG) * Math.cos(lon * DEG) * r, Math.cos(lat * DEG) * Math.sin(lon * DEG) * r, Math.sin(lat * DEG) * r];
 const arcPts = (from: number, width: number, r: number, lat = 0, n = 48) => sample(n, (t) => ecl(from + t * width, lat, 1), r);
 
 /* ── Geometry ──────────────────────────────────────────────────────── */

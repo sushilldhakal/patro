@@ -6,10 +6,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { fontFamily, mobileRoles } from "@vedic-patro/design-tokens";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { Card } from "@vedic-patro/ui";
-
-function nepaliTextStyle(): TextStyle {
-  return { fontFamily: fontFamily.native.regular, ...(Platform.OS === "android" ? { includeFontPadding: true } : {}) };
-}
+import { nepaliTextStyle } from "../../../native/text-style";
 
 /** good = शुभ (green), bad = अशुभ (red), neutral = a plain fact (a direction, a place). */
 export type TimeTone = "good" | "bad" | "neutral";

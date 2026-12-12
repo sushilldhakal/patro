@@ -2,8 +2,8 @@ import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Pressable, Switch, TextInput, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NEW_EVENT_KINDS, type NewEventKind } from "@vedic-patro/api-client";
-import { bsFromCivilIso, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
-import { shiftDate } from "@vedic-patro/domain/calendar/event-time";
+import { bsFromCivilIso, bsToCivilIso } from "@vedic-patro/domain/calendar/bs-calendar";
+import { shiftDate, clockMinutes } from "@vedic-patro/domain/calendar/event-time";
 import { betterSlot, eventToDraft, useDayTimePicks, useEventLabels, type DayTimePick } from "@vedic-patro/features/events";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { neutral } from "@vedic-patro/design-tokens";
@@ -40,20 +40,10 @@ type Panel = "pick" | "startDate" | "startTime" | "endDate" | "endTime" | "repea
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const pad = (n: number) => String(n).padStart(2, "0");
 /** An all-day reminder's alert rings at 9:00, as Apple Reminders does. */
 const ALL_DAY_REMINDER_AT = "09:00";
 
 /** ISO date of a BS day (the pickers speak BS; the event is stored by its Gregorian date). */
-function bsIso(y: number, m: number, d: number): string {
-  const ad = bsToAD(y, m, d);
-  return `${ad.getFullYear()}-${pad(ad.getMonth() + 1)}-${pad(ad.getDate())}`;
-}
-
-const toMinutes = (time: string) => {
-  const [h, m] = time.split(":").map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
-};
 
 /**
  * A new event or reminder — one form, in Apple Calendar's look. Title and place; a date row that
@@ -270,14 +260,14 @@ export function EventForm({ initialKind, onClose, onSaved, editing, slot, initia
   const years = Array.from({ length: 8 }, (_, i) => bsYear - 1 + i);
 
   const startGrid = (
-    <IosMonthGrid year={bsStart.year} month={bsStart.month} day={bsStart.day} yearOptions={years} onSelect={(y, m, d) => setStart(bsIso(y, m, d))} />
+    <IosMonthGrid year={bsStart.year} month={bsStart.month} day={bsStart.day} yearOptions={years} onSelect={(y, m, d) => setStart(bsToCivilIso(y, m, d))} />
   );
   const startWheel = (
     <>
       <TimeWheel
         value={startTime}
         onChange={(v) => {
-          const length = toMinutes(endTime) - toMinutes(startTime);
+          const length = clockMinutes(endTime) - clockMinutes(startTime);
           setStartTime(v);
           if (endDate === startDate) setEndTime(addMinutes(v, Math.max(length, 0)).time);
         }}
@@ -364,7 +354,7 @@ export function EventForm({ initialKind, onClose, onSaved, editing, slot, initia
                 {timeOn ? <Pill label={labels.clock(endTime)} active={panel === "endTime"} onPress={() => toggle("endTime")} /> : null}
               </View>
             </View>
-            {panel === "endDate" ? <><Divider /><IosMonthGrid year={bsEnd.year} month={bsEnd.month} day={bsEnd.day} yearOptions={years} onSelect={(y, m, d) => setEndDate(bsIso(y, m, d))} /></> : null}
+            {panel === "endDate" ? <><Divider /><IosMonthGrid year={bsEnd.year} month={bsEnd.month} day={bsEnd.day} yearOptions={years} onSelect={(y, m, d) => setEndDate(bsToCivilIso(y, m, d))} /></> : null}
             {timeOn && panel === "endTime" ? <><Divider /><TimeWheel value={endTime} onChange={setEndTime} /></> : null}
           </>
         ) : null}
@@ -378,7 +368,7 @@ export function EventForm({ initialKind, onClose, onSaved, editing, slot, initia
               setEndOn(on);
               if (!on) return setPanel(null);
               // An end an hour on, as Calendar starts one.
-              if (endDate < startDate || (endDate === startDate && toMinutes(endTime) <= toMinutes(startTime))) {
+              if (endDate < startDate || (endDate === startDate && clockMinutes(endTime) <= clockMinutes(startTime))) {
                 const next = addMinutes(startTime, 60);
                 setEndDate(next.dayShift ? shiftDate(startDate, next.dayShift) : startDate);
                 setEndTime(next.time);

@@ -2,17 +2,10 @@ import type { CalendarDay, MonthCalendar, YearWheelCalendar, YearWheelCalendarDa
 import { parseCivilIsoToDate } from "@vedic-patro/domain/calendar/patro-day";
 
 import { WEEKDAYS_SHORT, WEEKDAYS_SHORT_NE } from "@vedic-patro/domain/calendar/bs-calendar";
+import { shiftDate } from "@vedic-patro/domain/calendar/event-time";
 const WEEKDAYS_NE = WEEKDAYS_SHORT_NE;
 const WEEKDAYS_EN = WEEKDAYS_SHORT;
 
-function addDays(iso: string, days: number): string {
-  const d = parseCivilIsoToDate(iso);
-  d.setDate(d.getDate() + days);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${dd}`;
-}
 
 /** One year-wheel day → the plain `CalendarDay` shape month screens render. */
 function yearWheelDayToCalendarDay(day: YearWheelCalendarDay, lang: "ne" | "en"): CalendarDay {
@@ -68,7 +61,7 @@ export function yearWheelToMonthCalendar(
   if (!monthMeta?.month_start_ad) return null;
 
   const rangeStart = monthMeta.month_start_ad;
-  const rangeEndExclusive = addDays(rangeStart, monthMeta.month_length);
+  const rangeEndExclusive = shiftDate(rangeStart, monthMeta.month_length);
 
   const days = yearWheel.calendar
     .filter((d) => d.date_ad >= rangeStart && d.date_ad < rangeEndExclusive)

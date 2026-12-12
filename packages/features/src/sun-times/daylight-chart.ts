@@ -11,6 +11,7 @@ import { todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time
 import { type Lang } from "@vedic-patro/i18n/runtime";
 import { spanText } from "../common/now-hero";
 import type { SunLayout } from "./model";
+import { parseDateAd } from "./model";
 
 type T = (key: string, values?: InterpolationValues) => string;
 type Digits = (v: string | number) => string;
@@ -116,10 +117,6 @@ function clockLabel(min: number, lang: Lang, digits: Digits): string {
   return digits(localized);
 }
 
-function parseDateAd(dateAd: string): Date {
-  const [y, m, day] = dateAd.split("-").map(Number);
-  return new Date(y!, m! - 1, day!);
-}
 
 function collect(
   data: SunYearResponse | undefined,

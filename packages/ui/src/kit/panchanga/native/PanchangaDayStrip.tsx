@@ -44,10 +44,7 @@ import {
 export type { StripDay };
 import { formatPakshaLabel } from "@vedic-patro/read-models/panchanga/panchanga-format";
 import { useLocale } from "@vedic-patro/i18n/react";
-
-function nepaliTextStyle(): TextStyle {
-  return { fontFamily: fontFamily.native.regular, ...(Platform.OS === "android" ? { includeFontPadding: true } : {}) };
-}
+import { nepaliTextStyle } from "../../../native/text-style";
 
 function useTones() {
   const { colorScheme } = useColorScheme();

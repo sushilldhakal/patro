@@ -63,6 +63,7 @@ import {
 } from "@vedic-patro/ui/sphere3d/sim/year-sim";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 import { NPT, dur, safeBs, tithiName, when } from "@vedic-patro/ui/sphere3d/sim/solar-year-figure";
+import { yearLabel } from "@vedic-patro/ui/sphere3d/sim/solar-year-figure";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 
@@ -99,11 +100,6 @@ const EXAGGERATIONS = [1, 100, 1000, 5000];
 const EPOCH_SPEEDS = [10, 100, 500, 2000];
 
 /* ── Formatting ────────────────────────────────────────────────────── */
-
-const yearLabel = (y: number, pick: Pick, digits: Digits) => {
-  const r = Math.round(y);
-  return r <= 0 ? `${pick(U.bce)} ${digits(1 - r)}` : `${digits(r)} ${pick(U.ce)}`;
-};
 
 /* ── The page ──────────────────────────────────────────────────────── */
 

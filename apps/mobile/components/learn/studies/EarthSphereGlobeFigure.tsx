@@ -16,14 +16,10 @@ import { Circle, ClipPath, Defs, G, Image as SvgImage, Line, Path, Text as SvgTe
 import { illustration, neutral } from "@vedic-patro/design-tokens";
 import { STUDY_FONT, centralY } from "@/components/learn/study/study-ink";
 import { type Vec, cross } from "@vedic-patro/drawing/learn/figures/earth-sphere-globe";
+import { unit } from "@vedic-patro/drawing/learn/figures/earth-sphere-globe";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const EARTH = require("@/assets/sky3d/earth.jpg");
-
-const unit = (a: Vec): Vec => {
-  const l = Math.hypot(a[0], a[1], a[2]) || 1;
-  return [a[0] / l, a[1] / l, a[2] / l];
-};
 
 /** A great circle ⟂ `n` (camera coords), its visible half as screen points, in order. */
 function visibleHalf(n: Vec, r: number, steps = 72): [number, number][] {

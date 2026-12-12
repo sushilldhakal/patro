@@ -17,7 +17,7 @@ import { constellationSpans } from "@vedic-patro/domain/learn/sky-rotation";
 import { formatDms, nextSunLongitude, signOf, sunLongitude, wrap360 } from "@vedic-patro/domain/learn/celestial-sphere";
 import { ayanamshaAt as suryaAyanaChalana } from "@vedic-patro/domain/astronomy/siddhanta-offline";
 import { julianDay } from "@vedic-patro/domain/astronomy/sky3d/orbital-model";
-import { AYANAMSHA_MODES, SIDEREAL_YEAR_DAYS, SURYA_YEAR_DAYS, accumulate, ayanamshaOf, centuriesOf, measuredYear, nepalCivilDay, nextSankranti, precessionDeg, precessionPeriodYears, precessionRateArcsecPerYear, previousSankranti, sankrantisFrom, sunSidereal, suryaSunLongitude, suryaTithi, tropicalYearDays, yearGapDays, type DrikAyanamsha } from "@vedic-patro/domain/learn/solar-year";
+import { AYANAMSHA_MODES, SIDEREAL_YEAR_DAYS, SURYA_YEAR_DAYS, accumulate, ayanamshaOf, centuriesOf, measuredYear, nextSankranti, precessionDeg, precessionPeriodYears, precessionRateArcsecPerYear, previousSankranti, sankrantisFrom, sunSidereal, suryaSunLongitude, suryaTithi, tropicalYearDays, yearGapDays, type DrikAyanamsha } from "@vedic-patro/domain/learn/solar-year";
 import { AYANAMSHA_INFO, BS_LAYERS, SS_EVIDENCE, YEAR_COMPARE, YEAR_INTRO, YEAR_PARTS, YEAR_PROS, YEAR_SECTIONS, YEAR_UI as U, YEAR_WHY, type YearStage } from "@vedic-patro/domain/learn/solar-year-copy";
 import { SPHERE_UI } from "@vedic-patro/domain/learn/celestial-sphere-copy";
 import { RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
@@ -38,6 +38,7 @@ import { Card, Chip, Chips, Hud, Note, Range, Read, ReadGrid, Row, Small } from 
 import { SphereLessons, Toggle, WhyCards, useBase, useSphereSim } from "./SphereLessons";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 import { NPT, dur, safeBs, tithiName, when } from "@vedic-patro/ui/sphere3d/sim/solar-year-figure";
+import { yearLabel } from "@vedic-patro/ui/sphere3d/sim/solar-year-figure";
 
 type SimRef = MutableRefObject<SphereSim>;
 type YearRef = MutableRefObject<YearState>;
@@ -72,11 +73,6 @@ const EXAGGERATIONS = [1, 100, 1000, 5000];
 const EPOCH_SPEEDS = [10, 100, 500, 2000];
 
 /* ── Formatting ────────────────────────────────────────────────────── */
-
-const yearLabel = (y: number, pick: Pick, digits: Digits) => {
-  const r = Math.round(y);
-  return r <= 0 ? `${pick(U.bce)} ${digits(1 - r)}` : `${digits(r)} ${pick(U.ce)}`;
-};
 
 /** A bordered card in a colour (the website's `compareCard`). */
 function Box({ color, children, className }: { color?: string; children: ReactNode; className?: string }) {

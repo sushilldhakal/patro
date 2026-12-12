@@ -1,3 +1,4 @@
+import { wrap360 } from "./celestial-sphere";
 /**
  * Perihelion (उपसौर) and aphelion (अपसौर) against the seasons.
  *
@@ -28,7 +29,6 @@ const EPOCH_YEAR = 2026;
 const EPOCH_ANGLE_DEG = 12.8;
 const TROPICAL_YEAR_DAYS = 365.2422;
 
-const wrap360 = (deg: number) => ((deg % 360) + 360) % 360;
 
 /** Perihelion's position after the December solstice, degrees (0–360), in a given CE year. */
 export function perihelionAngle(yearCe: number): number {

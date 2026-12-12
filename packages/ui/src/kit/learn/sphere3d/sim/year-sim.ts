@@ -1,3 +1,4 @@
+import { sample } from "./sphere-kit";
 /**
  * The solar-year page's state beyond the shared sphere sim, and the geometry
  * of its Sun-centred scene. The scene is drawn in the **star-fixed frame**
@@ -97,6 +98,9 @@ export const refMs = (y: YearState, timeMs: number) => y.epochMs ?? timeMs;
 
 /** World position of a star-frame longitude at radius r. */
 export const worldAt = (lonDeg: number, r: number, h = 0): [number, number, number] => [r * Math.cos(lonDeg * DEG), h, -r * Math.sin(lonDeg * DEG)];
+
+/** Points of an arc on the ecliptic plane, deg from `from` to `to` (to > from). */
+export const arc = (r: number, from: number, to: number, n = 96, h = 0) => sample(n, (t) => worldAt(from + (to - from) * t, r, h));
 
 /** The Earth's star-frame longitude and its place in the scene. */
 export const earthAngle = (date: Date) => starFrameLongitude(earthTropicalLongitude(date), date);

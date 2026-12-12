@@ -21,6 +21,7 @@ import {
   getUdayaLagna,
 } from "@vedic-patro/read-models/panchanga/panchanga-format";
 import { useLocale } from "@vedic-patro/i18n/react";
+import { parseTimeToMinutes } from "@vedic-patro/domain/panchanga/panchanga-format";
 
 export type MuhurtaSubTab = "tarabal" | "chandrabal" | "choghadiya" | "hora" | "pushkara";
 
@@ -51,10 +52,6 @@ export type MuhurtaPanel = {
   empty: string | null;
 };
 
-function parseTimeToMinutes(time?: string | null): number | null {
-  const m = time?.match(/(\d{1,2}):(\d{2})/);
-  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-}
 
 export function useMuhurtaAside(p: PanchangaDay) {
   const { t, lang } = useLocale();

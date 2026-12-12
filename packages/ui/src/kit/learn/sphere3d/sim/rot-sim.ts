@@ -85,3 +85,8 @@ export const ROT_BOOK: SphereBook = {
     7: [7, 6, 15],
   },
 };
+
+export const hm = (ms: number) => {
+  const m = Math.round(Math.abs(ms) / 60000);
+  return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
+};

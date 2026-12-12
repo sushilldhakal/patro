@@ -8,8 +8,16 @@ import type { Digits, Pick } from "./text";
 import { calDate, localParts, usePoll } from "./use-sphere";
 import type { SphereSim } from "./sphere-sim";
 import type { SankState } from "./sank-sim";
+import type { ArticleData } from "@vedic-patro/domain/learn/article-schema";
+import type { MergedPage } from "@vedic-patro/domain/learn/merged-pages";
+import { DATA_ARTICLES } from "@vedic-patro/domain/learn/articles/index";
+import { BAISAKH_UI as B } from "@vedic-patro/domain/learn/baisakh-lab-copy";
 
 export type SimRef = MutableRefObject<SphereSim>;
+/** The page language: copy picker, digits and whether it is Nepali. */
+export type Base = { pick: Pick; digits: Digits; ne: boolean };
+/** One article section, read as its own lesson. */
+export type Section = { slug: string; part: number; stage: number; article: ArticleData; offset: number };
 export type SkRef = MutableRefObject<SankState>;
 
 /* ── Formatting ────────────────────────────────────────────────────── */
@@ -55,3 +63,30 @@ export function useSnap(simRef: SimRef, sk: SkRef) {
   );
 }
 
+export function sectionsOf(page: MergedPage): Section[] {
+  const out: Section[] = [];
+  page.parts.forEach((p, part) => {
+    const a = DATA_ARTICLES[p.slug];
+    if (!a) return;
+    a.sections.forEach((sec, i) => {
+      out.push({ slug: `${p.slug}-${i + 1}`, part, stage: out.length + 1, offset: i, article: { ...a, sections: [sec] } as ArticleData });
+    });
+  });
+  return out;
+}
+
+/** A sidereal longitude as "rashi deg°", rounded first so 179.99° reads Tula 0.0°, not Kanya 30.0°. */
+export const placeOf = (lon: number, { pick, digits }: Base) => {
+  const l = (Math.round(lon * 10) / 10) % 360;
+  return `${rashiLabel(Math.floor(l / 30), pick)} ${digits((l % 30).toFixed(1))}°`;
+};
+
+/** An instant on the Nepal clock as an AD date (Nepali: month number, never an English month name). */
+export const adAt = (ms: number, { ne, digits }: Base) => {
+  const { date, time } = localParts(ms, nepalTzMin(ms));
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  return ne ? `${B.ad.ne} ${digits(y)} ${digits(m)} ${B.monthNo.ne} ${digits(d)} ${B.dayNo.ne} · ${digits(time)}` : `${date} · ${time}`;
+};
+
+/** Days between Mesha and the equinox, as "same day" or "n days after/before". */
+export const gapText = (days: number, { pick, digits }: Base) => (Math.abs(days) < 0.5 ? pick(B.sameDay) : `${fmtDays(Math.abs(days), pick, digits)} ${pick(days < 0 ? B.before : B.after)}`);

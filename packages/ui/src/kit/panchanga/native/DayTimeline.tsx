@@ -23,14 +23,12 @@ import { patroSecBand } from "@vedic-patro/design-tokens/classes/patro-classes";
 import { panchangaPageClasses } from "@vedic-patro/design-tokens/classes/panchanga-page-classes";
 import { GrahaPlanetIcon } from "./GrahaPlanetIcon";
 import { svgFonts } from "../../../native/svg-font";
+import { nepaliTextStyle } from "../../../native/text-style";
 
 type DayCycleMode = "Day-Night" | "Calendar Day";
 const FONT = fontFamily.native.semibold;
 const PAGE_HORIZONTAL_PADDING = 16;
 const nepaliSvgTextCenter = { alignmentBaseline: "central" as const };
-function nepaliTextStyle(): TextStyle {
-  return { fontFamily: fontFamily.native.regular, ...(Platform.OS === "android" ? { includeFontPadding: true } : {}) };
-}
 function fillGridCell(rowWidth: number, cols: number, gap: number): ViewStyle {
   if (rowWidth <= 0) return { flexBasis: `${Math.floor(100 / cols) - 4}%`, flexGrow: 1, minWidth: 0 };
   const share = (rowWidth - gap * (cols - 1)) / cols;

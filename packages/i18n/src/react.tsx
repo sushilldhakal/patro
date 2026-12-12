@@ -14,6 +14,7 @@ import {
   cloneElement,
   Fragment,
   isValidElement,
+  useCallback,
   useMemo,
   useSyncExternalStore,
   type ReactElement,
@@ -63,6 +64,12 @@ export type { Lang, TFunction, TranslateOptions };
 export function useLanguage(): Lang {
   const state = useSyncExternalStore(subscribe, getStateKey, getStateKey);
   return state.slice(0, 2) as Lang;
+}
+
+/** Digits in the reader's language (Devanagari for Nepali). */
+export function useLocaleDigits() {
+  const lang = useLanguage();
+  return useCallback((value: string | number) => formatLocaleDigits(value, lang), [lang]);
 }
 
 /**

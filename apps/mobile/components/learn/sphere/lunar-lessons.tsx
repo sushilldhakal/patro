@@ -9,10 +9,9 @@
  */
 import { useMemo, type ReactNode } from "react";
 import { View } from "react-native";
-import type { Bi } from "@vedic-patro/domain/learn/article-schema";
 import type { MergedPage } from "@vedic-patro/domain/learn/merged-pages";
 import { DATA_ARTICLES } from "@vedic-patro/domain/learn/articles/index";
-import { DAY, karanaNameIndex, lunations, namedMonths, nextKeyTithis, panchangaAt, prevNewMoon, siderealReturn, sunTravel, synodicReturn, tithiAt, tithisOfMonth, type TithiNow } from "@vedic-patro/domain/learn/lunar-lab";
+import { DAY, karanaNameIndex, lunations, namedMonths, nextKeyTithis, panchangaAt, siderealReturn, sunTravel, synodicReturn } from "@vedic-patro/domain/learn/lunar-lab";
 import {
   LUNAR_INTRO,
   LUNAR_LOOK,
@@ -29,17 +28,12 @@ import {
   HORA_PLANETS,
   KARANA_NAMES,
   KARANA_NAMES_NE,
-  NAKSHATRA_NAMES,
-  NAKSHATRA_NAMES_NE,
-  TITHI_NAMES,
-  TITHI_NAMES_NE,
   VAARA_ENGLISH,
   VAARA_NAMES_NE,
   YOGA_NAMES,
   YOGA_NAMES_NE,
 } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import type { SphereBook } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
-import { usePoll } from "@vedic-patro/ui/sphere3d/sim/use-sphere";
 import { fmtNpt, safe } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 import { LUNAR_COLORS as LC, anglesAt } from "@vedic-patro/ui/sphere3d/sim/lunar-sim";
 import { LunarParts } from "@vedic-patro/ui/sphere3d/LunarParts";
@@ -47,35 +41,15 @@ import type { LabelFn } from "./SphereStage";
 import { SankLessonScreen, type LessonKit, type SankLesson } from "./SankLessonScreen";
 import { SankrantiInfo, WhenControls } from "./sank-cards";
 import { Bar, Card, Chip, Chips, Hud, Note, Read, ReadGrid, Row, Small } from "./lesson-ui";
+import { HOUR, useMinute, pakshaName, nakName, hoursText, daysText, useTithi, useMonth, tithiName } from "@vedic-patro/ui/sphere3d/sim/lunar-format";
 
-const HOUR = 3600000;
 const SOLAR_YEAR_DAYS = 365.2422;
 
 /* ── Shared bits ───────────────────────────────────────────────────── */
 
-const useMinute = (k: LessonKit) => usePoll(() => Math.floor(k.simRef.current.timeMs / 60000) * 60000);
-const tithiName = (t: { index: number }, pick: (v: Bi) => string, ne: boolean) => (t.index === 29 ? pick(L.amavasya) : (ne ? TITHI_NAMES_NE : TITHI_NAMES)[t.index % 15]!);
-const pakshaName = (index: number, pick: (v: Bi) => string) => pick(index < 15 ? L.shukla : L.krishna);
-const nakName = (k: number, ne: boolean) => (ne ? NAKSHATRA_NAMES_NE : NAKSHATRA_NAMES)[k]!;
-const hoursText = (ms: number, k: LessonKit) => `${k.base.digits((ms / HOUR).toFixed(1))} ${k.base.pick(L.hours)}`;
-const daysText = (ms: number, k: LessonKit, dp = 2) => `${k.base.digits((ms / DAY).toFixed(dp))} ${k.base.pick(L.days)}`;
 /** Move the clock into the middle of a span, so the scene shows it plainly. */
 const jumpMid = (k: LessonKit, from: number, to: number) => k.jumpTo((from + to) / 2);
 const When = ({ k }: { k: LessonKit }) => <WhenControls simRef={k.simRef} playing={k.playing} onPlay={() => k.setPlaying(!k.simRef.current.playing)} onChange={k.refresh} {...k.base} />;
-
-function useTithi(k: LessonKit): TithiNow | null {
-  const ms = useMinute(k);
-  return useMemo(() => safe(() => tithiAt(ms)), [ms]);
-}
-
-/** The month (new moon to new moon) the clock is in, its tithis solved once per month. */
-function useMonth(k: LessonKit) {
-  const ms = useMinute(k);
-  const hour = Math.floor(ms / HOUR);
-  const nm = useMemo(() => safe(() => prevNewMoon(hour * HOUR)), [hour]);
-  const tithis = useMemo(() => (nm === null ? null : safe(() => tithisOfMonth(nm))), [nm]);
-  return { ms, nm, tithis };
-}
 
 /* ── Above the lessons: this month's thirty tithis ─────────────────── */
 

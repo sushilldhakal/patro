@@ -49,6 +49,12 @@ export function lakhGrouped(n: number): string {
   return `${n < 0 ? "-" : ""}${head ? `${head},` : ""}${s.slice(-3)}`;
 }
 
+/** Rupees with lakh grouping and two decimals (the market page): -1234.5 → "-1,234.50". Latin digits. */
+export function money(v: number): string {
+  const [whole, frac] = Math.abs(v).toFixed(2).split(".");
+  return `${v < 0 ? "-" : ""}${lakhGrouped(Number(whole))}.${frac}`;
+}
+
 /** Rupees with lakh grouping and at most one decimal: 2636.54 → "2,636.5", 208160 → "2,08,160". */
 export function rupees(v: number): string {
   const tenths = Math.round(v * 10);

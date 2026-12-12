@@ -15,6 +15,7 @@
     "./gestures": "./src/native/gestures.ts",
     "./contract": "./src/contract.ts",
     "./classes": "./src/classes.ts",
+    "./browser-storage": "./src/web/browser-storage.ts",
     "./glyph-art": "./src/kit/panchanga/glyph-art.ts",
     "./svg-font": {
       "react-native": "./src/native/svg-font.ts",

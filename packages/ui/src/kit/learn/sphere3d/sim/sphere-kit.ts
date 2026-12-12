@@ -80,3 +80,6 @@ export function glowTexture(): THREE.DataTexture {
   tex.needsUpdate = true;
   return tex;
 }
+
+/** Drawn when the Sun-centred scene is on and the stage (and layer) shows the part. */
+export const inSpace = (s: SphereSim, part: string, layer?: SphereLayerKey) => s.space && shows(s, part, layer);

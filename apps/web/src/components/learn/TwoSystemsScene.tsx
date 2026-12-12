@@ -28,7 +28,7 @@ import { memo, useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
-import { DEG, beltDivisions, eclipticToVec3, normalizeDeg } from "@vedic-patro/domain/astronomy/sky3d/geocentric-model";
+import { DEG, beltDivisions, normalizeDeg } from "@vedic-patro/domain/astronomy/sky3d/geocentric-model";
 import { geocentricPointAt } from "@vedic-patro/domain/astronomy/sky3d/orbital-model";
 import {
   longitudeTravelled,
@@ -42,6 +42,8 @@ import {
 import { illustration, midnight } from "@vedic-patro/design-tokens";
 import { RASHI_NAMES_NE as RASHI_NE } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { tFor } from "@vedic-patro/i18n/runtime";
+import { moonAt } from "@vedic-patro/drawing/learn/two-systems-geometry";
+import { MOON_ORBIT, vec, earthAt } from "@vedic-patro/drawing/learn/two-systems-geometry";
 export type Focus = "solar" | "lunar" | "both";
 
 export type SceneClock = {
@@ -81,9 +83,6 @@ export type SceneSample = {
 const RING_INNER = 7.6;
 const RING_OUTER = 8.8;
 const RING_MID = (RING_INNER + RING_OUTER) / 2;
-/** Mean radius of Earth's orbit; the real distance modulates it below. */
-const EARTH_ORBIT = 4.6;
-const MOON_ORBIT = 1.15;
 /**
  * The Moon's own rashi belt, centred on Earth.
  *
@@ -106,29 +105,10 @@ const SUN_R = 0.58;
 const EARTH_R = 0.26;
 const MOON_R = 0.13;
 
-/**
- * How much Earth's eccentricity is exaggerated on screen.
- *
- * The orbit is an ellipse, not a circle: Earth is 0.983 AU from the Sun at
- * perihelion and 1.017 at aphelion, and it runs fastest when nearest. That is
- * not decoration — it is the whole reason a solar month is 29 days at one end
- * of the year and 32 at the other, which is what the ladder under the scene is
- * showing. Drawn true, a 3.4% swing is about seven pixels and reads as a
- * circle; multiplied by six it reads as an orbit that is visibly off-centre,
- * while Earth still rides exactly on the drawn curve because both come from
- * the same distances. The readout states the true figure.
- */
-const ECCENTRICITY_GAIN = 6;
-
 /** Earth's obliquity — the tilt the seasons come from. */
 const AXIAL_TILT = 23.44;
 /** One turn against the stars, in days. The solar day is the round 1.0. */
 const SIDEREAL_DAY = 0.99726957;
-
-/** Scene radius for a real Sun–Earth distance in AU. */
-function orbitRadius(distanceAu: number) {
-  return EARTH_ORBIT * (1 + ECCENTRICITY_GAIN * (distanceAu - 1));
-}
 
 const GOLD = illustration.amber57;
 const SUN_COLOR = illustration.orange60;
@@ -153,23 +133,6 @@ const TRAIL_STEPS = 260;
 const TEXTURES = ["sun", "moon", "earth"].map(
   (k) => `${import.meta.env.BASE_URL}sky3d/${k}.jpg`,
 );
-
-function vec(lon: number, lat: number, r: number) {
-  return new THREE.Vector3(...eclipticToVec3(lon, lat, r));
-}
-
-/**
- * Where Earth stands on its orbit: opposite the direction the Sun is seen in,
- * at the radius its true distance calls for.
- */
-function earthAt(sunGeoLon: number, distanceAu: number) {
-  return vec(sunGeoLon + 180, 0, orbitRadius(distanceAu));
-}
-
-/** The Moon's absolute position — Earth's, plus its own geocentric offset. */
-function moonAt(sunGeoLon: number, distanceAu: number, moonLon: number, moonLat: number) {
-  return earthAt(sunGeoLon, distanceAu).add(vec(moonLon, moonLat, MOON_ORBIT));
-}
 
 /** A flat annulus in the ecliptic plane. */
 function Ring({ opacity }: { opacity: number }) {

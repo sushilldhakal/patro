@@ -52,34 +52,13 @@ import {
   WhenControls,
   YearSlider,
 } from "./ayan-cards";
+import { sectionsOf } from "@vedic-patro/ui/sphere3d/sim/ayan-format";
 
 type SimRef = MutableRefObject<SphereSim>;
 type YearRef = MutableRefObject<YearState>;
 type AsRef = MutableRefObject<AyanState>;
 const NE = nepaliTextStyle();
 
-/** Static diagrams the 3D view and its cards replace. */
-const REPLACED = new Set(["precession-cone", "ayanamsha-wheel"]);
-
-type Section = { slug: string; part: number; stage: AyanStage; article: ArticleData; offset: number };
-
-function sectionsOf(page: MergedPage): Section[] {
-  const out: Section[] = [];
-  page.parts.forEach((p, part) => {
-    const a = DATA_ARTICLES[p.slug];
-    if (!a) return;
-    a.sections.forEach((sec, i) => {
-      out.push({
-        slug: `${p.slug}-${i + 1}`,
-        part,
-        stage: (out.length + 1) as AyanStage,
-        offset: i,
-        article: { ...a, sections: [{ ...sec, blocks: sec.blocks.filter((bl) => !(bl.kind === "diagram" && REPLACED.has(bl.id))) }] } as ArticleData,
-      });
-    });
-  });
-  return out;
-}
 
 const SPEEDS: { value: number; label: Bi }[] = [
   { value: 3600, label: U.speedHour },

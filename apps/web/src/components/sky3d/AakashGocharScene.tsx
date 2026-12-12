@@ -56,7 +56,6 @@ import {
   geocentricPointAt,
   geocentricSky,
   shellRadius,
-  deltaLongitude,
   outerPlanetAt,
   type GeoBody,
   type SkyCalibration,
@@ -166,10 +165,13 @@ import {
 import earthToonUrl from "@/assets/graha/earth-orig.png";
 import milkyWayUrl from "@/assets/milkyway.png";
 import kathmanduUrl from "@/assets/kathmandu.jpeg?url";
-import { eclipseNow, lunarShadowRadiiDeg } from "@vedic-patro/domain/astronomy/sky3d/eclipse-geometry";
+import { lunarShadowRadiiDeg } from "@vedic-patro/domain/astronomy/sky3d/eclipse-geometry";
 import { DOME, labelClearPx, GRID, horizonBodyScale, type ScreenLabel, geoToVec3, circlePoints, makeLine, makePrimeMeridian, makeDynamicLine, makeDynamicSegments, GRID_R, dressGrid, bakeHorizonGrid, setPoint, flushLine, makeStarPoints, makeHorizonGlow, makeMilkyWayGeometry, equatorialToHorizonMatrix, sizeStarsByMagnitude, companionMagLimit, nebulaReveal, nebulaMarkerReveal, injectMilkyWayExtinction, nebulaInView, setVertex, makeEclipseShadow, placeEclipseShadow, disposeEclipseShadow, faceOrigin, spinAngle, makeLunarShadowMaterial, setLunarShadow, labelsMoved, cullOverlappingNames } from "@vedic-patro/domain/astronomy/sky3d/scene-builders";
 import { illustration, neutral, wheel } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
+import { eclipseOf } from "@vedic-patro/domain/astronomy/sky3d/eclipse-geometry";
+import { smoothstep } from "@vedic-patro/domain/astronomy/sky3d/terrain";
+import { loadNebulaTexture, starGlowDeg, vedicStarSize, type NebulaLoadState } from "@vedic-patro/domain/astronomy/sky3d/nebula-loader";
 export { type ScreenLabel } from "@vedic-patro/domain/astronomy/sky3d/scene-builders";
 
 /** Same wheel as Learn — radii come from {@link EclipticWheel}. */
@@ -232,14 +234,6 @@ const VEDIC_STAR_CAPACITY = 64;
  * a name laid over it disappears into. Capella at magnitude 0.1 burns about a
  * quarter-degree of plate; by magnitude 6 there is nothing to clear.
  */
-function starGlowDeg(mag: number): number {
-  return 0.3 * Math.pow(10, -Math.max(mag, -1.5) / 6);
-}
-
-function vedicStarSize(mag: number): number {
-  return Math.max(7, Math.min(20, 13.5 - mag * 1.7));
-}
-
 /**
  * How the landscape texture is tinted from night to day. White at noon so the
  * painted grass reads; a dim warm grey after dark so the hills are still there
@@ -542,7 +536,7 @@ const SPACE_PLANE_OPACITY = 0.55;
  */
 const SPACE_STAR_R = 220;
 
-type LoadState = "idle" | "loading" | "ready";
+type LoadState = NebulaLoadState;
 
 let ringTextureCache: THREE.CanvasTexture | null = null;
 
@@ -585,21 +579,6 @@ function ringTexture(): THREE.CanvasTexture {
  * enough to see. Mutates the entry in place: `loadState` guards against a
  * second fetch while the first is still in the air.
  */
-/**
- * How many photographs may be in the air at once.
- *
- * The point of loading these lazily is that the reader waits for the few
- * images actually in front of them, not for the catalogue. Without a cap,
- * one press of zoom-in can put every image that clears
- * {@link nebulaReveal} into flight in a single frame — which is the whole
- * download again, just started later. Three at a time keeps the ones in
- * the centre of the view arriving in seconds, and the rest queue behind
- * them: an entry that is turned away here stays `idle`, so the next frame
- * asks again and it starts as soon as a slot frees.
- */
-const NEBULA_MAX_CONCURRENT_LOADS = 3;
-
-let nebulaLoadsInFlight = 0;
 
 /**
  * The HiPS Milky Way tile sphere's own radius — just inside the panorama
@@ -706,10 +685,6 @@ const HIPS_BLEND_END_FOV = 30;
  * (start=80, end=30)` and get a value that *falls* as field grows, without
  * needing a second, inverted formula.
  */
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-}
 
 /**
  * Its own manager, never the shared `THREE.DefaultLoadingManager` — a
@@ -720,35 +695,6 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
  */
 const nebulaLoadingManager = new THREE.LoadingManager();
 
-function loadNebulaTexture(entry: {
-  url: string;
-  material: THREE.SpriteMaterial;
-  loadState: LoadState;
-}) {
-  if (entry.loadState !== "idle") return;
-  if (nebulaLoadsInFlight >= NEBULA_MAX_CONCURRENT_LOADS) return;
-  entry.loadState = "loading";
-  nebulaLoadsInFlight += 1;
-  new THREE.TextureLoader(nebulaLoadingManager).load(
-    entry.url,
-    (tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.needsUpdate = true;
-      entry.material.map = tex;
-      entry.material.needsUpdate = true;
-      entry.loadState = "ready";
-      nebulaLoadsInFlight = Math.max(0, nebulaLoadsInFlight - 1);
-    },
-    undefined,
-    () => {
-      /* Left at "loading" on purpose: a failed image is simply never
-         drawn, rather than retried on every frame it happens to be in
-         view. The slot is still given back, or a handful of broken files
-         would eventually stall every later load. */
-      nebulaLoadsInFlight = Math.max(0, nebulaLoadsInFlight - 1);
-    },
-  );
-}
 
 /* Scratch for the HiPS tile-visibility test, same reasoning: the camera's
    forward direction, then that same vector re-expressed in the tiles' own
@@ -812,19 +758,6 @@ function SaturnRing({ texture, radius }: { texture: THREE.Texture; radius: numbe
 
 /** Scratch: the Moon's north for {@link faceOrigin}. */
 const moonUp = new THREE.Vector3();
-
-/**
- * The eclipse under way at this instant, if any, from the real Sun–Moon geometry
- * ({@link eclipseNow}): it starts at first contact and ends at last, so the shadow shows
- * for the eclipse's actual few hours. `node` names the node it happens at.
- */
-function eclipseOf(sky: Record<GrahaKey, GeoBody>): NonNullable<EclipseState> | { kind: null; mag: number; node: "rahu" | "ketu" } {
-  const toRahu = Math.abs(deltaLongitude(sky.moon.longitude, sky.rahu.longitude));
-  const toKetu = Math.abs(deltaLongitude(sky.moon.longitude, sky.ketu.longitude));
-  const node: "rahu" | "ketu" = toRahu <= toKetu ? "rahu" : "ketu";
-  const now = eclipseNow(sky.sun, sky.moon);
-  return now.kind ? { kind: now.kind, mag: now.mag, node } : { kind: null, mag: 0, node };
-}
 
 /** Blood-moon veil + solar corona, sitting on the Moon itself. */
 function MoonEclipseFx({
@@ -3551,7 +3484,7 @@ export function AakashGocharScene({
            below, so when the pan does bring it in it is already correct
            and only the texture is missing. */
         if (nebulaInView(state.camera, sprite.position, nebulaFov, spanDeg, nebulaAspect)) {
-          loadNebulaTexture(entry);
+          loadNebulaTexture(entry, nebulaLoadingManager);
         }
         const radius = Math.hypot(at[0], at[1], at[2]);
         if (!drawable) continue;

@@ -13,6 +13,7 @@ import { deviceStore } from "@/lib/device-store";
 import { OFFLINE_SETUP_PENDING_KEY } from "@/lib/offline/offline-setup";
 import { StatusBar } from "expo-status-bar";
 import { AppState, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useCalculationQueryReset } from "@vedic-patro/features/common";
 import { setLanguage, tFor } from "@vedic-patro/i18n/runtime";
 import { useLanguage } from "@vedic-patro/i18n/react";
 import { getStoredLanguage } from "@/lib/language-storage";
@@ -48,7 +49,7 @@ import { GlobalAudioBar } from "@/components/documents/GlobalAudioBar";
 import { FullPlayerHost } from "@/components/documents/FullPlayerHost";
 import { usePlaylistsSync } from "@vedic-patro/features/documents";
 import { DocumentAudioHost } from "@/lib/documents/document-audio-session";
-import { LocaleProvider, useCalculationSystem } from "@/lib/i18n";
+import { LocaleProvider } from "@/lib/i18n";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
 import { AuthProvider, useAuth } from "@/lib/auth/AuthContext";
 import { useWatchlistSync } from "@/lib/watchlist";
@@ -249,15 +250,7 @@ function LanguageQueryRefresh() {
  * Query keys also name the system so a restored offline cache cannot mix them.
  */
 function CalculationSystemQueryReset() {
-  // The whole calculation: the system and drik's ayanamsha.
-  const { key } = useCalculationSystem();
-  const queryClient = useQueryClient();
-  const previous = useRef(key);
-  useEffect(() => {
-    if (previous.current === key) return;
-    previous.current = key;
-    void queryClient.resetQueries();
-  }, [key, queryClient]);
+  useCalculationQueryReset();
   return null;
 }
 

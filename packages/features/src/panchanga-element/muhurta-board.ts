@@ -26,7 +26,8 @@ export type MuhurtaRow = ChoghadiyaSlot | ApiHoraSlot | UdayaLagnaRow | Panchaka
 type TimedRow = { start_g?: number; end_g?: number; start_local_time_short?: string; start_local_time?: string; end_local_time_short?: string; end_local_time?: string };
 type Text = { t: TFunction; lang: string; digits: (v: string | number) => string };
 
-const pick = (lang: string, ne: string | undefined, en: string | undefined) => (lang === "en" ? en : ne) ?? "";
+/** The Nepali or English text, by language ("" when missing). */
+export const pick = (lang: string, ne: string | undefined, en: string | undefined) => (lang === "en" ? en : ne) ?? "";
 
 /** Good / neutral / bad, or `plain` for slots that are neither (the lagnas). */
 export type MuhurtaTone = ChoghadiyaTone | "plain";

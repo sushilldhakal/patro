@@ -11,13 +11,10 @@
 
 import { useEffect, useLayoutEffect, useMemo, type Ref } from "react";
 import * as THREE from "three";
-import { MONTH_R, NAK_OUTER, COLOR, ellipseGeometry, makeLine, diagramLine, buildRashiBelt, buildGuideGrid, buildRashiHighlight, buildNakBelt, buildNakHighlight, disposeObject } from "@vedic-patro/drawing/learn/ecliptic-wheel-geometry";
+import { NAK_OUTER, COLOR, buildRashiBelt, buildGuideGrid, buildRashiHighlight, buildNakBelt, buildNakHighlight, disposeObject } from "@vedic-patro/drawing/learn/ecliptic-wheel-geometry";
+import { buildMonthRing } from "@vedic-patro/drawing/learn/ecliptic-wheel-geometry";
 export { MONTH_R, BELT_INNER, BELT_OUTER, NAK_INNER, NAK_OUTER } from "@vedic-patro/drawing/learn/ecliptic-wheel-geometry";
 export { BELT_MID, NAK_MID, ECLIPTIC_GRID_COLOR } from "@vedic-patro/domain/astronomy/sky3d/ecliptic-position";
-
-function buildMonthRing() {
-  return diagramLine(makeLine(ellipseGeometry(MONTH_R, MONTH_R), 0xe3d9a8, 0.5));
-}
 
 /**
  * The polar grid and the disc it is drawn on, on their own.

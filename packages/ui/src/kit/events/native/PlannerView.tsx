@@ -13,7 +13,6 @@ import {
   placeBestSlots,
   plannerDays,
   personalDayCopy,
-  personalReasonPhrase,
   resizedTimes,
   slotCovered,
   snap,
@@ -24,7 +23,6 @@ import {
   type BestSlot,
   type DayBlock,
   type PersonalColumn,
-  type SlotMark,
 } from "@vedic-patro/features/events";
 import { Icon, Text } from "@vedic-patro/ui";
 import { haptics } from "@vedic-patro/ui/motion";
@@ -32,6 +30,7 @@ import type { PersonalDayChipProps, PlannerViewProps } from "../contract";
 import { eventKindOf, eventTimeText } from "../event-text";
 import { iconBriefcase, iconChevronLeft, iconChevronRight, iconStar, iconSun } from "../icons";
 import { useActiveInterval } from "../../../native/use-app-active";
+import { hhmm, rangeClock, slotCopy, reasonText, type PlannerText } from "../planner-copy";
 
 /**
  * The home calendar's planner views drawn the way Apple Calendar draws them, for iPhone, iPad and
@@ -50,8 +49,6 @@ const KIND = {
 
 /** A public holiday's column, tinted as its month-grid cell is. */
 const HOLIDAY_TINT = "bg-surface-tint-danger";
-const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-
 /** A held day starts its new event at the next whole hour today, 9:00 on any other day. */
 function heldDayTime(date: string, todayAd: string): string {
   if (date !== todayAd) return "09:00";
@@ -471,12 +468,6 @@ function Block({ block, hourH, drag, onOpen, onGrab }: { block: DayBlock; hourH:
   );
 }
 
-type PlannerText = ReturnType<typeof usePlannerText>;
-
-function rangeClock(tx: PlannerText, start: number, end: number): string {
-  const endText = end >= 1440 ? tx.digits("24:00") : tx.clock(end);
-  return `${tx.clock(start)}–${endText}`;
-}
 
 function toneChip(tone: PersonalColumn["tone"]): string {
   if (tone === "best" || tone === "good") return "bg-success/10";
@@ -499,23 +490,6 @@ function toneDot(tone: PersonalColumn["tone"]): string {
   return "bg-muted-foreground";
 }
 
-function reasonText(mark: SlotMark, tx: PlannerText): string {
-  if (mark.kind === "plain") return "";
-  return mark.reasons.map((reason) => personalReasonPhrase(reason, tx)).join(" · ");
-}
-
-function slotCopy(slot: BestSlot, mark: SlotMark, tx: PlannerText): { intent: string; short: string; names: string; clock: string; title: string; suggested: string; reason: string } {
-  const names = slot.sources.map((s) => (tx.lang === "en" ? s.nameEn : s.nameNe)).join(" · ");
-  const clock = rangeClock(tx, slot.startMin, slot.endMin);
-  const base = tx.t(slot.intent === "material" ? "calendar.best_material" : "calendar.best_spiritual");
-  const baseShort = tx.t(slot.intent === "material" ? "calendar.best_material_short" : "calendar.best_spiritual_short");
-  const intent = mark.kind === "routine" ? tx.t("calendar.personal_routine") : mark.kind === "review" ? tx.t("calendar.personal_review") : base;
-  const short = mark.kind === "routine" ? tx.t("calendar.personal_routine_short") : mark.kind === "review" ? tx.t("calendar.personal_review_short") : baseShort;
-  const reason = reasonText(mark, tx);
-  const badge = mark.kind === "best" ? tx.t("calendar.personal_best") : "";
-  const suggested = mark.kind === "routine" || mark.kind === "review" ? intent : names;
-  return { intent, short, names, clock, reason, suggested, title: [badge, intent, reason, clock].filter(Boolean).join(" · ") };
-}
 
 /** A suggestion in the grid. A timed event, task or appointment that overlaps it hides it. */
 function BestPlaceholders({ date, slots, column, events, hourH, week, tx, onCreateAt }: { date: string; slots: BestSlot[]; column: PersonalColumn | null; events: CalendarEvent[]; hourH: number; week: boolean; tx: PlannerText; onCreateAt: PlannerViewProps["onCreateAt"] }) {

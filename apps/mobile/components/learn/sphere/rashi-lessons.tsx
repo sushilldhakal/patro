@@ -27,7 +27,6 @@ import {
   ingressesFrom,
   matchesRashi,
   rashiIndex,
-  rashiRange,
   rashisOfLord,
   yearIngresses,
   type DrikAyanamsha,
@@ -81,6 +80,7 @@ import { SphereStage, type LabelFn } from "./SphereStage";
 import { StageScroll, useLessonScroll, useStageHeight } from "./StageScroll";
 import { Bar, Card, Chip, Chips, Hud, Read, ReadGrid, Row, Small } from "./lesson-ui";
 import { Toggle, useBase, useSphereSim } from "./SphereLessons";
+import { rangeText } from "@vedic-patro/ui/sphere3d/sim/rashi-sim";
 
 type SimRef = MutableRefObject<SphereSim>;
 type RsRef = MutableRefObject<RashiState>;
@@ -117,11 +117,6 @@ const SPANS = constellationSpans(new Date());
 const DAY = 86400000;
 
 const nameOf = (k: number, pick: Pick) => pick({ ne: RASHIS[k]!.ne, en: RASHIS[k]!.en });
-const rangeText = (k: number, digits: Digits) => {
-  const { from, to } = rashiRange(k);
-  return digits(`${from}°–${to}°`);
-};
-
 export function RashiScreen({ header, footer }: { header?: ReactNode; footer?: ReactNode }) {
   const { pick, digits, ne } = useBase();
   const height = useStageHeight();

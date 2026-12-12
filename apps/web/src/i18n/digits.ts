@@ -1,5 +1,4 @@
-import { useCallback } from "react";
-import { useLanguage } from "@vedic-patro/i18n/react";
+export { useLocaleDigits } from "@vedic-patro/i18n/react";
 
 export { toDevanagariDigits, usesDevanagariDigits, formatLocaleDigits } from "@vedic-patro/domain/locale";
 import { formatLocaleDigits } from "@vedic-patro/domain/locale";
@@ -13,7 +12,3 @@ export function formatMonoDigits(
   return formatLocaleDigits(value, lang);
 }
 
-export function useLocaleDigits() {
-  const lang = useLanguage();
-  return useCallback((value: string | number) => formatLocaleDigits(value, lang), [lang]);
-}

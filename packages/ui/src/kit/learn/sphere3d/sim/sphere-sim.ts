@@ -196,6 +196,12 @@ export type LabelRegistry = Map<string, { obj?: THREE.Object3D | null; el?: Labe
 /** Radius of the celestial sphere in scene units (the Earth's radius is 1). */
 export const R = 6;
 
+/** A point on a sphere of radius `r` from ecliptic longitude/latitude in degrees. */
+export const ecl = (lon: number, lat: number, r = R): [number, number, number] => {
+  const d = Math.PI / 180;
+  return [Math.cos(lat * d) * Math.cos(lon * d) * r, Math.cos(lat * d) * Math.sin(lon * d) * r, Math.sin(lat * d) * r];
+};
+
 export const SPHERE_COLORS = {
   celestialEquator: illustration.sky68,
   ecliptic: illustration.amber70,

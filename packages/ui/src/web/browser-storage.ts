@@ -1,3 +1,4 @@
+// localStorage that never throws, for the website and the app's web build. Safe on a phone or the server (no window).
 export const isBrowser = typeof window !== "undefined";
 
 // Storage throws when site data is blocked (SecurityError) or full (QuotaExceededError): treat both as "nothing stored".

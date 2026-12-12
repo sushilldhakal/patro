@@ -7,10 +7,6 @@ import { mobileRoles, withAlpha } from "@vedic-patro/design-tokens";
 import { patroNavataraToneBg } from "@vedic-patro/design-tokens/classes/patro-classes";
 import { panchangaPageClasses } from "@vedic-patro/design-tokens/classes/panchanga-page-classes";
 
-function useRoles() {
-  const { colorScheme } = useColorScheme();
-  return mobileRoles(colorScheme === "dark" ? "dark" : "light");
-}
 import { usePanchangaLayoutCopy } from "@vedic-patro/features/panchanga-drawing";
 import {
   panchangaCardBase,
@@ -26,6 +22,7 @@ import {
   panchangaSectionNote,
   panchangaSectionTitle,
 } from "@vedic-patro/design-tokens";
+import { useRoles } from "../../../native/text-style";
 
 /** Website current-card ring is `accent`. RN does not paint `ring-*`, so the border carries it. */
 function currentCardStyle(accent: string, on: boolean | undefined) {

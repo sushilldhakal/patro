@@ -132,3 +132,39 @@ export function dragScaleForZoom(
       : fovForZoom(mode, distance) / fovForZoom(mode, homeDistance);
   return Math.min(1, Math.max(0.12, ratio));
 }
+
+/**
+ * अन्तरिक्ष and पृथ्वी गोला stop short of it, and have to.
+ *
+ * Those two orbit the target and aim with `lookAt`, which needs an up vector
+ * that is not parallel to the view — exactly at the pole it is, and the frame
+ * rolls right over. This is the original limit, kept where it is load-bearing.
+ */
+export const ORBIT_PITCH_MAX = 1.52;
+
+/**
+ * The most the belt text is allowed to grow as the camera pulls back.
+ *
+ * Deliberately small. The idea behind growing it at all is sound — the belt
+ * shrinks to a ring in the middle of the screen and fixed-size text goes with
+ * it — but at 2.4 the rashi names came out near thirty points, big enough to
+ * smother the ring they name and each other. The far zoom is where there is
+ * *least* room between labels, not most.
+ */
+export const LABEL_SCALE_MAX = 1.3;
+
+/**
+ * Points shaved off the belt text at the widest zoom, ramped in with the scale.
+ *
+ * With the cap above this very nearly cancels the growth, which is the point:
+ * out at the far end the names hold their own size instead of swelling.
+ */
+export const LABEL_WIDE_TRIM = 3;
+
+export function clampPitch(p: number, max: number = ORBIT_PITCH_MAX) {
+  return Math.max(-max, Math.min(max, p));
+}
+
+/** Belt-label font size at `scale`, with the wide-zoom trim applied. */
+export const beltFontSize = (base: number, scale: number) =>
+  base * scale - (LABEL_WIDE_TRIM * (scale - 1)) / (LABEL_SCALE_MAX - 1);

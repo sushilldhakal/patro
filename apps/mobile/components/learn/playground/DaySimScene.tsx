@@ -99,6 +99,7 @@ import type {
   PlaygroundGlobe,
 } from "@vedic-patro/domain/learn/sim-types";
 import { PI2, AXIS_Y, ellipseGeometry, focalEllipseGeometry, framedDistance, makeLine, composeMoonPlane } from "@vedic-patro/drawing/learn/day-sim-geometry";
+import { ARC_SEGMENTS, useArcGeometry } from "@vedic-patro/ui/sphere3d/sim/use-sphere";
 
 export type {
   CameraTarget,
@@ -200,7 +201,6 @@ const TRAIL_STEPS = 160;
 const LAP_SEGMENTS = 240;
 
 /** Ring segment count — arcs quantise to this, so 2° steps. */
-const ARC_SEGMENTS = 180;
 const WEDGE_SEGMENTS = 48;
 
 const COLOR = {
@@ -242,13 +242,6 @@ export type SceneSample = {
  * need — into a single integer write. Worth more here than on the web: a
  * geometry rebuild on a phone is a GL buffer upload every frame.
  */
-function useArcGeometry(inner: number, outer: number) {
-  return useMemo(
-    () => new THREE.RingGeometry(inner, outer, ARC_SEGMENTS, 1, 0, PI2),
-    [inner, outer],
-  );
-}
-
 /**
  * Truncate a full ring to `angle`, by index count rather than by rebuilding.
  *

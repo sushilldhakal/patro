@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Sky, type SkyIo } from "../src/astronomy/sky";
 import { dayResponse } from "../src/panchanga/engine/day-response";
+import { civilFromJdn } from "../src/astronomy/lunar-month";
 
 const root = new URL("../../../", import.meta.url);
 const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`apps/web/public/sky/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
@@ -44,9 +45,9 @@ test("the day response made on the device matches the server's ", async () => {
     else if (m[3] && era === "bs") continue;
     else if (m[3]) jdn = Math.floor(Date.UTC(Number(m[3]), Number(m[4]) - 1, Number(m[5])) / 86_400_000) + 2440588;
     else continue;
-    const day = new Date((jdn - 2440588) * 86_400_000);
+    const day = civilFromJdn(jdn);
     const place = PLACES[city];
-    const got = dayResponse(sky, { year: day.getUTCFullYear(), month: day.getUTCMonth() + 1, day: day.getUTCDate(), latitude: place.latitude, longitude: place.longitude, timeZone: place.timeZone, name: place.name, cityId: place.cityId }, { era, detail: q.get("detail") !== "false", slim: q.get("slim") === "true", language: q.get("language") ?? undefined, festivals: q.get("festivals") === "true" ? { surya: sky } : undefined, midnight: q.get("reference") === "midnight", civil: q.get("civil") === "true", surya: sky });
+    const got = dayResponse(sky, { year: day.year, month: day.month, day: day.day, latitude: place.latitude, longitude: place.longitude, timeZone: place.timeZone, name: place.name, cityId: place.cityId }, { era, detail: q.get("detail") !== "false", slim: q.get("slim") === "true", language: q.get("language") ?? undefined, festivals: q.get("festivals") === "true" ? { surya: sky } : undefined, midnight: q.get("reference") === "midnight", civil: q.get("civil") === "true", surya: sky });
     if (!got) continue;
     checked += 1;
     if (q.get('civil') === 'true') civilChecked += 1;

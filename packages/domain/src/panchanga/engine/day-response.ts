@@ -5,8 +5,8 @@ import { buildDay, type DayInput } from "./day";
 import { eraLanguage, renderForEra } from "./era-render";
 import type { JsonNode } from "./blocks";
 import type { DayAnga, PanchangaAnga, PanchangaDay, PanchangaDayDetail } from "../../api-types";
-import { wallIn } from "./instant";
-import { civilJdn } from "../../astronomy/lunar-month";
+import { jdOfIso, wallIn } from "./instant";
+import { civilJdn, GREGORIAN_CUTOVER_JDN } from "../../astronomy/lunar-month";
 import { dayFestivals } from "../../festivals/day-festivals";
 import { midnightOverlay } from "./midnight";
 import { civilTimeline } from "./civil-timeline";
@@ -33,11 +33,10 @@ export interface DayOptions {
   surya?: Sky;
 }
 
-const jdOfIso = (iso: string) => Date.parse(iso) / 86_400_000 + 2_440_587.5;
 function localStamp(iso: string | undefined, zone: string): string | null {
   if (typeof iso !== "string") return null;
   const w = wallIn(jdOfIso(iso), zone);
-  return `${w.iso.slice(0, 10)} ${w.hm}`;
+  return `${w.iso.slice(0, w.iso.indexOf("T"))} ${w.hm}`;
 }
 
 function elementState(block: PanchangaAnga, zone: string): DayAnga {
@@ -130,7 +129,8 @@ export function dayState(sky: Sky, input: DayInput, options: DayOptions): Pancha
   out.lunar_month = f.lunar_month ?? null;
   out.bs_date = bs;
   out.from_cache = false;
-  const surya = options.festivals?.surya ?? options.surya;
+  // The server lists no festivals before the Gregorian cutover (its Julian-day path has no rule book).
+  const surya = civilJdn(input.year, input.month, input.day) >= GREGORIAN_CUTOVER_JDN ? (options.festivals?.surya ?? options.surya) : undefined;
   const bundle = surya && (options.festivals || options.midnight || options.plainFestivals) ? dayFestivals(sky, surya, civilJdn(input.year, input.month, input.day), input.year, input, Boolean(options.festivals)) : null;
   if (bundle && (options.festivals || options.plainFestivals)) out.festivals = bundle.slim;
   const detailOn = options.detail !== false;

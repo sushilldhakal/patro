@@ -16,8 +16,8 @@ import {
   type NewEventKind,
   type EventRepeat,
 } from "@vedic-patro/api-client";
-import { bsFromCivilIso, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
-import { addMinutes, shiftDate, todayIn, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
+import { bsFromCivilIso, bsToCivilIso } from "@vedic-patro/domain/calendar/bs-calendar";
+import { addMinutes, shiftDate, todayIn, zonedToIso, clockMinutes } from "@vedic-patro/domain/calendar/event-time";
 import { betterSlot, eventToDraft, useDayTimePicks, useEventLabels, type DayTimePick } from "@vedic-patro/features/events";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { useLocale } from "@vedic-patro/i18n/react";
@@ -33,18 +33,8 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 type Panel = "pick" | "startDate" | "startTime" | "endDate" | "endTime" | "repeat" | "priority" | null;
 /** An all-day reminder's alert rings at 9:00, as Apple Reminders does. */
 const ALL_DAY_REMINDER_AT = "09:00";
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /** ISO date of a BS day (the pickers speak BS; the event is stored by its Gregorian date). */
-function bsIso(y: number, m: number, d: number): string {
-  const ad = bsToAD(y, m, d);
-  return `${ad.getFullYear()}-${pad(ad.getMonth() + 1)}-${pad(ad.getDate())}`;
-}
-
-const toMinutes = (time: string) => {
-  const [h, m] = time.split(":").map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
-};
 
 /**
  * "Create" on the settings page (signed-in only; the header no longer has a "+"): one card per type —
@@ -263,13 +253,13 @@ export function EventFormWeb({ initialKind, guest, onClose, onSignIn, editing, s
   const bsStart = bsFromCivilIso(startDate);
   const bsEnd = bsFromCivilIso(endDate);
 
-  const startGrid = <IosMonthGrid year={bsStart.year} month={bsStart.month} day={bsStart.day} yearOptions={years} onSelect={(y, m, d) => setStart(bsIso(y, m, d))} />;
+  const startGrid = <IosMonthGrid year={bsStart.year} month={bsStart.month} day={bsStart.day} yearOptions={years} onSelect={(y, m, d) => setStart(bsToCivilIso(y, m, d))} />;
   const startWheel = (
     <>
       <TimeWheel
         value={startTime}
         onChange={(v) => {
-          const length = toMinutes(endTime) - toMinutes(startTime);
+          const length = clockMinutes(endTime) - clockMinutes(startTime);
           setStartTime(v);
           if (endDate === startDate) setEndTime(addMinutes(v, Math.max(length, 0)).time);
         }}
@@ -313,7 +303,7 @@ export function EventFormWeb({ initialKind, guest, onClose, onSignIn, editing, s
     setEndOn(on);
     if (!on) return setPanel(null);
     // An end an hour on, as Calendar starts one.
-    if (endDate < startDate || (endDate === startDate && toMinutes(endTime) <= toMinutes(startTime))) {
+    if (endDate < startDate || (endDate === startDate && clockMinutes(endTime) <= clockMinutes(startTime))) {
       const next = addMinutes(startTime, 60);
       setEndDate(next.dayShift ? shiftDate(startDate, next.dayShift) : startDate);
       setEndTime(next.time);
@@ -393,7 +383,7 @@ export function EventFormWeb({ initialKind, guest, onClose, onSignIn, editing, s
                     ) : null}
                   </span>
                 </div>
-                {panel === "endDate" ? <><Divider /><IosMonthGrid year={bsEnd.year} month={bsEnd.month} day={bsEnd.day} yearOptions={years} onSelect={(y, m, d) => setEndDate(bsIso(y, m, d))} /></> : null}
+                {panel === "endDate" ? <><Divider /><IosMonthGrid year={bsEnd.year} month={bsEnd.month} day={bsEnd.day} yearOptions={years} onSelect={(y, m, d) => setEndDate(bsToCivilIso(y, m, d))} /></> : null}
                 {timeOn && panel === "endTime" ? <><Divider /><TimeWheel value={endTime} onChange={setEndTime} /></> : null}
               </>
             ) : null}

@@ -7,7 +7,7 @@
 import { illustration } from "@vedic-patro/design-tokens";
 import { GRAHA_COLOR } from "@vedic-patro/domain/astronomy/sky3d/geocentric-model";
 import { SKY_CULTURE_FIGURES } from "@vedic-patro/domain/astronomy/sky3d/sky-culture";
-import { RASHIS, ayanamshaOf, rashiIndex, rashisOfElement, rashisOfLord, rashisOfQuality, type DrikAyanamsha, type Element, type Lord, type Quality } from "@vedic-patro/domain/learn/rashi-zodiac";
+import { RASHIS, ayanamshaOf, rashiIndex, rashiRange, rashisOfElement, rashisOfLord, rashisOfQuality, type DrikAyanamsha, type Element, type Lord, type Quality } from "@vedic-patro/domain/learn/rashi-zodiac";
 import type { RashiStage, RashiUse } from "@vedic-patro/domain/learn/rashi-zodiac-copy";
 import { eclipticVec, obliquityAt, wrap360 } from "@vedic-patro/domain/learn/celestial-sphere";
 import type { SphereBook, SphereSim } from "./sphere-sim";
@@ -126,3 +126,8 @@ export const sunRashiNow = (s: SphereSim, r: RashiState, sunLon: number) => rash
 
 
 export const spanWidth = (s: { from: number; to: number }) => wrap360(s.to - s.from);
+
+export const rangeText = (k: number, digits: (v: string) => string) => {
+  const { from, to } = rashiRange(k);
+  return digits(`${from}°–${to}°`);
+};

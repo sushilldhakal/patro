@@ -54,32 +54,11 @@ import {
 } from "./AyanWidgets";
 import { inRashi, yearText } from "@vedic-patro/ui/sphere3d/sim/ayan-format";
 import { AYAN_BOOK, AYAN_COLORS as C, EPOCH_STAGES, FOLLOW_STAGES, REAL_YEARS_PER_S, SPACE_STAGES, TEACH_YEARS_PER_S, liveAyanamsha, newAyanState, type AyanState } from "@vedic-patro/ui/sphere3d/sim/ayan-sim";
+import { sectionsOf } from "@vedic-patro/ui/sphere3d/sim/ayan-format";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 const noopSubscribe = () => () => {};
 
-/** Static diagrams the 3D view and its cards replace. */
-const REPLACED = new Set(["precession-cone", "ayanamsha-wheel"]);
-
-type Section = { slug: string; part: number; stage: AyanStage; article: ArticleData; offset: number };
-
-function sectionsOf(page: MergedPage): Section[] {
-  const out: Section[] = [];
-  page.parts.forEach((p, part) => {
-    const a = DATA_ARTICLES[p.slug];
-    if (!a) return;
-    a.sections.forEach((sec, i) => {
-      out.push({
-        slug: `${p.slug}-${i + 1}`,
-        part,
-        stage: (out.length + 1) as AyanStage,
-        offset: i,
-        article: { ...a, sections: [{ ...sec, blocks: sec.blocks.filter((bl) => !(bl.kind === "diagram" && REPLACED.has(bl.id))) }] } as ArticleData,
-      });
-    });
-  });
-  return out;
-}
 
 const SPEEDS: { value: number; label: Bi }[] = [
   { value: 3600, label: U.speedHour },

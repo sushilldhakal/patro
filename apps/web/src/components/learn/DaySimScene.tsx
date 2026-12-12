@@ -80,6 +80,7 @@ import type {
   PlaygroundGlobe,
 } from "@vedic-patro/domain/learn/sim-types";
 import { PI2, AXIS_Y, ellipseGeometry, focalEllipseGeometry, framedDistance, makeLine, composeMoonPlane } from "@vedic-patro/drawing/learn/day-sim-geometry";
+import { ARC_SEGMENTS, useArcGeometry } from "@vedic-patro/ui/sphere3d/sim/use-sphere";
 
 export type {
   CameraTarget,
@@ -198,7 +199,6 @@ const LAP_SEGMENTS = 240;
    mount that same wheel. */
 
 /** Ring segment count — arcs quantise to this, so 2° steps. */
-const ARC_SEGMENTS = 180;
 const WEDGE_SEGMENTS = 48;
 
 /** Shared empty array, so non-sampling frames allocate nothing. */
@@ -297,13 +297,6 @@ export type SceneSample = {
  * — which is what an arc whose length changes every frame would otherwise
  * need — into a single integer write.
  */
-function useArcGeometry(inner: number, outer: number) {
-  return useMemo(
-    () => new THREE.RingGeometry(inner, outer, ARC_SEGMENTS, 1, 0, PI2),
-    [inner, outer],
-  );
-}
-
 /**
  * Truncate a full ring to `angle`, by index count rather than by rebuilding.
  *

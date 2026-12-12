@@ -100,6 +100,7 @@ import { formatPoleYear } from "@vedic-patro/domain/astronomy/sky3d/pole-year";
 
 import { illustration, midnight, neutral, radius, space, wheel, withAlpha } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
+import { LABEL_SCALE_MAX, clampPitch, beltFontSize } from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
 
 /** Sensor mode: the camera closes 63% of the gap to the phone's direction in this many seconds. */
 const SENSOR_GLIDE_TAU_S = 0.12;
@@ -192,29 +193,12 @@ const HOME_DISTANCE: Record<SkyMode, number> = {
  * and the centre of the grid could not be looked at at all.
  */
 const DOME_PITCH_MAX = Math.PI / 2;
-/**
- * अन्तरिक्ष and पृथ्वी गोला stop short of it, and have to.
- *
- * Those two orbit the target and aim with `lookAt`, which needs an up vector
- * that is not parallel to the view — exactly at the pole it is, and the frame
- * rolls right over. This is the original limit, kept where it is load-bearing.
- */
-const ORBIT_PITCH_MAX = 1.52;
-function clampPitch(p: number, max: number = ORBIT_PITCH_MAX) {
-  return Math.max(-max, Math.min(max, p));
-}
 const RAD_TO_DEG = 180 / Math.PI;
 
 /** Wide-zoom cap on the belt text's own growth — a little bigger as the ring
     shrinks, never enough to start overlapping its neighbours. */
-const LABEL_SCALE_MAX = 1.3;
 /** Close-zoom cap — much more room to grow once the belt has room to spare. */
 const CLOSE_LABEL_SCALE_MAX = 2.8;
-/** How much of the wide-zoom growth gets trimmed back off the top. */
-const LABEL_WIDE_TRIM = 3;
-/** Belt-label font size at `scale`, with the wide-zoom trim applied. */
-const beltFontSize = (base: number, scale: number) =>
-  base * scale - (LABEL_WIDE_TRIM * (scale - 1)) / (LABEL_SCALE_MAX - 1);
 /** Close enough for the belt to carry its detail — a नक्षत्र's full name and
     its figure both arrive at the same pull-in, one zoom apart from nothing. */
 const PADA_ZOOM = 14;

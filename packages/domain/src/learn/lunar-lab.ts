@@ -10,6 +10,7 @@
  * bracket by stepping, then bisection.
  */
 import { drikAnalyticSource, drikAyanamshaAt, drikLatitudeAt } from "../astronomy/drik-analytic";
+import { wrap360 } from "./celestial-sphere";
 
 export const DAY = 86400000;
 /** Mean lengths (days), for labels and estimates only — every shown edge is solved. */
@@ -18,7 +19,6 @@ export const SIDEREAL_MONTH_DAYS = 27.321662;
 export const TITHI_DEG = 12;
 export const NAKSHATRA_DEG = 360 / 27;
 
-const wrap360 = (x: number) => ((x % 360) + 360) % 360;
 const wrap180 = (x: number) => wrap360(x + 180) - 180;
 export const jdOfMs = (ms: number) => ms / DAY + 2440587.5;
 

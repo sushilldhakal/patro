@@ -5,7 +5,7 @@ import { readerClock } from "@vedic-patro/domain/calendar/clock-style";
  * (choghadiya, hora, lagna, chandrabala/tarabala tables, …). Both apps draw these.
  */
 import type { ApiHoraSlot, ChoghadiyaSlot, ElementData, ElementSpan, ElementTableRow, PanchakaSegment, PushkaraLagnaRow, PushkaraNavamshaHit, UdayaLagnaRow } from "@vedic-patro/api-client";
-import { choghadiyaBoard, horaBoard, lagnaBoard, panchakaBoard, pushkaraBoard, type BoardInput, type MuhurtaBoard } from "./muhurta-board";
+import { choghadiyaBoard, horaBoard, lagnaBoard, panchakaBoard, pick, pushkaraBoard, type BoardInput, type MuhurtaBoard } from "./muhurta-board";
 
 export * from "./muhurta-board";
 import { formatElementStampDisplay } from "@vedic-patro/read-models/panchanga/panchanga-format";
@@ -21,7 +21,6 @@ type Text = { t: TFunction; lang: string; digits: (v: string | number) => string
 const SHUBHA = "\u0936\u0941\u092d"; // copy-ok: API value
 const ASHUBHA = "\u0905\u0936\u0941\u092d"; // copy-ok: API value
 
-const pick = (lang: string, ne: string | undefined, en: string | undefined) => (lang === "en" ? en : ne) ?? "";
 
 export type SpanBoundaryView = { label: string; time: string; when: string };
 export type SpanCard = {

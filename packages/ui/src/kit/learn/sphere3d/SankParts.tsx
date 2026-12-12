@@ -15,9 +15,10 @@ import type { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { siderealSun } from "@vedic-patro/domain/learn/sankranti-lab";
 import { apsides } from "@vedic-patro/domain/learn/seasons";
 import { Anchor, Dot, Fade, GLine } from "./SphereScene";
-import { blank, sample, setLine, shows } from "./sim/sphere-kit";
+import { blank, setLine, shows } from "./sim/sphere-kit";
 import type { LabelRegistry, SphereLayerKey, SphereSim } from "./sim/sphere-sim";
 import { RING_SID, RING_TROP, earthWorld, worldAt } from "./sim/year-sim";
+import { arc } from "./sim/year-sim";
 import { SANK_COLORS as C, sidZero, tropZero, type SankState } from "./sim/sank-sim";
 
 const DEG = Math.PI / 180;
@@ -33,7 +34,6 @@ type Props = {
 };
 
 const on = (s: SphereSim, part: string, layer?: SphereLayerKey) => s.space && shows(s, part, layer);
-const arc = (r: number, from: number, to: number, n: number, h = 0) => sample(n, (t) => worldAt(from + (to - from) * t, r, h));
 
 /** A ring of twelve 30° signs turned to its zero; label anchors for names and degrees. */
 function Ring({ sim, r, color, angle, part, layer, prefix, boundaries, registry, glow }: Omit<Props, "sk"> & { r: number; color: string; angle: () => number; part: string; layer: SphereLayerKey; prefix: string; boundaries: boolean }) {

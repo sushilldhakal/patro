@@ -2502,6 +2502,8 @@ export interface PakshaBlock {
 
 /** A moment as the server spells it, in UTC and the place's own clock. */
 export interface ClockStamp {
+  /** The instant's Julian Day (UT), printed only for days before 1582-10-15. */
+  utc_jd?: string;
   utc?: string;
   local?: string;
   local_time?: string;
@@ -2581,6 +2583,9 @@ export interface NsDate {
   label_ne?: string;
   new_year?: string;
   is_before_new_year?: boolean;
+  /** Before 1582-10-15 the server prints a placeholder: `{year: 0, label_ne: "—", label_en: "—", available: false}`. */
+  label_en?: string;
+  available?: boolean;
 }
 
 export interface MoonPhase {

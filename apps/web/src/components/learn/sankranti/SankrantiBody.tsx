@@ -50,12 +50,12 @@ import {
   type TimelineEvent,
 } from "./SankWidgets";
 import { fmtNpt, rashiLabel, safe, solarYearOf } from "@vedic-patro/ui/sphere3d/sim/sank-format";
+import { sectionsOf } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 const noopSubscribe = () => () => {};
 const MIN = 60000;
 
-type Section = { slug: string; part: number; stage: number; article: ArticleData; offset: number };
 
 /** What the shared kit hands a page's lesson controls. */
 export type LessonKit = {
@@ -103,18 +103,6 @@ export type SankLesson = {
   Hud?: (p: { k: LessonKit }) => ReactNode;
   Top?: (p: { k: LessonKit }) => ReactNode;
 };
-
-function sectionsOf(page: MergedPage): Section[] {
-  const out: Section[] = [];
-  page.parts.forEach((p, part) => {
-    const a = DATA_ARTICLES[p.slug];
-    if (!a) return;
-    a.sections.forEach((sec, i) => {
-      out.push({ slug: `${p.slug}-${i + 1}`, part, stage: out.length + 1, offset: i, article: { ...a, sections: [sec] } as ArticleData });
-    });
-  });
-  return out;
-}
 
 const LAYERS: { key: SphereLayerKey; label: Bi }[] = [
   { key: "labels", label: SPHERE_UI.labels },

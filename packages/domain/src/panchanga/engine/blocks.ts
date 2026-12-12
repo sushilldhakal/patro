@@ -30,6 +30,7 @@ import {
   YOGA_NAMES_NE,
 } from "./tables.generated";
 import { utcIso } from "./instant";
+import { GREGORIAN_CUTOVER_JDN } from "../../astronomy/lunar-month";
 import type { ApiHoraSlot, ChoghadiyaSlot, ClockStamp, DayDuration, MoonPhase, NakshatraPadaSpan, PanchangaAnga, RashiBlock, RashiSpan, SeasonBlock, SuryaNakshatra } from "../../api-types";
 
 /** One node of a JSON payload, for code that walks or compares any route's reply. */
@@ -114,7 +115,9 @@ type ShortClock = "nearest" | "truncated";
 export function timeBlock(jd: number, zone: string, short: ShortClock): ClockStamp {
   const wall = wallIn(jd, zone);
   const shortHm = short === "nearest" ? wallIn(addSeconds(jd, 30), zone).hm : wall.hm;
-  return { utc: utcIso(jd), local: wall.iso, local_time: wall.hms, local_time_short: shortHm };
+  const stamp: ClockStamp = { utc: utcIso(jd), local: wall.iso, local_time: wall.hms, local_time_short: shortHm };
+  // The server's Julian-day path (before 1582-10-15) adds the Julian Day itself.
+  return jd < GREGORIAN_CUTOVER_JDN - 0.5 ? { utc_jd: String(jd), ...stamp } : stamp;
 }
 
 interface FromSunrise {

@@ -26,7 +26,6 @@ import {
   buildNakHighlight,
   buildRashiBelt,
   buildRashiHighlight,
-  diagramLine,
   disposeObject,
   ellipseGeometry,
   makeLine,
@@ -35,6 +34,7 @@ import {
   NAK_OUTER,
 } from "@vedic-patro/drawing/learn/ecliptic-wheel-geometry";
 import { atLonInto, BELT_MID, ECLIPTIC_GRID_COLOR, NAK_MID } from "@vedic-patro/domain/astronomy/sky3d/ecliptic-position";
+import { buildMonthRing } from "@vedic-patro/drawing/learn/ecliptic-wheel-geometry";
 
 export { atLonInto, BELT_MID, NAK_MID };
 
@@ -44,10 +44,6 @@ const COLOR = {
   grid: ECLIPTIC_GRID_COLOR,
   gridPlane: 0x001b3d,
 } as const;
-
-function buildMonthRing() {
-  return diagramLine(makeLine(ellipseGeometry(MONTH_R, MONTH_R), 0xe3d9a8, 0.5));
-}
 
 /** Polar grid around the origin. `innerR` is where the spokes leave the body. */
 function buildGuideGrid(innerR = 4) {

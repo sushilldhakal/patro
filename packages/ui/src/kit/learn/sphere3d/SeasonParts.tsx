@@ -15,9 +15,10 @@ import { SUNRISE_ALTITUDE, TROPICAL_YEAR_DAYS, apsides, seasonEvents, type Seaso
 import { ATMOSPHERE_FRAG, ATMOSPHERE_VERT } from "./sim/atmosphere";
 import { useSphereTextures } from "./sim/textures";
 import { Anchor, Dot, Fade, GLine } from "./SphereScene";
-import { sample, setLine, shows, useDisposable } from "./sim/sphere-kit";
-import { SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "./sim/sphere-sim";
+import { sample, setLine, useDisposable } from "./sim/sphere-kit";
+import { SPHERE_COLORS, type LabelRegistry, type SphereFrame, type SphereSim } from "./sim/sphere-sim";
 import { AU_UNITS, SUN_RADIUS, earthAt, earthLongitude, type SeasonState } from "./sim/season-sim";
+import { inSpace } from "./sim/sphere-kit";
 
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
@@ -32,9 +33,6 @@ type Props = {
   registry: LabelRegistry;
   glow: THREE.Texture;
 };
-
-/** Drawn when the Sun-centred scene is on and the stage (and layer) shows the part. */
-const inSpace = (s: SphereSim, part: string, layer?: SphereLayerKey) => s.space && shows(s, part, layer);
 
 const Q_STARS = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
 const X = new THREE.Vector3(1, 0, 0);

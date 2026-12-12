@@ -43,7 +43,8 @@ type FullscreenEl = HTMLElement & { webkitRequestFullscreen?: () => void };
  * agent alone cannot tell them apart. A real Mac has no touch points; every
  * iPad has five. The pair together is the test.
  */
-function isAppleTouch(): boolean {
+/** iPhone/iPad (iPadOS reports itself as a Mac with touch points). */
+export function isAppleTouch(): boolean {
   if (typeof navigator === "undefined") return false;
   return navigator.maxTouchPoints > 1 && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);
 }

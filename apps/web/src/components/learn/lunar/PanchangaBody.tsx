@@ -18,7 +18,6 @@ import { HORA_PLANETS, KARANA_NAMES, KARANA_NAMES_NE, NAKSHATRA_NAMES, NAKSHATRA
 import { karanaNameIndex } from "@vedic-patro/domain/learn/lunar-lab";
 import { Read } from "../celestial-sphere/CelestialSphereBody";
 import type { SphereBook } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
-import { usePoll } from "../celestial-sphere/use-sphere";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
 import { fmtNpt, safe } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 import { WhenControls } from "../sankranti/SankWidgets";
@@ -27,6 +26,7 @@ import { KeyTithis, LunarLabels, TithiLengths, TithiNowCard, TithiStrip } from "
 import { LunarParts } from "@vedic-patro/ui/sphere3d/LunarParts";
 import { PanchangaNow } from "./ScenePage";
 import { LUNAR_COLORS as LC } from "@vedic-patro/ui/sphere3d/sim/lunar-sim";
+import { useMinute } from "@vedic-patro/ui/sphere3d/sim/lunar-format";
 
 type Limb = "all" | "tithi" | "nak" | "yoga" | "karana" | "vara";
 const LIMB_OF_PART: Record<string, Limb> = {
@@ -112,8 +112,6 @@ export function PanchangaBody({ page }: { page: MergedPage }) {
   const lesson = useMemo(() => lessonFor(page), [page]);
   return <SankPage page={page} lesson={lesson} />;
 }
-
-const useMinute = (k: LessonKit) => usePoll(() => Math.floor(k.simRef.current.timeMs / 60000) * 60000);
 
 /** The weekday of the Nepal-time date and its lord (the vāra itself turns at sunrise). */
 function VaraNow({ k }: { k: LessonKit }) {

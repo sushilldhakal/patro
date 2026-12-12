@@ -85,3 +85,30 @@ export function buildEarthTraveledPath(elapsedDay: number): string {
   }
   return pts.join(" ");
 }
+
+export function earthOrbitDegFromElongation(E: number): number {
+  return (E / 360) * EARTH_ARC_SYNODIC;
+}
+
+export function lunarDayFromElongation(E: number, monthStart: number): number {
+  return monthStart + ((((E % 360) + 360) % 360) / 360) * SYNODIC_MONTH;
+}
+
+export function computeSweepSegments(elapsedDay: number, arcR: number): { d: string; opacity: number }[] {
+  const completeMonths = Math.floor(elapsedDay / SYNODIC_MONTH);
+  const segments: { d: string; opacity: number }[] = [];
+  for (let m = 0; m < completeMonths; m++) {
+    const path = buildMoonSweepPath(m * SYNODIC_MONTH, (m + 1) * SYNODIC_MONTH, arcR);
+    if (path) segments.push({ d: path, opacity: 0.5 });
+  }
+  const partialStart = completeMonths * SYNODIC_MONTH;
+  if (elapsedDay > partialStart + 0.02) {
+    const path = buildMoonSweepPath(partialStart, elapsedDay, arcR);
+    if (path) segments.push({ d: path, opacity: 1 });
+  }
+  return segments;
+}
+
+export function elongationFromLunarDay(day: number): number {
+  return ((day % SYNODIC_MONTH) / SYNODIC_MONTH) * 360;
+}

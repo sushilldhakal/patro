@@ -14,3 +14,17 @@ export const alphaOf = (lon: number) => lon + 90;
 
 export const orbitR = (lon: number, periLon: number) =>
   (ORBIT_A * (1 - ORBIT_E * ORBIT_E)) / (1 + ORBIT_E * Math.cos((lon - periLon) * D2R));
+
+export function projPlane(alphaDeg: number, f: number): [number, number] {
+  const a = alphaDeg * D2R;
+  return [CX + RX * f * Math.cos(a), CY - RY * f * Math.sin(a)];
+}
+
+export const CX = 450;
+
+export const CY = 372;
+
+export const RX = 270;
+
+/* Seen from well above the plane, so the orbit's oval is not flattened away. */
+export const RY = 196;

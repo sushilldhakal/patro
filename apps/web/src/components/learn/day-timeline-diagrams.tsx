@@ -1,3 +1,4 @@
+import { digitsIn as digits } from "@vedic-patro/domain/locale";
 /**
  * Diagrams that live on a clock rather than in the sky.
  *
@@ -15,8 +16,7 @@ import { useTranslation } from "@vedic-patro/i18n/react";
 
 /* The figures that still call bilingualText are the ones whose text is built
    around a formatted number, so they are not single catalogue strings. */
-import { bilingualText, useLocale, type Lang } from "@/i18n/locale";
-import { toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
+import { bilingualText, useLocale } from "@/i18n/locale";
 
 import { illustration } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
@@ -27,8 +27,6 @@ const MARK = illustration.orange50;
 const ALT = illustration.teal48;
 const WARN = illustration.red60;
 
-const digits = (lang: Lang, v: string | number) =>
-  lang === "en" ? String(v) : toNepaliDigits(String(v));
 
 /** Shared frame: a captioned SVG at a fixed aspect. */
 function Frame({

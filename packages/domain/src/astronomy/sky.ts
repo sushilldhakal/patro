@@ -4,20 +4,22 @@
 // Both systems (Surya Siddhanta and Drik) are stored the same way, in a file of their own:
 //   - `<system>.cheb`: Chebyshev coefficients for the eight grahas, and nothing else
 // There is no stored list of boundaries: the app solves each one from positions, for the place and
-// the ayanamsha the reader chose. The apps ship a window of years in the app itself (BS 1950 to
-// 2150) and never need the server for them. For a date outside the window the app asks the server
-// for a batch (about nine years of positions, a lookup on the server, not a calculation), keeps it,
-// and reads it like the bundled file. When there is neither a stored window nor a reachable server,
-// the built-in fallback answers: the Surya Siddhanta's own formulas (exact, any date) or our own
-// approximate Drik series (about a minute on tithis, eight on sankrantis).
+// the ayanamsha the reader chose. Where a position comes from, in order:
+//   1. the window shipped in the app (BS 1950 to 2150, both systems);
+//   2. the built-in fallback: the Surya Siddhanta's own formulas (exact, any date) or our own Drik
+//      series (3000 BCE to 3000 CE, about a minute on tithis and eight on sankrantis);
+//   3. the server: a Drik batch (about nine years of positions, a lookup there, not a calculation)
+//      for days past the series, kept in the cache and read like the shipped file.
+// Results the app has already worked out (a month, a day) are kept per place and date by the caller,
+// so the same request is not worked out twice.
 //
 // The Drik file holds no ayanamsha of its own (it stores longitude less a placeholder written in its
 // header, so the tropical place is exact). The reader's ayanamsha is applied here, as the Swiss
 // Ephemeris applies a sidereal mode: `sky.withAyanamsha("kp")`. The Surya Siddhanta's longitudes are
 // already sidereal and take none.
 //
-// The `lean` view loads no bundled file (for phones with little memory); it still takes the small
-// server batches `ensure` asks for, and uses the fallback for everything else.
+// The `lean` view loads no bundled file (for phones with little memory): the fallback answers, and the
+// server only past it.
 //
 // Kundali, dashas, muhurta and festivals are separate products and not part of this module.
 //
@@ -25,7 +27,7 @@
 // a cache, and a way to fetch), so the same logic runs on the web and on a phone.
 import { ayanamshaFor, type DrikAyanamsha } from "./ayanamsha-modes";
 import { chebLastJd, chebPositionsAt, chebScalars, parseChebTable, type ChebScalars, type ChebTable } from "./chebyshev";
-import { drikAnalyticSource } from "./drik-analytic";
+import { DRIK_ANALYTIC_SPAN, drikAnalyticSource } from "./drik-analytic";
 import { drikFrame } from "./drik-source";
 import type { PositionSource, SiddhantaPositions } from "./siddhanta-offline";
 import { suryaFormulaSource } from "./surya-formulas";
@@ -154,9 +156,8 @@ export class Sky {
   private readonly failedUntil = new Map<number, number>();
 
   /**
-   * `lean`: load no bundled file; answers come from server batches `ensure` fetched, else the
-   * formulas (Surya) or the built-in series (Drik), and every boundary is solved from positions.
-   * For low-memory phones.
+   * `lean`: load no bundled file; the formulas (Surya) or the built-in series (Drik) answer, and
+   * server batches `ensure` fetched only past the series. For low-memory phones.
    */
   constructor(system: SkySystem, io: SkyIo, options: { timeoutMs?: number; lean?: boolean } = {}) {
     this.system = system;
@@ -294,6 +295,14 @@ export class Sky {
     this.windows.push(window);
   }
 
+  /** Whether some day in `fromJd`..`toJd` has neither stored data nor a fallback that answers it (Drik past its series). */
+  needsServer(fromJd: number, toJd: number): boolean {
+    if (this.system === "surya") return false;
+    const [first, last] = DRIK_ANALYTIC_SPAN;
+    if (fromJd >= first && toJd <= last) return false;
+    return !(this.windowFor(fromJd, 0) && this.windowFor(toJd, 0));
+  }
+
   /** True when some day in `fromJd`..`toJd` is answered by the approximate series (Drik without data). */
   approximateIn(fromJd: number, toJd: number): boolean {
     // Data comes in multi-year windows, so a few hundred samples cannot step over a gap.
@@ -304,7 +313,11 @@ export class Sky {
 
   /** Where the answer for `jd` comes from. */
   originAt(jd: number): SkyOrigin {
-    return this.windowFor(jd, 0)?.origin ?? (this.system === "surya" ? "formulas" : "approximate");
+    const stored = this.windowFor(jd, 0)?.origin;
+    if (stored) return stored;
+    if (this.system === "surya") return "formulas";
+    // Past the series a Drik day is the server's (null on the device until a batch is here).
+    return jd >= DRIK_ANALYTIC_SPAN[0] && jd <= DRIK_ANALYTIC_SPAN[1] ? "approximate" : "server";
   }
 
   /** Positions at a Julian Day (UT): stored data when there is some, else the fallback. */

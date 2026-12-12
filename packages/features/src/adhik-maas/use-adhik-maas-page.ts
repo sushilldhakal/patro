@@ -21,6 +21,8 @@ import { formatBrowsePatroYear } from "@vedic-patro/domain/calendar/patro-year-a
 import { useLocale } from "@vedic-patro/i18n/react";
 import type { PageStatus } from "../_shared";
 import { kshayaViewOf } from "./kshaya-view";
+import { daysBetween } from "@vedic-patro/domain/calendar/event-time";
+import { bsMonthIndexOf } from "@vedic-patro/domain/calendar/bs-calendar";
 
 /** AD year N begins in BS N+56 (Poush) and ends in BS N+57. */
 const AD_TO_BS = 56;
@@ -56,13 +58,9 @@ export type AdhikNearbyYear = {
 };
 
 /** The engine spells Baisakh "Baishakh"; every other month matches `BS_MONTH_NAMES`. */
-function monthIndexOf(name: string): number {
-  const key = name.trim().toLowerCase().replace("baishakh", "baisakh");
-  return BS_MONTH_NAMES.findIndex((m) => m.toLowerCase() === key);
-}
 
 function monthLabel(name: string, isEn: boolean): string {
-  const i = monthIndexOf(name);
+  const i = bsMonthIndexOf(name);
   if (i < 0) return name;
   return isEn ? BS_MONTH_NAMES[i]! : BS_MONTHS_NE[i]!;
 }
@@ -76,9 +74,8 @@ function formatAdRange(startIso: string, endIso: string, isEn: boolean, digits: 
   return ay === by ? `${a} – ${b} ${digits(by!)}` : `${a} ${digits(ay!)} – ${b} ${digits(by!)}`;
 }
 
-function daysBetween(startIso: string, endIso: string): number {
-  return Math.round((Date.parse(endIso) - Date.parse(startIso)) / 86_400_000) + 1;
-}
+/** Days in a span, both ends counted. */
+const daysInclusive = (startIso: string, endIso: string) => daysBetween(startIso, endIso) + 1;
 
 /** The BS years whose answers the browsed year needs. */
 function bsYearsFor(era: Era, year: number): number[] {
@@ -130,7 +127,7 @@ export function useAdhikMaasPage({ year, era, kshayaYears: wantKshayaYears = fal
         name: t("adhik_page.adhik_name", { month }),
         bsRange: formatBsCivilIsoRange(adhik.start_date, adhik.end_date, lang, digits),
         adRange: formatAdRange(adhik.start_date, adhik.end_date, isEn, digits),
-        days: t("adhik_page.days", { count: digits(daysBetween(adhik.start_date, adhik.end_date)) }),
+        days: t("adhik_page.days", { count: digits(daysInclusive(adhik.start_date, adhik.end_date)) }),
         nijNote: t("adhik_page.nij_note", { month }),
       });
     }
@@ -143,7 +140,7 @@ export function useAdhikMaasPage({ year, era, kshayaYears: wantKshayaYears = fal
           name: k.name,
           bsRange: k.range,
           adRange: formatAdRange(k.startDate, k.endDate, isEn, digits),
-          days: t("adhik_page.days", { count: digits(daysBetween(k.startDate, k.endDate)) }),
+          days: t("adhik_page.days", { count: digits(daysInclusive(k.startDate, k.endDate)) }),
           adhikNote: k.adhik ? t("ui.home.kshaya_maas_adhik", { adhik: k.adhik }) : "",
         });
       }

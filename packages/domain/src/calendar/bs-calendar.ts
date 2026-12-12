@@ -516,6 +516,19 @@ export function bsFromCivilIso(iso: string): BikramSambatDate {
   return adToBS(new Date(parseAdDateOnly(iso)))
 }
 
+/** The AD day (`YYYY-MM-DD`, local parts) of a BS date: the inverse of {@link bsFromCivilIso}. */
+export function bsToCivilIso(year: number, month: number, day: number): string {
+  const ad = bsToAD(year, month, day)
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${ad.getFullYear()}-${pad(ad.getMonth() + 1)}-${pad(ad.getDate())}`
+}
+
+/** Index (0-11) of a BS month by its English name, either spelling of Baisakh; -1 when unknown. */
+export function bsMonthIndexOf(name: string): number {
+  const key = name.trim().toLowerCase().replace("baishakh", "baisakh")
+  return BS_MONTH_NAMES.findIndex((m) => m.toLowerCase() === key)
+}
+
 function bsMonthName(month: number, isEn: boolean): string {
   return (isEn ? BS_MONTH_NAMES[month - 1] : BS_MONTHS_NE[month - 1]) ?? ""
 }

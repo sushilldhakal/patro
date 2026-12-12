@@ -184,7 +184,7 @@ export interface LocalCalendar {
   specialMonths(q: { year: number }, location?: LocalPlaceQuery): Promise<import("../api-types").SpecialMonthsResponse | null>;
   /** The current ऋतु, the next season starts and the ayanas (`/seasons/tropical`), or null for the server. */
   seasons(location?: LocalPlaceQuery): Promise<import("../api-types").TropicalSeasonsResponse | null>;
-  /** The eclipses of a year (Surya Siddhanta only), or null for the server. */
+  /** The eclipses of a year (Surya Siddhanta or Drik), or null for the server. */
   eclipse(q: { kind: "solar" | "lunar"; year: number; era: string; language?: string }, location?: LocalPlaceQuery): Promise<import("../api-types").EclipseYearResponse | null>;
 }
 
@@ -196,9 +196,26 @@ export interface SharedMonthStore {
   put(key: string, body: string): void;
 }
 
+/**
+ * Answers this device already worked out, kept between sessions (the app's cache folder or Cache
+ * Storage). The app scopes it to its build, so an engine change never serves an old answer.
+ */
+export interface ResultStore {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string): Promise<void>;
+}
+
+/**
+ * Methods whose answer depends only on the request, the place and the calculation (not on the clock):
+ * kept in the result store. A request for "today" is never kept.
+ */
+const KEPT_METHODS = new Set<PropertyKey>(["month", "liteMonth", "festivals", "holidays", "day", "yearSun", "yearWheel", "element", "patro", "grahaYear", "specialMonths", "eclipse", "sait"]);
+
 export interface LocalCalendarOptions {
   /** Shared results: asked before working a month out, offered one after. Optional. */
   shared?: SharedMonthStore;
+  /** This device's own answers from earlier sessions: asked first, written after working one out. Optional. */
+  results?: ResultStore;
   /** The app's sky of one system, opened once. */
   loadSky: (system: SkySystem) => Promise<Sky>;
   /** The calculation the request is for, read on every call (the app's choice); null sends it to the server. */
@@ -764,13 +781,13 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
       }
     },
     eclipse: async (q, location) => {
-      // The text's eclipses are the only ones there are: Drik answers 501 on the server, so it goes there.
-      if (!options.enabled() || options.system()?.system !== "surya") return null;
+      const system = options.system()?.system;
+      if (!options.enabled() || !system) return null;
       try {
         const m = await import("./festival-payloads");
         const place = placeOf(location, m.KATHMANDU_PLACE);
         if (!place) return null;
-        return (await import("./eclipse-payload")).eclipseYearPayload(q, place);
+        return (await import("./eclipse-payload")).eclipseYearPayload(q, place, system);
       } catch (error) {
         options.onError?.(error);
         return null;
@@ -803,9 +820,9 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
       }
     },
   };
-  // Drik outside the bundled years: fetch the server's batch for the days a request reads (or find
-  // it cached) before answering, so the approximate built-in series is only the offline answer.
-  // Resolves to whether those days still fall to that series.
+  // Drik outside the bundled years: the built-in series answers (3000 BCE to 3000 CE); only days past
+  // it fetch the server's batch (or find it cached) first. Resolves to whether those days fall to the
+  // approximate series, so a screen can say so.
   const withServerData = async (q: unknown): Promise<boolean> => {
     const calc = options.system();
     const named = typeof q === "object" && q !== null && typeof (q as { ayanamsha?: unknown }).ayanamsha === "string";
@@ -814,10 +831,12 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
       const span = requestDays(q, await import("../astronomy/lunar-month"));
       if (!span) return false;
       const sky = await options.loadSky("drik");
-      try {
-        await sky.ensure(span[0] - 1, span[1] + 1);
-      } catch (error) {
-        options.onError?.(error);
+      if (sky.needsServer(span[0] - 1, span[1] + 1)) {
+        try {
+          await sky.ensure(span[0] - 1, span[1] + 1);
+        } catch (error) {
+          options.onError?.(error);
+        }
       }
       return sky.approximateIn(span[0], span[1]);
     } catch (error) {
@@ -834,10 +853,29 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
       let wrapper = wrappers.get(key);
       if (!wrapper) {
         wrapper = async (...args: unknown[]) => {
+          // 1. An answer this device already worked out for the same request, place and calculation.
+          const store = options.enabled() ? options.results : undefined;
+          const q = args[0] as { today?: unknown } | undefined;
+          const storeKey = store && KEPT_METHODS.has(key) && !q?.today ? `${String(key)}|${JSON.stringify(options.system())}|${JSON.stringify(args)}` : null;
+          if (store && storeKey) {
+            const kept = await store.get(storeKey).catch(() => null);
+            if (kept) {
+              try {
+                const { a, v } = JSON.parse(kept) as { a: boolean; v: unknown };
+                skyNotice.set(a);
+                return v;
+              } catch {
+                // A damaged entry is worked out again and overwritten.
+              }
+            }
+          }
+          // 2. Worked out here (shipped file, then the fallback; server data only past it).
           const approximate = await withServerData(args[0]);
           const answer: unknown = await Reflect.apply(method, target, args);
-          // Only an answer the device gave can be approximate; a null goes to the server.
-          skyNotice.set(approximate && answer !== null && answer !== undefined);
+          const answered = answer !== null && answer !== undefined;
+          // Only an answer the device gave can be approximate; a null goes to the server (3).
+          skyNotice.set(approximate && answered);
+          if (store && storeKey && answered) void store.put(storeKey, JSON.stringify({ a: approximate, v: answer })).catch(() => {});
           return answer;
         };
         wrappers.set(key, wrapper);

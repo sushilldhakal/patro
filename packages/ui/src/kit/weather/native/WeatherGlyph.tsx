@@ -1,4 +1,3 @@
-import type { WeatherFactIconName } from "@vedic-patro/features/weather";
 import { memo, useMemo } from "react";
 import LottieView, { type AnimationObject } from "lottie-react-native";
 import { View } from "react-native";
@@ -21,6 +20,8 @@ import type { MeteoconName } from "../generated/meteocon-names";
 import { meteocons } from "../generated/meteocons-static";
 import { lottieOnLight, meteoconOnLight } from "../cloud-ink";
 import { meteoconLottie } from "../generated/meteocons-lottie";
+import { moonPhaseIconName } from "../moon-phase";
+export { moonPhaseIconName };
 
 const onLight = new Map<MeteoconName, string>();
 
@@ -220,19 +221,6 @@ export function NowWeatherBadge({ weather }: { weather: NowWeather }) {
   );
 }
 
-
-/** The Meteocon moon for a tithi (0-based: पूर्णिमा 14, औंसी 29). */
-export function moonPhaseIconName(tithiIndex: number): WeatherFactIconName {
-  const t = ((Math.round(tithiIndex) % 30) + 30) % 30;
-  if (t === 29) return "moon-new";
-  if (t <= 5) return "moon-waxing-crescent";
-  if (t <= 7) return "moon-first-quarter";
-  if (t <= 13) return "moon-waxing-gibbous";
-  if (t === 14) return "moon-full";
-  if (t <= 20) return "moon-waning-gibbous";
-  if (t <= 22) return "moon-last-quarter";
-  return "moon-waning-crescent";
-}
 
 /** The day's moon as its Meteocon, from the tithi. */
 export function MoonPhaseIcon({ tithiIndex, size = 28 }: { tithiIndex: number; size?: number }) {

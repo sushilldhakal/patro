@@ -13,10 +13,11 @@ import * as THREE from "three";
 import type { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { NAKSHATRA_DEG, TITHI_DEG, YOGA_DEG } from "@vedic-patro/domain/learn/lunar-lab";
 import { Anchor, Dot, Fade, GLine } from "./SphereScene";
-import { blank, sample, setLine, shows } from "./sim/sphere-kit";
+import { blank, setLine, shows } from "./sim/sphere-kit";
 import type { LabelRegistry, SphereSim } from "./sim/sphere-sim";
 import { useSphereTextures } from "./sim/textures";
 import { earthWorld, worldAt } from "./sim/year-sim";
+import { arc } from "./sim/year-sim";
 import { anglesAt, LUNAR_COLORS } from "./sim/lunar-sim";
 
 const DEG = Math.PI / 180;
@@ -30,7 +31,6 @@ const ARC_N = 64;
 type Props = { sim: MutableRefObject<SphereSim>; registry: LabelRegistry; glow: THREE.Texture };
 
 const on = (s: SphereSim, part: string) => s.space && shows(s, part);
-const arc = (r: number, from: number, to: number, n: number, h = 0) => sample(n, (t) => worldAt(from + (to - from) * t, r, h));
 
 export function LunarParts({ sim, registry, glow }: Props) {
   const moonMap = useSphereTextures(["moon"])[0]!;

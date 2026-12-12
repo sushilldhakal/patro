@@ -1,3 +1,4 @@
+import { digitsIn as digits } from "@vedic-patro/domain/locale";
 /**
  * Diagrams for the counting arguments: cycles, drifts and corrections.
  *
@@ -16,8 +17,6 @@ import { useTranslation } from "@vedic-patro/i18n/react";
 /* The figures that still call bilingualText are the ones whose text is built
    around a formatted number, so they are not single catalogue strings. */
 import { useLocale } from "@vedic-patro/i18n/react";
-import { type Lang } from "@vedic-patro/domain/locale";
-import { toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
 
 import { illustration, midnight, wheel } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
@@ -28,8 +27,6 @@ const COOL = illustration.teal48;
 const GOOD = illustration.green51;
 const SUN = illustration.amber43;
 
-const digits = (lang: Lang, v: string | number) =>
-  lang === "en" ? String(v) : toNepaliDigits(String(v));
 
 
 /* ── वार — 24 horas, and why tomorrow starts three places along ──────── */

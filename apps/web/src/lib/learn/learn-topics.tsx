@@ -1,3 +1,4 @@
+import { digitsIn } from "@vedic-patro/domain/locale";
 import { SuryaSiddhantaHistory } from "@/components/learn/SuryaSiddhantaHistory";
 import { ArticleBody } from "./article-render";
 import { CelestialSphereBody } from "@/components/learn/celestial-sphere/CelestialSphereBody";
@@ -23,7 +24,7 @@ import {
   type LearnTopicMeta,
 } from "./learn-topics-meta";
 
-import { tFor, lazyList } from "@vedic-patro/i18n/runtime";
+import { tFor } from "@vedic-patro/i18n/runtime";
 export type { LearnCategory, LearnTopicMeta };
 export { LEARN_CATEGORIES, LEARN_TOPIC_METAS };
 
@@ -101,7 +102,7 @@ function MergedBody({ page }: { page: MergedPage }) {
           {chapters.map(({ part }, i) => (
             <li key={part.slug}>
               <a href={`#${part.slug}`}>
-                <span>{toNepaliIndex(lang, i + 1)}</span>
+                <span>{digitsIn(lang, i + 1)}</span>
                 {lang === "en" ? part.title.en : part.title.ne}
               </a>
             </li>
@@ -117,10 +118,6 @@ function MergedBody({ page }: { page: MergedPage }) {
     </>
   );
 }
-
-const NE_DIGITS = lazyList("ne", "ui.learn.x_d8148326");
-const toNepaliIndex = (lang: string, n: number) =>
-  lang === "en" ? String(n) : String(n).replace(/\d/g, (d) => NE_DIGITS[Number(d)]!);
 
 function contentForSlug(slug: string): () => React.ReactNode {
   const merged = MERGED_BY_SLUG[slug];

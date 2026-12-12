@@ -2,11 +2,6 @@ import { Platform } from "react-native";
 import * as Sentry from "@sentry/react-native";
 import { isCapturing, offlineAwareGet } from "@/lib/offline/offline-http";
 import Constants from "expo-constants";
-import {
-  appendBirthInstantParams,
-  appendInstantParams,
-  instantCacheKey,
-} from "@vedic-patro/domain/calendar/instant-query";
 import type { Era } from "@vedic-patro/domain/calendar/era";
 import { getRequestedLanguage } from "@vedic-patro/i18n/runtime";
 import type { InstantQuery } from "@vedic-patro/domain/calendar/instant";
@@ -135,6 +130,7 @@ import type {
   CalendarDay,
   MonthBrowseEra,
 } from "@vedic-patro/api-client";
+import { phoneResultStore } from "@/lib/result-store";
 import { makeLocalCalendar, skyChoiceOf } from "@vedic-patro/domain/festivals/local-calendar";
 export type {
   LocationParams,
@@ -537,6 +533,7 @@ configureApiClient({
   // An update can turn it off with EXPO_PUBLIC_SKY_LOCAL=off.
   local: withPlaceZone(afterIdle(makeLocalCalendar({
     shared: sharedMonthStore,
+    results: phoneResultStore,
     loadSky: async (system) => (await import("@/lib/sky")).getSky(system),
     system: () => skyChoiceOf(getCalculation()),
     enabled: () => process.env.EXPO_PUBLIC_SKY_LOCAL !== "off",
