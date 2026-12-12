@@ -83,6 +83,7 @@ import {
   type YearState,
   type ZodiacView,
 } from "@vedic-patro/ui/sphere3d/sim/year-sim";
+import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 
@@ -92,7 +93,6 @@ type Common = { simRef: SimRef; year: YearRef; pick: Pick; digits: Digits };
 
 const NPT = 345;
 const noopSubscribe = () => () => {};
-const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"].map((g) => `${g}︎`);
 const SPEEDS: { value: number; label: Bi }[] = [
   { value: 86400, label: U.speedDay },
   { value: 432000, label: U.speedFiveDays },

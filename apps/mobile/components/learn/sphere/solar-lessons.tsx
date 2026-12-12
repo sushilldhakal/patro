@@ -58,6 +58,7 @@ import { SphereStage, type LabelFn } from "./SphereStage";
 import { StageScroll, useLessonScroll, useStageHeight } from "./StageScroll";
 import { Card, Chip, Chips, Hud, Note, Range, Read, ReadGrid, Row, Small } from "./lesson-ui";
 import { SphereLessons, Toggle, WhyCards, useBase, useSphereSim } from "./SphereLessons";
+import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 
 type SimRef = MutableRefObject<SphereSim>;
 type YearRef = MutableRefObject<YearState>;
@@ -65,7 +66,6 @@ type Common = { simRef: SimRef; year: YearRef; pick: Pick; digits: Digits; ne: b
 
 const NE = nepaliTextStyle();
 const NPT = 345;
-const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"].map((g) => `${g}︎`);
 const SPEEDS: { value: number; label: Bi }[] = [
   { value: 86400, label: U.speedDay },
   { value: 432000, label: U.speedFiveDays },

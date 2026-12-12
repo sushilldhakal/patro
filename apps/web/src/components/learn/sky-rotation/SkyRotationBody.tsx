@@ -43,11 +43,11 @@ import { LessonColumn } from "../celestial-sphere/LessonColumn";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
 import { RotParts } from "@vedic-patro/ui/sphere3d/RotParts";
 import { CLASS_COLOR, ROT_BOOK, ROT_FIGURES, ROT_STAGE_SPEED, ROT_STAGE_VIEW, bodyColor, newRotState, type RotState } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
+import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 
 const noopSubscribe = () => () => {};
-const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"].map((g) => `${g}︎`);
 const SPEEDS: { value: number; label: Bi }[] = [
   { value: 60, label: ROT_UI.speedMinute },
   { value: 900, label: ROT_UI.speedQuarter },

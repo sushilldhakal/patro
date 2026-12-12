@@ -43,9 +43,9 @@ import { SphereStage, type LabelFn } from "./SphereStage";
 import { StageScroll, useLessonScroll, useStageHeight } from "./StageScroll";
 import { Bar, Chip, Chips, Hud, Legend, Range, Read, ReadGrid, Row, Small } from "./lesson-ui";
 import { DatePick, LayerChips, SphereLessons, Toggle, useBase, useSphereSim } from "./SphereLessons";
+import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 
 const NE = nepaliTextStyle();
-const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"].map((g) => `${g}︎`);
 const SPEEDS: { value: number; label: Bi }[] = [
   { value: 60, label: ROT_UI.speedMinute },
   { value: 900, label: ROT_UI.speedQuarter },

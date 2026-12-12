@@ -47,6 +47,7 @@ import { DatePick, Toggle } from "../sky-rotation/SkyRotationBody";
 import { ROT_FIGURES, newRotState, type RotState } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
 import { SeasonParts } from "@vedic-patro/ui/sphere3d/SeasonParts";
 import { FOLLOW_STAGES, SEASON_BOOK, SEASON_STAGE_SPEED, SPACE_STAGES, TRUE_TILT, aim, newSeasonState, type SeasonState } from "@vedic-patro/ui/sphere3d/sim/season-sim";
+import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 
@@ -55,7 +56,6 @@ type SeasonRef = MutableRefObject<SeasonState>;
 
 const DAY = 86400000;
 const noopSubscribe = () => () => {};
-const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"].map((g) => `${g}︎`);
 const EVENT_KEYS: SeasonEvent[] = ["march", "june", "september", "december"];
 const SPEEDS: { value: number; label: Bi }[] = [
   { value: 1800, label: SEASON_UI.speedHalf },

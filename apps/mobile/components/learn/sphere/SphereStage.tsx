@@ -25,6 +25,7 @@ import { SPHERE_STARS, SPHERE_UI } from "@vedic-patro/domain/learn/celestial-sph
 import { signOf } from "@vedic-patro/domain/learn/celestial-sphere";
 import { RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { SphereScene } from "@vedic-patro/ui/sphere3d/SphereScene";
+import { SIGN_GLYPHS, SPHERE_LABELS, SPHERE_LAYER_KEYS, SPHERE_SPEEDS, type LabelOpts } from "@vedic-patro/ui/sphere3d/sim/labels";
 import { SphereControlsProvider } from "@vedic-patro/ui/sphere3d/sim/controls";
 import { SphereTexturesProvider, type SphereTextureSources } from "@vedic-patro/ui/sphere3d/sim/textures";
 import { usePoll, type SphereUi } from "@vedic-patro/ui/sphere3d/sim/use-sphere";
@@ -45,33 +46,9 @@ const TEXTURES: SphereTextureSources = {
   moon: source(require("@/assets/sky3d/moon.jpg")),
 };
 
-// U+FE0E asks for the text glyph, not the emoji picture.
-const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"].map((g) => `${g}︎`);
 
-export const SPHERE_SPEEDS: { value: number; label: Bi }[] = [
-  { value: 1, label: SPHERE_UI.speedReal },
-  { value: 60, label: SPHERE_UI.speedMinute },
-  { value: 600, label: SPHERE_UI.speedTen },
-  { value: 3600, label: SPHERE_UI.speedHour },
-  { value: 14400, label: SPHERE_UI.speedFour },
-  { value: 432000, label: SPHERE_UI.speedWeek },
-];
 
-export const SPHERE_LAYER_KEYS: { key: SphereLayerKey; label: Bi }[] = [
-  { key: "earthEquator", label: SPHERE_UI.earthEquator },
-  { key: "celestialEquator", label: SPHERE_UI.celestialEquator },
-  { key: "axis", label: SPHERE_UI.axis },
-  { key: "poles", label: SPHERE_UI.poles },
-  { key: "planes", label: SPHERE_UI.planes },
-  { key: "ecliptic", label: SPHERE_UI.ecliptic },
-  { key: "grid", label: SPHERE_UI.grid },
-  { key: "earthGrid", label: SPHERE_UI.earthGrid },
-  { key: "horizon", label: SPHERE_UI.horizon },
-  { key: "labels", label: SPHERE_UI.labels },
-  { key: "starNames", label: SPHERE_UI.starNames },
-];
 
-export type LabelOpts = { layer?: SphereLayerKey; strong?: boolean; dim?: boolean; lift?: boolean };
 export type LabelFn = (id: string, text: string, color: string, opts?: LabelOpts) => ReactNode;
 
 /** One name over the canvas: registers a sink the scene places every frame. */
@@ -113,7 +90,11 @@ const SphereLabel = memo(function SphereLabel({
   const style = useAnimatedStyle(() => {
     const [a, x, y] = pose.value;
     const [w, h] = size.value;
+    // Static keys live here too: this app drops the plain half of a [plain, animated] style array.
     return {
+      position: "absolute",
+      left: 0,
+      top: 0,
       opacity: a!,
       // A lifted label sits above its point, clear of the labels around it.
       transform: [{ translateX: x! - w! / 2 }, { translateY: y! - h! * (lift ? 1.7 : 0.5) }],
@@ -125,12 +106,13 @@ const SphereLabel = memo(function SphereLabel({
       onLayout={(e) => {
         size.value = [e.nativeEvent.layout.width, e.nativeEvent.layout.height];
       }}
-      style={[styles.label, style]}
-      className={cn("rounded-full px-1.5", strong && "border border-white/15 bg-black/55")}
+      style={style}
     >
-      <Text numberOfLines={1} className={cn("font-medium", strong ? "text-xs" : "text-diagram-sm")} style={[nepaliTextStyle(), styles.labelText, { color }]}>
-        {text}
-      </Text>
+      <View className={cn("rounded-full px-1.5", strong && "border border-white/15 bg-black/55")}>
+        <Text numberOfLines={1} className={cn("font-medium", strong ? "text-xs" : "text-diagram-sm")} style={[nepaliTextStyle(), styles.labelText, { color }]}>
+          {text}
+        </Text>
+      </View>
     </Animated.View>
   );
 });
@@ -219,7 +201,7 @@ function StageBody({
   const digits = useLocaleDigits();
   const [panel, setPanel] = useState<"layers" | "speed" | null>(null);
   const [box, setBox] = useState({ w: 0, h: height });
-  const orbit = useTouchOrbit(box.h);
+  const orbit = useTouchOrbit(box.h, () => sim.current.dragging);
   const rashi = lang === "ne" ? RASHI_NAMES_NE : RASHI_NAMES;
   const lagna = usePoll(() => {
     const f = frame.current;
@@ -234,6 +216,9 @@ function StageBody({
   const stageIdx = ui.stage - 1;
   const speedLabel = speeds.find((s) => s.value === ui.speed)?.label;
 
+  const endDrag = () => {
+    sim.current.dragging = false;
+  };
   const camera = useMemo(() => ({ position: [22, 12, 28] as [number, number, number], fov: 42, near: 0.05, far: 600 }), []);
 
   return (
@@ -244,7 +229,8 @@ function StageBody({
     >
       {/* The gesture view holds only the canvas and what is drawn over it without taking a touch;
           the buttons are its siblings so a tap never turns the camera. */}
-      <View style={StyleSheet.absoluteFill} {...orbit.handlers}>
+      {/* A native view has no page-wide pointerup: any finger lifting ends a marker drag. */}
+      <View style={StyleSheet.absoluteFill} {...orbit.handlers} onTouchEnd={endDrag} onTouchCancel={endDrag}>
         <Canvas camera={camera} gl={{ antialias: true }} dpr={[1, 1.75]} onCreated={({ gl }) => gl.setClearColor(illustration.sky5)}>
           <SphereControlsProvider value={orbit.factory}>
             <SphereTexturesProvider value={TEXTURES}>
@@ -257,31 +243,7 @@ function StageBody({
           </SphereControlsProvider>
         </Canvas>
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          {label("ncp", pick(SPHERE_UI.ncp), C.axis)}
-          {label("scp", pick(SPHERE_UI.scp), C.axis)}
-          {label("axis", pick(SPHERE_UI.axis), C.axis)}
-          {label("zenith", pick(SPHERE_UI.zenith), C.horizon, { strong: true })}
-          {label("nadir", pick(SPHERE_UI.nadir), C.horizon)}
-          {label("north", pick(SPHERE_UI.north), C.horizon, { strong: true })}
-          {label("east", pick(SPHERE_UI.east), C.lagna, { strong: true })}
-          {label("south", pick(SPHERE_UI.south), C.horizon, { strong: true })}
-          {label("west", pick(SPHERE_UI.west), C.horizon, { strong: true })}
-          {label("horizon", pick(SPHERE_UI.horizon), C.horizon)}
-          {label("meridian", pick(SPHERE_UI.meridian), C.meridian)}
-          {label("observer", pick(SPHERE_UI.observer), C.horizon, { strong: true })}
-          {label("celestialEquator", pick(SPHERE_UI.celestialEquator), C.celestialEquator)}
-          {label("earthEquator", pick(SPHERE_UI.earthEquator), C.earthEquator)}
-          {label("primeMeridian", pick(SPHERE_UI.primeMeridian), C.marker)}
-          {label("ecliptic", pick(SPHERE_UI.ecliptic), C.ecliptic)}
-          {label("vernal", pick(SPHERE_UI.vernal), C.celestialEquator, { strong: true })}
-          {label("autumnal", pick(SPHERE_UI.autumnal), C.celestialEquator)}
-          {label("summer", pick(SPHERE_UI.summer), C.ecliptic)}
-          {label("winter", pick(SPHERE_UI.winter), C.ecliptic)}
-          {label("tilt", pick(SPHERE_UI.tilt), C.sun, { strong: true, dim: false })}
-          {label("nep", pick(SPHERE_UI.nep), C.ecliptic)}
-          {label("sep", pick(SPHERE_UI.sep), C.ecliptic)}
-          {label("sun", pick(SPHERE_UI.sun), C.sun, { strong: true })}
-          {label("marker", pick(SPHERE_UI.marker), C.marker, { strong: true, dim: false, lift: true })}
+          {SPHERE_LABELS.map(([id, color, opts]) => label(id, pick(SPHERE_UI[id]), color, opts))}
           {label("lagna", `${pick(SPHERE_UI.lagna)} · ${lagna}`, C.lagna, { strong: true, dim: false, lift: true })}
           {SPHERE_STARS.map((s) => label(`star-${s.key}`, pick(s.name), C.sun, { layer: "starNames" }))}
           {rashi.map((n, k) => label(`sign-${k}`, `${SIGN_GLYPHS[k]} ${n}`, k % 2 ? C.zodiacB : C.zodiacA, { layer: "starNames" }))}
@@ -409,6 +371,5 @@ function StageBody({
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: illustration.sky5 },
-  label: { position: "absolute", left: 0, top: 0, opacity: 0 },
   labelText: { textShadowColor: neutral.black, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
 });

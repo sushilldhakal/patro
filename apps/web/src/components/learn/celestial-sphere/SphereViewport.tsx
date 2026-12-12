@@ -20,6 +20,7 @@ import { useFullscreen } from "@/lib/use-fullscreen";
 import { SphereScene } from "@vedic-patro/ui/sphere3d/SphereScene";
 import { usePoll, type SphereUi } from "./use-sphere";
 import { SPHERE_COLORS, type LabelRegistry, type LabelSink, type SphereFrame, type SphereLayerKey, type SphereSim } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
+import { SIGN_GLYPHS, SPHERE_LABELS, SPHERE_LAYER_KEYS, SPHERE_SPEEDS, type LabelOpts } from "@vedic-patro/ui/sphere3d/sim/labels";
 import { SphereTexturesProvider, type SphereTextureSources } from "@vedic-patro/ui/sphere3d/sim/textures";
 import { SceneBoundary } from "../SceneBoundary";
 
@@ -32,31 +33,8 @@ const LAB_TEXTURE_SOURCES: SphereTextureSources = {
 
 const GLASS = "border border-white/10 bg-black/45 backdrop-blur-md";
 const BTN = "grid size-8 sm:size-9 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-white";
-// U+FE0E asks for the text glyph, not the emoji picture.
-const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"].map((g) => `${g}\uFE0E`);
 
-const SPHERE_SPEEDS: { value: number; label: Bi }[] = [
-  { value: 1, label: SPHERE_UI.speedReal },
-  { value: 60, label: SPHERE_UI.speedMinute },
-  { value: 600, label: SPHERE_UI.speedTen },
-  { value: 3600, label: SPHERE_UI.speedHour },
-  { value: 14400, label: SPHERE_UI.speedFour },
-  { value: 432000, label: SPHERE_UI.speedWeek },
-];
 
-const SPHERE_LAYER_KEYS: { key: SphereLayerKey; label: Bi }[] = [
-  { key: "earthEquator", label: SPHERE_UI.earthEquator },
-  { key: "celestialEquator", label: SPHERE_UI.celestialEquator },
-  { key: "axis", label: SPHERE_UI.axis },
-  { key: "poles", label: SPHERE_UI.poles },
-  { key: "planes", label: SPHERE_UI.planes },
-  { key: "ecliptic", label: SPHERE_UI.ecliptic },
-  { key: "grid", label: SPHERE_UI.grid },
-  { key: "earthGrid", label: SPHERE_UI.earthGrid },
-  { key: "horizon", label: SPHERE_UI.horizon },
-  { key: "labels", label: SPHERE_UI.labels },
-  { key: "starNames", label: SPHERE_UI.starNames },
-];
 
 type Props = {
   sim: MutableRefObject<SphereSim>;
@@ -97,7 +75,6 @@ function domLabel(el: HTMLElement, opts: LabelOpts): LabelSink {
   };
 }
 
-export type LabelOpts = { layer?: SphereLayerKey; strong?: boolean; dim?: boolean; lift?: boolean };
 export type LabelFn = (id: string, text: string, color: string, opts?: LabelOpts) => ReactNode;
 
 export default function SphereViewport({ sim, frame, registry, ui, set, onReset, onStep, stageTitles, layerKeys = SPHERE_LAYER_KEYS, speeds = SPHERE_SPEEDS, scene, labels, hud, space, viewToggle }: Props) {
@@ -160,31 +137,7 @@ export default function SphereViewport({ sim, frame, registry, ui, set, onReset,
       </SceneBoundary>
 
       <div className="pointer-events-none absolute inset-0" aria-hidden>
-        {label("ncp", pick(SPHERE_UI.ncp), C.axis)}
-        {label("scp", pick(SPHERE_UI.scp), C.axis)}
-        {label("axis", pick(SPHERE_UI.axis), C.axis)}
-        {label("zenith", pick(SPHERE_UI.zenith), C.horizon, { strong: true })}
-        {label("nadir", pick(SPHERE_UI.nadir), C.horizon)}
-        {label("north", pick(SPHERE_UI.north), C.horizon, { strong: true })}
-        {label("east", pick(SPHERE_UI.east), C.lagna, { strong: true })}
-        {label("south", pick(SPHERE_UI.south), C.horizon, { strong: true })}
-        {label("west", pick(SPHERE_UI.west), C.horizon, { strong: true })}
-        {label("horizon", pick(SPHERE_UI.horizon), C.horizon)}
-        {label("meridian", pick(SPHERE_UI.meridian), C.meridian)}
-        {label("observer", pick(SPHERE_UI.observer), C.horizon, { strong: true })}
-        {label("celestialEquator", pick(SPHERE_UI.celestialEquator), C.celestialEquator)}
-        {label("earthEquator", pick(SPHERE_UI.earthEquator), C.earthEquator)}
-        {label("primeMeridian", pick(SPHERE_UI.primeMeridian), C.marker)}
-        {label("ecliptic", pick(SPHERE_UI.ecliptic), C.ecliptic)}
-        {label("vernal", pick(SPHERE_UI.vernal), C.celestialEquator, { strong: true })}
-        {label("autumnal", pick(SPHERE_UI.autumnal), C.celestialEquator)}
-        {label("summer", pick(SPHERE_UI.summer), C.ecliptic)}
-        {label("winter", pick(SPHERE_UI.winter), C.ecliptic)}
-        {label("tilt", pick(SPHERE_UI.tilt), C.sun, { strong: true, dim: false })}
-        {label("nep", pick(SPHERE_UI.nep), C.ecliptic)}
-        {label("sep", pick(SPHERE_UI.sep), C.ecliptic)}
-        {label("sun", pick(SPHERE_UI.sun), C.sun, { strong: true })}
-        {label("marker", pick(SPHERE_UI.marker), C.marker, { strong: true, dim: false, lift: true })}
+        {SPHERE_LABELS.map(([id, color, opts]) => label(id, pick(SPHERE_UI[id]), color, opts))}
         {label("lagna", `${pick(SPHERE_UI.lagna)} · ${lagna}`, C.lagna, { strong: true, dim: false, lift: true })}
         {SPHERE_STARS.map((s) => label(`star-${s.key}`, pick(s.name), C.sun, { layer: "starNames" }))}
         {rashi.map((n, k) => label(`sign-${k}`, `${SIGN_GLYPHS[k]} ${n}`, k % 2 ? C.zodiacB : C.zodiacA, { layer: "starNames" }))}
