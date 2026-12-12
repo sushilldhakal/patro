@@ -79,12 +79,15 @@ export function useStageHeight() {
 }
 
 export function StageScroll({ stage, scroll, children }: { stage: ReactNode; scroll: LessonScroll; children: ReactNode }) {
-  const bar = useAnimatedStyle(() => ({ width: `${(scroll.progress.value * 100).toFixed(1)}%` as `${number}%` }));
+  // No className on an Animated.View here (NativeWind + Reanimated drop it): the colour sits on a plain child.
+  const bar = useAnimatedStyle(() => ({ height: "100%", width: `${(scroll.progress.value * 100).toFixed(1)}%` as `${number}%` }));
   return (
     <View className="min-h-0 flex-1">
       <View className="pb-2">
         <View className="mb-1 h-0.5 overflow-hidden rounded-full bg-muted">
-          <Animated.View className="h-full bg-ill-amber70" style={bar} />
+          <Animated.View style={bar}>
+            <View className="flex-1 bg-ill-amber70" />
+          </Animated.View>
         </View>
         {stage}
       </View>

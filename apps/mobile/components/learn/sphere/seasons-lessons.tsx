@@ -50,13 +50,13 @@ import { SphereStage, type LabelFn } from "./SphereStage";
 import { StageScroll, useLessonScroll, useStageHeight } from "./StageScroll";
 import { Card, Chip, Chips, Hud, Legend, Range, Read, ReadGrid, Row, Small } from "./lesson-ui";
 import { DatePick, LayerChips, SphereLessons, Toggle, useBase, useSphereSim } from "./SphereLessons";
+import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 
 type SimRef = MutableRefObject<SphereSim>;
 type SeasonRef = MutableRefObject<SeasonState>;
 
 const NE = nepaliTextStyle();
 const DAY = 86400000;
-const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"].map((g) => `${g}︎`);
 const EVENT_KEYS: SeasonEvent[] = ["march", "june", "september", "december"];
 const SPEEDS: { value: number; label: Bi }[] = [
   { value: 1800, label: SEASON_UI.speedHalf },
