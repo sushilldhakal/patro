@@ -35,6 +35,8 @@ const stubs = {
   // The apps report device-calendar misses to Sentry; the URL test sends nothing.
   "@sentry/react-native": `export const withScope = () => {}; export const captureException = () => {}; export const captureMessage = () => {};`,
   "@sentry/react": `export const withScope = () => {}; export const captureException = () => {}; export const captureMessage = () => {};`,
+  // The saved-results store reads native files; the URL test keeps nothing between requests.
+  "@/lib/result-store": `export const phoneResultStore = undefined;`,
   "@/lib/offline/offline-http": `export const isCapturing = () => false; export async function offlineAwareGet(path, doFetch, errorFor) { const res = await doFetch(); if (!res.ok) throw await errorFor(res); return res.json(); }`,
 };
 
