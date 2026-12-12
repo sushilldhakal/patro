@@ -140,6 +140,7 @@ import { fetchPanchangaAtTimeLocal, fetchPanchangaDayLocal } from "@vedic-patro/
 import { makeLocalCalendar, skyChoiceOf } from "@vedic-patro/domain/festivals/local-calendar";
 import { STALE_CHUNK } from "./lazy-route";
 import { skyLocalEnabled } from "./sky-day";
+import { calendarInWorker } from "./calendar-in-worker";
 import * as Sentry from "@sentry/react";
 export type {
   LocationParams,
@@ -460,13 +461,24 @@ configureApiClient({
   appendLocation: webLocationQuery,
   locationKey: webLocationKey,
   // Festival lists and holidays from the sky the site carries; the server answers what it cannot.
-  local: withPlaceZone(makeLocalCalendar({
-    shared: sharedMonthStore,
-    loadSky: async (system) => (await import("./sky")).getSky(system),
-    system: () => skyChoiceOf(getCalculation()),
-    enabled: skyLocalEnabled,
-    onError: (error) => reportLocalMiss("engine", error),
-  })),
+  // Solved in a worker so a month or year never stalls the page; on this thread when that fails.
+  local: withPlaceZone(
+    calendarInWorker(
+      makeLocalCalendar({
+        shared: sharedMonthStore,
+        loadSky: async (system) => (await import("./sky")).getSky(system),
+        system: () => skyChoiceOf(getCalculation()),
+        enabled: skyLocalEnabled,
+        onError: (error) => reportLocalMiss("engine", error),
+      }),
+      {
+        baseUrl: BASE,
+        dataBaseUrl: DATA_BASE,
+        choice: () => ({ system: skyChoiceOf(getCalculation()), enabled: skyLocalEnabled() }),
+        onEngineError: (message) => reportLocalMiss("engine", new Error(message)),
+      },
+    ),
+  ),
   onLocalMiss: ({ method, error }) => reportLocalMiss(method, error),
 });
 

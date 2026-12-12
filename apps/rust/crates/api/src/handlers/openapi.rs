@@ -10,7 +10,8 @@ use axum::{http::HeaderMap, response::Response};
 
 use crate::respond::raw_payload;
 
-const OPENAPI: &str = include_str!("../../assets/openapi/openapi.json");
+// One copy: the client contract the request checks read (packages/api-client).
+const OPENAPI: &str = include_str!("../../../../../../packages/api-client/contracts/openapi.json");
 const DOCS: &str = include_str!("../../assets/openapi/docs.html");
 const REDOC: &str = include_str!("../../assets/openapi/redoc.html");
 const OAUTH2_REDIRECT: &str = include_str!("../../assets/openapi/oauth2-redirect.html");

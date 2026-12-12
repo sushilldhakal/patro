@@ -9,6 +9,7 @@ import type { ElementDayResponse, ElementMonthResponse, ElementSpansResponse, Fe
 import type { ElementsList } from "../panchanga/engine/element";
 import type { SkyGregorianMonthPayload, SkyMonthPayload } from "../astronomy/sky-month";
 import type { FullMonthPayload } from "../panchanga/engine/month-full";
+import { skyNotice } from "../astronomy/sky-notice";
 
 /** A month as devices share it: without the caller's location echo and language. */
 type SharedMonth = Omit<SkyMonthPayload, "location" | "language">;
@@ -804,15 +805,24 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
   };
   // Drik outside the bundled years: fetch the server's batch for the days a request reads (or find
   // it cached) before answering, so the approximate built-in series is only the offline answer.
-  const withServerData = async (q: unknown): Promise<void> => {
+  // Resolves to whether those days still fall to that series.
+  const withServerData = async (q: unknown): Promise<boolean> => {
     const calc = options.system();
     const named = typeof q === "object" && q !== null && typeof (q as { ayanamsha?: unknown }).ayanamsha === "string";
-    if (!options.enabled() || (calc?.system !== "drik" && !named)) return;
+    if (!options.enabled() || (calc?.system !== "drik" && !named)) return false;
     try {
       const span = requestDays(q, await import("../astronomy/lunar-month"));
-      if (span) await (await options.loadSky("drik")).ensure(span[0] - 1, span[1] + 1);
+      if (!span) return false;
+      const sky = await options.loadSky("drik");
+      try {
+        await sky.ensure(span[0] - 1, span[1] + 1);
+      } catch (error) {
+        options.onError?.(error);
+      }
+      return sky.approximateIn(span[0], span[1]);
     } catch (error) {
       options.onError?.(error);
+      return false;
     }
   };
   // Every method waits for that data first; one wrapper per method, so a method keeps its identity.
@@ -824,8 +834,11 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
       let wrapper = wrappers.get(key);
       if (!wrapper) {
         wrapper = async (...args: unknown[]) => {
-          await withServerData(args[0]);
-          return Reflect.apply(method, target, args);
+          const approximate = await withServerData(args[0]);
+          const answer: unknown = await Reflect.apply(method, target, args);
+          // Only an answer the device gave can be approximate; a null goes to the server.
+          skyNotice.set(approximate && answer !== null && answer !== undefined);
+          return answer;
         };
         wrappers.set(key, wrapper);
       }

@@ -134,7 +134,7 @@ pub(crate) async fn gochar_year_summary(
         Ok(l) => l,
         Err(r) => return r,
     };
-    let signed = match signed_browse_year("bs", year) {
+    let signed = match signed_browse_year(&super::panchanga::query_era(&q), year) {
         Ok(y) => y,
         Err(r) => return r,
     };

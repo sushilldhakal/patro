@@ -191,6 +191,8 @@ export default defineConfig(({ mode, isSsrBuild }) => {
         },
       },
     },
+    // The calendar worker loads engine parts on demand (dynamic imports), which needs ES workers.
+    worker: { format: "es" },
     build: {
       sourcemap: sentryUpload ? "hidden" : false,
       rollupOptions: {

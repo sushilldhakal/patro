@@ -349,6 +349,12 @@ fn rolled_over_wall(
         (h as u32, mi as u32, sec as u32)
     };
     let day = CivilDay::new(y, m, d);
+    if y > 9999 {
+        // An instant is held to AD 9999; this is the client's error, not a missing port.
+        return Err(DayError::BadRequest(
+            "at-time moments after AD 9999 are outside the supported range".into(),
+        ));
+    }
     if !day.is_datetime_range() {
         return Err(not_ported());
     }

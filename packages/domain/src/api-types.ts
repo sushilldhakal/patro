@@ -378,8 +378,8 @@ export interface SaitMonthAllResponse {
   bs_month: number;
   month_name_ne: string;
   categories: Record<string, number[]>;
-  /** Set when the month is before the Gregorian reform or outside the BS tables, and every list is empty. */
-  unavailable_reason?: "pre_ce";
+  /** Set when every list is empty: before the Gregorian reform (`pre_ce`) or past the computable years (`out_of_range`). */
+  unavailable_reason?: "pre_ce" | "out_of_range";
 }
 
 // ─── Panchanga elements (per-element addressable pages) ───────────────────────

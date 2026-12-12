@@ -15,6 +15,7 @@ import { DocumentFullPlayer } from "./components/documents/DocumentFullPlayer";
 import { AnalyticsTracker } from "./components/AnalyticsTracker";
 import { RouteSeo } from "./components/seo/RouteSeo";
 import { SiteFooter } from "./components/SiteFooter";
+import { SkyApproximateNotice } from "@vedic-patro/ui/kit/shell";
 import { PanchangaShellLayout } from "./components/panchanga/PanchangaShellLayout";
 import { PanchangaLocationProvider } from "./components/panchanga/use-panchanga-location";
 import { Home } from "./pages/Home";
@@ -132,6 +133,9 @@ const rootRoute = createRootRoute({
                 MobileBottomNav; removed at lg where the bar is hidden. */}
             <div className="pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
               <RouteHeading />
+              <div className="mx-auto max-w-page px-4 empty:hidden">
+                <SkyApproximateNotice className="mt-3" />
+              </div>
               <Outlet />
               <SiteFooter />
             </div>

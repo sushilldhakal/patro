@@ -294,6 +294,14 @@ export class Sky {
     this.windows.push(window);
   }
 
+  /** True when some day in `fromJd`..`toJd` is answered by the approximate series (Drik without data). */
+  approximateIn(fromJd: number, toJd: number): boolean {
+    // Data comes in multi-year windows, so a few hundred samples cannot step over a gap.
+    const step = Math.max(1, Math.floor((toJd - fromJd) / 400));
+    for (let jd = fromJd; jd < toJd; jd += step) if (this.originAt(jd) === "approximate") return true;
+    return this.originAt(toJd) === "approximate";
+  }
+
   /** Where the answer for `jd` comes from. */
   originAt(jd: number): SkyOrigin {
     return this.windowFor(jd, 0)?.origin ?? (this.system === "surya" ? "formulas" : "approximate");

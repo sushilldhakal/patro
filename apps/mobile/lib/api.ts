@@ -502,6 +502,31 @@ function reportLocalMiss(method: string, error?: unknown) {
   });
 }
 
+/**
+ * React Native runs the calendar on its one JS thread (no workers for ordinary modules), so each
+ * solve starts once the thread is idle: after the tap, scroll or screen transition that asked for
+ * it, never more than 120 ms late. The web build runs the same calendar in a worker instead.
+ */
+function afterIdle<T extends object>(calendar: T): T {
+  const idle = () => new Promise<void>((resolve) => requestIdleCallback(() => resolve(), { timeout: 120 }));
+  const wrappers = new Map<PropertyKey, unknown>();
+  return new Proxy(calendar, {
+    get(target, key) {
+      const method: unknown = Reflect.get(target, key);
+      if (typeof method !== "function") return method;
+      let wrapper = wrappers.get(key);
+      if (!wrapper) {
+        wrapper = async (...args: unknown[]) => {
+          await idle();
+          return Reflect.apply(method, target, args);
+        };
+        wrappers.set(key, wrapper);
+      }
+      return wrapper;
+    },
+  });
+}
+
 configureApiClient({
   baseUrl: API_BASE,
   dataBaseUrl: DATA_BASE,
@@ -510,14 +535,14 @@ configureApiClient({
   locationKey,
   // Festival lists and holidays from the sky the app carries; the server answers what it cannot.
   // An update can turn it off with EXPO_PUBLIC_SKY_LOCAL=off.
-  local: withPlaceZone(makeLocalCalendar({
+  local: withPlaceZone(afterIdle(makeLocalCalendar({
     shared: sharedMonthStore,
     loadSky: async (system) => (await import("@/lib/sky")).getSky(system),
     system: () => skyChoiceOf(getCalculation()),
     enabled: () => process.env.EXPO_PUBLIC_SKY_LOCAL !== "off",
     onError: (error) => reportLocalMiss("engine", error),
     onMiss: (method, reason) => missReasons.set(method, reason),
-  })),
+  }))),
   onLocalMiss: ({ method, error }) => reportLocalMiss(method, error),
 });
 

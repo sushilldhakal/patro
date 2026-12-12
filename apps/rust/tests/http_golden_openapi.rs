@@ -1,6 +1,8 @@
 //! The `OpenAPI` schema and docs pages against real `FastAPI` responses
 //! (`gen_http_golden_openapi.py`), asked with and without gzip.
 
+mod support;
+
 use std::io::Read as _;
 
 use api::AppState;
@@ -87,6 +89,9 @@ async fn responses_match_fastapi_openapi() {
         } else {
             String::from_utf8(bytes.to_vec()).expect("utf8")
         };
+        if support::record::case("http_golden_openapi.json", case, status, &body, &headers) {
+            continue;
+        }
         let want_status = case["status"].as_u64().and_then(|s| u16::try_from(s).ok());
         if Some(status) != want_status {
             failures.push(format!(

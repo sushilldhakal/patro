@@ -47,6 +47,15 @@ async fn nepal_patro_responses_match_fastapi() {
         } else {
             String::from_utf8(bytes.to_vec()).expect("utf8")
         };
+        if support::record::case(
+            "http_golden_nepal_patro.json",
+            case,
+            status,
+            &body,
+            &headers,
+        ) {
+            continue;
+        }
         let want_status = case["status"].as_u64().and_then(|s| u16::try_from(s).ok());
         if Some(status) != want_status {
             failures.push(format!("{path}: status {status} vs python {want_status:?}"));

@@ -56,7 +56,7 @@ if [[ -z "${RUST_BIN:-}" ]]; then
   # deploy.yml builds the server only for pushes that touch apps/rust, and sends no binary otherwise
   echo "==> Rust API not built in this push — skipping"
 elif [[ "${force}" == "all" || "${force}" == "rust" ]] \
-  || changed_since_last_deploy rust apps/rust packages/domain/src/festivals/rules; then
+  || changed_since_last_deploy rust apps/rust packages/domain/src/festivals/rules packages/api-client/contracts; then
   echo "==> Deploying Rust API"
   bash scripts/deploy-rust.sh
   echo "${HEAD_SHA}" > "${STATE_DIR}/rust.sha"

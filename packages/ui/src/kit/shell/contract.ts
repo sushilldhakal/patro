@@ -520,9 +520,14 @@ export type AdhikMaasNoticeProps = {
   className?: string;
 };
 
+export type SkyApproximateNoticeProps = {
+  className?: string;
+};
+
 export type ShellKit = {
   StatCard: ComponentType<StatCardProps>;
   AdhikMaasNotice: ComponentType<AdhikMaasNoticeProps>;
+  SkyApproximateNotice: ComponentType<SkyApproximateNoticeProps>;
   SeoContentSection: ComponentType<SeoContentSectionProps>;
   PatroHeaderTabs: ComponentType<PatroHeaderTabsProps>;
   PatroHeaderSwap: ComponentType<PatroHeaderSwapProps>;

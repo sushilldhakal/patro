@@ -23,6 +23,7 @@ import { useBreakpoint } from "@/lib/responsive";
 import { useDeferredMount } from "@/lib/use-deferred-mount";
 import { spec } from "@vedic-patro/design-tokens";
 import { shellClasses } from "@vedic-patro/design-tokens/classes/shell-classes";
+import { SkyApproximateNotice } from "@vedic-patro/ui/kit/shell";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { usePageRefreshControl } from "@/components/ui/PageRefreshControl";
 
@@ -58,7 +59,12 @@ export function AppShell({
      anything moves, so a heavy page felt like a frozen tap. The frame (padding,
      header) draws at once and the page body mounts right after it. */
   const bodyReady = useDeferredMount();
-  const body = bodyReady ? children : null;
+  const body = bodyReady ? (
+    <>
+      <SkyApproximateNotice />
+      {children}
+    </>
+  ) : null;
   const pagePadH = inShell ? 0 : isCompact ? PAGE_HORIZONTAL_PADDING : PAGE_HORIZONTAL_PADDING_WIDE;
   const pagePadTop = inShell ? 0 : pageTopPadding(isCompact);
   // In the app the title sits in the top bar with the back key; only the line under it stays in the page.

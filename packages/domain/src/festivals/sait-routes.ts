@@ -92,9 +92,12 @@ export function saitMonthAll(sky: Sky, bsYear: number, bsMonthNumber: number, pl
   const range = bsMonth(bsYear, bsMonthNumber);
   if (!range) return null;
   const categories: Record<string, number[]> = {};
-  if (civilFromJdn(range.first).year < 1582 || bsDateOf(range.first) === null) {
+  const firstYear = civilFromJdn(range.first).year;
+  if (firstYear < 1582 || bsDateOf(range.first) === null) {
     for (const c of SAIT_CATEGORIES) categories[c.id] = [];
-    return { bs_year: bsYear, bs_month: bsMonthNumber, month_name_ne: BS_MONTHS_NE[bsMonthNumber - 1]!, categories, unavailable_reason: "pre_ce" };
+    // Before the Gregorian reform is "pre_ce" (the name the server uses); past the tables is "out_of_range".
+    const unavailable_reason = firstYear < 1582 ? "pre_ce" : "out_of_range";
+    return { bs_year: bsYear, bs_month: bsMonthNumber, month_name_ne: BS_MONTHS_NE[bsMonthNumber - 1]!, categories, unavailable_reason };
   }
   for (const c of SAIT_CATEGORIES) {
     const days: number[] = [];

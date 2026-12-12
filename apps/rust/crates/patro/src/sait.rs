@@ -1179,6 +1179,17 @@ fn month_is_ce(bs_year: i32, bs_month: u32) -> Result<bool, SaitError> {
     Ok(start.is_datetime_range())
 }
 
+/// Why a month outside the sait range has no days: before the Gregorian reform (`pre_ce`, the
+/// name the clients already read) or after AD 9999 (`out_of_range`).
+fn unavailable_reason(bs_year: i32, bs_month: u32) -> Result<&'static str, SaitError> {
+    let start = month_start(bs_year, bs_month).map_err(|e| SaitError::BadRequest(e.to_string()))?;
+    Ok(if start.year > 9999 {
+        "out_of_range"
+    } else {
+        "pre_ce"
+    })
+}
+
 fn month_days(bs_year: i32, bs_month: u32) -> Result<Vec<(u32, CivilDay)>, SaitError> {
     let length =
         month_length(bs_year, bs_month).map_err(|e| SaitError::BadRequest(e.to_string()))?;
@@ -2262,7 +2273,7 @@ pub fn get_sait_month_all(
             "bs_month": bs_month,
             "month_name_ne": BS_MONTHS_NE[usize::try_from(bs_month - 1).unwrap_or(0)],
             "categories": Value::Object(empty),
-            "unavailable_reason": "pre_ce",
+            "unavailable_reason": unavailable_reason(bs_year, bs_month)?,
         }));
     }
     let mut by_category = Map::new();

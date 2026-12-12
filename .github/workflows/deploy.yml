@@ -40,7 +40,7 @@ jobs:
           before="${{ github.event.before }}"
           if [[ "${{ github.event_name }}" != "push" || -z "${before}" || "${before}" =~ ^0+$ ]] \
             || ! git cat-file -e "${before}^{commit}" 2>/dev/null \
-            || ! git diff --quiet "${before}" "${{ github.sha }}" -- . ../../packages/domain/src/festivals/rules; then
+            || ! git diff --quiet "${before}" "${{ github.sha }}" -- . ../../packages/domain/src/festivals/rules ../../packages/api-client/contracts; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"

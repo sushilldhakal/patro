@@ -32,6 +32,7 @@
     "extra_caption": "Years outside BS {{start}}–{{end}}, and scripture and reference texts",
     "nothing_to_download": "Nothing to download",
     "saved": "Saved on this phone",
+    "approximate_notice": "The full Drik data for these dates did not load, so times are approximate: tithis can be off by about a minute and sankrantis by about eight. They correct themselves once you are online.",
     "stored_total": "{{bytes}} saved on this phone",
     "other_data": "Other (older years and daily detail)",
     "remove": "Remove",

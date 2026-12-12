@@ -46,6 +46,9 @@ async fn responses_match_fastapi_civil_days() {
         } else {
             String::from_utf8(bytes.to_vec()).expect("utf8")
         };
+        if support::record::case("http_golden_civil_day.json", case, status, &body, &headers) {
+            continue;
+        }
         assert_eq!(
             status,
             case["status"]

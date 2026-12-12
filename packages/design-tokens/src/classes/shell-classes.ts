@@ -5,6 +5,8 @@
  * to the element in each app.
  */
 export const shellClasses = {
+  /** The line under the header when the calendar's times are approximate (Drik with no data). */
+  skyApproximateNotice: "mx-auto mb-3 w-full max-w-page rounded-xl border border-border bg-card px-3 py-2 text-sm text-muted-foreground",
   /** Website page body inside the shell: tighter gaps on phones. */
   pageStack: "min-w-0 max-w-full space-y-6 overflow-x-hidden md:space-y-8",
   // ── Header ────────────────────────────────────────────────────────────────

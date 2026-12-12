@@ -8850,6 +8850,21 @@
       }
      },
      {
+      "description": "bs (default) or bbs: a bbs year counts back from the BS epoch (पू. वि.सं.).",
+      "in": "query",
+      "name": "era",
+      "required": false,
+      "schema": {
+       "default": "bs",
+       "enum": [
+        "bs",
+        "bbs"
+       ],
+       "title": "Era",
+       "type": "string"
+      }
+     },
+     {
       "description": "Observer latitude (−90 to 90)",
       "in": "query",
       "name": "lat",
@@ -10092,6 +10107,21 @@
       "schema": {
        "title": "Bs Year",
        "type": "integer"
+      }
+     },
+     {
+      "description": "bs (default) or bbs: a bbs year counts back from the BS epoch (पू. वि.सं.).",
+      "in": "query",
+      "name": "era",
+      "required": false,
+      "schema": {
+       "default": "bs",
+       "enum": [
+        "bs",
+        "bbs"
+       ],
+       "title": "Era",
+       "type": "string"
       }
      },
      {
@@ -14779,6 +14809,21 @@
       "schema": {
        "title": "Bs Year",
        "type": "integer"
+      }
+     },
+     {
+      "description": "bs (default) or bbs: a bbs year counts back from the BS epoch (पू. वि.सं.).",
+      "in": "query",
+      "name": "era",
+      "required": false,
+      "schema": {
+       "default": "bs",
+       "enum": [
+        "bs",
+        "bbs"
+       ],
+       "title": "Era",
+       "type": "string"
       }
      },
      {

@@ -70,6 +70,10 @@ export const strings = {
   },
   "offline.nothing_to_download": { ne: "डाउनलोड गर्नु पर्दैन", en: "Nothing to download" },
   "offline.saved": { ne: "फोनमा सुरक्षित", en: "Saved on this phone" },
+  "offline.approximate_notice": {
+    ne: "दृक् गणनाको पूरा डाटा नआएकाले यी मितिका समय अनुमानित छन्: तिथि करिब एक मिनेट र संक्रान्ति करिब आठ मिनेटसम्म फरक पर्न सक्छ। इन्टरनेट जोडिएपछि आफैं मिल्छ।",
+    en: "The full Drik data for these dates did not load, so times are approximate: tithis can be off by about a minute and sankrantis by about eight. They correct themselves once you are online.",
+  },
   "offline.stored_total": { ne: "जम्मा {{bytes}} फोनमा सुरक्षित", en: "{{bytes}} saved on this phone" },
   "offline.other_data": { ne: "अन्य (पुराना वर्ष र दैनिक विवरण)", en: "Other (older years and daily detail)" },
   "offline.remove": { ne: "हटाउनुहोस्", en: "Remove" },
