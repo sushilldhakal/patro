@@ -8,8 +8,9 @@ import { makeLocalCalendar, type LocalCalendar } from "@vedic-patro/domain/festi
 import type { CalendarWorkerReply, CalendarWorkerRequest } from "./calendar-worker-protocol";
 import { getSky } from "./sky";
 
-const scope = self as unknown as DedicatedWorkerGlobalScope;
-const post = (reply: CalendarWorkerReply) => scope.postMessage(reply);
+// The page's tsconfig types `self` as a Window; in this file it is the worker scope.
+declare const self: DedicatedWorkerGlobalScope;
+const post = (reply: CalendarWorkerReply) => self.postMessage(reply);
 
 skyNotice.subscribe(() => post({ type: "notice", approximate: skyNotice.get() }));
 
@@ -32,7 +33,7 @@ function calendarFor(request: Extract<CalendarWorkerRequest, { type: "call" }>):
   return calendar;
 }
 
-scope.onmessage = async (event: MessageEvent<CalendarWorkerRequest>) => {
+self.onmessage = async (event: MessageEvent<CalendarWorkerRequest>) => {
   const request = event.data;
   if (request.type === "init") {
     // Only the sky batches and shared months are fetched from here; no route goes through `get`.

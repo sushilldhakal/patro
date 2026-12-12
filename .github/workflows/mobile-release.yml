@@ -75,6 +75,11 @@ jobs:
 
       - name: Build on this runner
         working-directory: apps/mobile
+        # /var/folders is a symlink to /private/var/folders: expo-widgets writes its widget imports
+        # under one spelling and Metro looks under the other, so the widgets "don't exist".
+        # Build in the runner's temp folder, which has no symlink in its path.
+        env:
+          EAS_LOCAL_BUILD_WORKINGDIR: ${{ runner.temp }}/eas-build
         run: >
           eas build
           --platform ios
