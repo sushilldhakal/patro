@@ -15,16 +15,11 @@ import {
   isSolarAlignment,
   lunarEclipseStatus,
 } from "@vedic-patro/features/_learn-math/eclipse-math";
+import { phaseKey } from "@vedic-patro/drawing/learn/figures/eclipse-study";
 
 const RANGE = Math.round(ECL_RANGE_DAYS);
 /** Simulated days per real second for Moon / Earth animation. */
 const MOON_PLAY_SPEED = 9;
-
-function phaseKey(E: number): string {
-  if (E < 12 || E > 348) return "learn.aunsi";
-  if (Math.abs(E - 180) < 12) return "learn.purnima";
-  return E < 180 ? "learn.study.eclipse.shukla_paksha" : "learn.study.eclipse.krishna_paksha";
-}
 
 export function EclipseStudy() {
   const { view: studyView, live } = useStudyLive();

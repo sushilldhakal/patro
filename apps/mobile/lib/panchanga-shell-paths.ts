@@ -1,5 +1,6 @@
 import { PANCHANGA_SHELL_PATHS } from "@vedic-patro/domain/panchanga/panchanga-shell-paths";
 import { normalizeMobilePathname } from "@/lib/mobile-nav";
+import { matchesTemplate } from "@vedic-patro/domain/path-template";
 
 /**
  * Routes the app shows inside the panchanga shell: everything the website's
@@ -21,15 +22,6 @@ export const PANCHANGA_SHELL_PATH_TEMPLATES: readonly string[] = [
   ...PANCHANGA_SHELL_PATHS,
   ...APP_ONLY_SHELL_PATHS,
 ];
-
-function matchesTemplate(pathname: string, template: string): boolean {
-  const pathSegments = pathname.split("/");
-  const templateSegments = template.split("/");
-  if (pathSegments.length !== templateSegments.length) return false;
-  return templateSegments.every(
-    (segment, i) => segment.startsWith("$") || segment === pathSegments[i],
-  );
-}
 
 /** Desktop sidebar rail — same set as web `shouldShowPanchangaSidebar`. */
 export function shouldShowPanchangaSidebar(pathname: string): boolean {

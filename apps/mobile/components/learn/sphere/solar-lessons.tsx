@@ -17,35 +17,13 @@ import { constellationSpans } from "@vedic-patro/domain/learn/sky-rotation";
 import { formatDms, nextSunLongitude, signOf, sunLongitude, wrap360 } from "@vedic-patro/domain/learn/celestial-sphere";
 import { ayanamshaAt as suryaAyanaChalana } from "@vedic-patro/domain/astronomy/siddhanta-offline";
 import { julianDay } from "@vedic-patro/domain/astronomy/sky3d/orbital-model";
-import {
-  AYANAMSHA_MODES,
-  SIDEREAL_YEAR_DAYS,
-  SURYA_YEAR_DAYS,
-  accumulate,
-  ayanamshaOf,
-  centuriesOf,
-  measuredYear,
-  nepalCivilDay,
-  nextSankranti,
-  precessionDeg,
-  precessionPeriodYears,
-  precessionRateArcsecPerYear,
-  previousSankranti,
-  sankrantisFrom,
-  splitDays,
-  sunSidereal,
-  suryaSunLongitude,
-  suryaTithi,
-  tropicalYearDays,
-  yearGapDays,
-  type DrikAyanamsha,
-} from "@vedic-patro/domain/learn/solar-year";
+import { AYANAMSHA_MODES, SIDEREAL_YEAR_DAYS, SURYA_YEAR_DAYS, accumulate, ayanamshaOf, centuriesOf, measuredYear, nepalCivilDay, nextSankranti, precessionDeg, precessionPeriodYears, precessionRateArcsecPerYear, previousSankranti, sankrantisFrom, sunSidereal, suryaSunLongitude, suryaTithi, tropicalYearDays, yearGapDays, type DrikAyanamsha } from "@vedic-patro/domain/learn/solar-year";
 import { AYANAMSHA_INFO, BS_LAYERS, SS_EVIDENCE, YEAR_COMPARE, YEAR_INTRO, YEAR_PARTS, YEAR_PROS, YEAR_SECTIONS, YEAR_UI as U, YEAR_WHY, type YearStage } from "@vedic-patro/domain/learn/solar-year-copy";
 import { SPHERE_UI } from "@vedic-patro/domain/learn/celestial-sphere-copy";
-import { RASHI_NAMES, RASHI_NAMES_NE, TITHI_NAMES, TITHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
-import { adToBS, bsToAdOrNull, BS_MONTHS_NE, BS_MONTH_NAMES, WEEKDAYS_EN, WEEKDAYS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
+import { RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
+import { bsToAdOrNull, BS_MONTHS_NE, BS_MONTH_NAMES, WEEKDAYS_EN, WEEKDAYS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
 import { HOME, type SphereLayerKey, type SphereSim } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
-import { localParts, usePoll, type SphereUi } from "@vedic-patro/ui/sphere3d/sim/use-sphere";
+import { usePoll, type SphereUi } from "@vedic-patro/ui/sphere3d/sim/use-sphere";
 import type { Digits, Pick } from "@vedic-patro/ui/sphere3d/sim/text";
 import { Constellations, ZodiacBelt } from "@vedic-patro/ui/sphere3d/RotParts";
 import { newRotState, type RotState } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
@@ -59,13 +37,13 @@ import { StageScroll, useLessonScroll, useStageHeight } from "./StageScroll";
 import { Card, Chip, Chips, Hud, Note, Range, Read, ReadGrid, Row, Small } from "./lesson-ui";
 import { SphereLessons, Toggle, WhyCards, useBase, useSphereSim } from "./SphereLessons";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
+import { NPT, dur, safeBs, tithiName, when } from "@vedic-patro/ui/sphere3d/sim/solar-year-figure";
 
 type SimRef = MutableRefObject<SphereSim>;
 type YearRef = MutableRefObject<YearState>;
 type Common = { simRef: SimRef; year: YearRef; pick: Pick; digits: Digits; ne: boolean };
 
 const NE = nepaliTextStyle();
-const NPT = 345;
 const SPEEDS: { value: number; label: Bi }[] = [
   { value: 86400, label: U.speedDay },
   { value: 432000, label: U.speedFiveDays },
@@ -95,39 +73,10 @@ const EPOCH_SPEEDS = [10, 100, 500, 2000];
 
 /* ── Formatting ────────────────────────────────────────────────────── */
 
-/** "365 d 5 h 48 m 45.2 s" (whole days left out when zero). */
-function dur(days: number, pick: Pick, digits: Digits, secDigits = 1) {
-  const p = splitDays(days);
-  const parts = [p.d ? `${p.d}${pick(U.daysShort)}` : "", p.d || p.h ? `${p.h}${pick(U.hoursShort)}` : "", `${p.m}${pick(U.minutesShort)}`, `${p.s.toFixed(secDigits)}${pick(U.secondsShort)}`];
-  return digits(parts.filter(Boolean).join(" "));
-}
-
-/** A BS date, or null outside the bundled table (the converter would quietly clamp). */
-function safeBs(ms: number): { year: number; month: number; day: number } | null {
-  const day = nepalCivilDay(ms);
-  const b = adToBS(day);
-  return bsToAdOrNull(b.year, b.month, b.day)?.getTime() === day.getTime() ? b : null;
-}
-
-/** An instant on Nepal's clock: BS date in Nepali (never an English month), ISO date in English. */
-function when(ms: number, ne: boolean, digits: Digits, withTime = true) {
-  const { date, time } = localParts(ms, NPT);
-  const bs = ne ? safeBs(ms) : null;
-  const d = bs ? `${bs.year} ${BS_MONTHS_NE[bs.month - 1]} ${bs.day}` : date;
-  return digits(withTime ? `${d} ${time}` : d);
-}
-
 const yearLabel = (y: number, pick: Pick, digits: Digits) => {
   const r = Math.round(y);
   return r <= 0 ? `${pick(U.bce)} ${digits(1 - r)}` : `${digits(r)} ${pick(U.ce)}`;
 };
-
-function tithiName(n: number, ne: boolean, pick: Pick) {
-  const names = ne ? TITHI_NAMES_NE : TITHI_NAMES;
-  if (n === 30) return pick(U.amavasya);
-  if (n === 15) return names[14]!;
-  return `${pick(n < 15 ? U.shukla : U.krishna)} ${names[(n - 1) % 15]}`;
-}
 
 /** A bordered card in a colour (the website's `compareCard`). */
 function Box({ color, children, className }: { color?: string; children: ReactNode; className?: string }) {

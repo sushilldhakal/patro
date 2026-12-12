@@ -5,6 +5,7 @@
 //! boundaries, sankrantis and the month grid use. Longitudes are sidereal in the
 //! text's own frame; the engine wraps them once more into [0, 360) as Python does.
 
+use crate::angles::wrap360;
 use timescale::{CivilDay, Moment, UtcInstant, Zone};
 
 use crate::{
@@ -12,18 +13,6 @@ use crate::{
     position::Ephemeris,
     surya_siddhanta::{Body, Crossing},
 };
-
-/// Python's float `%` for a positive divisor, as the engine applies it to longitudes.
-fn wrap360(deg: f64) -> f64 {
-    let r = deg % 360.0;
-    if r == 0.0 {
-        0.0
-    } else if r < 0.0 {
-        r + 360.0
-    } else {
-        r
-    }
-}
 
 /// Sidereal longitude (degrees, [0, 360)) of a body, as `EngineBase._calc` returns it.
 #[must_use]

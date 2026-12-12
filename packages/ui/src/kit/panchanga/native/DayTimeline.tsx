@@ -11,7 +11,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { SUNRISE_ICON_PATH, SUNRISE_ICON_VIEWBOX } from "@vedic-patro/domain/astronomy/sunrise-icon-art";
 import type { GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
 import { formatDegreeInRashi, getPlanetsAnchorLabel } from "@vedic-patro/read-models/panchanga/panchanga-format";
-import { badgeByLabel } from "@vedic-patro/drawing/panchanga/day-timeline-layout";
+import { assignLanes, badgeByLabel, segmentsFromRow, type ChartSegment } from "@vedic-patro/drawing/panchanga/day-timeline-layout";
 import { dualTimeAtGhati, type TimelineRowData } from "@vedic-patro/domain/panchanga/day-timeline-data";
 import { useLocale } from "@vedic-patro/i18n/react";
 import type { CivilTimeline, PanchangaDay } from "@vedic-patro/api-client";
@@ -232,60 +232,12 @@ function useTimelineColors() {
   };
 }
 
-interface ChartSegment {
-  ne: string;
-  en: string;
-  fromG: number;
-  toG: number;
-  bad?: boolean;
-  cut?: boolean;
-  transitionLocal?: string;
-  badge?: number;
-  lane?: number;
-  laneCount?: number;
-}
-
 function gx(g: number) {
   return X0 + (Math.max(0, Math.min(60, g)) / 60) * (X1 - X0);
 }
 
 function clampX(x: number, pad: number) {
   return Math.max(X0 + pad, Math.min(X1 - pad, x));
-}
-
-function assignLanes(segs: ChartSegment[]): ChartSegment[] {
-  const laneEnds: number[] = [];
-  for (const seg of segs) {
-    let lane = laneEnds.findIndex((end) => seg.fromG >= end - 0.001);
-    if (lane === -1) {
-      lane = laneEnds.length;
-      laneEnds.push(seg.toG);
-    } else {
-      laneEnds[lane] = seg.toG;
-    }
-    seg.lane = lane;
-  }
-  const laneCount = Math.max(1, laneEnds.length);
-  for (const seg of segs) seg.laneCount = laneCount;
-  return segs;
-}
-
-function segmentsFromRow(row: TimelineRowData): ChartSegment[] {
-  let prev = 0;
-  return row.items.map((it) => {
-    const toG = it.endG != null ? Math.min(it.endG, 60) : 60;
-    const seg: ChartSegment = {
-      ne: it.name,
-      en: it.nameEn ?? it.name,
-      fromG: prev,
-      toG,
-      bad: it.bad,
-      cut: it.endG != null && it.endG < 60,
-      transitionLocal: it.transitionLocal,
-    };
-    prev = toG;
-    return seg;
-  });
 }
 
 function segFill(

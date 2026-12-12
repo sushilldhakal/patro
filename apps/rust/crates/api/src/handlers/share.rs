@@ -2,6 +2,7 @@
 //! `services/sharing/share_copy.py`), the `/og-image` card, and `/meta/provenance`
 //! (not ported yet).
 
+use common::pyjson::truthy_or_none as truthy;
 use std::time::Instant;
 
 use axum::{
@@ -69,18 +70,6 @@ fn py_str(v: &Value) -> String {
         Value::Null => "None".into(),
         other => other.to_string(),
     }
-}
-
-/// Python truthiness of an optional JSON value.
-fn truthy(v: Option<&Value>) -> Option<&Value> {
-    v.filter(|v| match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
-    })
 }
 
 /// `_name_ne(block)`: the Nepali name of an anga block, `—` when missing.

@@ -19,6 +19,7 @@ on:
     paths:
       - "apps/mobile/**"
       - "packages/**"
+      - "apps/web/public/sky/**"
       - "package-lock.json"
       - ".github/workflows/eas-update.yml"
   workflow_dispatch:

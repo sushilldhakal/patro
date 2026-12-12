@@ -87,7 +87,8 @@ pub(crate) async fn gochar_jd(
     if let Some(r) = gate(&state, &q) {
         return r;
     }
-    let Ok(jd_ut) = raw.trim().parse::<f64>() else {
+    // NaN and inf parse as floats but name no day: refused like junk.
+    let Some(jd_ut) = raw.trim().parse::<f64>().ok().filter(|v| v.is_finite()) else {
         return detail_json(
             StatusCode::UNPROCESSABLE_ENTITY,
             &json!([{

@@ -44,6 +44,7 @@ import type { LabelFn } from "../celestial-sphere/SphereViewport";
 import { RotParts } from "@vedic-patro/ui/sphere3d/RotParts";
 import { CLASS_COLOR, ROT_BOOK, ROT_FIGURES, ROT_STAGE_SPEED, ROT_STAGE_VIEW, bodyColor, newRotState, type RotState } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
+import { aimBook } from "@vedic-patro/ui/sphere3d/sim/sky-rotation-figure";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 
@@ -318,20 +319,6 @@ export function SkyRotationBody({ page }: { page: MergedPage }) {
       />
     </div>
   );
-}
-
-/**
- * The book with the camera of `stage` looking down the celestial pole on the
- * demo star's side, in the ground view's coordinates (east +x, zenith +y,
- * north −z): every daily circle is then a true circle round the pole, so the
- * star's arc reads as the angle it is.
- */
-function aimBook(s: SphereSim, starKey: string, stage: number) {
-  const st = SPHERE_STARS.find((x) => x.key === starKey) ?? SPHERE_STARS[0]!;
-  const sign = st.dec < -5 ? -1 : 1;
-  const phi = s.lat * (Math.PI / 180);
-  const pose: [number, number, number] = [1.5, sign * Math.sin(phi) * 14.5 + 1, -sign * Math.cos(phi) * 14.5];
-  return { ...ROT_BOOK, poses: { ...ROT_BOOK.poses, [stage]: pose } };
 }
 
 type SimRef = { current: SphereSim };

@@ -39,6 +39,7 @@ import { EarthTextureGlobe } from "./EarthTextureGlobe";
 import { RashiGlyph } from "./rashi-icons";
 import { useSvgZoom } from "./use-svg-zoom";
 import { ZoomBar } from "./ZoomBar";
+import { D2R, alphaOf, norm360, orbitR } from "@vedic-patro/drawing/learn/figures/apsides-orbit";
 
 /**
  * Perihelion (उपसौर) and aphelion (अपसौर) against the seasons, Sun-centred.
@@ -64,13 +65,6 @@ const SPEED = 600;
 /** Beyond this many years from today the constant-rate model is only indicative. */
 const RELIABLE_YEARS = 20000;
 const TILT = 23.44;
-const D2R = Math.PI / 180;
-
-/* Drawn orbit: exaggerated (Earth's real 0.017 looks round), far end inside the rashi ring. */
-/* Clearly oval so the near end (perihelion) and far end (aphelion) read at a glance. */
-const ORBIT_E = 0.35;
-const ORBIT_A = 0.84 / (1 + ORBIT_E);
-
 const VB = { W: 900, H: 700 };
 const CX = 450;
 const CY = 372;
@@ -82,16 +76,10 @@ const VIEW_ELEV = Math.asin(RY / RX);
 const BAND_IN = 1.06;
 const BAND_OUT = 1.4;
 
-const norm360 = (a: number) => ((a % 360) + 360) % 360;
-/** In-plane angle (deg) for a longitude: मेष ०° at the top, increasing anticlockwise. */
-const alphaOf = (lon: number) => lon + 90;
 function projPlane(alphaDeg: number, f: number): [number, number] {
   const a = alphaDeg * D2R;
   return [CX + RX * f * Math.cos(a), CY - RY * f * Math.sin(a)];
 }
-const orbitR = (lon: number, periLon: number) =>
-  (ORBIT_A * (1 - ORBIT_E * ORBIT_E)) / (1 + ORBIT_E * Math.cos((lon - periLon) * D2R));
-
 /** Seasons in the order the Sun reaches them from the March equinox (k × 90°). */
 const SEASONS = [
   { key: "learn.study.spring_equinox" },

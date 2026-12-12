@@ -26,13 +26,10 @@ import { useLocale } from "@/i18n/locale";
 import { BS_MONTHS_NE, BS_MONTH_NAMES } from "@vedic-patro/domain/calendar/bs-calendar";
 
 import { illustration } from "@vedic-patro/design-tokens";
+import { CX, CY, D2R, VB_H, VB_W, arc, at } from "@vedic-patro/drawing/learn/figures/ritu-wheel";
 /* The viewBox is wider than the wheel on purpose: the four marker labels sit
    outside the month ring, and at a square viewBox the two side ones ran off
    the edge and were clipped mid-word. */
-const VB_W = 500;
-const VB_H = 350;
-const CX = VB_W / 2;
-const CY = VB_H / 2;
 const R_MONTH_OUT = 150;
 const R_MONTH_IN = 120;
 const R_RITU_OUT = 116;
@@ -66,22 +63,6 @@ const MARKERS = [
   { lambda: 270, kind: "solstice", key: "learn.study.winter_solstice" },
   { lambda: 0, kind: "equinox", key: "learn.study.spring_equinox" },
 ] as const;
-
-const D2R = Math.PI / 180;
-/** बैशाख १ at the top, the year running clockwise. */
-const at = (deg: number, r: number): [number, number] => {
-  const a = (deg - 90) * D2R;
-  return [CX + r * Math.cos(a), CY + r * Math.sin(a)];
-};
-
-function arc(from: number, to: number, rOut: number, rIn: number) {
-  const [x1, y1] = at(from, rOut);
-  const [x2, y2] = at(to, rOut);
-  const [x3, y3] = at(to, rIn);
-  const [x4, y4] = at(from, rIn);
-  const big = to - from > 180 ? 1 : 0;
-  return `M${x1} ${y1} A${rOut} ${rOut} 0 ${big} 1 ${x2} ${y2} L${x3} ${y3} A${rIn} ${rIn} 0 ${big} 0 ${x4} ${y4} Z`;
-}
 
 export function RituWheel() {
   const { t } = useTranslation();

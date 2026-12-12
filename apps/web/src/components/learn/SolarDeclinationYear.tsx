@@ -38,6 +38,7 @@ import { BS_MONTHS_NE, BS_MONTH_NAMES } from "@vedic-patro/domain/calendar/bs-ca
 import { solarMonthStarts } from "@vedic-patro/domain/astronomy/sky3d/day-mechanics";
 
 import { illustration } from "@vedic-patro/design-tokens";
+import { DAYS, EPS, dayOfLambda, declAt } from "@vedic-patro/drawing/learn/figures/solar-declination-year";
 const W = 560;
 const H = 232;
 const PAD = { l: 40, r: 12, t: 30, b: 34 };
@@ -46,26 +47,8 @@ const SOLAR = illustration.amber43;
 const EQUINOX = illustration.green51;
 const SOLSTICE = illustration.orange50;
 
-/** Obliquity, degrees — the amplitude of the whole curve. */
-const EPS = 23.44;
-/**
- * Ayanamsha, degrees. बैशाख १ is निरयन longitude ०°, so the Sun's *tropical*
- * longitude there is the ayanamsha itself — which is exactly why the सायन
- * markers land inside the months they do rather than on बैशाख १.
- */
-const AYANAMSHA = 24;
-const DAYS = 365;
 /** Earth's orbital eccentricity — what makes the वि.सं. months unequal. */
 const ECCENTRICITY = 0.0167;
-
-const D2R = Math.PI / 180;
-/** Tropical longitude of the Sun, degrees, at a given day of the वि.सं. year. */
-const lambdaAt = (day: number) => AYANAMSHA + (day / DAYS) * 360;
-/** δ = asin(sin ε · sin λ). */
-const declAt = (day: number) =>
-  Math.asin(Math.sin(EPS * D2R) * Math.sin(lambdaAt(day) * D2R)) / D2R;
-/** Day of the वि.सं. year at which the Sun reaches tropical longitude λ. */
-const dayOfLambda = (lambda: number) => (((lambda - AYANAMSHA + 360) % 360) / 360) * DAYS;
 
 interface Marker {
   lambda: number;

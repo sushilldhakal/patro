@@ -212,11 +212,9 @@ fn accounts() -> Router<AppState> {
         .route("/v1/admin/analytics/installs/explore", get(an::explore))
 }
 
-/// The offline Surya Siddhanta table: a lookup, no maths (see
-/// `handlers::siddhanta`).
+/// Stored astronomy batches for the apps: a lookup, no maths (see `handlers::client_data`).
 fn siddhanta() -> Router<AppState> {
     Router::new()
-        .route("/v1/siddhanta/table", get(handlers::siddhanta::table))
         .route("/v1/siddhanta/cheb", get(handlers::client_data::surya_cheb))
         .route("/v1/drik/cheb", get(handlers::client_data::drik_cheb))
         .route(

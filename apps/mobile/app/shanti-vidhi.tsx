@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { toAdStr } from "@vedic-patro/domain/calendar/patro-day";
 import { View } from "react-native";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { useShantiPage } from "@vedic-patro/features/shanti";
@@ -15,13 +16,6 @@ import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { shantiClasses as sc } from "@vedic-patro/design-tokens/classes/shanti-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { resolveTimeZone, todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
-
-function toAdStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
 
 export default function ShantiVidhiScreen() {
   const { t } = useLocale();

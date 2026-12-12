@@ -24,9 +24,7 @@ import { useTranslation } from "@vedic-patro/i18n/react";
 import { tmCardCap, tmCardPadLg } from "@/lib/learn-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 
-import { illustration } from "@vedic-patro/design-tokens";
-type Accent = "teal" | "amber" | "sky";
-
+import { type Accent, accentVar } from "@vedic-patro/features/_learn-math/hierarchy-figure";
 /**
  * The tree is built at module scope, where no hook can run, so every node
  * carries its catalogue key and the translation happens at the render site.
@@ -91,16 +89,6 @@ const TOP = "learn.diagrams.hierarchy_top";
 const CONVERGE = "learn.diagrams.hierarchy_converge";
 const RESULT = "learn.diagrams.hierarchy_result";
 const RESULT_SUB = "learn.diagrams.hierarchy_result_fields";
-
-function accentVar(accent: Accent): string {
-  /* Only three accents exist as tokens; the Moon borrows the app's cool blue
-     so its stream reads apart from the Sun's warm one in both themes. */
-  return accent === "amber"
-    ? "var(--tm-amber)"
-    : accent === "teal"
-      ? "var(--tm-teal)"
-      : illustration.sky63;
-}
 
 /* ── shared node ──────────────────────────────────────────────────────── */
 

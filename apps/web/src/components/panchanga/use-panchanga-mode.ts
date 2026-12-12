@@ -1,19 +1,9 @@
 import { useCallback, useState } from "react";
 import { setLocalStorageItem } from "@/lib/browser";
-import { defaultClockForTimezone, formatClockParts } from "@vedic-patro/domain/panchanga/panchanga-mode";
-export { defaultClockForTimezone, formatClockParts } from "@vedic-patro/domain/panchanga/panchanga-mode";
+import { defaultClockForTimezone, formatClockParts, parseClockParts } from "@vedic-patro/domain/panchanga/panchanga-mode";
+export { defaultClockForTimezone, formatClockParts, parseClockParts } from "@vedic-patro/domain/panchanga/panchanga-mode";
 
 const CLOCK_KEY = "dhakalPatroPanchClock";
-
-export function parseClockParts(clock: string): { hour: number; minute: number } {
-  const [h, m] = clock.split(":");
-  const hour = Number(h);
-  const minute = Number(m);
-  return {
-    hour: Number.isFinite(hour) ? Math.min(23, Math.max(0, hour)) : 0,
-    minute: Number.isFinite(minute) ? Math.min(59, Math.max(0, minute)) : 0,
-  };
-}
 
 export function usePanchangaClock(
   defaultTimezone: string,

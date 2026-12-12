@@ -8,22 +8,11 @@ import { toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
 import { moonSunFacingRotation } from "@vedic-patro/domain/astronomy/moon-phase-svg";
 import { EarthGlobeImage } from "@/components/learn/studies/EarthGlobeImageFigure";
 import { MoonPhaseDisc } from "@/components/learn/figures/MoonPhaseDiscFigure";
-import {
-  ECL,
-  earthScreen,
-  isSolarAlignment,
-  localToScreen,
-  lunarEclipseStatus,
-  moonGeo,
-  nodeLineEndpointsInertial,
-  nodeMarkersInertial,
-  planePtSun,
-  realBeta,
-  sunScreen,
-} from "@vedic-patro/features/_learn-math/eclipse-math";
+import { ECL, earthScreen, isSolarAlignment, localToScreen, lunarEclipseStatus, moonGeo, nodeLineEndpointsInertial, nodeMarkersInertial, realBeta, sunScreen } from "@vedic-patro/features/_learn-math/eclipse-math";
 
 import { illustration, midnight } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
+import { sunOrbitPath } from "@vedic-patro/features/_learn-math/eclipse-geometry-figure";
 interface Props {
   u: number;
   omega: number;
@@ -33,15 +22,6 @@ interface Props {
 }
 
 const TH_PENUMBRAL_VIS = 34;
-
-function sunOrbitPath(radius: number, step = 4): string {
-  const pts: string[] = [];
-  for (let a = 0; a <= 360; a += step) {
-    const p = planePtSun(a, radius);
-    pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
-  }
-  return `M${pts.join(" L")} Z`;
-}
 
 function NodeCallout({
   px,

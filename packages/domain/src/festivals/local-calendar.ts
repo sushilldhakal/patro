@@ -802,7 +802,85 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
       }
     },
   };
-  return calendar;
+  // Drik outside the bundled years: fetch the server's batch for the days a request reads (or find
+  // it cached) before answering, so the approximate built-in series is only the offline answer.
+  const withServerData = async (q: unknown): Promise<void> => {
+    const calc = options.system();
+    const named = typeof q === "object" && q !== null && typeof (q as { ayanamsha?: unknown }).ayanamsha === "string";
+    if (!options.enabled() || (calc?.system !== "drik" && !named)) return;
+    try {
+      const span = requestDays(q, await import("../astronomy/lunar-month"));
+      if (span) await (await options.loadSky("drik")).ensure(span[0] - 1, span[1] + 1);
+    } catch (error) {
+      options.onError?.(error);
+    }
+  };
+  // Every method waits for that data first; one wrapper per method, so a method keeps its identity.
+  const wrappers = new Map<PropertyKey, unknown>();
+  return new Proxy(calendar, {
+    get(target, key) {
+      const method: unknown = Reflect.get(target, key);
+      if (typeof method !== "function") return method;
+      let wrapper = wrappers.get(key);
+      if (!wrapper) {
+        wrapper = async (...args: unknown[]) => {
+          await withServerData(args[0]);
+          return Reflect.apply(method, target, args);
+        };
+        wrappers.set(key, wrapper);
+      }
+      return wrapper;
+    },
+  });
+}
+
+type LunarMonthModule = Pick<typeof import("../astronomy/lunar-month"), "bsMonth" | "bsToJdn" | "civilJdn">;
+
+/**
+ * The civil days (first and last JDN) a local-calendar request reads, from its `jd`, `date`,
+ * `datetime`, `from`/`to`, `year`/`month`/`day` or a nested `moment`/`birth`/`boy`/`girl`; null when
+ * it names none (today). Only used to fetch stored data ahead, so a rough span is enough.
+ */
+export function requestDays(q: unknown, lunar: LunarMonthModule, defaultEra = "bs"): [number, number] | null {
+  if (typeof q !== "object" || q === null) return null;
+  const r = q as Record<string, unknown>;
+  const era = typeof r.inputEra === "string" ? r.inputEra : typeof r.era === "string" ? r.era : defaultEra;
+  const days: number[] = [];
+  const add = (...ds: (number | null)[]) => {
+    for (const d of ds) if (d !== null && Number.isFinite(d)) days.push(d);
+  };
+  const fromIso = (text: unknown, textEra: string) => {
+    const m = typeof text === "string" ? /^(-?\d+)-(\d\d)-(\d\d)/.exec(text) : null;
+    if (!m) return;
+    const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    add(textEra === "bs" ? lunar.bsToJdn(y, mo, d) : lunar.civilJdn(y, mo, d));
+  };
+  if (typeof r.jd === "number") add(Math.floor(r.jd + 0.5));
+  fromIso(r.date, era);
+  fromIso(r.from, era);
+  fromIso(r.to, era);
+  fromIso(r.datetime, "ad");
+  if (typeof r.year === "number") {
+    const y = r.year;
+    const month = typeof r.month === "number" ? r.month : null;
+    const day = typeof r.day === "number" ? r.day : null;
+    if (era === "bs") {
+      const first = lunar.bsMonth(y, month ?? 1);
+      const last = lunar.bsMonth(y, month ?? 12);
+      if (first && last) add(day !== null ? first.first + day - 1 : first.first, day !== null ? first.first + day - 1 : last.first + last.length - 1);
+    } else if (era === "ad" || era === "bc") {
+      const year = era === "bc" ? 1 - y : y;
+      add(lunar.civilJdn(year, month ?? 1, day ?? 1), lunar.civilJdn(year, month ?? 12, day ?? 31));
+    }
+  }
+  for (const key of ["moment", "birth", "boy", "girl"]) {
+    const inner = r[key];
+    const nested = typeof inner === "object" && inner !== null && "moment" in inner ? (inner as { moment: unknown }).moment : inner;
+    // A kundali moment without an era is AD, as the kundali engine reads it.
+    const span = requestDays(nested, lunar, "ad");
+    if (span) add(...span);
+  }
+  return days.length ? [Math.min(...days), Math.max(...days)] : null;
 }
 
 /** The app's calculation (`getCalculation()`) as a sky choice: Surya, or Drik in any ayanamsha the apps offer. */

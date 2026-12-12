@@ -29,7 +29,7 @@ const ORIENTATION_EVENT: "deviceorientationabsolute" | "deviceorientation" =
     ? "deviceorientationabsolute"
     : "deviceorientation";
 
-function screenAngleDeg(): number {
+export function screenAngleDeg(): number {
   if (typeof screen !== "undefined" && screen.orientation) return screen.orientation.angle;
   if (typeof window === "undefined") return 0;
   const legacy = (window as Window & { orientation?: number }).orientation;

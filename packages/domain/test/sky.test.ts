@@ -149,3 +149,27 @@ test("sky: bundled years need no network; years outside fall back to the formula
   await sky.ensure(farJd, farJd + 10);
   assert.equal(requests.length, failed, "does not hammer a server that just failed");
 });
+
+test("sky: a bad batch is never cached, and a bad cached copy is fetched again", async () => {
+  const writes: string[] = [];
+  let served = new Uint8Array([1, 2, 3]);
+  const io: SkyIo = {
+    bundled: async () => null,
+    readCache: async () => new Uint8Array([9, 9, 9]),
+    writeCache: async (name) => {
+      writes.push(name);
+    },
+    fetchBytes: async () => served,
+  };
+  const farJd = 2_500_000;
+  const bad = new Sky("drik", io);
+  await bad.ensure(farJd, farJd + 10);
+  assert.deepEqual(writes, [], "a download that does not parse is not stored");
+  assert.equal(bad.originAt(farJd), "approximate");
+
+  served = file("drik.cheb");
+  const good = new Sky("drik", io);
+  await good.ensure(JD_2026, JD_2026 + 10);
+  assert.ok(writes.length >= 1, "the unreadable cached copy was replaced by a good download");
+  assert.equal(good.originAt(JD_2026), "server");
+});

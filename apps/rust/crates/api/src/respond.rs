@@ -4,6 +4,7 @@
     reason = "a rejected request is answered with its axum Response, built once"
 )]
 
+use common::pyjson::py_repr_str;
 use std::{collections::HashMap, io::Write as _, time::Instant};
 
 use axum::{
@@ -619,15 +620,6 @@ fn python_json_400(message: &str) -> Response {
 pub(crate) fn era_400(message: &str) -> Response {
     let body = dumps(&json!({"detail": message}), Style::Default);
     (StatusCode::BAD_REQUEST, CALC_HEADERS, body).into_response()
-}
-
-/// Python `repr()` of a short string, for error messages.
-fn py_repr_str(s: &str) -> String {
-    if s.contains('\'') && !s.contains('"') {
-        format!("\"{s}\"")
-    } else {
-        format!("'{}'", s.replace('\'', "\\'"))
-    }
 }
 
 /// A JSON 200 with calculation headers and optional cache headers.

@@ -257,7 +257,7 @@ export function parseTimeToMinutes(time?: string | null): number | null {
 }
 
 /** Ghati:pala[:vipala] from sunrise — canonical panchanga position on 0–60 scale. */
-function parseGhatiClock(clock?: string | null): number | null {
+export function parseGhatiClock(clock?: string | null): number | null {
   if (!clock) return null;
   const parts = clock.split(":").map(Number);
   const gh = parts[0];
@@ -267,7 +267,7 @@ function parseGhatiClock(clock?: string | null): number | null {
 }
 
 /** Civil hours:minutes:seconds elapsed from sunrise → ghati. */
-function parseHoursClockToGhati(clock?: string | null): number | null {
+export function parseHoursClockToGhati(clock?: string | null): number | null {
   if (!clock) return null;
   const parts = clock.split(":").map(Number);
   const h = parts[0] ?? 0;

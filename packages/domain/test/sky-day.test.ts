@@ -79,32 +79,3 @@ test("julianDayNumber and localClock", () => {
   assert.equal(localClock(2451544.5, 345), "05:45");
   assert.equal(localClock(null, 345), "");
 });
-
-test("safeSkyDay never throws: a failing loader, a switch set to off, and a good day", async () => {
-  const { safeSkyDay } = await import("../src/astronomy/sky-safe");
-  const place = { latitude: 27.7172, longitude: 85.324, utcOffsetMinutes: 345 };
-  const input = { year: 2026, month: 11, day: 24, ...place };
-  let reported: unknown = null;
-  const broken = await safeSkyDay(
-    async () => {
-      throw new Error("native module missing");
-    },
-    input,
-    { enabled: true, onError: (e) => (reported = e) },
-  );
-  assert.equal(broken, null);
-  assert.ok(reported instanceof Error);
-
-  const off = await safeSkyDay(async () => assert.fail("must not load when off"), input, { enabled: false });
-  assert.equal(off, null);
-
-  const sky = new Sky("surya", io);
-  await sky.open();
-  const good = await safeSkyDay(async () => sky, input, { enabled: true });
-  assert.ok(good && good.origin === "bundled");
-
-  // a date outside the bundled years with no server: the formulas answer, and nothing throws
-  const far = await safeSkyDay(async () => sky, { ...input, year: 2400 }, { enabled: true });
-  assert.ok(far, "the built-in fallback answers");
-  assert.equal(far.origin, "formulas");
-});

@@ -13,6 +13,7 @@ import { useSvgZoom } from "@/components/learn/studies/use-svg-zoom";
 import { ZoomBar } from "@/components/learn/studies/ZoomBarFigure";
 
 import { illustration } from "@vedic-patro/design-tokens";
+import { alphaOf, rashiIndex } from "@vedic-patro/drawing/learn/figures/equinox-precession";
 /**
  * अयन चलन — how the *tropical* spring-equinox point (सायन ०°, "Point 0") slowly
  * regresses through the FIXED *sidereal* zodiac (निरयन राशि), and why that is the
@@ -46,7 +47,6 @@ const BS_AYAN_ZERO = 342;
 const Y_MIN = 0;
 const Y_MAX = CYCLE;
 
-const rashiIndex = (lon: number) => Math.floor((((lon % 360) + 360) % 360) / 30);
 const norm360 = (a: number) => ((a % 360) + 360) % 360;
 
 /* ---- geometry ---------------------------------------------------------- */
@@ -56,9 +56,6 @@ const CY = 268;
 const RX = 300; // ecliptic horizontal radius
 const RY = 134; // ecliptic vertical radius (perspective squash)
 const ZY = 104; // screen rise per unit of ecliptic-north (out-of-plane)
-
-/** in-plane angle (deg): sidereal longitude λ → screen direction (मेष ०° at top). */
-const alphaOf = (lonSid: number) => lonSid + 90;
 
 /** project an ecliptic-plane direction (z = 0) at in-plane angle α, scaled by f. */
 function projPlane(alphaDeg: number, f: number): [number, number] {

@@ -31,8 +31,10 @@ __pycache__
 .claude
 
 # ── Not needed for the phone build ──
-# Website static assets (mobile fetches the 3D sky tiles remotely).
-/apps/web/public
+# Website static assets (mobile fetches the 3D sky tiles remotely), except the sky ephemeris
+# files the app bundles from there (`apps/mobile/lib/sky.ts`).
+/apps/web/public/*
+!/apps/web/public/sky
 # The Rust API server (its build output and ephemeris data run to tens of GB; not an npm workspace, the phone never reads it).
 /apps/rust
 # API data, tests and caches.

@@ -14,6 +14,7 @@
 import { PANCHANGA_SHELL_PATHS } from "@vedic-patro/domain/panchanga/panchanga-shell-paths";
 import { RETIRED_SLUG_REDIRECTS } from "@vedic-patro/domain/learn/merged-pages";
 import { isKundaliRoute } from "@vedic-patro/domain/jyotish/kundali/kundali-routes";
+import { matchesTemplate } from "@vedic-patro/domain/path-template";
 
 export type SitemapChangefreq = "daily" | "weekly" | "monthly";
 
@@ -147,16 +148,6 @@ export function isPanchangaRoute(pathname: string): boolean {
 /** Header's "ज्योतिष" dropdown. */
 export function isJyotishRoute(pathname: string): boolean {
   return isKundaliRoute(pathname) || pathname.startsWith("/jyotish/");
-}
-
-/** True if `template`'s static segments match `pathname` (dynamic "$param" segments match anything). */
-function matchesTemplate(pathname: string, template: string): boolean {
-  const pathSegments = pathname.split("/");
-  const templateSegments = template.split("/");
-  if (pathSegments.length !== templateSegments.length) return false;
-  return templateSegments.every(
-    (segment, i) => segment.startsWith("$") || segment === pathSegments[i],
-  );
 }
 
 /**

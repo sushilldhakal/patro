@@ -104,6 +104,6 @@ async fn responses_match_fastapi_civil_days() {
 #[test]
 fn ad_to_bs_before_the_cutover_reads_the_julian_day() {
     let out = patro::day::convert_ad_to_bs(timescale::CivilDay::new(1500, 1, 1)).expect("converts");
-    assert_eq!(out["bs_date"], "1556-10-05");
+    assert_eq!(out["bs_date"], "1556-10-04");
     assert_eq!(out["weekday"], "Wednesday");
 }

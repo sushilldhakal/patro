@@ -488,7 +488,7 @@ fn milan_partner(
     who: &str,
 ) -> Result<jyotish::milan::Partner, Response> {
     let get = |k: &str| q.get(&format!("{who}_{k}")).map(String::as_str);
-    let num = |k: &str| get(k).and_then(|v| v.trim().parse::<f64>().ok());
+    let num = |k: &str| get(k).and_then(|v| v.trim().parse::<f64>().ok().filter(|v| v.is_finite()));
     let int = |k: &str| get(k).and_then(|v| v.trim().parse::<i64>().ok());
     let tz = get("timezone").unwrap_or("Asia/Kathmandu");
     let (lat, lon) = (num("lat"), num("lon"));
@@ -555,7 +555,7 @@ fn milan_errors(q: &Query) -> Vec<Value> {
             v
         };
         if kind == "float" {
-            if raw.trim().parse::<f64>().is_err() {
+            if !raw.trim().parse::<f64>().is_ok_and(f64::is_finite) {
                 errors.push(item(
                     "float_parsing",
                     "Input should be a valid number, unable to parse string as a number".into(),

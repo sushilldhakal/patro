@@ -1,5 +1,6 @@
 //! The GeoNames `cities` table.
 
+use panchanga::pyfloat::py_round;
 use std::{
     path::{Path, PathBuf},
     sync::{Arc, OnceLock},
@@ -104,11 +105,6 @@ fn haversine_km(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
     let a = (dphi / 2.0).sin() * (dphi / 2.0).sin()
         + p1.cos() * p2.cos() * ((dlmb / 2.0).sin() * (dlmb / 2.0).sin());
     2.0 * r * a.sqrt().asin()
-}
-
-/// Python's `round(x, n)`.
-pub(crate) fn py_round(x: f64, n: usize) -> f64 {
-    format!("{x:.n$}").parse().unwrap_or(x)
 }
 
 fn aliases(query: &str) -> &'static [&'static str] {

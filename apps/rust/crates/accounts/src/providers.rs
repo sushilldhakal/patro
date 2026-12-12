@@ -2,6 +2,7 @@
 //! published keys) and Facebook access tokens (the Graph API's `debug_token` and `me`),
 //! as `services/identity/{google,apple,facebook}_auth.py` check them.
 
+use common::pyjson::truthy;
 use std::{
     collections::HashMap,
     sync::Mutex,
@@ -238,17 +239,5 @@ impl Accounts {
                 "Facebook account did not share an email. Grant email permission or use another sign-in method.",
             )),
         }
-    }
-}
-
-/// Python truthiness of a JSON value.
-fn truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
     }
 }

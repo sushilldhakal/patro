@@ -70,14 +70,6 @@ function compare(what: string, got: Row[], want: Row[]) {
   assert.equal(got.length, want.length, `${what}: count; got ${got.map((f) => f.id).join(",")}`);
 }
 
-test("the rule copies match the server's", () => {
-  for (const name of ["festival_rules_v3", "public_holidays_v1", "holiday_overrides_v1", "month_type_rules_v1"]) {
-    const ours = readFileSync(new URL(`packages/domain/src/festivals/rules/${name}.json`, root), "utf8");
-    const server = readFileSync(new URL(`apps/rust/rules/${name}.json`, root), "utf8");
-    assert.equal(ours, server, `${name}.json drifted from apps/rust/rules; copy it again`);
-  }
-});
-
 for (const c of golden.bs_years) {
   test(`BS ${c.bs_year} ${c.location.name}: the year's festivals match the server`, async () => {
     const ctx = await ctxAt(c.location);

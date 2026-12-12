@@ -871,13 +871,7 @@ impl Accounts {
 /// Python's `round(x)` to the nearest integer, ties to even (applied to scaled values).
 #[must_use]
 pub fn py_round(x: f64) -> f64 {
-    let r = x.round();
-    let tie = ((x - x.trunc()).abs() - 0.5).abs() < f64::EPSILON;
-    if tie && (r / 2.0).fract().abs() > f64::EPSILON {
-        r - x.signum()
-    } else {
-        r
-    }
+    x.round_ties_even()
 }
 
 #[cfg(test)]

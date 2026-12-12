@@ -15,11 +15,25 @@ use axum::{
     response::Response,
 };
 
-use super::siddhanta::jd_param;
 use crate::{
     respond::{Query, detail},
     state::AppState,
 };
+
+/// A required, finite Julian Day query parameter.
+fn jd_param(q: &Query, name: &str) -> Result<f64, String> {
+    let raw = q
+        .get(name)
+        .ok_or_else(|| format!("{name}: field required"))?;
+    let v: f64 = raw
+        .parse()
+        .map_err(|_| format!("{name}: Input should be a valid number"))?;
+    if v.is_finite() {
+        Ok(v)
+    } else {
+        Err(format!("{name}: Input should be a finite number"))
+    }
+}
 
 /// Longest window one request may ask for, in days (about eleven years).
 const MAX_WINDOW_DAYS: f64 = 4000.0;

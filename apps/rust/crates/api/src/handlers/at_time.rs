@@ -40,17 +40,23 @@ pub(crate) fn jd_param(q: &Query) -> Result<Option<f64>, Response> {
     let Some(raw) = q.get("jd") else {
         return Ok(None);
     };
-    raw.trim().parse::<f64>().map(Some).map_err(|_| {
-        detail_json(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            &serde_json::json!([{
-                "type": "float_parsing",
-                "loc": ["query", "jd"],
-                "msg": "Input should be a valid number, unable to parse string as a number",
-                "input": raw,
-            }]),
-        )
-    })
+    // NaN and inf parse as floats but name no moment: refused like junk.
+    raw.trim()
+        .parse::<f64>()
+        .ok()
+        .filter(|v| v.is_finite())
+        .map(Some)
+        .ok_or_else(|| {
+            detail_json(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                &serde_json::json!([{
+                    "type": "float_parsing",
+                    "loc": ["query", "jd"],
+                    "msg": "Input should be a valid number, unable to parse string as a number",
+                    "input": raw,
+                }]),
+            )
+        })
 }
 
 /// The day the era middleware resolved from `inputEra` + `year`/`month`/`day`

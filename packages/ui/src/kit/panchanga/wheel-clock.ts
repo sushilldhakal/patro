@@ -1,15 +1,8 @@
 import type { PatroDayFetchState } from "@vedic-patro/domain/calendar/patro-day-state";
 import type { LocationParams, PanchangaDay } from "@vedic-patro/api-client";
+import { parseClockParts } from "@vedic-patro/domain/panchanga/panchanga-mode";
 
-export function parseClockParts(clock: string): { hour: number; minute: number } {
-  const [h, m] = clock.split(":");
-  const hour = Number(h);
-  const minute = Number(m);
-  return {
-    hour: Number.isFinite(hour) ? Math.min(23, Math.max(0, hour)) : 0,
-    minute: Number.isFinite(minute) ? Math.min(59, Math.max(0, minute)) : 0,
-  };
-}
+export { parseClockParts };
 
 /** Sunrise-anchored scrub position as an at-time datetime (app native fetch). */
 export function scrubGToDatetime(anchorAd: string, scrubG: number, sunriseMin: number): string {

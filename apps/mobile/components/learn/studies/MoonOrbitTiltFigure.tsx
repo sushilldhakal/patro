@@ -5,11 +5,11 @@ import { STUDY_FRAME_MS, useStudyLive } from "@/components/learn/study/use-study
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { edBodyLabel, hoEarthGroup, motBaseDot, motEarthGlow, motEarthLabel, motEclipseBannerType, motEclipseGlowType, motHeightPost, motLegendLabel, motMoon, motMoonEclipsing, motMoonHaloDir, motMoonLabel, motMoonSubmerged, motNode, motNodeDot, motNodeLabel, motNodeLine, motNodeTrack, motOrbit, motPlaneFace, motPlaneLabel, motPlaneRim, motSeasonBanner, motShadowDot, motShadowLabel, motSunBeamAligned, motSunLabel, motSunLineAligned, motSunOutlineAligned, motTiltArc, motTiltLabel, motTiltRef } from "@vedic-patro/design-tokens/classes/diagram-classes";
-import { toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
 import { EarthGlobeImage } from "@/components/learn/studies/EarthGlobeImageFigure";
 
 import { brand, illustration, midnight, neutral } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
+import { CI, CX, CY, DISC, INC, RAD, RD, RM, SE, SI, STARS, VB, angDiff, fmt, norm360, orbitPt, planePt, proj } from "@vedic-patro/drawing/learn/figures/moon-orbit-tilt";
 /**
  * 3-D perspective of the Moon's tilted orbit (~5°, drawn larger) over the flat
  * ecliptic plane. A Sun–Earth–shadow line runs through Earth's centre; the Sun
@@ -19,20 +19,8 @@ import { tFor } from "@vedic-patro/i18n/runtime";
  * precession, showing how the eclipse seasons shift around the year.
  */
 
-const RAD = Math.PI / 180;
-const VB = { W: 1240, H: 860 };
-const CX = 620;
-const CY = 446;
-const EL = 26 * RAD; // viewing elevation (keeps the tilted ring off edge-on)
-const SE = Math.sin(EL);
-const CE = Math.cos(EL);
-const RD = 498; // ecliptic disc radius
-const RM = 270; // Moon-orbit radius
 const RSUN = 430; // Sun distance (well outside the Moon's orbit)
 const REAL_TILT = 5.14;
-const INC = 22 * RAD; // drawn tilt (exaggerated from ~5°)
-const CI = Math.cos(INC);
-const SI = Math.sin(INC);
 const EARTH_R = 58;
 const MOON_R = 18;
 
@@ -44,68 +32,7 @@ const NODE0 = 120;
 /** Simulated days advanced per real second when ▶ play is on. */
 const PLAYBACK_DAYS_PER_SEC = 26 / 3;
 
-const fmt = (n: string | number) => toNepaliDigits(n);
-const norm360 = (a: number) => ((a % 360) + 360) % 360;
-const angDiff = (a: number, b: number) => Math.abs(((a - b + 180) % 360) - 180);
-
 type Status = "lunar" | "solar" | "none";
-
-interface Pt {
-  x: number;
-  y: number;
-  depth: number;
-  Z: number;
-}
-
-function proj(X: number, Y: number, Z: number): Pt {
-  return { x: CX + X, y: CY - (Y * SE + Z * CE), depth: Y, Z };
-}
-
-/** Moon-orbit point at argument-of-latitude u (deg from ascending node), node Ω (deg). */
-function orbitPt(u: number, omega: number): Pt {
-  const ur = u * RAD;
-  const O = omega * RAD;
-  const cu = Math.cos(ur);
-  const su = Math.sin(ur);
-  const X = RM * (Math.cos(O) * cu - Math.sin(O) * su * CI);
-  const Y = RM * (Math.sin(O) * cu + Math.cos(O) * su * CI);
-  const Z = RM * su * SI;
-  return proj(X, Y, Z);
-}
-
-/** In-ecliptic-plane point (Z = 0) at planar angle a (deg), radius r. */
-function planePt(a: number, r: number): Pt {
-  const ar = a * RAD;
-  return proj(r * Math.cos(ar), r * Math.sin(ar), 0);
-}
-
-/** Deterministic starfield for the space backdrop (stable across renders). */
-const STARS = (() => {
-  let seed = 1337;
-  const rnd = () => {
-    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-    return seed / 0x7fffffff;
-  };
-  return Array.from({ length: 110 }, () => ({
-    x: +(rnd() * VB.W).toFixed(1),
-    y: +(rnd() * VB.H).toFixed(1),
-    r: +(0.5 + rnd() * 1.7).toFixed(2),
-    o: +(0.2 + rnd() * 0.6).toFixed(2),
-  }));
-})();
-
-/** Half-disc outlines of the ecliptic plane (far = behind Earth, near = in front). */
-const DISC = (() => {
-  const sample = (a0: number, a1: number) => {
-    const pts: string[] = [];
-    for (let a = a0; a <= a1; a += 6) {
-      const p = planePt(a, RD);
-      pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
-    }
-    return `M${pts.join(" L")} Z`;
-  };
-  return { far: sample(0, 180), near: sample(180, 360) };
-})();
 
 interface DiagramProps {
   omega: number;

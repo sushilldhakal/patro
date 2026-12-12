@@ -5,6 +5,7 @@
 //! and re-projects every band onto minutes from local midnight (0 … 1440). No
 //! astronomy is recomputed.
 
+use common::pyjson::truthy_opt as truthy;
 use panchanga::{
     daily::{DailyError, Location, build_daily},
     pyfloat::py_round,
@@ -110,15 +111,6 @@ fn project_ghati_segments(
             item.insert((*key).into(), seg.get(*key).cloned().unwrap_or(Value::Null));
         }
         out.push(Value::Object(item));
-    }
-}
-
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(Value::Bool(b)) => *b,
-        Some(_) => true,
     }
 }
 

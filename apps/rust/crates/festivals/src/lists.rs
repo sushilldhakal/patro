@@ -1,6 +1,7 @@
 //! Year and day festival lists (`holiday_generator.py`, `occurrence.py`).
 
 use astronomy::engine::Observer;
+use common::pyjson::truthy_opt as truthy;
 use panchanga::daily::Location;
 use serde_json::{Map, Value, json};
 use timescale::CivilDay;
@@ -132,16 +133,6 @@ fn is_named_purnima(id: &str) -> bool {
         .to_lowercase();
     let name_ne = r.get("name_ne").and_then(Value::as_str).unwrap_or_default();
     name_en.contains("purnima") || name_ne.contains("पूर्णिमा") || name_ne.contains("पुन्ही")
-}
-
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(Value::Number(n)) => n.as_f64() != Some(0.0),
-        Some(_) => true,
-    }
 }
 
 /// `filter_redundant_day_festivals`: drop alias and generic vrata rows covered by a named festival.

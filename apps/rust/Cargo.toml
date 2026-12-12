@@ -1,10 +1,28 @@
-# Vedic Patro API in Rust: a rewrite in progress, NOT production.
-# The Python FastAPI app in apps/api is the live server. Read README.md first.
+# Vedic Patro API in Rust: the production API server (live since 2026-11-25). Read README.md first.
 
 [workspace]
 resolver = "3"
 members = [".", "crates/*"]
-default-members = [".", "crates/*"]
+# Every crate but `ephemeris` (the Swiss Ephemeris, kept only as a comparison oracle):
+# a plain `cargo build` or `cargo test` does not compile its C. `-p ephemeris` still does.
+default-members = [
+    ".",
+    "crates/accounts",
+    "crates/api",
+    "crates/astronomy",
+    "crates/calendar",
+    "crates/common",
+    "crates/ephdata",
+    "crates/festivals",
+    "crates/geography",
+    "crates/jyotish",
+    "crates/og",
+    "crates/panchanga",
+    "crates/patro",
+    "crates/siddhanta-table",
+    "crates/timescale",
+    "crates/vastu",
+]
 
 [workspace.package]
 version = "0.1.0"

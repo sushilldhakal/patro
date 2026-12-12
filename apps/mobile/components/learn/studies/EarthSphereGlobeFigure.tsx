@@ -15,13 +15,11 @@ import { useId, useMemo } from "react";
 import { Circle, ClipPath, Defs, G, Image as SvgImage, Line, Path, Text as SvgText } from "react-native-svg";
 import { illustration, neutral } from "@vedic-patro/design-tokens";
 import { STUDY_FONT, centralY } from "@/components/learn/study/study-ink";
+import { type Vec, cross } from "@vedic-patro/drawing/learn/figures/earth-sphere-globe";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const EARTH = require("@/assets/sky3d/earth.jpg");
 
-type Vec = [number, number, number];
-const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: Vec, b: Vec): Vec => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a: Vec): Vec => {
   const l = Math.hypot(a[0], a[1], a[2]) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];

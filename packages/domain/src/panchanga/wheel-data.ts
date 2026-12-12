@@ -1,5 +1,6 @@
 import { AD_MONTH_NAMES, AD_MONTH_NAMES_NE, BS_MONTH_NAMES, BS_MONTHS_NE } from "../calendar/bs-calendar";
 import { RASHI_SYM, toNepaliDigits } from "./panchanga-format";
+export { parseGhatiClock, parseHoursClockToGhati } from "./day-timeline-data";
 import { getRashiName, rashiNumberFromName } from "./rashi-i18n";
 
 export function getWheelRashis(): WheelRashi[] {
@@ -172,25 +173,6 @@ export function planetLongitude(info: PlanetDetail): number | null {
     }
   }
   return null;
-}
-
-export function parseGhatiClock(clock?: string | null): number | null {
-  if (!clock) return null;
-  const parts = clock.split(":").map(Number);
-  const gh = parts[0];
-  const pa = parts[1] ?? 0;
-  if (gh == null || Number.isNaN(gh)) return null;
-  return gh + pa / 60;
-}
-
-export function parseHoursClockToGhati(clock?: string | null): number | null {
-  if (!clock) return null;
-  const parts = clock.split(":").map(Number);
-  const h = parts[0] ?? 0;
-  const m = parts[1] ?? 0;
-  const s = parts[2] ?? 0;
-  if ([h, m, s].some((n) => Number.isNaN(n))) return null;
-  return (h * 60 + m + s / 60) / 24;
 }
 
 export type TithiLike = {

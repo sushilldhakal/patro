@@ -1,18 +1,8 @@
 import { useCallback, useState } from "react";
 import { defaultClockForTimezone } from "@vedic-patro/domain/panchanga/panchanga-mode";
-export { defaultClockForTimezone, formatClockParts } from "@vedic-patro/domain/panchanga/panchanga-mode";
+export { defaultClockForTimezone, formatClockParts, parseClockParts } from "@vedic-patro/domain/panchanga/panchanga-mode";
 
 export type PanchangaDataMode = "udaya" | "instant";
-
-export function parseClockParts(clock: string): { hour: number; minute: number } {
-  const [h, m] = clock.split(":");
-  const hour = Number(h);
-  const minute = Number(m);
-  return {
-    hour: Number.isFinite(hour) ? Math.min(23, Math.max(0, hour)) : 0,
-    minute: Number.isFinite(minute) ? Math.min(59, Math.max(0, minute)) : 0,
-  };
-}
 
 /** 24h hour → 12h hour + meridiem, for AM/PM pickers. */
 export function to12h(hour24: number): { hour12: number; meridiem: "AM" | "PM" } {

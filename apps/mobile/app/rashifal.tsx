@@ -1,4 +1,5 @@
 import { useLayoutMode } from "@/lib/responsive";
+import { toAdStr } from "@vedic-patro/domain/calendar/patro-day";
 import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
@@ -7,9 +8,7 @@ import { RASHIFAL_PERIODS, type RashifalPeriod } from "@vedic-patro/api-client";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { resolveTimeZone, todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
 import { rashifalClasses } from "@vedic-patro/design-tokens/classes/rashifal-classes";
-import { AppNavIcon } from "@/components/icons/AppNavIcon";
 import { Ionicons } from "@/components/icons/Ionicons";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { Text } from "@/components/ui/Text";
 import { AppShell } from "@/components/AppShell";
 import { RashifalSignChooser, useRashifalSignChoice } from "@/components/rashifal/RashifalSignChooser";
@@ -27,13 +26,6 @@ import { useThemeColors } from "@/lib/theme-context";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useBrowsedDay } from "@vedic-patro/features/patro-date";
-
-function toAdStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
 
 /** Rashifal — the app's drawing of `useRashifalPage` (@vedic-patro/features). */
 export default function RashifalScreen() {

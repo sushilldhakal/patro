@@ -17,74 +17,33 @@
 
 import { useEffect, useLayoutEffect, useMemo, type Ref } from "react";
 import * as THREE from "three";
-import { makeLine, ellipseGeometry, disposeObject } from "@vedic-patro/drawing/learn/ecliptic-wheel-geometry";
+// The belts and highlights are the shared Learn geometry; only the guide grid's colour differs here.
+import {
+  atLon,
+  BELT_INNER,
+  BELT_OUTER,
+  buildNakBelt,
+  buildNakHighlight,
+  buildRashiBelt,
+  buildRashiHighlight,
+  diagramLine,
+  disposeObject,
+  ellipseGeometry,
+  makeLine,
+  MONTH_R,
+  NAK_INNER,
+  NAK_OUTER,
+} from "@vedic-patro/drawing/learn/ecliptic-wheel-geometry";
 import { atLonInto, BELT_MID, ECLIPTIC_GRID_COLOR, NAK_MID } from "@vedic-patro/domain/astronomy/sky3d/ecliptic-position";
 
 export { atLonInto, BELT_MID, NAK_MID };
 
-const PI2 = Math.PI * 2;
-
-export const MONTH_R = 17.5;
-export const BELT_INNER = 20;
-export const BELT_OUTER = 26;
-export const NAK_INNER = BELT_OUTER;
-export const NAK_OUTER = 32;
+export { atLon, BELT_INNER, BELT_OUTER, MONTH_R, NAK_INNER, NAK_OUTER };
 
 const COLOR = {
-  solar: 0xdddd00,
-  belt: 0x8a7c2e,
-  nakshatra: 0x4a6b8a,
   grid: ECLIPTIC_GRID_COLOR,
   gridPlane: 0x001b3d,
 } as const;
-
-/** ecliptic longitude → a point in the equatorial / belt plane, app convention. */
-export function atLon(lonDeg: number, radius: number) {
-  const a = lonDeg * (Math.PI / 180);
-  return new THREE.Vector3(radius * Math.cos(a), 0, -radius * Math.sin(a));
-}
-
-/**
- * Belt ticks read on top of the star figures in the same plane, but **not**
- * through a body. They keep `depthWrite` off so they never occlude each other,
- * and `depthTest` on so the planet in front of them still hides them — with the
- * test off the whole wheel painted straight over the globe, which is what made
- * a solid Earth look like glass.
- */
-function diagramLine(object: THREE.Object3D) {
-  object.frustumCulled = false;
-  object.renderOrder = 5;
-  object.traverse((o) => {
-    o.frustumCulled = false;
-    o.renderOrder = 5;
-    const mat = (o as THREE.Mesh).material as THREE.Material | undefined;
-    if (mat) {
-      mat.depthWrite = false;
-      mat.depthTest = true;
-    }
-  });
-  return object;
-}
-
-function buildRashiBelt() {
-  const pts: number[] = [];
-  for (let i = 0; i < 12; i += 1) {
-    const a = atLon(i * 30, BELT_INNER);
-    const b = atLon(i * 30, BELT_OUTER);
-    pts.push(a.x, 0, a.z, b.x, 0, b.z);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-  const spokes = new THREE.LineSegments(
-    g,
-    new THREE.LineBasicMaterial({ color: COLOR.belt, transparent: true, opacity: 0.75 }),
-  );
-  const group = new THREE.Group();
-  group.add(spokes);
-  group.add(makeLine(ellipseGeometry(BELT_INNER, BELT_INNER), COLOR.belt, 0.45));
-  group.add(makeLine(ellipseGeometry(BELT_OUTER, BELT_OUTER), COLOR.belt, 0.45));
-  return diagramLine(group);
-}
 
 function buildMonthRing() {
   return diagramLine(makeLine(ellipseGeometry(MONTH_R, MONTH_R), 0xe3d9a8, 0.5));
@@ -134,84 +93,6 @@ function buildGuideGrid(innerR = 4) {
     group.add(ring);
   }
   return group;
-}
-
-function buildRashiHighlight() {
-  const g = new THREE.RingGeometry(BELT_INNER, BELT_OUTER, 24, 1, 0, Math.PI / 6);
-  const m = new THREE.Mesh(
-    g,
-    new THREE.MeshBasicMaterial({
-      color: COLOR.solar,
-      transparent: true,
-      opacity: 0.16,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    }),
-  );
-  m.rotation.x = -Math.PI / 2;
-  m.renderOrder = 5;
-  return m;
-}
-
-/**
- * Nakshatra belt: 27 ticks at 13°20′ from inner to outer edge — those *are*
- * the नक्षत्र boundaries, and they stay up when the polar grid is off.
- */
-function buildNakBelt() {
-  const pts: number[] = [];
-  for (let i = 0; i < 27; i += 1) {
-    const lon = (i * 360) / 27;
-    const a = atLon(lon, NAK_INNER);
-    const b = atLon(lon, NAK_OUTER);
-    pts.push(a.x, 0, a.z, b.x, 0, b.z);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-  const ticks = new THREE.LineSegments(
-    g,
-    new THREE.LineBasicMaterial({ color: COLOR.nakshatra, transparent: true, opacity: 0.7 }),
-  );
-  /**
-   * The twelve राशि boundaries, carried out across the नक्षत्र belt.
-   *
-   * A rashi is 30° and a nakshatra 13°20′, so a rashi holds exactly **2¼**
-   * nakshatras. The outward overshoot keeps them distinct from the 27 ticks.
-   */
-  const rpts: number[] = [];
-  for (let i = 0; i < 12; i += 1) {
-    const a = atLon(i * 30, NAK_INNER);
-    const b = atLon(i * 30, NAK_OUTER + 1.1);
-    rpts.push(a.x, 0, a.z, b.x, 0, b.z);
-  }
-  const rg = new THREE.BufferGeometry();
-  rg.setAttribute("position", new THREE.Float32BufferAttribute(rpts, 3));
-  const rashiMarks = new THREE.LineSegments(
-    rg,
-    new THREE.LineBasicMaterial({ color: COLOR.belt, transparent: true, opacity: 0.85 }),
-  );
-
-  const group = new THREE.Group();
-  group.add(ticks);
-  group.add(rashiMarks);
-  group.add(makeLine(ellipseGeometry(NAK_INNER, NAK_INNER), COLOR.nakshatra, 0.4));
-  group.add(makeLine(ellipseGeometry(NAK_OUTER, NAK_OUTER), COLOR.nakshatra, 0.4));
-  return diagramLine(group);
-}
-
-function buildNakHighlight() {
-  const m = new THREE.Mesh(
-    new THREE.RingGeometry(NAK_INNER, NAK_OUTER, 10, 1, 0, PI2 / 27),
-    new THREE.MeshBasicMaterial({
-      color: COLOR.solar,
-      transparent: true,
-      opacity: 0.18,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    }),
-  );
-  m.rotation.x = -Math.PI / 2;
-  m.renderOrder = 5;
-  return m;
 }
 
 /**

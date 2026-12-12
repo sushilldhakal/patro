@@ -1,6 +1,8 @@
 //! Festival and holiday API use cases (`services/festivals/*.py`, sankranti listings,
 //! and special-months aggregation).
 
+use common::pyjson::py_repr_str;
+use common::pyjson::truthy_opt as truthy;
 use std::{
     collections::{HashMap, HashSet},
     hash::{Hash, Hasher},
@@ -61,16 +63,22 @@ const BS_MONTH_NAMES: [&str; 12] = [
 const NEPALI_DIGITS: [char; 10] = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
 
 static RULE_BOOK: LazyLock<Value> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../rules/festival_rules_v3.json"))
-        .unwrap_or_else(|e| panic!("festival_rules_v3.json is valid JSON: {e}"))
+    serde_json::from_str(include_str!(
+        "../../../../../packages/domain/src/festivals/rules/festival_rules_v3.json"
+    ))
+    .unwrap_or_else(|e| panic!("festival_rules_v3.json is valid JSON: {e}"))
 });
 static PUBLIC_HOLIDAYS: LazyLock<Value> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../rules/public_holidays_v1.json"))
-        .unwrap_or_else(|e| panic!("public_holidays_v1.json is valid JSON: {e}"))
+    serde_json::from_str(include_str!(
+        "../../../../../packages/domain/src/festivals/rules/public_holidays_v1.json"
+    ))
+    .unwrap_or_else(|e| panic!("public_holidays_v1.json is valid JSON: {e}"))
 });
 static HOLIDAY_OVERRIDES: LazyLock<Value> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../rules/holiday_overrides_v1.json"))
-        .unwrap_or_else(|e| panic!("holiday_overrides_v1.json is valid JSON: {e}"))
+    serde_json::from_str(include_str!(
+        "../../../../../packages/domain/src/festivals/rules/holiday_overrides_v1.json"
+    ))
+    .unwrap_or_else(|e| panic!("holiday_overrides_v1.json is valid JSON: {e}"))
 });
 static EMPTY_MAP: LazyLock<Map<String, Value>> = LazyLock::new(Map::new);
 
@@ -113,24 +121,6 @@ pub fn parse_iso_day(text: &str) -> Option<CivilDay> {
     let month = parts.next()?.parse::<u32>().ok()?;
     let day = parts.next()?.parse::<u32>().ok()?;
     Some(CivilDay::new(year, month, day))
-}
-
-fn py_repr_str(s: &str) -> String {
-    if s.contains('\'') && !s.contains('"') {
-        format!("\"{s}\"")
-    } else {
-        format!("'{}'", s.replace('\'', "\\'"))
-    }
-}
-
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(Value::Number(n)) => n.as_f64() != Some(0.0),
-        Some(_) => true,
-    }
 }
 
 fn id_of(row: &Value) -> String {

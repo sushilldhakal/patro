@@ -104,6 +104,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { dampHeading } from "@vedic-patro/domain/geography/compass-heading";
+import { screenAngleDeg } from "@/lib/compass-heading";
 
 export type OrientationPermissionState =
   | "unnecessary"
@@ -279,12 +280,6 @@ const HEADING_OFFSET_DAMP = 0.05;
  */
 const ORIENTATION_SMOOTHING = 0.45;
 
-function screenAngleDeg(): number {
-  if (typeof screen !== "undefined" && screen.orientation) return screen.orientation.angle;
-  if (typeof window === "undefined") return 0;
-  const legacy = (window as Window & { orientation?: number }).orientation;
-  return typeof legacy === "number" ? legacy : 0;
-}
 
 export type OrientationSample = { yaw: number; pitch: number; roll: number };
 

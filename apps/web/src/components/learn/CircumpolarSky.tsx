@@ -29,50 +29,15 @@ import { useLocale } from "@/i18n/locale";
 import { toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
 
 import { illustration } from "@vedic-patro/design-tokens";
+import { CX, CY, LAT, R, cap, chord, ux, uy } from "@vedic-patro/drawing/learn/figures/circumpolar-sky";
 const W = 520;
 const H = 330;
-const CX = 236;
-const CY = 176;
-const R = 132;
-
 const NEVER_SETS = illustration.green51;
 const RISES = illustration.sky70;
 const NEVER_RISES = illustration.red60;
 const AXIS = illustration.orange50;
 
-/** Kathmandu. The limits are ±(90 − φ). */
-const LAT = 27.7;
 const LIMIT = 90 - LAT;
-
-const D2R = Math.PI / 180;
-/* North to the left, so the pole rises out of the left-hand horizon. */
-const ux = -Math.cos(LAT * D2R);
-const uy = -Math.sin(LAT * D2R);
-/* Perpendicular to the axis — the direction a diurnal chord runs. */
-const px = -Math.sin(LAT * D2R);
-const py = Math.cos(LAT * D2R);
-
-/**
- * The circular segment cut off by a declination-δ chord, on the pole side.
- *
- * This is the परिध्रुवीय cap when δ = +(90−φ) and the never-visible cap when
- * δ = −(90−φ). Shading them is what turns three separate chords into two
- * *zones*, which is the thing the article is actually claiming.
- */
-function cap(dec: number): string {
-  const [x1, y1, x2, y2] = chord(dec);
-  const sweep = dec > 0 ? 1 : 0;
-  return `M${x1} ${y1} A${R} ${R} 0 0 ${sweep} ${x2} ${y2} Z`;
-}
-
-/** Endpoints of the chord a declination-δ star traces. */
-function chord(dec: number): [number, number, number, number] {
-  const s = Math.sin(dec * D2R);
-  const c = Math.cos(dec * D2R);
-  const cx = CX + R * s * ux;
-  const cy = CY + R * s * uy;
-  return [cx - R * c * px, cy - R * c * py, cx + R * c * px, cy + R * c * py];
-}
 
 interface Track {
   dec: number;

@@ -16,7 +16,8 @@
 // Ephemeris applies a sidereal mode: `sky.withAyanamsha("kp")`. The Surya Siddhanta's longitudes are
 // already sidereal and take none.
 //
-// The `lean` view loads no file at all and uses the fallback only (for phones with little memory).
+// The `lean` view loads no bundled file (for phones with little memory); it still takes the small
+// server batches `ensure` asks for, and uses the fallback for everything else.
 //
 // Kundali, dashas, muhurta and festivals are separate products and not part of this module.
 //
@@ -98,6 +99,14 @@ function makeWindow(origin: SkyOrigin, chebBytes: Uint8Array): Window {
   return { origin, cheb, scalars: chebScalars(cheb), firstJd: cheb.firstJd, lastJd: chebLastJd(cheb) };
 }
 
+function tryWindow(origin: SkyOrigin, chebBytes: Uint8Array): Window | null {
+  try {
+    return makeWindow(origin, chebBytes);
+  } catch {
+    return null;
+  }
+}
+
 const SERVER_PATH: Record<SkySystem, string> = { surya: "/v1/siddhanta", drik: "/v1/drik" };
 
 /**
@@ -145,8 +154,9 @@ export class Sky {
   private readonly failedUntil = new Map<number, number>();
 
   /**
-   * `lean`: load no files and ask no server; every answer comes from the formulas (Surya) or the
-   * built-in series (Drik) and every boundary is solved from positions. For low-memory phones.
+   * `lean`: load no bundled file; answers come from server batches `ensure` fetched, else the
+   * formulas (Surya) or the built-in series (Drik), and every boundary is solved from positions.
+   * For low-memory phones.
    */
   constructor(system: SkySystem, io: SkyIo, options: { timeoutMs?: number; lean?: boolean } = {}) {
     this.system = system;
@@ -234,7 +244,7 @@ export class Sky {
    * built-in fallback.
    */
   async ensure(fromJd: number, toJd: number): Promise<void> {
-    if (this.options.lean) return;
+    // Lean skies skip the bundled files only; a nine-year batch is small enough for any phone.
     const first = Math.floor((fromJd - EVENT_MARGIN_DAYS) / TILE_DAYS);
     const last = Math.floor((toJd + EVENT_MARGIN_DAYS) / TILE_DAYS);
     const jobs: Promise<void>[] = [];
@@ -265,18 +275,23 @@ export class Sky {
     const from = id * TILE_DAYS - TILE_MARGIN_DAYS;
     const to = (id + 1) * TILE_DAYS + TILE_MARGIN_DAYS;
     const name = `${this.system}.${SKY_DATA_VERSION}.${id}.cheb`;
-    let chebBytes = await this.io.readCache(name);
-    if (!chebBytes) {
+    const cached = await this.io.readCache(name);
+    // A cached copy that does not parse is fetched again (and overwritten) rather than kept.
+    let window = cached ? tryWindow("server", cached) : null;
+    if (!window) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), this.options.timeoutMs ?? 12_000);
+      let chebBytes: Uint8Array;
       try {
         chebBytes = await this.io.fetchBytes(`${SERVER_PATH[this.system]}/cheb?from_jd=${from}&to_jd=${to}`, controller.signal);
       } finally {
         clearTimeout(timer);
       }
+      // Parsed before it is stored: a bad download throws here and never reaches the cache.
+      window = makeWindow("server", chebBytes);
       await this.io.writeCache(name, chebBytes).catch(() => {});
     }
-    this.windows.push(makeWindow("server", chebBytes));
+    this.windows.push(window);
   }
 
   /** Where the answer for `jd` comes from. */

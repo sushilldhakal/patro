@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { toAdStr } from "@vedic-patro/domain/calendar/patro-day";
 import { adToBS, bsToAD, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
 import type { PanchangaDay } from "@/lib/api";
 import { PatroDateNav } from "@/components/patro-date/PatroDateNav";
@@ -12,13 +13,6 @@ import {
 import { isGregorianEra, type Era } from "@vedic-patro/domain/calendar/era";
 import { formatBsDate } from "@vedic-patro/domain/calendar/bs-date-format";
 import type { PatroHeaderTab } from "@/components/patro-date/PatroHeaderTabs";
-
-function toAdStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
 
 type Props = {
   date: Date;

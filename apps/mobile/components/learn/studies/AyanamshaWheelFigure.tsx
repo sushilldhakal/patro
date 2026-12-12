@@ -9,6 +9,7 @@ import { useLocale } from "@vedic-patro/i18n/react";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 
 import { illustration } from "@vedic-patro/design-tokens";
+import { CX, CY, ceToBs, polar, pt } from "@vedic-patro/drawing/learn/figures/ayanamsha-wheel";
 /**
  * Ayanāṁśa (अयनांश) study — why the *sāyana* (tropical) and *nirayana*
  * (sidereal) zodiacs disagree, and by how much.
@@ -28,10 +29,6 @@ const TAU = Math.PI * 2;
 /* precession rate, degrees / year (≈ 50.2879″) */
 const RATE = 50.2879 / 3600;
 
-/* CE → बिक्रम सम्वत् (Vikram Sambat runs ≈ 57 years ahead). Internal ayanāṁśa
- * math stays in CE; only the year readout is shown in वि.सं. */
-const ceToBs = (ce: number) => Math.round(ce) + 57;
-
 /* each system's ayanāṁśa at year 2000 CE (degrees) */
 const SYSTEMS = {
   lahiri: { key: "learn.study.ayanamsha.system_lahiri", base2000: 23.85 },
@@ -48,20 +45,11 @@ const rashiIndex = (lon: number) => Math.floor((((lon % 360) + 360) % 360) / 30)
 
 /* ---- geometry ---------------------------------------------------------- */
 const VB = { W: 640, H: 640 };
-const CX = 320;
-const CY = 318;
 const R_OUT = 250; // outer edge of the rāśi band
 const R_IN = 206; // inner edge of the rāśi band
 const R_LABEL = 228; // rāśi names
 const R_RIM = 196; // where reference radii / arcs live
 const R_PLANET = 150; // graha dot circle
-
-/** longitude (deg, CCW, 0 = 3 o'clock) → screen point at radius r */
-function polar(r: number, lonDeg: number): [number, number] {
-  const a = (lonDeg * Math.PI) / 180;
-  return [CX + r * Math.cos(a), CY - r * Math.sin(a)];
-}
-const pt = (r: number, l: number) => polar(r, l).map((n) => n.toFixed(2)).join(",");
 
 /** annular sector from a0 → a1 (CCW, a1 > a0). */
 function sectorPath(rIn: number, rOut: number, a0: number, a1: number): string {

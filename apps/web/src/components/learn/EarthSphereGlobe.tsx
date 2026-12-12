@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { illustration } from "@vedic-patro/design-tokens";
+import { type Vec, cross, dot } from "@vedic-patro/drawing/learn/figures/earth-sphere-globe";
 
 const EARTH_MAP = `${import.meta.env.BASE_URL}sky3d/earth.jpg`;
 const TEX_W = 1024;
@@ -12,8 +13,6 @@ const NOON_LON = (85 * Math.PI) / 180;
 /** Half-width of the drawn equator, in radians of latitude. */
 const EQ_HALF_WIDTH = 0.035;
 const EQ_RGB = [1, 3, 5].map((k) => parseInt(illustration.red60.slice(k, k + 2), 16));
-
-type Vec = [number, number, number];
 
 let texture: Promise<ImageData | null> | null = null;
 function loadTexture(): Promise<ImageData | null> {
@@ -34,8 +33,6 @@ function loadTexture(): Promise<ImageData | null> {
   return texture;
 }
 
-const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: Vec, b: Vec): Vec => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a: Vec): Vec => {
   const l = Math.hypot(a[0], a[1], a[2]) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];

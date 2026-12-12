@@ -36,6 +36,7 @@
     reason = "numeric code: Julian Days, bit widths and table offsets move between f64 and integers on purpose, every one range-checked by the format or the tests"
 )]
 
+use astronomy::angles::wrap360;
 use std::path::Path;
 
 use astronomy::surya_siddhanta::ayanamsha;
@@ -217,10 +218,6 @@ pub fn serialise(table: &Table) -> Vec<u8> {
     out.extend_from_slice(&table.mean_sun_rate.to_le_bytes());
     out.extend_from_slice(&table.samples);
     out
-}
-
-fn wrap360(x: f64) -> f64 {
-    x.rem_euclid(360.0)
 }
 
 /// Wraps a difference to (−180, 180].

@@ -1,5 +1,6 @@
 //! Catalog routes: cities, documents, per-element views, and meta endpoints.
 
+use panchanga::pyfloat::py_round;
 use std::path::Path;
 
 use astronomy::{
@@ -1149,10 +1150,6 @@ fn weekday_index(day: CivilDay) -> usize {
         reason = "weekday index is 0..6 from a floored Julian day"
     )]
     usize::try_from(((day.to_jd_ut() + 1.5).floor() as i64).rem_euclid(7)).unwrap_or(0)
-}
-
-fn py_round(value: f64, digits: usize) -> f64 {
-    format!("{value:.digits$}").parse().unwrap_or(value)
 }
 
 const TITHI_NAMES_NE: [&str; 15] = [

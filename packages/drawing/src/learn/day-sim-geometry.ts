@@ -1,6 +1,9 @@
 /** Shared by apps/web/src/components/learn/DaySimScene.tsx and apps/mobile/components/learn/playground/DaySimScene.tsx (moved here from both, unchanged). */
 import * as THREE from "three";
 import { orbitDistance } from "@vedic-patro/domain/astronomy/sky3d/day-mechanics";
+import { ellipseGeometry } from "./ecliptic-wheel-geometry";
+
+export { ellipseGeometry };
 
 export const PI2 = Math.PI * 2;
 
@@ -44,18 +47,6 @@ export const CHAPTER_ASPECT = 1.6;
 export function framedDistance(distance: number, aspect: number): number {
   if (!(aspect > 0) || aspect >= CHAPTER_ASPECT) return distance;
   return distance * (CHAPTER_ASPECT / aspect);
-}
-
-/** Ellipse in the XZ plane, as a closed line. Equal radii give a circle. */
-export function ellipseGeometry(semiMajor: number, semiMinor: number, segments = 128) {
-  const pts: number[] = [];
-  for (let i = 0; i <= segments; i += 1) {
-    const a = (i / segments) * PI2;
-    pts.push(semiMajor * Math.cos(a), 0, -semiMinor * Math.sin(a));
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-  return g;
 }
 
 /**

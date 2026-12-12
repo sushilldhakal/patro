@@ -3,7 +3,8 @@
 use panchanga::daily::Location;
 use timescale::Zone;
 
-use crate::cities::{Cities, CitiesError, py_round};
+use crate::cities::{Cities, CitiesError};
+use panchanga::pyfloat::py_round;
 
 /// The location query parameters every panchanga route accepts.
 #[derive(Debug, Clone, Default)]

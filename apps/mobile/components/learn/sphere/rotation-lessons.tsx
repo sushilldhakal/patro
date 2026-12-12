@@ -44,6 +44,7 @@ import { StageScroll, useLessonScroll, useStageHeight } from "./StageScroll";
 import { Bar, Chip, Chips, Hud, Legend, Range, Read, ReadGrid, Row, Small } from "./lesson-ui";
 import { DatePick, LayerChips, SphereLessons, Toggle, useBase, useSphereSim } from "./SphereLessons";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
+import { aimBook } from "@vedic-patro/ui/sphere3d/sim/sky-rotation-figure";
 
 const NE = nepaliTextStyle();
 const SPEEDS: { value: number; label: Bi }[] = [
@@ -287,19 +288,6 @@ export function SkyRotationScreen({ page, header, footer }: { page: MergedPage; 
       />
     </StageScroll>
   );
-}
-
-/**
- * The book with the camera of `stage` looking down the celestial pole on the
- * demo star's side, in the ground view's coordinates (east +x, zenith +y,
- * north −z): every daily circle is then a true circle round the pole.
- */
-function aimBook(s: SphereSim, starKey: string, stage: number) {
-  const st = SPHERE_STARS.find((x) => x.key === starKey) ?? SPHERE_STARS[0]!;
-  const sign = st.dec < -5 ? -1 : 1;
-  const phi = s.lat * (Math.PI / 180);
-  const pose: [number, number, number] = [1.5, sign * Math.sin(phi) * 14.5 + 1, -sign * Math.cos(phi) * 14.5];
-  return { ...ROT_BOOK, poses: { ...ROT_BOOK.poses, [stage]: pose } };
 }
 
 /* ── Labels and readout over the canvas ────────────────────────────── */
