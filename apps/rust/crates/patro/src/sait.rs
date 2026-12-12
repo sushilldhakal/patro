@@ -839,12 +839,6 @@ fn lunar_masa_name_ne(name: &str) -> &str {
         .unwrap_or(name)
 }
 
-/// `stable_round(value, 6)` as in `engine.astronomy.position`.
-fn stable_round(value: f64) -> f64 {
-    let to_9 = (value * 1e9).round() / 1e9;
-    (to_9 * 1e6).round() / 1e6
-}
-
 fn angular_separation(lon_a: f64, lon_b: f64) -> f64 {
     let diff = ((lon_a - lon_b) % 360.0 + 360.0) % 360.0;
     diff.min(360.0 - diff)
@@ -917,19 +911,19 @@ fn build_day_panchanga(day: CivilDay, location: &Location) -> Result<DayPanchang
     let tithi_info = tithi(system, sunrise_jd);
     let nak = nakshatra(system, sunrise_jd);
     let vaara_num = vara(sunrise_jd, &location.zone).number + 1;
-    let sun_lon = stable_round({
+    let sun_lon = panchanga::pyfloat::stable_round({
         let (lon, _) = system.true_longitude_and_speed(Body::Sun, sunrise_jd);
         ((lon % 360.0) + 360.0) % 360.0
     });
-    let jupiter = stable_round({
+    let jupiter = panchanga::pyfloat::stable_round({
         let (lon, _) = system.true_longitude_and_speed(Body::Jupiter, sunrise_jd);
         ((lon % 360.0) + 360.0) % 360.0
     });
-    let venus = stable_round({
+    let venus = panchanga::pyfloat::stable_round({
         let (lon, _) = system.true_longitude_and_speed(Body::Venus, sunrise_jd);
         ((lon % 360.0) + 360.0) % 360.0
     });
-    let mercury = stable_round({
+    let mercury = panchanga::pyfloat::stable_round({
         let (lon, _) = system.true_longitude_and_speed(Body::Mercury, sunrise_jd);
         ((lon % 360.0) + 360.0) % 360.0
     });

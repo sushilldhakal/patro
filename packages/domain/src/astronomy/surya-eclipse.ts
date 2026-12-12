@@ -1,7 +1,7 @@
 // Eclipses by the Surya Siddhanta (Burgess, chapters IV and V), made on the client from the text's own
 // arithmetic (`surya-formulas`), as the Rust server does (`astronomy::surya_siddhanta::eclipse`). The
 // ayana-chalana is added only for the horizon work (altitude, the nonagesimal), as the text does.
-import { ayanamshaAt, wrap360 } from "./siddhanta-offline";
+import { ayanamshaAt, pyMod, wrap360 } from "./siddhanta-offline";
 import { suryaLongitude, suryaMeanDailyMotion, suryaMeanSun, suryaMoonLatitudeMinutes } from "./surya-formulas";
 import { utcOffsetMinutes } from "./lunar-month";
 import { isoLocal } from "./sky-month";
@@ -19,8 +19,6 @@ const SYNODIC_DAYS = 29.530588;
 
 const wrap = wrap360;
 const signed = (d: number) => wrap(d + 180) - 180;
-const pyMod = (x: number, m: number) => ((x % m) + m) % m;
-
 /** Longitude and central-difference speed (degrees per day) of the Sun or the Moon. */
 function lonSpeed(body: "sun" | "moon", jd: number): [number, number] {
   const lon = suryaLongitude(body, jd);

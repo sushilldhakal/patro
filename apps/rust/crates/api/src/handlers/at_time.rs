@@ -35,28 +35,35 @@ pub(crate) fn day_error(error: DayError) -> Response {
     }
 }
 
+/// Largest `|jd|` a request may name (about 27 million years either side of the epoch).
+const MAX_ABS_JD: f64 = 1e10;
+
 /// Starlette's `float` query parsing for `jd`: absent → `None`, junk → pydantic's 422.
 pub(crate) fn jd_param(q: &Query) -> Result<Option<f64>, Response> {
     let Some(raw) = q.get("jd") else {
         return Ok(None);
     };
     // NaN and inf parse as floats but name no moment: refused like junk.
-    raw.trim()
-        .parse::<f64>()
-        .ok()
-        .filter(|v| v.is_finite())
-        .map(Some)
-        .ok_or_else(|| {
-            detail_json(
-                StatusCode::UNPROCESSABLE_ENTITY,
-                &serde_json::json!([{
-                    "type": "float_parsing",
-                    "loc": ["query", "jd"],
-                    "msg": "Input should be a valid number, unable to parse string as a number",
-                    "input": raw,
-                }]),
-            )
-        })
+    let parsed = raw.trim().parse::<f64>().ok().filter(|v| v.is_finite());
+    // A day count past ~27 million years overflows the civil-date year (a 500 before); the
+    // patro axis check gives the real limit, this only keeps the arithmetic in range.
+    if parsed.is_some_and(|v| v.abs() > MAX_ABS_JD) {
+        return Err(detail(
+            StatusCode::BAD_REQUEST,
+            "jd is outside the supported range",
+        ));
+    }
+    parsed.map(Some).ok_or_else(|| {
+        detail_json(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            &serde_json::json!([{
+                "type": "float_parsing",
+                "loc": ["query", "jd"],
+                "msg": "Input should be a valid number, unable to parse string as a number",
+                "input": raw,
+            }]),
+        )
+    })
 }
 
 /// The day the era middleware resolved from `inputEra` + `year`/`month`/`day`
@@ -124,4 +131,22 @@ pub(crate) async fn panchanga_at_time(
         Err(error) => return day_error(error),
     };
     json_response_fields(&payload, &q, &headers, CACHE_CONTROL, None, started)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn jd(raw: &str) -> Result<Option<f64>, StatusCode> {
+        let q = Query::from([("jd".to_string(), raw.to_string())]);
+        jd_param(&q).map_err(|r| r.status())
+    }
+
+    #[test]
+    fn jd_param_refuses_days_the_calendar_cannot_hold() {
+        assert_eq!(jd("2451545"), Ok(Some(2_451_545.0)));
+        assert_eq!(jd("1e300"), Err(StatusCode::BAD_REQUEST));
+        assert_eq!(jd("-1e300"), Err(StatusCode::BAD_REQUEST));
+        assert_eq!(jd("NaN"), Err(StatusCode::UNPROCESSABLE_ENTITY));
+    }
 }

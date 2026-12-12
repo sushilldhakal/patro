@@ -114,7 +114,8 @@ export function wrap360(degrees: number): number {
   return r < 0 ? r + 360 : r;
 }
 
-function pyMod(x: number, m: number): number {
+/** Python's float `%`: the result takes the divisor's sign. */
+export function pyMod(x: number, m: number): number {
   const r = x % m;
   if (r === 0) return 0;
   return (m < 0) !== (r < 0) ? r + m : r;

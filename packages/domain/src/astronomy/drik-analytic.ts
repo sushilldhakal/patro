@@ -256,9 +256,12 @@ function longitudesAt(jdUt: number, bodies = 8): number[] {
 const SPEED_DELTA = 0.05;
 
 /** Our own Drik, with no data: any date, approximate. The last resort. */
+/** The span the series was fitted over (3000 BCE to 3000 CE, Julian Days UT); outside it the answer is the server's. */
+export const DRIK_ANALYTIC_SPAN: readonly [number, number] = [625_673.5, 2_816_787.5];
+
 export const drikAnalyticSource: PositionSource = {
   positionsAt(jdUt: number, bodies = 8, speeds = true): SiddhantaPositions | null {
-    if (!Number.isFinite(jdUt)) return null;
+    if (!(jdUt >= DRIK_ANALYTIC_SPAN[0] && jdUt <= DRIK_ANALYTIC_SPAN[1])) return null;
     const longitude = longitudesAt(jdUt, bodies);
     const before = speeds ? longitudesAt(jdUt - SPEED_DELTA, bodies) : longitude;
     const after = speeds ? longitudesAt(jdUt + SPEED_DELTA, bodies) : longitude;

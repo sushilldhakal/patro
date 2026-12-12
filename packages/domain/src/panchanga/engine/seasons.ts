@@ -5,13 +5,13 @@ import { bsDateOf, isoFromJdn, localJdn } from "../../astronomy/lunar-month";
 import type { Sky } from "../../astronomy/sky";
 import type { AyanaBoundary, SolarCrossing, SolarCrossingWithVedic, TropicalSeasonBoundary, TropicalSeasonsResponse } from "../../api-types";
 import { tropicalSun } from "./blocks";
+import { pyMod } from "./py";
 
 const SUN_DEG_PER_DAY = 360 / 365.2422;
 const VASANTA = 330;
 const UTTARAYANA = 270;
 const DAKSHINAYANA = 90;
 
-const pyMod = (a: number, b: number) => ((a % b) + b) % b;
 const signedDiff = (deg: number) => pyMod(pyMod(deg, 360) + 540, 360) - 180;
 
 /** Sixteen Newton steps at the mean solar speed. */
