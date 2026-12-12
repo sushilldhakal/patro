@@ -3,6 +3,9 @@
  * kept on the device and, once signed in, on the account. Each app passes how it stores the list
  * (localStorage, the device store).
  */
+// React Compiler would lift `() => ids` out of createWatchlist to module scope, where `ids` does not exist.
+"use no memo";
+
 import { useEffect, useSyncExternalStore } from "react";
 import { authFetch } from "@vedic-patro/api-client";
 
