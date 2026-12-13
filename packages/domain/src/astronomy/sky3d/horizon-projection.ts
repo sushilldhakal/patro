@@ -72,18 +72,30 @@ vec4 horizonClipPosition(vec4 mvPosition) {
      is behind the observer opens out and fills the frame however wide the lens
      is opened — which is why there is never a disc of sky in a black rectangle
      and never a dark wedge down the sides. It is what Stellarium draws. */
-  if (theta > 3.0543) {
-    return vec4(2.0, 2.0, 2.0, 1.0);
-  }
-  float rEq = 2.0 * tan(theta * 0.5);
   float maxR = 2.0 * tan(max(halfFov, 1e-4) * 0.5);
-  vec2 dir = rxy > 1e-8 ? p.xy / rxy : vec2(0.0);
-  vec2 film = dir * rEq;
   float aspect = max(uHorizonAspect, 1e-4);
   /* Whichever axis is shorter gets divisor 1 — that is the one the field is
      quoted against; the longer axis is stretched by the ratio and shows more. */
   float sx = max(aspect, 1.0);
   float sy = max(1.0 / aspect, 1.0);
+#ifdef HORIZON_LINE_CULL
+  /* A line vertex well past the frame's corner is dropped, not projected.
+     Out there 2·tan(θ/2) runs away, so a two-degree grid segment whose far end
+     sits behind the observer lands as a straight chord across the whole
+     screen (the stray lines). z far past the far plane clips the segment
+     right at its visible end. The 20° margin keeps every segment that touches
+     the frame whole, so lines still run off the edge. */
+  float cornerTheta = 2.0 * atan(maxR * length(vec2(sx, sy)) * 0.5);
+  if (theta > min(cornerTheta + 0.35, 3.0543)) {
+    return vec4(0.0, 0.0, 1.0e5, 1.0);
+  }
+#endif
+  if (theta > 3.0543) {
+    return vec4(2.0, 2.0, 2.0, 1.0);
+  }
+  float rEq = 2.0 * tan(theta * 0.5);
+  vec2 dir = rxy > 1e-8 ? p.xy / rxy : vec2(0.0);
+  vec2 film = dir * rEq;
   float x = film.x / (maxR * sx);
   float y = film.y / (maxR * sy);
   float zEye = -length(p);
@@ -135,7 +147,7 @@ const SPRITE_GL_POSITION = /* glsl */ `
 `;
 
 /** Bump when the injected GLSL changes so already-patched materials recompile. */
-const HORIZON_FISHEYE_VERSION = 6;
+const HORIZON_FISHEYE_VERSION = 7;
 
 /**
  * Patch a material so its vertices go through {@link CLIP_GLSL} when
@@ -148,6 +160,9 @@ export function injectHorizonFisheye(
 ): void {
   if (material.userData.horizonFisheye === HORIZON_FISHEYE_VERSION) return;
   material.userData.horizonFisheye = HORIZON_FISHEYE_VERSION;
+  /* Lines get the cull; filled meshes (sky tiles, ground) keep every vertex so
+     no triangle loses its on-screen part. */
+  const isLine = material.type.startsWith("Line") || material.userData.horizonLine === true;
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     prev?.(shader, renderer);
@@ -155,7 +170,7 @@ export function injectHorizonFisheye(
     shader.uniforms.uHorizonAspect = uniforms.uHorizonAspect;
     shader.uniforms.uHorizonStereo = uniforms.uHorizonStereo;
     if (!shader.vertexShader.includes("horizonClipPosition")) {
-      shader.vertexShader = `${CLIP_GLSL}\n${shader.vertexShader}`;
+      shader.vertexShader = `${isLine ? "#define HORIZON_LINE_CULL\n" : ""}${CLIP_GLSL}\n${shader.vertexShader}`;
     }
     if (shader.vertexShader.includes("mvPosition.xy += rotatedPosition")) {
       shader.vertexShader = shader.vertexShader.replace(
@@ -182,7 +197,7 @@ export function injectHorizonFisheye(
   };
   const prevKey = material.customProgramCacheKey;
   material.customProgramCacheKey = () =>
-    `${prevKey.call(material)}|horizon-stereographic-v${HORIZON_FISHEYE_VERSION}`;
+    `${prevKey.call(material)}|horizon-stereographic-v${HORIZON_FISHEYE_VERSION}${isLine ? "-line" : ""}`;
   material.needsUpdate = true;
 }
 
@@ -192,7 +207,11 @@ export function injectHorizonFisheyeIn(root: THREE.Object3D, uniforms: HorizonFi
     const raw = mesh.material;
     if (!raw) return;
     const list = Array.isArray(raw) ? raw : [raw];
-    for (const mat of list) injectHorizonFisheye(mat, uniforms);
+    const isLine = (obj as THREE.Line).isLine === true;
+    for (const mat of list) {
+      if (isLine) mat.userData.horizonLine = true;
+      injectHorizonFisheye(mat, uniforms);
+    }
     mesh.frustumCulled = false;
   });
 }

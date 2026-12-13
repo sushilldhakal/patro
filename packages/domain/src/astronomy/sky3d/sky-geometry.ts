@@ -336,17 +336,30 @@ export function buildAlmucantarPairs(stepMin: number): HorizonPoint[] {
   return pairs;
 }
 
-/** The verticals — meridians from pole to pole — at one spacing. */
+/**
+ * How far a vertical of this spacing runs towards either pole, degrees: one
+ * step short of it, where an almucantar of the same tier closes it off.
+ *
+ * Stellarium stops its minor meridians at a polar ring the same way; run all
+ * the way in, 24 of them meet in a solid fan around the zenith and the nadir.
+ * Only the cardinal verticals ({@link CARDINAL_VERTICALS}) reach the poles.
+ */
+export function verticalCapDeg(stepMin: number): number {
+  return 90 - stepMin * ARCMIN;
+}
+
+/** The verticals — meridians from pole to pole, stopped at {@link verticalCapDeg} — at one spacing. */
 export function buildVerticalPairs(stepMin: number): HorizonPoint[] {
   const verticalSteps = stepMin <= 60 ? 180 : 72;
+  const cap = verticalCapDeg(stepMin);
   const pairs: HorizonPoint[] = [];
   for (let azMin = 0; azMin < 21600; azMin += stepMin) {
     if (isCardinalAz(azMin)) continue;
     const az = azMin * ARCMIN;
     for (let i = 0; i < verticalSteps; i += 1) {
       pairs.push(
-        { alt: -90 + (i / verticalSteps) * 180, az },
-        { alt: -90 + ((i + 1) / verticalSteps) * 180, az },
+        { alt: -cap + (i / verticalSteps) * 2 * cap, az },
+        { alt: -cap + ((i + 1) / verticalSteps) * 2 * cap, az },
       );
     }
   }
