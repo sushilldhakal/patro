@@ -18,7 +18,8 @@ import { FactIcon } from "@vedic-patro/ui/kit/weather";
 import { Sheet, Text as UiText } from "@vedic-patro/ui";
 import { stripToneFill } from "@vedic-patro/design-tokens/classes/strip-tones";
 import {
-  bandWhen,
+  bandDetail,
+  bandLength,
   buildStripRows,
   DAY_W,
   GHATI_W,
@@ -34,6 +35,7 @@ import {
   stripSkyEvents,
   textWidth,
   type Band,
+  type BandDetail,
   type StripDay,
   type StripMode,
   type StripReadyDay,
@@ -388,20 +390,47 @@ export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsed
           </View>
         </Animated.View>
       ) : null}
-      <Sheet open={picked != null} onClose={() => setPicked(null)} title={picked?.title ?? ""} closeLabel={t("common.close")} maxHeightPercent={40}>
-        {picked ? <BandWhen when={bandWhen(picked, ready.map((r) => r.day), lang)} /> : null}
+      <Sheet open={picked != null} onClose={() => setPicked(null)} title={picked?.row?.label ?? picked?.title ?? ""} closeLabel={t("common.close")} maxHeightPercent={70}>
+        {picked ? <BandInfo d={bandDetail(picked, ready.map((r) => r.day), lang)} /> : null}
       </Sheet>
     </View>
   );
 });
 
-/** A tapped band's two edges, one under the other. A missing edge (began before / runs past the strip) shows "…". */
-function BandWhen({ when }: { when: { start?: string; end?: string } }) {
+/** A tapped band: its full name and शुभ/अशुभ, when it starts and ends, how long it lasts, and what it is. */
+function BandInfo({ d }: { d: BandDetail }) {
+  const { t, digits } = useLocale();
+  const lasts = d.minutes == null ? null : bandLength(d.minutes, t, digits);
+  const edge = (label: string, e: BandDetail["start"], missing: string) => (
+    <View className={wc.bandEdge}>
+      <UiText className={wc.bandEdgeLabel}>{label}</UiText>
+      <UiText className={wc.bandEdgeClock}>{e?.clock ?? "—"}</UiText>
+      <UiText className={wc.bandEdgeDate}>{e ? e.date : missing}</UiText>
+    </View>
+  );
   return (
-    <View className="gap-1 pb-4">
-      <UiText className="text-base font-semibold text-foreground">{when.start ?? "…"}</UiText>
-      <UiText className="text-base font-semibold text-muted-foreground">↓</UiText>
-      <UiText className="text-base font-semibold text-foreground">{when.end ?? "…"}</UiText>
+    <View className={wc.bandSheet}>
+      <View className={wc.bandHead}>
+        <UiText className={wc.bandName}>{d.lord ? t("panchanga.day_cycle.hora_of", { name: d.lord }) : d.name}</UiText>
+        {d.tone ? (
+          <View className={`${wc.bandPill} ${d.tone === "good" ? wc.bandPillGood : wc.bandPillBad}`}>
+            <UiText className={`${wc.bandPillText} ${d.tone === "good" ? wc.bandPillTextGood : wc.bandPillTextBad}`}>
+              {t(d.tone === "good" ? "panchanga.day_cycle.good" : "panchanga.day_cycle.bad")}
+            </UiText>
+          </View>
+        ) : null}
+      </View>
+      <View className={wc.bandTimes}>
+        {edge(t("panchanga.day_cycle.starts"), d.start, t("panchanga.day_cycle.before_view"))}
+        <View className={wc.bandEdgeDivider} />
+        {edge(t("panchanga.day_cycle.ends"), d.end, t("panchanga.day_cycle.after_view"))}
+      </View>
+      {lasts ? <UiText className={wc.bandLasts}>{`${t("panchanga.day_cycle.lasts")} · ${lasts}`}</UiText> : null}
+      {d.about.length ? (
+        <View className={wc.bandAbout}>
+          {d.about.map((k) => <UiText key={k} className={wc.bandAboutText}>{t(k)}</UiText>)}
+        </View>
+      ) : null}
     </View>
   );
 }

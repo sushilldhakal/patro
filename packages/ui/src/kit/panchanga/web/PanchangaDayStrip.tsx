@@ -5,7 +5,8 @@ import { weatherClasses as wc } from "@vedic-patro/design-tokens/classes/weather
 import { formatBsDate } from "@vedic-patro/domain/calendar/bs-date-format";
 import { formatClockNepali } from "@vedic-patro/domain/panchanga/panchanga-format";
 import {
-  bandWhen,
+  bandDetail,
+  bandLength,
   buildStripRows,
   DAY_W,
   GHATI_W,
@@ -20,6 +21,7 @@ import {
   stripNow,
   stripSkyEvents,
   type Band,
+  type BandDetail,
   type StripDay,
   type StripMode,
   type StripReadyDay,
@@ -214,20 +216,45 @@ export function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin, isDark = f
           ))}
         </div>
       </div>
-      <Sheet open={picked != null} onClose={() => setPicked(null)} title={picked?.title ?? ""} closeLabel={t("common.close")} maxHeightPercent={40}>
-        {picked ? <BandWhen when={bandWhen(picked, ready.map((r) => r.day), lang)} /> : null}
+      <Sheet open={picked != null} onClose={() => setPicked(null)} title={picked?.row?.label ?? picked?.title ?? ""} closeLabel={t("common.close")} maxHeightPercent={70}>
+        {picked ? <BandInfo d={bandDetail(picked, ready.map((r) => r.day), lang)} /> : null}
       </Sheet>
     </div>
   );
 }
 
-/** A tapped band's two edges, one under the other. A missing edge (began before / runs past the strip) shows "…". */
-function BandWhen({ when }: { when: { start?: string; end?: string } }) {
+/** A tapped band: its full name and शुभ/अशुभ, when it starts and ends, how long it lasts, and what it is. */
+function BandInfo({ d }: { d: BandDetail }) {
+  const { t, digits } = useLocale();
+  const good = d.tone === "good";
+  const edge = (label: string, e: BandDetail["start"], missing: string) => (
+    <div className={`flex flex-col ${wc.bandEdge}`}>
+      <span className={wc.bandEdgeLabel}>{label}</span>
+      <span className={wc.bandEdgeClock}>{e?.clock ?? "—"}</span>
+      <span className={wc.bandEdgeDate}>{e ? e.date : missing}</span>
+    </div>
+  );
   return (
-    <div className="flex flex-col gap-1 pb-4 text-base font-semibold text-foreground">
-      <span>{when.start ?? "…"}</span>
-      <span className="text-muted-foreground">↓</span>
-      <span>{when.end ?? "…"}</span>
+    <div className={`flex flex-col ${wc.bandSheet}`}>
+      <div className={`flex ${wc.bandHead}`}>
+        <span className={wc.bandName}>{d.lord ? t("panchanga.day_cycle.hora_of", { name: d.lord }) : d.name}</span>
+        {d.tone ? (
+          <span className={`${wc.bandPill} ${good ? wc.bandPillGood : wc.bandPillBad} ${wc.bandPillText} ${good ? wc.bandPillTextGood : wc.bandPillTextBad}`}>
+            {t(good ? "panchanga.day_cycle.good" : "panchanga.day_cycle.bad")}
+          </span>
+        ) : null}
+      </div>
+      <div className={`flex ${wc.bandTimes}`}>
+        {edge(t("panchanga.day_cycle.starts"), d.start, t("panchanga.day_cycle.before_view"))}
+        <div className={wc.bandEdgeDivider} />
+        {edge(t("panchanga.day_cycle.ends"), d.end, t("panchanga.day_cycle.after_view"))}
+      </div>
+      {d.minutes != null ? <span className={wc.bandLasts}>{`${t("panchanga.day_cycle.lasts")} · ${bandLength(d.minutes, t, digits)}`}</span> : null}
+      {d.about.length ? (
+        <div className={`flex flex-col ${wc.bandAbout}`}>
+          {d.about.map((k) => <p key={k} className={`m-0 ${wc.bandAboutText}`}>{t(k)}</p>)}
+        </div>
+      ) : null}
     </div>
   );
 }

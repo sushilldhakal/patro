@@ -855,6 +855,70 @@ export const strings = {
     ne: "पूर्ण पञ्चाङ्ग रेखा · सूर्योदयदेखि सूर्योदय",
     en: "Full almanac timeline · sunrise to sunrise",
   },
+  "panchanga.day_cycle.starts": { ne: "सुरु", en: "Starts" },
+  "panchanga.day_cycle.ends": { ne: "अन्त्य", en: "Ends" },
+  "panchanga.day_cycle.lasts": { ne: "अवधि", en: "Lasts" },
+  "panchanga.day_cycle.minutes": { ne: "{{m}} मिनेट", en: "{{m}} min" },
+  "panchanga.day_cycle.hours_minutes": { ne: "{{h}} घण्टा {{m}} मिनेट", en: "{{h}} h {{m}} min" },
+  "panchanga.day_cycle.before_view": { ne: "यो चित्रभन्दा अघि", en: "Before this chart" },
+  "panchanga.day_cycle.after_view": { ne: "यो चित्रभन्दा पछि", en: "After this chart" },
+  "panchanga.day_cycle.hora_of": { ne: "{{name}}को होरा", en: "Hora of {{name}}" },
+  "panchanga.day_cycle.about.ashubha": {
+    ne: "पञ्चाङ्गअनुसार अशुभ मानिएको समय। यस बेला विवाह, गृहप्रवेश, यात्रा जस्ता शुभ काम सुरु नगर्ने चलन छ।",
+    en: "A stretch the almanac counts as inauspicious. Weddings, house-warmings, journeys and other good work are not begun in it.",
+  },
+  "panchanga.day_cycle.about.shubha": {
+    ne: "पञ्चाङ्गअनुसार शुभ मानिएको समय, महत्त्वपूर्ण काम सुरु गर्न उपयुक्त।",
+    en: "A stretch the almanac counts as auspicious, good for beginning important work.",
+  },
+  "panchanga.day_cycle.about.rahu_kalam": {
+    ne: "सूर्योदयदेखि सूर्यास्तसम्मको दिनलाई आठ भाग गर्दा वारअनुसार राहुको पर्ने भाग। नयाँ काम, यात्रा र किनमेल यस बेला सुरु नगर्ने चलन छ।",
+    en: "Daylight cut into eight parts: the part that falls to Rahu on this weekday. New work, journeys and purchases are not begun in it.",
+  },
+  "panchanga.day_cycle.about.yamaganda": {
+    ne: "दिनका आठ भागमध्ये वारअनुसार यमगण्डको भाग। शुभ काम र यात्राका लागि त्याज्य मानिन्छ।",
+    en: "Of daylight's eight parts, the one that falls to Yamaganda on this weekday. Avoided for good work and journeys.",
+  },
+  "panchanga.day_cycle.about.gulika": {
+    ne: "दिनका आठ भागमध्ये शनिपुत्र गुलिकको भाग। शुभ काम सुरु गर्न त्याज्य मानिन्छ।",
+    en: "Of daylight's eight parts, the one ruled by Gulika, Saturn's son. Avoided for beginning good work.",
+  },
+  "panchanga.day_cycle.about.dur_muhurtam": {
+    ne: "दिनका १५ मुहूर्तमध्ये वारअनुसार अशुभ पर्ने मुहूर्त (करिब ४८ मिनेट)। शुभ काम यस बेला नगर्ने चलन छ।",
+    en: "Of the day's 15 muhurtas, the one (about 48 minutes) that is inauspicious on this weekday. Good work is kept out of it.",
+  },
+  "panchanga.day_cycle.about.varjyam": {
+    ne: "चन्द्रमा रहेको नक्षत्रको निश्चित भागमा पर्ने करिब ४ घडीको त्याज्य समय।",
+    en: "About four ghatis, at a set point within the Moon's nakshatra, that are to be avoided.",
+  },
+  "panchanga.day_cycle.about.amrit_kalam": {
+    ne: "चन्द्रमा रहेको नक्षत्रको निश्चित भागमा पर्ने करिब ४ घडीको अमृत (शुभ) समय।",
+    en: "About four ghatis, at a set point within the Moon's nakshatra, that are nectar-like and auspicious.",
+  },
+  "panchanga.day_cycle.about.bhadra": {
+    ne: "विष्टि करण चलेको समय। भद्रामा शुभ काम सुरु नगर्ने चलन छ।",
+    en: "While the Vishti karana runs. Good work is not begun in Bhadra.",
+  },
+  "panchanga.day_cycle.about.vidaal_yoga": {
+    ne: "सूर्य र चन्द्रमाको नक्षत्र गन्दा बन्ने अशुभ योग। यात्रा र शुभ काममा त्याज्य।",
+    en: "An inauspicious yoga found by counting the Sun's and the Moon's nakshatras. Avoided for journeys and good work.",
+  },
+  "panchanga.day_cycle.about.aadal_yoga": {
+    ne: "सूर्य र चन्द्रमाको नक्षत्र गन्दा बन्ने अशुभ योग। यात्रा र शुभ काममा त्याज्य।",
+    en: "An inauspicious yoga found by counting the Sun's and the Moon's nakshatras. Avoided for journeys and good work.",
+  },
+  "panchanga.day_cycle.about.ganda_moola": {
+    ne: "नक्षत्र र राशि एकैसाथ सकिने जोर्नी (रेवती–अश्विनी, आश्लेषा–मघा, ज्येष्ठा–मूल)। यस बेला जन्मेमा शान्ति गर्ने चलन छ।",
+    en: "The junctions where a nakshatra and a rashi end together (Revati–Ashwini, Ashlesha–Magha, Jyeshtha–Mula). A birth in it is followed by a shanti.",
+  },
+  "panchanga.day_cycle.about.abhijit": {
+    ne: "मध्याह्नमा पर्ने आठौँ मुहूर्त। धेरैजसो काम सुरु गर्न शुभ मानिन्छ, तर बुधबार यसलाई लिइँदैन।",
+    en: "The eighth muhurta, at midday. Good for beginning most work, though not taken on a Wednesday.",
+  },
+  "panchanga.day_cycle.about.sarvartha_siddhi": {
+    ne: "निश्चित वार र नक्षत्र मिल्दा बन्ने योग, सबै काम सिद्ध गराउने मानिन्छ।",
+    en: "A yoga formed when a set weekday meets a set nakshatra, said to make every undertaking succeed.",
+  },
   "panchanga.day_cycle.chart_aria": { ne: "पूर्ण दिन पञ्चाङ्ग चित्र", en: "Full almanac day chart" },
   "panchanga.wheel.eyebrow": { ne: "पञ्चाङ्ग चक्र", en: "Nepali Patro · Almanac Wheel" },
   "panchanga.wheel.title": { ne: "ग्रह–नक्षत्र · तिथि–करण चक्र", en: "Graha–Nakshatra · Tithi–Karana wheel" },
