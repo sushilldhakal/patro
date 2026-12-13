@@ -469,5 +469,3 @@ function Label({ label }: { label: SceneLabel }) {
     </span>
   );
 }
-
-export default TwoSystemsStudy;

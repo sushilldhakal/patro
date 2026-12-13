@@ -851,7 +851,6 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
     </div>
   );
 
-
   const navButton = (dir: "prev" | "next") => {
     const topic = dir === "prev" ? prev : next;
     if (!topic) return null;
@@ -1708,8 +1707,6 @@ const Label = memo(function Label({
     </span>
   );
 });
-
-export default DayPlaygroundStudy;
 
 /* A plain block, not a flex column. `edScrub` carries `flex-1`, and a flex
    item in a column gets `min-height: auto` — the automatic minimum size,

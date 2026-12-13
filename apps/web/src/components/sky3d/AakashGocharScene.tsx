@@ -175,8 +175,8 @@ import { loadNebulaTexture, starGlowDeg, vedicStarSize, type NebulaLoadState } f
 export { type ScreenLabel } from "@vedic-patro/domain/astronomy/sky3d/scene-builders";
 
 /** Same wheel as Learn — radii come from {@link EclipticWheel}. */
-export const RASHI_INNER = BELT_INNER;
-export const RASHI_OUTER = BELT_OUTER;
+const RASHI_INNER = BELT_INNER;
+const RASHI_OUTER = BELT_OUTER;
 /**
  * Month names sit in the inner half of each राशि cell, rashi names in the outer.
  *
@@ -334,9 +334,6 @@ const OUTER_PLANET_DOME_RADIUS: Record<OuterPlanetKey, number> = {
 
 export type { SkyMode };
 
-/** What the camera is looking at. `earth` means the Earth itself / the observer. */
-export type FocusKey = GrahaKey | "earth";
-
 /** Mutable, ref-held simulation clock — advanced in `useFrame`, never in state. */
 export type SimState = {
   /** Simulated instant, ms since epoch. */
@@ -363,7 +360,7 @@ export type ViewState = {
   roll?: number;
 };
 
-export type EclipseState = {
+type EclipseState = {
   kind: "solar" | "lunar";
   /** 0–1. Lunar: up to 0.35 penumbral only, 1 at totality. Solar: 0.75 and up once the shadow axis meets the Earth. */
   mag: number;
@@ -694,7 +691,6 @@ const HIPS_BLEND_END_FOV = 30;
  * the app (see `AakashGocharSky.tsx`) flash back in on every such zoom.
  */
 const nebulaLoadingManager = new THREE.LoadingManager();
-
 
 /* Scratch for the HiPS tile-visibility test, same reasoning: the camera's
    forward direction, then that same vector re-expressed in the tiles' own
@@ -4982,8 +4978,6 @@ function ShellLine({
   }, [object, attach]);
   return <primitive object={object} />;
 }
-
-export default AakashGocharScene;
 
 /** The sky-tile debug switches `__hipsDebug` sets from the browser console. */
 interface HipsDebugControls {

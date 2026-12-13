@@ -19,13 +19,11 @@ export {
   EVENT_REPEATS,
   createEvent,
   deleteEvent,
-  isGuestEvent,
   listEvents,
   updateEvent,
   uploadGuestEvents,
   type CalendarEvent,
   type CalendarEventInput,
-  type EventKind,
   type EventPriority,
   type EventRepeat,
 } from "@vedic-patro/api-client";

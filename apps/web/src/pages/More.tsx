@@ -88,5 +88,3 @@ export function More() {
     </PageShell>
   );
 }
-
-export default More;

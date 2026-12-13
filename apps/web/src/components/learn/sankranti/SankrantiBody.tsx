@@ -56,7 +56,6 @@ const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/Sp
 const noopSubscribe = () => () => {};
 const MIN = 60000;
 
-
 /** What the shared kit hands a page's lesson controls. */
 export type LessonKit = {
   simRef: SimRef;
@@ -321,10 +320,10 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
   );
 }
 
-export type SimRef = { current: ReturnType<typeof newSphereSim> };
+type SimRef = { current: ReturnType<typeof newSphereSim> };
 type SkRef = { current: SankState };
 type D = (v: string | number) => string;
-export type Base = { pick: Pick; digits: D; ne: boolean };
+type Base = { pick: Pick; digits: D; ne: boolean };
 
 /* ── The sankranti page's lessons ──────────────────────────────────── */
 
@@ -406,7 +405,6 @@ export function SankControls({ stage, k }: { stage: number; k: LessonKit }) {
   };
   return controls[stage] ?? null;
 }
-
 
 /** Lesson 9: the Sun's two longitudes at the Makara ingress. */
 function MakaraLongitudes({ simRef, skRef, pick, digits }: Base & { simRef: SimRef; skRef: SkRef }) {

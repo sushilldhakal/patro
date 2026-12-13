@@ -1,10 +1,8 @@
-import { useColorScheme } from "nativewind";
 import { G, Path } from "react-native-svg";
 import { View } from "react-native";
 import { useGrahaStatusBadges, useGrahaStatusLabels } from "@vedic-patro/features/graha";
 import { showAsta, showVakri } from "@vedic-patro/domain/jyotish/graha-status";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { mobileRoles } from "@vedic-patro/design-tokens";
 import { grahaClasses } from "@vedic-patro/design-tokens/classes/graha-classes";
 import { Icon, Text } from "@vedic-patro/ui";
 import { flameIcon, rotateCcwIcon } from "../icons";
@@ -30,7 +28,7 @@ export function GrahaStatusBadges({ planetKey, isRetrograde, isCombust, classNam
   );
 }
 
-export type GrahaStatusMarksProps = {
+type GrahaStatusMarksProps = {
   planetKey?: string;
   isRetrograde?: boolean;
   isCombust?: boolean;

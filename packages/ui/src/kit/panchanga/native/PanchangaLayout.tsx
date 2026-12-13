@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { useColorScheme } from "nativewind";
 import { Text } from "@vedic-patro/ui";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { mobileRoles, withAlpha } from "@vedic-patro/design-tokens";
+import { withAlpha } from "@vedic-patro/design-tokens";
 import { patroNavataraToneBg } from "@vedic-patro/design-tokens/classes/patro-classes";
 import { panchangaPageClasses } from "@vedic-patro/design-tokens/classes/panchanga-page-classes";
 
@@ -30,7 +29,7 @@ function currentCardStyle(accent: string, on: boolean | undefined) {
   return { borderWidth: 2, borderColor: accent };
 }
 
-export { panchangaCardBase, panchangaCardGrid, panchangaSectionNote };
+export { panchangaCardGrid, panchangaSectionNote };
 
 /** Paired label|value columns — always on native (phones fit compact 2×2 rows). */
 export function usePanchangaLayoutWide(): boolean {

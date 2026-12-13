@@ -372,7 +372,7 @@ export type KundaliProfilePickerProps = {
 
 /** Planet glyph. The kit cannot import the app icon. */
 export type GrahaSlot = (props: { graha: string; size?: number }) => ReactNode;
-export type RashiSlot = (props: { number: number; name?: string; size?: number }) => ReactNode;
+type RashiSlot = (props: { number: number; name?: string; size?: number }) => ReactNode;
 
 export type VimshopakaCardProps = { data: VimshopakaData; renderGraha: GrahaSlot };
 
@@ -397,7 +397,7 @@ export type BhavaBalaCardProps = {
   }) => ReactNode;
 };
 
-export type D1MarkArgs = {
+type D1MarkArgs = {
   planetKey: string;
   isRetrograde: boolean | undefined;
   isCombust: boolean | undefined;
@@ -422,7 +422,7 @@ export type D1ChartProps = {
 
 export type VastuCenter = { cx: number; cy: number };
 
-export type VastuInk = { text: string; background: string };
+type VastuInk = { text: string; background: string };
 
 export type VastuMarks = { good: string; bad: string };
 
@@ -456,7 +456,7 @@ export type HouseSketchProps = {
   size?: number;
 };
 
-export type PlotSelectArgs = {
+type PlotSelectArgs = {
   value: string;
   label: string;
   options: { value: string; label: string }[];
@@ -540,7 +540,7 @@ export type DashaSystemPanelProps = {
  * without importing React Native: this contract is shared with the website. `relativeTo` is the app's
  * scroller's inner view (a native ref, or an old numeric node handle).
  */
-export interface MeasurableNode {
+interface MeasurableNode {
   measureLayout(relativeTo: object | number, onSuccess: (x: number, y: number) => void, onFail?: () => void): void;
 }
 
@@ -567,7 +567,7 @@ export type KundaliSectionNavProps = {
   renderIcon?: (name: KundaliNavIcon) => ReactNode;
 };
 
-export type KundaliSidebarLinkArgs = {
+type KundaliSidebarLinkArgs = {
   hash: string;
   label: string;
   active: boolean;

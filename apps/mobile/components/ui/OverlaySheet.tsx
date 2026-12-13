@@ -81,4 +81,3 @@ export function SheetSection({
   );
 }
 
-export default OverlaySheet;

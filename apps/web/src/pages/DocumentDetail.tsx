@@ -300,5 +300,3 @@ export function DocumentDetail() {
     </PageShell>
   );
 }
-
-export default DocumentDetail;

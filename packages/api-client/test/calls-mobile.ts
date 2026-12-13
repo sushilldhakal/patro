@@ -8,7 +8,8 @@ import { setCalculationSystem } from "@vedic-patro/domain/calendar/calculation-s
 setCalculationSystem("surya_siddhanta");
 const L: (LocationParams | undefined)[] = [undefined, { city_id: 1283240, timezone: "Asia/Kathmandu" }, { lat: 27.7, lon: 85.3, timezone: "Asia/Kathmandu" }, { city: "Pokhara", lat: 28.2, lon: 83.98 }];
 const moment: InstantQuery = { inputEra: "bs", year: 2050, month: 5, day: 12, clock: "06:30" };
-const a = api;
+import * as pkg from "@vedic-patro/api-client";
+const a = { ...pkg, ...api };
 export const calls: [string, () => unknown][] = [];
 const add = (n: string, f: () => unknown) => calls.push([n, f]);
 L.forEach((loc, i) => {
@@ -62,7 +63,7 @@ add("fetchPatroCapabilities", () => a.fetchPatroCapabilities());
 
 // ─── Documents ───────────────────────────────────────────────────────────────
 import * as docs from "@/lib/documents/api";
-const d = docs;
+const d = { ...pkg, ...docs };
 add("fetchDocuments", () => d.fetchDocuments());
 add("fetchDocumentDetail", () => d.fetchDocumentDetail("hanuman chalisa"));
 add("fetchDocumentChapter", () => d.fetchDocumentChapter("bhagavad-gita", 3));
@@ -71,7 +72,7 @@ add("fetchVedaDaily", () => d.fetchVedaDaily("2026-10-10"));
 
 // ─── Auth and profiles (method and body are part of the record) ──────────────
 import * as auth from "@/lib/auth/client";
-const au = auth;
+const au = { ...pkg, ...auth };
 add("apiSignup", () => au.apiSignup("a@b.np", "pw123456"));
 add("apiLogin", () => au.apiLogin("a@b.np", "pw123456"));
 add("apiGoogle", () => au.apiGoogle("google-id-token"));

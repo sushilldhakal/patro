@@ -6,7 +6,7 @@ import { loadCalculationSystemPreference } from "@/lib/calculation-system-storag
 import { notifStore } from "./store";
 import { syncNotifications } from "./sync";
 
-export const NOTIFICATION_REFRESH_TASK = "vedicpatro-notification-refresh";
+const NOTIFICATION_REFRESH_TASK = "vedicpatro-notification-refresh";
 /** Longest a background refresh may run before the task reports back. */
 const BACKGROUND_SYNC_BUDGET_MS = 25_000;
 
@@ -44,16 +44,5 @@ export async function registerNotificationRefreshTask(): Promise<void> {
     await BackgroundTask.registerTaskAsync(NOTIFICATION_REFRESH_TASK, { minimumInterval: 12 * 60 });
   } catch {
     /* background tasks unavailable (simulator / restricted) — foreground sync still runs */
-  }
-}
-
-export async function unregisterNotificationRefreshTask(): Promise<void> {
-  if (Platform.OS === "web") return;
-  try {
-    if (await TaskManager.isTaskRegisteredAsync(NOTIFICATION_REFRESH_TASK)) {
-      await BackgroundTask.unregisterTaskAsync(NOTIFICATION_REFRESH_TASK);
-    }
-  } catch {
-    /* nothing to do */
   }
 }

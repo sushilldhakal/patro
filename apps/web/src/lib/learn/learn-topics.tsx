@@ -17,20 +17,11 @@ import { useLocale } from "@/i18n/locale";
 import { tmChapter, tmChapterNav, tmChapterNavLabel, tmChapterTitle } from "@/lib/learn-classes";
 import { DATA_ARTICLES } from "@vedic-patro/domain/learn/articles/index";
 import {
-  adjacentTopicMetas,
-  LEARN_CATEGORIES,
   LEARN_TOPIC_METAS,
-  type LearnCategory,
   type LearnTopicMeta,
 } from "./learn-topics-meta";
 
 import { tFor } from "@vedic-patro/i18n/runtime";
-export type { LearnCategory, LearnTopicMeta };
-export { LEARN_CATEGORIES, LEARN_TOPIC_METAS };
-
-export function topicsInCategory(categoryId: string): LearnTopic[] {
-  return LEARN_TOPICS.filter((t) => t.category === categoryId);
-}
 
 export interface LearnTopic extends LearnTopicMeta {
   Content: () => React.ReactNode;
@@ -145,7 +136,7 @@ function contentForSlug(slug: string): () => React.ReactNode {
   return () => null;
 }
 
-export const LEARN_TOPICS: LearnTopic[] = LEARN_TOPIC_METAS.map((meta) => ({
+const LEARN_TOPICS: LearnTopic[] = LEARN_TOPIC_METAS.map((meta) => ({
   ...meta,
   Content: contentForSlug(meta.slug),
 }));
@@ -153,14 +144,3 @@ export const LEARN_TOPICS: LearnTopic[] = LEARN_TOPIC_METAS.map((meta) => ({
 export const LEARN_TOPICS_BY_SLUG: Record<string, LearnTopic> = Object.fromEntries(
   LEARN_TOPICS.map((t) => [t.slug, t]),
 );
-
-export function adjacentTopics(slug: string): {
-  prev: LearnTopic | null;
-  next: LearnTopic | null;
-} {
-  const { prev, next } = adjacentTopicMetas(slug);
-  return {
-    prev: prev ? LEARN_TOPICS_BY_SLUG[prev.slug] ?? null : null,
-    next: next ? LEARN_TOPICS_BY_SLUG[next.slug] ?? null : null,
-  };
-}

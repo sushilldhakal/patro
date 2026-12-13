@@ -58,5 +58,3 @@ export function SaitHub() {
     </PageShell>
   );
 }
-
-export default SaitHub;

@@ -23,7 +23,7 @@ import type { SphereBook } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { bsMonthName, fmtDays, fmtNpt, rashiLabel, safe, useSnap } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 import { useThemeColors } from "@/lib/theme-context";
 import { SankControls, SankLessonScreen, type LessonKit, type SankLesson } from "./SankLessonScreen";
-import { FourEvents, MonthTimeline, PairCompare, SankrantiInfo, SeasonStrip, SystemPick, WhenControls, YearStep, type Base } from "./sank-cards";
+import { FourEvents, MonthTimeline, PairCompare, SankrantiInfo, SeasonStrip, SystemPick, WhenControls, YearStep } from "./sank-cards";
 import { Chip, Chips, ErrorNote, Read, ReadGrid, Row, Small } from "./lesson-ui";
 import { placeOf, gapText, adAt } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 

@@ -31,7 +31,7 @@ const BETWEEN: MoonPhaseKey[] = [
 const NEAR = 12.2;
 
 const dtOf = (ms: number) => ms / 86_400_000 + 2440587.5 - 2451545;
-export function elongationAt(ms: number): number {
+function elongationAt(ms: number): number {
   const dt = dtOf(ms);
   return (
     (((geocentricPointAt("moon", dt).longitude -

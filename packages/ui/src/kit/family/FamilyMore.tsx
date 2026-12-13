@@ -25,7 +25,7 @@ export function GuestName({ page }: Page) {
   return page.isGuest ? <TextField label={t("banshabali.guest_name")} hint={t("banshabali.guest_name_hint")} value={page.guestName} onChange={page.setGuestName} /> : null;
 }
 
-export function MediaItem({ item, children }: { item: FamilyMedia; children?: ReactNode }) {
+function MediaItem({ item, children }: { item: FamilyMedia; children?: ReactNode }) {
   const { t } = useLocale();
   const { Picture, open } = useFamilyPlatform();
   const url = familyMediaUrl(item.url);
@@ -44,7 +44,7 @@ export function MediaItem({ item, children }: { item: FamilyMedia; children?: Re
   );
 }
 
-export function SourceItem({ item, children }: { item: FamilySource; children?: ReactNode }) {
+function SourceItem({ item, children }: { item: FamilySource; children?: ReactNode }) {
   const { t } = useLocale();
   return (
     <Box className="flex-col gap-1 rounded-xl border border-border p-3">

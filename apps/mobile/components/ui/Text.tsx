@@ -22,7 +22,7 @@ const TEXT_VARIANTS = [
   "statValue",
 ] as const;
 
-export type TextVariant = (typeof TEXT_VARIANTS)[number];
+type TextVariant = (typeof TEXT_VARIANTS)[number];
 
 type Props = RNTextProps & { className?: string; variant?: TextVariant };
 
@@ -160,4 +160,3 @@ export function Text({ className, style, variant, ...props }: Props) {
   );
 }
 
-export default Text;

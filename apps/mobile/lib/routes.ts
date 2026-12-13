@@ -8,7 +8,7 @@ export type AppPath = Extract<Href, string>;
  * Menus, search hits, notices and saved sessions carry links as plain strings (the website shares the data).
  * An app path starts with a single "/" ("//" would be another site); anything else needs a scheme ("https:", "mailto:").
  */
-export function isAppPath(path: string): path is AppPath {
+function isAppPath(path: string): path is AppPath {
   return (path.startsWith("/") && !path.startsWith("//")) || /^[a-z][a-z0-9+.-]*:/i.test(path);
 }
 

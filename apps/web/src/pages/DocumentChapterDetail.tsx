@@ -320,5 +320,3 @@ export function DocumentChapterDetail() {
     </PageShell>
   );
 }
-
-export default DocumentChapterDetail;

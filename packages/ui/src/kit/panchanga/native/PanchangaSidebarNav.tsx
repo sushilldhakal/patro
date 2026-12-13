@@ -15,7 +15,7 @@ import { CSS_EASE_IN_OUT, DURATION, EASE_IN_OUT, useReducedMotionPref } from "@v
 import { chevronRightIcon } from "../icons";
 import type { PanchangaSidebarSectionView } from "../sidebar-types";
 
-export type { PanchangaSidebarItemView, PanchangaSidebarLinkArgs, PanchangaSidebarSectionView } from "../sidebar-types";
+export type { PanchangaSidebarSectionView } from "../sidebar-types";
 
 const MotionView = cssInterop(Animated.View, { className: "style" });
 

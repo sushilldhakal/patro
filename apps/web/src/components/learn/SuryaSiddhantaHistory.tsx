@@ -214,4 +214,3 @@ export function SuryaSiddhantaHistory() {
   );
 }
 
-export default SuryaSiddhantaHistory;

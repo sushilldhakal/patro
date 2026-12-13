@@ -36,7 +36,6 @@ import { __iconNode as ArrowLeftRightNode } from "lucide-react/dist/esm/icons/ar
 import { __iconNode as ChevronDownNode } from "lucide-react/dist/esm/icons/chevron-down";
 import { __iconNode as ClockNode } from "lucide-react/dist/esm/icons/clock";
 import { __iconNode as TrendingUpNode } from "lucide-react/dist/esm/icons/trending-up";
-import { __iconNode as SearchNode } from "lucide-react/dist/esm/icons/search";
 import {
   LucideNative,
   type LucideIconNode,
@@ -63,7 +62,6 @@ type Tab = "metals" | "forex" | "shares";
  */
 export default function MarketScreen() {
   const { t } = useLocale();
-  const colors = useThemeColors();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(
     params.tab === "forex" || params.tab === "shares" ? params.tab : "metals",
@@ -353,7 +351,6 @@ function MetalsTab() {
 function ForexTab() {
   const { t, digits } = useLocale();
   const router = useRouter();
-  const colors = useThemeColors();
   const forex = useForexRates();
   const money = useMoney();
   const [amount, setAmount] = useState("1");
@@ -581,7 +578,6 @@ const SHARES_FIRST = 30;
 function SharesTab() {
   const { t, digits } = useLocale();
   const router = useRouter();
-  const colors = useThemeColors();
   const live = useNepseLive();
   const day = useMarketDate();
   const watch = useWatchlist("share");

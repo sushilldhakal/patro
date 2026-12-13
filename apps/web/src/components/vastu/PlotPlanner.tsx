@@ -16,4 +16,3 @@ export function PlotPlanner() {
   );
 }
 
-export default PlotPlanner;

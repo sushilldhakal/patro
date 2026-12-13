@@ -12,8 +12,6 @@ import {
 
 export {
   DEFAULT_PANCHANGA_LOCATION,
-  cityToLocation,
-  coordsToLocation,
   displayLocationLabel,
   resolveLocationTimezone,
   type PanchangaLocation,

@@ -31,7 +31,6 @@ import {
   Modal,
   PanResponder,
   Pressable,
-  ScrollView,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -57,7 +56,6 @@ import {
   meshaSankrantiOnOrBefore,
   siderealLon,
   solarReading,
-  tithiName,
   SIDEREAL_MONTH,
   SIDEREAL_YEAR,
   TITHI_ARC,
@@ -539,4 +537,3 @@ function RoundButton({
   );
 }
 
-export default TwoSystemsStudy;

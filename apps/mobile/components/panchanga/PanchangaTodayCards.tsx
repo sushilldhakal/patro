@@ -86,24 +86,6 @@ function FactTiles({ rows, color }: { rows: { key: string; label: string; value:
   );
 }
 
-/** Label on the left, value on the right, a hairline between rows. */
-function FactRows({ rows }: { rows: { key: string; label: string; value: string }[] }) {
-  return (
-    <View className="px-2">
-      {rows.map((r, i) => (
-        <View key={r.key} className={i ? "flex-row items-center justify-between gap-3 border-t border-border py-2.5" : "flex-row items-center justify-between gap-3 py-2.5"}>
-          <Text className="shrink text-sm text-muted-foreground" style={nepaliTextStyle()}>
-            {r.label}
-          </Text>
-          <Text className="shrink text-right text-sm font-semibold text-foreground" style={nepaliTextStyle()}>
-            {r.value}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 function BigValue({ children }: { children: ReactNode }) {
   return (
     <Text className="text-lg font-bold text-foreground" style={nepaliTextStyle()} numberOfLines={2}>

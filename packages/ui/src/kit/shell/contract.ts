@@ -53,7 +53,7 @@ export type LanguageButtonProps = {
   className?: string;
 };
 
-export type TodayHighlightMoon = { tithiIndex: number; title: string };
+type TodayHighlightMoon = { tithiIndex: number; title: string };
 
 export type TodayHighlightCardProps = {
   selectedDay: CalendarDay | null;

@@ -159,7 +159,7 @@ const pathOf = (href: string) => href.split("?")[0];
 
 /** The hub a page belongs to: the hub page itself, or the card whose page is the longest match
  *  (so `/panchanga/surya-grahan` is jyotish's card, not under panchanga's `/panchanga`). */
-export function hubOfPath(path: string): HubId | null {
+function hubOfPath(path: string): HubId | null {
   const pathname = primaryHref(path);
   // A scrip, metal or currency opens from the market.
   if (/^\/(nepse|metals|forex)\//.test(pathname)) return "tools";

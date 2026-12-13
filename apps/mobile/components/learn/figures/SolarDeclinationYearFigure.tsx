@@ -223,4 +223,3 @@ export function SolarDeclinationYear() {
   );
 }
 
-export default SolarDeclinationYear;

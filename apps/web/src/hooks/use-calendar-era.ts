@@ -20,8 +20,3 @@ function subscribe(onStoreChange: () => void): () => void {
 export function useCalendarEra(): CalendarEra {
   return useSyncExternalStore(subscribe, readCalendarEra, () => "bs");
 }
-
-/** True when the home grid should follow Gregorian month boundaries (1–28/31). */
-export function useIsGregorianHomeCalendar(): boolean {
-  return useCalendarEra() === "ad";
-}

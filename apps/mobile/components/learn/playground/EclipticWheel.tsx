@@ -38,7 +38,7 @@ import { buildMonthRing } from "@vedic-patro/drawing/learn/ecliptic-wheel-geomet
 
 export { atLonInto, BELT_MID, NAK_MID };
 
-export { atLon, BELT_INNER, BELT_OUTER, MONTH_R, NAK_INNER, NAK_OUTER };
+export { BELT_OUTER, MONTH_R, NAK_INNER, NAK_OUTER };
 
 const COLOR = {
   grid: ECLIPTIC_GRID_COLOR,

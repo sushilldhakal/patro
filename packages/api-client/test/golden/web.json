@@ -5,9 +5,6 @@
  "searchCities#0": [
   "/api/v1/nepal/cities/search?q=kath&limit=15&country=NP&language=ne"
  ],
- "fetchTodayPanchanga#0": [
-  "/api/v1/panchanga/today?era=bs&language=ne&festivals=true&detail=true&slim=true&cv=6507"
- ],
  "fetchPanchangaDay0#0": [
   "/api/v1/panchanga/today?era=bs&language=ne&festivals=true&detail=true&slim=true&cv=6507&clock=06%3A00"
  ],
@@ -139,9 +136,6 @@
  ],
  "searchCities#1": [
   "/api/v1/nepal/cities/search?q=kath&limit=15&country=NP&language=ne"
- ],
- "fetchTodayPanchanga#1": [
-  "/api/v1/panchanga/today?era=bs&language=ne&festivals=true&detail=true&slim=true&cv=6507&city_id=1283240"
  ],
  "fetchPanchangaDay0#1": [
   "/api/v1/panchanga/today?era=bs&language=ne&festivals=true&detail=true&slim=true&cv=6507&clock=06%3A00&city_id=1283240"
@@ -275,9 +269,6 @@
  "searchCities#2": [
   "/api/v1/nepal/cities/search?q=kath&limit=15&country=NP&language=ne"
  ],
- "fetchTodayPanchanga#2": [
-  "/api/v1/panchanga/today?era=bs&language=ne&festivals=true&detail=true&slim=true&cv=6507&lat=27.7&lon=85.3&timezone=Asia%2FKathmandu"
- ],
  "fetchPanchangaDay0#2": [
   "/api/v1/panchanga/today?era=bs&language=ne&festivals=true&detail=true&slim=true&cv=6507&clock=06%3A00&lat=27.7&lon=85.3&timezone=Asia%2FKathmandu"
  ],
@@ -410,9 +401,6 @@
  "searchCities#3": [
   "/api/v1/nepal/cities/search?q=kath&limit=15&country=NP&language=ne"
  ],
- "fetchTodayPanchanga#3": [
-  "/api/v1/panchanga/today?era=bs&language=ne&festivals=true&detail=true&slim=true&cv=6507&city=Pokhara"
- ],
  "fetchPanchangaDay0#3": [
   "/api/v1/panchanga/today?era=bs&language=ne&festivals=true&detail=true&slim=true&cv=6507&clock=06%3A00&city=Pokhara"
  ],
@@ -544,9 +532,6 @@
  ],
  "searchCities#4": [
   "/api/v1/nepal/cities/search?q=kath&limit=15&country=NP&language=ne"
- ],
- "fetchTodayPanchanga#4": [
-  "/api/v1/panchanga/today?era=bs&language=ne&festivals=true&detail=true&slim=true&cv=6507&lat=28.2&lon=83.98"
  ],
  "fetchPanchangaDay0#4": [
   "/api/v1/panchanga/today?era=bs&language=ne&festivals=true&detail=true&slim=true&cv=6507&clock=06%3A00&lat=28.2&lon=83.98"

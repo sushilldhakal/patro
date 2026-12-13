@@ -1,0 +1,60 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/**/*.{mjs,js,ts}"
+      ],
+      "project": [
+        "scripts/**/*.{mjs,js,ts}"
+      ]
+    },
+    "apps/web": {
+      "entry": [
+        "src/entry-client.tsx",
+        "src/entry-server.tsx",
+        "worker/**/*.{ts,tsx,js,mjs}",
+        "scripts/**/*.{ts,mts,mjs,js}",
+        "src/lib/sky3d/timer-clock.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "worker/**/*.{ts,tsx,js,mjs}"
+      ]
+    },
+    "apps/mobile": {
+      "entry": [
+        "app/**/*.{ts,tsx}",
+        "widgets/**/*.{ts,tsx}",
+        "plugins/**/*.{js,ts}",
+        "scripts/**/*.{js,mjs,ts}",
+        "app.config.js",
+        "{components,lib,hooks,widgets}/**/*.{web,native,ios,android}.{ts,tsx}"
+      ],
+      "project": [
+        "{app,components,lib,hooks,widgets,store}/**/*.{ts,tsx}"
+      ],
+      "metro": false
+    },
+    "packages/*": {
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ]
+    },
+    "packages/api-client": {
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ],
+      "ignoreUnresolved": [
+        "^@/"
+      ]
+    }
+  },
+  "ignoreWorkspaces": [
+    "apps/api",
+    "apps/rust"
+  ],
+  "ignore": [
+    "**/generated/**"
+  ]
+}

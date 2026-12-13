@@ -2,7 +2,7 @@
 // The widget runtime has no react/compiler-runtime: React Compiler output (`_c(...)` memo caches in the
 // helper components below) throws there and the widget draws blank. Keep this file out of the compiler.
 
-import { Divider, HStack, Image, Spacer, Text, VStack } from "@expo/ui/swift-ui";
+import { HStack, Image, Spacer, Text, VStack } from "@expo/ui/swift-ui";
 import {
   background,
   clipShape,
@@ -18,7 +18,6 @@ import {
 import type { ComponentProps } from "react";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import { EMPTY_WIDGET_PROPS, type TodayWidgetProps, type WidgetAnga, type WidgetItem } from "./today-widget-props";
-
 
 /** An SF Symbol name (type only; erased before the widget runtime sees the code). */
 type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;

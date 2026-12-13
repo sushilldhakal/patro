@@ -14,7 +14,7 @@ import { Defs } from "@/lib/svg-defs";
 import { brand, illustration, midnight } from "@vedic-patro/design-tokens";
 import { useBrandMotionEnabled, useOpacityPulse, useRotate, useScalePulse } from "./svg-motion";
 
-export const PAGE_LOADER_SIZE = 120;
+const PAGE_LOADER_SIZE = 120;
 
 /** Center of the inner 100×100 artboard — web `transform-origin: 50px 50px`. */
 const PIVOT = { x: 50, y: 50 };

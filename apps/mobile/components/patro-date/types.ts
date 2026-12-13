@@ -1,9 +1,6 @@
 import { type Era } from "@vedic-patro/domain/calendar/era";
 
-/** The only three date chrome variants — used across phone and tablet. */
-export type PatroDateNavMode = "year" | "year-month" | "year-month-time";
-
-export type PatroDateNavModeProps =
+type PatroDateNavModeProps =
   | { mode: "year" }
   | {
       mode: "year-month";
@@ -26,7 +23,7 @@ export type PatroDateNavModeProps =
       weekday?: number;
     };
 
-export type PatroDateNavBaseProps = {
+type PatroDateNavBaseProps = {
   era: Era;
   onEraChange: (era: Era) => void;
   year: number;

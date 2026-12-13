@@ -6,7 +6,7 @@ import { getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
 import { grahaClasses } from "@vedic-patro/design-tokens/classes/graha-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { AppShell } from "@/components/AppShell";
-import { AllElementsLink, GrahaBanner, GrahaDescription, GrahaYearOverview } from "@vedic-patro/ui/kit/panchanga";
+import { AllElementsLink, GrahaDescription, GrahaYearOverview } from "@vedic-patro/ui/kit/panchanga";
 import { Text } from "@vedic-patro/ui";
 import { EclipseCard, EmptyHint } from "@/components/graha/GrahaEventCards";
 import { ErrorState, LoadingState } from "@/components/ui/States";

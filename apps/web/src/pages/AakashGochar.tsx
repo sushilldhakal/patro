@@ -159,5 +159,3 @@ export function AakashGochar() {
     </PageShell>
   );
 }
-
-export default AakashGochar;

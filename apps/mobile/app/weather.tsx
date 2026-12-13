@@ -1,11 +1,9 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
-  type PressableProps,
   type ScrollViewInstance,
 } from "react-native";
 import Animated, {
@@ -17,7 +15,6 @@ import Animated, {
   useAnimatedReaction,
   useSharedValue,
 } from "react-native-reanimated";
-import { cssInterop } from "nativewind";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient as ExpoLinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
@@ -28,16 +25,12 @@ import {
   type WeatherHourView,
   type WeatherHourlyRow,
   type WeatherPage,
-  type WeatherPlacesStorage,
 } from "@vedic-patro/features/weather";
 import { weatherInk, weatherSkyAt } from "@vedic-patro/design-tokens";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { weatherClasses as wc } from "@vedic-patro/design-tokens/classes/weather-classes";
 import {
   CSS_EASE_OUT,
-  DURATION,
-  PRESS_SCALE,
-  useReducedMotionPref,
 } from "@vedic-patro/ui/motion";
 import {
   FactIcon,
@@ -62,7 +55,6 @@ const PAGE_GAP = 16;
 
 /** One hourly column, the website's `w-16`. */
 const COLUMN = 64;
-
 
 /** A chevron that turns over when its section opens. */
 function Chevron({ open }: { open: boolean }) {
@@ -663,7 +655,6 @@ function Daily({ page }: { page: WeatherPage }) {
   );
 }
 
-
 /** Which place is showing, as dots at the bottom centre; a dot is also a button. */
 function PlaceDots({ page, bottom }: { page: WeatherPage; bottom: number }) {
   const { places, copy } = page;
@@ -700,7 +691,6 @@ function PlaceDots({ page, bottom }: { page: WeatherPage; bottom: number }) {
     </View>
   );
 }
-
 
 /**
  * One place's page of the pager: its own vertical scroll with the app's pull-to-refresh (as on

@@ -40,7 +40,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { SplashIntro } from "@/components/branding/SplashIntro";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useDuoEdge, useNavMode } from "@/lib/responsive";
 import { AppSidebar } from "@/components/navigation/AppSidebar";
 import { DuoRail } from "@/components/navigation/DuoRail";

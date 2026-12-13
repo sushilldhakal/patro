@@ -160,4 +160,3 @@ export function LunarSolarGap() {
   );
 }
 
-export default LunarSolarGap;

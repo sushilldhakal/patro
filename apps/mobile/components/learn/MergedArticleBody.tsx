@@ -31,7 +31,7 @@ function ChapterBody({ slug, offset }: { slug: string; offset: number }): { node
 }
 
 function ChapterComingSoon() {
-  const { t, pick } = useLocale();
+  const { t } = useLocale();
   return (
     <Text className="text-body italic text-muted-foreground" style={nepaliTextStyle(13)}>
       {t("ui.learn.this_chapter_is_coming_soon")}

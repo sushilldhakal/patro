@@ -471,4 +471,3 @@ export function HierarchyDiagram() {
   );
 }
 
-export default HierarchyDiagram;

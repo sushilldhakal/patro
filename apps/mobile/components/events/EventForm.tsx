@@ -30,7 +30,7 @@ import { addMinutes, todayIn, zonedToIso } from "@/lib/events/time";
 import { exportToPhoneCalendar } from "@/lib/events/device-calendars";
 import { offerPhoneCalendarAfterSave } from "@/lib/events/phone-calendar-ask";
 import { fetchDailyGuidance } from "@/lib/notifications/api";
-import type { GuidanceDay, GuidanceWindow } from "@/lib/notifications/types";
+import type { GuidanceDay } from "@/lib/notifications/types";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useThemeColors } from "@/lib/theme-context";
@@ -60,7 +60,7 @@ const KIND_ALERT: Record<NewEventKind, number> = { event: 1440, task: 0, appoint
 
 export function EventForm({ initialKind, onClose, onSaved, editing, slot, initialDate }: { initialKind: NewEventKind; /** A new event on this day ("YYYY-MM-DD"). */ initialDate?: string; onClose: () => void; onSaved: () => void; /** An event to change (its times are on its own clock). */ editing?: CalendarEvent; /** A new event starting here: a tapped slot of the day or week grid. */ slot?: { date: string; time: string; end?: string; endDate?: string; title?: string } }) {
   const init = editing ? eventToDraft(editing) : null;
-  const { t, lang, digits } = useLocale();
+  const { t, lang } = useLocale();
   const colors = useThemeColors();
   const { location } = usePanchangaLocation();
   // Guests save to the phone (lib/events/api.ts); invitations and profile tips need an account.
@@ -98,7 +98,6 @@ export function EventForm({ initialKind, onClose, onSaved, editing, slot, initia
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
 
   /** Switching the tab re-seeds what differs per type: all-day or timed, with or without an end, and the alert. */
   const changeKind = (next: NewEventKind) => {

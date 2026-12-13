@@ -9,22 +9,20 @@ import { patroRouteLinkSearch, type PatroDayLinkBrowse } from "@/lib/url-state";
  * the same cards in the same order, with website addresses. Keep the two in step.
  */
 export type HubId = "panchanga" | "jyotish" | "tools";
-export type HubLink = { href: string; labelKey: string; icon: NavIconName | "map-pin" | "calendar" | "chart-column" | "headphones" };
-export type HubSection = { id: string; titleKey: string; links: HubLink[] };
+type HubLink = { href: string; labelKey: string; icon: NavIconName | "map-pin" | "calendar" | "chart-column" | "headphones" };
+type HubSection = { id: string; titleKey: string; links: HubLink[] };
 export type Hub = { id: HubId; href: string; titleKey: string; tabKey: string; icon: NavIconName; sections: HubSection[] };
-
-export type { JoinedPage } from "@vedic-patro/features/common";
 
 const elementHref = (id: string) => `/panchanga/element/${id}`;
 const saitHref = (id: string) => (id === "vivah" ? "/vivah-sait" : `/sait/${id}`);
 const joined = joinedPages(elementHref, saitHref);
-export const ECLIPSE_PAGE = joined.ECLIPSE_PAGE;
-export const JOINED_PAGES: JoinedPage[] = joined.all;
+const ECLIPSE_PAGE = joined.ECLIPSE_PAGE;
+const JOINED_PAGES: JoinedPage[] = joined.all;
 
 /** The joined page a path is one tab of, if any. */
 export const joinedPageOf = (path: string) => JOINED_PAGES.find((p) => p.tabs.some((t) => t.href === path));
 /** The link a path is reached by: its joined page's, or itself. */
-export const primaryHref = (path: string) => joinedPageOf(path)?.href ?? path;
+const primaryHref = (path: string) => joinedPageOf(path)?.href ?? path;
 /** True for a link another link's tabs already cover (menus leave it out). */
 export const isJoinedAway = (href: string) => primaryHref(href) !== href;
 /** The joined page's name for its one link, or null for any other link. */

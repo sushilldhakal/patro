@@ -371,4 +371,4 @@ export function ElongationDiagram({
   );
 }
 
-export { EARTH_ARC_SYNODIC, earthOrbitDegFromLunarDay, earthPosFromLunarDay };
+export { EARTH_ARC_SYNODIC, earthOrbitDegFromLunarDay };

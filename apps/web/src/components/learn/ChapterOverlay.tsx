@@ -24,4 +24,3 @@ export function ChapterOverlay({
   );
 }
 
-export default ChapterOverlay;

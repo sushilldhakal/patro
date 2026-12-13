@@ -1,7 +1,7 @@
 import { memo, useCallback, useId, useMemo, useRef, type ComponentProps, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import Svg, { Circle, ClipPath, Defs, G, Line, Path, Polygon, Text as SvgText } from "react-native-svg";
-import { Box, Text } from "@vedic-patro/ui";
+import { Text } from "@vedic-patro/ui";
 import { svgFonts } from "../../../native/svg-font";
 import { WHEEL_SIZE } from "@vedic-patro/domain/vastu/vastu";
 import {
@@ -72,7 +72,6 @@ function HitSector({
     />
   );
 }
-
 
 /**
  * The wheel itself, without the compass heading. A heading turns the View around it instead of the

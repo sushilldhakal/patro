@@ -2,7 +2,7 @@
 import type { DashaSystem } from "@vedic-patro/api-client";
 import type { DashaLord } from "@vedic-patro/domain/jyotish/dasha";
 
-export const LORD_ACCENT: Record<DashaLord, string> = {
+const LORD_ACCENT: Record<DashaLord, string> = {
   sun: "border-amber-500/35 bg-amber-500/[0.08]",
   moon: "border-slate-400/35 bg-slate-400/[0.08]",
   mars: "border-red-500/35 bg-red-500/[0.08]",
@@ -14,7 +14,7 @@ export const LORD_ACCENT: Record<DashaLord, string> = {
   ketu: "border-orange-600/35 bg-orange-600/[0.08]",
 };
 
-export const YOGINI_ACCENT: Record<string, string> = {
+const YOGINI_ACCENT: Record<string, string> = {
   mangala: "border-rose-500/35 bg-rose-500/[0.08]",
   pingala: "border-orange-500/35 bg-orange-500/[0.08]",
   dhanya: "border-amber-500/35 bg-amber-500/[0.08]",
@@ -25,12 +25,12 @@ export const YOGINI_ACCENT: Record<string, string> = {
   sankata: "border-violet-500/35 bg-violet-500/[0.08]",
 };
 
-export const LORD_DOT: Record<DashaLord, string> = {
+const LORD_DOT: Record<DashaLord, string> = {
   sun: "bg-amber-500", moon: "bg-slate-400", mars: "bg-red-500", mercury: "bg-emerald-500",
   jupiter: "bg-yellow-600", venus: "bg-pink-500", saturn: "bg-violet-500", rahu: "bg-neutral-500", ketu: "bg-orange-600",
 };
 
-export const YOGINI_DOT: Record<string, string> = {
+const YOGINI_DOT: Record<string, string> = {
   mangala: "bg-rose-500", pingala: "bg-orange-500", dhanya: "bg-amber-500", bhramari: "bg-yellow-600",
   bhadrika: "bg-lime-600", ulka: "bg-cyan-500", siddha: "bg-sky-500", sankata: "bg-violet-500",
 };

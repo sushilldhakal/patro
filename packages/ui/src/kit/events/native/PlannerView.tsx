@@ -30,7 +30,7 @@ import type { PersonalDayChipProps, PlannerViewProps } from "../contract";
 import { eventKindOf, eventTimeText } from "../event-text";
 import { iconBriefcase, iconChevronLeft, iconChevronRight, iconStar, iconSun } from "../icons";
 import { useActiveInterval } from "../../../native/use-app-active";
-import { hhmm, rangeClock, slotCopy, reasonText, type PlannerText } from "../planner-copy";
+import { hhmm, slotCopy, type PlannerText } from "../planner-copy";
 
 /**
  * The home calendar's planner views drawn the way Apple Calendar draws them, for iPhone, iPad and
@@ -468,7 +468,6 @@ function Block({ block, hourH, drag, onOpen, onGrab }: { block: DayBlock; hourH:
   );
 }
 
-
 function toneChip(tone: PersonalColumn["tone"]): string {
   if (tone === "best" || tone === "good") return "bg-success/10";
   if (tone === "bad") return "bg-warning/15";
@@ -489,7 +488,6 @@ function toneDot(tone: PersonalColumn["tone"]): string {
   if (tone === "worst") return "bg-danger";
   return "bg-muted-foreground";
 }
-
 
 /** A suggestion in the grid. A timed event, task or appointment that overlaps it hides it. */
 function BestPlaceholders({ date, slots, column, events, hourH, week, tx, onCreateAt }: { date: string; slots: BestSlot[]; column: PersonalColumn | null; events: CalendarEvent[]; hourH: number; week: boolean; tx: PlannerText; onCreateAt: PlannerViewProps["onCreateAt"] }) {

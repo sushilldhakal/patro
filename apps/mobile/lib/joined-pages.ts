@@ -1,9 +1,9 @@
 import { joinedPages } from "@vedic-patro/features/common";
 import { elementHref } from "@/lib/element-routes";
 
-export type { JoinedPage } from "@vedic-patro/features/common";
-
-export const { ECLIPSE_PAGE, GOCHAR_PAGE, ELEMENT_PAGES, SAIT_PAGES, all: PAGES } = joinedPages(elementHref, (id) => `/sait/${id}`);
+const joined = joinedPages(elementHref, (id) => `/sait/${id}`);
+export const { ECLIPSE_PAGE, GOCHAR_PAGE, ELEMENT_PAGES, SAIT_PAGES } = joined;
+const PAGES = joined.all;
 
 const pageOf = (href: string) => PAGES.find((p) => p.tabs.some((t) => t.href === href));
 

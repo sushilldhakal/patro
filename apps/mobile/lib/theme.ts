@@ -1,7 +1,6 @@
 import {
   brand,
   mobileRoles,
-  monthHero,
   neutral,
   tintRgba,
   withAlpha,
@@ -13,7 +12,7 @@ function channelLinear(channel: number): number {
 }
 
 /** 0 = black, 1 = white. Used to pick ink that stays readable on a fill. */
-export function relativeLuminance(hex: string): number {
+function relativeLuminance(hex: string): number {
   const normalized = hex.replace("#", "");
   const r = parseInt(normalized.slice(0, 2), 16);
   const g = parseInt(normalized.slice(2, 4), 16);
@@ -148,6 +147,3 @@ export const darkTheme: ThemeColors = {
   toneBad: tintRgba("toneBad", "dark"),
   heroOverlay: ["rgba(0,0,0,0.82)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.4)"],
 };
-
-/** Month hero base tones — matches web month art palette when images unavailable. */
-export const MONTH_HERO_COLORS: Record<number, string> = monthHero;

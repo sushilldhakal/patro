@@ -15,4 +15,3 @@ export function ShantiVidhiPanel({ grahaShanti, isError }: { grahaShanti?: Graha
   );
 }
 
-export default ShantiVidhiPanel;

@@ -17,7 +17,7 @@ import { calculationKey } from "@vedic-patro/domain/calendar/calculation-system"
 import { todayIn } from "./zoned";
 
 /** Days of guidance fetched and cached ahead — what offline use runs on. */
-export const GUIDANCE_DAYS = 14;
+const GUIDANCE_DAYS = 14;
 /** Re-fetch once the cache has fewer than this many future days left. */
 const REFRESH_BELOW_DAYS = 8;
 

@@ -112,7 +112,7 @@ function AppRoutes({ appRouter }: { appRouter: AnyRouter }) {
   return <RouterProvider key={key} router={appRouter} />;
 }
 
-export function AppProviders({
+function AppProviders({
   children,
   ssr = false,
 }: {

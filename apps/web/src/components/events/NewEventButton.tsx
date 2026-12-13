@@ -87,7 +87,7 @@ export function CreateEventCards() {
   );
 }
 
-export function EventFormWeb({ initialKind, guest, onClose, onSignIn, editing, slot, initialDate }: { initialKind: NewEventKind; /** A new event on this day ("YYYY-MM-DD"). */ initialDate?: string; guest: boolean; onClose: () => void; onSignIn: () => void; /** An event to change (its times are on its own clock). */ editing?: CalendarEvent; /** A new event starting here: a tapped slot of the day or week grid. */ slot?: { date: string; time: string; end?: string; endDate?: string; title?: string } }) {
+function EventFormWeb({ initialKind, guest, onClose, onSignIn, editing, slot, initialDate }: { initialKind: NewEventKind; /** A new event on this day ("YYYY-MM-DD"). */ initialDate?: string; guest: boolean; onClose: () => void; onSignIn: () => void; /** An event to change (its times are on its own clock). */ editing?: CalendarEvent; /** A new event starting here: a tapped slot of the day or week grid. */ slot?: { date: string; time: string; end?: string; endDate?: string; title?: string } }) {
   const init = editing ? eventToDraft(editing) : null;
   const { t, lang } = useLocale();
   const queryClient = useQueryClient();

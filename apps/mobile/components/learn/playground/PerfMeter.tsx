@@ -50,7 +50,7 @@ const WINDOW_MS = 500;
  * Deliberately the last thing in the scene tree: `useFrame` callbacks run in
  * mount order, so measuring after the sim has done its work counts that work.
  */
-export function PerfMeter({ onSample }: { onSample: (s: PerfSample) => void }) {
+function PerfMeter({ onSample }: { onSample: (s: PerfSample) => void }) {
   const gl = useThree((s) => s.gl);
   const frames = useRef(0);
   const elapsed = useRef(0);

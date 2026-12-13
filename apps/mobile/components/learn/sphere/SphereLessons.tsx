@@ -116,7 +116,7 @@ export function DatePick({ simRef, tzMin, pick, onChange, onSet }: { simRef: Mut
 }
 
 /** A one-question check: tap an answer, see whether it is right and why. */
-export function Checkpoint({ check, pick }: { check: SphereCheck; pick: Pick }) {
+function Checkpoint({ check, pick }: { check: SphereCheck; pick: Pick }) {
   const [chosen, setChosen] = useState<number | null>(null);
   const right = chosen === check.answer;
   return (

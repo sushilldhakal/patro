@@ -30,7 +30,7 @@ import { useCallback, useRef } from "react";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
-export type PlaygroundLabelKind = "rashi" | "nakshatra" | "month" | "body" | "clock";
+type PlaygroundLabelKind = "rashi" | "nakshatra" | "month" | "body" | "clock";
 
 export type PlaygroundLabel = {
   id: string;

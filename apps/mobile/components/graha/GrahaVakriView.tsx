@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useGrahaVakriPage, type VakriEventView } from "@vedic-patro/features/graha";
 import { grahaClasses } from "@vedic-patro/design-tokens/classes/graha-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { AllElementsLink, GrahaBanner, GrahaColumnCard, GrahaDescription, GrahaYearOverview } from "@vedic-patro/ui/kit/panchanga";
+import { AllElementsLink, GrahaColumnCard, GrahaDescription, GrahaYearOverview } from "@vedic-patro/ui/kit/panchanga";
 import { Grid } from "@vedic-patro/ui";
 import { TableRow } from "@/components/ui/DataTable";
 import type { GrahaYear } from "@/components/graha/GocharTabs";

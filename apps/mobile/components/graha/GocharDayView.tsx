@@ -9,7 +9,6 @@ import { getAdMonthLength } from "@vedic-patro/domain/calendar/patro-day";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { applyPatroApiLimits } from "@/lib/patro-browse-years";
 import { useBreakpoint } from "@/lib/responsive";
-import { useThemeColors } from "@/lib/theme-context";
 import { fetchMonthCalendarOffline } from "@/lib/offline/offline-month";
 import { gocharClasses } from "@vedic-patro/design-tokens/classes/gochar-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -24,7 +23,6 @@ function toAdStr(d: Date): string {
  * The browsed day is the page's (GocharTabs).
  */
 export function GocharDayView({ date, onDateChange: setDate, location, todayAd }: GocharDay) {
-  const colors = useThemeColors();
   const { width } = useBreakpoint();
   const dateAd = useMemo(() => toAdStr(date), [date]);
   const bs = useMemo(() => adToBS(date), [date]);

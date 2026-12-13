@@ -36,7 +36,6 @@ import { useThemeColors } from "@/lib/theme-context";
 
 import { illustration } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
-import { mobileShellClasses as msc } from "@vedic-patro/design-tokens/classes/shell/mobile-shell-classes";
 
 /** Rows glide into their new places when one is added or removed; Reduce Motion cuts straight there. */
 const ROW_LAYOUT = LinearTransition.springify().damping(22).stiffness(240).reduceMotion(ReduceMotion.System);

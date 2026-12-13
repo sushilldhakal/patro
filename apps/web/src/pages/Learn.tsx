@@ -238,5 +238,3 @@ export function Learn() {
     </PageShell>
   );
 }
-
-export default Learn;

@@ -8,8 +8,6 @@ import { SaitCeremonyLayout as Shared } from "@vedic-patro/ui/kit/jyotish";
 import type { SaitRuleEntry } from "@vedic-patro/domain/festivals/sait-rules-content";
 import { Text } from "@/components/ui/Text";
 import type { BratabandhaNakshatraMode, SaitDetailDay, SaitPersonalizeDay, SaitSuitability } from "@/lib/api";
-import { AppNavIcon } from "@/components/icons/AppNavIcon";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { type Era } from "@vedic-patro/domain/calendar/era";
@@ -103,4 +101,3 @@ export function SaitCeremonyLayout({
   );
 }
 
-export default SaitCeremonyLayout;

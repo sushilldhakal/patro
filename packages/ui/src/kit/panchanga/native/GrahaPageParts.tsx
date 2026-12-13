@@ -15,7 +15,7 @@ const NAMED_ICONS: Record<string, IconNode> = {
   "sparkles-outline": sparklesIcon,
 };
 
-export type GrahaBannerProps = {
+type GrahaBannerProps = {
   icon: ReactNode | string;
   title?: string;
   blurb?: string;

@@ -230,7 +230,7 @@ const IDEAL_SIZE: Record<SpaceKind, IdealSize> = {
 
 const STAIR_WIDTH_M = 1.25;
 
-export type PlotSize = { width: number; height: number };
+type PlotSize = { width: number; height: number };
 
 function boxFits(w: number, h: number, size: IdealSize): boolean {
   return Math.min(w, h) + 0.02 >= size.minSide && w * h + 0.02 >= size.minArea;
@@ -549,7 +549,6 @@ function assignVastuSpaces(
   return { assignments, leftover };
 }
 
-
 /**
  * Which corner of each wall is generally preferred for an entrance —
  * the lighter, water/air corners over the heavy south-west one. A rough,
@@ -561,7 +560,6 @@ const ENTRANCE_PREFERRED_CORNER: Record<CardinalWall, VastuDirectionId> = {
   south: "southeast",
   west: "northwest",
 };
-
 
 /** 1 hasta (cubit), the traditional unit these calculations are done in. */
 const HASTA_METERS = 0.4572;
@@ -599,7 +597,6 @@ function nearestAuspiciousWidthHasta(widthHasta: number): number {
   }
   return base;
 }
-
 
 export function localVastuSketch(request: VastuSketchRequest): VastuSketchResponse {
   const p = request.plan;

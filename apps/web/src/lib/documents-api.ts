@@ -85,29 +85,9 @@ export function documentsListSearch(
 
 // Requests, response types and query keys are shared with the app — see
 // packages/api-client/src/documents.ts.
-export {
-  DOCUMENTS_STALE_TIME,
-  documentsKeys,
-  fetchDocuments,
-  fetchDocumentDetail,
-  fetchDocumentChapter,
-  fetchDocumentChapterPage,
-  flattenShlokas,
-  vedaDailyKeys,
-  fetchVedaDaily,
-  isNotFound,
-} from "@vedic-patro/api-client";
 export type {
-  DocumentCategory,
-  DocumentSummary,
   Shloka,
-  DocumentChapter,
-  DocumentDetail,
-  DocumentChapterDetail,
-  DocumentChapterPage,
-  VedaDaily,
 } from "@vedic-patro/api-client";
-export { formatVedaCite } from "@vedic-patro/domain/learn/veda-cite";
 
 /** /veda/$kind?value=अग्निः&slug=rigveda — every mantra with one देवता / ऋषि / छन्द / स्वर. */
 export type VedaVerseDetailSearch = { value?: string; slug?: string };

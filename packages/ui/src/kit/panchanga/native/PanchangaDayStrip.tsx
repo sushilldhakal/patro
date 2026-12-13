@@ -1,7 +1,7 @@
 import { formatClockNepali } from "@vedic-patro/domain/panchanga/panchanga-format";
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 // Plain RN text here: the app's Text drops inline font sizes, and this table sizes every label itself.
-import { Platform, Pressable, StyleSheet, Text, Text as RNText, View, type TextStyle } from "react-native";
+import { Pressable, StyleSheet, Text, Text as RNText, View } from "react-native";
 import { useColorScheme } from "nativewind";
 import Animated, {
   useAnimatedReaction,
@@ -12,7 +12,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { fontFamily, illustration, mobileRoles, withAlpha } from "@vedic-patro/design-tokens";
-import { cn } from "@vedic-patro/design-tokens/cn";
 import { weatherClasses as wc } from "@vedic-patro/design-tokens/classes/weather-classes";
 import { formatBsDate } from "@vedic-patro/domain/calendar/bs-date-format";
 import { FactIcon } from "@vedic-patro/ui/kit/weather";

@@ -30,7 +30,7 @@ import { panchangaPageClasses } from "@vedic-patro/design-tokens/classes/panchan
 export default function PanchangaScreen() {
   const colors = useThemeColors();
   const router = useRouter();
-  const { width, isTablet, isCompact } = useBreakpoint();
+  const { width, isTablet } = useBreakpoint();
   const splitSidebar = width >= PANCHANGA_SIDEBAR_SPLIT;
   const { page, location, setLocation, date, setDate, clock, adDateStr, commitCalendar } = useAppPanchangaPage();
   const { wheelData, data, angaData, bs, showWheelSkeleton, dayCycleMode, setDayCycleMode } = page;

@@ -3135,4 +3135,3 @@ function IconButton({
   );
 }
 
-export default AakashGocharSky;

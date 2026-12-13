@@ -86,7 +86,3 @@ export function trackPageView(path: string): void {
 
   window.gtag("event", "page_view", pageView(path));
 }
-
-export function isAnalyticsEnabled(): boolean {
-  return initialized && Boolean(measurementId());
-}

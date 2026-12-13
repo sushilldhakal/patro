@@ -18,7 +18,7 @@ const SUCCESS = "#2f7d4f";
  * mobile-app link: it keeps its width (so nothing shifts when the link is added)
  * and stays blank until `?app=<text>` is passed.
  */
-export function OgFooter({ appLink }: { appLink: string }) {
+function OgFooter({ appLink }: { appLink: string }) {
   return (
     <div
       className="flex items-center justify-between"

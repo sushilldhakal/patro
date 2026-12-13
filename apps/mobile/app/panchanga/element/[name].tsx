@@ -23,7 +23,6 @@ import { ErrorState, LoadingState } from "@/components/ui/States";
 import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import { useBreakpoint } from "@/lib/responsive";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { civilIsoFromDate } from "@vedic-patro/domain/calendar/patro-day";
 import { useThemeColors } from "@/lib/theme-context";
@@ -32,13 +31,6 @@ import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { usePatroMonthBrowse } from "@/lib/use-patro-month-browse";
 import { resolveTimeZone, todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
 import { useBrowsedDay } from "@vedic-patro/features/patro-date";
-
-/*
- * Column counts match the web grid at each breakpoint. `Grid` measures the
- * column it sits in, so tiles keep exact widths beside the iPad sidebar rail
- * (percent widths plus gaps wrapped the last tile onto its own row there).
- */
-const SPAN_COLS = { base: 1, sm: 2, lg: 4 } as const;
 const ROW_COLS = { base: 1, sm: 2, lg: 3 } as const;
 const BALA_COLS = { base: 1, sm: 2, lg: 4 } as const;
 

@@ -128,13 +128,6 @@ function rememberedDayState(display: PatroDisplayContext): PatroDayFetchState | 
   return { kind: "input", inputEra: era, year: last.year, month: last.month, day: Math.min(today.day, length), display };
 }
 
-export function patroDayFetchFromApiJd(
-  jdUt: number,
-  display: PatroDisplayContext,
-): PatroDayFetchState {
-  return { kind: "jd", jd: jdUt, display };
-}
-
 /** Civil `date_ad` from the backend — parse with inputEra=ad/bc, never as a BS path key. */
 export function patroDayFetchFromApiDateAd(
   dateAd: string,

@@ -6,11 +6,11 @@ import { usePathname } from "expo-router";
 import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
 import { breakpoints, size } from "@vedic-patro/design-tokens";
 
-export type Breakpoint = "phone" | "largePhone" | "tablet" | "desktop";
+type Breakpoint = "phone" | "largePhone" | "tablet" | "desktop";
 
 export const BREAKPOINTS = breakpoints;
 
-export type LayoutMode = "mobile" | "tablet" | "desktop";
+type LayoutMode = "mobile" | "tablet" | "desktop";
 
 /**
  * The big-screen UI's switch, for every device in both orientations: 600pt wide and more, except a
@@ -37,8 +37,8 @@ export function useLayoutMode() {
  *  window in Split View / Slide Over / Stage Manager). Goes by the window, so a resize switches it.
  *  `edge`: the iPhone Duo folded or in landscape, whose tabs stand in iOS's status column. */
 export type NavMode = "sidebar" | "rail" | "floating" | "edge";
-export const NAV_SIDEBAR_WIDTH = 232;
-export const NAV_RAIL_WIDTH = 112;
+const NAV_SIDEBAR_WIDTH = 232;
+const NAV_RAIL_WIDTH = 112;
 const NAV_RAIL_MIN_WIDTH = 700;
 const NAV_SIDEBAR_MIN_WIDTH = 1100;
 
@@ -47,7 +47,7 @@ export function canSlimNav(width: number, height: number): boolean {
   return Platform.OS !== "web" && isLargeScreenSize(width, height) && width >= NAV_SIDEBAR_MIN_WIDTH;
 }
 
-export function navModeFor(width: number, height: number, slim = false): NavMode {
+function navModeFor(width: number, height: number, slim = false): NavMode {
   if (Platform.OS === "web" || !isLargeScreenSize(width, height) || width < NAV_RAIL_MIN_WIDTH) return "floating";
   return width >= NAV_SIDEBAR_MIN_WIDTH && !slim ? "sidebar" : "rail";
 }
@@ -67,7 +67,7 @@ export function setSlimNav(next: boolean) {
   slimListeners.forEach((l) => l());
   void AsyncStorage.setItem(SLIM_KEY, next ? "1" : "0").catch(() => {});
 }
-export function useSlimNav(): boolean {
+function useSlimNav(): boolean {
   return useSyncExternalStore(
     (l) => {
       slimListeners.add(l);

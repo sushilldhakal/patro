@@ -39,7 +39,7 @@ function parse(raw: string | null): Saved | null {
 }
 
 /** The account's list first, then places added on this device before signing in; the account's primary wins. */
-export function mergePlaces(account: Saved | null, device: Saved | null): Saved | null {
+function mergePlaces(account: Saved | null, device: Saved | null): Saved | null {
   if (!account) return device;
   const extra = (device?.places ?? []).filter((p) => !account.places.some((a) => a.id === p.id));
   return { ...account, places: [...account.places, ...extra] };

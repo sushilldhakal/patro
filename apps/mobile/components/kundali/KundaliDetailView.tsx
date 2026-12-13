@@ -63,7 +63,7 @@ export function KundaliDetailView({
   onNavigate,
   chartEntrance,
 }: Props) {
-  const { t, lang } = useLocale();
+  const { t } = useLocale();
   const d1Rows = detail.vargaCharts.entries["1"] ?? [];
   const go = onSectionChange ?? onNavigate;
   const show = (id: KundaliContentSectionId) => contentSectionId(section) === id;

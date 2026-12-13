@@ -111,19 +111,6 @@ export const minimizeIcon: IconNode = [
   ["path", { d: "m3 21 7-7", key: "1w8w6w" }],
 ];
 
-export const zoomInIcon: IconNode = [
-  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }],
-  ["path", { d: "m21 21-4.3-4.3", key: "1qie3q" }],
-  ["path", { d: "M11 8v6", key: "vctjf8" }],
-  ["path", { d: "M8 11h6", key: "1s9jgl" }],
-];
-
-export const zoomOutIcon: IconNode = [
-  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }],
-  ["path", { d: "m21 21-4.3-4.3", key: "1qie3q" }],
-  ["path", { d: "M8 11h6", key: "1s9jgl" }],
-];
-
 export const flameIcon: IconNode = [
   [
     "path",

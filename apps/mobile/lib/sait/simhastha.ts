@@ -3,7 +3,7 @@ import { adToBS, bsToAD, BS_MONTH_NAMES, BS_MONTHS_NE } from "@vedic-patro/domai
 import { fetchGocharIngress } from "@/lib/api";
 
 /** A stretch of the BS year with Jupiter in Simha, as "कात्तिक १४" labels. */
-export type SimhasthaSpan = { from: string; to: string };
+type SimhasthaSpan = { from: string; to: string };
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 

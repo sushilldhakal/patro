@@ -1,4 +1,3 @@
-import type { SignInResponse } from "@react-native-google-signin/google-signin";
 import { googleNativeServerClientId } from "@/lib/auth/oauth-config";
 
 /**

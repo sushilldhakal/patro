@@ -53,7 +53,7 @@ const When = ({ k }: { k: LessonKit }) => <WhenControls simRef={k.simRef} playin
 
 /* ── Above the lessons: this month's thirty tithis ─────────────────── */
 
-export function TithiStrip({ k }: { k: LessonKit }) {
+function TithiStrip({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const { ms, nm, tithis } = useMonth(k);
   if (!tithis || nm === null) return null;
@@ -87,7 +87,7 @@ export function TithiStrip({ k }: { k: LessonKit }) {
 /* ── Lesson cards ──────────────────────────────────────────────────── */
 
 /** The tithi running now, its paksha, start, end and length. */
-export function TithiNowCard({ k }: { k: LessonKit }) {
+function TithiNowCard({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const t = useTithi(k);
   if (!t) return null;
@@ -106,7 +106,7 @@ export function TithiNowCard({ k }: { k: LessonKit }) {
 const KEY_LABEL = { chaturthi: L.chaturthi, ekadashiShukla: L.ekadashiShukla, purnima: L.purnima, ekadashiKrishna: L.ekadashiKrishna, amavasya: L.amavasyaKey } as const;
 
 /** The next tithis fasts and festivals are set by; each jumps the scene to it. */
-export function KeyTithis({ k }: { k: LessonKit }) {
+function KeyTithis({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const hour = Math.floor(useMinute(k) / HOUR);
   const list = useMemo(() => safe(() => nextKeyTithis(hour * HOUR)), [hour]);
@@ -205,7 +205,7 @@ function MonthLengths({ k }: { k: LessonKit }) {
 }
 
 /** How long each of this month's thirty tithis lasts. */
-export function TithiLengths({ k }: { k: LessonKit }) {
+function TithiLengths({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const { ms, tithis } = useMonth(k);
   if (!tithis) return null;
@@ -234,7 +234,7 @@ export function TithiLengths({ k }: { k: LessonKit }) {
 }
 
 /** The next thirteen months — full-moon nakshatra, the name it gives, the patro's name, adhik. */
-export function MonthNames({ k }: { k: LessonKit }) {
+function MonthNames({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const ms = useMinute(k);
   const day = Math.floor(ms / DAY);
@@ -261,7 +261,7 @@ export function MonthNames({ k }: { k: LessonKit }) {
 }
 
 /** Tithi, nakshatra (and pada), yoga and karana at the scene's time, each with when it ends. */
-export function PanchangaNow({ k }: { k: LessonKit }) {
+function PanchangaNow({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const ms = useMinute(k);
   const p = useMemo(() => safe(() => panchangaAt(ms)), [ms]);
@@ -287,7 +287,7 @@ export function PanchangaNow({ k }: { k: LessonKit }) {
 
 /* ── Over the canvas ───────────────────────────────────────────────── */
 
-export function LunarHud({ k }: { k: LessonKit }) {
+function LunarHud({ k }: { k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const t = useTithi(k);
   const ms = useMinute(k);
@@ -306,7 +306,7 @@ export function LunarHud({ k }: { k: LessonKit }) {
   );
 }
 
-export function LunarLabels({ label, k }: { label: LabelFn; k: LessonKit }) {
+function LunarLabels({ label, k }: { label: LabelFn; k: LessonKit }) {
   const { pick, digits, ne } = k.base;
   const t = useTithi(k);
   const o = { dim: false } as const;

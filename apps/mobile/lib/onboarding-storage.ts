@@ -47,15 +47,6 @@ export async function getStoredCalendarEraPreference(): Promise<OnboardingCalend
   return raw === "ad" || raw === "bs" ? raw : null;
 }
 
-export async function setStoredCalendarEraPreference(era: OnboardingCalendarEra): Promise<void> {
-  await writeItem(ONBOARDING_ERA_KEY, era);
-}
-
-export async function getStoredDataMode(): Promise<OnboardingDataMode | null> {
-  const raw = await readItem(ONBOARDING_OFFLINE_KEY);
-  return raw === "offline" || raw === "online" ? raw : null;
-}
-
 export async function setStoredDataMode(mode: OnboardingDataMode): Promise<void> {
   await writeItem(ONBOARDING_OFFLINE_KEY, mode);
 }

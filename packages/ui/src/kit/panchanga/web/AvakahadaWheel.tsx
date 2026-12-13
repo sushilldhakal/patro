@@ -26,7 +26,6 @@ import { CX, CY, R, type AvakahadaWheelRow, toWheelRow, polar, sectorPath, attrV
 import { sameAvakahadaFocus, useAvakahadaWheel, type AvakahadaHubFocus } from "@vedic-patro/features/avakahada";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { midnight, wheel } from "@vedic-patro/design-tokens";
-export { type AvakahadaWheelRow, toWheelRow } from "@vedic-patro/drawing/jyotish/avakahada-wheel";
 const HUB_ICON_SVG = "inline-block h-full w-full [&>svg]:h-full [&>svg]:w-full [&_path]:fill-current";
 const WHEEL_SVG = "mx-auto block h-auto w-full select-none";
 const HUB_FRAME = "flex h-full w-full items-center justify-center overflow-hidden text-center";
@@ -306,7 +305,6 @@ export function AvakahadaWheel({ highlighted, ganaFill }: Props) {
       )),
     [],
   );
-
 
   return (
     <section className={cn(avWheelTheme, "pn-wheel", avakahadaClasses.wheelSection)} aria-label={copy.aria}>

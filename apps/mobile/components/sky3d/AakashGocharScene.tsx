@@ -180,8 +180,8 @@ import { loadNebulaTexture, starGlowDeg, vedicStarSize, type NebulaLoadState } f
 export { type ScreenLabel } from "@vedic-patro/domain/astronomy/sky3d/scene-builders";
 
 /** Same wheel as Learn — radii come from {@link EclipticWheel}. */
-export const RASHI_INNER = BELT_INNER;
-export const RASHI_OUTER = BELT_OUTER;
+const RASHI_INNER = BELT_INNER;
+const RASHI_OUTER = BELT_OUTER;
 /**
  * Month names sit in the inner half of each राशि cell, rashi names in the outer.
  *
@@ -219,7 +219,7 @@ const PANEL_INSET = 0.14;
  * Above it they are a hundred and eight numbers stacked on a ring a few hundred
  * pixels across, which is worse than not having them.
  */
-export const PADA_ZOOM = 14;
+const PADA_ZOOM = 14;
 const RASHI_MID = (RASHI_INNER + RASHI_OUTER) / 2;
 const NAK_MID = (NAK_INNER + NAK_OUTER) / 2;
 
@@ -339,9 +339,6 @@ const OUTER_PLANET_DOME_RADIUS: Record<OuterPlanetKey, number> = {
 
 export type { SkyMode };
 
-/** What the camera is looking at. `earth` means the Earth itself / the observer. */
-export type FocusKey = GrahaKey | "earth";
-
 /** Mutable, ref-held simulation clock — advanced in `useFrame`, never in state. */
 export type SimState = {
   /** Simulated instant, ms since epoch. */
@@ -368,7 +365,7 @@ export type ViewState = {
   roll?: number;
 };
 
-export type EclipseState = {
+type EclipseState = {
   kind: "solar" | "lunar";
   /** 0–1. Lunar: up to 0.35 penumbral only, 1 at totality. Solar: 0.75 and up once the shadow axis meets the Earth. */
   mag: number;
@@ -497,9 +494,6 @@ const PICK_RADIUS = 26;
  * slack.
  */
 const GRAHA_PICK_RADIUS = 34;
-
-/** Movement past this during a press makes it a drag, not a click. Pixels. */
-const DRAG_SLOP = 6;
 
 /** Two presses on one graha inside this are a double press. Milliseconds. */
 const DOUBLE_MS = 400;
@@ -716,7 +710,6 @@ const HIPS_BLEND_START_FOV = 80;
  * change shipped with.
  */
 const HIPS_BLEND_END_FOV = 30;
-
 
 /* Scratch for the HiPS tile-visibility test, same reasoning: the camera's
    forward direction, then that same vector re-expressed in the tiles' own
@@ -5143,4 +5136,3 @@ declare global {
   var __hipsDebug: ((on?: boolean | Partial<HipsDebugControls>) => void) | undefined;
 }
 
-export default AakashGocharScene;

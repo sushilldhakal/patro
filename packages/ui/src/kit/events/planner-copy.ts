@@ -4,8 +4,7 @@ import { hhmm, personalReasonPhrase, usePlannerText, type BestSlot, type SlotMar
 export { hhmm };
 export type PlannerText = ReturnType<typeof usePlannerText>;
 
-
-export function rangeClock(tx: PlannerText, start: number, end: number): string {
+function rangeClock(tx: PlannerText, start: number, end: number): string {
   const endText = end >= 1440 ? tx.digits("24:00") : tx.clock(end);
   return `${tx.clock(start)}–${endText}`;
 }
@@ -23,7 +22,7 @@ export function slotCopy(slot: BestSlot, mark: SlotMark, tx: PlannerText): { int
   return { intent, short, names, clock, reason, suggested, title: [badge, intent, reason, clock].filter(Boolean).join(" · ") };
 }
 
-export function reasonText(mark: SlotMark, tx: PlannerText): string {
+function reasonText(mark: SlotMark, tx: PlannerText): string {
   if (mark.kind === "plain") return "";
   return mark.reasons.map((reason) => personalReasonPhrase(reason, tx)).join(" · ");
 }

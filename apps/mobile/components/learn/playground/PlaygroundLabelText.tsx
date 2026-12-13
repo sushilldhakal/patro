@@ -36,7 +36,7 @@ export const LABEL_TONE = {
   mean: illustration.red68,
 } as const;
 
-export const LABEL_GOLD = illustration.amber57;
+const LABEL_GOLD = illustration.amber57;
 
 function labelColor(label: PlaygroundLabel): string {
   if (label.tone) return LABEL_TONE[label.tone];
@@ -101,4 +101,3 @@ export const PlaygroundLabelText = memo(function PlaygroundLabelText({
   );
 });
 
-export default PlaygroundLabelText;

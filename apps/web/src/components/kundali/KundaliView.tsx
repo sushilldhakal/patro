@@ -165,7 +165,6 @@ export interface KundaliViewProps {
   section?: KundaliSectionId;
 }
 
-
 /**
  * Full birth-chart view for a single applied birth moment. Everything is
  * computed by the API's /kundali/detail endpoint — panchanga, divisional
@@ -592,7 +591,6 @@ export function KundaliView({
         </div>
       )}
 
-
       {showSection("kundali-overview") && d1Rows.length > 0 && (
         <div id="kundali-charts" className="scroll-mt-24">
           <PanchangaSection titleNe={tFor(undefined, "ui.kundali.divisional_charts_2")} titleEn={tFor("en", "ui.kundali.divisional_charts_2")}>
@@ -986,4 +984,3 @@ function VimshopakaSources() {
   );
 }
 
-export default KundaliView;

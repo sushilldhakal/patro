@@ -68,5 +68,3 @@ export function ShantiVidhi() {
     </PageShell>
   );
 }
-
-export default ShantiVidhi;

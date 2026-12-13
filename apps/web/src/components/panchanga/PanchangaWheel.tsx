@@ -58,4 +58,3 @@ function PanchangaWheelImpl(props: Props) {
 
 /** Fetch, sky sheet, and planet artwork stay in the app. The wheel drawing lives in the kit. */
 export const PanchangaWheel = memo(PanchangaWheelImpl);
-export type { YearWheelCalendarPick, YearWheelScrub } from "@vedic-patro/ui/kit/panchanga";

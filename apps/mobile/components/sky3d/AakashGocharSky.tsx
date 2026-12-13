@@ -140,18 +140,6 @@ const LABEL_COLOR = {
 } as const;
 
 /**
- * The speed ladder, in simulated seconds per real second. Pressing a fast
- * button repeatedly climbs it; pause drops back to the first rung.
- */
-/**
- * Where the fast buttons pick the ladder up from a standstill: a minute a
- * second. {@link DEFAULT_STEP_INDEX} is real time, which is the right thing
- * for चलाउनु — the clock on the wall — but a fast-forward that lands on it
- * would be a fast-forward that does not speed anything up.
- */
-const FIRST_FAST_STEP = 1;
-
-/**
  * How far the back camera must be off the ground before the gyro takes the sky.
  *
  * `pitchDeg` is 0 with the phone held vertical (camera on the horizon) and +90
@@ -193,7 +181,6 @@ const HOME_DISTANCE: Record<SkyMode, number> = {
  * and the centre of the grid could not be looked at at all.
  */
 const DOME_PITCH_MAX = Math.PI / 2;
-const RAD_TO_DEG = 180 / Math.PI;
 
 /** Wide-zoom cap on the belt text's own growth — a little bigger as the ring
     shrinks, never enough to start overlapping its neighbours. */
@@ -735,23 +722,6 @@ export function AakashGocharSky({
     sim.current.playing = playing;
     sim.current.secondsPerRealSecond = speed.seconds * (reverse ? -1 : 1);
   }, [playing, speed, reverse]);
-
-  /**
-   * A press of either fast button. Coming from a standstill or from the other
-   * direction it starts at a minute a second — {@link FIRST_FAST_STEP}, the
-   * first rung that is actually *fast*, real time being the one below it;
-   * otherwise it climbs a rung and stops at the top.
-   */
-  const stepSpeed = useCallback(
-    (direction: "forward" | "back") => {
-      const wantReverse = direction === "back";
-      const fromRest = !playing || reverse !== wantReverse;
-      setSpeedIndex((i) => (fromRest ? FIRST_FAST_STEP : Math.min(TIME_STEPS.length - 1, i + 1)));
-      setReverse(wantReverse);
-      setPlaying(true);
-    },
-    [playing, reverse],
-  );
 
   /** Pause always returns the clock to real time, running forward — so the
       next press of चलाउनु starts the sky at the rate of the clock on the wall
@@ -1396,60 +1366,6 @@ export function AakashGocharSky({
      turn pixels into degrees — see the क्षितिज branch in `onPanResponderMove`. */
   canvasHeightRef.current = canvasHeight;
   canvasWidthRef.current = windowWidth;
-
-  /* The controls are built once and placed twice — a pinned row over the sky in
-     fullscreen, a panel under it otherwise — so the two layouts can never drift
-     apart in what they offer. */
-  const transport = (
-    <>
-      <IconButton
-        name="play-back"
-        label={t("ui.sky3d.faster_backward")}
-        active={!playing ? false : reverse && speedIndex > 0}
-        overlay={fullscreen}
-        compact={fullscreen}
-        onPress={() => stepSpeed("back")}
-      />
-      <IconButton
-        name={playing ? "pause" : "play"}
-        label={playing ? t("panchanga.hora.pause") : t("panchanga.hora.play")}
-        active={playing}
-        overlay={fullscreen}
-        compact={fullscreen}
-        onPress={togglePlay}
-      />
-      <IconButton
-        name="play-forward"
-        label={t("ui.sky3d.faster_forward")}
-        active={!playing ? false : !reverse && speedIndex > 0}
-        overlay={fullscreen}
-        compact={fullscreen}
-        onPress={() => stepSpeed("forward")}
-      />
-      <IconButton
-        name="refresh"
-        label={t("ui.sky3d.back_to_the_chosen_date")}
-        active={false}
-        overlay={fullscreen}
-        compact={fullscreen}
-        onPress={() => {
-          /* The nav above starts on today, so with no date chosen this is
-             simply "back to now". */
-          sim.current.timeMs = date.getTime();
-        }}
-      />
-      {onDateChange ? (
-        <IconButton
-          name="calendar-outline"
-          label={t("ui.sky3d.choose_a_date")}
-          active={sheet === "time"}
-          overlay={fullscreen}
-          compact={fullscreen}
-          onPress={() => setSheet("time")}
-        />
-      ) : null}
-    </>
-  );
 
   const viewChips = (
     <>
@@ -2430,7 +2346,7 @@ const SkyLabels = memo(function SkyLabels({
       in past this mode's own default view, short (उ.भा) at or beyond it. */
   namesExpanded?: boolean;
 }) {
-  const { t, lang, pick, digits } = useLocale();
+  const { t, lang, digits } = useLocale();
 
   return (
     <View style={{ position: "absolute", inset: 0 }} pointerEvents="none">
@@ -3011,4 +2927,3 @@ function IconButton({
  * now tall enough that 32pt vanished into it entirely.
  */
 
-export default AakashGocharSky;

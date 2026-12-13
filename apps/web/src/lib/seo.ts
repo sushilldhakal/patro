@@ -5,9 +5,9 @@ import { ROUTE_SEO_KEYS, isNoindexPath } from "@/lib/app-routes";
 import { tFor, lazyList } from "@vedic-patro/i18n/runtime";
 
 export const SITE_NAME = "Vedic Patro";
-export const SITE_URL = "https://www.vedicpatro.com";
+const SITE_URL = "https://www.vedicpatro.com";
 
-export const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;
+const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;
 
 /**
  * Live दिन-चक्र chart for today (Kathmandu) — used as the share image on the
@@ -25,7 +25,7 @@ export const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;
  * layout changes or the old image keeps showing for days. v2 = 1200×630
  * full-bleed card (chart + summary panel) instead of the letterboxed chart.
  */
-export const CHART_OG_IMAGE_URL = `${SITE_URL}/og-image?city=1283240&v=2`;
+const CHART_OG_IMAGE_URL = `${SITE_URL}/og-image?city=1283240&v=2`;
 
 /** Routes whose share image is the live panchanga chart rather than the logo. */
 const CHART_OG_ROUTES = new Set(["/", "/panchanga"]);
@@ -48,7 +48,7 @@ export interface PageSeoMeta {
   type: "website" | "article";
 }
 
-export interface FaqItem {
+interface FaqItem {
   q: string;
   a: string;
 }
@@ -70,7 +70,7 @@ function toDevanagariDigits(value: number): string {
  * Bikram Sambat new year (Baisakh 1) falls around April 13–14; close enough
  * for title keywords — prerendered pages refresh the year on each deploy.
  */
-export function seoYearVars(now: Date = new Date()): Record<string, string> {
+function seoYearVars(now: Date = new Date()): Record<string, string> {
   const adYear = now.getFullYear();
   const afterNewYear = now.getMonth() > 3 || (now.getMonth() === 3 && now.getDate() >= 14);
   const bsYear = adYear + (afterNewYear ? 57 : 56);
@@ -154,7 +154,7 @@ const FAQ_ROUTES: Record<string, string> = {
   "/holidays": "seo_faq.holidays",
 };
 
-export function getRouteFaqs(pathname: string, t: TFunc): FaqItem[] {
+function getRouteFaqs(pathname: string, t: TFunc): FaqItem[] {
   const normalized = pathname.replace(/\/$/, "") || "/";
   const key = FAQ_ROUTES[normalized];
   if (!key) return [];

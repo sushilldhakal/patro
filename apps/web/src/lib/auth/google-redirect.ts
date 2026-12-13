@@ -24,7 +24,7 @@ const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const AUTH_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
 
 /** Where Google returns the id_token. Registered as an Authorized redirect URI. */
-export const GOOGLE_REDIRECT_PATH = "/auth/google/callback";
+const GOOGLE_REDIRECT_PATH = "/auth/google/callback";
 
 const STATE_KEY = "googleOauthState";
 const NONCE_KEY = "googleOauthNonce";
@@ -71,11 +71,6 @@ export function prefersRedirectSignIn(): boolean {
   // iPadOS 13+ reports a desktop Safari UA but exposes touch points.
   if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return true;
   return false;
-}
-
-/** Whether the redirect flow can run (client ID configured, in a browser). */
-export function googleRedirectEnabled(): boolean {
-  return isBrowser && Boolean(CLIENT_ID);
 }
 
 /** Kick off the full-page redirect to Google. Navigates away from the app. */

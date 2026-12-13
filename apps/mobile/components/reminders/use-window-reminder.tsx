@@ -19,7 +19,7 @@ export type ReminderTarget = {
  * What every "set a reminder" entry point needs before the form: a signed-in user (reminders
  * live on the server) and whether we are online.
  */
-export function useReminderPrep() {
+function useReminderPrep() {
   const { isAuthenticated } = useAuth();
   const { lang } = useLocale();
   const l = lang === "en" ? "en" : "ne";

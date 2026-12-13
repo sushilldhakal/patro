@@ -15,14 +15,14 @@ const states: PatroDayFetchState[] = [
   { kind: "jd", jd: 2461324.5, display: { era: "ad", language: "en" } },
   { kind: "input", inputEra: "bs", year: 2083, month: 6, day: 24, display },
 ];
-const a = api;
+import * as pkg from "@vedic-patro/api-client";
+const a = { ...pkg, ...api };
 export const calls: [string, () => unknown][] = [];
 const add = (n: string, f: () => unknown) => calls.push([n, f]);
 L.forEach((loc, i) => {
   const s = `#${i}`;
   add("fetchNearestCity" + s, () => a.fetchNearestCity(27.7, 85.3, "NP"));
   add("searchCities" + s, () => a.searchCities("kath", 15, "NP"));
-  add("fetchTodayPanchanga" + s, () => a.fetchTodayPanchanga(loc, "bs"));
   states.forEach((st, j) => {
     add(`fetchPanchangaDay${j}` + s, () => a.fetchPanchangaDay(st, loc, { clock: "06:00" }));
     add(`fetchRashifal${j}` + s, () => a.fetchRashifal(st, "monthly", loc));
@@ -85,7 +85,7 @@ add("fetchPatroCapabilities", () => a.fetchPatroCapabilities());
 
 // ─── Documents ───────────────────────────────────────────────────────────────
 import * as docs from "@/lib/documents-api";
-const d = docs;
+const d = { ...pkg, ...docs };
 add("fetchDocuments", () => d.fetchDocuments());
 add("fetchDocumentDetail", () => d.fetchDocumentDetail("hanuman chalisa"));
 add("fetchDocumentChapter", () => d.fetchDocumentChapter("bhagavad-gita", 3));
@@ -94,7 +94,7 @@ add("fetchVedaDaily", () => d.fetchVedaDaily("2026-10-10"));
 
 // ─── Auth and profiles (method and body are part of the record) ──────────────
 import * as auth from "@/lib/auth/client";
-const au = auth;
+const au = { ...pkg, ...auth };
 add("apiSignup", () => au.apiSignup("a@b.np", "pw123456"));
 add("apiLogin", () => au.apiLogin("a@b.np", "pw123456"));
 add("apiGoogle", () => au.apiGoogle("google-id-token"));

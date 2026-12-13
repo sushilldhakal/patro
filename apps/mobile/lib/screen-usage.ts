@@ -17,7 +17,7 @@ let used = new Map<string, ScreenUse>();
 let current: { screen: string; since: number } | null = null;
 
 /** `/panchanga/element/tithi` from its segments; `/kundali/[profileId]` keeps its placeholder. */
-export function screenName(segments: readonly string[], pathname: string): string {
+function screenName(segments: readonly string[], pathname: string): string {
   const parts = segments.filter((s) => !/^\(.*\)$/.test(s) && s !== "index");
   const values = pathname.split("/").filter(Boolean);
   const name = parts.map((s, i) => (KEEP.has(s) && /^[A-Za-z0-9._-]+$/.test(values[i] ?? "") ? values[i]! : s)).join("/");

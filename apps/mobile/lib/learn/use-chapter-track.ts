@@ -19,7 +19,7 @@ import {
   type DayChapterPlayer,
 } from "@vedic-patro/features/learn";
 
-export { chapterDurationMs, type DayChapterPlayer } from "@vedic-patro/features/learn";
+export { type DayChapterPlayer } from "@vedic-patro/features/learn";
 
 /*
  * Under plain `tsc` this project's `moduleSuffixes` (".web" first) resolves

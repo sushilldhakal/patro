@@ -34,7 +34,7 @@
  *     dropdown worth reaching for at this size.
  */
 
-import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Modal,
   PanResponder,
@@ -1465,8 +1465,6 @@ function RoundButton({
     </Pressable>
   );
 }
-
-export default DayPlayground;
 
 /** The Moon panel, kept in step with the clock rather than the scene's sample. */
 function LiveMoonPhaseHud({ clock, daysPerYear }: { clock: { current: SimClock }; daysPerYear: number }) {

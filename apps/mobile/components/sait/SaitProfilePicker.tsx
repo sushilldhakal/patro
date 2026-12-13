@@ -22,4 +22,3 @@ export function SaitProfilePicker({
   );
 }
 
-export default SaitProfilePicker;

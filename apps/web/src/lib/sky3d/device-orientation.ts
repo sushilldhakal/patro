@@ -106,7 +106,7 @@ import * as THREE from "three";
 import { dampHeading } from "@vedic-patro/domain/geography/compass-heading";
 import { needsIOSPermission, screenAngleDeg, type IOSOrientationEventConstructor } from "@/lib/compass-heading";
 
-export type OrientationPermissionState =
+type OrientationPermissionState =
   | "unnecessary"
   | "prompt-required"
   | "granted"
@@ -145,7 +145,6 @@ const DEG = Math.PI / 180;
    at sensor rate, not React's, so it must not allocate per call. */
 const deviceEuler = new THREE.Euler();
 const cameraEuler = new THREE.Euler(0, 0, 0, "YXZ");
-const scratchQuat = new THREE.Quaternion();
 const screenTransform = new THREE.Quaternion();
 /**
  * −90° about x, post-multiplied: the spec's world is (east, north, up) and
@@ -167,7 +166,7 @@ const normalizeDeg = (d: number) => ((d % 360) + 360) % 360;
  * `alphaDeg` is expected to be north-referenced; the hook folds its compass
  * offset in before calling. Everything else is the raw event.
  */
-export function deviceOrientationToCameraQuaternion(
+function deviceOrientationToCameraQuaternion(
   alphaDeg: number,
   betaDeg: number,
   gammaDeg: number,
@@ -189,21 +188,9 @@ export function deviceOrientationToCameraQuaternion(
  * takes — the exact inverse of what the camera does with it, so the split
  * costs nothing even where the angles themselves are degenerate.
  */
-export function cameraEulerFromQuaternion(q: THREE.Quaternion): OrientationSample {
+function cameraEulerFromQuaternion(q: THREE.Quaternion): OrientationSample {
   cameraEuler.setFromQuaternion(q, "YXZ");
   return { yaw: cameraEuler.y, pitch: -cameraEuler.x, roll: cameraEuler.z };
-}
-
-/** Device angles straight through to the camera's `{ yaw, pitch, roll }`. */
-export function deviceOrientationToCameraEuler(
-  alphaDeg: number,
-  betaDeg: number,
-  gammaDeg: number,
-  screenAngleDeg: number,
-): OrientationSample {
-  return cameraEulerFromQuaternion(
-    deviceOrientationToCameraQuaternion(alphaDeg, betaDeg, gammaDeg, screenAngleDeg, scratchQuat),
-  );
 }
 
 /**
@@ -217,7 +204,7 @@ export function deviceOrientationToCameraEuler(
  * and the bearing is noise. `gamma` cannot move it — a turn about the top
  * edge itself leaves the edge where it is — so `beta` is the whole of it.
  */
-export function compassAxisHorizontality(betaDeg: number): number {
+function compassAxisHorizontality(betaDeg: number): number {
   return Math.abs(Math.cos(betaDeg * DEG));
 }
 
@@ -230,7 +217,7 @@ export function compassAxisHorizontality(betaDeg: number): number {
  * leaving it out is a 180° error over the entire half of the sphere where the
  * camera is raised above the horizon.
  */
-export function headingOffsetDeg(compassDeg: number, alphaDeg: number, betaDeg: number): number {
+function headingOffsetDeg(compassDeg: number, alphaDeg: number, betaDeg: number): number {
   const psi = Math.cos(betaDeg * DEG) >= 0 ? 0 : 180;
   return normalizeDeg(psi - alphaDeg - compassDeg);
 }
@@ -267,7 +254,6 @@ const HEADING_OFFSET_DAMP = 0.05;
  * would rotate the sky through the whole gap.
  */
 const ORIENTATION_SMOOTHING = 0.45;
-
 
 export type OrientationSample = { yaw: number; pitch: number; roll: number };
 

@@ -82,8 +82,6 @@ export function Market() {
   );
 }
 
-export default Market;
-
 /** The tab's opening card on a wash of its colour: kicker, title, a line about the source, the date. */
 function Hero({ tint, Icon, kicker, title, body, chip }: { tint: string; Icon: LucideIcon; kicker: string; title: string; body: string; chip: string }) {
   return (

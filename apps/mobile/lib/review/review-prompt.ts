@@ -56,7 +56,7 @@ export async function recordAppDay(): Promise<void> {
 }
 
 /** Whether the app has earned an ask now. */
-export async function reviewDue(): Promise<boolean> {
+async function reviewDue(): Promise<boolean> {
   const s = await read();
   const d = today();
   if (s.done || s.asked >= MAX_ASKS) return false;

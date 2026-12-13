@@ -1,7 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import { Text } from "@vedic-patro/ui";
 import type { InlinePart } from "@vedic-patro/domain/learn/article-model";
-import { parseInlineMarkup } from "@vedic-patro/domain/learn/article-model";
 import {
   tmInkAmber,
   tmInkNum,
@@ -46,8 +45,4 @@ export function drawInline(parts: InlinePart[], openArticle: (slug: string) => v
     );
   });
   return <>{nodes}</>;
-}
-
-export function InlineText({ text, openArticle }: { text: string; openArticle: (slug: string) => void }) {
-  return drawInline(parseInlineMarkup(text), openArticle);
 }

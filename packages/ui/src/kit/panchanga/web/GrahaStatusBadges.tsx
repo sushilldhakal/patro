@@ -34,7 +34,7 @@ export function GrahaStatusBadges({ planetKey, isRetrograde, isCombust, classNam
   );
 }
 
-export type GrahaStatusMarksProps = {
+type GrahaStatusMarksProps = {
   planetKey?: string;
   isRetrograde?: boolean;
   isCombust?: boolean;

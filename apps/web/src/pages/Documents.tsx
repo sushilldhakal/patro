@@ -129,5 +129,3 @@ export function Documents() {
     </PageShell>
   );
 }
-
-export default Documents;

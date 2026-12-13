@@ -18,7 +18,7 @@ import { isCurrentlyOnline } from "@/lib/offline/network-status";
  */
 
 /** Bytes the text takes on disk (SQLite stores UTF-8; Devanagari is 3 bytes a character). */
-export function utf8Length(text: string): number {
+function utf8Length(text: string): number {
   let n = 0;
   for (let i = 0; i < text.length; i += 1) {
     const c = text.charCodeAt(i);
@@ -135,7 +135,7 @@ async function deletePayloadFile(name: string | null | undefined): Promise<void>
   await FileSystem.deleteAsync(`${FILE_DIR}${name}`, { idempotent: true }).catch(() => undefined);
 }
 
-export async function putOfflineResponse(path: string, text: string): Promise<void> {
+async function putOfflineResponse(path: string, text: string): Promise<void> {
   if (!OFFLINE_STORE_SUPPORTED) return;
   const db = await getOfflineDb();
   const key = normalizeOfflineKey(path);
@@ -194,16 +194,6 @@ export async function getOfflineResponse(path: string): Promise<string | null> {
     void moveInlineToFile(key, row.payload);
   }
   return row.payload;
-}
-
-export async function hasOfflineResponse(path: string): Promise<boolean> {
-  if (!OFFLINE_STORE_SUPPORTED) return false;
-  const db = await getOfflineDb();
-  const row = await db.getFirstAsync<{ one: number }>(
-    "SELECT 1 AS one FROM offline_http WHERE key = ?",
-    [normalizeOfflineKey(path)],
-  );
-  return row != null;
 }
 
 export async function offlineHttpSummary(): Promise<{ count: number; bytes: number }> {

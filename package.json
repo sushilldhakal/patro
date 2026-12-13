@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@types/react": "^19.2.18",
+    "knip": "^6.55.0",
     "turbo": "^2.5.8"
   },
   "engines": {

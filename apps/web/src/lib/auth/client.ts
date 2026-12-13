@@ -47,8 +47,6 @@ export const tokenStore = {
 configureAuth({ tokens: tokenStore });
 
 export {
-  AuthError as ApiError,
-  authFetch,
   hasStoredSession,
   apiSignup,
   apiLogin,
@@ -57,12 +55,5 @@ export {
   apiLogout,
   apiMe,
   apiDeleteAccount,
-  apiForgotPassword,
-  apiResetPassword,
-  apiVerifyEmail,
-  apiResendVerification,
   listProfiles,
-  createProfile,
-  updateProfile,
-  deleteProfile,
 } from "@vedic-patro/api-client";

@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Text as RNText } from "react-native";
 import { Text } from "@vedic-patro/ui";
 import type { InlinePart } from "@vedic-patro/domain/learn/article-model";
-import { parseInlineMarkup } from "@vedic-patro/domain/learn/article-model";
 import { articleClasses as cls } from "@vedic-patro/design-tokens/classes/learn/article-classes";
 
 const MARK = {
@@ -31,8 +30,4 @@ export function drawInline(parts: InlinePart[], openArticle: (slug: string) => v
     );
   });
   return <>{nodes}</>;
-}
-
-export function InlineText({ text, openArticle }: { text: string; openArticle: (slug: string) => void }) {
-  return drawInline(parseInlineMarkup(text), openArticle);
 }

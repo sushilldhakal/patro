@@ -137,7 +137,6 @@ const CANVAS_BG = midnight.popover;
 const TRAIL_DAYS = SYNODIC_MONTH * 2;
 const TRAIL_STEPS = 260;
 
-
 /** A flat annulus in the ecliptic plane. */
 function Ring({ opacity }: { opacity: number }) {
   return (
@@ -529,7 +528,7 @@ interface Props {
 /** Points per swept-lap arc. */
 const ARC_STEPS = 128;
 
-export function TwoSystemsScene({
+function TwoSystemsScene({
   clock,
   camera,
   focus,

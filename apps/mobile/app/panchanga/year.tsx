@@ -23,7 +23,7 @@ import { useBrowsedDay } from "@vedic-patro/features/patro-date";
  * screen state here.
  */
 export default function PanchangaYearScreen() {
-  const { isCompact, isTablet, height: screenH } = useBreakpoint();
+  const { isTablet, height: screenH } = useBreakpoint();
   const insets = useSafeAreaInsets();
   const [dateNavHeight, setDateNavHeight] = useState(88);
   const { location, setLocation, ready } = usePanchangaLocation();

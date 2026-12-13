@@ -36,7 +36,6 @@ import {
   computeModel,
   type SystemKey,
   SYSTEMS,
-  ayanamsha,
 } from "@vedic-patro/drawing/learn/figures/ayanamsha-wheel";
 import { rashiIndex } from "@vedic-patro/drawing/learn/figures/equinox-precession";
 /**

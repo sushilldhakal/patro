@@ -8,7 +8,7 @@ import { NAKSHATRA_ICONS } from "@vedic-patro/domain/panchanga/nakshatra-icons";
 import { formatRashiByNumber } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 
-export function isGrahaKey(key: string): key is GrahaKey {
+function isGrahaKey(key: string): key is GrahaKey {
   return key !== "lagna" && key in GRAHA_NAME;
 }
 

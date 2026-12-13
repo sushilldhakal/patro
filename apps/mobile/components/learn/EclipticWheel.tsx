@@ -14,7 +14,7 @@ import * as THREE from "three";
 import { NAK_OUTER, COLOR, buildRashiBelt, buildGuideGrid, buildRashiHighlight, buildNakBelt, buildNakHighlight, disposeObject } from "@vedic-patro/drawing/learn/ecliptic-wheel-geometry";
 import { buildMonthRing } from "@vedic-patro/drawing/learn/ecliptic-wheel-geometry";
 export { MONTH_R, BELT_INNER, BELT_OUTER, NAK_INNER, NAK_OUTER } from "@vedic-patro/drawing/learn/ecliptic-wheel-geometry";
-export { BELT_MID, NAK_MID, ECLIPTIC_GRID_COLOR } from "@vedic-patro/domain/astronomy/sky3d/ecliptic-position";
+export { ECLIPTIC_GRID_COLOR } from "@vedic-patro/domain/astronomy/sky3d/ecliptic-position";
 
 /**
  * The polar grid and the disc it is drawn on, on their own.
@@ -26,7 +26,7 @@ export { BELT_MID, NAK_MID, ECLIPTIC_GRID_COLOR } from "@vedic-patro/domain/astr
  * `innerR` is where the spokes leave that body, and wants to be its radius:
  * started short of the surface it reads as a hole, started past it as a gap.
  */
-export function GuideGrid({
+function GuideGrid({
   visible = true,
   innerR = 4,
   planeInnerR = 0,

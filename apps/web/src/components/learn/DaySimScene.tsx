@@ -85,14 +85,13 @@ import { ARC_SEGMENTS, useArcGeometry } from "@vedic-patro/ui/sphere3d/sim/use-s
 export type {
   CameraTarget,
   SimClock,
-  SimParams,
   SimToggles,
   CameraState,
   PlaygroundGlobe,
 };
 
 /** Radius of the mean orbit. Everything else is scaled against this. */
-export const MEAN_DISTANCE = 10;
+const MEAN_DISTANCE = 10;
 const PLANET_R = 1;
 /** काठमाडौँ's longitude in radians — the spin phase that puts it at noon. */
 const KATHMANDU_LON = KATHMANDU.lon * (Math.PI / 180);
@@ -391,7 +390,7 @@ function ShadowGraha({
 /* Scene                                                               */
 /* ------------------------------------------------------------------ */
 
-export interface SceneProps {
+interface SceneProps {
   clock: MutableRefObject<SimClock>;
   camera: MutableRefObject<CameraState>;
   /**

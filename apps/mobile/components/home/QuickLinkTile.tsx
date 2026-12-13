@@ -32,7 +32,7 @@ const TILE_MAX_AT_MD = 128;
  * One shortcut. Phone: a content-sized chip (icon + label). md+: the website's
  * square tile — icon over a centred label, 5 per row (8 from lg).
  */
-export function QuickLinkTile({ link, tileSize }: { link: QuickLink; tileSize?: number }) {
+function QuickLinkTile({ link, tileSize }: { link: QuickLink; tileSize?: number }) {
   const router = useRouter();
   const colors = useThemeColors();
   const reduced = useReducedMotionPref();

@@ -7,8 +7,6 @@ import { useLocale } from "@/i18n/locale";
 
 import { tFor } from "@vedic-patro/i18n/runtime";
 const Dialog = DialogPrimitive.Root;
-const DialogTrigger = DialogPrimitive.Trigger;
-const DialogClose = DialogPrimitive.Close;
 
 function DialogContent({
   className,
@@ -74,8 +72,6 @@ function DialogDescription({
 
 export {
   Dialog,
-  DialogTrigger,
-  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,

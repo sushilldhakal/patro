@@ -37,7 +37,7 @@ async function writeStored(key: string, value: string): Promise<void> {
 }
 
 /** The reader's drik / Surya Siddhanta choice, stored like the calendar system. */
-export async function getStoredCalculationSystem(): Promise<CalculationSystem | null> {
+async function getStoredCalculationSystem(): Promise<CalculationSystem | null> {
   return parseStoredCalculationSystem(await readStored(CALCULATION_SYSTEM_STORAGE_KEY));
 }
 

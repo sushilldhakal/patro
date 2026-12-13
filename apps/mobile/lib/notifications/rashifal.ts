@@ -16,7 +16,7 @@ import type { RashifalCache, RashifalDayEntry, RashifalSettings } from "./types"
 import { shiftDate } from "@vedic-patro/domain/calendar/event-time";
 
 /** Days of daily rashifal fetched ahead, so notifications keep arriving offline. */
-export const RASHIFAL_DAYS = 7;
+const RASHIFAL_DAYS = 7;
 /** Re-fetch once fewer than this many future days remain cached. */
 const REFRESH_BELOW_DAYS = 4;
 /**
@@ -35,7 +35,6 @@ async function mapLimited<T, R>(items: readonly T[], limit: number, fn: (item: T
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
   return out;
 }
-
 
 function personalEntry(p: RashifalPersonal): RashifalDayEntry {
   return {

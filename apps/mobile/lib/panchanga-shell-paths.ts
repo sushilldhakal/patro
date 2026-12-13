@@ -18,7 +18,7 @@ const APP_ONLY_SHELL_PATHS = [
   "/vivah-sait",
 ] as const;
 
-export const PANCHANGA_SHELL_PATH_TEMPLATES: readonly string[] = [
+const PANCHANGA_SHELL_PATH_TEMPLATES: readonly string[] = [
   ...PANCHANGA_SHELL_PATHS,
   ...APP_ONLY_SHELL_PATHS,
 ];

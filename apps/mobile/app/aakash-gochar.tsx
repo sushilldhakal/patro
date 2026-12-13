@@ -1,8 +1,5 @@
 import { useMemo } from "react";
 import { useAakashGocharPage } from "@vedic-patro/features/aakash-gochar";
-import { useThemeColors } from "@/lib/theme-context";
-import { AppNavIcon } from "@/components/icons/AppNavIcon";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppHeader } from "@/components/AppHeader";
@@ -44,7 +41,6 @@ function sceneHeightFor(screenH: number, safeAreaTop: number, isTablet: boolean)
  * play walks the real gochar forward rather than an approximation of it.
  */
 export default function AakashGocharScreen() {
-  const colors = useThemeColors();
   const { height: screenH, isTablet } = useBreakpoint();
   const insets = useSafeAreaInsets();
   const { location, setLocation } = usePanchangaLocation();

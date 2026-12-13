@@ -3,7 +3,7 @@ import { Text } from "@/components/ui/Text"
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal"
 import { NAKSHATRA_ICONS } from "@vedic-patro/domain/panchanga/nakshatra-icons";
 import { bsMonthsForWheel, PADA_AKSHAR, RASHI_ELEM, RASHI_LORDS, getWheelRashis } from "@vedic-patro/domain/panchanga/wheel-data";
-import type { WheelPick } from "./WheelChart";
+import type { WheelPick } from "@vedic-patro/ui/kit/panchanga";
 import { useLocale } from "@/lib/i18n";
 import { NAK_LORD_EN as LORD_EN, TATTVA_EN } from "@vedic-patro/domain/panchanga/wheel-locale";
 

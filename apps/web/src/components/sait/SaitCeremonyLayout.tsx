@@ -92,4 +92,3 @@ export function SaitCeremonyLayout(props: Props) {
   );
 }
 
-export default SaitCeremonyLayout;

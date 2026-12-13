@@ -1,1 +1,1 @@
-export { PatroHeaderSwap, PatroHeaderTabs, type PatroHeaderTab } from "@vedic-patro/ui/kit/shell";
+export { type PatroHeaderTab } from "@vedic-patro/ui/kit/shell";

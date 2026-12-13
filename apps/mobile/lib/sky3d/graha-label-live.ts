@@ -34,9 +34,3 @@ export const liveGrahaLabels: Record<GrahaKey, LiveGrahaLabel> = {
   rahu: label(),
   ketu: label(),
 };
-
-export function hideAllLiveGrahaLabels() {
-  for (const key of KEYS) {
-    if (liveGrahaLabels[key].on.value !== 0) liveGrahaLabels[key].on.value = 0;
-  }
-}

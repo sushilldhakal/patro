@@ -126,7 +126,6 @@ const { yogaIn: R_YOGA_I, yogaOut: R_YOGA_O, karanaIn: R_KAR_I, karanaOut: R_KAR
 /** var(--w-rim) — color-mix(#a9d4d4 50%, transparent) */
 const W_RIM = withAlpha(wheel.rim, 0.5);
 /** var(--w-sep) — color-mix(#8fbfc1 42%, transparent) */
-const W_SEP = withAlpha(wheel.line, 0.42);
 /** var(--w-sep-soft) — color-mix(#8fbfc1 16%, transparent) */
 const W_SEP_SOFT = withAlpha(wheel.line, 0.16);
 /** var(--w-accent) — var(--brand-vermilion) */
@@ -149,7 +148,6 @@ const W_RASHI_ALT = illustration.green13;
 const W_PADA = wheel.sky0;
 /** var(--w-pada-alt) */
 const W_PADA_ALT = wheel.sky0;
-
 
 /**
  * Glyph box sizes. Both are "contain" fits, so these are the longer side of the
@@ -628,7 +626,6 @@ function WheelChartImpl({
 
     return Gesture.Simultaneous(pinch, drag, doubleTap);
   }, [angleAt, commitLive, dragRot, liveX, liveY, liveZoom, onSpin]);
-
 
   const pol = useCallback(
     (L: number, rad: number): [number, number] => {

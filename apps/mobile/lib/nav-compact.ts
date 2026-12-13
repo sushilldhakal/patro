@@ -68,10 +68,6 @@ const TOP_ZONE = 48;
  */
 let headerH = 0;
 const uiHeaderH = makeMutable(0);
-export function setNavHeaderHeight(h: number) {
-  headerH = h;
-  uiHeaderH.value = h;
-}
 
 /** Hiding the bar would leave this page too short to scroll (see setNavHeaderHeight). */
 function tooShortToHide(maxY: number, h: number) {

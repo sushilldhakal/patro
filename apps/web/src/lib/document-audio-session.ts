@@ -30,7 +30,7 @@ export type SessionInputs = {
   ready?: boolean;
 };
 
-export type Playback = ReturnType<typeof useDocumentPlayback>;
+type Playback = ReturnType<typeof useDocumentPlayback>;
 /** The player as a page sees it. `foreign`: another page's audio is playing, so this page's bar steps aside. */
 export type SessionPlayback = Playback & { foreign: boolean };
 
@@ -86,7 +86,7 @@ export function closeDocumentAudio() {
   setSession(null);
 }
 
-export const isSounding = (p: Playback | undefined) => Boolean(p && (p.fullAudio.playing || (p.mode === "verse" && p.player.playing)));
+const isSounding = (p: Playback | undefined) => Boolean(p && (p.fullAudio.playing || (p.mode === "verse" && p.player.playing)));
 
 const noop = () => {};
 

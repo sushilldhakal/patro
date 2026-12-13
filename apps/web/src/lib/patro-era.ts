@@ -12,7 +12,7 @@ import type { Era } from "@vedic-patro/domain/calendar/era";
 
 import type { Language } from "@vedic-patro/domain/calendar/era";
 
-export type { Era, Language } from "@vedic-patro/domain/calendar/era";
+export type { Language } from "@vedic-patro/domain/calendar/era";
 
 /** Browse era in share URLs — same four codes as {@link Era}. */
 export type CalendarEra = Era;

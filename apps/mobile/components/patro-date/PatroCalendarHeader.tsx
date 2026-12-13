@@ -1,9 +1,7 @@
 import { locateDevice } from "@/components/panchanga/locate-device";
-import { PatroCalendarHeader as View, type CalendarHeaderSegment, type PatroCalendarHeaderProps } from "@vedic-patro/ui/kit/shell";
+import { PatroCalendarHeader as View, type PatroCalendarHeaderProps } from "@vedic-patro/ui/kit/shell";
 
-export { calendarHeaderClasses } from "@vedic-patro/design-tokens/classes/calendar-header-classes";
-
-export type { CalendarHeaderSegment, PatroCalendarHeaderProps };
+export type { PatroCalendarHeaderProps };
 
 /** Supplies the device geolocation. The drawing is `@vedic-patro/ui/kit/shell`. */
 export function PatroCalendarHeader(props: Omit<PatroCalendarHeaderProps, "locate">) {

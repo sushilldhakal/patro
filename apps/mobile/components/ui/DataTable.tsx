@@ -34,16 +34,11 @@ function columnFlexStyle(
 }
 
 /** Shared column sizing for composable tables (Shadbala matrix, etc.). */
-export function tableColumnLayout(
+function tableColumnLayout(
   stretch: boolean,
   width: number,
 ): { width: number } | { flex: number; minWidth: number } {
   return columnFlexStyle(stretch, width);
-}
-
-/** Stretch column with explicit minWidth — pair header `TableHeaderCell` and body `TableCell` with the same values. */
-export function tableFlexColumn(flex: number, minWidth: number) {
-  return { flex, minWidth };
 }
 
 function useTableLayout(stretch?: boolean) {
@@ -55,7 +50,7 @@ function useTableLayout(stretch?: boolean) {
 
 const TableLayoutContext = createContext({ fill: false });
 
-export function useTableFillLayout() {
+function useTableFillLayout() {
   return useContext(TableLayoutContext);
 }
 
@@ -260,27 +255,6 @@ export function TableHeader({ children, className }: { children: ReactNode; clas
     >
       {children}
     </View>
-  );
-}
-
-export function TableColumnsHeader({
-  columns,
-  compact,
-  className,
-}: {
-  columns: readonly TableColumn[];
-  compact?: boolean;
-  className?: string;
-}) {
-  const { pick } = useLocale();
-  return (
-    <TableHeader className={className}>
-      {columns.map((c) => (
-        <TableHeaderCell key={c.key} width={c.width} compact={compact}>
-          <TableHeaderLabel compact={compact}>{pick(c.ne, c.en)}</TableHeaderLabel>
-        </TableHeaderCell>
-      ))}
-    </TableHeader>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Box, Grid, Icon, Pressable, Text } from "@vedic-patro/ui";
+import { Box, Icon, Pressable, Text } from "@vedic-patro/ui";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { learnPageClasses } from "@vedic-patro/design-tokens/classes/learn-page-classes";
 import type { LearnTopicCardProps } from "../contract";

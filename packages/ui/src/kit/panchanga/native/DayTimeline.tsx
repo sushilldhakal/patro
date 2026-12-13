@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Platform, ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent, type TextStyle, type ViewStyle } from "react-native";
+import { ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { DURATION, EASE_OUT, SPRING_SETTLE, useReducedMotionPref } from "@vedic-patro/ui/motion";
 import Svg, { G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
@@ -12,7 +12,7 @@ import { SUNRISE_ICON_PATH, SUNRISE_ICON_VIEWBOX } from "@vedic-patro/domain/ast
 import type { GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
 import { formatDegreeInRashi, getPlanetsAnchorLabel } from "@vedic-patro/read-models/panchanga/panchanga-format";
 import { assignLanes, badgeByLabel, segmentsFromRow, type ChartSegment } from "@vedic-patro/drawing/panchanga/day-timeline-layout";
-import { dualTimeAtGhati, type TimelineRowData } from "@vedic-patro/domain/panchanga/day-timeline-data";
+import { dualTimeAtGhati } from "@vedic-patro/domain/panchanga/day-timeline-data";
 import { useLocale } from "@vedic-patro/i18n/react";
 import type { CivilTimeline, PanchangaDay } from "@vedic-patro/api-client";
 import { useDayTimeline } from "@vedic-patro/features/panchanga-drawing";
@@ -78,7 +78,6 @@ const SUNSET_TIME_Y = SUNLINE_Y - 7;
 const SUN_R = 6;
 const GHATI_TICKS = Array.from({ length: 16 }, (_, i) => i * 4);
 
-
 function isGrahaKey(key: string): key is GrahaKey {
   return (
     key === "sun" ||
@@ -94,11 +93,9 @@ function isGrahaKey(key: string): key is GrahaKey {
 }
 const SECTION_H_PAD = 16;
 const PERIOD_CARD_GAP = 8;
-const PLANET_CARD_GAP = 6;
 
 /** Narrowest a card still reads at: label + "05:12 – 06:48" / name + position + नक्षत्र. */
 const PERIOD_CARD_MIN = 132;
-const PLANET_CARD_MIN = 128;
 const MAX_GRID_COLS = 8;
 
 /** As many cards as fit the row — iPad portrait and landscape both take more than a fixed tier. */
@@ -109,11 +106,6 @@ function gridColsThatFit(inner: number, minCell: number, gap: number): number {
 function periodGridCols(width: number, inner: number): number {
   const tier = width >= breakpoints.lg ? 5 : width >= breakpoints.md ? 4 : width >= 420 ? 3 : 2;
   return Math.max(tier, gridColsThatFit(inner, PERIOD_CARD_MIN, PERIOD_CARD_GAP));
-}
-
-function planetGridCols(width: number, inner: number): number {
-  const tier = width >= breakpoints.md ? 4 : width >= 380 ? 3 : 2;
-  return Math.max(tier, gridColsThatFit(inner, PLANET_CARD_MIN, PLANET_CARD_GAP));
 }
 
 const TRACK_CLS: Record<string, string> = {
@@ -585,10 +577,7 @@ export function DayTimeline({
   const sectionInner = Math.max(0, measuredWidth - SECTION_H_PAD * 2);
   const periodCols = periodGridCols(measuredWidth, sectionInner);
   const periodCell = fillGridCell(sectionInner, periodCols, PERIOD_CARD_GAP);
-  const planetCols = planetGridCols(measuredWidth, sectionInner);
-  const planetCell = fillGridCell(sectionInner, planetCols, PLANET_CARD_GAP);
   const tLabel = (g: number) => dualTimeAtGhati(g, data.sunriseMin).clock;
-
 
   /* Midnight→midnight puts the night at both ends and sunrise/sunset inside
      the frame, instead of a single night band running off the right. */

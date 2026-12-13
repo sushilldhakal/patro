@@ -1,29 +1,5 @@
 import { ScrollViewStyleReset } from "expo-router/html";
 import { type PropsWithChildren } from "react";
-import { brand, illustration } from "@vedic-patro/design-tokens";
-
-const BOOT_SPLASH_CSS = `
-  html, body {
-    background: linear-gradient(135deg, ${illustration.teal25} 0%, ${brand.bluePressed} 100%);
-    margin: 0;
-    min-height: 100%;
-    font-family: "Noto Sans Devanagari", sans-serif;
-  }
-  #vp-boot-splash {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, ${illustration.teal25} 0%, ${brand.bluePressed} 100%);
-  }
-  #vp-boot-splash img {
-    width: 160px;
-    height: 160px;
-    border-radius: 22%;
-  }
-`;
 
 const BOOT_SPLASH_SCRIPT = `
   window.__hideVedicPatroBootSplash = function () {

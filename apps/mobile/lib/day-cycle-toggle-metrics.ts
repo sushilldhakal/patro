@@ -13,7 +13,3 @@ export function dayCycleToggleMetrics(isCompact: boolean) {
   const height = Math.max(isCompact ? 22 : 31, lineHeight + (isCompact ? 6 : 10));
   return { height, fontSize, lineHeight };
 }
-
-/** Kept for callers that reference the nominal chip heights. */
-export const DAY_CYCLE_TOGGLE_H_PHONE = dayCycleToggleMetrics(true).height;
-export const DAY_CYCLE_TOGGLE_H_TABLET = dayCycleToggleMetrics(false).height;

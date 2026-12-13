@@ -20,7 +20,6 @@ import { brand, illustration, midnight, wheel, withAlpha } from "@vedic-patro/de
 import { CX, CY, R, ATTR_RINGS, type AvakahadaWheelRow, toWheelRow, polar, sectorPath, attrValue } from "@vedic-patro/drawing/jyotish/avakahada-wheel";
 import { sameAvakahadaFocus, useAvakahadaWheel, type AvakahadaHubFocus } from "@vedic-patro/features/avakahada";
 import { svgFont } from "../../../native/svg-font";
-export { type AvakahadaWheelRow, toWheelRow } from "@vedic-patro/drawing/jyotish/avakahada-wheel";
 
 /** react-native-svg's web typings want a press handler that returns its event (native ignores the return). */
 const svgPress = (fn: () => void) => (event: object) => {
@@ -219,7 +218,6 @@ function HubContent({
     </View>
   );
 }
-
 
 type Props = {
   highlighted?: Pick<AvakahadaWheelRow, "index">[];
@@ -533,4 +531,3 @@ export function AvakahadaWheel({ highlighted, assets }: Props) {
   );
 }
 
-export default AvakahadaWheel;

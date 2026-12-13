@@ -10,7 +10,7 @@ import { useIsFocused, usePathname } from "expo-router";
  */
 let scroller: ComponentRef<typeof ScrollView> | null = null;
 
-export function setPageScroller(node: ComponentRef<typeof ScrollView> | null) {
+function setPageScroller(node: ComponentRef<typeof ScrollView> | null) {
   if (node) scroller = node;
 }
 

@@ -126,5 +126,3 @@ export function LearnArticle() {
     </PageShell>
   );
 }
-
-export default LearnArticle;

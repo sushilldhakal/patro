@@ -58,4 +58,3 @@ export function TwoSystemsDiagram() {
   );
 }
 
-export default TwoSystemsDiagram;

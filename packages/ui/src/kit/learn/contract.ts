@@ -77,7 +77,7 @@ export type EotGraphProps = {
   daysPerYear: number;
 };
 
-export type SkyTimeSheetIcons = {
+type SkyTimeSheetIcons = {
   up: ReactNode;
   down: ReactNode;
   play: ReactNode;
@@ -105,7 +105,7 @@ export type SkyTimeSheetProps = {
   icons: SkyTimeSheetIcons;
 };
 
-export type TwoSystemsFocus = "solar" | "lunar" | "both";
+type TwoSystemsFocus = "solar" | "lunar" | "both";
 
 export type TwoSystemsPanelProps = {
   focus: TwoSystemsFocus;

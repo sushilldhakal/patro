@@ -166,4 +166,3 @@ export function AppShell({
   );
 }
 
-export { LangToggle, LanguageSwitcher } from "@/components/LanguageSwitcher";

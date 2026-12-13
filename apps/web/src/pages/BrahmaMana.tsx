@@ -307,5 +307,3 @@ export function BrahmaMana() {
     </PageShell>
   );
 }
-
-export default BrahmaMana;

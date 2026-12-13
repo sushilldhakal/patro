@@ -170,4 +170,3 @@ export function CircumpolarSky() {
   );
 }
 
-export default CircumpolarSky;

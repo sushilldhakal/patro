@@ -6,12 +6,10 @@ import { formatPatroMonthCrossEraSubtitle } from "@vedic-patro/domain/calendar/p
 import { space } from "@vedic-patro/design-tokens";
 import { abhijitClasses as ac } from "@vedic-patro/design-tokens/classes/abhijit-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { AppNavIcon } from "@/components/icons/AppNavIcon";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Grid } from "@vedic-patro/ui";
 import { AppShell } from "@/components/AppShell";
 import { PatroMonthYearNavBlock } from "@/components/patro-date/PatroMonthYearNavBlock";
-import { SunriseSunsetIcon } from "@/components/panchanga/SunriseSunsetIcon";
 import { SkeletonPulse } from "@/components/ui/SkeletonPulse";
 import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
@@ -62,7 +60,6 @@ export default function AbhijitMuhurtaScreen() {
         onNext={() => stepMonth(1)}
       />
       {page.hero ? <NowHero hero={page.hero} /> : null}
-
 
       <View className={cn(ac.noteBox, ac.noteRow, "mt-6")}>
         <Ionicons name="sparkles-outline" size={16} color={colors.secondary} style={{ marginTop: space.hair }} />

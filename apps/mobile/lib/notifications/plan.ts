@@ -19,7 +19,7 @@ import { tFor } from "@vedic-patro/i18n/runtime";
  * about; `scheduler.ts` is the thin layer that hands the result to the OS.
  */
 
-export type NotificationChannel = "daily-guidance" | "reminders" | "rashifal";
+type NotificationChannel = "daily-guidance" | "reminders" | "rashifal";
 
 export interface PlannedNotification {
   id: string;
@@ -30,7 +30,7 @@ export interface PlannedNotification {
   data: Record<string, string>;
 }
 
-export interface PlanProfile {
+interface PlanProfile {
   id: string;
   name: string;
 }
@@ -68,7 +68,7 @@ function localDigits(value: number, lang: "ne" | "en"): string {
  * The API sends it as `personal_*`; a copy cached before that has it as the last line of "do"
  * (good days) or "careful" (bad days), which is where the API has always appended it.
  */
-export function personalLine(day: GuidanceDay, lang: "ne" | "en"): string | null {
+function personalLine(day: GuidanceDay, lang: "ne" | "en"): string | null {
   const explicit = lang === "ne" ? day.personal_ne : day.personal_en;
   if (explicit && explicit.length > 0) return explicit[0]!;
   if (!day.personal_tone) return null;
@@ -134,7 +134,7 @@ function areasLine(day: GuidanceDay, lang: "ne" | "en"): string | null {
  * same, and the same as last Tuesday. Which shared line is shown is picked from the profile and the
  * date, so two profiles on one day, or one profile on two Tuesdays, usually get different ones.
  */
-export function briefingBody(day: GuidanceDay, lang: "ne" | "en", profileId = ""): string {
+function briefingBody(day: GuidanceDay, lang: "ne" | "en", profileId = ""): string {
   const labels =
     lang === "ne"
       ? { do: tFor("ne", "ui.reminders.do"), dont: tFor("ne", "ui.reminders.don_t"), careful: tFor("ne", "kundali.caution") }
