@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Pressable, Switch, TextInput, View } from "re
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NEW_EVENT_KINDS, type NewEventKind } from "@vedic-patro/api-client";
 import { bsFromCivilIso, bsToCivilIso } from "@vedic-patro/domain/calendar/bs-calendar";
-import { shiftDate, clockMinutes } from "@vedic-patro/domain/calendar/event-time";
+import { shiftDate, clockMinutes, addMinutes, todayIn, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
 import { betterSlot, eventToDraft, useDayTimePicks, useEventLabels, type DayTimePick } from "@vedic-patro/features/events";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { neutral } from "@vedic-patro/design-tokens";
@@ -26,7 +26,6 @@ import {
   type EventPriority,
   type EventRepeat,
 } from "@/lib/events/api";
-import { addMinutes, todayIn, zonedToIso } from "@/lib/events/time";
 import { exportToPhoneCalendar } from "@/lib/events/device-calendars";
 import { offerPhoneCalendarAfterSave } from "@/lib/events/phone-calendar-ask";
 import { fetchDailyGuidance } from "@/lib/notifications/api";

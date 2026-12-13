@@ -9,7 +9,7 @@
  */
 import { lazy, Suspense, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type * as THREE from "three";
-import { useLanguage } from "@vedic-patro/i18n/react";
+import { useLanguage, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { sphereClasses as S } from "@vedic-patro/design-tokens/classes/sphere-classes";
 import { tmChapterNav, tmChapterNavLabel, tmChapterTitle } from "@vedic-patro/design-tokens/classes/learn-classes";
@@ -23,7 +23,6 @@ import { SKY_BODIES, ayanamshaAt, ayanamshaRate, isPreciseYear, readingOf, type 
 import { AYAN_INTRO, AYAN_LOOK, AYAN_STAGE_TITLES, AYAN_UI as U, KINDS, PRECESSION_CAUSE, SOURCES, SOURCES_TITLE, SYSTEM_INFO, type AyanStage } from "@vedic-patro/domain/learn/ayanamsha-lab-copy";
 import { RASHIS } from "@vedic-patro/domain/learn/rashi-zodiac";
 import { formatDms } from "@vedic-patro/domain/learn/celestial-sphere";
-import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { ArticleBody } from "@/lib/learn/article-render";
 import { Read, type Pick } from "../celestial-sphere/CelestialSphereBody";
@@ -52,9 +51,8 @@ import {
   WhenControls,
   YearSlider,
 } from "./AyanWidgets";
-import { inRashi, yearText } from "@vedic-patro/ui/sphere3d/sim/ayan-format";
+import { inRashi, yearText, sectionsOf } from "@vedic-patro/ui/sphere3d/sim/ayan-format";
 import { AYAN_BOOK, AYAN_COLORS as C, EPOCH_STAGES, FOLLOW_STAGES, REAL_YEARS_PER_S, SPACE_STAGES, TEACH_YEARS_PER_S, liveAyanamsha, newAyanState, type AyanState } from "@vedic-patro/ui/sphere3d/sim/ayan-sim";
-import { sectionsOf } from "@vedic-patro/ui/sphere3d/sim/ayan-format";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 const noopSubscribe = () => () => {};

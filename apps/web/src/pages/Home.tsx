@@ -11,7 +11,7 @@ import { fetchPanchangaDay, fetchSaitMonthAll, panchangaKeys, saitMonthAllKey, t
 import { CalendarView, loadHomePatroView, type CalendarMonthContext, type HomePatroView, HOME_PATRO_VIEW_KEY } from "../components/CalendarView";
 import { AakashGocharEntryCard } from "@/components/sky3d/AakashGocharEntryCard";
 import { useRouteLoading } from "@/lib/route-loading";
-import { setLocalStorageItem } from "@/lib/browser";
+import { setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 import { NowWeatherBadge } from "@vedic-patro/ui/kit/weather";
 import { useNowWeather } from "@vedic-patro/features/weather";
 import { resolveLocationTimezone, usePanchangaLocation, type PanchangaLocation } from "@/components/panchanga/use-panchanga-location";

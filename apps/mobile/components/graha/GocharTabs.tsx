@@ -6,7 +6,7 @@ import type { Era } from "@vedic-patro/domain/calendar/era";
 import { AppShell } from "@/components/AppShell";
 import { PageTabs } from "@/components/navigation/PageTabs";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
-import { defaultClockForTimezone } from "@/components/panchanga/use-panchanga-mode";
+import { defaultClockForTimezone } from "@vedic-patro/domain/panchanga/panchanga-mode";
 import { GocharDayView } from "@/components/graha/GocharDayView";
 import { GrahaAstaView } from "@/components/graha/GrahaAstaView";
 import { GrahaVakriView } from "@/components/graha/GrahaVakriView";

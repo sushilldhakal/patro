@@ -1,7 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { openFullPlayer } from "@vedic-patro/features/documents";
 import { useLocale } from "@vedic-patro/i18n/react";
-import { PlaybackBar } from "@/components/documents/PlaybackBar";
+import { PlaybackBar } from "@vedic-patro/ui/kit/jyotish";
 import { closeDocumentAudio, useAudioEngine, useAudioSession } from "@/lib/document-audio-session";
 
 /**

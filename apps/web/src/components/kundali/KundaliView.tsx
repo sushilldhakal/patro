@@ -38,7 +38,7 @@ import { DivisionalChartCompare } from "@/components/kundali/DivisionalChartComp
 import type { GrahaAstroPoint } from "@/components/kundali/GrahaAstroTable";
 import { d1AllJanmaPhalaBhavas } from "@vedic-patro/domain/jyotish/bhava";
 import { buildPresentYogaRefIds } from "@vedic-patro/read-models/jyotish/kundali/yoga-reference-map";
-import { PanchangaSection } from "@/components/panchanga/PanchangaLayout";
+import { PanchangaSection } from "@vedic-patro/ui/kit/panchanga";
 import { formatGhadiPalaVipala } from "@vedic-patro/read-models/jyotish/birth-panchanga-meta";
 import { formatRashiByNumber } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { generateAvakahadaShloka } from "@vedic-patro/domain/jyotish/avakahada-data";
@@ -66,7 +66,7 @@ const YogaList = lazy(() =>
   importWithRetry(() => import("@/components/kundali/YogaList")).then((m) => ({ default: m.YogaList })),
 );
 const YogaReferenceCatalog = lazy(() =>
-  importWithRetry(() => import("@/components/kundali/YogaReferenceCatalog")).then((m) => ({
+  importWithRetry(() => import("@vedic-patro/ui/kit/jyotish")).then((m) => ({
     default: m.YogaReferenceCatalog,
   })),
 );

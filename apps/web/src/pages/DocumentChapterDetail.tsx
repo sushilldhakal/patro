@@ -3,8 +3,7 @@ import { Link, Navigate, useNavigate, useParams, useRouterState, useSearch } fro
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { openFullPlayer, shlokaAnchor, useDocumentChapter, useDocumentLibraryOptions, usePlayOnArrival } from "@vedic-patro/features/documents";
 import { PageShell } from "@/components/PageShell";
-import { DocumentGroupHeading, DocumentJumpForm } from "@vedic-patro/ui/kit/jyotish";
-import { PlaybackBar } from "@/components/documents/PlaybackBar";
+import { DocumentGroupHeading, DocumentJumpForm, PlaybackBar } from "@vedic-patro/ui/kit/jyotish";
 import { ReaderRows } from "@/components/documents/ReaderRows";
 import { playFromPlaylist, useDocumentPlaybackSession } from "@/lib/document-audio-session";
 import { useLocale } from "@vedic-patro/i18n/react";

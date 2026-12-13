@@ -19,8 +19,7 @@ import {
   edSvg,
 } from "@/lib/learn-classes";
 import { Pause, Play } from "lucide-react";
-import { useTranslation } from "@vedic-patro/i18n/react";
-import { useLocaleDigits } from "@/i18n/digits";
+import { useTranslation, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { useLocale } from "@/i18n/locale";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { BS_MONTHS_NE, BS_MONTH_NAMES } from "@vedic-patro/domain/calendar/bs-calendar";

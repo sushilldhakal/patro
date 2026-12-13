@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { DayTimeline } from "@vedic-patro/ui/kit/panchanga";
-import { GrahaStatusBadges } from "@/components/graha/GrahaStatusBadges";
+import { DayTimeline, GrahaStatusBadges, DinVisheshSection, GhatiClock, GocharPromoCard, PanchangaDayStrip } from "@vedic-patro/ui/kit/panchanga";
 import type { NavIconName } from "@vedic-patro/icons";
 import { Pressable, ScrollView, View } from "react-native";
 import { Text } from "@/components/ui/Text";
@@ -19,10 +18,6 @@ import { getSunrise } from "@vedic-patro/read-models/panchanga/panchanga-format"
 import { useNowMinutes, useStripDays } from "@/components/panchanga/use-strip-days";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
 import { useAppPanchangaPage } from "@/components/panchanga/use-app-panchanga-page";
-import {
-  DinVisheshSection,
-} from "@vedic-patro/ui/kit/panchanga";
-import { GhatiClock, GocharPromoCard, PanchangaDayStrip } from "@vedic-patro/ui/kit/panchanga";
 import { ErrorState, LoadingState } from "@/components/ui/States";
 import { useInPanchangaTabsShell } from "@/components/panchanga/PanchangaTabsShell";
 import { useThemeColors } from "@/lib/theme-context";

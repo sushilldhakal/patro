@@ -21,10 +21,7 @@ import { memo } from "react";
 import { View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
-import {
-  NakshatraGlyphIcon,
-  RashiGlyphIcon,
-} from "@/components/panchanga/element/ElementGlyphIcon";
+import { NakshatraGlyphIcon, RashiGlyphIcon } from "@vedic-patro/ui/kit/panchanga";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import type { PlaygroundLabel } from "@/components/learn/playground/playground-labels";
 

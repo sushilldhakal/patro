@@ -11,7 +11,7 @@ import {
   tokenStore,
   type AuthUser,
 } from "./client";
-import { isBrowser } from "@/lib/browser";
+import { isBrowser } from "@vedic-patro/ui/browser-storage";
 import {
   clearFacebookAutoLoginSkip,
   facebookLogout,

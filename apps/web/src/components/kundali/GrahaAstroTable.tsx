@@ -5,7 +5,7 @@ import { Flame, RotateCcw } from "lucide-react";
 import { useLocale, bilingualText } from "@/i18n/locale";
 import type { VargaChartEntry } from "@/lib/api";
 import { GRAHA_NAME, type GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
-import { GrahaPlanetIcon } from "@/components/graha/GrahaPlanetIcon";
+import { GrahaPlanetIcon } from "@vedic-patro/ui/kit/panchanga";
 import { formatRashiByNumber } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { NAKSHATRA_ICONS } from "@vedic-patro/domain/panchanga/nakshatra-icons";
 import {

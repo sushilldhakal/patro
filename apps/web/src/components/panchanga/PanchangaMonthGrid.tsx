@@ -24,8 +24,8 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { useLocale } from "@/i18n/locale";
 import { usePanchangaMonthGrid, type PanchangaMonthCell } from "@vedic-patro/features/home";
 import { VedicPatroLoader } from "@/components/VedicPatroLoader";
-import { VerticalEdgeLabel } from "@/components/VerticalEdgeLabel";
-import { CalendarMoonPhaseIcon } from "@/components/panchanga/CalendarMoonPhaseIcon";
+import { VerticalEdgeLabel } from "@vedic-patro/ui/kit/shell";
+import { CalendarMoonPhaseIcon } from "@vedic-patro/ui/kit/panchanga";
 
 interface Props {
   date: Date;

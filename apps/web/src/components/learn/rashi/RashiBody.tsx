@@ -9,7 +9,7 @@
  */
 import { lazy, Suspense, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type * as THREE from "three";
-import { useLanguage } from "@vedic-patro/i18n/react";
+import { useLanguage, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { sphereClasses as S } from "@vedic-patro/design-tokens/classes/sphere-classes";
 import { tmChapterNav, tmChapterNavLabel } from "@vedic-patro/design-tokens/classes/learn-classes";
@@ -54,7 +54,6 @@ import {
   type RashiStage,
   type RashiUse,
 } from "@vedic-patro/domain/learn/rashi-zodiac-copy";
-import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { ArticleBody } from "@/lib/learn/article-render";
 import { Read, type Digits, type Pick } from "../celestial-sphere/CelestialSphereBody";
@@ -63,24 +62,7 @@ import { calDate, localParts, uiOf, usePoll, useScrollStage, type SphereUi } fro
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
 import { Toggle } from "../sky-rotation/SkyRotationBody";
 import { RashiParts } from "@vedic-patro/ui/sphere3d/RashiParts";
-import {
-  CONS_COLOR,
-  ELEMENT_COLOR,
-  LORD_COLOR,
-  QUALITY_COLOR,
-  RASHI_BOOK,
-  RASHI_STAGE_SPEED,
-  STAGE_COLOR_BY,
-  frameZero,
-  liveAyanamsha,
-  spanWidth,
-  newRashiState,
-  poseToward,
-  sliceColor,
-  type BandLayer,
-  type RashiState,
-} from "@vedic-patro/ui/sphere3d/sim/rashi-sim";
-import { rangeText } from "@vedic-patro/ui/sphere3d/sim/rashi-sim";
+import { CONS_COLOR, ELEMENT_COLOR, LORD_COLOR, QUALITY_COLOR, RASHI_BOOK, RASHI_STAGE_SPEED, STAGE_COLOR_BY, frameZero, liveAyanamsha, spanWidth, newRashiState, poseToward, sliceColor, type BandLayer, type RashiState, rangeText } from "@vedic-patro/ui/sphere3d/sim/rashi-sim";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 

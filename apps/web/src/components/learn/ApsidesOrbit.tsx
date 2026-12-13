@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Maximize2, Minimize2, Pause, Play } from "lucide-react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { illustration } from "@vedic-patro/design-tokens";
-import { useTranslation } from "@vedic-patro/i18n/react";
+import { useTranslation, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { bsMonthLabel } from "@vedic-patro/domain/calendar/bs-calendar";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import {
@@ -31,7 +31,6 @@ import {
   tmCardCap,
   tmCardPadLg,
 } from "@/lib/learn-classes";
-import { useLocaleDigits } from "@/i18n/digits";
 import { useLocale } from "@/i18n/locale";
 import { useFullscreen } from "@/lib/use-fullscreen";
 import { EarthSphereGlobe } from "./EarthSphereGlobe";

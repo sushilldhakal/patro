@@ -3,16 +3,10 @@ import { Pressable, View } from "react-native";
 import { useLocalSearchParams, useRouter, Redirect } from "expo-router";
 import { useElementPage, type ElementPage, type ToneRowView } from "@vedic-patro/features/panchanga-element";
 import { AppShell } from "@/components/AppShell";
-import { AllElementsLink, ElementDescription } from "@vedic-patro/ui/kit/panchanga";
+import { AllElementsLink, ElementDescription, ElementDayRowIcon, NakshatraGlyphIcon, RashiGlyphIcon, MuhurtaBoard, NavataraBalamCardGrid, SpanTimeline } from "@vedic-patro/ui/kit/panchanga";
 import { PageTabs } from "@/components/navigation/PageTabs";
 import { SlotGlyph } from "@/components/panchanga/DayElementBoard";
 import { PatroMonthYearNavBlock } from "@/components/patro-date/PatroMonthYearNavBlock";
-import {
-  ElementDayRowIcon,
-  NakshatraGlyphIcon,
-  RashiGlyphIcon,
-} from "@/components/panchanga/element/ElementGlyphIcon";
-import { MuhurtaBoard, NavataraBalamCardGrid, SpanTimeline } from "@vedic-patro/ui/kit/panchanga";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { elementHref } from "@/lib/element-routes";
 import { ELEMENT_PAGES } from "@/lib/joined-pages";

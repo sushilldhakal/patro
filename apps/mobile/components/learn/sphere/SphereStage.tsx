@@ -17,7 +17,7 @@ import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { Asset } from "expo-asset";
 import type * as THREE from "three";
-import { useLanguage } from "@vedic-patro/i18n/react";
+import { useLanguage, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { illustration, neutral } from "@vedic-patro/design-tokens";
 import type { Bi } from "@vedic-patro/domain/learn/article-schema";
@@ -33,7 +33,6 @@ import { SPHERE_COLORS, type LabelRegistry, type LabelSink, type SphereFrame, ty
 import { Canvas } from "@/components/learn/diagrams/LearnCanvas";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Text } from "@/components/ui/Text";
-import { useLocaleDigits } from "@/components/learn/study/study-digits";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useTouchOrbit } from "./touch-orbit";
 

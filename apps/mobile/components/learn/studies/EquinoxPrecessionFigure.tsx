@@ -21,17 +21,14 @@ import {
 } from "@/components/learn/study/StudyCard";
 import { STUDY_FRAME_MS, useStudyLive } from "@/components/learn/study/use-study-clock";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "@vedic-patro/i18n/react";
-import { useLocaleDigits } from "@/components/learn/study/study-digits";
-import { useLocale } from "@vedic-patro/i18n/react";
+import { useTranslation, useLocaleDigits, useLocale } from "@vedic-patro/i18n/react";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { RashiGlyph } from "@/components/learn/studies/rashi-icon-figures";
 import { useSvgZoom } from "@/components/learn/studies/use-svg-zoom";
 import { ZoomBar } from "@/components/learn/studies/ZoomBarFigure";
 
 import { illustration } from "@vedic-patro/design-tokens";
-import { alphaOf, rashiIndex, projPlane, D2R, CX, CY, RX, RY } from "@vedic-patro/drawing/learn/figures/equinox-precession";
-import { proj3 } from "@vedic-patro/drawing/learn/figures/equinox-precession";
+import { alphaOf, rashiIndex, projPlane, D2R, CX, CY, RX, RY, proj3 } from "@vedic-patro/drawing/learn/figures/equinox-precession";
 /**
  * अयन चलन — how the *tropical* spring-equinox point (सायन ०°, "Point 0") slowly
  * regresses through the FIXED *sidereal* zodiac (निरयन राशि), and why that is the

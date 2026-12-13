@@ -8,7 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { LearnArticleView } from "@/components/learn/LearnArticleView";
 import { sphereScreenFor } from "@/components/learn/sphere/sphere-pages";
-import { MERGED_BY_SLUG } from "@/lib/learn/merged-pages";
+import { MERGED_BY_SLUG } from "@vedic-patro/domain/learn/merged-pages";
 import { Text } from "@/components/ui/Text";
 import { useThemeColors } from "@/lib/theme-context";
 import { learnPageClasses } from "@vedic-patro/design-tokens/classes/learn-page-classes";

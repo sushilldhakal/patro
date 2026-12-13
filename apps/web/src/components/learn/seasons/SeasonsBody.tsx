@@ -8,7 +8,7 @@
 import { lazy, Suspense, useMemo, useRef, useState, useSyncExternalStore, type MutableRefObject, type ReactNode } from "react";
 import { Earth as EarthIcon, Sun as SunIcon } from "lucide-react";
 import type * as THREE from "three";
-import { useLanguage } from "@vedic-patro/i18n/react";
+import { useLanguage, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { sphereClasses as S } from "@vedic-patro/design-tokens/classes/sphere-classes";
 import type { Bi } from "@vedic-patro/domain/learn/article-schema";
@@ -35,7 +35,6 @@ import {
 import { SEASON_EVENTS, SEASON_INTRO, SEASON_NAMES, SEASON_PARTS, SEASON_PLACES, SEASON_SECTIONS, SEASON_UI, SEASON_WHY, type SeasonStage } from "@vedic-patro/domain/learn/seasons-copy";
 import { RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { adToBS, bsToAdOrNull, BS_MONTHS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
-import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { LayerChips, Read, type Digits, type Pick } from "../celestial-sphere/CelestialSphereBody";
 import { LessonColumn } from "../celestial-sphere/LessonColumn";
@@ -46,10 +45,8 @@ import { Constellations, ZodiacBelt } from "@vedic-patro/ui/sphere3d/RotParts";
 import { DatePick, Toggle } from "../sky-rotation/SkyRotationBody";
 import { ROT_FIGURES, newRotState, type RotState } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
 import { SeasonParts } from "@vedic-patro/ui/sphere3d/SeasonParts";
-import { FOLLOW_STAGES, SEASON_BOOK, SEASON_STAGE_SPEED, SPACE_STAGES, TRUE_TILT, aim, newSeasonState, type SeasonState } from "@vedic-patro/ui/sphere3d/sim/season-sim";
+import { FOLLOW_STAGES, SEASON_BOOK, SEASON_STAGE_SPEED, SPACE_STAGES, TRUE_TILT, aim, newSeasonState, type SeasonState, hm, declOf } from "@vedic-patro/ui/sphere3d/sim/season-sim";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
-import { hm } from "@vedic-patro/ui/sphere3d/sim/season-sim";
-import { declOf } from "@vedic-patro/ui/sphere3d/sim/season-sim";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 

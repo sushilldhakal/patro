@@ -1,5 +1,5 @@
 import { Circle, Defs, Ellipse, G, Line, Path, RadialGradient, Stop, Text as SvgText } from "react-native-svg";
-import { STUDY_FONT, useTm } from "@/components/learn/study/study-ink";
+import { STUDY_FONT, useTm, useStudyInk } from "@/components/learn/study/study-ink";
 import { useSvgRefShim } from "@/components/learn/study/StudyDragLayer";
 import {
   StudyCaption,
@@ -25,9 +25,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/Text";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { nativeWindThemeVars } from "@/lib/nativewind-theme-vars";
-import { useStudyInk } from "@/components/learn/study/study-ink";
 import { illustration, space } from "@vedic-patro/design-tokens";
-import { useTranslation } from "@vedic-patro/i18n/react";
+import { useTranslation, useLocaleDigits, useLocale } from "@vedic-patro/i18n/react";
 import { bsMonthLabel } from "@vedic-patro/domain/calendar/bs-calendar";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import {
@@ -38,8 +37,6 @@ import {
   perihelionSiderealLongitude,
   solsticeSunlight,
 } from "@vedic-patro/domain/learn/apsidal-precession";
-import { useLocaleDigits } from "@/components/learn/study/study-digits";
-import { useLocale } from "@vedic-patro/i18n/react";
 import { EarthSphereGlobe } from "@/components/learn/studies/EarthSphereGlobeFigure";
 import { EarthTextureGlobe } from "@/components/learn/studies/EarthTextureGlobeFigure";
 import { RashiGlyph } from "@/components/learn/studies/rashi-icon-figures";

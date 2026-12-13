@@ -9,7 +9,7 @@ import { ShadbalaCard } from "@/components/kundali/ShadbalaCard";
 import { AshtakavargaCard } from "@/components/kundali/AshtakavargaCard";
 import { BhavaBalaCard } from "@/components/kundali/BhavaBalaCard";
 import { VimshopakaCard } from "@/components/kundali/VimshopakaCard";
-import { YogaReferenceCatalog } from "@/components/kundali/YogaReferenceCatalog";
+import { YogaReferenceCatalog } from "@vedic-patro/ui/kit/jyotish";
 import {
   GrahaAstroTable,
   KundaliSection,

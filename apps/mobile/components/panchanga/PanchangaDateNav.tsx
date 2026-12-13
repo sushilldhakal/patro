@@ -12,7 +12,7 @@ import {
 } from "@vedic-patro/domain/calendar/patro-headline-subtitle";
 import { isGregorianEra, type Era } from "@vedic-patro/domain/calendar/era";
 import { formatBsDate } from "@vedic-patro/domain/calendar/bs-date-format";
-import type { PatroHeaderTab } from "@/components/patro-date/PatroHeaderTabs";
+import type { PatroHeaderTab } from "@vedic-patro/ui/kit/shell";
 
 type Props = {
   date: Date;

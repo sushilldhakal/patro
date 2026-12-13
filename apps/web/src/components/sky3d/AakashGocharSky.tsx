@@ -55,25 +55,18 @@ import {
   BS_MONTH_NAMES,
   BS_MONTHS_NE,
 } from "@vedic-patro/domain/calendar/bs-calendar";
-import {
-  dragScaleForZoom,
-  fovForZoom,
-  HORIZON_ZOOM_MAX,
-  HORIZON_ZOOM_MIN,
-  SPACE_FOV,
-} from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
+import { dragScaleForZoom, fovForZoom, HORIZON_ZOOM_MAX, HORIZON_ZOOM_MIN, SPACE_FOV, LABEL_SCALE_MAX, clampPitch, beltFontSize } from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
 import {
   DEFAULT_STEP_INDEX,
   nearestStepIndex,
   TIME_STEPS,
 } from "@vedic-patro/domain/astronomy/sky3d/time-steps";
 import { SkyTimeSheet } from "@/components/sky3d/SkyTimeSheet";
-import { RATE_NOTCHES, rateToSlider, sliderToRate } from "@/lib/sky3d/rate-slider";
+import { RATE_NOTCHES, rateToSlider, sliderToRate, useSkyBookmarks, useSkyFocusTargets, useSkyPlanetInfo, useSkyStamp } from "@vedic-patro/features/sky3d";
 import { SkySearch } from "@/components/sky3d/SkySearch";
 import { displayVedicStars, vedicStarTargets, type SkyTarget } from "@vedic-patro/read-models/astronomy/sky3d/sky-catalogue";
 import { skyBookmarkStorage } from "@/lib/sky3d/sky-bookmarks";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { useSkyBookmarks, useSkyFocusTargets, useSkyPlanetInfo, useSkyStamp } from "@vedic-patro/features/sky3d";
 import { NAKSHATRA_ICONS } from "@vedic-patro/domain/panchanga/nakshatra-icons";
 import { NAKSHATRA_SHORT } from "@vedic-patro/domain/astronomy/sky3d/nakshatra-stars";
 import { useLocale, bilingualText } from "@/i18n/locale";
@@ -114,7 +107,6 @@ import { formatPoleYear } from "@vedic-patro/domain/astronomy/sky3d/pole-year";
 import { effect, illustration, midnight, neutral, wheel, withAlpha } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { isAppleTouch } from "@/lib/use-fullscreen";
-import { LABEL_SCALE_MAX, clampPitch, beltFontSize } from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
 const Scene = memo(AakashGocharScene);
 
 const CANVAS_BG = wheel.sky2;

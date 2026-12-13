@@ -25,7 +25,7 @@ import { tFor } from "@vedic-patro/i18n/runtime";
 import { requireOptionalNativeModule } from "expo";
 import { occurrences } from "@/lib/events/alerts";
 import type { CalendarEvent } from "@/lib/events/api";
-import { isoToZoned, shiftDate, todayIn } from "@/lib/events/time";
+import { isoToZoned, shiftDate, todayIn } from "@vedic-patro/domain/calendar/event-time";
 import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem } from "@/widgets/today-widget-props";
 
 type Entry = { date: Date; props: TodayWidgetProps };

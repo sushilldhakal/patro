@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { PatroHeaderLocation } from "./PatroHeaderLocation";
-import { PatroHeaderSwap, PatroHeaderTabs, type PatroHeaderTab } from "./PatroHeaderTabs";
+import { PatroHeaderSwap, PatroHeaderTabs, type PatroHeaderTab, PatroDayTimeHeader } from "@vedic-patro/ui/kit/shell";
 import type { PanchangaLocation } from "@/components/panchanga/use-panchanga-location";
 import type { Era, Language } from "@vedic-patro/domain/calendar/era";
 import { useCalendarEra } from "@/hooks/use-calendar-era";
@@ -21,7 +21,6 @@ import {
 import { signedPatroYearFromBrowse } from "@vedic-patro/domain/calendar/patro-year-axis";
 import { addCivilDays, civilPartsFromPickerDate, parseCivilIsoToDate, toAdStr } from "@vedic-patro/domain/calendar/patro-day";
 import { isGregorianEraBrowse } from "@vedic-patro/domain/calendar/patro-month-labels";
-import { PatroDayTimeHeader } from "@vedic-patro/ui/kit/shell";
 
 export type PatroDayTimeNavProps = {
   date: Date;

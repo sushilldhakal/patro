@@ -1,5 +1,5 @@
 import { createWatchlist } from "@vedic-patro/features/market";
-import { getLocalStorageItem, setLocalStorageItem } from "@/lib/browser";
+import { getLocalStorageItem, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 
 export type { WatchKind } from "@vedic-patro/features/market";
 const KEY = "market.watchlist";

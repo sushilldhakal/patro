@@ -10,9 +10,9 @@ import { useCalculationSystem, useTranslation } from "@vedic-patro/i18n/react";
 import i18n, { ensureEnglishBundle } from "./i18n/index";
 import { router } from "./router.tsx";
 import { AuthProvider } from "./lib/auth/AuthContext";
-import { isBrowser } from "./lib/browser";
+import { isBrowser } from "@vedic-patro/ui/browser-storage";
 import { syncDocumentLang } from "./lib/fonts";
-import { usePatroCapabilities } from "./hooks/use-patro-capabilities";
+import { usePatroCapabilities } from "@vedic-patro/features/patro-date";
 import {
   getStoredLanguage,
   setStoredLanguage,

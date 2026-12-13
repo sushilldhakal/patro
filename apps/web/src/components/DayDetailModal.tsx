@@ -7,7 +7,7 @@ import { adDisplayContext, patroDayFetchFromApiDateAd } from "@/lib/patro-day-ur
 import { useDayEvents } from "@vedic-patro/features/events";
 import { DayEvents } from "@vedic-patro/ui/kit/events";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { GrahaStatusBadges } from "@/components/graha/GrahaStatusBadges";
+import { GrahaStatusBadges } from "@vedic-patro/ui/kit/panchanga";
 import type { PanchangaLocation } from "@/components/panchanga/use-panchanga-location";
 import {
   formatAdShort,

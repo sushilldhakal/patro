@@ -3,7 +3,7 @@ import type { RashifalPeriod, RashifalSignBlock } from "@vedic-patro/api-client"
 import { rashifalToneBar, rashifalToneText } from "@vedic-patro/design-tokens/classes/rashifal-tone-classes";
 import { useHomeRashifalSignPicker } from "@vedic-patro/features/home";
 import { HomeRashifalSignPicker as SignPickerView } from "@vedic-patro/ui/kit/shell";
-import { RashiGlyphIcon } from "@/components/panchanga/element/ElementGlyphIcon";
+import { RashiGlyphIcon } from "@vedic-patro/ui/kit/panchanga";
 import { RashifalSignCard } from "@/components/rashifal/RashifalSignCard";
 import { deviceStore } from "@/lib/device-store";
 

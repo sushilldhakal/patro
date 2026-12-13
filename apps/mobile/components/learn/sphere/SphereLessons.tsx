@@ -11,7 +11,7 @@
  */
 import { useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { useLanguage } from "@vedic-patro/i18n/react";
+import { useLanguage, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { illustration } from "@vedic-patro/design-tokens";
 import type { Bi } from "@vedic-patro/domain/learn/article-schema";
@@ -24,7 +24,6 @@ import { useReducedMotionPref } from "@vedic-patro/ui/motion";
 import { ArticleBody } from "@/components/learn/article-render";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Text } from "@/components/ui/Text";
-import { useLocaleDigits } from "@/components/learn/study/study-digits";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import type { LessonScroll } from "./StageScroll";
 import { ROT_UI } from "@vedic-patro/domain/learn/sky-rotation-copy";

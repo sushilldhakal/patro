@@ -29,7 +29,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useHomeMonth, type CalendarMonthContext } from "@vedic-patro/features/home";
 import { fetchMonthCalendar, fetchPanchangaDay, panchangaKeys, type CalendarDay } from "@/lib/api";
-import { applyMonthLimits } from "@/hooks/use-patro-capabilities";
+import { applyMonthLimits } from "@vedic-patro/features/patro-date";
 import { civilIsoFromDate, parseCivilIsoToDate } from "@vedic-patro/domain/calendar/patro-day";
 
 import type { PanchangaLocation } from "@/components/panchanga/use-panchanga-location";
@@ -39,11 +39,11 @@ import {
   patroDayFetchFromApiBsParts,
   patroDayFetchFromApiDateAd,
 } from "@/lib/patro-day-url";
-import { getLocalStorageItem, setLocalStorageItem } from "@/lib/browser";
+import { getLocalStorageItem, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 import { PatroCalendarHeader } from "@/components/patro-date";
 import { isGregorianEraBrowse } from "@vedic-patro/domain/calendar/patro-month-labels";
 import type { PatroMonthBrowse } from "@/hooks/use-patro-month-browse";
-import { CalendarMoonPhaseIcon } from "@/components/panchanga/CalendarMoonPhaseIcon";
+import { CalendarMoonPhaseIcon } from "@vedic-patro/ui/kit/panchanga";
 import { BsCalendarGrid } from "@vedic-patro/ui/kit/shell";
 import { VedicPatroLoader } from "./VedicPatroLoader";
 import { DayDetailModal } from "./DayDetailModal";

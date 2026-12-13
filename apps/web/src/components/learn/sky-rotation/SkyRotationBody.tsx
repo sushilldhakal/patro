@@ -8,14 +8,14 @@
  */
 import { lazy, Suspense, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type * as THREE from "three";
-import { useLanguage } from "@vedic-patro/i18n/react";
+import { useLanguage, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { sphereClasses as S } from "@vedic-patro/design-tokens/classes/sphere-classes";
 import type { Bi } from "@vedic-patro/domain/learn/article-schema";
 import type { MergedPage } from "@vedic-patro/domain/learn/merged-pages";
 import { SPHERE_STARS, SPHERE_UI } from "@vedic-patro/domain/learn/celestial-sphere-copy";
 import { BODY_NAMES, CONSTELLATION_NAMES, ROT_INTRO, ROT_PARTS, ROT_SECTIONS, ROT_UI, ROT_WHY, type RotStage } from "@vedic-patro/domain/learn/sky-rotation-copy";
-import { formatDms, obliquityAt, signOf, wrap360 } from "@vedic-patro/domain/learn/celestial-sphere";
+import { formatDms, obliquityAt, signOf, wrap360, ayanamshaAt } from "@vedic-patro/domain/learn/celestial-sphere";
 import {
   SIDEREAL_RATE_DEG_PER_HOUR,
   altAzAt,
@@ -32,9 +32,7 @@ import {
   starClass,
   type SkyBody,
 } from "@vedic-patro/domain/learn/sky-rotation";
-import { ayanamshaAt } from "@vedic-patro/domain/learn/celestial-sphere";
 import { RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
-import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { LayerChips, Read, type Digits, type Pick } from "../celestial-sphere/CelestialSphereBody";
 import { HOME, SPHERE_COLORS, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
@@ -42,10 +40,9 @@ import { calDate, localParts, uiOf, usePoll, useScrollStage, type SphereUi } fro
 import { LessonColumn } from "../celestial-sphere/LessonColumn";
 import type { LabelFn } from "../celestial-sphere/SphereViewport";
 import { RotParts } from "@vedic-patro/ui/sphere3d/RotParts";
-import { CLASS_COLOR, ROT_BOOK, ROT_FIGURES, ROT_STAGE_SPEED, ROT_STAGE_VIEW, bodyColor, newRotState, type RotState } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
+import { CLASS_COLOR, ROT_BOOK, ROT_FIGURES, ROT_STAGE_SPEED, ROT_STAGE_VIEW, bodyColor, newRotState, type RotState, hm } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 import { aimBook } from "@vedic-patro/ui/sphere3d/sim/sky-rotation-figure";
-import { hm } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 

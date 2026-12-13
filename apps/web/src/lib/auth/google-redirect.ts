@@ -18,7 +18,7 @@
  * origins" the GSI button uses.
  */
 
-import { isBrowser } from "@/lib/browser";
+import { isBrowser } from "@vedic-patro/ui/browser-storage";
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const AUTH_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";

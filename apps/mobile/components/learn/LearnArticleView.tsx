@@ -1,11 +1,10 @@
-import type { ComponentRef } from "react";
-import type { RefObject } from "react";
+import type { ComponentRef, RefObject } from "react";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
 import type { LearnArticle, LearnNeighbour } from "@vedic-patro/features/learn";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Text } from "@/components/ui/Text";
-import { MERGED_BY_SLUG } from "@/lib/learn/merged-pages";
+import { MERGED_BY_SLUG } from "@vedic-patro/domain/learn/merged-pages";
 import { DATA_ARTICLES } from "@/lib/learn/articles";
 import { MergedArticleBody } from "@/components/learn/MergedArticleBody";
 import { ArticleBody } from "@/components/learn/article-render";

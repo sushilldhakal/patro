@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { NavigateOptions } from "@tanstack/react-router";
 import type { PanchangaLocation } from "@/components/panchanga/use-panchanga-location";
-import { usePanchangaClock } from "@/components/panchanga/use-panchanga-mode";
+import { usePanchangaClock } from "@vedic-patro/features/panchanga";
 import { useLocale } from "@/i18n/locale";
 import { useOnCalendarSwitch } from "@/hooks/use-on-calendar-switch";
 import {

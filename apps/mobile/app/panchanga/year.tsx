@@ -6,7 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
 import { PanchangaWheel } from "@/components/panchanga/PanchangaWheel";
 import { Text } from "@/components/ui/Text";
-import { usePanchangaClock } from "@/components/panchanga/use-panchanga-mode";
+import { usePanchangaClock } from "@vedic-patro/features/panchanga";
 import { bsToAD, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
 import { civilIsoFromDate } from "@vedic-patro/domain/calendar/patro-day";
 import { nepaliTextStyle } from "@/lib/nepali-text";

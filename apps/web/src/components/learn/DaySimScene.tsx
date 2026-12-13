@@ -46,7 +46,7 @@ import ketuIconUrl from "@/assets/graha/ketu.svg?url";
 import earthToonUrl from "@/assets/graha/earth-orig.png";
 import { KATHMANDU } from "@vedic-patro/domain/astronomy/sky3d/horizon";
 import { makeEarthMaterial } from "@vedic-patro/domain/astronomy/sky3d/earth-material";
-import { atLonInto } from "@/lib/sky3d/ecliptic-position";
+import { atLonInto } from "@vedic-patro/domain/astronomy/sky3d/ecliptic-position";
 import {
   BELT_MID,
   BELT_OUTER,

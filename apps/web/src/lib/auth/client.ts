@@ -8,7 +8,7 @@
 // Configures the shared client's base URL before any account request.
 import "@/lib/api";
 import { configureAuth, type TokenPair } from "@vedic-patro/api-client";
-import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from "@/lib/browser";
+import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 
 const ACCESS_KEY = "dhakalPatroAccessToken";
 const REFRESH_KEY = "dhakalPatroRefreshToken";

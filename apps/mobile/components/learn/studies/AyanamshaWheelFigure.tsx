@@ -20,9 +20,7 @@ import {
 } from "@/components/learn/study/StudyCard";
 import { STUDY_FRAME_MS, useStudyLive } from "@/components/learn/study/use-study-clock";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "@vedic-patro/i18n/react";
-import { useLocaleDigits } from "@/components/learn/study/study-digits";
-import { useLocale } from "@vedic-patro/i18n/react";
+import { useTranslation, useLocaleDigits, useLocale } from "@vedic-patro/i18n/react";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 
 import { illustration } from "@vedic-patro/design-tokens";

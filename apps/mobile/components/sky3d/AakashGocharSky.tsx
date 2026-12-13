@@ -9,7 +9,7 @@
  */
 
 import { useContentWidth } from "@/lib/responsive";
-import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
+import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from "react";
 import {
   Modal,
   PanResponder,
@@ -287,6 +287,12 @@ export function AakashGocharSky({
   const [reverse, setReverse] = useState(false);
   const [selectedKey, setSelectedKey] = useState<GrahaKey | null>("sun");
   const [sample, setSample] = useState<SkySample | null>(null);
+  /* Names move at the scene's label rate (12/s) through their own store, so
+     only <SkyLabels> re-renders; this whole screen re-renders at most at the
+     HUD's 5/s. Re-rendering it with every label push was what made dragging
+     and pinching feel heavy. */
+  const labelStore = useMemo(createLabelStore, []);
+  const lastSampleSet = useRef(0);
   /* `onSample` is handed to the scene and deliberately keeps a stable
      identity, so it reads the current view through a ref rather than closing
      over `mode`. (The web version can just list `mode` in its deps.) */
@@ -1157,6 +1163,10 @@ export function AakashGocharSky({
   );
 
   const onSample = useCallback((next: SkySample) => {
+    labelStore.set(next.labels);
+    const now = Date.now();
+    if (now - lastSampleSet.current < 190) return;
+    lastSampleSet.current = now;
     setSample(next);
     // `view.current.yaw` is the one place camera facing actually lives —
     // written by the canvas drag, the view chips, a search pick's one-shot
@@ -1178,7 +1188,7 @@ export function AakashGocharSky({
       }
       lastFov.current = fov;
     }
-  }, []);
+  }, [labelStore]);
   /**
    * Tapping a graha in the sky toggles it; the focus sheet names one outright.
    *
@@ -1981,7 +1991,7 @@ export function AakashGocharSky({
         {toggles.labels ? <LiveGrahaNames /> : null}
         {toggles.labels && sample ? (
           <SkyLabels
-            labels={sample.labels}
+            store={labelStore}
             scale={labelScale}
             namesExpanded={nakshatraNamesExpanded}
           />
@@ -2332,12 +2342,36 @@ function LiveGrahaNames() {
   );
 }
 
+type LabelStore = {
+  get: () => ScreenLabel[];
+  set: (next: ScreenLabel[]) => void;
+  subscribe: (listener: () => void) => () => void;
+};
+
+/** The scene's latest screen labels, read by <SkyLabels> alone. */
+function createLabelStore(): LabelStore {
+  let labels: ScreenLabel[] = [];
+  const listeners = new Set<() => void>();
+  return {
+    get: () => labels,
+    set: (next) => {
+      if (next === labels) return;
+      labels = next;
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
 const SkyLabels = memo(function SkyLabels({
-  labels,
+  store,
   scale = 1,
   namesExpanded = false,
 }: {
-  labels: ScreenLabel[];
+  store: LabelStore;
   /** Grows the rashi/nakshatra belt text as the camera pulls back — a fixed
       pixel size reads fine close up but disappears against the wider view
       once the belt has shrunk to a small ring in the middle of the screen. */
@@ -2347,6 +2381,7 @@ const SkyLabels = memo(function SkyLabels({
   namesExpanded?: boolean;
 }) {
   const { t, lang, digits } = useLocale();
+  const labels = useSyncExternalStore(store.subscribe, store.get);
 
   return (
     <View style={{ position: "absolute", inset: 0 }} pointerEvents="none">

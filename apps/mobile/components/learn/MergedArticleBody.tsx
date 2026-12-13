@@ -13,7 +13,7 @@ import { Platform, Pressable, ScrollView, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import type { MergedPage } from "@/lib/learn/merged-pages";
+import type { MergedPage } from "@vedic-patro/domain/learn/merged-pages";
 import { DATA_ARTICLES } from "@/lib/learn/articles";
 import { ArticleBody } from "@/components/learn/article-render";
 import { digitsIn } from "@vedic-patro/domain/locale";

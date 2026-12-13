@@ -10,7 +10,7 @@ import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "
 import { createPortal } from "react-dom";
 import { Canvas } from "@react-three/fiber";
 import { ArrowRight, ChevronLeft, ChevronRight, Maximize2, Minimize2, Pause, Play, Repeat, Rewind, RotateCcw, SlidersHorizontal, ZoomIn, ZoomOut } from "lucide-react";
-import { useLanguage, useTranslation } from "@vedic-patro/i18n/react";
+import { useLanguage, useTranslation, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { illustration } from "@vedic-patro/design-tokens";
 import {
@@ -25,7 +25,6 @@ import { moonLitPath } from "@vedic-patro/domain/learn/tour-kit";
 import type { LabPage } from "@vedic-patro/domain/learn/lab-scenes";
 import { NAKSHATRA_NAMES, NAKSHATRA_NAMES_NE, RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { ChapterOverlay } from "../ChapterOverlay";
-import { useLocaleDigits } from "@/i18n/digits";
 import { useFullscreen } from "@/lib/use-fullscreen";
 import LabScene, { type LabOverlay } from "./LabScene";
 import { MoonFromEarth } from "./MoonFromEarth";

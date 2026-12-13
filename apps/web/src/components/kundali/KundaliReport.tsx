@@ -1,4 +1,4 @@
-import { PanchangaSection } from "@/components/panchanga/PanchangaLayout";
+import { PanchangaSection } from "@vedic-patro/ui/kit/panchanga";
 import type { LocationParams } from "@/lib/api";
 import type { InstantQuery } from "@vedic-patro/domain/calendar/instant-query";
 import { KundaliReport as Shared } from "@vedic-patro/ui/kit/jyotish";

@@ -9,7 +9,7 @@
 import { lazy, Suspense, useMemo, useRef, useState, useSyncExternalStore, type MutableRefObject, type ReactNode } from "react";
 import { Earth as EarthIcon, Orbit as OrbitIcon } from "lucide-react";
 import type * as THREE from "three";
-import { useLanguage } from "@vedic-patro/i18n/react";
+import { useLanguage, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { sphereClasses as S } from "@vedic-patro/design-tokens/classes/sphere-classes";
 import type { Bi } from "@vedic-patro/domain/learn/article-schema";
@@ -36,7 +36,6 @@ import {
 import { SPHERE_UI } from "@vedic-patro/domain/learn/celestial-sphere-copy";
 import { RASHI_NAMES, RASHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
 import { bsToAdOrNull, BS_MONTHS_NE, BS_MONTH_NAMES, WEEKDAYS_EN, WEEKDAYS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
-import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { Read, type Digits, type Pick } from "../celestial-sphere/CelestialSphereBody";
 import { LessonColumn } from "../celestial-sphere/LessonColumn";
@@ -62,8 +61,7 @@ import {
   type ZodiacView,
 } from "@vedic-patro/ui/sphere3d/sim/year-sim";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
-import { NPT, dur, safeBs, tithiName, when } from "@vedic-patro/ui/sphere3d/sim/solar-year-figure";
-import { yearLabel } from "@vedic-patro/ui/sphere3d/sim/solar-year-figure";
+import { NPT, dur, safeBs, tithiName, when, yearLabel } from "@vedic-patro/ui/sphere3d/sim/solar-year-figure";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 

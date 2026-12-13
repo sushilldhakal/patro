@@ -47,7 +47,7 @@ import {
 } from "@vedic-patro/ui/kit/weather";
 import { usePatroLocationUrlBrowse } from "@/hooks/use-patro-url-browse";
 import { useRouteLoading } from "@/lib/route-loading";
-import { getLocalStorageItem, setLocalStorageItem } from "@/lib/browser";
+import { getLocalStorageItem, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 import { LocationSearchPanel } from "@/components/panchanga/LocationSearchPanel";
 import { locateDevice } from "@/components/panchanga/locate-device";
 

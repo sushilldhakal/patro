@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useLanguage } from "@vedic-patro/i18n/react";
-import { formatLocaleDigits } from "@/i18n/digits";
+import { formatLocaleDigits } from "@vedic-patro/domain/locale";
 import { normalizeLang } from "@/i18n/locale";
 import type { Language } from "@vedic-patro/domain/calendar/era";
 

@@ -18,8 +18,7 @@ import {
   edSvg,
 } from "@/lib/learn-classes";
 import { Pause, Play } from "lucide-react";
-import { useTranslation } from "@vedic-patro/i18n/react";
-import { useLocaleDigits } from "@/i18n/digits";
+import { useTranslation, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { useLocale } from "@/i18n/locale";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { RashiGlyph } from "./rashi-icons";
@@ -27,8 +26,7 @@ import { useSvgZoom } from "./use-svg-zoom";
 import { ZoomBar } from "./ZoomBar";
 
 import { illustration } from "@vedic-patro/design-tokens";
-import { alphaOf, rashiIndex, projPlane, D2R, CX, CY, RX, RY } from "@vedic-patro/drawing/learn/figures/equinox-precession";
-import { proj3 } from "@vedic-patro/drawing/learn/figures/equinox-precession";
+import { alphaOf, rashiIndex, projPlane, D2R, CX, CY, RX, RY, proj3 } from "@vedic-patro/drawing/learn/figures/equinox-precession";
 /**
  * अयन चलन — how the *tropical* spring-equinox point (सायन ०°, "Point 0") slowly
  * regresses through the FIXED *sidereal* zodiac (निरयन राशि), and why that is the

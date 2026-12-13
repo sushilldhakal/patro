@@ -4,12 +4,11 @@
  * values the drawing scale stands in for.
  */
 import { useState } from "react";
-import { useLanguage, useTranslation } from "@vedic-patro/i18n/react";
+import { useLanguage, useTranslation, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { ASTRO, SYNODIC_MONTH_DAYS, type LabState } from "@vedic-patro/domain/learn/moon-lab";
 import { LAB_AYANAMSHA_DEG } from "@vedic-patro/domain/learn/lab-scenes";
 import { TITHI_NAMES, TITHI_NAMES_NE } from "@vedic-patro/domain/panchanga/engine/tables.generated";
-import { useLocaleDigits } from "@/i18n/digits";
 import type { LabSim } from "./lab-sim";
 
 type Tab = "now" | "why" | "values";

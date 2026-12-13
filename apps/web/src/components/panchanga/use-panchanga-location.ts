@@ -1,5 +1,5 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { getLocalStorageItem, isBrowser, setLocalStorageItem } from "@/lib/browser";
+import { getLocalStorageItem, isBrowser, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 import { sameLocationParams } from "@/lib/url-state";
 
 const STORAGE_KEY = "dhakalPatroLocation";

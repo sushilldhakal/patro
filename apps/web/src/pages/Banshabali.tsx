@@ -8,7 +8,7 @@ import { FamilyJoinView, FamilyListView, FamilyPicture, FamilyTree, type FamilyP
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { PageHeader, PageShell } from "@/components/PageShell";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { isBrowser } from "@/lib/browser";
+import { isBrowser } from "@vedic-patro/ui/browser-storage";
 import { pickFamilyFile } from "@/lib/pick-family-file";
 import { useRouteLoading } from "@/lib/route-loading";
 import { useSearchToken } from "@/lib/use-search-token";

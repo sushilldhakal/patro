@@ -7,7 +7,7 @@ import type { InstantQuery } from "@vedic-patro/domain/calendar/instant-query";
 import { KundaliControls } from "@/components/kundali/KundaliControls";
 import { ShantiVidhiPanel } from "@/components/kundali/ShantiVidhiPanel";
 import { usePanchangaLocation } from "@/components/panchanga/use-panchanga-location";
-import { defaultClockForTimezone } from "@/components/panchanga/use-panchanga-mode";
+import { defaultClockForTimezone } from "@vedic-patro/domain/panchanga/panchanga-mode";
 import { useCalendarEra } from "@/hooks/use-calendar-era";
 import { shantiClasses as sc } from "@vedic-patro/design-tokens/classes/shanti-classes";
 import { getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";

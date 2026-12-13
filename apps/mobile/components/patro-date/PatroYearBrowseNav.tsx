@@ -1,6 +1,6 @@
 import type { Era } from "@vedic-patro/domain/calendar/era";
 import type { PanchangaLocation } from "@/lib/use-panchanga-location";
-import type { PatroHeaderTab } from "./PatroHeaderTabs";
+import type { PatroHeaderTab } from "@vedic-patro/ui/kit/shell";
 
 export type PatroYearBrowseNavProps = {
   era: Era;

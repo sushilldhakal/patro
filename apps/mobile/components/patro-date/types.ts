@@ -37,7 +37,7 @@ type PatroDateNavBaseProps = {
   nextDisabled?: boolean;
   crossEraSubtitle?: string;
   /** Toggle beside the date picker (BS | panchanga, day-night | calendar day, paksha …); one phone button when it has two options. */
-  tabs?: import("./PatroHeaderTabs").PatroHeaderTab[];
+  tabs?: import("@vedic-patro/ui/kit/shell").PatroHeaderTab[];
   tabsLabel?: string;
   className?: string;
 };

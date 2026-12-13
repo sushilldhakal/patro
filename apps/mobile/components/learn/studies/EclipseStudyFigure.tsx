@@ -2,8 +2,7 @@
 import { StudyCaption, StudyCard, StudyControls, StudyHl, StudyPlayButton, StudyPresetButton, StudyPresetRow, StudyRange, StudyReadoutGrid, StudyRo, StudyRoK, StudyRoV, StudyScrubRow, StudySliderLabel, StudySliderRow } from "@/components/learn/study/StudyCard";
 import { STUDY_FRAME_MS, useStudyLive } from "@/components/learn/study/use-study-clock";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "@vedic-patro/i18n/react";
-import { useLocaleDigits } from "@/components/learn/study/study-digits";
+import { useTranslation, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { EclipseGeometry } from "@/components/learn/studies/EclipseGeometryFigure";
 import {
   ECL_RANGE_DAYS,

@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { Text } from "@/components/ui/Text";
-import { GrahaPlanetIcon } from "@/components/graha/GrahaPlanetIcon";
-import { NakshatraGlyphIcon, RashiGlyphIcon } from "@/components/panchanga/element/ElementGlyphIcon";
+import { GrahaPlanetIcon, NakshatraGlyphIcon, RashiGlyphIcon } from "@vedic-patro/ui/kit/panchanga";
 import { GRAHA_NAME, type GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
 import { NAKSHATRA_ICONS } from "@vedic-patro/domain/panchanga/nakshatra-icons";
 import { formatRashiByNumber } from "@vedic-patro/domain/panchanga/rashi-i18n";

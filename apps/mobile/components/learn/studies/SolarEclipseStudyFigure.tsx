@@ -4,8 +4,7 @@ import { StudyCaption, StudyCard, StudyControls, StudyHl, StudyPlayButton, Study
 import { STUDY_FRAME_MS, useStudyLive } from "@/components/learn/study/use-study-clock";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { edBodyLabel, hoEarthGroup, solAntumbra, solBannerType, solCorona, solEarthGlow, solEyeFrame, solEyeMoon, solEyeRim, solEyeSky, solEyeStatus, solEyeSun, solEyeTitle, solLegendLabel, solLight, solMoon, solMoonLabel, solPenumbra, solRay, solSpotAnti, solSpotPen, solSpotUmbra, solSunGlow, solUmbra } from "@vedic-patro/design-tokens/classes/diagram-classes";
-import { useTranslation } from "@vedic-patro/i18n/react";
-import { useLocaleDigits } from "@/components/learn/study/study-digits";
+import { useTranslation, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { EarthGlobeImage } from "@/components/learn/studies/EarthGlobeImageFigure";
 
 import { illustration } from "@vedic-patro/design-tokens";

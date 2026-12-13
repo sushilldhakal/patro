@@ -10,7 +10,7 @@
  */
 import { lazy, Suspense, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type * as THREE from "three";
-import { useLanguage } from "@vedic-patro/i18n/react";
+import { useLanguage, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { sphereClasses as S } from "@vedic-patro/design-tokens/classes/sphere-classes";
 import { tmChapterNav, tmChapterNavLabel, tmChapterTitle } from "@vedic-patro/design-tokens/classes/learn-classes";
@@ -24,7 +24,6 @@ import { RASHIS } from "@vedic-patro/domain/learn/rashi-zodiac";
 import { ayanamshaOfSystem, pairGap, sankrantiYear, siderealSun, sunState, wrap360, type SankSystem } from "@vedic-patro/domain/learn/sankranti-lab";
 import { SANKRANTI_NAMES, SANK_UI as U, SOLAR_MONTHS, SYSTEM_NAMES } from "@vedic-patro/domain/learn/sankranti-lab-copy";
 import { BAISAKH_UI } from "@vedic-patro/domain/learn/baisakh-lab-copy";
-import { useLocaleDigits } from "@/i18n/digits";
 import { importWithRetry } from "@/lib/lazy-route";
 import { ArticleBody } from "@/lib/learn/article-render";
 import type { Pick } from "../celestial-sphere/CelestialSphereBody";
@@ -49,8 +48,7 @@ import {
   WhenControls,
   type TimelineEvent,
 } from "./SankWidgets";
-import { fmtNpt, rashiLabel, safe, solarYearOf } from "@vedic-patro/ui/sphere3d/sim/sank-format";
-import { sectionsOf } from "@vedic-patro/ui/sphere3d/sim/sank-format";
+import { fmtNpt, rashiLabel, safe, solarYearOf, sectionsOf } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 const noopSubscribe = () => () => {};

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PanchangaDay } from "@/lib/api";
-import { setLocalStorageItem } from "@/lib/browser";
+import { setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 import { Fullscreen, Minimize2, Pause, Play } from "lucide-react";
 import {
   HORA_CX,

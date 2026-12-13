@@ -6,7 +6,7 @@ import { useShantiPage } from "@vedic-patro/features/shanti";
 import { AppShell } from "@/components/AppShell";
 import { ShantiVidhiPanel } from "@/components/kundali/ShantiVidhiPanel";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
-import { defaultClockForTimezone } from "@/components/panchanga/use-panchanga-mode";
+import { defaultClockForTimezone } from "@vedic-patro/domain/panchanga/panchanga-mode";
 import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
 import { instantFromCivilIso } from "@vedic-patro/domain/calendar/instant-query";

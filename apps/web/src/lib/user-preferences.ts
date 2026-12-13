@@ -1,4 +1,4 @@
-import { getLocalStorageItem, setLocalStorageItem } from "@/lib/browser";
+import { getLocalStorageItem, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 import { LANGUAGE_STORAGE_KEY, parseStoredLanguage } from "@vedic-patro/domain/locale";
 import {
   CALENDAR_STORAGE_KEY,

@@ -9,7 +9,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import type * as THREE from "three";
-import { useLanguage } from "@vedic-patro/i18n/react";
+import { useLanguage, useLocaleDigits } from "@vedic-patro/i18n/react";
 import type { ArticleData, Bi } from "@vedic-patro/domain/learn/article-schema";
 import type { MergedPage } from "@vedic-patro/domain/learn/merged-pages";
 import { DATA_ARTICLES } from "@vedic-patro/domain/learn/articles/index";
@@ -27,17 +27,15 @@ import { YearParts } from "@vedic-patro/ui/sphere3d/YearParts";
 import { newYearState, type YearState } from "@vedic-patro/ui/sphere3d/sim/year-sim";
 import { SankParts } from "@vedic-patro/ui/sphere3d/SankParts";
 import { SANK_COLORS as C, SANK_SPEEDS, newSankState, type SankState } from "@vedic-patro/ui/sphere3d/sim/sank-sim";
-import { fmtNpt, rashiLabel, safe, solarYearOf, type SimRef, type SkRef } from "@vedic-patro/ui/sphere3d/sim/sank-format";
+import { fmtNpt, rashiLabel, safe, solarYearOf, type SimRef, type SkRef, sectionsOf } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 import { useReducedMotionPref } from "@vedic-patro/ui/motion";
 import { ArticleBody } from "@/components/learn/article-render";
 import { Text } from "@/components/ui/Text";
-import { useLocaleDigits } from "@/components/learn/study/study-digits";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { SphereStage, type LabelFn } from "./SphereStage";
 import { StageScroll, useLessonScroll, useStageHeight } from "./StageScroll";
 import { Card, Details, Hud, Small } from "./lesson-ui";
 import { AngularRuler, AnnualTimeline, DayTimeline, FourEvents, MonthTimeline, PairCompare, SankrantiChips, SankrantiInfo, SeasonStrip, SystemPick, WhenControls, type Base, type TimelineEvent } from "./sank-cards";
-import { sectionsOf } from "@vedic-patro/ui/sphere3d/sim/sank-format";
 
 const MIN = 60000;
 const NE = nepaliTextStyle();

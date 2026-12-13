@@ -2,7 +2,7 @@
 import { useMemo, type ReactNode } from "react";
 import type { PanchangaDay } from "@/lib/api";
 import { D1Chart } from "@/components/kundali/D1Chart";
-import { GrahaStatusLegend } from "@/components/graha/GrahaStatusBadges";
+import { GrahaStatusLegend } from "@vedic-patro/ui/kit/panchanga";
 import { buildPanchangaD1Houses } from "@vedic-patro/read-models/panchanga/panchanga-sunrise-d1";
 import { buildDayTimelineData, dualTimeAtGhati } from "@vedic-patro/read-models/panchanga/day-timeline-data";
 import { getPlanetRows, getPlanetsAnchorLabel } from "@vedic-patro/read-models/panchanga/panchanga-format";
