@@ -215,7 +215,7 @@ export function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin, isDark = f
         </div>
       </div>
       <Sheet open={picked != null} onClose={() => setPicked(null)} title={picked?.title ?? ""} closeLabel={t("common.close")} maxHeightPercent={40}>
-        {picked ? <BandWhen when={bandWhen(picked, ready.map((r) => r.day.dateAd), lang)} /> : null}
+        {picked ? <BandWhen when={bandWhen(picked, ready.map((r) => r.day), lang)} /> : null}
       </Sheet>
     </div>
   );

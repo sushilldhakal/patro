@@ -5,6 +5,8 @@
  */
 import type { CivilTimeline, PanchangaDay } from "@vedic-patro/api-client";
 import { getClockStyle } from "@vedic-patro/domain/calendar/clock-style";
+import { monthLabel } from "@vedic-patro/domain/calendar/patro-month-labels";
+import { formatLocaleDigits } from "@vedic-patro/domain/locale";
 import { choghadiyaName } from "@vedic-patro/domain/panchanga/choghadiya-display";
 import { dualTimeAtGhati, type DayTimelineData } from "@vedic-patro/domain/panchanga/day-timeline-data";
 import { buildCivilTimelineData, buildDayTimelineData } from "./day-timeline-data";
@@ -296,9 +298,16 @@ export function stripHourLabel(hour: number, digits: (v: string | number) => str
 }
 
 
-/** "Fri, Dec 4 · 1:33 pm" for each edge of a tapped band (the date from the strip day it falls on). */
-export function bandWhen(b: Band, dates: string[], lang: string): { start?: string; end?: string } {
-  const fmt = new Intl.DateTimeFormat(lang === "en" ? "en" : "ne-NP", { weekday: "short", month: "short", day: "numeric" });
-  const at = (m?: StripMoment) => (m ? `${dates[m.day] ? fmt.format(new Date(`${dates[m.day]}T12:00:00`)) : ""} · ${m.clock}` : undefined);
+/** "Fri, Dec 4 · 1:33 pm" (en) / "मंसिर २७, बिहि · दिउँसो १:३३" (ne: a BS date, never a Gregorian month) for each edge of a tapped band. */
+export function bandWhen(b: Band, days: StripDay[], lang: string): { start?: string; end?: string } {
+  const en = lang === "en";
+  const full = new Intl.DateTimeFormat(en ? "en" : "ne-NP", { weekday: "short", month: "short", day: "numeric" });
+  const weekday = new Intl.DateTimeFormat("ne-NP", { weekday: "short" });
+  const dateLabel = (d: StripDay) => {
+    const noon = new Date(`${d.dateAd}T12:00:00`);
+    const bs = d.p?.bs_date;
+    return !en && bs ? `${monthLabel("bs", bs.month, "ne")} ${formatLocaleDigits(bs.day)}, ${weekday.format(noon)}` : full.format(noon);
+  };
+  const at = (m?: StripMoment) => (m ? `${days[m.day] ? dateLabel(days[m.day]!) : ""} · ${m.clock}` : undefined);
   return { start: at(b.range?.start), end: at(b.range?.end) };
 }

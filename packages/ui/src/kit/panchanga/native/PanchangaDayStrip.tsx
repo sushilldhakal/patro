@@ -389,7 +389,7 @@ export const PanchangaDayStrip = memo(function PanchangaDayStrip({ days, browsed
         </Animated.View>
       ) : null}
       <Sheet open={picked != null} onClose={() => setPicked(null)} title={picked?.title ?? ""} closeLabel={t("common.close")} maxHeightPercent={40}>
-        {picked ? <BandWhen when={bandWhen(picked, ready.map((r) => r.day.dateAd), lang)} /> : null}
+        {picked ? <BandWhen when={bandWhen(picked, ready.map((r) => r.day), lang)} /> : null}
       </Sheet>
     </View>
   );
