@@ -729,12 +729,15 @@ float milkyWayAirmass(float cosZ) {
    uses a fixed stand-in instead. */
 {
   float mag = milkyWayAirmass(vSinAlt) * 0.2;
-  diffuseColor.rgb *= pow(0.3, mag) * ${HIPS_BORTLE_FACTOR};
+  /* Gone within 2° under the horizon, as Stellarium's ground hides it. The
+     ground photo is half see-through, so a band left on underground showed
+     through it as a grey strip lying along the skyline (Melbourne, night). */
+  diffuseColor.rgb *= pow(0.3, mag) * ${HIPS_BORTLE_FACTOR} * smoothstep(-0.035, 0.0, vSinAlt);
 }`,
       );
   };
   const prevKey = material.customProgramCacheKey;
-  material.customProgramCacheKey = () => `${prevKey.call(material)}|milkyway-extinction-v1`;
+  material.customProgramCacheKey = () => `${prevKey.call(material)}|milkyway-extinction-v2`;
   material.needsUpdate = true;
 }
 
