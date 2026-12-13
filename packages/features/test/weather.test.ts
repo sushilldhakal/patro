@@ -145,4 +145,11 @@ test("saved places: Kathmandu is pinned first on old and empty lists, once", asy
   assert.deepEqual(migrated.places.map((p) => p.id), [KATHMANDU_ID, "city:1"]);
   assert.equal(migrated.primaryId, "city:1");
   assert.equal(parseSavedPlaces(JSON.stringify(migrated)).places.length, 2);
+  // A Kathmandu saved earlier under its own id (coordinates) is the pinned one; the copy an earlier
+  // version added is dropped, and the user's primary stays.
+  const own = { id: "geo:27.71,85.32", label: "Kathmandu, NP", params: { lat: 27.71, lon: 85.32 } };
+  const doubled = parseSavedPlaces(JSON.stringify({ places: [migrated.places[0], own], primaryId: own.id }));
+  assert.deepEqual(doubled.places.map((p) => p.id), [own.id]);
+  assert.equal(doubled.primaryId, own.id);
+  assert.deepEqual(parseSavedPlaces(JSON.stringify({ places: [own], primaryId: "here" })).places.map((p) => p.id), [own.id]);
 });

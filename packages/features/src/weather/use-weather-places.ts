@@ -38,6 +38,17 @@ const GPS_WAIT_MS = 12_000;
 export const KATHMANDU_ID = `city:${DEFAULT_PANCHANGA_LOCATION.params.city_id}`;
 const KATHMANDU: WeatherPlace = { id: KATHMANDU_ID, ...DEFAULT_PANCHANGA_LOCATION };
 
+/**
+ * The pinned place, matched by place rather than id: a Kathmandu saved earlier from search or the
+ * Nepal list has its own id (coordinates, another city id), and must not show up as a second copy.
+ */
+export function isKathmandu(p: WeatherPlace): boolean {
+  if (p.id === KATHMANDU_ID || p.params.city_id === DEFAULT_PANCHANGA_LOCATION.params.city_id) return true;
+  const { lat, lon } = p.params;
+  // ~10 km round the city centre (27.7172 N, 85.3240 E).
+  return lat != null && lon != null && Math.abs(lat - 27.7172) < 0.1 && Math.abs(lon - 85.324) < 0.1;
+}
+
 export function placeId(params: LocationParams): string {
   return params.city_id != null
     ? `city:${params.city_id}`
@@ -50,8 +61,12 @@ export function parseSavedPlaces(raw: string | null): Saved {
     const kept = Array.isArray(v?.places)
       ? v.places.filter((p) => p && typeof p.id === "string" && p.params)
       : [];
-    // Lists saved before Kathmandu was pinned get it at the top.
-    const places = kept.some((p) => p.id === KATHMANDU_ID) ? kept : [KATHMANDU, ...kept];
+    // One Kathmandu: lists saved before it was pinned get it at the top; a list that already had one
+    // keeps that one (the primary if two), dropping the pinned copy an earlier version added.
+    const ktm = kept.filter(isKathmandu);
+    const keep =
+      ktm.find((p) => p.id === v?.primaryId) ?? ktm.find((p) => p.id !== KATHMANDU_ID) ?? ktm[0];
+    const places = keep ? kept.filter((p) => !isKathmandu(p) || p === keep) : [KATHMANDU, ...kept];
     const here =
       v?.here && typeof v.here.key === "string" && typeof v.here.label === "string" ? v.here : undefined;
     const primaryId =
@@ -199,7 +214,7 @@ export function useWeatherPlaces({
       if (name) persist({ ...saved, places: saved.places.map((p) => (p.id === id ? { ...p, label: name } : p)) });
     },
     remove: (id: string) => {
-      if (id === KATHMANDU_ID) return;
+      if (saved.places.some((p) => p.id === id && isKathmandu(p))) return;
       const places = saved.places.filter((p) => p.id !== id);
       persist({
         ...saved,

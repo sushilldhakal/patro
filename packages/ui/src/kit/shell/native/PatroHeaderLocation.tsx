@@ -10,6 +10,29 @@ import { Box, Icon, Pressable, Sheet, Text } from "@vedic-patro/ui";
 import type { PatroHeaderLocationProps } from "../contract";
 import { shellIcons } from "../icon-nodes";
 
+/**
+ * The place name in a tight header: the first word always in full, then as many whole words as fit
+ * on the one line (the rest wrap onto a hidden second line), never a cut word or "…".
+ */
+function WholeWords({ text }: { text: string }) {
+  const [first = "", ...rest] = text.split(" ");
+  const [lineHeight, setLineHeight] = useState(0);
+  return (
+    <View className="min-w-0 shrink flex-row">
+      <View className="shrink-0" onLayout={(e) => setLineHeight(e.nativeEvent.layout.height)}>
+        <Text className={cn(cls.locationName, "shrink-0")}>{first}</Text>
+      </View>
+      {rest.length > 0 ? (
+        <View className="min-w-0 shrink flex-row flex-wrap overflow-hidden" style={{ height: lineHeight }}>
+          {rest.map((word, i) => (
+            <Text key={i} className={cn(cls.locationName, "shrink-0")}>{` ${word}`}</Text>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 /** The location button and its search sheet. The app opens the picker as a sheet (the website drops a panel under the button). */
 export function PatroHeaderLocation({ location, onLocationChange, locate, className, open: openProp, onOpenChange, buttonless, showSub }: PatroHeaderLocationProps) {
   const { width } = useWindowDimensions();
@@ -46,17 +69,13 @@ export function PatroHeaderLocation({ location, onLocationChange, locate, classN
         </Box>
         {showSubLine ? (
           <View className="min-w-0 shrink">
-            <Text numberOfLines={1} className={cls.locationName}>
-              {picker.labelMain}
-            </Text>
+            <WholeWords text={picker.labelMain} />
             <Text numberOfLines={1} className={cls.locationRowSub}>
               {picker.labelSub}
             </Text>
           </View>
         ) : (
-          <Text numberOfLines={1} className={cls.locationName}>
-            {picker.labelMain}
-          </Text>
+          <WholeWords text={picker.labelMain} />
         )}
         {dense ? null : <Icon node={shellIcons.chevronDown} size="sm" tone="secondary" />}
       </Pressable>

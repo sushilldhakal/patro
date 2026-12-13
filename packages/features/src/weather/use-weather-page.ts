@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { LocateDevice } from "../panchanga/use-location-selector";
 import {
   HERE_ID,
-  KATHMANDU_ID,
+  isKathmandu,
   useWeatherPlaces,
   type WeatherPlace,
   type WeatherPlacesStorage,
@@ -488,7 +488,7 @@ export function useWeatherPage({
             : nameOf(p),
         primary: p.id === places.primaryId,
         here: p.id === HERE_ID,
-        removable: p.id !== HERE_ID && p.id !== KATHMANDU_ID,
+        removable: p.id !== HERE_ID && !isKathmandu(p),
         location: {
           // GPS "here" has no label of its own: the server's nearest city names it.
           label: p.label || (pageQueries[i]!.data?.location.name ?? ""),
