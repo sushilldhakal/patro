@@ -41,7 +41,7 @@ than a preference:
    `transform` on the DOM nodes from inside the frame loop and never re-renders
    React at all. React Native has no equivalent that beats a re-render, so the
    labels are **sampled** — one collecting pass in ten frames, thrown away
-   wholesale if nothing moved a pixel (`playground-labels.ts`). A name therefore
+   wholesale if nothing moved a pixel (`@vedic-patro/ui/sky3d/scene-labels`). A name therefore
    lags its body slightly while the sim runs at speed. That is the honest cost.
 
    Two related economies: off-screen labels are dropped rather than nudged back
@@ -128,7 +128,7 @@ tracks `worst` for that reason.
 - **Green, and `worst` near `1000 / fps`.** Nothing to do. Write the numbers
   into the table below and delete this section's warning.
 - **`worst` is 3–4× the average, `draws` and `tris` steady.** That is the label
-  pass. Raise `every` in `usePlaygroundLabels` (`playground-labels.ts`) from 10
+  pass. Raise `every` in `usePlaygroundLabels` (`@vedic-patro/ui/sky3d/scene-labels`) from 10
   to 15 or 20 and measure again — the labels lag a little more and nothing else
   changes. If that fixes it, the belts are the cost and the next lever is
   labelling every other नक्षत्र at small camera distances.

@@ -27,6 +27,8 @@
     },
     "./sphere3d/sim/*": "./src/kit/learn/sphere3d/sim/*.ts",
     "./sphere3d/*": "./src/kit/learn/sphere3d/*.tsx",
+    "./sky3d/scene-labels": "./src/kit/sky3d/scene-labels.ts",
+    "./sky3d/*": "./src/kit/sky3d/*.tsx",
     "./kit/*": {
       "react-native": "./src/kit/*/native/index.ts",
       "default": "./src/kit/*/web/index.ts"

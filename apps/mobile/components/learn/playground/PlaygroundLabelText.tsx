@@ -23,7 +23,7 @@ import { View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { NakshatraGlyphIcon, RashiGlyphIcon } from "@vedic-patro/ui/kit/panchanga";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import type { PlaygroundLabel } from "@/components/learn/playground/playground-labels";
+import type { PlaygroundLabel } from "@vedic-patro/ui/sky3d/scene-labels";
 
 import { illustration, neutral, withAlpha } from "@vedic-patro/design-tokens";
 /** The three day-clocks' colours, and the belts'. */

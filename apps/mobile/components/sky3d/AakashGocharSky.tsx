@@ -1,7 +1,7 @@
 /**
  * 3D Aakash Gochar — the canvas, its gestures, the label overlay and the controls.
  *
- * The scene itself lives in {@link AakashGocharScene}; this component owns the
+ * The scene itself lives in {@link AakashGocharScene} (`@vedic-patro/ui/sky3d`); this component owns the
  * simulation clock, the camera, and everything the user can press. Both the
  * clock and the camera are held in refs so dragging or running the animation
  * never re-renders the tree — React only hears a sampled snapshot, five times a
@@ -86,10 +86,12 @@ import {
   type SceneToggles,
   type ScreenLabel,
   type SimState,
+  PADA_ZOOM,
   type SkyMode,
   type SkySample,
   type ViewState,
-} from "@/components/sky3d/AakashGocharScene";
+} from "@vedic-patro/ui/sky3d/AakashGocharScene";
+import { SCENE_PLATFORM } from "@/lib/sky3d/scene-platform";
 import CompassNeedle from "@/assets/compass.svg";
 import CameraGlyph from "@/assets/camera.svg";
 import { COMPASS_DIAL_SIZE } from "@vedic-patro/features/sky3d";
@@ -186,9 +188,6 @@ const DOME_PITCH_MAX = Math.PI / 2;
     shrinks, never enough to start overlapping its neighbours. */
 /** Close-zoom cap — much more room to grow once the belt has room to spare. */
 const CLOSE_LABEL_SCALE_MAX = 2.8;
-/** Close enough for the belt to carry its detail — a नक्षत्र's full name and
-    its figure both arrive at the same pull-in, one zoom apart from nothing. */
-const PADA_ZOOM = 14;
 /** Camera angles the horizon view opens on — behind you, low to the ground. */
 const HORIZON_YAW = Math.PI;
 const HORIZON_PITCH = 0.12;
@@ -1898,6 +1897,8 @@ export function AakashGocharSky({
         >
           <Suspense fallback={null}>
             <Scene
+              platform={SCENE_PLATFORM}
+              sensorDrive={sensorMode}
               sim={sim}
               view={view}
               mode={mode}

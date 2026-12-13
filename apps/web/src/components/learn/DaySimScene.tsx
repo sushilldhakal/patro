@@ -56,7 +56,7 @@ import {
   NAK_INNER,
   NAK_MID,
   NAK_OUTER,
-} from "@/components/learn/EclipticWheel";
+} from "@vedic-patro/ui/sky3d/EclipticWheel";
 import {
   equationOfTime,
   euclideanModulo,

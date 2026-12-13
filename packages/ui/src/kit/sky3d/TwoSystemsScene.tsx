@@ -1,11 +1,16 @@
 /**
- * One sky, two measures — the R3F scene.
+ * One sky, two measures — the R3F scene, shared by the website and the app.
  *
- * Heliocentric on purpose. Earth goes round the Sun, the Moon goes round
- * Earth, and a sightline runs **from Earth through the Sun and on to the
- * zodiac ring** — which is what a rashi actually is: the direction the Sun is
- * seen in from here. Drawing it this way is the only way the scene can show
- * the thing that matters about a lunar month:
+ * Two things come in from the app around it: the textures (`useTextures` — a
+ * URL loader on the web, bundler modules on native) and where the names go
+ * (`onLabels` — DOM spans on the web, React Native `Text` in the app; see
+ * `scene-labels.ts`).
+ *
+ * Heliocentric on purpose. Earth goes round the Sun, the Moon goes round Earth,
+ * and a sightline runs **from Earth through the Sun and on to the zodiac ring**
+ * — which is what a rashi actually is: the direction the Sun is seen in from
+ * here. Drawing it this way is the only way the scene can show the thing that
+ * matters about a lunar month:
  *
  *   A month is not one lap of the Moon. While the Moon completes its 360°
  *   against the stars in 27.32 days, Earth has carried on ~27° around the Sun,
@@ -14,18 +19,18 @@
  *   at a fixed origin and that extra 29° has nowhere to show; put Earth on its
  *   orbit and the Moon's own trail draws it.
  *
- * The frame is the app's: 0° Mesha along +X, longitude increasing
- * anticlockwise seen from ecliptic north, the same as the 3D Aakash Gochar
- * sky. Positions come from {@link siderealLon}, which is that page's ephemeris
- * with its double-counted precession corrected.
+ * The frame is the app's: 0° मेष along +X, longitude increasing anticlockwise
+ * seen from ecliptic north, the same as the 3D Aakash Gochar sky. Positions
+ * come from `siderealLon`, which is that page's ephemeris with its
+ * double-counted precession corrected.
  *
  * The parent owns the clock and the camera in refs, so neither animating nor
- * dragging re-renders React — the scene reports a sampled snapshot back
- * through `onSample` a few times a second, and that is what the HUD reads.
+ * dragging re-renders React — the scene reports a sampled snapshot back through
+ * `onSample` a few times a second, and that is what the HUD reads.
  */
 
 import { memo, useEffect, useMemo, useRef, type MutableRefObject } from "react";
-import { useFrame, useLoader, useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 import { DEG, beltDivisions, normalizeDeg } from "@vedic-patro/domain/astronomy/sky3d/geocentric-model";
@@ -38,12 +43,17 @@ import {
   SYNODIC_MONTH,
   TITHI_ARC,
 } from "@vedic-patro/domain/astronomy/sky3d/two-systems";
+import {
+  usePlaygroundLabels,
+  type PlaygroundLabel,
+} from "./scene-labels";
 
 import { illustration, midnight } from "@vedic-patro/design-tokens";
 import { RASHI_NAMES_NE as RASHI_NE } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { moonAt } from "@vedic-patro/drawing/learn/two-systems-geometry";
 import { MOON_ORBIT, vec, earthAt } from "@vedic-patro/drawing/learn/two-systems-geometry";
+import { orbitRadius } from "@vedic-patro/drawing/learn/two-systems-geometry";
 export type Focus = "solar" | "lunar" | "both";
 
 export type SceneClock = {
@@ -56,21 +66,8 @@ export type SceneClock = {
 
 export type CameraState = { yaw: number; pitch: number; distance: number };
 
-/** A label the overlay draws in real type, positioned from the scene. */
-export type SceneLabel = {
-  id: string;
-  kind: "rashi" | "body" | "note";
-  text: string;
-  /** 1–12, rashi labels only. */
-  index?: number;
-  x: number;
-  y: number;
-  dim: boolean;
-};
-
 export type SceneSample = {
   dt: number;
-  labels: SceneLabel[];
   /** Set on the frame a rashi boundary is crossed, so the HUD can flash. */
   sankrantiIndex: number | null;
 };
@@ -110,10 +107,10 @@ const AXIAL_TILT = 23.44;
 /** One turn against the stars, in days. The solar day is the round 1.0. */
 const SIDEREAL_DAY = 0.99726957;
 
-const GOLD = illustration.amber57;
 const SUN_COLOR = illustration.orange60;
 const MOON_COLOR = illustration.sky84;
 const EARTH_COLOR = illustration.sky63;
+const GOLD = illustration.amber57;
 const INK = illustration.sky67b;
 /** Matches the canvas clear colour, so the trail can fade into it. */
 const CANVAS_BG = midnight.popover;
@@ -128,10 +125,6 @@ const CANVAS_BG = midnight.popover;
  */
 const TRAIL_DAYS = SYNODIC_MONTH * 2;
 const TRAIL_STEPS = 260;
-
-const TEXTURES = ["sun", "moon", "earth"].map(
-  (k) => `${import.meta.env.BASE_URL}sky3d/${k}.jpg`,
-);
 
 /** A flat annulus in the ecliptic plane. */
 function Ring({ opacity }: { opacity: number }) {
@@ -152,10 +145,9 @@ function Ring({ opacity }: { opacity: number }) {
 /**
  * Alternating shading so twelve equal segments can actually be counted.
  *
- * A RingGeometry sweeps theta in its own XY plane; the group rotation maps
- * that plane onto the ecliptic such that theta reads as ecliptic longitude,
- * which is why every other rashi is simply a geometry with its own
- * `thetaStart`.
+ * A RingGeometry sweeps theta in its own XY plane; the group rotation maps that
+ * plane onto the ecliptic such that theta reads as ecliptic longitude, which is
+ * why every other rashi is simply a geometry with its own `thetaStart`.
  */
 function RashiSegments({ opacity }: { opacity: number }) {
   const geometries = useMemo(
@@ -277,8 +269,12 @@ function MoonBelt({ opacity }: { opacity: number }) {
       const cx = Math.cos(a);
       const cz = -Math.sin(a);
       points.push(
-        MOON_BELT_INNER * cx, 0, MOON_BELT_INNER * cz,
-        MOON_BELT_OUTER * cx, 0, MOON_BELT_OUTER * cz,
+        MOON_BELT_INNER * cx,
+        0,
+        MOON_BELT_INNER * cz,
+        MOON_BELT_OUTER * cx,
+        0,
+        MOON_BELT_OUTER * cz,
       );
     }
     const geometry = new THREE.BufferGeometry();
@@ -359,11 +355,8 @@ function ApsisMarkers({ anchorDt, opacity }: { anchorDt: number; opacity: number
       if (d < near.d) near = { d, t };
       if (d > far.d) far = { d, t };
     }
-    const at = (s: { d: number; t: number }) =>
-      earthAt(siderealLon("sun", s.t), s.d);
-    const a = at(near);
-    const b = at(far);
-    const geometry = new THREE.BufferGeometry().setFromPoints([a, b]);
+    const at = (s: { d: number; t: number }) => earthAt(siderealLon("sun", s.t), s.d);
+    const geometry = new THREE.BufferGeometry().setFromPoints([at(near), at(far)]);
     return new THREE.Line(
       geometry,
       new THREE.LineDashedMaterial({
@@ -517,6 +510,12 @@ interface Props {
   anchorDt: number;
   /** Amavasya instants, so the swept-lap arc knows where this month began. */
   lunarMonthStarts: number[];
+  /**
+   * Loads the Sun, Moon and Earth maps — called as a hook inside the canvas,
+   * so pass the same function on every render.
+   */
+  useTextures: () => Record<"sun" | "moon" | "earth", THREE.Texture>;
+  onLabels: (labels: PlaygroundLabel[]) => void;
   onSample: (sample: SceneSample) => void;
 }
 
@@ -529,10 +528,23 @@ function TwoSystemsScene({
   focus,
   anchorDt,
   lunarMonthStarts,
+  useTextures,
+  onLabels,
   onSample,
 }: Props) {
-  const [sunMap, moonMap, earthMap] = useLoader(THREE.TextureLoader, TEXTURES);
-  const { camera: cam, size } = useThree();
+  const textures = useTextures();
+  const cam = useThree((s) => s.camera);
+  /*
+   * `every: 1`, because this scene gates its own slow work.
+   *
+   * The collector is only asked to open a pass from inside the twelve-frame
+   * block below, so the projector must not throttle a second time on top of
+   * that — at its default it would collect one pass in every hundred and
+   * twenty frames and the names would visibly trail the bodies. The diffing it
+   * does is still worth having: most passes change nothing and are dropped
+   * before they reach React.
+   */
+  const labels = usePlaygroundLabels(onLabels, 1);
 
   const earthGroup = useRef<THREE.Group>(null);
   const earthMesh = useRef<THREE.Mesh>(null);
@@ -550,13 +562,12 @@ function TwoSystemsScene({
 
   const lastRashi = useRef(-1);
   const frame = useRef(0);
-  const scratch = useRef(new THREE.Vector3());
 
   /**
    * Earth → Sun → the ring: one straight sightline, drawn full length.
    *
-   * The rashi is read where it lands, which is why it must not stop at the
-   * Sun. Watching this line sweep the ring while Earth moves is the whole of
+   * The rashi is read where it lands, which is why it must not stop at the Sun.
+   * Watching this line sweep the ring while Earth moves is the whole of
    * sauramana — and it is also why the Sun's apparent motion is real motion of
    * Earth's, seen from inside it.
    */
@@ -585,9 +596,9 @@ function TwoSystemsScene({
       "position",
       new THREE.BufferAttribute(new Float32Array((TRAIL_STEPS + 1) * 3), 3),
     );
-    /* Per-vertex colour rather than per-vertex alpha, which a line material
-       has no way to express: the tail is lerped toward the background, which
-       reads as fading out while the head stays bright. */
+    /* Per-vertex colour rather than per-vertex alpha, which a line material has
+       no way to express: the tail is lerped toward the background, which reads
+       as fading out while the head stays bright. */
     const colors = new Float32Array((TRAIL_STEPS + 1) * 3);
     const head = new THREE.Color(MOON_COLOR);
     const tail = new THREE.Color(CANVAS_BG);
@@ -631,6 +642,10 @@ function TwoSystemsScene({
    * Sun up. So the sweep is drawn as two arcs: the first 360° on the orbit
    * itself, and the overshoot on a slightly wider arc outside it, which is the
    * only way a second lap can be seen crossing over the first.
+   *
+   * `linewidth` does nothing on native — GL ES draws every line one physical
+   * pixel wide whatever a material asks for. The two arcs are told apart by
+   * colour and radius instead, which is how they read on the web too.
    */
   const lapArc = useMemo(() => {
     const make = (color: string, opacity: number, width: number) => {
@@ -686,7 +701,8 @@ function TwoSystemsScene({
     frame.current += 1;
 
     const c = clock.current;
-    if (c.playing) c.dt += delta * c.daysPerSecond;
+    /* Clamped so a backgrounded app does not resume with one giant step. */
+    if (c.playing) c.dt += Math.min(delta, 0.1) * c.daysPerSecond;
 
     const sLon = siderealLon("sun", c.dt);
     const mLon = siderealLon("moon", c.dt);
@@ -709,9 +725,9 @@ function TwoSystemsScene({
      *
      * Positive `rotation.y` is anticlockwise seen from celestial north, which
      * is the direction Earth actually turns and the same sense its orbit and
-     * the zodiac run in; negating it span the planet backwards. The turn is a
-     * *sidereal* day because this frame is inertial: 360° in 0.99727 days is
-     * what makes the sub-solar point come back round every 1.000 days.
+     * the zodiac run in. The turn is a *sidereal* day because this frame is
+     * inertial: 360° in 0.99727 days is what makes the sub-solar point come
+     * back round every 1.000 days.
      */
     if (earthMesh.current) {
       earthMesh.current.rotation.y = (c.dt / SIDEREAL_DAY) * 2 * Math.PI;
@@ -737,10 +753,10 @@ function TwoSystemsScene({
     }
 
     /*
-      The Moon's sightline, in Earth-local space: from Earth, straight out
-      along the Moon's own longitude, through the Moon and onto its belt.
-      Radial from Earth, so the Moon is exactly on it and the sign it lands in
-      is exactly the sign the Moon is in.
+      The Moon's sightline, in Earth-local space: from Earth, straight out along
+      the Moon's own longitude, through the Moon and onto its belt. Radial from
+      Earth, so the Moon is exactly on it and the sign it lands in is exactly
+      the sign the Moon is in.
     */
     const moonOnBelt = vec(mLon, 0, MOON_BELT_MID);
     const mAttr = moonSightline.geometry.getAttribute("position") as THREE.BufferAttribute;
@@ -826,44 +842,39 @@ function TwoSystemsScene({
       trailAttr.needsUpdate = true;
     }
 
-    const collected: SceneLabel[] = [];
-    const project = (
-      id: string,
-      kind: SceneLabel["kind"],
-      text: string,
-      at: THREE.Vector3,
-      dim: boolean,
-      index?: number,
-    ) => {
-      scratch.current.copy(at).project(cam);
-      if (scratch.current.z > 1) return;
-      const x = (scratch.current.x * 0.5 + 0.5) * size.width;
-      const y = (-scratch.current.y * 0.5 + 0.5) * size.height;
-      if (x < -70 || y < -30 || x > size.width + 70 || y > size.height + 30) return;
-      collected.push({ id, kind, text, index, x, y, dim });
-    };
+    if (labels.begin()) {
+      const project = (
+        id: string,
+        kind: PlaygroundLabel["kind"],
+        text: string,
+        at: THREE.Vector3,
+        dim: boolean,
+        index?: number,
+      ) => labels.push({ id, kind, text, dim, index }, at);
 
-    for (let i = 0; i < 12; i += 1) {
+      for (let i = 0; i < 12; i += 1) {
+        project(
+          `r-${i}`,
+          "rashi",
+          RASHI_NE[i]!,
+          vec(i * 30 + 15, 0, RING_MID),
+          solarW.current < 0.5 || i !== rashi,
+          i + 1,
+        );
+      }
+      project("b-sun", "body", tFor("ne", "kundali.report.meta_sun"), new THREE.Vector3(0, SUN_R * 2.1, 0), false);
+      project("b-earth", "body", tFor("ne", "vastu.element.earth"), earthPos.clone().setY(EARTH_R * 3.4), false);
       project(
-        `r-${i}`,
-        "rashi",
-        RASHI_NE[i]!,
-        vec(i * 30 + 15, 0, RING_MID),
-        solarW.current < 0.5 || i !== rashi,
-        i + 1,
+        "b-moon",
+        "body",
+        tFor("ne", "kundali.graha_name_moon"),
+        moonAt(sLon, dAu, mLon, mLat).setY(MOON_R * 4.5),
+        lunarW.current < 0.5,
       );
     }
-    project("b-sun", "body", tFor("ne", "kundali.report.meta_sun"), new THREE.Vector3(0, SUN_R * 2.1, 0), false);
-    project("b-earth", "body", tFor("ne", "vastu.element.earth"), earthPos.clone().setY(EARTH_R * 3.4), false);
-    project(
-      "b-moon",
-      "body",
-      tFor("ne", "kundali.graha_name_moon"),
-      moonAt(sLon, dAu, mLon, mLat).setY(MOON_R * 4.5),
-      lunarW.current < 0.5,
-    );
+    labels.end();
 
-    onSample({ dt: c.dt, labels: collected, sankrantiIndex });
+    onSample({ dt: c.dt, sankrantiIndex });
   });
 
   const segGeometry = useMemo(
@@ -898,10 +909,11 @@ function TwoSystemsScene({
 
       <EarthOrbitPath anchorDt={anchorDt} opacity={0.4} />
       <ApsisMarkers anchorDt={anchorDt} opacity={0.22} />
-      {/* The Moon's own orbit, always drawn — it is the circle the Moon is
-          going round, and losing it leaves the Moon looking unattached. */}
+
       {/* Everything read from Earth rides with Earth. */}
       <group ref={moonOrbitGroup}>
+        {/* The Moon's own orbit, always drawn — it is the circle the Moon is
+            going round, and losing it leaves the Moon looking unattached. */}
         <OrbitGuide radius={MOON_ORBIT} color={MOON_COLOR} opacity={0.28} dashed={false} />
         <primitive object={startTick} />
         <primitive object={lapArc.first} />
@@ -942,7 +954,7 @@ function TwoSystemsScene({
 
       <mesh>
         <sphereGeometry args={[SUN_R, 32, 32]} />
-        <meshBasicMaterial map={sunMap} color={illustration.amber89} />
+        <meshBasicMaterial map={textures.sun} color={illustration.amber89} />
       </mesh>
       <mesh>
         <sphereGeometry args={[SUN_R * 1.8, 24, 24]} />
@@ -951,16 +963,16 @@ function TwoSystemsScene({
 
       <group ref={earthGroup}>
         {/*
-          The tilt belongs on a parent, not on the spinning mesh. Three's
-          default Euler order is XYZ, so a mesh carrying both would compose as
-          Rx·Ry·Rz — the spin applied about the *world* vertical, with the
-          globe merely pre-rotated. Nesting makes it Rz(tilt)·Ry(spin), which
-          is a planet turning about its own inclined axis.
+          The tilt belongs on a parent, not on the spinning mesh. Three's default
+          Euler order is XYZ, so a mesh carrying both would compose as Rx·Ry·Rz —
+          the spin applied about the *world* vertical, with the globe merely
+          pre-rotated. Nesting makes it Rz(tilt)·Ry(spin), which is a planet
+          turning about its own inclined axis.
         */}
         <group rotation={[0, 0, AXIAL_TILT * DEG]}>
           <mesh ref={earthMesh}>
             <sphereGeometry args={[EARTH_R, 40, 40]} />
-            <meshStandardMaterial map={earthMap} roughness={0.9} metalness={0} />
+            <meshStandardMaterial map={textures.earth} roughness={0.9} metalness={0} />
           </mesh>
           {/* The axis itself, so the tilt is visible rather than implied. */}
           <primitive object={earthAxis} />
@@ -970,7 +982,7 @@ function TwoSystemsScene({
       <group ref={moonGroup}>
         <mesh>
           <sphereGeometry args={[MOON_R, 28, 28]} />
-          <meshStandardMaterial map={moonMap} roughness={1} metalness={0} />
+          <meshStandardMaterial map={textures.moon} roughness={1} metalness={0} />
         </mesh>
       </group>
 

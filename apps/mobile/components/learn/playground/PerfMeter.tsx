@@ -23,7 +23,7 @@
  *   expensive it shows up as a periodic spike, not as a lower average. A worst
  *   frame near the average means the cost is spread; a worst frame three or
  *   four times the average means something periodic is stalling, and the label
- *   rate in `playground-labels.ts` is the first knob to turn.
+ *   rate in `@vedic-patro/ui/sky3d/scene-labels` is the first knob to turn.
  * - **draws / tris** — what the GPU was asked for, straight off the renderer.
  *   These barely move with the camera, so a frame rate that sags while they
  *   hold steady is a JS problem, not a fill-rate one — which decides whether to

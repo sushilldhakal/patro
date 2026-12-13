@@ -91,7 +91,7 @@ import { ChapterCaption, ChapterStill, ChapterTip, MoonPhaseHud } from "@vedic-p
 import { useLiveMoonPhase } from "@vedic-patro/features/learn";
 import { EotGraph } from "@vedic-patro/ui/kit/learn";
 import PerfMeter, { type PerfSample } from "@/components/learn/playground/PerfMeter";
-import type { PlaygroundLabel } from "@/components/learn/playground/playground-labels";
+import type { PlaygroundLabel } from "@vedic-patro/ui/sky3d/scene-labels";
 import {
   LABEL_TONE as TONE,
   PlaygroundLabelText,
@@ -1059,7 +1059,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
         </Canvas>
 
         {/* Real Devanagari over the canvas, placed from the scene's own
-            projection — see `playground-labels.ts`. */}
+            projection — see `@vedic-patro/ui/sky3d/scene-labels`. */}
         <View pointerEvents="none" className="absolute inset-0">
           {labels.map((label) => (
             <PlaygroundLabelText key={label.id} label={label} />

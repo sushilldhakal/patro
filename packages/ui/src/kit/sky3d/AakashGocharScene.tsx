@@ -17,7 +17,6 @@
  * a few times a second via `onSample`.
  */
 
-import "@/lib/sky3d/hips-config";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -29,7 +28,7 @@ import {
   MONTH_R,
   NAK_INNER,
   NAK_OUTER,
-} from "@/components/learn/EclipticWheel";
+} from "./EclipticWheel";
 import type { GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
 import {
   DEG,
@@ -93,7 +92,6 @@ import { flattenAsterisms, NAKSHATRA_ASTERISMS, precessionSinceJ2000, starOverla
 import { VEDIC_CONSTELLATION_LINKS } from "@vedic-patro/domain/astronomy/sky3d/vedic-constellations";
 import { cultureStarLabel, flattenSkyCulture } from "@vedic-patro/domain/astronomy/sky3d/sky-culture";
 import { flattenNebulae } from "@vedic-patro/domain/astronomy/sky3d/nebulae";
-import { NEBULA_SOURCES } from "@/lib/sky3d/nebula-sources";
 import { flattenBackgroundStars } from "@vedic-patro/domain/astronomy/sky3d/background-stars";
 import {
   placedPoleStars,
@@ -101,12 +99,7 @@ import {
   poleTrackPoints,
   reigningPoleStar,
 } from "@vedic-patro/domain/astronomy/sky3d/pole-stars";
-import type { VedicStarPosition } from "@/lib/api";
-import {
-  SKY_TEXTURE_KEYS,
-  SKY_TEXTURE_SOURCES,
-  type SkyTextureKey,
-} from "@/lib/sky3d/sky-textures";
+import type { VedicStarPosition } from "@vedic-patro/domain/api-types";
 import {
   distanceForHorizonFov,
   fovForZoom,
@@ -133,12 +126,13 @@ import {
   type MoonMaterial,
 } from "@vedic-patro/domain/astronomy/sky3d/moon-material";
 import { makeEarthMaterial } from "@vedic-patro/domain/astronomy/sky3d/earth-material";
-import { applyNadirStereographicUVs, prepareKathmanduGround } from "@/lib/sky3d/terrain";
+import { applyNadirStereographicUVs } from "@vedic-patro/domain/astronomy/sky3d/terrain";
 import {
   buildHipsTileOutline,
   clearHipsDebugSnapshot,
   ensureHipsFallbackTexture,
   ensureHipsTile,
+  disposeAllHipsTiles,
   evictHipsTiles,
   findReadyHipsAncestor,
   getHipsSiblings,
@@ -151,9 +145,12 @@ import {
   loadHipsTileTexture,
   nextHipsFrame,
   writeHipsDebugSnapshot,
+  stepHipsIdleRelease,
   type HipsDebugTile,
+  type HipsIdleState,
   type HipsTileEntry,
 } from "@vedic-patro/domain/astronomy/sky3d/hips";
+import { disposeOwnedMaps, disposeSceneGraph } from "@vedic-patro/domain/astronomy/sky3d/scene-dispose";
 import {
   evaluateHipsTiles,
   getHipsTileScreenSizePx,
@@ -161,17 +158,66 @@ import {
   type HipsLodFrame,
   type HipsLodLeaf,
 } from "@vedic-patro/domain/astronomy/sky3d/hips-lod";
-import earthToonUrl from "@/assets/graha/earth-orig.png";
-import milkyWayUrl from "@/assets/milkyway.png";
-import kathmanduUrl from "@/assets/kathmandu.jpeg?url";
 import { lunarShadowRadiiDeg } from "@vedic-patro/domain/astronomy/sky3d/eclipse-geometry";
 import { DOME, labelClearPx, GRID, horizonBodyScale, type ScreenLabel, geoToVec3, circlePoints, makeLine, makePrimeMeridian, makeDynamicLine, makeDynamicSegments, GRID_R, dressGrid, bakeHorizonGrid, setPoint, flushLine, makeStarPoints, makeHorizonGlow, makeMilkyWayGeometry, equatorialToHorizonMatrix, sizeStarsByMagnitude, companionMagLimit, nebulaReveal, nebulaMarkerReveal, injectMilkyWayExtinction, nebulaInView, setVertex, makeEclipseShadow, placeEclipseShadow, disposeEclipseShadow, faceOrigin, spinAngle, makeLunarShadowMaterial, setLunarShadow, labelsMoved, cullOverlappingNames } from "@vedic-patro/domain/astronomy/sky3d/scene-builders";
+import { smoothstep } from "@vedic-patro/domain/astronomy/sky3d/terrain";
 import { illustration, neutral, wheel } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { eclipseOf } from "@vedic-patro/domain/astronomy/sky3d/eclipse-geometry";
-import { smoothstep } from "@vedic-patro/domain/astronomy/sky3d/terrain";
 import { loadNebulaTexture, starGlowDeg, vedicStarSize, type NebulaLoadState } from "@vedic-patro/domain/astronomy/sky3d/nebula-loader";
 export { type ScreenLabel } from "@vedic-patro/domain/astronomy/sky3d/scene-builders";
+
+/** The planet maps the scene loads together, in the order `textureSources` lists them. */
+export const SKY_TEXTURE_KEYS = [
+  "sun",
+  "moon",
+  "mercury",
+  "venus",
+  "earth",
+  "earthclouds",
+  "mars",
+  "jupiter",
+  "saturn",
+  "saturnring",
+] as const;
+export type SkyTextureKey = (typeof SKY_TEXTURE_KEYS)[number];
+
+/** Something the scene writes a number into every frame — a Reanimated shared value in the app. */
+type LiveNumber = { value: number };
+/** Where one graha's name sits on screen; `on` is 1 when it should be drawn. */
+export type LiveGrahaLabel = { x: LiveNumber; y: LiveNumber; on: LiveNumber };
+
+/**
+ * What the website and the app do differently. Each app builds this once
+ * (`lib/sky3d/scene-platform.ts`); everything else in the scene is shared.
+ */
+export type AakashGocharPlatform = {
+  /** One per {@link SKY_TEXTURE_KEYS} entry: a URL on the web, a bundler module on native. */
+  textureSources: readonly (string | number)[];
+  earthToonSource: string | number;
+  milkyWaySource: string | number;
+  kathmanduSource: string | number;
+  /** Turns the loaded Kathmandu photo into the ground texture (the web cuts the sky out at runtime; the app ships it pre-cut). */
+  prepareKathmanduGround: (source: THREE.Texture) => THREE.Texture;
+  /** One URL per nebula, in `flattenNebulae()` order. */
+  nebulaSources: readonly string[];
+  /** Idle sky tiles kept on the GPU — see the note on the HiPS cache below. */
+  hipsMaxResident: number;
+  /** Open the tile HUD from the start (the web reads `?hipsdebug`). */
+  hipsDebugAtStart: boolean;
+  /**
+   * Give the Moon shader its own `NoColorSpace` clone of the map. The web
+   * wants it; on expo-gl a clone binds as an empty texture and the Moon draws
+   * black, so the app passes the loaded map through.
+   */
+  cloneMoonMap: boolean;
+  /**
+   * Graha names written to every frame, off React. The app draws them on
+   * the UI thread so a name stays on its disc while the sky moves; without
+   * this, graha names go in the ordinary label list like every other name.
+   */
+  liveGrahaLabels?: Record<GrahaKey, LiveGrahaLabel>;
+};
 
 /** Same wheel as Learn — radii come from {@link EclipticWheel}. */
 const RASHI_INNER = BELT_INNER;
@@ -489,11 +535,23 @@ const PICK_RADIUS = 26;
  */
 const GRAHA_PICK_RADIUS = 34;
 
-/** Movement past this during a press makes it a drag, not a click. Pixels. */
-const DRAG_SLOP = 6;
-
 /** Two presses on one graha inside this are a double press. Milliseconds. */
 const DOUBLE_MS = 400;
+
+/** Movement past this during a press makes it a drag, not a click. Pixels. Web only — native's `PanResponder` applies its own. */
+const DRAG_SLOP = 6;
+
+/**
+ * How long the one-shot centring takes to arrive, milliseconds.
+ *
+ * A double press used to write the target's own yaw/pitch straight into the
+ * camera on the frame it arrived — a teleport, which on a phone reads as the
+ * sky having been swapped for a different sky rather than as having turned to
+ * look at something. Stellarium eases, and so does this. Only the *one-shot*
+ * centring eases; holding a graha in the middle while the clock runs stays a
+ * per-frame snap, because that is tracking and has to be exact.
+ */
+const CENTRE_MS = 420;
 
 /** Grahas are picked by hand in every view, so the raycaster must not also try. */
 const NO_RAYCAST = () => {};
@@ -534,10 +592,10 @@ const SPACE_STAR_R = 220;
 
 type LoadState = NebulaLoadState;
 
-let ringTextureCache: THREE.CanvasTexture | null = null;
+let ringTextureCache: THREE.DataTexture | null = null;
 
 /**
- * A thin ring, drawn once on a canvas and shared by every deep-sky marker —
+ * A thin ring, drawn once into a texture and shared by every deep-sky marker —
  * Stellarium's own way of flagging a catalogued object before you have
  * pulled in far enough to see it as a photograph (see their `NebulaMgr`
  * marker pass). One circle is all this ever draws: each marker is a `Sprite`
@@ -545,22 +603,34 @@ let ringTextureCache: THREE.CanvasTexture | null = null;
  * {@link nebulaField}'s photographs already use, so the single texture comes
  * out an ellipse exactly where the object actually is elongated and a circle
  * where it is not — nothing here needs to know either number.
+ *
+ * The web app strokes this with a 2D canvas. React Native has no canvas, so
+ * the same circle — radius `0.42·size`, stroke `0.035·size` — is filled in as
+ * pixels instead, with the distance to the ring's centreline ramped across one
+ * pixel for the anti-aliasing `ctx.stroke()` would have given for free.
  */
-function ringTexture(): THREE.CanvasTexture {
+function ringTexture(): THREE.DataTexture {
   if (ringTextureCache) return ringTextureCache;
   const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.strokeStyle = neutral.white;
-    ctx.lineWidth = size * 0.035;
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size * 0.42, 0, Math.PI * 2);
-    ctx.stroke();
+  const radius = size * 0.42;
+  const half = (size * 0.035) / 2;
+  const centre = size / 2;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const i = (y * size + x) * 4;
+      /* Pixel centres, so the ring is symmetric about the texture's middle. */
+      const d = Math.hypot(x + 0.5 - centre, y + 0.5 - centre);
+      const alpha = 1 - THREE.MathUtils.smoothstep(Math.abs(d - radius), half - 0.5, half + 0.5);
+      data[i] = 255;
+      data[i + 1] = 255;
+      data[i + 2] = 255;
+      data[i + 3] = Math.round(255 * alpha);
+    }
   }
-  const tex = new THREE.CanvasTexture(canvas);
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   ringTextureCache = tex;
   return tex;
@@ -609,7 +679,19 @@ const HIPS_RENDER_ORDER = -0.55;
  * far (452 leaves at 100°, see that module's own doc comment) plus a
  * working margin for tiles just panned away from.
  */
-const HIPS_CACHE_MAX_RESIDENT = 400;
+/*
+ * The idle-tile budget is `platform.hipsMaxResident`. Not a "45MB" budget: that figure is the JPEG size on disk. expo-gl decodes
+ * each tile to RGBA8 (stb_image) — 512×512×4 = 1 MiB, ~1.33 MiB with mipmaps —
+ * so the budget is ~1.33 MiB per tile: 400 tiles ≈ 530 MiB, 160 ≈ 213 MiB, and
+ * the full order 0–3 set (1020 tiles) ≈ 1.3 GiB. That is texture memory only.
+ *
+ * This is a ceiling on *idle* tiles, not on the working set: tiles the current
+ * view needs (leaves, their ancestors, prefetched siblings) are protected from
+ * eviction and can exceed it — a tablet-sized viewport at a wide field of view
+ * can legitimately need more. UNVERIFIED on a device; see the memory test plan.
+ */
+/** Once the HiPS layer has been off (zoomed out past {@link HIPS_BLEND_START_FOV}) this long, trim it to the 12 order-0 fallback tiles. See `stepHipsIdleRelease`. */
+const HIPS_IDLE_RELEASE_MS = 8000;
 /**
  * Phase 8's fade-in window, milliseconds — how long a tile's opacity takes
  * to reach full strength after its own real texture (not a Phase 1
@@ -670,26 +752,6 @@ const HIPS_BLEND_START_FOV = 80;
  * change shipped with.
  */
 const HIPS_BLEND_END_FOV = 30;
-
-/**
- * GLSL-style smoothstep — the same shape Stellarium Web Engine's own
- * `milkyway.c`/`dss.c` use for their cross-fade (`smoothstep()` from
- * `<utils/vec.h>`-adjacent math there), reproduced here since nothing in
- * this file already has a generic one. Works with `edge0 > edge1` exactly
- * as it does the usual way round — the clamp and division both stay
- * correct — which is what lets {@link hipsVisibility} below hand it `
- * (start=80, end=30)` and get a value that *falls* as field grows, without
- * needing a second, inverted formula.
- */
-
-/**
- * Its own manager, never the shared `THREE.DefaultLoadingManager` — a
- * nebula photo loads on demand whenever the reader zooms in on one, long
- * after the scene's own first-load textures are done, and reporting to the
- * default manager made a global "is anything loading" overlay elsewhere in
- * the app (see `AakashGocharSky.tsx`) flash back in on every such zoom.
- */
-const nebulaLoadingManager = new THREE.LoadingManager();
 
 /* Scratch for the HiPS tile-visibility test, same reasoning: the camera's
    forward direction, then that same vector re-expressed in the tiles' own
@@ -931,6 +993,19 @@ const TRAIL_STEPS = 90;
  * the view allows, so nothing visibly steps.
  */
 const BELT_ANGLE_STEP = 0.005;
+/**
+ * Its own manager, never the shared `THREE.DefaultLoadingManager` — a
+ * nebula photo loads on demand whenever the reader zooms in on one, long
+ * after the scene's own first-load textures are done, and reporting to the
+ * default manager made a global "is anything loading" overlay elsewhere
+ * (see `AakashGocharSky.tsx`) flash back in on every such zoom.
+ */
+const nebulaLoadingManager = new THREE.LoadingManager();
+
+/** Simulated seconds per real second above which heavy per-frame work is throttled (1 hour/s). */
+const FAST_SIM_SECONDS = 3600;
+/** Minimum real seconds between belt/star re-projections while playing fast. */
+const BELT_FAST_INTERVAL_S = 0.1;
 
 /** Segments in the little arc that calls out the obliquity. */
 const TILT_ARC_STEPS = 24;
@@ -945,6 +1020,9 @@ export function AakashGocharScene({
   calibration,
   ayanamsaShift = 0,
   vedicStars,
+  platform,
+  pressRef,
+  sensorDrive = false,
   selectedKey,
   lockObserver = false,
   focusNonce = 0,
@@ -961,7 +1039,6 @@ export function AakashGocharScene({
   onSelectObserver,
   onSample,
   arBackground = false,
-  sensorDrive = false,
 }: {
   sim: React.RefObject<SimState>;
   view: React.RefObject<ViewState>;
@@ -1056,6 +1133,16 @@ export function AakashGocharScene({
    * the star sphere, the horizon hillside — has nothing left to do here.
    */
   arBackground?: boolean;
+  /** Pictures, memory budgets and label wiring that differ per app. */
+  platform: AakashGocharPlatform;
+  /**
+   * Where the scene publishes its picker, for the parent's `PanResponder` to
+   * call with canvas-local pixels once it has decided a touch was a press and
+   * not a drag. Leave it out (the web) and the scene binds `pointerdown` /
+   * `pointerup` on the canvas element itself; native has no element to bind
+   * to, and the gesture recogniser is already up there driving pan and pinch.
+   */
+  pressRef?: React.MutableRefObject<((x: number, y: number) => void) | null>;
   /**
    * The phone's own tilt is driving the horizon camera. Follow/lock-centre
    * must not overwrite yaw/pitch every frame or the sky sits still while
@@ -1065,7 +1152,9 @@ export function AakashGocharScene({
 }) {
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
-  const loaded = useLoader(THREE.TextureLoader, SKY_TEXTURE_SOURCES as string[]);
+  /* Canvas pixels, for the picking maths the web app takes off a DOM rect. */
+  const size = useThree((s) => s.size);
+  const loaded = useLoader(THREE.TextureLoader, platform.textureSources as string[]);
   const textures = useMemo(() => {
     /* Anisotropic filtering, at whatever the card will give. A sphere shows its
        map at every angle at once, and towards the limb the texture is being
@@ -1081,15 +1170,14 @@ export function AakashGocharScene({
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = true;
       tex.needsUpdate = true;
-      map[key]! = tex;
+      map[key] = tex;
     });
     return map;
   }, [loaded, gl]);
 
   /** The dome's own sky — a real equirectangular Milky Way panorama, loaded
-      apart from {@link SKY_TEXTURE_SOURCES} since it lives under `src/assets`
-      rather than `public/sky3d`. */
-  const milkyWayRaw = useLoader(THREE.TextureLoader, milkyWayUrl);
+      apart from the planet maps. */
+  const milkyWayRaw = useLoader(THREE.TextureLoader, platform.milkyWaySource as string);
   const milkyWay = useMemo(() => {
     const maxAnisotropy = gl.capabilities.getMaxAnisotropy?.() ?? 1;
     milkyWayRaw.colorSpace = THREE.SRGBColorSpace;
@@ -1165,7 +1253,7 @@ export function AakashGocharScene({
         ...entry,
         sprite,
         material,
-        url: NEBULA_SOURCES[i]!,
+        url: platform.nebulaSources[i]!,
         loadState: "idle" as LoadState,
       };
     });
@@ -1251,7 +1339,7 @@ export function AakashGocharScene({
    * colour still reads as continents when dimmed to a third. Raw texels — the
    * shader writes final pixels itself. See `makeEarthMaterial`.
    */
-  const earthToon = useLoader(THREE.TextureLoader, earthToonUrl);
+  const earthToon = useLoader(THREE.TextureLoader, platform.earthToonSource as string);
   const spaceEarthMat = useMemo(() => {
     earthToon.colorSpace = THREE.NoColorSpace;
     earthToon.anisotropy = gl.capabilities.getMaxAnisotropy?.() ?? 1;
@@ -1263,23 +1351,41 @@ export function AakashGocharScene({
    * The Moon's own face for the dome and the globe — see `makeMoonMaterial`
    * for why those two cannot simply be lit.
    *
-   * Its own copy of the map, because the shader writes final pixels and so
-   * wants raw texels, while the space view's `meshStandardMaterial` wants the
-   * same image tagged sRGB. One `Texture` cannot answer both, and the clone
-   * shares the decoded image either way.
+   * The web hands the shader its *own* clone of the map, tagged
+   * `NoColorSpace`, because the shader writes final pixels and so wants raw
+   * texels while अन्तरिक्ष's `meshStandardMaterial` wants the same image tagged
+   * sRGB — one `Texture` cannot answer both.
+   *
+   * Native cannot use that clone. `THREE.Texture.clone()` produces a new
+   * instance with a fresh uuid, so the renderer uploads it as a new texture;
+   * on `expo-gl` that upload goes through the asset-backed path rather than a
+   * DOM image, and the copy does not carry what that path needs. It binds as
+   * an empty texture, `texture2D` samples black, and since the shader's output
+   * is `tex * light` the whole disc comes out black no matter the phase — in
+   * क्षितिज and पृथ्वी गोला alike, which is exactly where this shader is used.
+   *
+   * So native passes the loaded texture straight through
+   * (`platform.cloneMoonMap` false). The cost is only the colour-space tag: a
+   * bare `ShaderMaterial` gets no decode include from three, so the sRGB tag
+   * changes the sampled value slightly rather than meaning anything to the
+   * shader. A marginally different tone on the Moon's face beats a black disc.
    */
+  const moonMapIsClone = platform.cloneMoonMap;
   const moonPhaseMat = useMemo(() => {
+    if (!moonMapIsClone) return makeMoonMaterial(textures.moon);
     const map = textures.moon.clone();
     map.colorSpace = THREE.NoColorSpace;
     map.needsUpdate = true;
     return makeMoonMaterial(map);
-  }, [textures]);
+  }, [textures, moonMapIsClone]);
+  /* Only a private clone is ours to dispose: the passed-through map is
+     अन्तरिक्ष's own Moon texture as well. */
   useEffect(
     () => () => {
-      moonPhaseMat.uniforms.map.value.dispose();
+      if (moonMapIsClone) moonPhaseMat.uniforms.map.value.dispose();
       moonPhaseMat.dispose();
     },
-    [moonPhaseMat],
+    [moonPhaseMat, moonMapIsClone],
   );
 
   const bodyRefs = useRef<Partial<Record<GrahaKey, THREE.Group>>>({});
@@ -1303,21 +1409,51 @@ export function AakashGocharScene({
    * frame {@link makeMilkyWayGeometry} already uses, so the two share one
    * rotation with nothing extra to keep in sync.
    *
-   * `hipsCache` holds every tile mesh ever created for the life of the
-   * component — never disposed, never removed from the group, only shown
-   * or hidden — because the whole local order 0–3 set is ~45MB, well
-   * inside what is safe to keep once fetched (Step 10: "do not build a
-   * complicated cache system initially"). What actually varies frame to
-   * frame is `.visible` and, on first need, `.state` going from `idle` to
-   * `loading` to `ready`.
+   * `hipsCache` holds the tile meshes, bounded by {@link
+   * AakashGocharPlatform.hipsMaxResident} (LRU eviction in the per-frame block), released
+   * down to the order-0 floor once the layer has been off for {@link
+   * HIPS_IDLE_RELEASE_MS}, and fully disposed when this scene unmounts.
+   * (The order 0–3 set is ~45MB as JPEGs but ~1.3 GiB decoded on the GPU,
+   * so it cannot be "kept once fetched".) What varies frame to frame is `.visible` and,
+   * on first need, `.state` going from `idle` to `loading` to `ready`.
    */
   const hipsGroupRef = useRef<THREE.Group | null>(null);
   const hipsCache = useRef(new Map<string, HipsTileEntry>());
+  /** Idle clock for `stepHipsIdleRelease` — frame-driven, no timer to cancel. */
+  const hipsIdle = useRef<HipsIdleState>({ offSince: null });
+  useEffect(() => {
+    const cache = hipsCache.current;
+    const idle = hipsIdle.current;
+    return () => {
+      disposeAllHipsTiles(cache);
+      idle.offSince = null;
+    };
+  }, []);
+
+  /* Everything else this scene allocated on the GPU, freed when it unmounts
+     rather than left to the GL context being reclaimed. Order matters little
+     but scope does:
+       - nebula photographs: textures loaded by `loadNebulaTexture` and owned by
+         nobody else (the marker ring's texture is a module-level cache shared
+         across mounts, and is left alone);
+       - every geometry/material still in the scene graph — but never textures
+         from `useLoader`'s shared cache, nor three's shared Sprite quad (see
+         `disposeSceneGraph`).
+     `map` is kept assigned on purpose: a sprite with no map draws as a solid
+     white quad, and a Strict Mode remount re-uses these same objects. */
+  const threeScene = useThree((s) => s.scene);
+  useEffect(
+    () => () => {
+      disposeOwnedMaps(nebulaField.map((n) => n.material));
+      disposeSceneGraph(threeScene);
+    },
+    [nebulaField, threeScene],
+  );
   /** Step 12's optional tile-boundary visualization — one `THREE.Line` per current leaf tile, rebuilt only while `hipsDebugControls.current.showBoundaries` is on (see the per-frame block). Lives in `hipsGroupRef` so it inherits the same rotation as the tiles it outlines. */
   const hipsDebugOutlines = useRef<THREE.Group | null>(null);
-  const [hipsDebugOn, setHipsDebugOn] = useState(
-    () => typeof window !== "undefined" && window.location.search.includes("hipsdebug"),
-  );
+  /* The web app opens this from `?hipsdebug` in the URL; native has no URL, so
+     it starts off and only the `__hipsDebug` console hook below opens it. */
+  const [hipsDebugOn, setHipsDebugOn] = useState(platform.hipsDebugAtStart);
   /**
    * Step 13 isolation controls — developer-only, `null`/`false` (their
    * default) means "no override," so normal production selection runs
@@ -1326,7 +1462,10 @@ export function AakashGocharScene({
    */
   const hipsDebugControls = useRef<HipsDebugControls>({ onlyOrder: null, onlyPix: null, disableFallback: false, disableLod: false, showBoundaries: false });
   useEffect(() => {
-    window.__hipsDebug = (arg) => {
+    /* `globalThis`, not `window` — the debug hook is meant to be reachable
+       from whatever console is attached, and on native there is no `window`
+       to hang it off. */
+    globalThis.__hipsDebug = (arg) => {
       if (typeof arg === "object" && arg !== null) {
         Object.assign(hipsDebugControls.current, arg);
         setHipsDebugOn(true);
@@ -1335,7 +1474,7 @@ export function AakashGocharScene({
       setHipsDebugOn((prev) => arg ?? !prev);
     };
     return () => {
-      delete window.__hipsDebug;
+      delete globalThis.__hipsDebug;
     };
   }, []);
   /** The HUD outside the Canvas polls a module-level snapshot (see
@@ -1407,6 +1546,7 @@ export function AakashGocharScene({
       const line = makeDynamicLine(2, GRAHA_COLOR[key], 0.92);
       line.renderOrder = 6;
       const mat = line.material as THREE.LineBasicMaterial;
+      mat.depthTest = false;
       mat.depthWrite = false;
       out[key] = line;
     }
@@ -1872,8 +2012,8 @@ export function AakashGocharScene({
    * the hills sit on the horizon. Its sky is punched out so the राशि belt
    * still shows through.
    */
-  const kathmanduRaw = useLoader(THREE.TextureLoader, kathmanduUrl);
-  const landscapeMap = useMemo(() => prepareKathmanduGround(kathmanduRaw), [kathmanduRaw]);
+  const kathmanduRaw = useLoader(THREE.TextureLoader, platform.kathmanduSource as string);
+  const landscapeMap = useMemo(() => platform.prepareKathmanduGround(kathmanduRaw), [kathmanduRaw, platform]);
   useEffect(() => () => landscapeMap.dispose(), [landscapeMap]);
   const groundGeo = useMemo(() => {
     const g = new THREE.SphereGeometry(DOME * 0.96, 128, 64);
@@ -1951,6 +2091,8 @@ export function AakashGocharScene({
    * years. `null` forces the next frame to rebuild.
    */
   const lastBelt = useRef<{ mode: SkyMode; lst: number; ayan: number; eps: number } | null>(null);
+  /** Clock time of the last belt/star re-projection — throttles it during fast play. */
+  const lastBeltAt = useRef(-1);
   /** The obliquity the two tropic circles are currently drawn at. */
   const tropicEps = useRef(Number.NaN);
   const labels = useRef<ScreenLabel[]>([]);
@@ -2002,33 +2144,25 @@ export function AakashGocharScene({
   }, [onSelect, onFollow, onEmptyPress, onSelectStar, onFollowStar, onAimSky, onFollowSky]);
 
   useEffect(() => {
-    const el = gl.domElement;
+    /* Presses arrive in canvas-local pixels (the web subtracts the canvas's
+       own offset below), so all the picking maths needs is the canvas size,
+       which `useThree` hands over directly. */
+    const rect = { width: size.width, height: size.height };
     const at = new THREE.Vector3();
     const edge = new THREE.Vector3();
     const rightAxis = new THREE.Vector3();
     const scratchPick = new THREE.Vector3();
     const scratchEdge = new THREE.Vector3();
-    let downX = 0;
-    let downY = 0;
-    let downId: number | null = null;
     /* Prefixed by kind so a graha and a star never collide on the same id —
        "mercury" the graha and a differently-keyed star that happened to share
        a raw name are still two different presses. */
     let lastKey: string | null = null;
     let lastAt = 0;
 
-    const onDown = (e: PointerEvent) => {
-      if (downId !== null) return;
-      downId = e.pointerId;
-      downX = e.clientX;
-      downY = e.clientY;
-    };
-
     /* Where a world point lands on screen, mode-aware — the same map the
        labels and the reticle use. Null past the edge of what is drawn. */
     const project = (
       world: THREE.Vector3,
-      rect: DOMRect,
       field: number,
       scratch: THREE.Vector3,
     ): { x: number; y: number } | null => {
@@ -2052,7 +2186,8 @@ export function AakashGocharScene({
      * or {@link PICK_RADIUS} is larger.
      */
     const pick = (
-      e: PointerEvent,
+      px: number,
+      py: number,
     ):
       | { kind: "graha"; key: GrahaKey }
       | { kind: "outerplanet"; key: OuterPlanetKey }
@@ -2060,9 +2195,6 @@ export function AakashGocharScene({
       | { kind: "skystar"; index: number }
       | { kind: "nebula"; index: number }
       | null => {
-      const rect = el.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
       const field = fovForZoom("horizon", view.current.distance);
       rightAxis.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
       let best: GrahaKey | null = null;
@@ -2071,12 +2203,12 @@ export function AakashGocharScene({
         const group = bodyRefs.current[key];
         if (!group || !group.visible) continue;
         group.getWorldPosition(at);
-        const centre = project(at, rect, field, scratchPick);
+        const centre = project(at, field, scratchPick);
         if (!centre) continue;
         const d = Math.hypot(centre.x - px, centre.y - py);
         const worldRadius = group.scale.x * BODY_RADIUS[key];
         edge.copy(at).addScaledVector(rightAxis, worldRadius);
-        const edgeHit = project(edge, rect, field, scratchEdge);
+        const edgeHit = project(edge, field, scratchEdge);
         const apparentPx = edgeHit ? Math.hypot(edgeHit.x - centre.x, edgeHit.y - centre.y) : 0;
         const radius = Math.max(GRAHA_PICK_RADIUS, apparentPx * 1.15);
         if (d < radius && d < bestD) {
@@ -2097,15 +2229,15 @@ export function AakashGocharScene({
           const mesh = outerPlanets[key];
           if (!mesh.visible) continue;
           mesh.getWorldPosition(at);
-          const centre = project(at, rect, field, scratchPick);
+          const centre = project(at, field, scratchPick);
           if (!centre) continue;
           const d = Math.hypot(centre.x - px, centre.y - py);
           const worldRadius = mesh.scale.x;
           edge.copy(at).addScaledVector(rightAxis, worldRadius);
-          const edgeHit = project(edge, rect, field, scratchEdge);
+          const edgeHit = project(edge, field, scratchEdge);
           const apparentPx = edgeHit ? Math.hypot(edgeHit.x - centre.x, edgeHit.y - centre.y) : 0;
           const radius = Math.max(GRAHA_PICK_RADIUS, apparentPx * 1.15);
-          if (d < radius && d < bestD) {
+            if (d < radius && d < bestD) {
             bestD = d;
             bestOuter = key;
           }
@@ -2117,7 +2249,7 @@ export function AakashGocharScene({
       const nVedic = vedicPickCount.current;
       for (let i = 0; i < nVedic; i += 1) {
         const hit = vedicPickRef.current[i]!;
-        const centre = project(hit.world, rect, field, scratchPick);
+        const centre = project(hit.world, field, scratchPick);
         if (!centre) continue;
         const d = Math.hypot(centre.x - px, centre.y - py);
         if (d < PICK_RADIUS && d < bestD) {
@@ -2129,7 +2261,7 @@ export function AakashGocharScene({
       const nAst = asterismPickCount.current;
       for (let i = 0; i < nAst; i += 1) {
         const hit = asterismPickRef.current[i]!;
-        const centre = project(hit.world, rect, field, scratchPick);
+        const centre = project(hit.world, field, scratchPick);
         if (!centre) continue;
         const d = Math.hypot(centre.x - px, centre.y - py);
         if (d < PICK_RADIUS && d < bestD) {
@@ -2148,11 +2280,11 @@ export function AakashGocharScene({
       const nNeb = nebulaPickCount.current;
       for (let i = 0; i < nNeb; i += 1) {
         const hit = nebulaPickRef.current[i]!;
-        const centre = project(hit.world, rect, field, scratchPick);
+        const centre = project(hit.world, field, scratchPick);
         if (!centre) continue;
         const d = Math.hypot(centre.x - px, centre.y - py);
         edge.copy(hit.world).addScaledVector(rightAxis, hit.worldRadius);
-        const edgeHit = project(edge, rect, field, scratchEdge);
+        const edgeHit = project(edge, field, scratchEdge);
         const apparentPx = edgeHit ? Math.hypot(edgeHit.x - centre.x, edgeHit.y - centre.y) : 0;
         const radius = Math.max(PICK_RADIUS, apparentPx);
         if (d < radius && d < bestD) {
@@ -2165,11 +2297,8 @@ export function AakashGocharScene({
       return null;
     };
 
-    const onUp = (e: PointerEvent) => {
-      if (e.pointerId !== downId) return;
-      downId = null;
-      if (Math.hypot(e.clientX - downX, e.clientY - downY) > DRAG_SLOP) return;
-      const hit = pick(e);
+    const handlePress = (px: number, py: number) => {
+      const hit = pick(px, py);
       if (!hit) {
         onEmptyPressRef.current?.();
         return;
@@ -2191,6 +2320,11 @@ export function AakashGocharScene({
                 ? `nebula:${hit.index}`
                 : `skystar:${hit.index}`;
       const now = performance.now();
+      /* Two *separate* one-finger presses on the same object inside the
+         window. Each `handlePress` is already one complete DOWN→UP gesture —
+         a gesture a second finger joined never reaches here at all, the
+         `multiTouch` latch in the shell returns first — so this counts taps,
+         never fingers. */
       const again = thisKey === lastKey && now - lastAt < DOUBLE_MS;
       lastKey = again ? null : thisKey;
       lastAt = now;
@@ -2274,8 +2408,37 @@ export function AakashGocharScene({
       if (again) onFollowRef.current(hit.key);
       else onSelectRef.current(hit.key);
     };
-    const onCancel = () => {
+    /* Native: the canvas is a React Native view and the gestures belong to
+       the `PanResponder` in `AakashGocharSky` — the same recogniser that pans
+       and pinches the sky, so it decides a press was a press (applying its
+       own drag slop) and only the picking half lives here, published through
+       the parent's ref. */
+    if (pressRef) {
+      pressRef.current = handlePress;
+      return () => {
+        if (pressRef.current === handlePress) pressRef.current = null;
+      };
+    }
+
+    /* Web: the scene owns the whole press. It listens on the canvas element,
+       measures the drag itself, and keeps a latch so a release that lands off
+       the edge cannot wedge picking shut. */
+    const el = gl.domElement;
+    let downX = 0;
+    let downY = 0;
+    let downId: number | null = null;
+    const onDown = (e: PointerEvent) => {
+      if (downId !== null) return;
+      downId = e.pointerId;
+      downX = e.clientX;
+      downY = e.clientY;
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerId !== downId) return;
       downId = null;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > DRAG_SLOP) return;
+      const r = el.getBoundingClientRect();
+      handlePress(e.clientX - r.left, e.clientY - r.top);
     };
     /**
      * Clear the press even when its release never reached the canvas.
@@ -2284,35 +2447,50 @@ export function AakashGocharScene({
      * only thing that puts `downId` back to null — so a drag that ends with
      * the finger off the edge of the canvas, or a release the browser
      * retargets elsewhere, leaves `downId` set. `onDown` then refuses every
-     * later press (`if (downId !== null) return`), and from that moment
-     * nothing in the sky can be selected at all: not a graha, not a star,
-     * for the rest of the session. Orbiting a view by dragging past the
-     * edge is an ordinary thing to do, which is how a sky ends up
-     * permanently unclickable without anything looking broken.
+     * later press, and from that moment nothing in the sky can be selected at
+     * all for the rest of the session. Orbiting a view by dragging past the
+     * edge is an ordinary thing to do, which is how a sky ends up permanently
+     * unclickable without anything looking broken.
      */
-    const onWindowUp = () => {
+    const onRelease = () => {
       downId = null;
     };
-
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointerup", onUp);
-    el.addEventListener("pointercancel", onCancel);
+    el.addEventListener("pointercancel", onRelease);
     /* Bubble phase, so the canvas's own `onUp` has already run and done the
        picking by the time this clears the latch. */
-    window.addEventListener("pointerup", onWindowUp);
-    window.addEventListener("pointercancel", onWindowUp);
+    globalThis.addEventListener("pointerup", onRelease);
+    globalThis.addEventListener("pointercancel", onRelease);
     return () => {
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointerup", onUp);
-      el.removeEventListener("pointercancel", onCancel);
-      window.removeEventListener("pointerup", onWindowUp);
-      window.removeEventListener("pointercancel", onWindowUp);
+      el.removeEventListener("pointercancel", onRelease);
+      globalThis.removeEventListener("pointerup", onRelease);
+      globalThis.removeEventListener("pointercancel", onRelease);
     };
-  }, [camera, gl, mode, view, starField.stars, nebulaField, nebulaMarkers, outerPlanets, sim]);
+  }, [camera, gl, size, mode, view, starField.stars, nebulaField, nebulaMarkers, outerPlanets, sim, pressRef]);
   /** The last focus request answered, and whether one is still outstanding. */
   const lastFocusNonce = useRef(focusNonce);
   const recentre = useRef(false);
   const lastAim = useRef(0);
+  /**
+   * The one-shot centring in flight, if any.
+   *
+   * `wroteYaw`/`wrotePitch` are what this last put into `view.current`. If the
+   * next frame finds something else there, a drag (or the sensors) moved the
+   * camera mid-flight, and the reader's hand wins: the animation drops rather
+   * than fighting the finger for the same two numbers.
+   */
+  const centreAnim = useRef<{
+    t0: number;
+    yaw0: number;
+    pitch0: number;
+    yaw1: number;
+    pitch1: number;
+    wroteYaw: number;
+    wrotePitch: number;
+  } | null>(null);
   const aimAt = useRef(new THREE.Vector3());
   const target = useRef(new THREE.Vector3());
   /** Screen-up in world space, so a name can be hung off the edge of a disc. */
@@ -2714,7 +2892,7 @@ export function AakashGocharScene({
          `disposeHipsTile` (inside `evictHipsTiles`) frees geometry,
          material, and textures and detaches the mesh — Phase 10's GPU
          disposal is this same call, not a separate pass. */
-      evictHipsTiles(hipsCache.current, hipsTouchedKeys, HIPS_CACHE_MAX_RESIDENT);
+      evictHipsTiles(hipsCache.current, hipsTouchedKeys, platform.hipsMaxResident);
 
       /* Step 12's optional tile-boundary visualization — rebuilt from
          scratch each time it's on, since the leaf set itself changes every
@@ -2768,6 +2946,7 @@ export function AakashGocharScene({
         });
       }
     }
+    stepHipsIdleRelease(hipsCache.current, hipsIdle.current, hipsOn, performance.now(), HIPS_IDLE_RELEASE_MS);
 
     /**
      * How far the Earth has turned, as an angle — Greenwich's hour angle from
@@ -2855,7 +3034,33 @@ export function AakashGocharScene({
 
     const width = state.size.width;
     const height = state.size.height;
-    const collect = Boolean(toggles.labels);
+    /**
+     * Whether this frame does the label work at all.
+     *
+     * The accumulators are advanced here rather than at the end of the frame
+     * so this question can be answered *before* the work instead of after it.
+     * Every name used to be projected, culled and compared on all sixty frames
+     * a second while the result was only ever handed to React twelve times —
+     * four frames in five of trigonometry, an O(n²) overlap pass and half a
+     * dozen array allocations, computed and thrown away, on the same JS thread
+     * that drives the render loop. That is what a drag and a pinch were
+     * competing with. Skipping those frames changes nothing on screen: the
+     * push cadence, and so what anyone actually sees, is the same 12Hz.
+     */
+    lastSample.current += delta;
+    lastLabelPush.current += delta;
+    const hudDue = lastSample.current > 0.2;
+    /* Each label push re-renders the whole sky overlay in React. At calendar
+       speeds every name moves every frame, so slow the push down as the clock
+       speeds up — names are unreadable at that rate anyway. */
+    const labelInterval =
+      !s.playing || Math.abs(s.secondsPerRealSecond) < FAST_SIM_SECONDS
+        ? 1 / 12
+        : Math.abs(s.secondsPerRealSecond) < 86400 * 30
+          ? 0.25
+          : 0.5;
+    const labelsDue = lastLabelPush.current > labelInterval;
+    const collect = Boolean(toggles.labels) && labelsDue;
     const collected: ScreenLabel[] = [];
     // Second column of the camera's world matrix: which way is up on screen.
     screenUp.current.setFromMatrixColumn(state.camera.matrixWorld, 1).normalize();
@@ -2893,14 +3098,9 @@ export function AakashGocharScene({
      * itself, so a graha sitting right on the skyline is not called "below"
      * merely because its label hangs under it.
      */
-    const project = (
-      label: Omit<ScreenLabel, "x" | "y">,
-      at: [number, number, number],
-      anchor: [number, number, number] = at,
-    ) => {
-      if (behindEarth(at)) return;
-      let x: number;
-      let y: number;
+    /** Canvas-pixel position of a world point, or null if it is off screen / behind. */
+    const screenPos = (at: [number, number, number]): { x: number; y: number } | null => {
+      if (behindEarth(at)) return null;
       if (horizon) {
         scratch.current.set(at[0], at[1], at[2]);
         const hit = projectHorizon(
@@ -2911,17 +3111,24 @@ export function AakashGocharScene({
           height,
           scratch.current,
         );
-        if (!hit) return;
-        x = hit.x;
-        y = hit.y;
-      } else {
-        scratch.current.set(at[0], at[1], at[2]).project(state.camera);
-        if (scratch.current.z > 1) return;
-        x = (scratch.current.x * 0.5 + 0.5) * width;
-        y = (-scratch.current.y * 0.5 + 0.5) * height;
-        if (x < -60 || y < -30 || x > width + 60 || y > height + 30) return;
+        return hit ? { x: hit.x, y: hit.y } : null;
       }
-      collected.push({ ...label, x, y, ...(belowSky(anchor) ? { below: true } : {}) });
+      scratch.current.set(at[0], at[1], at[2]).project(state.camera);
+      if (scratch.current.z > 1) return null;
+      const x = (scratch.current.x * 0.5 + 0.5) * width;
+      const y = (-scratch.current.y * 0.5 + 0.5) * height;
+      if (x < -60 || y < -30 || x > width + 60 || y > height + 30) return null;
+      return { x, y };
+    };
+
+    const project = (
+      label: Omit<ScreenLabel, "x" | "y">,
+      at: [number, number, number],
+      anchor: [number, number, number] = at,
+    ) => {
+      const pos = screenPos(at);
+      if (!pos) return;
+      collected.push({ ...label, x: pos.x, y: pos.y, ...(belowSky(anchor) ? { below: true } : {}) });
     };
 
     /* ── bodies ─────────────────────────────────────────────────────── */
@@ -3005,36 +3212,25 @@ export function AakashGocharScene({
         setPoint(ray, 0, place(body.longitude, body.latitude, EARTH_RADIUS));
         setPoint(ray, 1, place(body.longitude, body.latitude, NAK_OUTER));
       } else if (globe) {
-        /*
-         * From the graha down to the spot on the ground it stands over — not
-         * from the middle of the planet.
-         *
-         * The globe is a solid 30-unit sphere with the camera well outside it,
-         * so a ray starting at the origin spends its first 30 units buried in
-         * rock. Every such ray also converges on that one hidden point, which
-         * is why two of them read as a single bent line that changed direction
-         * somewhere behind the Earth.
-         *
-         * Starting at the radius the sub-point markers sit at puts the line's
-         * foot exactly on the sub-graha dot below — the same normalise-and-drop
-         * as that marker, so the two cannot disagree about where to look.
-         */
+        /* From the graha down to the spot on the ground it stands over — the sub-graha
+           dot — not from the Earth's centre. A line from the centre is drawn over the
+           globe, so its visible end sat wherever the centre happened to project and slid
+           across the map as the view turned. Same normalise-and-drop as the dot. */
         const footLen = Math.hypot(at[0], at[1], at[2]) || 1;
         const foot = (GLOBE_R * 1.01) / footLen;
         setPoint(ray, 0, [at[0] * foot, at[1] * foot, at[2] * foot]);
         setPoint(ray, 1, at);
       } else {
-        /* क्षितिज: the camera *is* the origin, so a ray from it is the
-           observer's own line of sight and has nothing to pass through. */
+        /* क्षितिज: the camera *is* the origin, so a ray from it is the observer's own
+           line of sight and has nothing to pass through. */
         setPoint(ray, 0, [0, 0, 0]);
         setPoint(ray, 1, at);
       }
       flushLine(ray);
       /* Space: one sightline, Earth through the graha you picked (Sun until
-         you pick one) and on through both belts. Globe shows the selected
-         graha's, and leaves the Sun's to the permanent subsolar ray further
-         down rather than drawing a second line along it. Horizon: whatever is
-         above the ground. */
+         you pick one) and on through both belts. Globe keeps the Sun's ray
+         off (it would run through the Earth) and shows any other when
+         selected. Horizon: whatever is above the ground. */
       ray.visible = space
         ? key === beltKey
         : globe
@@ -3043,17 +3239,28 @@ export function AakashGocharScene({
 
       // A DOM label has no depth test, so the ground cannot hide it the way it
       // hides the body — {@link labelVisible} has to do it by hand.
-      if (collect && labelVisible(at)) {
+      /* With `liveGrahaLabels` (the app): every frame, straight into shared
+         values — the name has to ride on its disc, which the 12Hz React label
+         list cannot do while the sky moves. Without (the web): into that list. */
+      const live = platform.liveGrahaLabels?.[key];
+      let liveShown = false;
+      if ((live ? toggles.labels : collect) && labelVisible(at)) {
         /* Hung below the disc rather than pinned to the centre. A fixed pixel
            nudge cannot do this once a body can be anything from a speck to
            half the screen: the offset has to be the body's own radius. */
         const up = screenUp.current;
-        project(
-          { id: `g-${key}`, kind: "graha", key },
-          [at[0] - up.x * drawnR, at[1] - up.y * drawnR, at[2] - up.z * drawnR],
-          at,
-        );
+        const foot: [number, number, number] = [at[0] - up.x * drawnR, at[1] - up.y * drawnR, at[2] - up.z * drawnR];
+        if (!live) project({ id: `g-${key}`, kind: "graha", key }, foot, at);
+        else {
+          const pos = screenPos(foot);
+          if (pos) {
+            live.x.value = pos.x;
+            live.y.value = pos.y;
+            liveShown = true;
+          }
+        }
       }
+      if (live) live.on.value = liveShown ? 1 : 0;
 
       /* ── the selected graha, marked against the belt ─────────────────
          Two readings the belt cannot give on its own: where along it the
@@ -3186,12 +3393,24 @@ export function AakashGocharScene({
     const beltLst = horizon ? quantizeDeg(lst) : 0;
     const beltAyan = quantizeDeg(ayan);
     const beltEps = quantizeDeg(eps);
-    const beltMoved =
+    const beltChanged =
       !lastBelt.current ||
       lastBelt.current.mode !== mode ||
       lastBelt.current.lst !== beltLst ||
       lastBelt.current.ayan !== beltAyan ||
       lastBelt.current.eps !== beltEps;
+    /* Past an hour a second the dome wheels by a degree or more per frame, so every
+       frame re-projected the whole star field (thousands of points) and the page
+       crawled. Re-project at ~10Hz instead — at that speed the stars are a blur
+       anyway — and always at once for a mode change or when the sim is slow/paused. */
+    const fastSim = s.playing && Math.abs(s.secondsPerRealSecond) >= FAST_SIM_SECONDS;
+    const beltMoved =
+      beltChanged &&
+      (!fastSim ||
+        !lastBelt.current ||
+        lastBelt.current.mode !== mode ||
+        state.clock.elapsedTime - lastBeltAt.current >= BELT_FAST_INTERVAL_S);
+    if (beltMoved) lastBeltAt.current = state.clock.elapsedTime;
 
     /**
      * The sphere the fixed stars are drawn on, for whichever view is live.
@@ -3709,6 +3928,10 @@ export function AakashGocharScene({
            almucantar lying along the bottom edge stamps its number across the
            whole width — so it lives in `grid-labels`. */
         const field = fovForZoom("horizon", view.current.distance);
+        /* The bearings have to be numbered at the verticals' own spacing, not
+           the almucantars' — near the pole those are far apart, and labelling
+           at the finer pitch put numbers on meridians that are not drawn. */
+        const labelAlt = horizonViewWindow(state.camera, field, width, height).centreAlt;
         for (const g of buildGridLabels({
           camera: state.camera,
           fovDeg: field,
@@ -3716,14 +3939,7 @@ export function AakashGocharScene({
           height,
           radius: DOME * 0.995,
           gridStep: gridStepForFov(field),
-          /* The bearings have to be numbered at the verticals' own spacing,
-             not the almucantars' — near the pole those are far apart, and
-             labelling at the finer pitch put numbers on meridians that are
-             not drawn. */
-          azGridStep: verticalStepForFov(
-            field,
-            horizonViewWindow(state.camera, field, width, height).centreAlt,
-          ),
+          azGridStep: verticalStepForFov(field, labelAlt),
           scratch: scratch.current,
         })) {
           collected.push({
@@ -4168,8 +4384,8 @@ export function AakashGocharScene({
     for (let i = 0; i < GRID_TIERS.length; i += 1) {
       const tier = GRID_TIERS[i]!;
       if (tier.local) {
-        if (i === activeIndex) localAltTier! = tier;
-        if (i === azIndex) localAzTier! = tier;
+        if (i === activeIndex) localAltTier = tier;
+        if (i === azIndex) localAzTier = tier;
       }
       /* Each family shows the baked whole-sky object for its own tier, unless
          that tier is fine enough to be drawn locally instead. */
@@ -4391,8 +4607,9 @@ export function AakashGocharScene({
      * drag. So the hold lasts as long as the clock runs, plus the one frame
      * that answers a press of केन्द्रविन्दु.
      */
-    const holdCentre =
-      !sensorDrive && trackAt != null && (s.playing || recentre.current);
+    const holdCentre = !sensorDrive && trackAt != null && (s.playing || recentre.current);
+    /** Whether *this* frame is the one a press asked to be centred on. */
+    const justAsked = recentre.current;
     if (holdCentre) recentre.current = false;
     if (horizon) {
       /* Equidistant fisheye: screen radius is angle from the look direction.
@@ -4414,9 +4631,74 @@ export function AakashGocharScene({
          * the camera low in the south-west, and the thing you asked to look at
          * was the one place on the dome you were not looking. */
         const len = Math.hypot(trackAt.x, trackAt.y, trackAt.z) || 1;
-        v.pitch = -Math.asin(Math.max(-1, Math.min(1, trackAt.y / len)));
-        v.yaw = -Math.atan2(trackAt.x, -trackAt.z);
+        const aimPitch = -Math.asin(Math.max(-1, Math.min(1, trackAt.y / len)));
+        const aimYaw = -Math.atan2(trackAt.x, -trackAt.z);
+        /* The yaw target, unwrapped to the short way round from wherever the
+           ease starts — so centring something just west of north never takes
+           the camera the long way through south. */
+        const shortYaw = (from: number) => {
+          let d = aimYaw - from;
+          while (d > Math.PI) d -= 2 * Math.PI;
+          while (d < -Math.PI) d += 2 * Math.PI;
+          return from + d;
+        };
+        if (justAsked) {
+          /* The frame a double press (or केन्द्रविन्दु) landed on: turn to it
+             over {@link CENTRE_MS} rather than arriving there instantly.
+             Started even when the clock is running — the ease retargets a
+             moving body below, so following still ends up exact. Without
+             this, a double press on a graha while the sky was playing went
+             straight down the tracking path and teleported, which is most of
+             the time: the clock runs by default. */
+          centreAnim.current = {
+            t0: performance.now(),
+            yaw0: v.yaw,
+            pitch0: v.pitch,
+            yaw1: shortYaw(v.yaw),
+            pitch1: aimPitch,
+            wroteYaw: v.yaw,
+            wrotePitch: v.pitch,
+          };
+        } else if (centreAnim.current) {
+          /* Mid-ease onto something that is itself moving — walk the endpoint
+             along with it, so the turn lands on where the body actually is
+             rather than where it was when the finger lifted. */
+          centreAnim.current.yaw1 = shortYaw(centreAnim.current.yaw0);
+          centreAnim.current.pitch1 = aimPitch;
+        } else {
+          /* Holding a body in the middle with the clock running: snap, every
+             frame. That is tracking, and an ease here would only lag behind
+             the thing it is meant to be nailed to. */
+          v.pitch = aimPitch;
+          v.yaw = aimYaw;
+        }
         target.current.copy(trackAt);
+      }
+      /* The centring in flight, advanced one frame. Written *after* the block
+         above so a fresh press always re-targets rather than queueing. */
+      const anim = centreAnim.current;
+      if (anim) {
+        if (v.yaw !== anim.wroteYaw || v.pitch !== anim.wrotePitch) {
+          /* A finger (or the gyro) took the camera mid-flight — let it. */
+          centreAnim.current = null;
+        } else {
+          const t = Math.min(1, (performance.now() - anim.t0) / CENTRE_MS);
+          /* smoothstep: leaves and arrives at rest, which is what makes it
+             read as the camera turning rather than as a cut. */
+          const e = t * t * (3 - 2 * t);
+          v.yaw = anim.yaw0 + (anim.yaw1 - anim.yaw0) * e;
+          v.pitch = anim.pitch0 + (anim.pitch1 - anim.pitch0) * e;
+          if (t >= 1) {
+            /* Landed exactly on the target, not merely near it — the whole
+               point is that the object ends up at the centre pixel. */
+            v.yaw = anim.yaw1;
+            v.pitch = anim.pitch1;
+            centreAnim.current = null;
+          } else {
+            anim.wroteYaw = v.yaw;
+            anim.wrotePitch = v.pitch;
+          }
+        }
       }
       cam.rotation.order = "YXZ";
       cam.rotation.set(-v.pitch, v.yaw, v.roll ?? 0);
@@ -4570,9 +4852,6 @@ export function AakashGocharScene({
       }
     }
 
-    lastSample.current += delta;
-    lastLabelPush.current += delta;
-    const hudDue = lastSample.current > 0.2;
     if (hudDue) lastSample.current = 0;
     /* Fast play (a century a second) moves every name every frame, which used
        to push a `setState` at the full 60Hz right along with it. That is
@@ -4582,8 +4861,11 @@ export function AakashGocharScene({
        single one of the 60 frames it takes to deliver it — one twelfth of a
        second (~12Hz) reads as continuous to an eye and leaves the thread free
        for the touch that ends the ride. */
-    const labelPushDue = labelsChanged && lastLabelPush.current > 1 / 12;
-    if (labelPushDue) lastLabelPush.current = 0;
+    const labelPushDue = labelsChanged && labelsDue;
+    /* Reset on any due frame, not only one that produced a change — otherwise
+       a still sky keeps `labelsDue` latched true and every frame pays for the
+       collection pass again. */
+    if (labelsDue) lastLabelPush.current = 0;
     if (labelPushDue || hudDue) {
       onSample({
         timeMs: s.timeMs,
@@ -4961,7 +5243,7 @@ function ShellLine({
   return <primitive object={object} />;
 }
 
-/** The sky-tile debug switches `__hipsDebug` sets from the browser console. */
+/** The sky-tile debug switches `__hipsDebug` sets from a console. */
 interface HipsDebugControls {
   onlyOrder: number | null;
   onlyPix: { order: number; pix: number } | null;
@@ -4971,8 +5253,7 @@ interface HipsDebugControls {
 }
 
 declare global {
-  interface Window {
-    /** Console hook: `__hipsDebug()` toggles the tile HUD, `__hipsDebug({ ... })` sets switches. */
-    __hipsDebug?: (on?: boolean | Partial<HipsDebugControls>) => void;
-  }
+  /** Console hook: `__hipsDebug()` toggles the tile HUD, `__hipsDebug({ ... })` sets switches. */
+  var __hipsDebug: ((on?: boolean | Partial<HipsDebugControls>) => void) | undefined;
 }
+

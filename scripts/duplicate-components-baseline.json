@@ -1,5 +1,4 @@
 [
-  "AakashGocharScene",
   "AakashGocharSky",
   "AshtakavargaCard",
   "AuthDialog",
@@ -11,7 +10,6 @@
   "DayChapterPlayer",
   "DaySimScene",
   "DivisionalChartCompare",
-  "EclipticWheel",
   "HomeVedaMantra",
   "KundaliProfilePicker",
   "KundaliReport",
@@ -42,7 +40,6 @@
   "SiteFooter",
   "SkyTimeSheet",
   "TodayHighlightCard",
-  "TwoSystemsScene",
   "TwoSystemsStudy",
   "VastuPurushaWheel",
   "VedicPatroLoader",

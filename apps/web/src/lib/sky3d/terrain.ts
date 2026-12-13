@@ -26,7 +26,6 @@
 
 import * as THREE from "three";
 import { smoothstep, skyLikeness } from "@vedic-patro/domain/astronomy/sky3d/terrain";
-export { applyNadirStereographicUVs } from "@vedic-patro/domain/astronomy/sky3d/terrain";
 
 /**
  * Copy the little-planet JPEG onto a canvas and punch out the sky / corners so

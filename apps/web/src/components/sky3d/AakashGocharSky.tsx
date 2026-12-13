@@ -1,7 +1,7 @@
 /**
  * 3D Aakash Gochar — the canvas, its gestures, the label overlay and the controls.
  *
- * The scene itself lives in {@link AakashGocharScene}; this component owns the
+ * The scene itself lives in {@link AakashGocharScene} (`@vedic-patro/ui/sky3d`); this component owns the
  * simulation clock, the camera, and everything the user can press. Both the
  * clock and the camera are held in refs so dragging or running the animation
  * never re-renders the tree — React only hears a sampled snapshot, five times a
@@ -95,7 +95,8 @@ import {
   type SkyMode,
   type SkySample,
   type ViewState,
-} from "@/components/sky3d/AakashGocharScene";
+} from "@vedic-patro/ui/sky3d/AakashGocharScene";
+import { SCENE_PLATFORM } from "@/lib/sky3d/scene-platform";
 import { HIPS_ATTRIBUTION, readHipsDebugSnapshot, type HipsDebugSnapshot } from "@vedic-patro/domain/astronomy/sky3d/hips";
 import { CompassControl } from "@vedic-patro/ui/kit/learn";
 import { VedicPatroLoader } from "@/components/VedicPatroLoader";
@@ -1764,6 +1765,7 @@ export function AakashGocharSky({
           <FitCanvas />
           <Suspense fallback={null}>
             <Scene
+              platform={SCENE_PLATFORM}
               sim={sim}
               view={view}
               mode={mode}

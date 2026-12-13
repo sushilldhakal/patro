@@ -25,7 +25,6 @@
  */
 
 import * as THREE from "three";
-export { applyNadirStereographicUVs } from "@vedic-patro/domain/astronomy/sky3d/terrain";
 
 /**
  * Configure the pre-baked little-planet ground texture.

@@ -10,7 +10,7 @@
  *      under `import.meta.env.BASE_URL`.
  *   2. **Labels** are collected a few times a second and drawn as React Native
  *      `Text` by the shell, instead of the scene writing `transform` on DOM
- *      nodes every frame. See `playground-labels.ts` for why.
+ *      nodes every frame. See `@vedic-patro/ui/sky3d/scene-labels` for why.
  *   3. **राहु and केतु** are drawn, not rasterised. The web billboards the app's
  *      own SVG artwork through a canvas element; there is no canvas element
  *      here, so the two nodes are geometry — a ring for राहु's ascending
@@ -59,8 +59,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 import { KATHMANDU } from "@vedic-patro/domain/astronomy/sky3d/horizon";
+import { atLonInto } from "@vedic-patro/domain/astronomy/sky3d/ecliptic-position";
 import {
-  atLonInto,
   BELT_MID,
   BELT_OUTER,
   EclipticWheel,
@@ -69,11 +69,11 @@ import {
   NAK_INNER,
   NAK_MID,
   NAK_OUTER,
-} from "@/components/learn/playground/EclipticWheel";
+} from "@vedic-patro/ui/sky3d/EclipticWheel";
 import {
   usePlaygroundLabels,
   type PlaygroundLabel,
-} from "@/components/learn/playground/playground-labels";
+} from "@vedic-patro/ui/sky3d/scene-labels";
 import { usePlaygroundTextures } from "@/components/learn/playground/playground-textures";
 import { makeEarthMaterial } from "@vedic-patro/domain/astronomy/sky3d/earth-material";
 import {
@@ -1356,6 +1356,9 @@ function DaySimScene({
                 /* The grid is not drawn here: it belongs to the focused body,
                    not to the observer the belts hang on. See `gridRoot`. */
                 grid={false}
+                /* Mesh lives on `gridRoot`, already in this same plane. A disc
+                   here would be the second surface. */
+                showPlane={false}
                 rashiBelt={toggles.rashiBelt}
                 nakshatraBelt={toggles.nakshatraBelt}
                 monthRing={toggles.monthRing}
