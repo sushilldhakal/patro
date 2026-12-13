@@ -5,7 +5,7 @@ import { ThemeScope } from "@/lib/theme-context";
 import { router } from "expo-router";
 import { SidebarDrawer } from "@/components/AppHeader";
 import { isLargeScreenSize } from "@/lib/responsive";
-import { useWeatherPage, type WeatherPage } from "@vedic-patro/features/weather";
+import { samePlace, useWeatherPage, type WeatherPage } from "@vedic-patro/features/weather";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { haptics } from "@vedic-patro/ui/motion";
 import { locateDevice } from "@/components/panchanga/locate-device";
@@ -85,13 +85,6 @@ export function LocationPlacesPage() {
   return <Picker onClose={() => router.canGoBack() && router.back()} onPick={onPick} />;
 }
 
-/** Same place: the same city id, or coordinates within ~1 km. */
-function samePlace(a: PanchangaLocation["params"], b: PanchangaLocation["params"]) {
-  if (a.city_id != null && a.city_id === b.city_id) return true;
-  return a.lat != null && a.lon != null && b.lat != null && b.lon != null &&
-    Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.01;
-}
-
 function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }) {
   const { t } = useLocale();
   const { location, setLocation: setAppLocation } = usePanchangaLocation();
@@ -115,8 +108,11 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
     setLocation({ label: p.location.label || p.name, params: p.location.params });
     onClose();
   };
-  // Without GPS "here" is only a copy of the app's place (a second Kathmandu): the picker leaves it out.
-  const listed = places.gpsOn ? places.pages : places.pages.filter((p) => !p.here);
+  /* "Here" is left out when it is a second copy: without GPS it only repeats the app's place (a second
+     Kathmandu), and with GPS the same city may already be saved (the saved one stays). */
+  const repeatsSaved = (h: (typeof places.pages)[number]) =>
+    places.pages.some((p) => !p.here && (samePlace(p.location.params, h.location.params) || p.name === h.name));
+  const listed = places.pages.filter((p) => !p.here || (places.gpsOn && !repeatsSaved(p)));
   // The city picked in search, kept until "make it primary?" is answered.
   const picked = useRef<PanchangaLocation | null>(null);
 
@@ -135,6 +131,12 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
         if (p && !onPick) setLocation({ label: p.location.label || p.name, params: p.location.params });
       },
       pick: (next) => {
+        // Already in the list: choose that one; no "make it primary?" and no second copy.
+        const saved = places.pages.find((p) => samePlace(p.location.params, next.params));
+        if (saved) {
+          places.setAddOpen(false);
+          return use(saved);
+        }
         picked.current = next;
         places.pick(next);
       },

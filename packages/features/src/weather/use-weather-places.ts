@@ -49,6 +49,18 @@ export function isKathmandu(p: WeatherPlace): boolean {
   return lat != null && lon != null && Math.abs(lat - 27.7172) < 0.1 && Math.abs(lon - 85.324) < 0.1;
 }
 
+/**
+ * The same place under another id: one city id, or coordinates within ~5 km (a city from search and the
+ * same town from the Nepal list, or GPS, differ by a few hundred metres and carry different ids).
+ */
+export function samePlace(a: LocationParams, b: LocationParams): boolean {
+  if (a.city_id != null && a.city_id === b.city_id) return true;
+  // Kathmandu is stored by city id only, the Nepal list's Kathmandu by coordinates only.
+  if (isKathmandu({ id: "", label: "", params: a }) && isKathmandu({ id: "", label: "", params: b })) return true;
+  return a.lat != null && a.lon != null && b.lat != null && b.lon != null &&
+    Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.05;
+}
+
 export function placeId(params: LocationParams): string {
   return params.city_id != null
     ? `city:${params.city_id}`
@@ -66,7 +78,14 @@ export function parseSavedPlaces(raw: string | null): Saved {
     const ktm = kept.filter(isKathmandu);
     const keep =
       ktm.find((p) => p.id === v?.primaryId) ?? ktm.find((p) => p.id !== KATHMANDU_ID) ?? ktm[0];
-    const places = keep ? kept.filter((p) => !isKathmandu(p) || p === keep) : [KATHMANDU, ...kept];
+    const once = keep ? kept.filter((p) => !isKathmandu(p) || p === keep) : [KATHMANDU, ...kept];
+    // A place saved twice under two ids (an earlier version matched by id only): keep the first, or the primary.
+    const places: WeatherPlace[] = [];
+    for (const p of once) {
+      const at = places.findIndex((q) => samePlace(q.params, p.params));
+      if (at < 0) places.push(p);
+      else if (p.id === v?.primaryId) places[at] = p;
+    }
     const here =
       v?.here && typeof v.here.key === "string" && typeof v.here.label === "string" ? v.here : undefined;
     const primaryId =
@@ -198,8 +217,15 @@ export function useWeatherPlaces({
     prev: () => setIndex((i) => Math.max(0, i - 1)),
     /** Adds a place (or finds it if already there), optionally as primary, and shows it. */
     add: (place: PanchangaLocation, primary: boolean) => {
-      const id = placeId(place.params);
-      const exists = saved.places.findIndex((p) => p.id === id);
+      // Already there (any id, or the city GPS shows as "here"): show that one instead of a second copy.
+      const label = place.label.trim().toLowerCase();
+      if (usingGps && (samePlace(here.params, place.params) || (here.label !== "" && here.label.trim().toLowerCase() === label))) {
+        persist({ ...saved, primaryId: primary ? HERE_ID : saved.primaryId });
+        setIndex(0);
+        return;
+      }
+      const exists = saved.places.findIndex((p) => p.id === placeId(place.params) || samePlace(p.params, place.params));
+      const id = exists >= 0 ? saved.places[exists]!.id : placeId(place.params);
       const places =
         exists >= 0
           ? saved.places

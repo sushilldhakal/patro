@@ -153,3 +153,15 @@ test("saved places: Kathmandu is pinned first on old and empty lists, once", asy
   assert.equal(doubled.primaryId, own.id);
   assert.deepEqual(parseSavedPlaces(JSON.stringify({ places: [own], primaryId: "here" })).places.map((p) => p.id), [own.id]);
 });
+
+test("saved places: one place saved under two ids shows once (the primary kept)", async () => {
+  const { parseSavedPlaces, samePlace } = await import("../src/weather/use-weather-places");
+  const local = { id: "geo:27.43,85.03", label: "Hetauda, NP", params: { lat: 27.4333, lon: 85.0333 } };
+  const geonames = { id: "city:1283582", label: "Hetauda, NP", params: { city_id: 1283582, lat: 27.4284, lon: 85.0322 } };
+  assert.ok(samePlace(local.params, geonames.params));
+  const both = parseSavedPlaces(JSON.stringify({ places: [local, geonames], primaryId: geonames.id }));
+  assert.deepEqual(both.places.filter((p) => p.label.startsWith("Hetauda")).map((p) => p.id), [geonames.id]);
+  assert.equal(both.primaryId, geonames.id);
+  assert.ok(!samePlace({ lat: 27.43, lon: 85.03 }, { lat: 28.21, lon: 83.99 }));
+  assert.ok(samePlace({ city_id: 1283240 }, { lat: 27.7172, lon: 85.324 })); // Kathmandu by id vs by coordinates
+});
