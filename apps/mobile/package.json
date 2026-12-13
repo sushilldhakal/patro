@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "start": "node scripts/start-local.mjs --go",
-    "start:prod": "expo start --go",
+    "start:prod": "node scripts/expo-go-deps.mjs && expo start --go",
     "start:dev-client": "node scripts/start-local.mjs --dev-client",
     "start:dev-client:prod": "expo start --dev-client",
     "android": "expo run:android",

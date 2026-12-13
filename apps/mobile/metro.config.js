@@ -15,6 +15,16 @@ const THREE_ENTRY = [
 
 const config = getSentryExpoConfig(__dirname);
 
+/* Expo Go on a phone over LAN: its Worklets/Reanimated natives are the SDK's (0.13 / 4.7), older than the
+   app's (0.14 / 4.8), so `expo start` serves matching JS from .expo-go/ (scripts/expo-go-deps.mjs).
+   Never for `expo export` / builds / `eas update`, nor `--dev-client` or EXPO_GO=0 (dev builds carry 0.14). */
+const { EXPO_GO, EXPO_GO_DIR } = require("./scripts/expo-go-mode");
+if (EXPO_GO) {
+  process.env.VP_EXPO_GO_WORKLETS = path.join(EXPO_GO_DIR, "react-native-worklets/plugin"); // read by babel.config.js in the workers
+  config.cacheVersion = `${config.cacheVersion ?? ""}expo-go`;
+  console.log("Expo Go mode: Worklets/Reanimated JS from .expo-go/ (dev builds: start with --dev-client)");
+}
+
 config.transformer = {
   ...config.transformer,
   babelTransformerPath: require.resolve("react-native-svg-transformer/expo"),
@@ -111,6 +121,11 @@ finalConfig.resolver.resolveRequest = (context, moduleName, platform) => {
     context.originModulePath.includes(`react-native-css-interop${path.sep}dist${path.sep}runtime${path.sep}native${path.sep}`)
   ) {
     return { type: "sourceFile", filePath: path.resolve(__dirname, "lib/css-interop/render-component.js") };
+  }
+  if (EXPO_GO && /^react-native-(worklets|reanimated)(\/|$)/.test(moduleName)) {
+    // Resolved as if imported from inside .expo-go, so those copies (and their own imports) win.
+    const from = { ...context, originModulePath: path.join(EXPO_GO_DIR, "index.js") };
+    return (defaultResolveRequest ?? context.resolveRequest)(from, moduleName, platform);
   }
   if (moduleName === "three") {
     return { type: "sourceFile", filePath: THREE_ENTRY };

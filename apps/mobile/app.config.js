@@ -62,5 +62,11 @@ module.exports = ({ config }) => {
     ];
   }
 
+  // Expo Go dev server (metro.config.js serves .expo-go copies): Expo's sticky resolution would pin
+  // Worklets/Reanimated to the app's own copies first. Nothing else is installed twice, so it is safe off.
+  if (require("./scripts/expo-go-mode").EXPO_GO) {
+    expo.experiments = { ...(expo.experiments ?? {}), autolinkingModuleResolution: false };
+  }
+
   return expo;
 };
