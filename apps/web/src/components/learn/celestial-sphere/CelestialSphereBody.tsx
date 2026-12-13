@@ -41,6 +41,7 @@ import { ArticleBody } from "@/lib/learn/article-render";
 import { HOME, STAGE_SPEED, newSphereSim, type LabelRegistry, type SphereFrame, type SphereLayerKey, type SphereSim } from "@vedic-patro/ui/sphere3d/sim/sphere-sim";
 import { localParts, uiOf, usePoll, type SphereUi } from "./use-sphere";
 import type { Digits, Pick } from "@vedic-patro/ui/sphere3d/sim/text";
+import { LearnStage } from "@/components/learn/LearnStage";
 
 const Viewport = lazy(() => importWithRetry(() => import("./SphereViewport")));
 
@@ -174,7 +175,7 @@ export function CelestialSphereBody({ page }: { page: MergedPage }) {
 
   return (
     <div className={S.layout}>
-      <div className={S.stageCol}>
+      <LearnStage>
         <div className={S.progressTrack} aria-hidden>
           <div ref={bar} className={S.progressBar} />
         </div>
@@ -185,7 +186,7 @@ export function CelestialSphereBody({ page }: { page: MergedPage }) {
         ) : (
           <div className={S.placeholder}>…</div>
         )}
-      </div>
+      </LearnStage>
 
       <div ref={textCol} className={S.textCol}>
         <p className={S.intro}>{pick(SPHERE_INTRO)}</p>

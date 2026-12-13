@@ -47,6 +47,7 @@ import { ROT_FIGURES, newRotState, type RotState } from "@vedic-patro/ui/sphere3
 import { SeasonParts } from "@vedic-patro/ui/sphere3d/SeasonParts";
 import { FOLLOW_STAGES, SEASON_BOOK, SEASON_STAGE_SPEED, SPACE_STAGES, TRUE_TILT, aim, newSeasonState, type SeasonState, hm, declOf } from "@vedic-patro/ui/sphere3d/sim/season-sim";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
+import { LearnStage } from "@/components/learn/LearnStage";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 
@@ -244,7 +245,7 @@ export function SeasonsBody({ page }: { page: MergedPage }) {
 
   return (
     <div className={S.layout}>
-      <div className={S.stageCol}>
+      <LearnStage>
         <div className={S.progressTrack} aria-hidden>
           <div ref={bar} className={S.progressBar} />
         </div>
@@ -271,7 +272,7 @@ export function SeasonsBody({ page }: { page: MergedPage }) {
         ) : (
           <div className={S.placeholder}>…</div>
         )}
-      </div>
+      </LearnStage>
       <LessonColumn
         page={page}
         intro={SEASON_INTRO}

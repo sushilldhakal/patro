@@ -4999,6 +4999,8 @@
     "next": "Next",
     "all_topics": "View all topics",
     "playground_title": "{{title}} · sky",
+    "hide_animation": "Hide the animation",
+    "show_animation": "Show the animation",
     "read_detail": "Read in full",
     "articles_count": "{{count}} articles",
     "more_coming": "{{count}} more being written"

@@ -53,6 +53,7 @@ import {
 } from "./AyanWidgets";
 import { inRashi, yearText, sectionsOf } from "@vedic-patro/ui/sphere3d/sim/ayan-format";
 import { AYAN_BOOK, AYAN_COLORS as C, EPOCH_STAGES, FOLLOW_STAGES, REAL_YEARS_PER_S, SPACE_STAGES, TEACH_YEARS_PER_S, liveAyanamsha, newAyanState, type AyanState } from "@vedic-patro/ui/sphere3d/sim/ayan-sim";
+import { LearnStage } from "@/components/learn/LearnStage";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 const noopSubscribe = () => () => {};
@@ -273,7 +274,7 @@ export function AyanamshaBody({ page }: { page: MergedPage }) {
 
   return (
     <div className={S.layout}>
-      <div className={S.stageCol}>
+      <LearnStage>
         <div className={S.progressTrack} aria-hidden>
           <div ref={bar} className={S.progressBar} />
         </div>
@@ -304,7 +305,7 @@ export function AyanamshaBody({ page }: { page: MergedPage }) {
         ) : (
           <div className={S.placeholder}>…</div>
         )}
-      </div>
+      </LearnStage>
 
       <div ref={textCol} className={S.textCol}>
         <p className={S.intro}>{pick(AYAN_INTRO)}</p>

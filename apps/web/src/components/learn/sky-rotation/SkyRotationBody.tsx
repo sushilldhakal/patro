@@ -43,6 +43,7 @@ import { RotParts } from "@vedic-patro/ui/sphere3d/RotParts";
 import { CLASS_COLOR, ROT_BOOK, ROT_FIGURES, ROT_STAGE_SPEED, ROT_STAGE_VIEW, bodyColor, newRotState, type RotState, hm } from "@vedic-patro/ui/sphere3d/sim/rot-sim";
 import { SIGN_GLYPHS } from "@vedic-patro/ui/sphere3d/sim/labels";
 import { aimBook } from "@vedic-patro/ui/sphere3d/sim/sky-rotation-figure";
+import { LearnStage } from "@/components/learn/LearnStage";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 
@@ -268,7 +269,7 @@ export function SkyRotationBody({ page }: { page: MergedPage }) {
 
   return (
     <div className={S.layout}>
-      <div className={S.stageCol}>
+      <LearnStage>
         <div className={S.progressTrack} aria-hidden>
           <div ref={bar} className={S.progressBar} />
         </div>
@@ -293,7 +294,7 @@ export function SkyRotationBody({ page }: { page: MergedPage }) {
         ) : (
           <div className={S.placeholder}>…</div>
         )}
-      </div>
+      </LearnStage>
 
       <LessonColumn
         page={page}

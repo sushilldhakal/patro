@@ -3524,6 +3524,8 @@
     "next": "अर्को",
     "all_topics": "सबै विषय हेर्नुहोस्",
     "playground_title": "{{title}} · आकाश",
+    "hide_animation": "एनिमेसन लुकाउनुहोस्",
+    "show_animation": "एनिमेसन देखाउनुहोस्",
     "read_detail": "विस्तृत पढ्नुहोस्",
     "articles_count": "{{count}} लेख",
     "more_coming": "अन्य {{count}} लेख तयारीमा"

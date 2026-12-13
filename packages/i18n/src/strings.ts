@@ -5531,6 +5531,8 @@ export const strings = {
   "learn_page.next": { ne: "अर्को", en: "Next" },
   "learn_page.all_topics": { ne: "सबै विषय हेर्नुहोस्", en: "View all topics" },
   "learn_page.playground_title": { ne: "{{title}} · आकाश", en: "{{title}} · sky" },
+  "learn_page.hide_animation": { ne: "एनिमेसन लुकाउनुहोस्", en: "Hide the animation" },
+  "learn_page.show_animation": { ne: "एनिमेसन देखाउनुहोस्", en: "Show the animation" },
   "learn_page.read_detail": { ne: "विस्तृत पढ्नुहोस्", en: "Read in full" },
   "learn_page.articles_count": { ne: "{{count}} लेख", en: "{{count}} articles" },
   "learn_page.more_coming": { ne: "अन्य {{count}} लेख तयारीमा", en: "{{count}} more being written" },

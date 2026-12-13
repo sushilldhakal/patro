@@ -63,6 +63,7 @@ import type { LabelFn } from "../celestial-sphere/SphereViewport";
 import { Toggle } from "../sky-rotation/SkyRotationBody";
 import { RashiParts } from "@vedic-patro/ui/sphere3d/RashiParts";
 import { CONS_COLOR, ELEMENT_COLOR, LORD_COLOR, QUALITY_COLOR, RASHI_BOOK, RASHI_STAGE_SPEED, STAGE_COLOR_BY, frameZero, liveAyanamsha, spanWidth, newRashiState, poseToward, sliceColor, type BandLayer, type RashiState, rangeText } from "@vedic-patro/ui/sphere3d/sim/rashi-sim";
+import { LearnStage } from "@/components/learn/LearnStage";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 
@@ -242,7 +243,7 @@ export function RashiBody() {
 
   return (
     <div className={S.layout}>
-      <div className={S.stageCol}>
+      <LearnStage>
         <div className={S.progressTrack} aria-hidden>
           <div ref={bar} className={S.progressBar} />
         </div>
@@ -268,7 +269,7 @@ export function RashiBody() {
         ) : (
           <div className={S.placeholder}>…</div>
         )}
-      </div>
+      </LearnStage>
 
       <div ref={textCol} className={S.textCol}>
         <p className={S.intro}>{pick(RASHI_INTRO)}</p>

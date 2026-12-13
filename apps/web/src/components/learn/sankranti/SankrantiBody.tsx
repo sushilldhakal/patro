@@ -49,6 +49,7 @@ import {
   type TimelineEvent,
 } from "./SankWidgets";
 import { fmtNpt, rashiLabel, safe, solarYearOf, sectionsOf } from "@vedic-patro/ui/sphere3d/sim/sank-format";
+import { LearnStage } from "@/components/learn/LearnStage";
 
 const Viewport = lazy(() => importWithRetry(() => import("../celestial-sphere/SphereViewport")));
 const noopSubscribe = () => () => {};
@@ -226,7 +227,7 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
 
   return (
     <div className={S.layout}>
-      <div className={S.stageCol}>
+      <LearnStage>
         <div className={S.progressTrack} aria-hidden>
           <div ref={bar} className={S.progressBar} />
         </div>
@@ -260,7 +261,7 @@ export function SankPage({ page, lesson }: { page: MergedPage; lesson: SankLesso
         ) : (
           <div className={S.placeholder}>{mounted ? pick(U.noWebgl) : "…"}</div>
         )}
-      </div>
+      </LearnStage>
 
       <div ref={textCol} className={S.textCol}>
         <p className={S.intro}>{pick(lesson.intro)}</p>

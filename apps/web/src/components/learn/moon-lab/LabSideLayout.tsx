@@ -9,6 +9,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { sphereClasses as S } from "@vedic-patro/design-tokens/classes/sphere-classes";
 import type { LabPage } from "@vedic-patro/domain/learn/lab-scenes";
 import { MoonLabDiagram } from "./MoonLabDiagram";
+import { LearnStage } from "@/components/learn/LearnStage";
 
 /** The step for a reading position: the page's headings shared out evenly over the lab's steps. */
 const stepOf = (heading: number, headings: number, steps: number) => Math.min(steps - 1, Math.floor((heading * steps) / Math.max(1, headings)));
@@ -48,9 +49,9 @@ export function LabSideLayout({ page, children }: { page: LabPage; children: Rea
 
   return (
     <div className={cn(S.layout, "mt-5")}>
-      <div ref={stage} className={S.stageCol}>
+      <LearnStage ref={stage}>
         <MoonLabDiagram page={page} side stepRequest={step} infoSlot={infoSlot} />
-      </div>
+      </LearnStage>
       <div className={S.textCol}>
         {/* The lab's live readout (phase, Sun and Moon places), kept out of the pinned scene. */}
         <div ref={setInfoSlot} className="[&>div]:mt-0" />

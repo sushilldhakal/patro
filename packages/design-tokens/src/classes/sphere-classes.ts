@@ -2,6 +2,14 @@
 export const sphereClasses = {
   layout: "relative lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8",
   stageCol: "sticky top-14 z-20 -mx-1 h-[46svh] bg-card pb-2 pt-1 lg:order-2 lg:top-20 lg:mx-0 lg:h-[calc(100svh-6.5rem)] lg:bg-transparent lg:p-0 dark:bg-background lg:dark:bg-transparent",
+  /** The pinned view folded to one icon (small screens only), pinned where the view was. */
+  stageFolded: "pointer-events-none sticky top-14 z-20 flex justify-end py-1 lg:hidden",
+  /** The round hide / show key for the pinned view. */
+  stageToggle: "pointer-events-auto grid size-9 place-items-center rounded-full border border-border bg-card/90 text-foreground shadow-md backdrop-blur transition-colors hover:bg-muted active:opacity-80",
+  /** The open view on small screens: a strip on top for the hide key, so it never covers the view's own controls. */
+  stageOpen: "pt-10 lg:pt-0",
+  /** The hide key, at the right of that strip — the same place the folded icon then sits. */
+  stageClose: "absolute right-1 top-0.5 z-30 size-8 lg:hidden",
   progressTrack: "absolute inset-x-3 top-0 z-10 h-0.5 overflow-hidden rounded-full bg-white/10 lg:top-[-6px]",
   progressBar: "h-full w-0 bg-[var(--tm-amber)] transition-[width] duration-150",
   textCol: "min-w-0 space-y-10 pt-6 lg:order-1 lg:pt-0",

@@ -7,8 +7,12 @@
  * direct child of the scroll content so its layout `y` is its offset in it.
  */
 import { useCallback, useMemo, useRef, type ComponentRef, type ReactNode } from "react";
-import { ScrollView, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { Pressable, ScrollView, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useTranslation } from "@vedic-patro/i18n/react";
+import { setLearnStageHidden, useLearnStageHidden } from "@vedic-patro/ui/sphere3d/sim/stage-visibility";
+import { Ionicons } from "@/components/icons/Ionicons";
+import { useThemeColors } from "@/lib/theme-context";
 
 /** Where a lesson counts as being read: this far down the visible text. */
 const READ_LINE = 0.3;
@@ -81,6 +85,11 @@ export function useStageHeight() {
 export function StageScroll({ stage, scroll, children }: { stage: ReactNode; scroll: LessonScroll; children: ReactNode }) {
   // No className on an Animated.View here (NativeWind + Reanimated drop it): the colour sits on a plain child.
   const bar = useAnimatedStyle(() => ({ height: "100%", width: `${(scroll.progress.value * 100).toFixed(1)}%` as `${number}%` }));
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  /* The view takes close to half the screen, so the reader can fold it to one icon (the same flag as the website's). */
+  const folded = useLearnStageHidden();
+  const toggle = "size-9 items-center justify-center rounded-full border border-border bg-card shadow-md active:opacity-70";
   return (
     <View className="min-h-0 flex-1">
       <View className="pb-2">
@@ -89,7 +98,35 @@ export function StageScroll({ stage, scroll, children }: { stage: ReactNode; scr
             <View className="flex-1 bg-ill-amber70" />
           </Animated.View>
         </View>
-        {stage}
+        {folded ? (
+          <View className="flex-row justify-end">
+            <Pressable
+              onPress={() => setLearnStageHidden(false)}
+              accessibilityRole="button"
+              accessibilityLabel={t("learn_page.show_animation")}
+              hitSlop={8}
+              className={toggle}
+            >
+              <Ionicons name="planet-outline" size={20} color={colors.foreground} />
+            </Pressable>
+          </View>
+        ) : (
+          <View className="gap-1">
+            {/* Its own row above the view, so it never covers the view's controls; the folded icon takes the same place. */}
+            <View className="flex-row justify-end">
+              <Pressable
+                onPress={() => setLearnStageHidden(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t("learn_page.hide_animation")}
+                hitSlop={8}
+                className={toggle}
+              >
+                <Ionicons name="close" size={18} color={colors.foreground} />
+              </Pressable>
+            </View>
+            {stage}
+          </View>
+        )}
       </View>
       <ScrollView {...scroll.scrollProps} className="flex-1" contentContainerClassName="gap-8 pb-16 pt-4" showsVerticalScrollIndicator={false}>
         {children}
