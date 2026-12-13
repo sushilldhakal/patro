@@ -26,6 +26,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     outputs:
       changed: ${{ steps.changed.outputs.changed }}
+      docs: ${{ steps.changed.outputs.docs }}
     defaults:
       run:
         working-directory: apps/rust
@@ -46,19 +47,36 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "apps/rust unchanged in this push: no server build"
           fi
-      - if: steps.changed.outputs.changed == 'true'
+          # export_static publishes library documents on the VM (scripts/publish-documents.sh): build it
+          # with the server, and on its own when only documents_source changed.
+          if [[ "${{ github.event_name }}" != "push" || -z "${before}" || "${before}" =~ ^0+$ ]] \
+            || ! git cat-file -e "${before}^{commit}" 2>/dev/null \
+            || ! git diff --quiet "${before}" "${{ github.sha }}" -- ../api/data/documents_source; then
+            echo "docs=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changed.outputs.changed == 'true' || steps.changed.outputs.docs == 'true'
         uses: dtolnay/rust-toolchain@stable
-      - if: steps.changed.outputs.changed == 'true'
+      - if: steps.changed.outputs.changed == 'true' || steps.changed.outputs.docs == 'true'
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/rust
       - if: steps.changed.outputs.changed == 'true'
-        run: cargo build --release -p vedic-patro --locked
+        run: cargo build --release -p vedic-patro --locked --bin vedic-patro --bin export_static
+      - if: steps.changed.outputs.changed != 'true' && steps.changed.outputs.docs == 'true'
+        run: cargo build --release -p vedic-patro --locked --bin export_static
       - if: steps.changed.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: vedic-patro
           path: apps/rust/target/release/vedic-patro
+          retention-days: 7
+      - if: steps.changed.outputs.changed == 'true' || steps.changed.outputs.docs == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-static
+          path: apps/rust/target/release/export_static
           retention-days: 7
 
   deploy:
@@ -94,6 +112,10 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: vedic-patro
+      - if: needs.rust.outputs.changed == 'true' || needs.rust.outputs.docs == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: export-static
 
       - name: Copy the website files and the Rust binary to the VM
         uses: appleboy/scp-action@v0.1.7
@@ -101,7 +123,7 @@ jobs:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_KEY }}
-          source: ${{ needs.rust.outputs.changed == 'true' && 'web-dist.tgz,vedic-patro' || 'web-dist.tgz' }}
+          source: ${{ needs.rust.outputs.changed == 'true' && 'web-dist.tgz,vedic-patro,export_static' || needs.rust.outputs.docs == 'true' && 'web-dist.tgz,export_static' || 'web-dist.tgz' }}
           target: /tmp/patro-web
 
       - name: Deploy via SSH
@@ -115,6 +137,7 @@ jobs:
           script: |
             export WEB_DIST_TGZ=/tmp/patro-web/web-dist.tgz DEPLOY_REF=${{ github.sha }}
             if [[ "${{ needs.rust.outputs.changed }}" == "true" ]]; then export RUST_BIN=/tmp/patro-web/vedic-patro; fi
+            if [[ "${{ needs.rust.outputs.changed }}" == "true" || "${{ needs.rust.outputs.docs }}" == "true" ]]; then export EXPORT_BIN=/tmp/patro-web/export_static; fi
             bash /home/ubuntu/patro/scripts/deploy.sh
 
       # www.vedicpatro.com is served by the vedicpatro-web Worker (apps/web/wrangler.jsonc): every

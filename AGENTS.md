@@ -19,3 +19,17 @@ anywhere; nothing may be linked to it again.
 
 - Deploys, systemd, nginx and Cloudflare changes still go through the existing
   workflow and scripts, not by hand on the production server (193.123.67.133).
+
+# Library documents publish from the server
+
+Edit `apps/api/data/documents_source/<slug>.json` → push to main → the server
+publishes. `deploy.yml` builds `export_static` with the server binary (and on
+its own when only `documents_source` changed); `scripts/deploy.sh` runs
+`scripts/publish-documents.sh <changed slugs>` on the VM, which backs up
+`documents.db`, syncs verse text in place (or reseeds new/reshaped slugs with
+`apps/api/scripts/reseed_document.py`, an offline seeder, not the retired API),
+exports, uploads only changed files to R2 (`scripts/publish-static.mjs`:
+manifest `files` → `dirs` → base `version`) and purges nginx + Cloudflare for
+`/api/v1/documents` and `/api/v1/veda`. Run it by hand over ssh with `PLAN=1`
+to preview. Secrets live root-only in `/etc/patro/` on the VM, never in git.
+Old app builds read only the manifest's base `version`.

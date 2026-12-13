@@ -88,3 +88,18 @@ test("a republished folder overrides the base version, nothing else does", () =>
   assert.match(staticFileUrl(m, "bad/x/y.json"), /\/v1\//);
   assert.match(staticFileUrl({ version: "1" }, "cities/popular.json"), /\/v1\/cities\/popular\.json$/);
 });
+
+test("a republished file beats its folder, which beats the base version", () => {
+  const m = {
+    version: "1",
+    dirs: { "documents/rigveda": "2" },
+    files: { "documents/index.json": "4", "documents/rigveda/3.json": "5", "documents/x.json": "../y" },
+  };
+  assert.match(staticFileUrl(m, "documents/index.json"), /\/v4\/documents\/index\.json$/);
+  assert.match(staticFileUrl(m, "documents/rigveda/3.json"), /\/v5\//);
+  assert.match(staticFileUrl(m, "documents/rigveda/4.json"), /\/v2\//);
+  assert.match(staticFileUrl(m, "documents/samaveda.json"), /\/v1\//);
+  // a bad file version falls through to the folder, then the base
+  assert.match(staticFileUrl(m, "documents/x.json"), /\/v1\//);
+  assert.match(staticFileUrl({ ...m, dirs: { documents: "3" } }, "documents/x.json"), /\/v3\//);
+});

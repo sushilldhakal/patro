@@ -15,6 +15,8 @@ interface StaticManifest {
    * only its folders. A file's folder is its first two path parts (see {@link staticFolder}).
    */
   dirs?: Record<string, string>;
+  /** Single files republished since `version` ("documents/index.json" → a newer version); beats `dirs`. */
+  files?: Record<string, string>;
 }
 
 const STATIC_TIMEOUT_MS = 8_000;
@@ -99,10 +101,13 @@ export function staticFolder(file: string): string {
   return file.split("/").slice(0, -1).slice(0, 2).join("/");
 }
 
-/** The URL of an exported file: its folder's newer version when the manifest lists one, else the base version. */
-export function staticFileUrl(m: Pick<StaticManifest, "version" | "dirs">, file: string): string {
-  const v = m.dirs?.[staticFolder(file)];
-  return `${base}/v${typeof v === "string" && /^[A-Za-z0-9-]+$/.test(v) ? v : m.version}/${file}`;
+const isVersion = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9-]+$/.test(v);
+
+/** The URL of an exported file: its own newer version, else its folder's, else the base version. */
+export function staticFileUrl(m: Pick<StaticManifest, "version" | "dirs" | "files">, file: string): string {
+  const own = m.files?.[file];
+  const folder = m.dirs?.[staticFolder(file)];
+  return `${base}/v${isVersion(own) ? own : isVersion(folder) ? folder : m.version}/${file}`;
 }
 
 async function staticFile(file: string): Promise<Response | null> {

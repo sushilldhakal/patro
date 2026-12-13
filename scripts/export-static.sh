@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Library document edits publish themselves from the production server (scripts/publish-documents.sh,
+# run by scripts/deploy.sh on push: edit documents_source JSON → push → the server publishes). Use this
+# script on the Mac only for a FULL=1 rebase or a non-document change, from a copy of production's data.
+#
 # Phase 2 static data: export the read-only API answers (documents, veda, cities) as JSON and
 # upload them to R2, served at https://static.vedicpatro.com. Rerun whenever documents.db or
 # cities.db changes. Needs the data DBs (apps/api/data) and an rclone remote for R2.
@@ -8,8 +12,8 @@
 #   FULL=1 scripts/export-static.sh     # upload every file as a fresh base version
 #   PLAN=1 scripts/export-static.sh     # list the folders that would be uploaded, upload nothing
 #
-# Only folders whose files differ from the live ones are uploaded (scripts/publish-static.mjs);
-# manifest.json maps them to the new version under "dirs" and goes up last (5-minute cache), so a
+# Only files that differ from the live ones are uploaded (scripts/publish-static.mjs); manifest.json
+# maps them to the new version under "files" (a few files) or "dirs" (whole folders) and goes up last (5-minute cache), so a
 # client never sees a manifest naming files that are not there yet. Old versions stay for clients
 # that read the previous manifest; prune them by hand when you like.
 #

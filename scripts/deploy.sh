@@ -4,6 +4,7 @@
 # successful deploy (recorded in .deploy/<app>.sha):
 #   apps/web, packages/*, locks   → scripts/deploy-web.sh        (.well-known + redirects.map only; site is on Cloudflare)
 #   apps/rust, festival rules     → scripts/deploy-rust.sh       (Rust API: install Actions build, swap, health check)
+#   apps/api/data/documents_source → scripts/publish-documents.sh (documents.db + static R2 copies, changed slugs only)
 # The mobile app ships through EAS, not this script.
 # FORCE_DEPLOY=all|web|rust deploys regardless of changes.
 set -euo pipefail
@@ -62,6 +63,28 @@ elif [[ "${force}" == "all" || "${force}" == "rust" ]] \
   echo "${HEAD_SHA}" > "${STATE_DIR}/rust.sha"
 else
   echo "==> Rust API unchanged — skipping"
+fi
+
+# Library documents: deploy.yml sends export_static (built from this commit) whenever apps/rust or
+# documents_source changed; install it, then publish the slugs whose source changed.
+RUST_HOME="${RUST_HOME:-/home/ubuntu/patro-rust}"
+if [[ -n "${EXPORT_BIN:-}" && -f "${EXPORT_BIN}" && -d "${RUST_HOME}/bin" ]]; then
+  install -m 755 "${EXPORT_BIN}" "${RUST_HOME}/bin/export_static"
+fi
+docs=apps/api/data/documents_source
+last_docs="$(cat "${STATE_DIR}/docs.sha" 2>/dev/null || true)"
+if [[ -z "${last_docs}" ]] || ! git cat-file -e "${last_docs}^{commit}" 2>/dev/null; then
+  echo "==> No record of a documents publish: recording ${HEAD_SHA} (run scripts/publish-documents.sh by hand for older edits)"
+  echo "${HEAD_SHA}" > "${STATE_DIR}/docs.sha"
+else
+  mapfile -t slugs < <(git diff --name-only "${last_docs}" HEAD -- "${docs}" | sed -n "s#^${docs}/\([^_/][^/]*\)\.json\$#\1#p" | sort -u)
+  if (( ${#slugs[@]} )); then
+    echo "==> Publishing documents: ${slugs[*]}"
+    bash scripts/publish-documents.sh "${slugs[@]}"
+  else
+    echo "==> Documents unchanged — skipping"
+  fi
+  echo "${HEAD_SHA}" > "${STATE_DIR}/docs.sha"
 fi
 
 echo "Deploy successful."
