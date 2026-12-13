@@ -88,6 +88,8 @@ export type PatroHeaderLocationProps = {
   /** Show the place's detail line under its name, the way the picker sheet shows
       a city (name over region, country). Home uses it; other headers stay one line. */
   showSub?: boolean;
+  /** Page headers: the place's first word only, in full, never "…" (forms show the whole name). */
+  firstWord?: boolean;
 };
 
 export type PatroCalendarHeaderProps = {

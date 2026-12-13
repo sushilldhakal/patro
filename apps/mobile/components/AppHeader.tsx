@@ -634,6 +634,7 @@ export function AppHeader({ home: homeTab = false }: AppHeaderProps) {
             {dateHeader.location ? (
               // The button only: the root place picker opens (AppOverlays).
               <PatroHeaderLocation
+                firstWord
                 className="min-w-0 shrink"
                 location={dateHeader.location}
                 onLocationChange={dateHeader.onLocationChange}
@@ -679,6 +680,7 @@ export function AppHeader({ home: homeTab = false }: AppHeaderProps) {
           {barTitle?.place && !tablet ? (
             <View style={{ maxWidth: placeMax }}>
               <PatroHeaderLocation
+                firstWord
                 className="min-w-0 shrink"
                 location={place.location}
                 onLocationChange={place.setLocation}

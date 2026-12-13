@@ -10,31 +10,14 @@ import { Box, Icon, Pressable, Sheet, Text } from "@vedic-patro/ui";
 import type { PatroHeaderLocationProps } from "../contract";
 import { shellIcons } from "../icon-nodes";
 
-/**
- * The place name in a tight header: the first word always in full, then as many whole words as fit
- * on the one line (the rest wrap onto a hidden second line), never a cut word or "…".
- */
-function WholeWords({ text }: { text: string }) {
-  const [first = "", ...rest] = text.split(" ");
-  const [lineHeight, setLineHeight] = useState(0);
-  return (
-    <View className="min-w-0 shrink flex-row">
-      <View className="shrink-0" onLayout={(e) => setLineHeight(e.nativeEvent.layout.height)}>
-        <Text className={cn(cls.locationName, "shrink-0")}>{first}</Text>
-      </View>
-      {rest.length > 0 ? (
-        <View className="min-w-0 shrink flex-row flex-wrap overflow-hidden" style={{ height: lineHeight }}>
-          {rest.map((word, i) => (
-            <Text key={i} className={cn(cls.locationName, "shrink-0")}>{` ${word}`}</Text>
-          ))}
-        </View>
-      ) : null}
-    </View>
-  );
+/** The place name; in a page header (`firstWord`) its first word only, in full, never "…". */
+function PlaceName({ text, firstWord }: { text: string; firstWord?: boolean }) {
+  if (!firstWord) return <Text numberOfLines={1} className={cls.locationName}>{text}</Text>;
+  return <Text className={cn(cls.locationName, "shrink-0")}>{text.trim().split(/\s+/)[0] ?? ""}</Text>;
 }
 
 /** The location button and its search sheet. The app opens the picker as a sheet (the website drops a panel under the button). */
-export function PatroHeaderLocation({ location, onLocationChange, locate, className, open: openProp, onOpenChange, buttonless, showSub }: PatroHeaderLocationProps) {
+export function PatroHeaderLocation({ location, onLocationChange, locate, className, open: openProp, onOpenChange, buttonless, showSub, firstWord }: PatroHeaderLocationProps) {
   const { width } = useWindowDimensions();
   const { colorScheme } = useColorScheme();
   const roles = mobileRoles(colorScheme === "dark" ? "dark" : "light");
@@ -69,13 +52,13 @@ export function PatroHeaderLocation({ location, onLocationChange, locate, classN
         </Box>
         {showSubLine ? (
           <View className="min-w-0 shrink">
-            <WholeWords text={picker.labelMain} />
+            <PlaceName text={picker.labelMain} firstWord={firstWord} />
             <Text numberOfLines={1} className={cls.locationRowSub}>
               {picker.labelSub}
             </Text>
           </View>
         ) : (
-          <WholeWords text={picker.labelMain} />
+          <PlaceName text={picker.labelMain} firstWord={firstWord} />
         )}
         {dense ? null : <Icon node={shellIcons.chevronDown} size="sm" tone="secondary" />}
       </Pressable>
