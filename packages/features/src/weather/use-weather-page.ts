@@ -130,6 +130,8 @@ export type WeatherPage = {
       } | null;
     }[];
     index: number;
+    /** GPS answered: "here" is the device's own place, not a copy of the app's. */
+    gpsOn: boolean;
     /** The page slides in from the right (a later place) or the left (an earlier one). */
     fromRight: boolean;
     select: (i: number) => void;
@@ -496,6 +498,7 @@ export function useWeatherPage({
         },
       })),
       index: places.index,
+      gpsOn: places.gpsOn,
       fromRight: slide.fromRight,
       select: places.select,
       next: places.next,

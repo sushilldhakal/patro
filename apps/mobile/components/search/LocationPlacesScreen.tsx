@@ -85,6 +85,13 @@ export function LocationPlacesPage() {
   return <Picker onClose={() => router.canGoBack() && router.back()} onPick={onPick} />;
 }
 
+/** Same place: the same city id, or coordinates within ~1 km. */
+function samePlace(a: PanchangaLocation["params"], b: PanchangaLocation["params"]) {
+  if (a.city_id != null && a.city_id === b.city_id) return true;
+  return a.lat != null && a.lon != null && b.lat != null && b.lon != null &&
+    Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.01;
+}
+
 function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }) {
   const { t } = useLocale();
   const { location, setLocation: setAppLocation } = usePanchangaLocation();
@@ -108,6 +115,8 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
     setLocation({ label: p.location.label || p.name, params: p.location.params });
     onClose();
   };
+  // Without GPS "here" is only a copy of the app's place (a second Kathmandu): the picker leaves it out.
+  const listed = places.gpsOn ? places.pages : places.pages.filter((p) => !p.here);
   // The city picked in search, kept until "make it primary?" is answered.
   const picked = useRef<PanchangaLocation | null>(null);
 
@@ -115,6 +124,10 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
     ...page,
     places: {
       ...places,
+      /* The bordered card is the place the app is using now (for a birth place: none); मुख्य stays the
+         weather page's default, so the two are never confused. */
+      pages: listed,
+      index: onPick ? -1 : listed.findIndex((p) => samePlace(p.location.params, location.params)),
       makePrimary: (id) => {
         places.makePrimary(id);
         haptics.tick();
@@ -134,5 +147,5 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
   };
 
   // The search and "make it primary?" sheets are drawn inside PlacesScreen, over the list.
-  return <PlacesScreen asPage page={pickerPage} title={t("location.label")} onChoose={(i) => use(places.pages[i])} />;
+  return <PlacesScreen asPage page={pickerPage} title={t("location.label")} onChoose={(i) => use(listed[i])} />;
 }
