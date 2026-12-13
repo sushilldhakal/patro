@@ -10,6 +10,11 @@ import type { City, NearestCityResponse } from "./types";
 interface StaticManifest {
   version: string;
   tile_deg: number;
+  /**
+   * Folders republished since `version` ("documents/rigveda" → a newer version), so a change uploads
+   * only its folders. A file's folder is its first two path parts (see {@link staticFolder}).
+   */
+  dirs?: Record<string, string>;
 }
 
 const STATIC_TIMEOUT_MS = 8_000;
@@ -89,11 +94,22 @@ export function staticFileFor(path: string): string | null {
   return null;
 }
 
+/** The publish unit of an exported file: `documents/rigveda/3/c0.json` → `documents/rigveda`. Same rule in scripts/export-static.sh. */
+export function staticFolder(file: string): string {
+  return file.split("/").slice(0, -1).slice(0, 2).join("/");
+}
+
+/** The URL of an exported file: its folder's newer version when the manifest lists one, else the base version. */
+export function staticFileUrl(m: Pick<StaticManifest, "version" | "dirs">, file: string): string {
+  const v = m.dirs?.[staticFolder(file)];
+  return `${base}/v${typeof v === "string" && /^[A-Za-z0-9-]+$/.test(v) ? v : m.version}/${file}`;
+}
+
 async function staticFile(file: string): Promise<Response | null> {
   const m = await loadManifest();
   if (!m) return null;
   try {
-    const res = await fetchQuick(`${base}/v${m.version}/${file}`);
+    const res = await fetchQuick(staticFileUrl(m, file));
     return res.ok ? res : null;
   } catch {
     return null;
@@ -236,7 +252,7 @@ export async function staticNearestCity(lat: number, lon: number, country?: stri
   try {
     const tiles = await Promise.all(
       keys.map(async (key) => {
-        const res = await fetchQuick(`${base}/v${m.version}/cities/tile/${key}.json`);
+        const res = await fetchQuick(staticFileUrl(m, `cities/tile/${key}.json`));
         if (res.status === 404) return [] as TileRow[]; // no city in that cell
         if (!res.ok) throw new Error(`tile ${key}: ${res.status}`);
         return (await res.json()) as TileRow[];

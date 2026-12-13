@@ -8,6 +8,8 @@ import {
   searchCityRows,
   sqlLike,
   staticFileFor,
+  staticFileUrl,
+  staticFolder,
   valueKey,
   verseLabelForms,
 } from "../src/static-data";
@@ -73,4 +75,16 @@ test("city search groups duplicates and ranks exact, prefix, then population", (
     searchCityRows(table, "pokhara", 10).map((c) => c.id),
     [2, 4, 3],
   );
+});
+
+test("a republished folder overrides the base version, nothing else does", () => {
+  assert.equal(staticFolder("documents/rigveda/3/c0.json"), "documents/rigveda");
+  assert.equal(staticFolder("documents/rigveda.json"), "documents");
+  assert.equal(staticFolder("veda/details/rishi/values.json"), "veda/details");
+  const m = { version: "1", dirs: { "documents/rigveda": "2", documents: "3", bad: "../x" } };
+  assert.match(staticFileUrl(m, "documents/rigveda/3.json"), /\/v2\/documents\/rigveda\/3\.json$/);
+  assert.match(staticFileUrl(m, "documents/rigveda.json"), /\/v3\/documents\/rigveda\.json$/);
+  assert.match(staticFileUrl(m, "documents/samaveda/1.json"), /\/v1\//);
+  assert.match(staticFileUrl(m, "bad/x/y.json"), /\/v1\//);
+  assert.match(staticFileUrl({ version: "1" }, "cities/popular.json"), /\/v1\/cities\/popular\.json$/);
 });

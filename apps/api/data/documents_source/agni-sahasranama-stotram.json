@@ -25,86 +25,114 @@
           "verse_number": 1,
           "verse_label": "1.1",
           "sanskrit": "ॐ श्रीगणेशाय नमः । श्रीगुरुः शरणम् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to Shri Ganesha. I take refuge in Shri Guru.",
+          "meaning_ne": "ॐ, श्रीगणेशलाई नमस्कार। श्रीगुरुको शरणमा पर्छु।"
         },
         {
           "verse_number": 2,
           "verse_label": "1.2",
           "sanskrit": "श्रीकाञ्चीकामकोटीमठपयतिवरं शङ्करार्यस्वरूपं सुज्ञानं सार्वभौमं सकलमतविदां पालकं द्वैतहीनम् । काले कल्किप्रभावान्निगमगिरिमधस्तात्पतन्तं वहन्तं वन्दे कूर्मस्वरूपं हरिमिव सततं चन्द्रमौळिं यतीन्द्रम् ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "I bow to the lord of ascetics, the moon-crested one, who is the foremost of the lords of the Shri Kanchi Kamakoti Matha, who is of the nature of Shankaracharya, who is full of good knowledge, who is universal sovereign, who protects all the learned in the doctrines of the schools, who is free of duality, who, like Hari in the form of the tortoise, constantly bears the Vedic mountain that falls down from above through the power of Kalki in time.",
+          "meaning_ne": "श्रीकाञ्चीकामकोटी मठका पति, शङ्कराचार्यको स्वरूप भएका, सुज्ञानले युक्त, सार्वभौम, सबै मतका विद्वान्हरूको पालन गर्ने, द्वैतरहित, समयमा कल्किको प्रभावले माथिबाट तल खस्ने वेदरूपी पर्वतलाई कूर्मस्वरूप हरि जस्तै निरन्तर धारण गर्ने, चन्द्रमा शिरमा धारण गर्ने यतीन्द्रलाई म वन्दना गर्छु।"
         },
         {
           "verse_number": 3,
           "verse_label": "1.3",
           "sanskrit": "श्रीमन्महादेवयतीश्वराणां कराब्जजातं सुयमीन्द्रमुख्यम् । सर्वज्ञकल्पं विधिविष्णुरूपं श्रीचन्द्रमौळीन्द्रयतिं नमामि ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "I bow to Shri Chandramauli Indra Yati, born from the lotus hands of the great lords among ascetics, Shri Mahadeva, the chief of the good ascetics, equal to the all-knowing, of the form of Brahma and Vishnu.",
+          "meaning_ne": "श्रीमान् महादेव यतीश्वरहरूका कमलहस्तबाट जन्मेका, सुयमीन्द्रहरूका प्रमुख, सर्वज्ञकल्प, विधि र विष्णुको स्वरूप भएका श्रीचन्द्रमौळीन्द्र यतिलाई म नमस्कार गर्छु।"
         },
         {
           "verse_number": 4,
           "verse_label": "1.4",
           "sanskrit": "श्रीशङ्कराचर्यगुरुस्वरूपं श्रीचन्द्रमौळीन्द्रकराब्जजातम् । श्रीकामकोटीन्द्रयतिं वरेण्यं श्रीमज्जयेन्द्रं शरणं प्रपद्ये ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "I take refuge in Shri Jayendra, the venerable lord of ascetics of Shri Kamakoti, born from the lotus hands of Shri Chandramauli Indra, who is of the nature of the guru Shri Shankaracharya.",
+          "meaning_ne": "श्रीशङ्कराचार्य गुरुको स्वरूप भएका, श्रीचन्द्रमौळीन्द्रका कमलहस्तबाट जन्मेका, श्रीकामकोटीका श्रेष्ठ यतीन्द्र श्रीमज्जयेन्द्रको शरणमा म पर्छु।"
         },
         {
           "verse_number": 5,
           "verse_label": "1.5",
           "sanskrit": "वेदाख्यवृक्षमनिशं परिपालयन्तं विद्वद्वरेण्यपततां भुवि कल्पवृक्षम् । नित्यं हसन्मुखमनोज्ञशशिस्वरूपं श्रीमज्जयेन्द्रमनिशं शरणं प्रपद्ये ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "I take refuge constantly in Shri Jayendra, who ceaselessly protects the tree called the Veda, who is a wish-fulfilling tree on earth for the fallen among the best of the learned, whose face is ever smiling, whose lovely form is like the moon.",
+          "meaning_ne": "वेद नामक वृक्षलाई निरन्तर पालन गर्ने, पृथ्वीमा विद्वान्हरूमध्ये श्रेष्ठ भएर खसेकाहरूका लागि कल्पवृक्ष भएका, निरन्तर हाँसिरहने मुख भएका, मनोहर चन्द्रमाजस्तो स्वरूप भएका श्रीमज्जयेन्द्रको शरणमा म निरन्तर पर्छु।"
         },
         {
           "verse_number": 6,
           "verse_label": "1.6",
           "sanskrit": "जगद्गुरुभ्यां विबुधार्चिताभ्यां श्रीचन्द्रमौळीन्द्रजयेन्द्रकाभ्याम् । श्रीकामकोटीश्वरशङ्कराभ्यां नमः सुविद्रक्षणदीक्षिताभ्याम् ॥ ॥ इति श्रीगुरुचरणदासः साम्बदीक्षितशर्मा हरितः - श्रीक्षेत्रगोकर्णम् ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutation to the two world-gurus, worshipped by the wise, Shri Chandramauli Indra and Jayendra, the lords of Shri Kamakoti and Shankara, who are well-versed and devoted to protecting the good. Thus the servant of the feet of Shri Guru, Samba Dikshita Sharma, Harita, at Shri Kshetra Gokarna.",
+          "meaning_ne": "जगद्गुरु दुईजना, विद्वान्हरूद्वारा पूजित, श्रीचन्द्रमौळीन्द्र र जयेन्द्र, श्रीकामकोटीश्वर र शङ्कर, सुविद्वान् र सज्जनको रक्षामा दीक्षित भएकाहरूलाई नमस्कार। यसरी श्रीगुरुको चरणको दास साम्बदीक्षित शर्मा हरितले श्रीक्षेत्र गोकर्णमा रचेको।"
         },
         {
           "verse_number": 7,
           "verse_label": "1.7",
           "sanskrit": "श्रीगणेशाय नमः । वाङ्मुखम् - मातरं पितरं नत्वा लक्ष्मीं दामोदरं तथा ॥ पूर्वैः सदेडितं चाग्निं गुरुं गणपतिं विभुम् ॥१॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to Shri Ganesha. Beginning of the text: having bowed to mother, father, Lakshmi and Damodara, and to Agni praised by the ancients, to the guru, to Ganapati and to the all-pervading lord.",
+          "meaning_ne": "ॐ, श्रीगणेशलाई नमस्कार। वाङ्मुख: माता, पिता, लक्ष्मी र दामोदरलाई नमस्कार गरेर, पूर्वजहरूले सधैं स्तुति गरेका अग्नि, गुरु, गणपति र विभुलाई पनि नमस्कार गर्छु।"
         },
         {
           "verse_number": 8,
           "verse_label": "1.8",
           "sanskrit": "अग्नेर्नामसस्राणां सङ्ग्रहं वेदतो मया । उद्धृत्य क्रियते भक्त्या चित्रभानुप्रतुष्टये ॥२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having drawn from the Veda the collection of the thousand names of Agni, I make it with devotion for the satisfaction of Chitrabhanu.",
+          "meaning_ne": "वेदबाट अग्निका हजार नामहरूको सङ्ग्रह मैले लिएर चित्रभानुको प्रसन्नताका लागि भक्तिपूर्वक यो रचना गर्छु।"
         },
         {
           "verse_number": 9,
           "verse_label": "1.9",
           "sanskrit": "अत्र प्रमाणमृग्वेदे शुनःशेपो वसुश्च तौ । यदाहतुर्मन्त्रवर्णैर्मर्ता, अग्नेर्वयम्, इति ॥३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Here the authority is in the Rig Veda, Shunahshepa and Vasu; as they both said with the words of the mantra, mortals, we of Agni, thus.",
+          "meaning_ne": "यहाँ प्रमाण ऋग्वेदमा छ, शुनःशेप र वसुले भनेका छन्; मन्त्रका शब्दहरूले ती दुवैले भने, मर्त्यहरू, हामी अग्निका, यसरी।"
         },
         {
           "verse_number": 10,
           "verse_label": "1.10",
           "sanskrit": "काण्वोवसुः— मर्ता अम॑र्त्यस्य ते॒ भूरि॒नाम॑ मनामहे । विप्रा॑सो जा॒तवे॑दसः ॥",
           "audio_file": "documents/rigveda/08/rigveda_08_11_05.mp3",
-          "veda_cite": "rigveda:8.11.5"
+          "veda_cite": "rigveda:8.11.5",
+          "meaning_en": "Kanva Vasu: O Agni, we mortals meditate on your many names, you who are immortal, we the inspired ones, O Jatavedas.",
+          "meaning_ne": "काण्व वसु: हे अग्नि, हामी मर्त्यहरू तपाईंका धेरै नामहरूको ध्यान गर्छौं, हे अमर, हामी प्रेरितहरू, हे जातवेदस।"
         },
         {
           "verse_number": 11,
           "verse_label": "1.11",
           "sanskrit": "आजीगर्तिः शुनःशेपः— अ॒ग्नेर्व॒यं प्र॑थ॒मस्या॒मृता॑नां॒ मना॑महे॒ चारु॑दे॒वस्य॒ नाम॑ । स नो॑ म॒ह्या अदि॑तये॒ मुन॑र्दात् पि॒तरं॑ च दृ॒शेयं॑ मा॒तरं॑ च ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Ajigarti Shunahshepa: We meditate on the name of this first of the immortals, the dear god Agni. May he, out of his great kindness, grant us the father and the mother to see.",
+          "meaning_ne": "आजीगर्ति शुनःशेपः— हामी यी अमरहरूमध्ये पहिलो, प्रिय देवता अग्निको नाममा ध्यान गर्छौं। उनले आफ्नो महान कृपाले हामीलाई देख्नका लागि बुबा र आमा दिनुहुन्छ।"
         },
         {
           "verse_number": 12,
           "verse_label": "1.12",
           "sanskrit": "अस्य नाम्नां सहस्रस्य ऋषिः श्रीब्रह्मणस्पतिः । सर्वमन्त्रप्रभुः साक्षादग्निरेव हि देवता ॥४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The sage of this thousand of names is the revered Brahmaṇaspati. The lord of all mantras is directly Agni himself, the deity.",
+          "meaning_ne": "यी हजार नामहरूको ऋषि श्रीब्रह्मणस्पति हुन्। सबै मन्त्रहरूको प्रभु साक्षात् अग्नि नै देवता हुन्।"
         },
         {
           "verse_number": 13,
           "verse_label": "1.13",
           "sanskrit": "अनुष्टुप् त्रिष्टुप् शक्वर्यश्छन्दांसि सुमहन्ति च । धर्मार्थकाममोक्षार्थं विनियोगो जपादिषु ॥५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Anushtup, Trishtup, and Shakvari are the metres, and they are very great. The application is for dharma, wealth, desire, and liberation, in japa and other practices.",
+          "meaning_ne": "अनुष्टुप, त्रिष्टुप र शक्वरी छन्दहरू हुन्, र ती धेरै महान छन्। धर्म, अर्थ, काम र मोक्षका लागि जप आदिमा विनियोग गरिन्छ।"
         },
         {
           "verse_number": 14,
           "verse_label": "ध्यानम्",
           "sanskrit": "ध्यानं चत्वारि शृङ्गेति वामदेवर्षि दर्शनम् । आग्नेयं दैवतं त्रिष्टुप् छन्दो जाप्ये हि युज्यते ॥६॥ ॐ चत्वारि॒शृङ्गा॒ त्रयो॑ अस्य॒ पादा॒ द्वे शी॒र्षे स॒प्त हस्ता॑सो अस्य । त्रिधा॑ बद्धो वृ॑ष॒भो रो॑रवीति म॒हे दे॒वो म॑र्त्या॒आवि॑वेश ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The meditation is \"Chatvari Shringa\"; the seer is the sage Vamadeva. The deity is Agni, the metre is Trishtup; this is fit to be muttered in japa. Om. He has four horns, three feet, two heads, seven hands. Bound threefold, the bull roars; the great god has entered mortals.",
+          "meaning_ne": "ध्यान \"चत्वारि शृङ्ग\" हो; द्रष्टा वामदेव ऋषि हुन्। देवता अग्नि हुन्, छन्द त्रिष्टुप हो; यो जपमा जप्न योग्य छ। ओम्। उनका चार सिङ, तीन पाउ, दुई शिर, सात हात छन्। तीन तहले बाँधिएको वृषभ कराउँछ; महान देवता मर्त्यहरूमा प्रवेश गरेका छन्।"
         }
       ]
     },
@@ -117,7 +145,9 @@
           "verse_number": 1,
           "verse_label": "आरम्भ",
           "sanskrit": "ॐ श्रीगणेशाय नमः । ॐ श्रीसरस्वत्यै नमः । अथाग्निसहस्रनामस्तोत्रम् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to Shri Ganesha. Om, salutation to Shri Saraswati. Now the Agni Sahasranama Stotram.",
+          "meaning_ne": "ओम्, श्रीगणेशलाई नमस्कार। ओम्, श्रीसरस्वतीलाई नमस्कार। अब अग्निसहस्रनाम स्तोत्रम्।"
         },
         {
           "verse_number": 2,
@@ -131,157 +161,209 @@
           "verse_number": 3,
           "verse_label": "2.2",
           "sanskrit": "भासाकेतुर्बृहत्केतुर्बृहदर्चाः कविक्रतुः । सत्यः सत्ययजो दूतो विश्ववेदा अपस्तमः ॥२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Bhasaketu, Brihatketu, Brihadarcha, Kavikratu, Satya, Satyayaja, Duta, Vishvaveda, Apastama.",
+          "meaning_ne": "भासाकेतु, बृहत्केतु, बृहदर्चा, कविक्रतु, सत्य, सत्ययज, दूत, विश्ववेद, अपस्तम।"
         },
         {
           "verse_number": 4,
           "verse_label": "2.3",
           "sanskrit": "स्वे दमे वर्धमानोऽर्हन्तनूकृन्मृळयत्तमः । क्षेमो गुहाचरन्नाभिः पृथिव्याः सप्तमानुषः ॥३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sve Dame Vardhamana, Arhantanukrit, Mridayattama, Kshema, Guhacharana, Nabhi, Prithivya, Saptamanusha.",
+          "meaning_ne": "स्वे दमे वर्धमान, अर्हन्तनूकृत्, मृडयत्तम, क्षेम, गुहाचरण, नाभि, पृथिव्या, सप्तमानुष।"
         },
         {
           "verse_number": 5,
           "verse_label": "2.4",
           "sanskrit": "अद्रेः सूनुर्नराशंसो बर्हिः स्वर्णर ईळितः । पावको रेरिहत्क्षामा घृतपृष्ठो वनस्पतिः ॥४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Adreh Sunu, Narashamsa, Barhih, Svarnara, Ilita, Pavaka, Rerihatkshama, Ghritaprishtha, Vanaspati.",
+          "meaning_ne": "अद्रेः सूनु, नराशंस, बर्हिः, स्वर्णर, ईळित, पावक, रेरिहत्क्षामा, घृतपृष्ठ, वनस्पति।"
         },
         {
           "verse_number": 6,
           "verse_label": "2.5",
           "sanskrit": "सुजिह्वो यज्ञनीरुक्षन्सत्यमन्मा सुमद्रथः । समुद्रः सुत्यजो मित्रो मियेध्यो नृमणोऽर्यमा ॥५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sujihva, Yajnaniruksha, Satyamanma, Sumadratha, Samudra, Sutyaja, Mitra, Miyedhya, Nrimana, Aryama.",
+          "meaning_ne": "सुजिह्व, यज्ञनीरुक्षन्, सत्यमन्मा, सुमद्रथ, समुद्र, सुत्यज, मित्र, मियेध्य, नृमण, अर्यमा।"
         },
         {
           "verse_number": 7,
           "verse_label": "2.6",
           "sanskrit": "पूर्व्यश्चित्ररथः स्पार्हः सुप्रथाः सहसोयहुः । यज्वा विमानो रजसा रक्षोहाऽथर्युरध्रिगुः ॥६॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Purvya, Chitraratha, Sparha, Supratha, Sahasoyahu, Yajva, Vimana, Rajasa, Rakshoha, Atharyu, Adhrigu.",
+          "meaning_ne": "पूर्व्य, चित्ररथ, स्पार्ह, सुप्रथा, सहसोयहु, यज्वा, विमान, रजसा, रक्षोहा, अथर्यु, अध्रिगु।"
         },
         {
           "verse_number": 8,
           "verse_label": "2.7",
           "sanskrit": "सहन्यो यज्ञियो धूमकेतुर्वाजोऽङ्गिरस्तमः । पुरुचन्द्रो वपूरेवदनिमानो विचर्षणिः ॥७॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is patient, worthy of sacrifice, whose banner is smoke, who is strength, the highest of the Angirasas. He who is rich in light, whose form is beauty, who is measureless, who is far-seeing.",
+          "meaning_ne": "जो धैर्यवान् छन्, यज्ञको योग्य छन्, जसको ध्वजा धुवाँ हो, जो शक्ति हुन्, अङ्गिरसहरूमध्ये श्रेष्ठ हुन्। जो प्रकाशले सम्पन्न छन्, जसको रूप सौन्दर्य हो, जो अमाप्य छन्, जो टाढासम्म देख्ने छन्।"
         },
         {
           "verse_number": 9,
           "verse_label": "2.8",
           "sanskrit": "द्विमाता मेधिरो देवो देवानां शन्तमो वसुः । चोदिष्ठो वृषभश्चारूः पुरोगाः पुष्टिवर्धनः ॥८॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who has two mothers, who is wise, the god who is the most peaceful of the gods, the treasure. He who is most eager, the bull, the beloved, who goes before, who increases prosperity.",
+          "meaning_ne": "जसका दुई आमा छन्, जो बुद्धिमान् छन्, देवताहरूमध्ये सबैभन्दा शान्त देवता, धन। जो सबैभन्दा उत्सुक छन्, वृषभ, प्रिय, अगाडि जाने, समृद्धि बढाउने।"
         },
         {
           "verse_number": 10,
           "verse_label": "2.9",
           "sanskrit": "रायोधर्ता मन्द्रजिह्वः कल्याणो वसुवित्तमः । जामिः पूषा वावशानो व्रतपा अस्तृतोऽन्तरः ॥९॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who upholds wealth, whose tongue is sweet, who is auspicious, the best giver of wealth. He who is a kinsman, the nourisher, who is beloved, who protects vows, who is spread out, who is within.",
+          "meaning_ne": "जो धनलाई धारण गर्छन्, जसको जिब्रो मधुर छ, जो शुभ छन्, धन दिनेमध्ये श्रेष्ठ। जो आफन्त हुन्, पोषक, प्रिय, व्रतको रक्षा गर्ने, फैलिएको, भित्र रहने।"
         },
         {
           "verse_number": 11,
           "verse_label": "2.10",
           "sanskrit": "सम्मिश्लोऽङ्गिरसां ज्येष्ठो गवां त्राता महिव्रतः । विशां दूतस्तपुर्मूर्धा स्वध्वरो देववीतमः ॥१०॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is mingled, the eldest of the Angirasas, the protector of cows, of great vows. The messenger of the people, whose head is heat, whose sacrifice is good, the most sought by the gods.",
+          "meaning_ne": "जो मिसिएको छ, अङ्गिरसहरूमध्ये ज्येष्ठ, गाईको रक्षक, महान् व्रत भएको। प्रजाको दूत, जसको शिर ताप हो, जसको यज्ञ राम्रो छ, देवताहरूले सबैभन्दा खोजेको।"
         },
         {
           "verse_number": 12,
           "verse_label": "2.11",
           "sanskrit": "प्रत्नो धनस्पृदविता तपुर्जम्मो महागयः । अरुषोऽतिथिरस्यद्मसद्वा दक्षपतिः सहः ॥११॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is ancient, who grasps wealth, the protector, whose birth is heat, of great course. He who is ruddy, the guest, who sits in the house, the lord of skill, the mighty.",
+          "meaning_ne": "जो प्राचीन छन्, धनलाई पक्रने, रक्षक, जसको जन्म ताप हो, महान् गति भएको। जो रातो छ, अतिथि, घरमा बस्ने, कुशलताको स्वामी, शक्तिशाली।"
         },
         {
           "verse_number": 13,
           "verse_label": "2.12",
           "sanskrit": "तुविष्माञ्छवसासूनुः स्वधावा ज्योतिरप्सुजाः । अध्वराणां रथी श्रेष्ठः स्वाहुतो वातचोदितः ॥१२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is mighty, the son of strength, who possesses his own power, born of light in the waters. The charioteer of sacrifices, the best, who is well offered, driven by the wind.",
+          "meaning_ne": "जो शक्तिशाली छन्, बलका पुत्र, आफ्नै शक्ति भएको, जलमा प्रकाशबाट जन्मेको। यज्ञहरूको सारथि, श्रेष्ठ, राम्ररी अर्पित, वायुद्वारा प्रेरित।"
         },
         {
           "verse_number": 14,
           "verse_label": "2.13",
           "sanskrit": "धर्णसिर्भोजनस्त्राता मधुजिह्वो मनुर्हितः । नमस्य ऋग्मियो जीरः प्रचेताः प्रभुराश्रितः ॥१३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is firm, the food, the protector, whose tongue is honey, who is dear to man. He who is worthy of homage, praised in verses, who is swift, who is wise, the lord who is resorted to.",
+          "meaning_ne": "जो दृढ छन्, भोजन, रक्षक, जसको जिब्रो मह हो, मानिसलाई प्रिय। जो नमस्कारको योग्य छन्, ऋचाहरूमा प्रशंसित, छिटो, बुद्धिमान्, आश्रित स्वामी।"
         },
         {
           "verse_number": 15,
           "verse_label": "2.14",
           "sanskrit": "रोहिदश्वः सुप्रणीतिः स्वराड्गृत्सः सुदीदितिः । दक्षो विवस्वतो दूतो बृहद्भा रयिवान् रयिः ॥१४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He whose horses are ruddy, of good guidance, the sovereign, the singer, of very bright appearance. The skilled one, the messenger of Vivasvan, of great light, who possesses wealth, who is wealth.",
+          "meaning_ne": "जसका घोडा राता छन्, राम्रो मार्गदर्शन भएको, सार्वभौम, गायक, अत्यन्त उज्यालो रूप भएको। कुशल, विवस्वान्को दूत, महान् प्रकाश भएको, धन भएको, जो धन हुन्।"
         },
         {
           "verse_number": 16,
           "verse_label": "2.15",
           "sanskrit": "अध्वराणां पतिः सम्राड् घृष्विर्दास्वद्विशां प्रियः । घृतस्नुरदितिः स्वर्वाञ्छ्रुत्कर्णो नृतमो यमः ॥१५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The lord of sacrifices, the emperor, the bold one, who is dear to the people of the house. He who drops ghee, the unbound one, who goes to heaven, whose ear is famed, the most manly, Yama.",
+          "meaning_ne": "यज्ञहरूका स्वामी, सम्राट, साहसी, घरका मानिसहरूलाई प्रिय। जो घ्यू चुहाउँछन्, बन्धनरहित, स्वर्ग जाने, जसको कान प्रख्यात छ, सबैभन्दा पुरुषार्थी, यम।"
         },
         {
           "verse_number": 17,
           "verse_label": "2.16",
           "sanskrit": "अङ्गिराः सहसःसूनुर्वसूनामरतिः क्रतुः । सप्तहोता केवलोऽप्यो विभावा मघवा धुनिः ॥१६॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The Angiras, the son of strength, the unceasing one among the treasures, the resolve. The sevenfold offerer, who is alone, who is the waters, of wide light, the bountiful one, the shaking one.",
+          "meaning_ne": "अङ्गिरस, बलका पुत्र, धनहरूमध्ये अविरत, सङ्कल्प। सातगुणा अर्पण गर्ने, जो एक्लै छन्, जो जल हुन्, विस्तृत प्रकाश भएको, उदार, हल्लिने।"
         },
         {
           "verse_number": 18,
           "verse_label": "2.17",
           "sanskrit": "समिधानः प्रतरणः पृक्षस्तमसि तस्थिवान् । वैश्वानरो दिवोमूर्धा रोदस्योररतिः प्रियः ॥१७॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is kindled as fuel, who carries across, who is the sun, who stood in the darkness; Vaishvanara, the head of heaven, the delight and beloved of the two worlds.",
+          "meaning_ne": "इन्धनरूपमा प्रज्वलित हुने, पार गराउने, सूर्यरूप, अन्धकारमा स्थित हुने; वैश्वानर, स्वर्गको शिर, दुई लोकको आनन्द र प्रिय।"
         },
         {
           "verse_number": 19,
           "verse_label": "2.18",
           "sanskrit": "यज्ञानां नाभिरत्रिः सत्सिन्धूनाञ्जामिराहुतः । मातरिश्वा वसुधितिर्वेधा ऊर्ध्वस्तवो हितः ॥१८॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The navel of sacrifices, Atri, the good one among the rivers, the swift one who is invoked; Matarishvan, the bearer of wealth, the wise one, the upright one, praised and beneficial.",
+          "meaning_ne": "यज्ञहरूको नाभि, अत्रि, नदीहरूमा असल, आह्वान गरिने द्रुतगामी; मातरिश्वन, धन धारण गर्ने, बुद्धिमान, उर्ध्व, प्रशंसित र हितकारी।"
         },
         {
           "verse_number": 20,
           "verse_label": "2.19",
           "sanskrit": "अश्वी भूर्णिरिनो वामो जनीनां पतिरन्तमः । पायुर्मर्तेषु मित्रोऽर्यः श्रुष्टिः साधुरहिरृभुः ॥१९॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Possessing horses, full of vigor, the resplendent one, the beloved, the lord of women, the nearest one; the protector among mortals, the friend, the noble one, obedience, the good one, the serpent, Ribhu.",
+          "meaning_ne": "घोडा भएको, ऊर्जाले भरिपूर्ण, तेजस्वी, प्रिय, नारीहरूको पति, सबैभन्दा नजिक; मर्त्यहरूमा रक्षक, मित्र, उदार, आज्ञापालन, असल, सर्प, ऋभु।"
         },
         {
           "verse_number": 21,
           "verse_label": "2.20",
           "sanskrit": "भद्रोऽजुर्यो हव्यदातिश्चिकित्वान्विश्वशुक्पृणन् । शंसः संज्ञातरूपोऽपाङ्गर्भस्तुविश्रवस्तमः ॥२०॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The auspicious one, the unaging one, the giver of offerings, the thoughtful one, the one who fills all with good, the praiser, the one of known form, the one whose seed is in the waters, the most praised one.",
+          "meaning_ne": "शुभ, अजर, हवि दिने, विचारशील, सबैलाई कल्याणले भर्ने, प्रशंसक, ज्ञात रूप भएको, जसको बीज जलमा छ, सबैभन्दा प्रशंसित।"
         },
         {
           "verse_number": 22,
           "verse_label": "2.21",
           "sanskrit": "गृध्नुः शूरः सुचन्द्रोऽश्वोऽदब्धो वेधस्तमः शिशुः । वाजश्रवा हर्यमाण ईशानो विश्वचर्षणिः ॥२१॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The eager one, the hero, the beautiful one, the swift one, the unassailable one, the wise one, the child; Vajashrava, the one being led, the ruler, the one who perceives all people.",
+          "meaning_ne": "उत्सुक, वीर, सुन्दर, द्रुत, अजेय, बुद्धिमान, शिशु; वाजश्रवा, लगिएको, शासक, सबै मानिसलाई देख्ने।"
         },
         {
           "verse_number": 23,
           "verse_label": "2.22",
           "sanskrit": "पुरुप्रशस्तो वाध्र्यश्वोऽनूनवर्चाः कनिक्रदत् । हरिकेशो रथी मर्यः स्वश्वो राजन्तुविष्वणिः ॥२२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Praised by many, the one whose horses are strong, of undiminished splendor, the one who roars, the golden-haired one, the charioteer, the mortal one, the one with good horses, the shining one, the one who thunders.",
+          "meaning_ne": "धेरैले प्रशंसा गरेको, बलिया घोडा भएको, अक्षय तेज भएको, गर्जने, सुनौलो केश भएको, रथी, मर्त्य, असल घोडा भएको, चम्किलो, गर्जन गर्ने।"
         },
         {
           "verse_number": 24,
           "verse_label": "2.23",
           "sanskrit": "तिग्मजम्भः सहस्राक्षस्तिग्मशोचिर्द्रुहन्तरः । ककुदुक्थ्यो विशां गोपा मंहिष्ठो भारतो मृगः ॥२३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The sharp-toothed one, the thousand-eyed one, the fiercely blazing one, the destroyer of the deceitful; the peak, the one praised in hymns, the guardian of the people, the most generous one, the descendant of Bharata, the deer.",
+          "meaning_ne": "तीखो दाँत भएको, सहस्र आँखा भएको, तीव्र ज्वाला भएको, छल गर्नेको नाशक; शिखर, स्तोत्रमा प्रशंसित, जनताको गोपालक, सबैभन्दा उदार, भरतको वंशज, मृग।"
         },
         {
           "verse_number": 25,
           "verse_label": "2.24",
           "sanskrit": "शतात्मोरुज्रया वीरश्चेकितानो धृतव्रतः । तनूरुक् चेतनोऽपूर्व्यो व्यध्वा चक्रिर्धियावसुः ॥२४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one of a hundred forms, the one of wide stride, the hero, the conscious one, the one of firm vows; the one radiant in body, the perceiver, the one without precedent, the one who goes on paths, the doer, the one whose wealth is in thought.",
+          "meaning_ne": "सय रूप भएको, फराकिलो पाइला भएको, वीर, चेतनायुक्त, दृढ व्रत भएको; शरीरमा तेज भएको, जान्ने, अभूतपूर्व, मार्गमा हिँड्ने, कर्ता, जसको धन विचारमा छ।"
         },
         {
           "verse_number": 26,
           "verse_label": "2.25",
           "sanskrit": "श्रितः सिन्धुषु विश्वेष्वनेहा ज्येष्ठश्चनोहितः । अदाभ्यश्चोद ऋतुपा अमृक्तः शवसस्पतिः ॥२५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one resorted to among the rivers, the one among all, the faultless one, the eldest, the one who is well-disposed; the unassailable one, the impeller, the protector of the seasons, the unbroken one, the lord of strength.",
+          "meaning_ne": "नदीहरूमा आश्रित, सबैमा रहेको, दोषरहित, ज्येष्ठ, सद्भाव भएको; अजेय, प्रेरक, ऋतुहरूको पालक, अखण्ड, बलको स्वामी।"
         },
         {
           "verse_number": 27,
           "verse_label": "2.26",
           "sanskrit": "गुहासद्वीरुधां गर्भः सुमेधाः शुष्मिणस्पतिः । सृप्रदानुः कवितमः श्वितानो यज्ञसाधनः ॥२६॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one dwelling in caves, the embryo of plants, the very wise one, the lord of the mighty; the one of beautiful gifts, the greatest sage, the shining one, the accomplisher of sacrifice.",
+          "meaning_ne": "गुफामा बस्ने, वनस्पतिको गर्भ, अत्यन्त बुद्धिमान, शक्तिशालीको स्वामी; सुन्दर दान भएको, महान् ऋषि, चम्किलो, यज्ञ सम्पन्न गर्ने।"
         },
         {
           "verse_number": 28,
           "verse_label": "2.27",
           "sanskrit": "तुविद्युम्नोऽरुणस्तूपो विश्वविद्गातुवित्तमः । श्रुष्टीवाञ्छ्रेणिदन्दाता पृथुपाजाः सहस्कृतः ॥२७॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is bright as lightning, ruddy-hued, praised with hymns, known by all, whose coming all beings desire, giver of wealth, of broad strength, made mighty by his own power.",
+          "meaning_ne": "जो बिजुलीजस्तै उज्यालो छन्, रातो रङका छन्, स्तोत्रले प्रशंसित छन्, सबैले चिन्छन्, जसको आगमन सबै प्राणी चाहन्छन्, धन दिने हुन्, विशाल शक्तिका हुन्, आफ्नै बलले महान् बनिएका छन्।"
         },
         {
           "verse_number": 29,
@@ -295,355 +377,473 @@
           "verse_number": 30,
           "verse_label": "2.29",
           "sanskrit": "अनुषत्यः कृष्णजंहाः शतनीथोऽप्रतिष्कुतः । इळायाः पुत्र ईळेन्यो विचेता वाघतामुशिक् ॥२९॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is praised with fitting hymns, dark-haired, lord of a hundred rites, whom none can withstand, son of Ila, worthy of praise, discerning, bearer of the strong.",
+          "meaning_ne": "जो उचित स्तोत्रले प्रशंसित छन्, कालो कपाल भएका छन्, सयौं कर्मका स्वामी हुन्, जसलाई कसैले रोक्न सक्दैन, इलाका पुत्र हुन्, प्रशंसायोग्य हुन्, विवेकी हुन्, बलवान्का धारक हुन्।"
         },
         {
           "verse_number": 31,
           "verse_label": "2.30",
           "sanskrit": "वीतोऽर्को मानुषोऽजस्रो विप्रः श्रोतोर्विया वृषः । आयोयुवान आबाधो वीळुजम्भो हरिव्रतः ॥३०॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is sought after, the sun, lord of men, unaging, wise, hearer of the call, strong as a bull, the youthful one, the unhindered, of mighty jaws, bound by golden vows.",
+          "meaning_ne": "जो खोजिएका छन्, सूर्य हुन्, मनुष्यका स्वामी हुन्, नबुढाउने हुन्, ज्ञानी हुन्, पुकार सुन्ने हुन्, साँढेजस्तै बलवान् हुन्, तरुण हुन्, निर्बाध हुन्, विशाल बङ्गाराका हुन्, सुनौला व्रतले बाँधिएका छन्।"
         },
         {
           "verse_number": 32,
           "verse_label": "2.31",
           "sanskrit": "दिवःकेतुर्भुवोमूर्धा सरण्यन्दुर्दभः सुरुक् । दिव्येन शोचिषा राजन्सुदीतिरिषिरो बृहत् ॥३१॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is the banner of heaven, the summit of the earth, the one to be remembered, hard to overcome, radiant, shining with divine flame, O king, of good light, the great seer.",
+          "meaning_ne": "जो स्वर्गको ध्वजा हुन्, पृथ्वीको शिखर हुन्, स्मरण गर्नयोग्य हुन्, जित्न कठिन हुन्, तेजस्वी हुन्, दिव्य ज्वालाले चम्किएका छन्, हे राजन्, उत्तम प्रकाशका हुन्, महान् ऋषि हुन्।"
         },
         {
           "verse_number": 33,
           "verse_label": "2.32",
           "sanskrit": "सुदृशीको विशाङ्केतुः पुरुहूत उपस्थसद् । पुरोयावा पुर्वणीकोऽनिवृतः सत्पतिर्द्युमान् ॥३२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He of fair appearance, the sign-banner of the universe, much invoked, present at the altar, going before, foremost, unhindered, lord of the good, luminous.",
+          "meaning_ne": "जो सुन्दर रूप भएका छन्, ब्रह्माण्डको चिन्हध्वजा हुन्, धेरै पटक पुकारिएका हुन्, वेदीमा उपस्थित हुन्, अगाडि जाने हुन्, अग्रगामी हुन्, निर्बाध हुन्, सज्जनका स्वामी हुन्, तेजस्वी हुन्।"
         },
         {
           "verse_number": 34,
           "verse_label": "2.33",
           "sanskrit": "यज्ञस्य विद्वानव्यथ्यो दुर्वर्तुर्भूर्जयन्नपात् । अमृतः सौभगस्येशः स्वराज्यो देवहूतमः ॥३३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who knows the sacrifice, unshaken, whose course is hard to turn, who conquers and protects, immortal, lord of good fortune, self-ruling, most invoked by the gods.",
+          "meaning_ne": "जो यज्ञ जान्ने हुन्, अविचलित हुन्, जसको गति फर्काउन कठिन छ, जो जित्छन् र रक्षा गर्छन्, अमर हुन्, सौभाग्यका स्वामी हुन्, स्वयं शासन गर्ने हुन्, देवताहरूले सबैभन्दा धेरै पुकार्ने हुन्।"
         },
         {
           "verse_number": 35,
           "verse_label": "2.34",
           "sanskrit": "कीलालपा वीतिहोत्रो घृतनिर्णिक् सनश्रुतः । शुचिवर्णस्तुविग्रीवो भारती शोचिषस्पतिः ॥३४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who drinks the sweet offering, whose offerings are sought, cleansed with ghee, well heard, of pure colour, of mighty neck, the lord of speech, lord of flame.",
+          "meaning_ne": "जो मधुर अर्पण पिउने हुन्, जसका अर्पण खोजिन्छन्, घ्यूले शुद्ध गरिएका हुन्, राम्ररी सुनिएका हुन्, शुद्ध वर्णका हुन्, विशाल गलाका हुन्, वाणीका स्वामी हुन्, ज्वालाका स्वामी हुन्।"
         },
         {
           "verse_number": 36,
           "verse_label": "2.35",
           "sanskrit": "सोमपृष्ठो हिरिश्मश्रुर्भद्रशोचिर्जुगुर्वणिः । ऋत्विक् पूर्वेभिरृषिभिरीड्यश्चित्रश्रवस्तमः ॥३५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He whose back is soma, of golden beard, of auspicious flame, murmuring praise, the priest, praised by the ancient seers, of wondrous fame.",
+          "meaning_ne": "जसको पीठ सोम हो, सुनौलो दाह्री भएका हुन्, शुभ ज्वालाका हुन्, स्तुति गुनगुनाउने हुन्, ऋत्विक् हुन्, पुराना ऋषिहरूले प्रशंसा गरेका हुन्, अचम्मको कीर्ति भएका हुन्।"
         },
         {
           "verse_number": 37,
           "verse_label": "2.36",
           "sanskrit": "भीमः स्तियानां वृषभो नूतनैरीड्य आसुरः । स्तभूयमानोऽध्वराणां गोपा विश्पतिरस्मयुः ॥३६॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The terrible one, bull of praises, worthy of praise by the new hymns, the asura, being praised, guardian of rites, lord of the people, of wondrous mind.",
+          "meaning_ne": "भयानक हुन्, स्तुतिका साँढे हुन्, नयाँ स्तोत्रले प्रशंसायोग्य हुन्, असुर हुन्, प्रशंसा गरिँदै हुन्, कर्मका रक्षक हुन्, जनताका स्वामी हुन्, अचम्मको मन भएका हुन्।"
         },
         {
           "verse_number": 38,
           "verse_label": "2.37",
           "sanskrit": "ऋतस्य गोपा जीराश्वो जोहूत्रो दम्पतिः कविः । ऋतजातो द्युक्षवचा जुह्वास्योऽमीवचातनः ॥३७॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Guardian of truth, of swift horses, invoked with offerings, lord of the household, seer, born of truth, of bright speech, whose mouth is the offering, dispeller of disease.",
+          "meaning_ne": "सत्यका रक्षक हुन्, द्रुत घोडा भएका हुन्, अर्पणले पुकारिएका हुन्, गृहस्थका स्वामी हुन्, कवि हुन्, सत्यबाट जन्मेका हुन्, उज्यालो वाणी भएका हुन्, जसको मुख अर्पण हो, रोग नाश गर्ने हुन्।"
         },
         {
           "verse_number": 39,
           "verse_label": "2.38",
           "sanskrit": "सोमगोपाः शुक्त्रशोचिर्घृताहवन आयजिः । असन्दितः सत्यधर्मा शशमानः शुशुक्वनिः ॥३८॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Soma-gopa, Shukra-shoci, Ghritahavana, Ayaji; Asandita, Satyadharma, Shashamana, Shushukvani.",
+          "meaning_ne": "सोमगोप, शुक्रशोचि, घृताहवन, आयजि; असन्दित, सत्यधर्मा, शशमान, शुशुक्वनि।"
         },
         {
           "verse_number": 40,
           "verse_label": "2.39",
           "sanskrit": "वातजूतो विश्वरूपस्त्वष्टा चारुतमो महान् । इळा सरस्वती हर्षन्तिस्त्रो देव्यो मयोभुवः ॥३९॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Vatajuta, Vishvarupa, Tvasta, Charutama, Mahana; Ila, Sarasvati, Harshanti — the three goddesses, Mayobhuva.",
+          "meaning_ne": "वातजूत, विश्वरूप, त्वष्टा, चारुतम, महान; इळा, सरस्वती, हर्षन्ति — तीन देवीहरू, मयोभुव।"
         },
         {
           "verse_number": 41,
           "verse_label": "2.40",
           "sanskrit": "अर्वा सुपेशसौ देव्यौ होतारौ स्वर्पतिः सुभाः । देवीर्द्वारो जराबोधो हूयमानो विभावसुः ॥४०॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Arva, Supeshasau, the two goddesses, Hotarau, Svarpati, Subha; Devir-dvara, Jarabodha, Huyamana, Vibhavasu.",
+          "meaning_ne": "अर्वा, सुपेशसौ, दुई देवीहरू, होतारौ, स्वर्पति, सुभा; देवीर्द्वार, जराबोध, हूयमान, विभावसु।"
         },
         {
           "verse_number": 42,
           "verse_label": "2.41",
           "sanskrit": "सहसावान् मर्मृजेन्यो हिंस्त्रोऽमृतस्य रक्षिता । द्रविणोदा भ्राजमानो धृष्णुरूर्जाम्पतिः पिता ॥४१॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sahasavan, Marmrijenya, Himstra, the guardian of immortality; Dravinoda, Bhrajamana, Dhrishnu, Urjam-pati, Pita.",
+          "meaning_ne": "सहसावान, मर्मृजेन्य, हिंस्त्र, अमृतका रक्षक; द्रविणोदा, भ्राजमान, धृष्णु, ऊर्जाम्पति, पिता।"
         },
         {
           "verse_number": 43,
           "verse_label": "2.42",
           "sanskrit": "सदायविष्ठो वरुणो वरेण्यो भाजयुः पृथुः । वन्द्योध्वराणां सम्राजन् सुशेवो धीरृषिः शिवः ॥४२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sadayavishtha, Varuna, Varenya, Bhajayu, Prithu; Vandya of the sacrifices, Samraj, Susheva, Dhir-rishi, Shiva.",
+          "meaning_ne": "सदायविष्ठ, वरुण, वरेण्य, भाजयु, पृथु; यज्ञहरूका वन्द्य, सम्राज, सुशेव, धीरृषि, शिव।"
         },
         {
           "verse_number": 44,
           "verse_label": "2.43",
           "sanskrit": "पृथुप्रगामा विश्वायुर्मीढ्वान्यन्ता शुचत् सखा । अनवद्यः पप्रथानः स्तवमानो विभुः शयुः ॥४३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Prithu-pragama, Vishvayu, Midhvan, Yanta, Shuchat-sakha; Anavadya, Paprathana, Stavamana, Vibhu, Shayu.",
+          "meaning_ne": "पृथुप्रगामा, विश्वायु, मीढ्वान, यन्ता, शुचत्सखा; अनवद्य, पप्रथान, स्तवमान, विभु, शयु।"
         },
         {
           "verse_number": 45,
           "verse_label": "2.44",
           "sanskrit": "श्वैत्रेयः प्रथमो द्युक्षो बृहदुक्षा सुकृत्तरः । वयस्कृदग्नित्तोकस्य त्राता प्रीतो विदुष्टरः ॥४४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Shvaitreya, Prathama, Dyuksha, Brihaduksha, Sukrittara; Vayaskrit, Agni-toka's protector, Prita, Vidushtara.",
+          "meaning_ne": "श्वैत्रेय, प्रथम, द्युक्ष, बृहदुक्ष, सुकृत्तर; वयस्कृत, अग्निका सन्तानका रक्षक, प्रीत, विदुष्टर।"
         },
         {
           "verse_number": 46,
           "verse_label": "2.45",
           "sanskrit": "तिग्मानीको होत्रवाहो विगाहः स्वतवान्भृमिः । जुजुषाणः सप्तरश्मिरृषिकृत्तुर्वणिः शुचिः ॥४५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Tigmanika, Hotravaha, Vigaha, Svatavan, Bhrimi; Jujushana, Saptarashmi, Rishikrit, Turvani, Shuchi.",
+          "meaning_ne": "तिग्मानीक, होत्रवाह, विगाह, स्वतवान, भृमि; जुजुषाण, सप्तरश्मि, ऋषिकृत, तुर्वणि, शुचि।"
         },
         {
           "verse_number": 47,
           "verse_label": "2.46",
           "sanskrit": "भूरिजन्मा समनगाः प्रशस्तो विश्वतस्पृथुः । वाजस्य राजा श्रुत्यस्य राजा विश्वभरा वृषा ॥४६॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Bhurijanma, Samanaga, Prashasta, Vishvatasprithu; the king of Vaja, the king of Shrutya, Vishvabhara, Vrisha.",
+          "meaning_ne": "भूरिजन्मा, समनगा, प्रशस्त, विश्वतस्पृथु; वाजका राजा, श्रुत्यका राजा, विश्वभरा, वृषा।"
         },
         {
           "verse_number": 48,
           "verse_label": "2.47",
           "sanskrit": "सत्यतातिर्जातवेदास्त्वाष्टोऽमर्त्यो वसुश्रवाः । सत्यशुष्मो भाऋजीकोऽध्वरश्रीः सप्रथस्तमः ॥४७॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Satyatati, Jataveda, Tvashtha, Amartya, Vasushrava; Satyashushma, Bharjika, Adhvarashri, Saprathastama.",
+          "meaning_ne": "सत्यताति, जातवेदा, त्वाष्ट्र, अमर्त्य, वसुश्रवा; सत्यशुष्म, भाऋजीक, अध्वरश्री, सप्रथस्तम।"
         },
         {
           "verse_number": 49,
           "verse_label": "2.48",
           "sanskrit": "पुरुरूपो बृहद्भानुर्विश्वदेवो मरुत्सखः । रुशदूर्मिर्जेहमानो भृगवान् वृत्रहा क्षयः ॥४८॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He of many forms, of vast radiance, the god of the universe, companion of the Maruts. He whose waves are bright, who is praised, who is possessed of the Bhrigus, the slayer of Vritra, the dwelling place.",
+          "meaning_ne": "अनेक रूप भएका, विशाल तेज भएका, विश्वका देवता, मरुतहरूका साथी। जसका लहरहरू उज्याला छन्, जसको प्रशंसा गरिन्छ, जो भृगुहरूसँग सम्बन्धित छन्, वृत्रको वध गर्ने, निवासस्थान।"
         },
         {
           "verse_number": 50,
           "verse_label": "2.49",
           "sanskrit": "वामस्यरातिः कृष्टीनां राजा रुद्रः शचीवसुः । दक्षैः सुदक्ष इन्धानो विश्वकृष्टिर्बृहस्पतिः ॥४९॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The giver of the left-hand offering, lord of the peoples, Rudra, the one whose wealth is power. He who is well-skilled through the skilled ones, who is kindled, the lord of all peoples, Brihaspati.",
+          "meaning_ne": "वाम हस्तको अर्पण दिने, प्रजाहरूका राजा, रुद्र, जसको धन शक्ति हो। जो दक्षहरूद्वारा सुदक्ष छ, जो प्रज्वलित हुन्छ, समस्त प्रजाको स्वामी, बृहस्पति।"
         },
         {
           "verse_number": 51,
           "verse_label": "2.50",
           "sanskrit": "अपांसधस्थो वसुविद्रण्वो भुज्म विशाम्पतिः । सहस्रवल्शो धरुणो वह्निः शम्भुः सहन्तमः ॥५०॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who stands in the seat of the waters, the finder of wealth, the resounding one, the enjoyer, the lord of the people. Of a thousand branches, the supporter, the bearer of offerings, Shambhu, the most enduring.",
+          "meaning_ne": "जलको आसनमा रहने, धन पाउने, गुञ्जायमान, भोग गर्ने, प्रजाको स्वामी। हजार शाखा भएका, धारण गर्ने, अग्नि धारण गर्ने, शम्भु, सबैभन्दा सहनशील।"
         },
         {
           "verse_number": 52,
           "verse_label": "2.51",
           "sanskrit": "अच्छिद्रोतिश्चित्रशोचिर्हृषीवानतिथिर्विशाम् । दुर्धरीतुः सपर्येण्यो वेदिषच्चित्र आतनिः ॥५१॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The unbroken one, the sharp-rayed, the sage, the guest of the peoples. The hard-to-hold one, worthy of service, the one seated at the altar, the variegated one, the one who spreads out.",
+          "meaning_ne": "अखण्ड, तीक्ष्ण किरण भएका, ऋषि, प्रजाहरूका अतिथि। धारण गर्न कठिन, सेवाको योग्य, वेदीमा बस्ने, विविध रूप भएका, फैलिने।"
         },
         {
           "verse_number": 53,
           "verse_label": "2.52",
           "sanskrit": "दैव्यःकेतुस्तिग्महेतिः कनीनाञ्जार आनवः । ऊर्जाहुतिरृतश्चेत्यः प्रजानन्सर्पिरासुतिः ॥५२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The divine banner, the sharp weapon, the youthful one, the one who breathes, the one who offers strength, the truthful one, the one to be thought of, the knower of creatures, the one whose offering is ghee.",
+          "meaning_ne": "दिव्य ध्वजा, तीखो हतियार, तरुण, श्वास फेर्ने, शक्ति अर्पण गर्ने, सत्यवादी, ध्यान गर्न योग्य, प्राणीहरूलाई जान्ने, जसको अर्पण घ्यू हो।"
         },
         {
           "verse_number": 54,
           "verse_label": "2.53",
           "sanskrit": "गुहाचतञ्चित्रमहा द्व्रन्नः सूरो नितोशनः । क्रत्वाचेतिष्ठ ऋतचित्त्रिवरूथः सहस्रजित् ॥५३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one who has entered the cave, the variegated and great one, the resounding one, the sun, the one who is not harmed. The one established in the sacrifice, the truthful-minded, the one of three enclosures, the conqueror of thousands.",
+          "meaning_ne": "गुफामा प्रवेश गर्ने, विविध र महान, गुञ्जायमान, सूर्य, जसलाई हानि हुँदैन। यज्ञमा स्थित, सत्य मन भएका, तीन आवरण भएका, हजारलाई जित्ने।"
         },
         {
           "verse_number": 55,
           "verse_label": "2.54",
           "sanskrit": "सन्दृग्जूर्णिः क्षोदायुरुषर्भुद्वाजसातमः । नित्यः सूनुर्जन्य ऋतप्रजातो वृत्रहन्तमः ॥५४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one whose sight is true, the swift one, the one whose life is strength, the bull, the one who is the giver of wealth. The eternal one, the son, the one born of truth, the greatest slayer of Vritra.",
+          "meaning_ne": "जसको दृष्टि सत्य छ, वेगवान, जसको जीवन शक्ति हो, वृषभ, धन दिने। नित्य, पुत्र, सत्यबाट जन्मेका, वृत्रलाई सबैभन्दा बढी मार्ने।"
         },
         {
           "verse_number": 56,
           "verse_label": "2.55",
           "sanskrit": "वर्षिष्ठः स्पृहयद्वर्णो घृणिर्जातो यशस्तमः । वनेषु जायुः पुत्रःसन्पिता शुक्त्रो दुरोणयुः ॥५५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The most excellent, the one of desirable color, the compassionate one, the one born, the one of highest fame. The one born in the forests, the son, the father, the bright one, the one who goes to the dwelling.",
+          "meaning_ne": "सबैभन्दा उत्कृष्ट, चाहनीय वर्ण भएका, करुणामय, जन्मेका, सर्वोच्च कीर्ति भएका। वनहरूमा जन्मेका, पुत्र, पिता, उज्यालो, निवासमा जाने।"
         },
         {
           "verse_number": 57,
           "verse_label": "2.56",
           "sanskrit": "आशुहेमः क्षयद्घोरो देवानां केतुरह्नयः । दुरोकशोचिः पलितः सुवर्चा बहुलोऽद्भुतः ॥५६॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The swift and golden one, the one who destroys the terrible, the banner of the gods, the one of the days. The one whose splendor is hard to bear, the grey one, the one of good color, the abundant one, the wondrous one.",
+          "meaning_ne": "वेगवान र स्वर्णिम, भयानकलाई नष्ट गर्ने, देवताहरूको ध्वजा, दिनहरूसँग सम्बन्धित। जसको तेज सहन कठिन छ, धूसर, राम्रो वर्ण भएका, प्रचुर, अद्भुत।"
         },
         {
           "verse_number": 58,
           "verse_label": "2.57",
           "sanskrit": "राजा रयीणां निषत्तो धूर्षद्रूक्षो ध्रुवो हरिः । धर्मो द्विजन्मा सुतुकः शुशुक्वाञ्जार उक्षितः ॥५७॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The king of riches, the one who is seated, the one who bears the burden, the radiant one, the steadfast one, the tawny one. The law, the twice-born, the one of good strength, the one who has blazed, the one who breathes, the one who is strengthened.",
+          "meaning_ne": "धनहरूका राजा, बस्ने, भार वहन गर्ने, तेजस्वी, स्थिर, पिङ्गल वर्ण भएका। धर्म, द्विज, राम्रो शक्ति भएका, प्रज्वलित भएका, श्वास फेर्ने, बलियो बनाइएका।"
         },
         {
           "verse_number": 59,
           "verse_label": "2.58",
           "sanskrit": "नाद्यः सिष्णुर्दधिः सिंह ऊर्ध्वरोचिरनानतः । शेवः पितूनां स्वाद्माऽऽहावोऽप्सु सिंह इव श्रितः ॥५८॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Not the first, Vishnu, curd, lion, whose light is upward, not bent down. Shiva, of the fathers, the sweet one, the call, in the waters like a lion resorted to.",
+          "meaning_ne": "पहिलो होइन, विष्णु, दही, सिंह, जसको प्रकाश माथितिर छ, तल झरेको होइन। शिव, पितृहरूका, मीठो, आह्वान, पानीमा सिंहजस्तै आश्रित।"
         },
         {
           "verse_number": 60,
           "verse_label": "2.59",
           "sanskrit": "गर्भो वनानाञ्चरथां गर्भो यज्ञः पुरूवसुः । क्षपावान्नृपतिर्मेध्यो विश्वः श्वेतोऽपरीवृतः ॥५९॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The womb of the forests, the chariot, the womb of the sacrifice, the one rich in offerings. The one possessing the night, the lord of people, the fit for sacrifice, the all, the white one, surrounded.",
+          "meaning_ne": "वनहरूको गर्भ, रथ, यज्ञको गर्भ, बहु बलि भएको। रात भएको, प्रजाको स्वामी, यज्ञयोग्य, सबै, सेतो, घेरिएको।"
         },
         {
           "verse_number": 61,
           "verse_label": "2.60",
           "sanskrit": "स्थातां गर्भः शुक्रवर्चास्तस्थिवान् परमे पदे । विद्वान्मर्तागुंश्च देवानां जन्म श्येतः शुचिव्रतः ॥६०॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The womb of the standing ones, bright with seed, the one with bones, in the highest place. The wise one, mortals and the birth of the gods, the white one, pure in vow.",
+          "meaning_ne": "उभिनेहरूको गर्भ, बीजले उज्यालो, हड्डी भएको, सर्वोच्च स्थानमा। ज्ञानी, मर्त्यहरू र देवताहरूको जन्म, सेतो, शुद्ध व्रत भएको।"
         },
         {
           "verse_number": 62,
           "verse_label": "2.61",
           "sanskrit": "ऋतप्रवीतः सुब्रह्मा सविता चित्तिरप्सुषद् । चन्द्रः पुरस्तूर्णितमः स्पन्द्रो देवेषु जागृविः ॥६१॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one led by truth, the good Brahman, the sun, the thought, seated in the waters. The moon, the swiftest one in front, the one moving, wakeful among the gods.",
+          "meaning_ne": "सत्यले लगिएको, असल ब्रह्म, सूर्य, विचार, पानीमा बसेको। चन्द्रमा, अगाडि सबैभन्दा छिटो, चल्ने, देवताहरूमाझ जागा।"
         },
         {
           "verse_number": 63,
           "verse_label": "2.62",
           "sanskrit": "पुर एता सत्यतर ऋतावा देववाहनः । अतन्द्र इन्द्रः ऋतुविच्छोचिष्ठः शुचिदच्छितः ॥६२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one going before, more true, possessing truth, the carrier of the gods. The tireless Indra, the knower of seasons, the brightest, the pure one, the unshaken.",
+          "meaning_ne": "अगाडि जाने, बढी सत्य, सत्य भएको, देवताहरूको वाहक। अथक इन्द्र, ऋतु जान्ने, सबैभन्दा उज्यालो, शुद्ध, अटल।"
         },
         {
           "verse_number": 64,
           "verse_label": "2.63",
           "sanskrit": "हिरण्यकेशः सुप्रीतो वसूनां जनिताऽसुरः । ऋभ्वा सुशर्मा देवावीर्दधद्रत्नानि दाशुषे ॥६३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Golden-haired, well pleased, the begetter of the Vasus, the Asura. The swift one, of good shelter, the lover of the gods, giving treasures to the giver.",
+          "meaning_ne": "सुनौलो कपाल भएको, राम्ररी प्रसन्न, वसुहरूको जन्मदाता, असुर। छिटो, असल आश्रय भएको, देवताहरूको प्रेमी, दिनेलाई धन दिने।"
         },
         {
           "verse_number": 65,
           "verse_label": "2.64",
           "sanskrit": "पूर्वो दधृग्दिवस्पायुः पोता धीरः सहस्रसाः । सुमृळीको देवकामो नवजातो धनञ्जयः ॥६४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The first, the holder, the guardian of heaven, the pota priest, the steady one, the giver of thousands. Of good mercy, the lover of the gods, the newly born, the winner of wealth.",
+          "meaning_ne": "पहिलो, धारण गर्ने, स्वर्गको रक्षक, पोता ऋत्विक, स्थिर, हजारौं दिने। असल दयाको, देवताहरूको प्रेमी, नयाँ जन्मेको, धन जित्ने।"
         },
         {
           "verse_number": 66,
           "verse_label": "2.65",
           "sanskrit": "शश्वत्तमो नीलपृष्ठ ऋष्वो मन्द्रतरोऽग्रियः । स्वर्चिरंशो दारुरस्रिच्छितिपृष्ठो नमोवहन् ॥६५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The most eternal, dark-backed, the great one, the most delightful, the foremost. Of own light, the part, the giver, the earth-backed, bearing homage.",
+          "meaning_ne": "सबैभन्दा शाश्वत, कालो पीठ भएको, महान, सबैभन्दा रमाइलो, अग्रगण्य। आफ्नै प्रकाशको, अंश, दिने, पृथ्वी पीठ भएको, नमस्कार वहन गर्ने।"
         },
         {
           "verse_number": 67,
           "verse_label": "2.66",
           "sanskrit": "पन्यांसस्तरुणः सम्राट् चर्षणीनां विचक्षणः । स्वङ्गः सुवीरः कृष्णाध्वा सुप्रतूर्तिरिळो मही ॥६६॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The most praised, the young, the sovereign, the discerning one of the peoples. Of good limb, of good heroes, whose path is dark, of good swift course, the one of praise, the great.",
+          "meaning_ne": "सबैभन्दा प्रशंसित, जवान, सम्राट, मानिसहरूमाझ विवेकी। असल अंग भएको, असल वीर भएको, कालो मार्ग भएको, असल छिटो गति भएको, प्रशंसाको, महान।"
         },
         {
           "verse_number": 68,
           "verse_label": "2.67",
           "sanskrit": "यविष्ठ्यो दक्षुषवृको वाशीमानवनो घृतम् । ईवानस्ता विश्ववाराश्चित्रभानुरपां नपात् ॥६७॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The youngest, the wolf of skill, the one with the axe, the protector, the ghee. The one who has come, those dear to all, of bright light, the child of the waters.",
+          "meaning_ne": "सबैभन्दा कान्छो, सीपको ब्वाँसो, बन्चरो भएको, रक्षक, घिउ। आएको, सबैलाई प्रिय, उज्यालो प्रकाश भएको, पानीको सन्तान।"
         },
         {
           "verse_number": 69,
           "verse_label": "2.68",
           "sanskrit": "नृचक्षा ऊर्जयञ्च्छीरः सहोजा अद्भुतक्त्रतुः । बहुनामवमोऽभिद्युर्भानुर्मित्रमहो भगः ॥६८॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He whose eyes are men, the strong one, the resolute one, born of might, of wondrous counsel; he of many names, the shining one, the sun, the friend, the great one, Bhaga.",
+          "meaning_ne": "जसका आँखा मानिस हुन्, बलवान्, दृढनिश्चयी, शक्तिबाट जन्मेका, अद्भुत परामर्श भएका; धेरै नाम भएका, चम्किला, सूर्य, मित्र, महान्, भग।"
         },
         {
           "verse_number": 70,
           "verse_label": "2.69",
           "sanskrit": "वृश्चद्वनो रोरुचानः पृथिव्याः पतिराधृषः । दिवः सूनुर्दस्मवर्चा यन्तुरो दुष्टरो जयन् ॥६९॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who cuts down the forests, the radiant one, the lord of the earth, the bold one; the son of heaven, of mighty splendour, the guide, the unassailable, the conqueror.",
+          "meaning_ne": "जसले वन काट्छन्, तेजस्वी, पृथ्वीका स्वामी, साहसी; स्वर्गका पुत्र, ठूलो वैभव भएका, मार्गदर्शक, अजेय, विजयी।"
         },
         {
           "verse_number": 71,
           "verse_label": "2.70",
           "sanskrit": "स्वर्विद्गणश्रीरथिरो नाकः शुभ्रोऽप्तुरः ससः । हिरिशिप्रो विश्वमिन्वो भृगूणां रातिरद्वयन् ॥७०॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The knower of heaven, the lord of hosts and fortune, the one who reaches the sky, the pure one, the one who pervades, the one who is; the golden-tongued, the all-pervading, the delight of the Bhrigus, the one without a second.",
+          "meaning_ne": "स्वर्गका ज्ञाता, समूह र भाग्यका स्वामी, आकाशसम्म पुग्ने, पवित्र, व्याप्त हुने, विद्यमान; सुनौलो जिब्रो भएका, सर्वव्यापी, भृगुहरूका आनन्द, दोस्रो नभएका।"
         },
         {
           "verse_number": 72,
           "verse_label": "2.71",
           "sanskrit": "सुहोता सुरणः सुद्यौर्मन्धाता स्ववसः पुमान् । अश्वदावा श्रेष्ठशोचिर्यजीयान्हर्यतोऽर्णवः ॥७१॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The good sacrificer, the one of good delight, the one of good light, the giver, the one of his own dwelling, the man; the giver of horses, the one of highest radiance, the greatest sacrificer, the eager one, the ocean.",
+          "meaning_ne": "राम्रो यज्ञ गर्ने, राम्रो आनन्द भएका, राम्रो प्रकाश भएका, दिने, आफ्नै निवास भएका, पुरुष; घोडा दिने, सर्वोच्च तेज भएका, महान् यज्ञकर्ता, उत्सुक, समुद्र।"
         },
         {
           "verse_number": 73,
           "verse_label": "2.72",
           "sanskrit": "सुप्रतीकश्चित्रयामः स्वभिष्टिश्चक्षणीरुशन् । बृहत्सूरः पृष्टबन्धुः शचीवान्संयतश्चिकित् ॥७२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Of fair face, of varied course, of good desire, the seer, the shining one; of great strength, the kinsman of the back, the one possessed of power, the restrained one, the thinker.",
+          "meaning_ne": "सुन्दर मुख भएका, विविध मार्ग भएका, राम्रो इच्छा भएका, द्रष्टा, चम्किला; ठूलो शक्ति भएका, पछाडिका नातेदार, शक्ति भएका, संयमित, विचारक।"
         },
         {
           "verse_number": 74,
           "verse_label": "2.73",
           "sanskrit": "विशामीड्योऽहिंस्यमानो वयोधा गिर्वणास्तपुः । वशान्न उग्रोऽद्वयावी त्रिधातुस्तरणिः स्वयुः ॥७३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one to be praised by all, the one who is not harmed, the one who knows the ways, the one praised in song, the one of austerity; the fierce one, not to be turned back, the one of three parts, the one who crosses over, the one of good life.",
+          "meaning_ne": "सबैले प्रशंसा गर्ने, जसलाई हानि हुँदैन, मार्ग जान्ने, गीतमा प्रशंसा गरिने, तपस्या भएका; उग्र, फर्काउन नसकिने, तीन भाग भएका, पार गर्ने, राम्रो जीवन भएका।"
         },
         {
           "verse_number": 75,
           "verse_label": "2.74",
           "sanskrit": "त्रययाय्यश्चर्षणीनां होता वीळुः प्रजापतिः । गुहमानो निर्मथितः सुदानुरिषितो यजन् ॥७४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one to be approached threefold, the sacrificer of the peoples, the strong one, the lord of creatures; the one who hides himself, the one churned forth, the giver of good gifts, the one sent forth, the sacrificer.",
+          "meaning_ne": "तिनfold रूपमा नजिक जाने, जनताका यज्ञकर्ता, बलवान्, प्रजापति; आफूलाई लुकाउने, मथिएर निस्केका, राम्रो उपहार दिने, पठाइएका, यज्ञ गर्ने।"
         },
         {
           "verse_number": 76,
           "verse_label": "2.75",
           "sanskrit": "मेधाकारो विप्रवीरः क्षितीनां वृषभोऽरतिः । वाजिन्तमः कण्वतमो जरिता मित्रियोऽजरः ॥७५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The maker of wisdom, the hero of the wise, the bull of the lands, the one without foe; the most swift, the most like Kanva, the singer, the friendly one, the ageless.",
+          "meaning_ne": "ज्ञान बनाउने, ज्ञानीहरूका वीर, भूमिहरूका वृषभ, शत्रु नभएका; सबैभन्दा वेगवान्, कण्वसँग सबैभन्दा मिल्ने, गाउने, मैत्रीपूर्ण, वृद्ध नहुने।"
         },
         {
           "verse_number": 77,
           "verse_label": "2.76",
           "sanskrit": "रायस्पतिः कूचिदर्थी कृष्णयामो दिविक्षयः । घृतप्रतीकश्चेतिष्ठः पुरुक्षुः सत्वनोऽक्षितः ॥७६॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The lord of wealth, the one who desires something, of dark course, the one whose dwelling is in heaven; of ghee-like form, the one who stands in thought, the one of many breaths, the one who is, the one who is not destroyed.",
+          "meaning_ne": "धनका स्वामी, केही चाहने, कालो मार्ग भएका, स्वर्गमा निवास भएका; घिउजस्तो रूप भएका, विचारमा टिक्ने, धेरै श्वास भएका, विद्यमान, नष्ट नहुने।"
         },
         {
           "verse_number": 78,
           "verse_label": "2.77",
           "sanskrit": "नित्यहोता पूतदक्षः ककुद्मान् क्रव्यवाहनः । दिधिषाय्यो दिद्युतानः सुद्योत्मा दस्युहन्तमः ॥७७॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The eternal sacrificer, of purified discernment, the one with a crest, the carrier of the dead; the one to be sought, the shining one, of good light, the greatest slayer of the demons.",
+          "meaning_ne": "नित्य यज्ञकर्ता, शुद्ध विवेक भएका, शिखर भएका, मृतक बोक्ने; खोजिने, चम्किला, राम्रो प्रकाश भएका, दानवहरूका महान् संहारक।"
         },
         {
           "verse_number": 79,
           "verse_label": "2.78",
           "sanskrit": "पुरुवारः पुरुतमो जर्हृषाणः पुरोहितः । शुचिजिह्वो जर्भुराणो रेजमानस्तनूनपात् ॥७८॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is the foremost of the many, the most excellent, the joyful one, the priest. He whose tongue is pure, the ever-active one, the radiant one, the protector of bodies.",
+          "meaning_ne": "धेरैमध्ये अग्रगामी, सर्वोत्तम, आनन्दित, पुरोहित। जसको जिह्वा पवित्र छ, सदा सक्रिय, दीप्तिमान्, शरीरको रक्षक।"
         },
         {
           "verse_number": 80,
           "verse_label": "2.79",
           "sanskrit": "आदितेयो देवतमो दीर्घतन्तुः पुरन्दरः । दिवियोनिर्दर्शतश्रीर्जरमाणः पुरुप्रियः ॥७९॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The son of Aditi, the most divine, the one of long lineage, the destroyer of cities. He whose origin is in heaven, the giver of glorious fortune, the aging one, dear to many.",
+          "meaning_ne": "अदितिका पुत्र, सर्वाधिक दिव्य, दीर्घ वंश परम्पराका धनी, नगरको विनाशक। जसको उत्पत्ति स्वर्गमा छ, कीर्तिमान् भाग्य दिने, वृद्ध हुने, धेरैलाई प्रिय।"
         },
         {
           "verse_number": 81,
           "verse_label": "2.80",
           "sanskrit": "ज्रयसानः पुरुप्रैषो विश्वतूर्तिः पितुष्पिता । सहसानः सञ्चिकित्वान् दैवोदासः सहोवृधः ॥८०॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The ancient one, the one of many undertakings, the all-pervading, the father of the fathers. The mighty one, the all-knowing, the son of Devadasi, the increaser of strength.",
+          "meaning_ne": "प्राचीन, धेरै कार्य गर्ने, सर्वव्यापी, पिताहरूका पिता। शक्तिशाली, सर्वज्ञ, देवदासीका पुत्र, बल वृद्धि गर्ने।"
         },
         {
           "verse_number": 82,
           "verse_label": "2.81",
           "sanskrit": "शोचिष्केशो धृषद्वर्णः सुजातः पुरुचेतनः । विश्वश्रुष्टिर्विश्ववर्य आयजिष्ठः सदानवः ॥८१॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He whose hair is flame, the bold-colored one, the well-born, the greatly conscious. The all-hearing, the all-excellent, the most worthy of worship, the ever-giving.",
+          "meaning_ne": "जसको केश ज्वाला हो, साहसी वर्ण भएको, सुजन्मा, महान् चेतनायुक्त। सबै सुन्ने, सर्वोत्तम, सर्वाधिक पूजनीय, सदा दिने।"
         },
         {
           "verse_number": 83,
           "verse_label": "2.82",
           "sanskrit": "नेता क्षितीनां दैवीनां विश्वादः पुरुशोभनः । यज्ञवन्युर्वह्नितमो रंसुजिह्वो गुहाहितः ॥८२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The leader of the earthly and divine beings, the all-giver, the greatly beautiful. The one dear to sacrifice, the most bearing of offerings, the one with a pleasing tongue, the dweller in the cave.",
+          "meaning_ne": "पार्थिव र दिव्य प्राणीहरूका नेता, सबै दिने, अत्यन्त सुन्दर। यज्ञलाई प्रिय, सर्वाधिक आहुति धारण गर्ने, प्रिय वाणी भएको, गुफामा निवास गर्ने।"
         },
         {
           "verse_number": 84,
           "verse_label": "2.83",
           "sanskrit": "त्रिषधस्थो विश्वधाया होत्राविद्विश्वदर्शतः । चित्रराधाः सूनृतावान् सद्योजातः परिष्कृतः ॥८३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one established in the three worlds, the all-supporting, the knower of the offering, the all-seeing. The one of varied wealth, the truthful one, the newly born, the well-adorned.",
+          "meaning_ne": "तीन लोकमा स्थित, सबै धारण गर्ने, आहुतिको ज्ञाता, सर्वदर्शी। विविध सम्पत्ति भएको, सत्यवादी, नवजात, सुसज्जित।"
         },
         {
           "verse_number": 85,
           "verse_label": "2.84",
           "sanskrit": "चित्रक्षत्रो वृद्धशोचिर्वनिष्टो ब्रह्मणस्पतिः । बभ्रिः परस्पा उषसामिघानः सासहिः सदृक् ॥८४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one of varied dominion, the one of growing splendor, the one sought after, the lord of sacred speech. The tawny one, the protector of the dawns, the kindler, the mighty one, the one of equal vision.",
+          "meaning_ne": "विविध राज्य भएको, बढ्दो तेज भएको, खोजिएको, पवित्र वाणीका स्वामी। पिङ्गल वर्णको, उषाहरूको रक्षक, प्रज्वलन गर्ने, शक्तिशाली, समदृष्टि भएको।"
         },
         {
           "verse_number": 86,
           "verse_label": "2.85",
           "sanskrit": "वाजी प्रशंस्यो मधुपृक् चिकित्रो नक्ष्यः सुदक्षोऽदृपितो वसिष्ठः । दिव्यो जुषाणो रघुयत्प्रयज्युः दुर्यः सुराधाः प्रयतोऽप्रमृष्यः ॥८५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The swift one, the praiseworthy, the drinker of honey, the wise one, the imperishable, the very skilled, the humble one, the sage Vasishtha. The divine one, the beloved, the swift-moving, the worshipper, the radiant one, the well-endowed, the restrained, the unassailable.",
+          "meaning_ne": "वेगवान्, प्रशंसनीय, मधु पिउने, बुद्धिमान्, अविनाशी, अत्यन्त निपुण, नम्र, वसिष्ठ ऋषि। दिव्य, प्रिय, द्रुतगामी, पूजक, तेजस्वी, सुसम्पन्न, संयमित, अजेय।"
         },
         {
           "verse_number": 87,
           "verse_label": "2.86",
           "sanskrit": "वातोपधूतो महिनादृशेन्यः श्रीणामुदारो धरुणो रयीणाम् । दीद्यद्रुरुक्व्वान्द्रविणस्युरत्यः श्रियंवसानः प्रवपन्यजिष्ठः ॥८६॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one shaken by the wind, the great one, the one worthy of praise, the one of abundant wealth, the generous one, the supporter of riches. The shining one, the far-roaming, the desirer of treasure, the swift one, the one clothed in glory, the one who sows, the most worthy of worship.",
+          "meaning_ne": "वायुद्वारा हल्लिएको, महान्, प्रशंसनीय, प्रचुर सम्पत्ति भएको, उदार, धनको आधार। चम्कने, टाढा विचरण गर्ने, धनको इच्छुक, वेगवान्, कीर्तिले ढाकिएको, बीउ छर्ने, सर्वाधिक पूजनीय।"
         },
         {
           "verse_number": 88,
           "verse_label": "2.87",
           "sanskrit": "वस्यो विदानो दिविजः पनिष्ठो दम्यः परिज्मा सुहवो विरूपः । जामिर्जनानां विषितो वपुष्यः शुक्रेभिरङ्गैरज आततन्वान् ॥८७॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The one who gives dwelling, the heaven-born, the most praiseworthy, the tamed one, the all-pervading, the one easy to invoke, the many-formed. The kinsman of people, the one entered into all, the one dwelling in the body, the one who spreads himself with bright limbs.",
+          "meaning_ne": "निवास दिने, स्वर्गमा जन्मेको, सर्वाधिक प्रशंसनीय, दमित, सर्वव्यापी, सजिलै आह्वान गर्न सकिने, बहुरूपी। मानिसहरूको नातेदार, सबैमा प्रवेश गरेको, शरीरमा निवास गर्ने, उज्यालो अङ्गहरूले आफूलाई फैलाउने।"
         },
         {
           "verse_number": 89,
@@ -657,73 +857,97 @@
           "verse_number": 90,
           "verse_label": "2.89",
           "sanskrit": "जुष्टो मनोता प्रमतिर्विहायाः जेन्यो हविष्कृत् पितुमाञ्छविष्ठः । मतिः सुपित्र्यः सहसीदृशानः शुचिप्रतीको विषुणो मितद्रुः ॥८९॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He is served and honoured, the one who is thought of, the one who is gracious, the one whose forms are many. He is the one who is born, the one who prepares the offering, the one who is full of nourishment, the one who is most strong. He is thought itself, the one with good fathers, the one who is mighty, the one who sees the directions. He is the one with a pure face, the one who is well-disposed, the one who measures his course.",
+          "meaning_ne": "उहाँ सेवा गरिएको र सम्मानित हुनुहुन्छ, जसको चिन्तन गरिन्छ, जो कृपालु हुनुहुन्छ, जसका धेरै रूप छन्। उहाँ जन्मने हुनुहुन्छ, हवि तयार गर्ने हुनुहुन्छ, पोषणले भरिपूर्ण हुनुहुन्छ, सबैभन्दा बलियो हुनुहुन्छ। उहाँ स्वयं विचार हुनुहुन्छ, असल पिताहरू भएको, शक्तिशाली, दिशाहरू देख्ने। उहाँ शुद्ध मुख भएको, सद्भावना भएको, आफ्नो मार्ग नाप्ने हुनुहुन्छ।"
         },
         {
           "verse_number": 91,
           "verse_label": "2.90",
           "sanskrit": "दविद्युतद्वाजपतिर्विजावा विश्वस्य नाभिः सनृजःसुवृक्तिः । तिग्मः सुदंसा हरितस्तमोहा जेता जनानां ततुरिर्वनर्गुः ॥९०॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He is the flashing one, the lord of the sacrifice, the one who is victorious, the navel of the universe, the one who is well-praised by the gods. He is sharp, the one of good deeds, the one who removes darkness, the conqueror, the one who crosses over, the one who is praised among people.",
+          "meaning_ne": "उहाँ चम्कने हुनुहुन्छ, यज्ञका स्वामी, विजयी, ब्रह्माण्डको नाभि, देवताहरूद्वारा राम्ररी प्रशंसित। उहाँ तीक्ष्ण हुनुहुन्छ, असल कर्म गर्ने, अन्धकार हटाउने, विजेता, पार गर्ने, मानिसहरूमाझ प्रशंसित।"
         },
         {
           "verse_number": 92,
           "verse_label": "2.91",
           "sanskrit": "प्रेष्ठो धनर्चः सुषखो धियन्धिः मन्युःपयस्वान्महिषः समानः । सूर्यो घृणीवान् रथयुर्घृतश्रीः भ्राता शिमीवान्भुवनस्य गर्भः ॥९१॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He is the dearest, the one who delights in wealth, the one with good companions, the one who thinks of the thoughtful. He is ardour, the one full of milk, the great one, the equal one. He is the sun, the one who is compassionate, the one who yokes the chariot, the one whose splendour is ghee. He is the brother, the one who is swift, the womb of the world.",
+          "meaning_ne": "उहाँ सबैभन्दा प्रिय हुनुहुन्छ, धनमा रमाउने, असल साथी भएको, विचारशीलको चिन्तन गर्ने। उहाँ उत्साह हुनुहुन्छ, दूधले भरिपूर्ण, महान, समान। उहाँ सूर्य हुनुहुन्छ, करुणामय, रथ जोत्ने, जसको वैभव घ्यू हो। उहाँ भाइ हुनुहुन्छ, द्रुतगामी, संसारको गर्भ।"
         },
         {
           "verse_number": 93,
           "verse_label": "2.92",
           "sanskrit": "सहस्ररेता नृषदप्रयुच्छन् वेनो वपवान्सुषुमञ्छिशानः । मधुप्रतीकः स्वयशाः सहीयान् नव्यो मुहुर्गीः सुभगो रभस्वान् ॥९२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He has a thousand seeds, the one who sits among people and drives them on, the one who is radiant, the one who has form, the one who is well-born, the one who sharpens. He has a sweet face, his own glory, the one who is mighty, the new one, the one praised again and again, the fortunate one, the one who is forceful.",
+          "meaning_ne": "उहाँका हजार बीज छन्, मानिसहरूमाझ बस्ने र उनीहरूलाई अघि बढाउने, तेजस्वी, रूप भएको, असल वंशमा जन्मेको, तिखार्ने। उहाँ मधुर मुख भएको, आफ्नै कीर्ति भएको, शक्तिशाली, नयाँ, बारम्बार प्रशंसित, भाग्यशाली, बलप्रवाह भएको हुनुहुन्छ।"
         },
         {
           "verse_number": 94,
           "verse_label": "2.93",
           "sanskrit": "यज्ञस्य केतुः सुमनस्यमानः देवः श्रवस्यो वयुनानि विद्वान् । दिवस्पृथिव्योररतिर्हविर्वाट् विष्णू रथः सुष्टुत ऋञ्जसानः ॥९३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He is the banner of the sacrifice, the one who is well-minded, the god who is worthy of praise, the one who knows the ordinances. He is the delight of heaven and earth, the carrier of the offering, Vishnu, the chariot, the one well-praised, the one who moves straight.",
+          "meaning_ne": "उहाँ यज्ञको ध्वजा हुनुहुन्छ, सुविचार भएको, प्रशंसायोग्य देवता, विधानहरू जान्ने। उहाँ स्वर्ग र पृथ्वीको आनन्द, हवि बोक्ने, विष्णु, रथ, राम्ररी प्रशंसित, सीधा गति गर्ने हुनुहुन्छ।"
         },
         {
           "verse_number": 95,
           "verse_label": "2.94",
           "sanskrit": "विश्वस्य केतुश्च्यवनः सहस्यो हिरण्यरूपः प्रमहाः सुजम्भः । रुशद्वसानः कृपनीळ ऋन्धन् कृत्व्यो घृतान्नः पुरुधप्रतीकः ॥९४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He is the banner of the universe, the one who moves, the one who is mighty, the one of golden form, the greatly great one, the one of good jaws. He is the one who shines with wealth, the one who is compassionate, the one who holds back, the one who is to be made, the one whose food is ghee, the one of many forms.",
+          "meaning_ne": "उहाँ ब्रह्माण्डको ध्वजा हुनुहुन्छ, चल्ने, शक्तिशाली, स्वर्ण रूप भएको, अत्यन्त महान, असल बङ्गारा भएको। उहाँ धनले चम्कने, करुणामय, रोक्ने, बनाइनु पर्ने, जसको भोजन घ्यू हो, धेरै रूप भएको हुनुहुन्छ।"
         },
         {
           "verse_number": 96,
           "verse_label": "2.95",
           "sanskrit": "सहस्रमुष्कः सुशमी त्रिमूर्धा मन्द्रः सहस्वानिषयन्तरुत्रः । तृषुच्युतश्चन्द्ररथोभुरण्युः धासिः सुवेदः समिधा समिद्धः ॥९५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He has a thousand testicles, the one of good peace, the one with three heads, the one who is pleasant, the one who is mighty, the one who is the remover of what is not to be dwelt in. He is the one who drops what is to be dropped, the one whose chariot is the moon, the one who is abundant, the one who is the giver, the one who is well-known, the one who is kindled with fuel.",
+          "meaning_ne": "उहाँका हजार अण्डकोष छन्, असल शान्ति भएको, तीन शिर भएको, प्रिय, शक्तिशाली, नबस्नु पर्ने कुरा हटाउने। उहाँ छोड्नु पर्ने कुरा छोड्ने, जसको रथ चन्द्रमा हो, प्रचुर, दिने, राम्ररी जानिएको, इन्धनले प्रज्वलित हुनुहुन्छ।"
         },
         {
           "verse_number": 97,
           "verse_label": "2.96",
           "sanskrit": "हिरण्यवर्णः शमिता सुदत्रः यज्ञस्य नेता सुधितः सुशोकः । कविप्रशस्तः प्रथमोऽमृतानां सहस्रशृङ्गो रयिविद्रयीणाम् ॥९६॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He is of golden colour, the one who pacifies, the one of good gifts, the leader of the sacrifice, the one who is well-established, the one of good sorrow. He is praised by the poets, the first of the immortals, the one with a thousand horns, the one who finds wealth for the wealthy.",
+          "meaning_ne": "उहाँ स्वर्ण वर्णका हुनुहुन्छ, शान्त गराउने, असल उपहार दिने, यज्ञको नेता, राम्ररी स्थापित, असल शोक भएको। उहाँ कविहरूद्वारा प्रशंसित, अमरहरूमध्ये प्रथम, हजार सिङ भएको, धनवान्हरूका लागि धन खोज्ने हुनुहुन्छ।"
         },
         {
           "verse_number": 98,
           "verse_label": "2.97",
           "sanskrit": "ब्रध्नो हृदिस्पृक् प्रदिवोदिविस्पृक् विभ्वा सुबन्धुः सुयजो जरद्विट् । अपाकचक्षा मधुहस्त्य इद्धो धर्मस्त्रिपस्त्यो द्रविणा प्रतिव्यः ॥९७॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He is the great one, the one who touches the heart, the one who touches day after day, the one who is pervasive, the one of good kin, the one who is well sacrificed to, the one who consumes the old. He is the one whose eye is not turned away, the one with a sweet hand, the one who is kindled, the one who is dharma, the one who is threefold, the one who is wealth, the one who is to be turned toward.",
+          "meaning_ne": "उहाँ महान हुनुहुन्छ, हृदय छुने, दिनदिनै छुने, व्यापक, असल कुटुम्ब भएको, राम्ररी यज्ञ गरिएको, पुरानो भक्षण गर्ने। उहाँको आँखा फर्काइएको छैन, मधुर हात भएको, प्रज्वलित, धर्म, त्रिविध, धन, अभिमुख हुनु पर्ने हुनुहुन्छ।"
         },
         {
           "verse_number": 99,
           "verse_label": "2.98",
           "sanskrit": "पुरुष्टुतः कृष्णपविः सुशिप्रः पिशङ्गरूपः पुरुनिष्ठ एकः । हिरण्यदन्तः सुमखः सुहव्यो दस्मस्तपिष्ठः सुसमिद्ध इर्यः ॥९८॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He is praised by many, the one whose wheel is dark, the one of good reins, the one of tawny form, the one who is the one established in many. He has golden teeth, the one of good face, the one worthy of good offerings, the one who is skilled, the one who is most heated, the one who is well kindled, the one who is the leader.",
+          "meaning_ne": "उहाँ धेरैद्वारा प्रशंसित हुनुहुन्छ, जसको चक्र कालो छ, असल लगाम भएको, पिङ्गल रूप भएको, धेरैमा स्थित एक। उहाँका सुनौला दाँत छन्, असल मुख भएको, असल हविका योग्य, निपुण, सबैभन्दा तप्त, राम्ररी प्रज्वलित, नेता हुनुहुन्छ।"
         },
         {
           "verse_number": 100,
           "verse_label": "2.99",
           "sanskrit": "सुद्युत् सुयज्ञः सुमना सुरत्नः सुश्रीः सुसंसत् सुरथः सुसन्दृक् । तन्वा सुजातो वसुभिः सुजातः सुदृक् सुदेवः सुभरः सुबर्हिः ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who shines well, who sacrifices well, who is kind-hearted, who possesses good jewels, who is good fortune, who has good assemblies, who has a good chariot, who is good to behold. He who is well-born through the body, who is well-born with the Vasus, who has good sight, who is a good god, who is well-sustained, who has a good sacrificial grass seat.",
+          "meaning_ne": "जो राम्ररी चम्कनुहुन्छ, जो राम्ररी यज्ञ गर्नुहुन्छ, जो शुभ मन भएको हुनुहुन्छ, जो राम्रा रत्न भएको हुनुहुन्छ, जो शुभ श्री हुनुहुन्छ, जो राम्रा सभा भएको हुनुहुन्छ, जो राम्रो रथ भएको हुनुहुन्छ, जो हेर्नमा शुभ हुनुहुन्छ। जो शरीरबाट राम्ररी जन्मेको हुनुहुन्छ, जो वसुहरूसँग राम्ररी जन्मेको हुनुहुन्छ, जो राम्रो दृष्टि भएको हुनुहुन्छ, जो शुभ देवता हुनुहुन्छ, जो राम्ररी धारण गरिएको हुनुहुन्छ, जो राम्रो यज्ञ-घाँसको आसन भएको हुनुहुन्छ।"
         },
         {
           "verse_number": 101,
           "verse_label": "2.100",
           "sanskrit": "ऊर्जोनपाद्रयिपतिः सुविदत्र आपिः अक्रोऽजिरो गृहपतिः पुरुवारपुष्टिः । विद्युद्रथः सुसनिता चतुरक्ष इष्टिः दीद्यान इन्दुरुरुकृद्धृतकेश आशुः ॥१००॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "He who is the strength, the protector of the one without feet, the lord of the wealthy, who is well-known, who is a friend, who is not crooked, who is swift, who is the lord of the house, who has abundant wealth and nourishment. He whose chariot is lightning, who is a good giver, who has four eyes, who is the sacrifice, who shines, who is the drop, who does great deeds, who has fixed hair, who is swift.",
+          "meaning_ne": "जो शक्ति हुनुहुन्छ, जो पैताला नभएकोको रक्षक हुनुहुन्छ, जो धनवान्हरूको स्वामी हुनुहुन्छ, जो राम्ररी ज्ञात हुनुहुन्छ, जो मित्र हुनुहुन्छ, जो कुटिल हुनुहुन्न, जो छिटो हुनुहुन्छ, जो घरको स्वामी हुनुहुन्छ, जो प्रचुर धन र पोषण भएको हुनुहुन्छ। जसको रथ बिजुली हो, जो राम्रो दाता हुनुहुन्छ, जो चार आँखा भएको हुनुहुन्छ, जो यज्ञ हुनुहुन्छ, जो चम्कनुहुन्छ, जो थोपा हुनुहुन्छ, जो ठूला काम गर्नुहुन्छ, जो स्थिर कपाल भएको हुनुहुन्छ, जो छिटो हुनुहुन्छ।"
         }
       ]
     },
@@ -736,56 +960,65 @@
           "verse_number": 1,
           "verse_label": "3.1",
           "sanskrit": "नाम्नां सहस्रजापेन प्रीतः श्रीहव्यवाहनः । चतुर्णां पुरुषार्थानां दाता भवतु मे प्रभुः ॥१॥",
-          "meaning_en": "By my uttering of the 1000 names of God Havyavahana (Agni), let Him be pleased and be the provider of the four Purusharthas (Dharma, Artha, Kama and Moksha), to me. (Can be considered as phalashruti.)",
-          "audio_file": null
+          "meaning_en": "Pleased by the repetition of the thousand names, may the Lord Shri Havya-vahana, the carrier of the offering, become the giver to me of the four goals of human life.",
+          "audio_file": null,
+          "meaning_ne": "हजार नामको जपबाट प्रसन्न भई, हव्यवाहन अर्थात् हवनको भार वहन गर्ने श्री भगवान्, मलाई पुरुषार्थका चारै लक्ष्य दिने दाता बन्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "3.2",
           "sanskrit": "नात्र नाम्नां पौनरुक्त्यं न चकारादिपूरणम् । श्लोकानां शतकेनैव सहस्रं ग्रथितं त्विदम् ॥२॥",
-          "meaning_en": "There is no repetition of names and no fillers like 'cha'. These 1000 names have been made out of the 100 verses.",
-          "audio_file": null
+          "meaning_en": "Here there is no repetition of names, nor filling up with the syllable ca and the like. This thousand is woven together by a hundred verses alone.",
+          "audio_file": null,
+          "meaning_ne": "यहाँ नामहरूको पुनरावृत्ति छैन, न त 'च' आदि अक्षरले पूर्ति गरिएको छ। यो हजार नाम एक सय श्लोकबाट मात्र गाँसिएको छ।"
         },
         {
           "verse_number": 3,
           "verse_label": "3.3",
           "sanskrit": "श्लोकाश्चतुरशीतिः स्युरादितस्ता अनुष्टुभः । ततः पञ्चदश त्रिष्टुबिन्द्रवज्रोपजातिभिः ॥३॥",
-          "meaning_en": "The first 84 verses are in Anushtup chhandas. The next 15 verses are in Trishtup, Indravajra and Upajati metres.",
-          "audio_file": null
+          "meaning_en": "Eighty-four verses from the beginning are of the Anushtubh metre. Then fifteen are of the Trishtubh, Indravajra and Upajati metres.",
+          "audio_file": null,
+          "meaning_ne": "सुरुदेखि चौरासी श्लोक अनुष्टुभ् छन्दका हुन्। त्यसपछि पन्ध्र श्लोक त्रिष्टुभ्, इन्द्रवज्रा र उपजाति छन्दका हुन्।"
         },
         {
           "verse_number": 4,
           "verse_label": "3.4",
           "sanskrit": "एकान्त्या शक्करी साहि वसन्ततिलका मता । सार्धैकादशकैः श्लोकैर्नाम्नामष्टोत्तरं शतम् ॥४॥",
-          "meaning_en": "This verse also relates to the metre in the first line. In the second line: with 10-1/2 verses, it makes out 108 names.",
-          "audio_file": null
+          "meaning_en": "One is in the Ekanti metre, the Shakvari is declared, and the Vasantatilaka is held. By eleven and a half verses, the names number one hundred and eight.",
+          "audio_file": null,
+          "meaning_ne": "एक श्लोक एकान्ती छन्दमा छ, शक्वरी छन्द भनिएको छ, र वसन्ततिलका छन्द मानिएको छ। साढे एघार श्लोकबाट नामहरू एक सय आठ हुन्छन्।"
         },
         {
           "verse_number": 5,
           "verse_label": "3.5",
           "sanskrit": "सङ्गृहीतानि वेदाब्धेरग्नेरेव महीयसः । ओङ्कारमादौ नामानि चतुर्थ्यन्तानि तत्ततः ॥५॥",
-          "meaning_en": "The names of the Great (Agni) have been taken from the ocean of the Vedas. (For the purpose of the namavali) 'Om' is to be added before each name ending in the chaturthi vibhakti.",
-          "audio_file": null
+          "meaning_en": "These have been gathered from the ocean of the Vedas, from Agni himself, the greatly exalted. At the beginning the syllable Om, then the names in the fourth case-ending, and thereafter.",
+          "audio_file": null,
+          "meaning_ne": "यी नामहरू वेदरूपी समुद्रबाट, अत्यन्त महिमान्वित अग्निबाटै संग्रह गरिएका हुन्। सुरुमा ओङ्कार, त्यसपछि चतुर्थी विभक्त्यन्त नामहरू, र त्यसपछि।"
         },
         {
           "verse_number": 6,
           "verse_label": "3.6",
           "sanskrit": "नमोऽन्तानि प्रयोज्यानि विनियोगे मनीषिभिः । वैदिकत्त्वाच्च सर्वेषां नाम्नामन्ते प्रदर्शितम् ॥६॥",
-          "meaning_en": "And 'namah' is to be added at the end, as applied by scholars, followed by a danda.",
-          "audio_file": null
+          "meaning_en": "Ending with namah, they are to be applied by the wise in the ritual application. Because of their Vedic nature, the end of all the names has been shown.",
+          "audio_file": null,
+          "meaning_ne": "नमःले अन्त हुने यी नामहरू विद्वान्हरूले विनियोगमा प्रयोग गर्नुपर्छ। वैदिक स्वरूप भएकाले सबै नामहरूको अन्त देखाइएको छ।"
         },
         {
           "verse_number": 7,
           "verse_label": "3.7",
           "sanskrit": "सौकर्याय हि सर्वेषां चतुर्थ्यन्तं मुदे मया । नाम्नां विशेषज्ञानार्थं मन्त्राङ्कश्च प्रदर्शितः ॥७॥",
-          "meaning_en": "For the convenience of all, the names ending in the chaturthi vibhakti have been given, and for the purpose of specific information the number of the mantra has been shown.",
-          "audio_file": null
+          "meaning_en": "For the ease of all, the fourth case-ending has been given by me for joy. For the sake of special knowledge of the names, the mantra number has also been shown.",
+          "audio_file": null,
+          "meaning_ne": "सबैको सुविधाका लागि मैले आनन्दका निम्ति चतुर्थी विभक्त्यन्त रूप दिएको छु। नामहरूको विशेष ज्ञानका लागि मन्त्रको अङ्क पनि देखाइएको छ।"
         },
         {
           "verse_number": 8,
           "verse_label": "इति",
           "sanskrit": "॥ इत्यग्निसहस्रनामस्तोत्रं सम्पूर्णम् ॥ ॥ इति श्रीगोकर्णाभिजनस्य दीक्षितदामोदरसूनोः साम्बदीक्षितस्य कृतौ अग्निसहस्रनामस्तोत्रम् ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus the Agni Sahasranama Stotram is complete. Thus the Agni Sahasranama Stotram in the work of Shambhu Dikshita, son of Dikshita Damodara, of the Gokarna lineage.",
+          "meaning_ne": "यसरी अग्निसहस्रनाम स्तोत्र सम्पूर्ण भयो। यसरी गोकर्णका कुलमा जन्मेका दीक्षित दामोदरका छोरा साम्ब दीक्षितको कृतिमा अग्निसहस्रनाम स्तोत्र।"
         }
       ]
     }
