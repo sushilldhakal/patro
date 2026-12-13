@@ -340,7 +340,8 @@ export function AakashGocharSky({
   const [gyroPrompt, setGyroPrompt] = useState(false);
   const sensorMode = gyroMode || arMode;
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
-  const deviceOrientation = useDeviceOrientation(sensorMode);
+  // Live during the prompt too: the handover below waits on a tilt reading.
+  const deviceOrientation = useDeviceOrientation(sensorMode || gyroPrompt);
   const gyroPromptTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(gyroPromptTimer.current), []);
 
@@ -397,8 +398,9 @@ export function AakashGocharSky({
    */
   useEffect(() => {
     if (!gyroPrompt) return;
-    const { pitchDeg, headingDeg } = deviceOrientation;
-    if (pitchDeg == null || headingDeg == null) return;
+    // Tilt alone decides; the compass heading can arrive a beat later.
+    const { pitchDeg } = deviceOrientation;
+    if (pitchDeg == null) return;
     if (pitchDeg < UPRIGHT_MIN_PITCH_DEG) return;
     clearTimeout(gyroPromptTimer.current);
     setGyroPrompt(false);

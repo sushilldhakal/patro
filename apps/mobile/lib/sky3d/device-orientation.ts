@@ -172,6 +172,9 @@ export function useDeviceOrientation(active: boolean): DeviceOrientation {
     return () => {
       scope.close();
       latest.current = { headingDeg: null, pitchDeg: null };
+      // A stale reading from the last session must not count as the phone's posture now.
+      setHeadingDeg(null);
+      setPitchDeg(null);
       setAvailable(false);
     };
   }, [live]);
