@@ -3,6 +3,7 @@
   "compilerOptions": {
     "strict": true,
     "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
     "jsx": "react-jsx",
     // The phone app: libraries and our own files resolve to their native halves (".ios" first; Android-only files are
     // checked too, they are listed by the include). `.web` files get their own check in tsconfig.web.json.

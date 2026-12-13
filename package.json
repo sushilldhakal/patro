@@ -20,7 +20,8 @@
     "check:classes": "node scripts/check-shared-classes.mjs",
     "check:copy": "node scripts/check-inline-copy.mjs",
     "check:duplicates": "node scripts/check-duplicate-components.mjs",
-    "check:no-any": "node scripts/check-no-any.mjs"
+    "check:no-any": "node scripts/check-no-any.mjs",
+    "check:dead-code": "knip --include files,exports,types,unresolved"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",

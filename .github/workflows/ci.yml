@@ -28,6 +28,7 @@ jobs:
       - run: npm run check:copy
       - run: npm run check:duplicates
       - run: npm run check:no-any
+      - run: npm run check:dead-code
 
   rust:
     # The Rust server (apps/rust): formatting, clippy with warnings denied, and every crate's

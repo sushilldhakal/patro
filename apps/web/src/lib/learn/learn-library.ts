@@ -69,9 +69,9 @@ export const LEARN_ICONS: Record<LearnIconKey, LucideIcon> = {
 };
 
 export type LibraryTopic = DomainTopic<LucideIcon>;
-export type LibrarySection = DomainSection<LucideIcon>;
+type LibrarySection = DomainSection<LucideIcon>;
 
-export const LEARN_SECTIONS: LibrarySection[] = DOMAIN_SECTIONS.map((s) => ({
+const LEARN_SECTIONS: LibrarySection[] = DOMAIN_SECTIONS.map((s) => ({
   ...s,
   icon: LEARN_ICONS[s.icon],
 }));

@@ -12,7 +12,6 @@
     "apps/web": {
       "entry": [
         "src/entry-client.tsx",
-        "src/entry-server.tsx",
         "worker/**/*.{ts,tsx,js,mjs}",
         "scripts/**/*.{ts,mts,mjs,js}",
         "src/lib/sky3d/timer-clock.ts"
@@ -28,7 +27,6 @@
         "widgets/**/*.{ts,tsx}",
         "plugins/**/*.{js,ts}",
         "scripts/**/*.{js,mjs,ts}",
-        "app.config.js",
         "{components,lib,hooks,widgets}/**/*.{web,native,ios,android}.{ts,tsx}"
       ],
       "project": [
