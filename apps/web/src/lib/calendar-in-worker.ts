@@ -18,7 +18,9 @@ export function calendarInWorker(
   },
 ): LocalCalendar {
   let worker: Worker | null = null;
-  let broken = typeof Worker === "undefined";
+  // Headless Chromium (the server's /og-image screenshots) runs on virtual time that never waits for a
+  // worker, so the captured card stayed blank: answer on the page's thread there.
+  let broken = typeof Worker === "undefined" || /HeadlessChrome/.test(globalThis.navigator?.userAgent ?? "");
   let nextId = 0;
   const pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
 
