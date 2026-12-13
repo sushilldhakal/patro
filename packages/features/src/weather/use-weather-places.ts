@@ -44,21 +44,24 @@ const KATHMANDU: WeatherPlace = { id: KATHMANDU_ID, ...DEFAULT_PANCHANGA_LOCATIO
  */
 export function isKathmandu(p: WeatherPlace): boolean {
   if (p.id === KATHMANDU_ID || p.params.city_id === DEFAULT_PANCHANGA_LOCATION.params.city_id) return true;
+  if (p.params.city_id != null) return false; // another city
   const { lat, lon } = p.params;
-  // ~10 km round the city centre (27.7172 N, 85.3240 E).
-  return lat != null && lon != null && Math.abs(lat - 27.7172) < 0.1 && Math.abs(lon - 85.324) < 0.1;
+  /* Within ~2 km of the centre (27.7172 N, 85.3240 E): takes the Nepal list's Kathmandu (27.7, 85.3167,
+     1.9 km off) but never Lalitpur (27.6833, 85.3333) or Kirtipur, which are their own places. */
+  return lat != null && lon != null && Math.abs(lat - 27.7172) < 0.02 && Math.abs(lon - 85.324) < 0.01;
 }
 
 /**
- * The same place under another id: one city id, or coordinates within ~5 km (a city from search and the
+ * The same place under another id: one city id, or coordinates within ~1 km (a city from search and the
  * same town from the Nepal list, or GPS, differ by a few hundred metres and carry different ids).
+ * Two different city ids are never the same place, and neighbouring towns (Lalitpur, Kathmandu) stay apart.
  */
 export function samePlace(a: LocationParams, b: LocationParams): boolean {
-  if (a.city_id != null && a.city_id === b.city_id) return true;
+  if (a.city_id != null && b.city_id != null) return a.city_id === b.city_id;
   // Kathmandu is stored by city id only, the Nepal list's Kathmandu by coordinates only.
   if (isKathmandu({ id: "", label: "", params: a }) && isKathmandu({ id: "", label: "", params: b })) return true;
   return a.lat != null && a.lon != null && b.lat != null && b.lon != null &&
-    Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.05;
+    Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.01;
 }
 
 export function placeId(params: LocationParams): string {

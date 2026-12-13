@@ -165,3 +165,16 @@ test("saved places: one place saved under two ids shows once (the primary kept)"
   assert.ok(!samePlace({ lat: 27.43, lon: 85.03 }, { lat: 28.21, lon: 83.99 }));
   assert.ok(samePlace({ city_id: 1283240 }, { lat: 27.7172, lon: 85.324 })); // Kathmandu by id vs by coordinates
 });
+
+test("saved places: Lalitpur next to Kathmandu is its own place (kept, removable, not merged)", async () => {
+  const { parseSavedPlaces, samePlace, isKathmandu } = await import("../src/weather/use-weather-places");
+  const lalitpur = { id: "geo:27.68,85.33", label: "Lalitpur, NP", params: { lat: 27.6833, lon: 85.3333 } };
+  const nepalListKathmandu = { lat: 27.7, lon: 85.3167 };
+  const saved = parseSavedPlaces(JSON.stringify({ places: [{ id: "city:1283240", label: "Kathmandu, NP", params: { city_id: 1283240 } }, lalitpur] }));
+  assert.deepEqual(saved.places.map((p) => p.label), ["Kathmandu, NP", "Lalitpur, NP"]);
+  assert.ok(!isKathmandu(lalitpur)); // so it can be deleted
+  assert.ok(!samePlace(lalitpur.params, nepalListKathmandu));
+  assert.ok(!samePlace(lalitpur.params, { city_id: 1283240 }));
+  assert.ok(samePlace({ city_id: 1283240 }, nepalListKathmandu));
+  assert.ok(!samePlace({ city_id: 1, lat: 27.7, lon: 85.3 }, { city_id: 2, lat: 27.7, lon: 85.3 }));
+});
