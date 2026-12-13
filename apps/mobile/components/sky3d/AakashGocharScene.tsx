@@ -43,7 +43,6 @@ import {
 import {
   altAzToVec3,
   eclipticToAltAz,
-  equatorialToAltAz,
   lstDeg,
   obliquity,
   type Observer,
@@ -944,8 +943,6 @@ function GrahaBody({
 
 const TRAIL_DAYS = 45;
 const TRAIL_STEPS = 90;
-/** Points along the ecliptic great circle in the horizon view. */
-const ecliptic_STEPS = 180;
 
 /**
  * Angles are compared at this resolution before the zodiac band is re-projected
@@ -1864,8 +1861,6 @@ export function AakashGocharScene({
   /** Earth centre → Sun, and where that ray lands on the globe. */
   const sunRay = useMemo(() => makeDynamicLine(2, illustration.amber70, 0.75), []);
 
-  /** The celestial equator — the reference the ecliptic is visibly tilted against. */
-  const equatorLine = useMemo(() => makeDynamicLine(ecliptic_STEPS + 1, illustration.sky63, 0.45), []);
 
   /**
    * Almucantars and verticals, one tier per zoom band — and each tier is built
@@ -3484,17 +3479,6 @@ export function AakashGocharScene({
             true;
         }
       }
-
-      if (horizon && (toggles.rashiBelt || toggles.nakshatraBelt)) {
-        for (let i = 0; i <= ecliptic_STEPS; i += 1) {
-          // Declination 0 all the way round — the celestial equator, which the
-          // ecliptic crosses at the two equinoxes and nowhere else. On the
-          // globe this is drawn on the sphere itself instead.
-          const eq = equatorialToAltAz({ ra: (i / ecliptic_STEPS) * 360, dec: 0 }, lst, observer.lat);
-          setPoint(equatorLine, i, altAzToVec3(eq.alt, eq.az, DOME * 0.997));
-        }
-        flushLine(equatorLine);
-      }
     }
 
     /* ── the curated deep-sky photographs, क्षितिज-only and always on. Scaled off
@@ -4228,7 +4212,6 @@ export function AakashGocharScene({
     // The tilt is only drawn where the Earth is: the globe view.
     tiltMarks.eclipticAxis.visible = globe && toggles.tilt;
     tiltMarks.arc.visible = globe && toggles.tilt;
-    equatorLine.visible = horizon && !globe && (toggles.rashiBelt || toggles.nakshatraBelt);
     const gridOn = horizon && !globe && toggles.grid;
     grid.group.visible = gridOn;
     /* Version-guarded inside, so this is a no-op after the first frame. */
@@ -5028,7 +5011,6 @@ export function AakashGocharScene({
       {skyLines.map(({ object }, i) => (
         <primitive key={`band-${i}`} object={object} />
       ))}
-      <primitive object={equatorLine} />
 
       {/* The नक्षत्र star groups, and the figures joining them. */}
       <primitive object={starField.lines} />
