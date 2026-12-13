@@ -4891,6 +4891,8 @@
     "location_title": "Location",
     "location_note": "Forecast for {{place}}, the nearest city to your location. Conditions where you are may differ slightly.",
     "current_location": "Your location",
+    "edit_place": "Edit place",
+    "place_name": "Place name",
     "location_note_gps": "Forecast for {{place}}, the nearest city to your device's GPS position. Tap the place name above to choose another.",
     "add_place": "Add place",
     "places_title": "Weather places",

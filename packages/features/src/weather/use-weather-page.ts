@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { LocateDevice } from "../panchanga/use-location-selector";
 import {
   HERE_ID,
+  KATHMANDU_ID,
   useWeatherPlaces,
   type WeatherPlace,
   type WeatherPlacesStorage,
@@ -113,6 +114,8 @@ export type WeatherPage = {
       name: string;
       primary: boolean;
       here: boolean;
+      /** False for "here" and the pinned Kathmandu: no remove / delete swipe. */
+      removable: boolean;
       /** The place as the app's location (label + params), for a list that picks the app's place. */
       location: PanchangaLocation;
       /** For the places list; null until that place's forecast has loaded (only while the list is open). */
@@ -316,7 +319,8 @@ export function useWeatherPage({
       d?.location.name === "Nearby location" ? undefined : d?.location.name;
     return gpsOn
       ? displayLocationLabel(
-          { label: serverName ?? "", params: place.params },
+          // The stored nearest-city name first, then the forecast's.
+          { label: place.label || (serverName ?? ""), params: place.params },
           serverName,
           lang,
         ) || t("weather.current_location")
@@ -484,6 +488,7 @@ export function useWeatherPage({
             : nameOf(p),
         primary: p.id === places.primaryId,
         here: p.id === HERE_ID,
+        removable: p.id !== HERE_ID && p.id !== KATHMANDU_ID,
         location: {
           // GPS "here" has no label of its own: the server's nearest city names it.
           label: p.label || (pageQueries[i]!.data?.location.name ?? ""),

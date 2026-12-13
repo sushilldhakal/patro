@@ -582,7 +582,7 @@ function PlaceCard({
                 <Star className="size-5 text-secondary dark:text-primary" />
               </button>
             )}
-            {p.here ? null : (
+            {!p.removable ? null : (
               <button
                 type="button"
                 aria-label={`${copy.remove}: ${p.name}`}

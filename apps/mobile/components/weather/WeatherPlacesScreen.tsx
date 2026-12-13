@@ -198,18 +198,20 @@ function EditPlaceSheet({ page, id, onClose }: { page: WeatherPage; id: string |
       </Text>
       <Input value={name} onChange={setName} onSubmit={save} className={accountClasses.input} />
       <View className={cn("flex-row", wc.dialogActions)}>
-        <PressScale
-          accessibilityRole="button"
-          onPress={() => {
-            if (place) places.remove(place.id);
-            onClose();
-          }}
-          className={wc.chip}
-        >
-          <Text className={wc.chipText} style={nepaliTextStyle()}>
-            {copy.remove}
-          </Text>
-        </PressScale>
+        {place?.removable ? (
+          <PressScale
+            accessibilityRole="button"
+            onPress={() => {
+              places.remove(place.id);
+              onClose();
+            }}
+            className={wc.chip}
+          >
+            <Text className={wc.chipText} style={nepaliTextStyle()}>
+              {copy.remove}
+            </Text>
+          </PressScale>
+        ) : null}
         {place && !place.primary ? (
           <PressScale
             accessibilityRole="button"
@@ -304,7 +306,7 @@ function PlaceCard({
                   <UiIcon name="star" size={22} />
                 </Pressable>
               )}
-              {p.here ? null : (
+              {p.removable ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`${copy.remove}: ${p.name}`}
@@ -314,7 +316,7 @@ function PlaceCard({
                 >
                   <UiIcon name="x" size={22} />
                 </Pressable>
-              )}
+              ) : null}
             </View>
           ) : (
             <Text className={wc.placeCardTemp}>{s?.temperature ?? "–"}</Text>
@@ -339,8 +341,8 @@ function PlaceCard({
   );
   return (
     <Animated.View layout={LinearTransition.duration(200)}>
-      {/* Swipe left for edit and the bin, or all the way across to remove; "here" can't be removed. */}
-      {p.here || places.editing ? (
+      {/* Swipe left for edit and the bin, or all the way across to remove; "here" and Kathmandu can't be removed. */}
+      {!p.removable || places.editing ? (
         card
       ) : (
         <SwipeableRow

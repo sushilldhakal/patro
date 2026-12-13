@@ -6898,6 +6898,8 @@ export const strings = {
   "weather.location_title": { ne: "स्थान", en: "Location" },
   "weather.location_note": { ne: "{{place}} को पूर्वानुमान — तपाईंको स्थानको सबैभन्दा नजिकको सहर। तपाईंको ठ्याक्कै ठाउँमा केही फरक हुन सक्छ।", en: "Forecast for {{place}}, the nearest city to your location. Conditions where you are may differ slightly." },
   "weather.current_location": { ne: "तपाईंको स्थान", en: "Your location" },
+  "weather.edit_place": { ne: "ठाउँ सम्पादन", en: "Edit place" },
+  "weather.place_name": { ne: "ठाउँको नाम", en: "Place name" },
   "weather.location_note_gps": {
     ne: "{{place}} को पूर्वानुमान — तपाईंको फोनको GPS स्थानको सबैभन्दा नजिकको सहर। ठाउँ छान्न माथिको नाममा थिच्नुहोस्।",
     en: "Forecast for {{place}}, the nearest city to your device's GPS position. Tap the place name above to choose another.",

@@ -136,3 +136,13 @@ test("daylightAt: dark outside sunrise-sunset, brightest at midday", () => {
   assert.ok(Math.abs(daylightAt(at("09:00"), rise, set) - Math.SQRT1_2) < 1e-9);
   assert.equal(daylightAt(at("12:00"), undefined, null), 0);
 });
+
+test("saved places: Kathmandu is pinned first on old and empty lists, once", async () => {
+  const { parseSavedPlaces, KATHMANDU_ID } = await import("../src/weather/use-weather-places");
+  assert.deepEqual(parseSavedPlaces(null).places.map((p) => p.id), [KATHMANDU_ID]);
+  const old = JSON.stringify({ places: [{ id: "city:1", label: "Pokhara, NP", params: { city_id: 1 } }], primaryId: "city:1" });
+  const migrated = parseSavedPlaces(old);
+  assert.deepEqual(migrated.places.map((p) => p.id), [KATHMANDU_ID, "city:1"]);
+  assert.equal(migrated.primaryId, "city:1");
+  assert.equal(parseSavedPlaces(JSON.stringify(migrated)).places.length, 2);
+});

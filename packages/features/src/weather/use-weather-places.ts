@@ -4,8 +4,12 @@
  * place never touches the app's location, so no other page moves.
  */
 import { useEffect, useRef, useState } from "react";
-import type { LocationParams } from "@vedic-patro/api-client";
-import type { PanchangaLocation } from "@vedic-patro/read-models/geography/panchanga-location";
+import { fetchNearestCity, type LocationParams } from "@vedic-patro/api-client";
+import {
+  DEFAULT_PANCHANGA_LOCATION,
+  cityToLocation,
+  type PanchangaLocation,
+} from "@vedic-patro/read-models/geography/panchanga-location";
 import type { LocateDevice } from "../panchanga/use-location-selector";
 
 /** Where the list is kept: `read` may answer now (web) or later (device). Same shape as the vastu planner's. */
@@ -19,7 +23,8 @@ export type WeatherPlace = {
   label: string;
   params: LocationParams;
 };
-type Saved = { places: WeatherPlace[]; primaryId: string };
+/** `here`: the GPS position's city name, kept so "here" is named at once next time (key = rounded lat,lon). */
+type Saved = { places: WeatherPlace[]; primaryId: string; here?: { key: string; label: string } };
 
 /** The first page: GPS, or the app's place when GPS is refused. */
 export const HERE_ID = "here";
@@ -29,26 +34,34 @@ const STORAGE_KEY = PLACES_STORAGE_KEY;
 /** Give up on GPS after this long (a permission prompt left open, no fix indoors). */
 const GPS_WAIT_MS = 12_000;
 
+/** Kathmandu is on every list and can't be removed. */
+export const KATHMANDU_ID = `city:${DEFAULT_PANCHANGA_LOCATION.params.city_id}`;
+const KATHMANDU: WeatherPlace = { id: KATHMANDU_ID, ...DEFAULT_PANCHANGA_LOCATION };
+
 export function placeId(params: LocationParams): string {
   return params.city_id != null
     ? `city:${params.city_id}`
     : `geo:${params.lat?.toFixed(2)},${params.lon?.toFixed(2)}`;
 }
 
-function parse(raw: string | null): Saved {
+export function parseSavedPlaces(raw: string | null): Saved {
   try {
     const v = raw ? (JSON.parse(raw) as Partial<Saved>) : null;
-    const places = Array.isArray(v?.places)
+    const kept = Array.isArray(v?.places)
       ? v.places.filter((p) => p && typeof p.id === "string" && p.params)
       : [];
+    // Lists saved before Kathmandu was pinned get it at the top.
+    const places = kept.some((p) => p.id === KATHMANDU_ID) ? kept : [KATHMANDU, ...kept];
+    const here =
+      v?.here && typeof v.here.key === "string" && typeof v.here.label === "string" ? v.here : undefined;
     const primaryId =
       typeof v?.primaryId === "string" &&
       (v.primaryId === HERE_ID || places.some((p) => p.id === v.primaryId))
         ? v.primaryId
         : HERE_ID;
-    return { places, primaryId };
+    return { places, primaryId, here };
   } catch {
-    return { places: [], primaryId: HERE_ID };
+    return { places: [KATHMANDU], primaryId: HERE_ID };
   }
 }
 
@@ -91,7 +104,8 @@ export function useWeatherPlaces({
     };
   }, [locate]);
 
-  const [saved, setSaved] = useState<Saved>({ places: [], primaryId: HERE_ID });
+  const [saved, setSaved] = useState<Saved>({ places: [KATHMANDU], primaryId: HERE_ID });
+  const [loaded, setLoaded] = useState(!storage);
   const [index, setIndex] = useState(0);
   const opened = useRef(false);
   useEffect(() => {
@@ -99,8 +113,9 @@ export function useWeatherPlaces({
     let live = true;
     void Promise.resolve(storage.read(STORAGE_KEY)).then((raw) => {
       if (!live) return;
-      const next = parse(raw);
+      const next = parseSavedPlaces(raw);
       setSaved(next);
+      setLoaded(true);
       // Open on the primary place, once.
       if (!opened.current) {
         opened.current = true;
@@ -120,10 +135,33 @@ export function useWeatherPlaces({
     storage?.write(STORAGE_KEY, JSON.stringify(next));
   };
 
+  // Name the GPS position once (nearest city) and keep the name with the list, so "here" is never just "Current location".
+  const gpsKey = gps ? `${gps.lat},${gps.lon}` : null;
+  const savedRef = useRef(saved);
+  savedRef.current = saved;
+  useEffect(() => {
+    if (!gps || !gpsKey || !loaded || savedRef.current.here?.key === gpsKey) return;
+    let live = true;
+    fetchNearestCity(gps.lat, gps.lon)
+      .then(({ city }) => {
+        if (!live) return;
+        const next = { ...savedRef.current, here: { key: gpsKey, label: cityToLocation(city).label } };
+        setSaved(next);
+        storage?.write(STORAGE_KEY, JSON.stringify(next));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [gps, gpsKey, loaded, storage]);
+
   const usingGps = gpsState === "on" && gps != null;
   const here: WeatherPlace = {
     id: HERE_ID,
-    label: usingGps ? "" : location.label,
+    // While GPS is still answering, the last known GPS name stands in.
+    label: usingGps
+      ? saved.here?.key === gpsKey ? saved.here.label : ""
+      : gpsState === "trying" ? (saved.here?.label ?? "") : location.label,
     params: usingGps ? gps : location.params,
   };
   const pages = [here, ...saved.places];
@@ -151,7 +189,7 @@ export function useWeatherPlaces({
         exists >= 0
           ? saved.places
           : [...saved.places, { id, label: place.label, params: place.params }];
-      persist({ places, primaryId: primary ? id : saved.primaryId });
+      persist({ ...saved, places, primaryId: primary ? id : saved.primaryId });
       setIndex((exists >= 0 ? exists : places.length - 1) + 1);
     },
     makePrimary: (id: string) => persist({ ...saved, primaryId: id }),
@@ -161,8 +199,10 @@ export function useWeatherPlaces({
       if (name) persist({ ...saved, places: saved.places.map((p) => (p.id === id ? { ...p, label: name } : p)) });
     },
     remove: (id: string) => {
+      if (id === KATHMANDU_ID) return;
       const places = saved.places.filter((p) => p.id !== id);
       persist({
+        ...saved,
         places,
         primaryId: saved.primaryId === id ? HERE_ID : saved.primaryId,
       });
