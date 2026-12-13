@@ -10,7 +10,8 @@
 # Steps: back up documents.db (VACUUM INTO, last 3 kept) → copy verse text in place
 # (scripts/sync-document-text.mjs, verse ids kept) or reseed a new / reshaped slug
 # (apps/api/scripts/reseed_document.py, new ids for that slug only) or drop a deleted one →
-# export_static against this server's data → scripts/publish-static.mjs (only changed files go up)
+# export_static against this server's data → scripts/publish-static.mjs (only changed files under
+# documents/ and veda/ go up; cities and festivals stay as the Mac's export-static.sh left them)
 # → purge nginx's /api/v1/documents and /api/v1/veda cache files → purge the same Cloudflare
 # prefixes and static.vedicpatro.com/manifest.json.
 # shortcut: sync copies verse text only; a changed title/description/chapter field needs a reseed (RESEED=1).
@@ -77,7 +78,7 @@ YEAR="$(date -u +%Y)"
 rm -rf "${OUT}"
 echo "==> Exporting static data (v${VERSION})"
 (cd "${REPO_DIR}/apps/rust" && "${EXPORT_BIN}" "${OUT}" "${VERSION}" "$((YEAR - 1))" "$((YEAR + 2))")
-sudo env RCLONE_CONFIG="${RCLONE_CONF}" PLAN="${PLAN:-}" node "${REPO_DIR}/scripts/publish-static.mjs" "${OUT}" "${VERSION}"
+sudo env RCLONE_CONFIG="${RCLONE_CONF}" PLAN="${PLAN:-}" ONLY=documents,veda node "${REPO_DIR}/scripts/publish-static.mjs" "${OUT}" "${VERSION}"
 [[ -z "${PLAN:-}" ]] || exit 0
 
 echo "==> Purging nginx cache for /api/v1/documents and /api/v1/veda"

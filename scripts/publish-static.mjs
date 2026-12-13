@@ -3,6 +3,7 @@
 //
 //   node scripts/publish-static.mjs <export dir> <version>
 //   PLAN=1 …   # list what would go up, upload nothing      FULL=1 …   # every file, new base version
+//   ONLY=documents,veda …   # compare and upload only these top folders; the rest stays as live
 //
 // Normally run on the production server by scripts/publish-documents.sh (edit documents_source JSON
 // → push → the server publishes); see AGENTS.md.
@@ -51,7 +52,10 @@ function walk(dir) {
 }
 
 const versionDir = join(outDir, `v${version}`);
-const local = new Map(walk(versionDir).map((p) => [relative(versionDir, p), p]));
+// ONLY: a document publish must not touch cities or festivals made from another machine's data.
+const only = process.env.ONLY ? process.env.ONLY.split(",").map((d) => `${d.trim()}/`) : null;
+const inScope = (file) => !only || only.some((d) => file.startsWith(d));
+const local = new Map(walk(versionDir).map((p) => [relative(versionDir, p), p]).filter(([f]) => inScope(f)));
 const newManifest = JSON.parse(readFileSync(join(outDir, "manifest.json"), "utf8"));
 
 let live = null;
@@ -85,6 +89,7 @@ const upload = (files, label) => {
 
 let manifest;
 if (!live || typeof live.version !== "string" || !VERSION_RE.test(live.version)) {
+  if (only) throw new Error("ONLY needs a live manifest to keep the other folders; publish a full export first");
   upload([...local.keys()], "full export");
   manifest = newManifest;
 } else {
@@ -96,7 +101,7 @@ if (!live || typeof live.version !== "string" || !VERSION_RE.test(live.version))
   const liveHash = new Map();
   for (const v of new Set([live.version, ...Object.values(dirs), ...Object.values(files)])) {
     const listing = JSON.parse(rclone("lsjson", "--hash", "--files-only", "--no-mimetype", "--no-modtime", "--fast-list", "-R", `${remote}/v${v}`));
-    for (const f of listing) if (liveAt(f.Path) === v) liveHash.set(f.Path, f.Hashes?.md5 ?? null);
+    for (const f of listing) if (inScope(f.Path) && liveAt(f.Path) === v) liveHash.set(f.Path, f.Hashes?.md5 ?? null);
   }
   // folder → changed or new files; past MAX_FILES (or a removed file) the folder goes up whole.
   const changed = new Map();
@@ -146,7 +151,7 @@ if (!live || typeof live.version !== "string" || !VERSION_RE.test(live.version))
       for (const f of list) files[f] = version;
     }
   }
-  manifest = { ...newManifest, version: live.version, dirs, files };
+  manifest = { ...(only ? live : newManifest), version: live.version, dirs, files };
 }
 
 // The manifest goes last, so it never names files that are not there yet.
