@@ -22,10 +22,13 @@ interface StaticManifest {
 const STATIC_TIMEOUT_MS = 8_000;
 /** After a failed manifest read, go straight to the API for this long before trying again. */
 const MANIFEST_RETRY_MS = 5 * 60_000;
+/** Re-read a good manifest after this long, so documents published while the app is open show up. */
+const MANIFEST_TTL_MS = 10 * 60_000;
 
 let base: string | null = null;
 let manifest: Promise<StaticManifest | null> | null = null;
 let manifestFailedAt = 0;
+let manifestReadAt = 0;
 
 /** Where the static data lives in production (an R2 bucket behind Cloudflare). */
 export const STATIC_DATA_BASE = "https://static.vedicpatro.com";
@@ -50,6 +53,8 @@ async function fetchQuick(url: string): Promise<Response> {
 function loadManifest(): Promise<StaticManifest | null> {
   if (!base) return Promise.resolve(null);
   if (!manifest && Date.now() - manifestFailedAt < MANIFEST_RETRY_MS) return Promise.resolve(null);
+  if (manifest && Date.now() - manifestReadAt > MANIFEST_TTL_MS) manifest = null;
+  if (!manifest) manifestReadAt = Date.now();
   manifest ??= fetchQuick(`${base}/manifest.json`)
     .then(async (res) => {
       const m = res.ok ? ((await res.json()) as StaticManifest) : null;

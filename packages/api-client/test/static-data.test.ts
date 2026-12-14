@@ -1,7 +1,8 @@
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildCityTable,
+  configureStaticData,
   chapterPageRange,
   haversineKm,
   nearestInRows,
@@ -10,6 +11,7 @@ import {
   staticFileFor,
   staticFileUrl,
   staticFolder,
+  staticResponseFor,
   valueKey,
   verseLabelForms,
 } from "../src/static-data";
@@ -102,4 +104,29 @@ test("a republished file beats its folder, which beats the base version", () => 
   // a bad file version falls through to the folder, then the base
   assert.match(staticFileUrl(m, "documents/x.json"), /\/v1\//);
   assert.match(staticFileUrl({ ...m, dirs: { documents: "3" } }, "documents/x.json"), /\/v3\//);
+});
+
+test("a manifest older than 10 minutes is read again, so newly published documents show up", async () => {
+  const urls: string[] = [];
+  let version = "v1";
+  mock.method(globalThis, "fetch", async (url: string) => {
+    urls.push(url);
+    return new Response(JSON.stringify(url.endsWith("manifest.json") ? { version } : []), { status: 200 });
+  });
+  let now = 1_000_000;
+  mock.method(Date, "now", () => now);
+  configureStaticData("https://static.test");
+  await staticResponseFor("/documents");
+  version = "v2";
+  now += 5 * 60_000;
+  await staticResponseFor("/documents");
+  now += 6 * 60_000;
+  await staticResponseFor("/documents");
+  mock.restoreAll();
+  configureStaticData(null);
+  assert.deepEqual(urls.filter((u) => u.includes("/documents/")), [
+    "https://static.test/vv1/documents/index.json",
+    "https://static.test/vv1/documents/index.json",
+    "https://static.test/vv2/documents/index.json",
+  ]);
 });
