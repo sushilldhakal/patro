@@ -82,7 +82,8 @@ sudo env RCLONE_CONFIG="${RCLONE_CONF}" PLAN="${PLAN:-}" ONLY=documents,veda nod
 [[ -z "${PLAN:-}" ]] || exit 0
 
 echo "==> Purging nginx cache for /api/v1/documents and /api/v1/veda"
-sudo grep -rlaZE '^KEY: [^|]*/api/v1/(documents|veda)' "${NGINX_CACHE}" 2>/dev/null | sudo xargs -0r rm -f
+# grep exits 1 when nothing is cached; that must not stop the Cloudflare purge below.
+{ sudo grep -rlaZE '^KEY: [^|]*/api/v1/(documents|veda)' "${NGINX_CACHE}" 2>/dev/null || true; } | sudo xargs -0r rm -f
 
 if sudo test -s "${CF_TOKEN}"; then
   echo "==> Purging Cloudflare"
