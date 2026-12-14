@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useShantiPage } from "@vedic-patro/features/shanti";
+import { YantraDrawing } from "@vedic-patro/ui/kit/yantra";
 import { UserSearch } from "lucide-react";
 import { PageShell } from "../components/PageShell";
 import { useRouteLoading } from "@/lib/route-loading";
@@ -43,6 +45,18 @@ export function ShantiVidhi() {
 
   return (
     <PageShell>
+      <header className={sc.hero}>
+        <div className={sc.heroMark}>
+          <Link to="/yantra/$id" params={{ id: page.navagraha.id }} aria-label={page.navagraha.label} className="block">
+            <YantraDrawing frame={page.navagraha.frame} label={page.navagraha.label} />
+          </Link>
+          <p className={sc.heroMarkLabel}>{page.navagraha.label}</p>
+        </div>
+        <div className={sc.heroCopy}>
+          <h1 className={sc.heroTitle}>{page.copy.title}</h1>
+          <p className={sc.heroSubtitle}>{page.copy.subtitle}</p>
+        </div>
+      </header>
 
       <section className={sc.card}>
         <header className={sc.header}>

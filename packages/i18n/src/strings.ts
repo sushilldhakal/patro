@@ -1641,6 +1641,7 @@ export const strings = {
   "kundali.x.shanti_use_label": { ne: "उपयोग:", en: "Use:" },
   "kundali.x.shanti_vedic_mantra_heading": { ne: "वैदिक मन्त्र", en: "Vedic Mantra" },
   "kundali.x.shanti_yantra_heading": { ne: "यन्त्र", en: "Yantra" },
+  "kundali.x.shanti_related_yantras": { ne: "पूजाका यन्त्र", en: "Yantras for this puja" },
   "kundali.x.shanti_view": { ne: "{{name}} शान्ति हेर्नुहोस्", en: "View {{name}} shanti" },
   "kundali.x.shanti_title": { ne: "{{name}} शान्ति", en: "{{name}} Shanti" },
   "kundali.x.shanti_japa_line": {
@@ -8600,6 +8601,10 @@ export const strings = {
   "documents.commentary_ramatirtha": { ne: "रामतीर्थकृत दीपिका", en: "Ramatirtha's Dipika" },
   "documents.commentary_shankarananda": { ne: "शङ्करानन्दकृत दीपिका", en: "Shankarananda's Dipika" },
   "documents.commentary_narayana": { ne: "नारायणकृत दीपिका", en: "Narayana's Dipika" },
+  "documents.example_lagna": { ne: "लग्न: {{rashi}}", en: "Lagna: {{rashi}}" },
+  "documents.example_graha": { ne: "{{graha}} → {{rashi}}, लग्नबाट {{house}}औं भाव", en: "{{graha}} → {{rashi}}, house {{house}} from the lagna" },
+  "documents.example_play": { ne: "कुण्डली क्रमैसँग बनाउनुहोस्", en: "Build the chart step by step" },
+  "documents.commentary_example": { ne: "कुण्डलीमा उदाहरण", en: "Example in a chart" },
   "documents.working": { ne: "गणना", en: "Working" },
   "documents.figure_play": { ne: "चित्र चलाउनुहोस्", en: "Play the drawing" },
   "documents.figure_pause": { ne: "चित्र रोक्नुहोस्", en: "Pause the drawing" },

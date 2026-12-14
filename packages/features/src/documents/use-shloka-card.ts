@@ -109,6 +109,12 @@ export function useShlokaCard({
         return body ? [{ key: "working", title: t("documents.working"), body, working: true }] : [];
       })(),
     ],
+    /** A worked example (BPHS), shown under the verse at all times like a Surya Siddhanta figure. */
+    example: (() => {
+      const c = shloka.commentaries?.find((x) => x.key === "example");
+      const body = c ? bilingualText(lang, c.ne, c.en, "") : "";
+      return body ? { title: t("documents.commentary_example"), body, chart: c?.chart ?? null } : null;
+    })(),
     meaningIsNepali: lang === "ne",
     copy: {
       play: isPlaying ? t("documents.pause_verse") : t("documents.play_verse"),

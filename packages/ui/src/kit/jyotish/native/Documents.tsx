@@ -8,11 +8,44 @@ import { OPEN_SPRING, SNAP_FRACTION, SNAP_VELOCITY, playerFrom, playerProgress }
 import { DURATION, useReducedMotionPref } from "@vedic-patro/ui/motion";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
-import { usePlaybackBar, useShlokaCard } from "@vedic-patro/features/documents";
+import { useExampleChart, usePlaybackBar, useShlokaCard, type ExampleChart } from "@vedic-patro/features/documents";
 import { Box, Icon, Pressable, Text } from "@vedic-patro/ui";
 import { useLocale } from "@vedic-patro/i18n/react";
 import type { DocumentGroupHeadingProps, PlaybackBarProps, ShlokaCardProps } from "../contract";
+import { D1Chart } from "./D1Chart";
 import { iconChevronDown, iconChevronUp, iconHeadphones, iconListMusic, iconPause, iconPlay, iconSkipBack, iconSkipForward, iconX } from "../icons";
+
+/** A verse's worked example: always open, its birth chart built step by step on Play. */
+function VerseExample({ title, body, chart }: { title: string; body: string; chart: ExampleChart | null }) {
+  return (
+    <Box className={documentsClasses.example}>
+      <Text className={documentsClasses.exampleTitle}>{title}</Text>
+      {chart ? <ExampleChartView chart={chart} /> : null}
+      <Text className={documentsClasses.exampleBody}>{body}</Text>
+    </Box>
+  );
+}
+
+function ExampleChartView({ chart }: { chart: ExampleChart }) {
+  const view = useExampleChart(chart);
+  return (
+    <>
+      <Box className={documentsClasses.exampleChart}>
+        <D1Chart houses={view.houses} renderMarks={() => null} />
+      </Box>
+      <Box className={documentsClasses.exampleLines}>
+        {view.lines.map((line, i) => (
+          <Text key={i} className={i === view.activeLine ? documentsClasses.exampleLineActive : documentsClasses.exampleLine}>{line}</Text>
+        ))}
+      </Box>
+      {view.canPlay ? (
+        <Pressable onPress={view.onPlayToggle} label={view.playLabel} className={documentsClasses.examplePlay}>
+          <Text className={documentsClasses.examplePlayText}>{view.playLabel}</Text>
+        </Pressable>
+      ) : null}
+    </>
+  );
+}
 
 export function ShlokaCard({ shloka, isActive, isPlaying, progress, meaningOpen, playsFromFull, clip, onPlay, onToggleMeaning, onDetail }: ShlokaCardProps) {
   const card = useShlokaCard({ shloka, isActive, isPlaying, playsFromFull, progress, clip });
@@ -83,6 +116,7 @@ export function ShlokaCard({ shloka, isActive, isPlaying, progress, meaningOpen,
           <Box className={documentsClasses.verseProgressFill} widthPercent={card.progressPct} />
         </Box>
       ) : null}
+      {card.example ? <VerseExample {...card.example} /> : null}
       {meaning || card.sections.length ? (
         <Box className={documentsClasses.verseMeaningWrap}>
           <Pressable onPress={onToggleMeaning} className={documentsClasses.verseMeaningToggle} nativeClassName="flex-row items-center self-start">

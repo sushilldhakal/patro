@@ -341,6 +341,17 @@ export const documentsClasses = {
   verseSectionTitle: "text-sm font-semibold uppercase tracking-wide text-secondary",
   verseSectionBody: "mt-1 text-base leading-relaxed text-foreground",
   verseSectionWorking: "mt-1 font-mono text-sm leading-relaxed text-foreground",
+  /** A verse's worked example (BPHS), always open under the verse like a Surya Siddhanta figure. */
+  example: "mt-3 w-full rounded-xl border border-secondary/30 bg-secondary/10 p-3",
+  exampleTitle: "mb-1 text-sm font-semibold uppercase tracking-wide text-secondary",
+  /** The birth chart it describes: tap a graha for its drishti, a house for its detail. */
+  exampleChart: "mt-1 w-full max-w-[320px] self-center mx-auto",
+  exampleLines: "mt-2 w-full gap-0.5",
+  exampleLine: "text-sm leading-snug text-muted-foreground",
+  exampleLineActive: "text-sm font-semibold leading-snug text-foreground",
+  examplePlay: "mt-2 self-start rounded-full border border-border bg-card px-3 py-1",
+  examplePlayText: "text-sm font-medium text-foreground",
+  exampleBody: "mt-2 text-base leading-relaxed text-foreground",
 
   // ── Playback bar ──────────────────────────────────────────────────────────
   // A flat, full-width deep brand-teal band in both themes: small outlined prev / next buttons

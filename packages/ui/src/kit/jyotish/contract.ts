@@ -550,6 +550,8 @@ export type ShantiVidhiPanelProps = {
   renderGraha: GrahaSlot;
   /** App scroll helper. The website scrolls the detail block itself. */
   scrollIntoView?: (node: MeasurableNode | null) => void;
+  /** Open a yantra's own page. The drawings still show when this is omitted. */
+  onOpenYantra?: (id: string) => void;
 };
 
 export type BhavaDetailDialogProps = {

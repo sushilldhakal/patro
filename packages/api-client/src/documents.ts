@@ -51,6 +51,8 @@ export interface ShlokaCommentary {
   key: string;
   ne?: string | null;
   en?: string | null;
+  /** "example" only: the birth chart the example describes, rashis 1-12 (planet keys sun … ketu). */
+  chart?: { lagna: number; planets: [key: string, rashi: number][] } | null;
 }
 
 export interface Shloka {

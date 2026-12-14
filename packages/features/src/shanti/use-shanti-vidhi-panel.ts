@@ -5,13 +5,33 @@
  * (open/closed), the graha selector, the selected graha's detail (mantras,
  * japa, stotram, yantra, tiles, daan), the reference table, and copy. The
  * findings come from the server's classical 4-step decision; the app passes
- * how to scroll to the detail.
+ * how to scroll to the detail. The ank square and the puja yantras are the
+ * drawings from the Yantra pages.
  */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { GrahaShantiFinding, GrahaShantiRecommendation } from "@vedic-patro/api-client";
 import { bilingualText } from "@vedic-patro/domain/locale";
 import { NAVAGRAHA_SHANTI, getGrahaShanti } from "@vedic-patro/domain/jyotish/shanti/navagraha-shanti";
+import { numberSquareFrame } from "@vedic-patro/drawing/yantra/bunce-yantras-drawing";
 import { useLocale } from "@vedic-patro/i18n/react";
+import { yantraGuide } from "../yantra";
+
+/**
+ * Drawn yantras already on the Yantra pages that belong with each graha's shanti:
+ * its own figure where we have one, then the deities named in its puja, then the
+ * combined Navagraha yantra.
+ */
+const SHANTI_YANTRAS: Record<string, readonly string[]> = {
+  sun: ["surya", "surya-2", "shiva", "navagraha"],
+  moon: ["shiva", "navagraha"],
+  mars: ["mangala", "hanuman", "ganesha", "navagraha"],
+  mercury: ["vishnu", "durga", "navagraha"],
+  jupiter: ["vishnu", "navagraha"],
+  venus: ["shri-lakshmi", "mahalakshmi", "navagraha"],
+  saturn: ["hanuman", "bhairava", "navagraha"],
+  rahu: ["durga", "sarasvati", "navagraha"],
+  ketu: ["ganesha", "navagraha"],
+};
 
 export type ShantiTier = "critical" | "core";
 
@@ -80,6 +100,18 @@ export function useShantiVidhiPanel({
 
   const status: "error" | "findings" | "empty" = isError ? "error" : findings.length > 0 ? "findings" : "empty";
 
+  const ankFrame = useMemo(
+    () => numberSquareFrame([graha.yantraGrid.slice(0, 3), graha.yantraGrid.slice(3, 6), graha.yantraGrid.slice(6, 9)]),
+    [graha],
+  );
+  const figures = useMemo(
+    () => (SHANTI_YANTRAS[graha.key] ?? ["navagraha"]).flatMap((id) => {
+      const guide = yantraGuide(id);
+      return guide ? [{ id, label: guide.yantra[lang], frame: guide.frame("final") }] : [];
+    }),
+    [graha.key, lang],
+  );
+
   return {
     status,
     groups,
@@ -105,7 +137,8 @@ export function useShantiVidhiPanel({
         values: { japa: digits(graha.japa), japa4: digits(graha.japa * 4), kaliyuga: t("kundali.x.shanti_kaliyuga_japa") },
       },
       stotram: graha.stotram,
-      yantra: graha.yantraGrid.map((n) => digits(n)),
+      ankFrame,
+      figures,
       tiles: [
         { key: "samidha", label: t("kundali.x.shanti_samidha_heading"), value: pick(graha.samidhaNe, graha.samidhaEn) },
         { key: "gem", label: t("kundali.x.shanti_gem"), value: pick(graha.gemNe, graha.gemEn) },
@@ -152,6 +185,7 @@ export function useShantiVidhiPanel({
       tantrikHeading: t("kundali.x.shanti_tantrik_mantra_heading"),
       stotramHeading: t("kundali.x.shanti_stotram_heading"),
       yantraHeading: t("kundali.x.shanti_yantra_heading"),
+      relatedYantras: t("kundali.x.shanti_related_yantras"),
       gemDetailLabel: t("kundali.x.shanti_gem_detail_label"),
       donationItems: t("kundali.x.shanti_donation_items"),
       useLabel: t("kundali.x.shanti_use_label"),

@@ -114,6 +114,7 @@ todo = "warn"
 # The server binary (src/main.rs): wires config, logging and the api crate.
 [package]
 name = "vedic-patro"
+default-run = "vedic-patro"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
