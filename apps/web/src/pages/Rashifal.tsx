@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/PageShell";
 import { PatroDayTimeNav } from "@/components/patro-date";
 import { DataUnavailablePanel } from "@/components/common/DataUnavailablePanel";
-import { RashifalSignCard } from "@/components/rashifal/RashifalSignCard";
+import { HomeRashifalSignPicker } from "@/components/home/HomeRashifalSignPicker";
 import { RashifalPersonalCard } from "@/components/rashifal/RashifalPersonalCard";
 import { RashifalProfilePicker } from "@/components/rashifal/RashifalProfilePicker";
 import { usePanchangaLocation } from "@/components/panchanga/use-panchanga-location";
@@ -128,11 +128,12 @@ export function Rashifal() {
           {page.copy.intro ? <p className={rashifalClasses.intro}>{page.copy.intro}</p> : null}
           {page.copy.moon ? <p className={rashifalClasses.intro}>{page.copy.moon}</p> : null}
           <p className={rashifalClasses.methodNote}>{page.copy.methodNote}</p>
-          <div className={rashifalClasses.signGrid}>
-            {page.general.signs.map(({ sign, taraLine }) => (
-              <RashifalSignCard key={sign.id} sign={sign} period={page.period} taraLine={taraLine} />
-            ))}
-          </div>
+          {/* As in the app: the twelve signs as a grid, the chosen one's reading below. */}
+          <HomeRashifalSignPicker
+            signs={page.general.signs.map((s) => s.sign)}
+            period={page.period}
+            taraLineFor={(id) => page.general.signs.find((s) => s.sign.id === id)?.taraLine}
+          />
         </div>
       )}
     </PageShell>

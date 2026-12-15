@@ -1,4 +1,4 @@
-import type { RashifalSignBlock } from "@vedic-patro/api-client";
+import type { RashifalPeriod, RashifalSignBlock } from "@vedic-patro/api-client";
 import { rashifalToneBar, rashifalToneText } from "@vedic-patro/design-tokens/classes/rashifal-tone-classes";
 import { useHomeRashifalSignPicker } from "@vedic-patro/features/home";
 import { Box } from "@vedic-patro/ui";
@@ -10,10 +10,13 @@ type Props = {
   signs: RashifalSignBlock[];
   /** Pre-select (e.g. Sun's sign for the current BS month). */
   defaultSignId?: number;
+  /** The rashifal page passes its own period and each sign's navatara line; home shows the month. */
+  period?: RashifalPeriod;
+  taraLineFor?: (signId: number) => string | undefined;
 };
 
-/** Monthly rashifal picker. Glyphs and cards stay in their own folders; the grid is shared. */
-export function HomeRashifalSignPicker({ signs, defaultSignId }: Props) {
+/** Rashifal sign picker (home and the rashifal page, as in the app). Glyphs and cards stay in their own folders; the grid is shared. */
+export function HomeRashifalSignPicker({ signs, defaultSignId, period = "monthly", taraLineFor }: Props) {
   const picker = useHomeRashifalSignPicker(signs, defaultSignId);
   if (!signs.length) return null;
   const selected = signs[picker.selectedIndex];
@@ -39,10 +42,10 @@ export function HomeRashifalSignPicker({ signs, defaultSignId }: Props) {
       }))}
       cards={
         <Box className="grid gap-3 xl:grid-cols-2">
-          {selected ? <RashifalSignCard sign={selected} period="monthly" /> : null}
+          {selected ? <RashifalSignCard sign={selected} period={period} taraLine={taraLineFor?.(selected.id)} /> : null}
           {following && following.id !== selected?.id ? (
             <Box className="hidden xl:block">
-              <RashifalSignCard sign={following} period="monthly" />
+              <RashifalSignCard sign={following} period={period} taraLine={taraLineFor?.(following.id)} />
             </Box>
           ) : null}
         </Box>
