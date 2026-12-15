@@ -1,11 +1,29 @@
 import { Image, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { cssInterop } from "nativewind";
 import Svg, { Circle, Path } from "react-native-svg";
 import { Box, Pressable, Text } from "@vedic-patro/ui";
 import { kitIcons } from "@vedic-patro/ui/classes";
 import { illustration, neutral, withAlpha } from "@vedic-patro/design-tokens";
 import { LEGAL_SITE } from "@vedic-patro/domain/identity/legal-copy";
-import { useChapterCaption, useChapterStill, useChapterTip, useMoonPhaseHud } from "@vedic-patro/features/learn";
-import type { ChapterCaptionProps, ChapterStillProps, ChapterTipProps, MoonPhaseHudProps } from "../contract";
+import { useChapterCaption, useChapterStill, useChapterTip, useChapterTyped, useMoonPhaseHud } from "@vedic-patro/features/learn";
+import type { ChapterCaptionProps, ChapterStillProps, ChapterTipProps, ChapterTypedProps, MoonPhaseHudProps } from "../contract";
+
+const MotionView = cssInterop(Animated.View, { className: "style" });
+const TYPED_IN = FadeInDown.duration(500);
+
+/** Mount with `key={typedKey}` so each new line types in afresh. */
+export function ChapterTyped({ typedKey }: ChapterTypedProps) {
+  const line = useChapterTyped(typedKey);
+  if (!line) return null;
+  return (
+    <View pointerEvents="none" className="absolute inset-x-3 bottom-4 z-10 items-center">
+      <MotionView entering={TYPED_IN} className="max-w-full rounded-2xl border border-white/15 bg-black/70 px-4 py-2">
+        <Text className="text-center text-lg font-bold leading-7 text-white">{line}</Text>
+      </MotionView>
+    </View>
+  );
+}
 
 function CloseMark({ size }: { size: number }) {
   return (

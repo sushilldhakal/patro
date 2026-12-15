@@ -57,6 +57,12 @@ export function useChapterTip(tipKey: string): string | null {
   return !tipKey || done ? null : t(tipKey);
 }
 
+/** The chapter's on-screen line (`typed`), in the reader's language, or null. */
+export function useChapterTyped(typedKey: string): string | null {
+  const { t } = useLocale();
+  return typedKey ? t(typedKey) : null;
+}
+
 /** The narration line a chapter is showing now, in the reader's language. */
 export function useChapterCaption(captionKey: string): string {
   const { lang } = useLocale();

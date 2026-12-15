@@ -27,6 +27,10 @@ export type ChapterTipProps = {
   tipKey: string;
 };
 
+export type ChapterTypedProps = {
+  typedKey: string;
+};
+
 export type MoonPhaseHudProps = {
   /** 0 new moon, 0.5 full moon — from `moonPhaseAt`. */
   phase: number;
@@ -186,6 +190,7 @@ export type LearnKit = {
   ChapterOverlay: (props: ChapterOverlayProps) => ReactNode;
   ChapterStill: (props: ChapterStillProps) => ReactNode;
   ChapterTip: (props: ChapterTipProps) => ReactNode;
+  ChapterTyped: (props: ChapterTypedProps) => ReactNode;
   ChapterCaption: (props: ChapterCaptionProps) => ReactNode;
   MoonPhaseHud: (props: MoonPhaseHudProps) => ReactNode;
   LearnTopicCard: (props: LearnTopicCardProps) => ReactNode;

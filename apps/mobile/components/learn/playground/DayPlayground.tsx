@@ -87,7 +87,7 @@ import {
 import { trackFor } from "@vedic-patro/domain/learn/chapter-tracks";
 import { DayChapterBar, DayChapterWelcome } from "@/components/learn/playground/DayChapterPlayer";
 import { ChapterOverlay } from "@/components/learn/playground/ChapterOverlay";
-import { ChapterCaption, ChapterStill, ChapterTip, MoonPhaseHud } from "@vedic-patro/ui/kit/learn";
+import { ChapterCaption, ChapterStill, ChapterTip, ChapterTyped, MoonPhaseHud } from "@vedic-patro/ui/kit/learn";
 import { useLiveMoonPhase } from "@vedic-patro/features/learn";
 import { EotGraph } from "@vedic-patro/ui/kit/learn";
 import PerfMeter, { type PerfSample } from "@/components/learn/playground/PerfMeter";
@@ -1208,6 +1208,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
       ) : null}
 
       {tourState?.tip ? <ChapterTip key={tourState.tip} tipKey={tourState.tip} /> : null}
+      {tourState?.typed ? <ChapterTyped key={tourState.typed} typedKey={tourState.typed} /> : null}
 
       {/* Opposite corner from the graph, so a chapter can raise both. */}
       {overlay ? <ChapterOverlay id={overlay} onClose={() => setOverlay("")} /> : null}

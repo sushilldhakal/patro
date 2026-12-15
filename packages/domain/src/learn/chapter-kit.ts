@@ -116,6 +116,13 @@ export type ChapterSimState = {
    */
   /** Show the Moon as seen from the Earth, with its tithi and paksha. */
   moonHud: boolean;
+  /**
+   * A big line typed over the scene — i18n key, or `""`.
+   *
+   * The film's on-screen text: the sum or name the narrator is saying
+   * (`३६०° ÷ २७ = १३°२०′`). Unlike `tip` it stays until a keyframe changes it.
+   */
+  typed: string;
   caption: string;
 } & SimToggles;
 
@@ -234,6 +241,7 @@ export function chapterState(partial: Partial<ChapterSimState> = {}): ChapterSim
     stillKey: "",
     tip: "",
     moonHud: false,
+    typed: "",
     moonPhases: false,
     caption: "",
     ...cam(-5, 20, 30, 40),

@@ -1,8 +1,8 @@
 import { Icon } from "@vedic-patro/ui";
 import { kitIcons } from "@vedic-patro/ui/classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { useChapterCaption, useChapterStill, useChapterTip, useMoonPhaseHud } from "@vedic-patro/features/learn";
-import type { ChapterCaptionProps, ChapterStillProps, ChapterTipProps, MoonPhaseHudProps } from "../contract";
+import { useChapterCaption, useChapterStill, useChapterTip, useChapterTyped, useMoonPhaseHud } from "@vedic-patro/features/learn";
+import type { ChapterCaptionProps, ChapterStillProps, ChapterTipProps, ChapterTypedProps, MoonPhaseHudProps } from "../contract";
 
 /** Mount with `key={src}` so a failed picture does not hide the next one. */
 export function ChapterStill({ src, captionKey, onClose }: ChapterStillProps) {
@@ -27,6 +27,25 @@ export function ChapterStill({ src, captionKey, onClose }: ChapterStillProps) {
       <img src={`${base}${src}`} alt={still.caption} onError={still.onError} className="block w-full object-contain" />
       {still.caption ? <figcaption className="px-2 py-1.5 text-xs leading-snug text-white/70">{still.caption}</figcaption> : null}
     </figure>
+  );
+}
+
+/** Mount with `key={typedKey}` so each new line types in afresh. */
+export function ChapterTyped({ typedKey }: ChapterTypedProps) {
+  const line = useChapterTyped(typedKey);
+  if (!line) return null;
+  return (
+    <div className="pointer-events-none absolute inset-x-3 bottom-4 z-10 flex justify-center">
+      <p
+        className={cn(
+          "m-0 max-w-full rounded-2xl border border-white/15 bg-black/70 px-4 py-2 text-center backdrop-blur",
+          "text-lg font-bold leading-snug text-white sm:text-2xl",
+          "animate-in fade-in-0 slide-in-from-bottom-2 duration-500 motion-reduce:slide-in-from-bottom-0",
+        )}
+      >
+        {line}
+      </p>
+    </div>
   );
 }
 
