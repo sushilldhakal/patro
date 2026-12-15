@@ -2,7 +2,6 @@ import { digitsIn } from "@vedic-patro/domain/locale";
 import { SuryaSiddhantaHistory } from "@/components/learn/SuryaSiddhantaHistory";
 import { ArticleBody } from "./article-render";
 import { CelestialSphereBody } from "@/components/learn/celestial-sphere/CelestialSphereBody";
-import { SkyRotationBody } from "@/components/learn/sky-rotation/SkyRotationBody";
 import { SeasonsBody } from "@/components/learn/seasons/SeasonsBody";
 import { SolarYearBody } from "@/components/learn/solar-year/SolarYearBody";
 import { RashiBody } from "@/components/learn/rashi/RashiBody";
@@ -114,8 +113,6 @@ function contentForSlug(slug: string): () => React.ReactNode {
   const merged = MERGED_BY_SLUG[slug];
   // The celestial-sphere chapters are taught beside one interactive 3D sphere.
   if (merged && slug === "celestial-sphere") return () => <CelestialSphereBody page={merged} />;
-  // Earth's rotation and the turning sky share one 3D sphere (the day articles read under its lessons).
-  if (merged && slug === "earth-rotation-day") return () => <SkyRotationBody page={merged} />;
   if (merged && slug === "why-seasons") return () => <SeasonsBody page={merged} />;
   if (merged && slug === "sayana-nirayana-year") return () => <SolarYearBody page={merged} />;
   if (slug === "rashi") return () => <RashiBody />;

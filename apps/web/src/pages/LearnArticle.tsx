@@ -45,10 +45,10 @@ export function LearnArticle() {
   }
 
   const Content = LEARN_TOPICS_BY_SLUG[topic.slug]?.Content;
-  // Every page with a scene plays it in the 3D lab.
-  // The celestial-sphere, earth-rotation-day (with the turning sky), why-seasons, solar-year, rashi, sidereal-vs-tropical and sankranti pages draw their own 3D scene beside their lessons, so they get neither.
-  const ownScene = topic.slug === "celestial-sphere" || topic.slug === "earth-rotation-day" || topic.slug === "why-seasons" || topic.slug === "sayana-nirayana-year" || topic.slug === "rashi" || topic.slug === "sidereal-vs-tropical" || topic.slug === "sankranti" || topic.slug === "lunar-month" || topic.slug === "what-is-panchang" || topic.slug in SCENE_PAGES;
-  const labPage = ownScene ? undefined : labPageFor(topic.slug);
+  // earth-rotation-day keeps its narrated day tour (the playground); every other page with a scene plays it in the 3D lab.
+  // The celestial-sphere, why-seasons, solar-year, rashi, sidereal-vs-tropical and sankranti pages draw their own 3D scene beside their lessons, so they get neither.
+  const ownScene = topic.slug === "celestial-sphere" || topic.slug === "why-seasons" || topic.slug === "sayana-nirayana-year" || topic.slug === "rashi" || topic.slug === "sidereal-vs-tropical" || topic.slug === "sankranti" || topic.slug === "lunar-month" || topic.slug === "what-is-panchang" || topic.slug in SCENE_PAGES;
+  const labPage = topic.slug === "earth-rotation-day" || ownScene ? undefined : labPageFor(topic.slug);
 
   return (
     <PageShell>
