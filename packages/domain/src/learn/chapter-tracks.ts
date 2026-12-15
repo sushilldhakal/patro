@@ -31,7 +31,7 @@
 
 import { CALENDAR_CHAPTERS, FREE_PLAYGROUND } from "./calendar-chapters";
 import { DAY_CHAPTERS, DAY_PLAYGROUND } from "./day-chapters";
-import { NAKSHATRA_CHAPTER } from "./nakshatra-chapter";
+import { FILMS } from "./films";
 import { SOLAR_CHAPTERS } from "./solar-chapters";
 import { PAGE_TOURS } from "./page-tours";
 import type { Chapter } from "./chapter-kit";
@@ -59,7 +59,7 @@ const FIXED_TRACKS: Record<string, ChapterTrack> = {
     id: "day",
     titleKey: "learn.chapters.welcome_title",
     subtitleKey: "learn.chapters.day_only_subtitle",
-    chapters: [...DAY_CHAPTERS, NAKSHATRA_CHAPTER, DAY_PLAYGROUND],
+    chapters: [...DAY_CHAPTERS, ...FILMS, DAY_PLAYGROUND],
   },
   solar: {
     id: "solar",

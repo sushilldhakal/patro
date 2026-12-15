@@ -9,84 +9,22 @@
  * one by one as the Moon reaches each.
  */
 
-import { trueAnomaly, MESHA_FROM_PERIHELION } from "../astronomy/sky3d/day-mechanics";
-import { chapterState, kf, zoomToDistance, type Chapter, type ChapterSimState } from "./chapter-kit";
-
-/** The scene's toy year (as the tours): a 365-day year spins the globe into a flicker. */
-const SOLAR_DAYS = 12;
-const E = 0.0167;
-const MOON_LAPS = 365.256363 / 27.321661;
-/** One sidereal month, as a fraction of the orbit. */
-const SIDEREAL = 1 / MOON_LAPS;
-const SYNODIC = 1 / (MOON_LAPS - 1);
-/** Where the scene's Moon stands at orbital position 0, degrees from मेष (DaySimScene's `MOON_ANCHOR_FROM_MESHA`). */
-const MOON_ANCHOR = 189.25;
-const NAK = 360 / 27;
-const PADA = NAK / 4;
-/** The scene angle of मेष 0° — DaySimScene's `beltZeroDeg` at this eccentricity. */
-const BELT_ZERO = ((trueAnomaly(MESHA_FROM_PERIHELION, E) * 180) / Math.PI + 180) % 360;
-
-/**
- * Orbital position at which the Moon stands at `u` degrees from मेष, counted
- * on from lap 0 without wrapping (`u = 400` is 40° on the second lap), so a
- * walk forward is always a rising number.
- */
-function moonU(u: number): number {
-  return (SIDEREAL * (u + 360 - MOON_ANCHOR)) / 360;
-}
-
-/**
- * The camera just behind the Earth, looking out past it along longitude `u` —
- * the Moon, and the belt beyond it, in the middle of the frame. `off` swings it
- * round the Earth so the line of sight is seen a little from the side.
- */
-function chase(u: number, off = 6, pitch = 0.2, zoom = 60): Partial<ChapterSimState> {
-  return {
-    cameraTarget: "planet",
-    cameraYaw: ((BELT_ZERO + u - 90 + off) * Math.PI) / 180,
-    cameraPitch: pitch,
-    cameraDistance: zoomToDistance(zoom),
-  };
-}
-
-/**
- * Over the Earth, the belt tipped toward the camera and turned so longitude `u`
- * sits on the near side, off to the left of centre — a carousel of the 27.
- * Left, not dead front: the front of the ring falls under the caption.
- * Centred on the Earth because the scene draws the Moon's line only then.
- */
-function carousel(u: number, zoom = 15, pitch = 0.8): Partial<ChapterSimState> {
-  return chase(u, 130, pitch, zoom);
-}
-
-const rad = (d: number) => (d * Math.PI) / 180;
-
-/**
- * Low behind the Earth, aimed so the sky at longitude `lon` (latitude `lat`)
- * stands just above the globe.
- *
- * The belt hangs on the ecliptic, tilted 23.4° to the equator the camera's
- * pitch is measured from: रोहिणी rides high, ज्येष्ठा low. So the camera drops
- * by that point's declination (sidereal + ~24° ayanamsha → tropical) and then
- * a little more, which lifts the stars clear of the Earth.
- */
-function starView(lon: number, lat = 0, off = 12, zoom = 85): Partial<ChapterSimState> {
-  const e = rad(23.44);
-  const l = rad(lon + 24);
-  const b = rad(lat);
-  const dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
-  return chase(lon, off, -dec - 0.1, zoom);
-}
-
-/** `u` moved by whole turns to sit within half a turn of `ref`: the same direction, reached the short way round. */
-function near(u: number, ref: number): number {
-  return u + 360 * Math.round((ref - u) / 360);
-}
-
-/** High over the Sun, the whole belt in frame, turned to keep `u` at the top. */
-function above(u: number, zoom = 12, pitch = 1.45): Partial<ChapterSimState> {
-  return { ...chase(u, 0, pitch, zoom), cameraTarget: "sun" };
-}
+import { chapterState, kf, type Chapter } from "./chapter-kit";
+import {
+  E,
+  NAK,
+  PADA,
+  SIDEREAL,
+  SOLAR_DAYS,
+  SYNODIC,
+  MOON_ANCHOR,
+  above,
+  carousel,
+  chase,
+  moonU,
+  near,
+  starView,
+} from "./films/film-kit";
 
 /** Orbital position of the `n`th full moon, a little before exact opposition so the readout says पूर्णिमा. */
 const fullMoon = (n: number) => SYNODIC * (n + (360 + 175 - MOON_ANCHOR) / 360);
@@ -140,7 +78,7 @@ const U_VISHAKHA = 11 * 360 + fullMoonLon(CHITRA_N + 1);
 const nakshatra: Chapter = {
   id: "nakshatra",
   titleKey: "learn.chapters.nakshatra",
-  partKey: "learn.chapters.part_day",
+  partKey: "learn.chapters.part_films_panchanga",
   defaults: chapterState({
     solarDaysPerYear: SOLAR_DAYS,
     eccentricity: E,
