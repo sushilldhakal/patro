@@ -1025,6 +1025,7 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
               cameraGrabbed={cameraGrabbed}
               params={params}
               toggles={toggles}
+              starGroup={tourState?.starGroup}
               cameraTarget={cameraTarget}
               cameraFollow={cameraFollow}
               rashiNames={rashiNames}

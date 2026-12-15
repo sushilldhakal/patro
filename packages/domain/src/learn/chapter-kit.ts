@@ -123,6 +123,8 @@ export type ChapterSimState = {
    * (`३६०° ÷ २७ = १३°२०′`). Unlike `tip` it stays until a keyframe changes it.
    */
   typed: string;
+  /** Which नक्षत्र's real stars to light (0 = अश्विनी); -1 lights the Moon's, or all of them with no Moon. */
+  starGroup: number;
   caption: string;
 } & SimToggles;
 
@@ -243,6 +245,8 @@ export function chapterState(partial: Partial<ChapterSimState> = {}): ChapterSim
     moonHud: false,
     typed: "",
     moonPhases: false,
+    nakshatraStars: false,
+    starGroup: -1,
     caption: "",
     ...cam(-5, 20, 30, 40),
     grid: false,
@@ -316,6 +320,7 @@ export function togglesFromChapter(s: ChapterSimState): SimToggles {
     moonLap: s.moonLap,
     moonSightline: s.moonSightline,
     moonPhases: s.moonPhases,
+    nakshatraStars: s.nakshatraStars,
     siderealClock: s.siderealClock,
     solarClock: s.solarClock,
     meanClock: s.meanClock,

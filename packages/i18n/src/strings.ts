@@ -7684,10 +7684,6 @@ export const strings = {
   "learn.chapters.nak_n25": { ne: "२५ · पूर्वभाद्रपदा", en: "25 · Purvabhadrapada" },
   "learn.chapters.nak_n26": { ne: "२६ · उत्तरभाद्रपदा", en: "26 · Uttarabhadrapada" },
   "learn.chapters.nak_n27": { ne: "२७ · रेवती", en: "27 · Revati" },
-  "learn.chapters.still_rohini": {
-    ne: "रोहिणी — वृषको रातो योगतारा, खुला आँखाले सजिलै देखिने।",
-    en: "Rohini — the red yogatara in Vrisha, easy to see with the naked eye.",
-  },
   "learn.chapters.still_saptarshi": {
     ne: "सप्तर्षि — यिनका दुई ताराले सधैँ ध्रुव तारातिर देखाउँछन्।",
     en: "Saptarshi — its two end stars have always pointed at the pole.",

@@ -49,6 +49,8 @@ export type SimToggles = {
   moonSightline: boolean;
   /** The Moon drawn large and Rāhu/Ketu hidden, so its sunlit half reads as a phase. */
   moonPhases?: boolean;
+  /** The real stars of the 27 नक्षत्र, joined into their figures, outside the belt. */
+  nakshatraStars?: boolean;
   /* ── the three clock faces ─────────────────────────────────────────
      Each rides its own arc, so a face is only ever drawn when the arc it
      belongs to is. Separating them from the arcs is what the reference lab

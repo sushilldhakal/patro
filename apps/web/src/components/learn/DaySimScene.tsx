@@ -47,6 +47,7 @@ import earthToonUrl from "@/assets/graha/earth-orig.png";
 import { KATHMANDU } from "@vedic-patro/domain/astronomy/sky3d/horizon";
 import { makeEarthMaterial } from "@vedic-patro/domain/astronomy/sky3d/earth-material";
 import { atLonInto } from "@vedic-patro/domain/astronomy/sky3d/ecliptic-position";
+import { NakshatraStars } from "@vedic-patro/ui/sky3d/NakshatraStars";
 import {
   BELT_MID,
   BELT_OUTER,
@@ -405,6 +406,8 @@ interface SceneProps {
   cameraGrabbed?: MutableRefObject<boolean>;
   params: SimParams;
   toggles: SimToggles;
+  /** Which नक्षत्र's real stars to light (0 = अश्विनी); -1 lights the Moon's, or all of them with no Moon. */
+  starGroup?: number;
   cameraTarget: CameraTarget;
   cameraFollow: boolean;
   /** The twelve राशि, in the reader's language. */
@@ -469,6 +472,7 @@ function DaySimScene({
   cameraGrabbed,
   params,
   toggles,
+  starGroup = -1,
   cameraTarget,
   cameraFollow,
   rashiNames,
@@ -580,6 +584,8 @@ function DaySimScene({
   const moonPlane = useRef<THREE.Group>(null!);
   const nodeAxis = useRef<THREE.Group>(null!);
   const beltRoot = useRef<THREE.Group>(null!);
+  /** The नक्षत्र whose real stars blaze: the Moon's, or -1 to light them all. */
+  const nakStarsLit = useRef(-1);
   const gridRoot = useRef<THREE.Group>(null!);
   /**
    * The whole moving world, slid so the focused body sits on the origin.
@@ -1366,6 +1372,7 @@ function DaySimScene({
       Math.floor((euclideanModulo(moonEclLon - beltZeroDeg, 360) * 27) / 360) % 27;
     moonNakHighlight.rotation.z = moonNak * (PI2 / 27);
     moonNakHighlight.visible = toggles.nakshatraBelt && showMoonSight && geocentric;
+    nakStarsLit.current = starGroup >= 0 ? starGroup : showMoon ? moonNak : -1;
     moonSightline.visible = showMoonSight && geocentric;
 
     if (moonSightline.visible) {
@@ -1778,6 +1785,7 @@ function DaySimScene({
               it also depends on which body the belt is hung around, which only
               it knows. A `visible` prop here would fight it on every render. */}
           <primitive object={moonNakHighlight} position={[0, -0.02, 0]} />
+          <NakshatraStars visible={!!toggles.nakshatraStars} litRef={nakStarsLit} />
         </group>
       </group>
       </group>

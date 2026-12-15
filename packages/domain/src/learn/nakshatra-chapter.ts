@@ -59,6 +59,25 @@ function carousel(u: number, zoom = 15, pitch = 0.8): Partial<ChapterSimState> {
   return chase(u, 130, pitch, zoom);
 }
 
+const rad = (d: number) => (d * Math.PI) / 180;
+
+/**
+ * Low behind the Earth, aimed so the sky at longitude `lon` (latitude `lat`)
+ * stands just above the globe.
+ *
+ * The belt hangs on the ecliptic, tilted 23.4° to the equator the camera's
+ * pitch is measured from: रोहिणी rides high, ज्येष्ठा low. So the camera drops
+ * by that point's declination (sidereal + ~24° ayanamsha → tropical) and then
+ * a little more, which lifts the stars clear of the Earth.
+ */
+function starView(lon: number, lat = 0, off = 12, zoom = 85): Partial<ChapterSimState> {
+  const e = rad(23.44);
+  const l = rad(lon + 24);
+  const b = rad(lat);
+  const dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+  return chase(lon, off, -dec - 0.1, zoom);
+}
+
 /** `u` moved by whole turns to sit within half a turn of `ref`: the same direction, reached the short way round. */
 function near(u: number, ref: number): number {
   return u + 360 * Math.round((ref - u) / 360);
@@ -136,6 +155,7 @@ const nakshatra: Chapter = {
     moonTrail: true,
     moonSightline: true,
     nakshatraBelt: true,
+    nakshatraStars: true,
     orbitalPosition: moonU(U_OPEN),
     ...chase(U_OPEN),
   }),
@@ -151,14 +171,22 @@ const nakshatra: Chapter = {
     kf({ ...chase(U_LAP + 330, 0, 1.25, 30) }, { at: "16.5s", from: "11s", ease: "linear" }),
     kf({ typed: T("bas") }, { at: "12.4s", from: "12.3s" }),
 
-    /* ── "योगतारा": back down behind the Earth, drifting, with the star pictures. ── */
-    kf({ typed: T("yoga") }, { at: "17.2s", from: "17.1s" }),
-    kf({ ...chase(U_LAP + 365, 10, 0.22, 62) }, { at: "19.5s", from: "16.6s", ease: "quadInOut" }),
-    kf({ orbitalPosition: moonU(U_LAP + 392), ...chase(U_LAP + 392, 14, 0.22, 62) }, { at: "27.3s", from: "19.5s", ease: "linear" }),
-    kf({ still: "illustrations/mRgashIrSha.png", stillKey: "learn.chapters.still_mrigashira" }, { at: "17.6s", from: "17.5s" }),
+    /* ── "योगतारा": the Moon steps aside and every star group lights; the camera drifts low along the real stars. ── */
+    kf({ typed: T("yoga"), moon: false, moonTrail: false, moonSightline: false, trueSun: false }, { at: "17.2s", from: "17.1s" }),
+    kf({ ...starView(U_LAP + 365, 5, 12, 90) }, { at: "19.5s", from: "16.6s", ease: "quadInOut" }),
+    kf({ ...starView(U_LAP + 400, 5, 14, 90) }, { at: "22s", from: "19.5s", ease: "linear" }),
+
+    /* ── "रोहिणी, चित्रा र ज्येष्ठा": one bright star after another, each figure lit as the camera finds it. ── */
     kf({ typed: T("three") }, { at: "22.2s", from: "22.1s" }),
-    kf({ still: "illustrations/taurus.png", stillKey: "learn.chapters.still_rohini" }, { at: "22.3s", from: "22.2s" }),
-    kf({ still: "" }, { at: "27.5s", from: "27.4s" }),
+    ...([
+      [3, 46, -5.5, 22.1],
+      [13, 180, -2, 23.9],
+      [17, 226, -4.6, 25.6],
+    ] as const).flatMap(([group, lon, lat, t]) => [
+      kf({ starGroup: group }, { at: `${t + 0.05}s`, from: `${t}s` }),
+      kf({ ...starView(near(lon, U_LAP + 400), lat) }, { at: `${t + 1.1}s`, from: `${t}s`, ease: "quadInOut" }),
+    ]),
+    kf({ starGroup: -1, moon: true, moonTrail: true, moonSightline: true, trueSun: true }, { at: "27.5s", from: "27.4s" }),
 
     /* ── "तीन सय साठी अंश": straight overhead, the Moon sweeps the whole circle round to अश्विनी. ── */
     kf({ typed: T("360") }, { at: "27.6s", from: "27.5s" }),

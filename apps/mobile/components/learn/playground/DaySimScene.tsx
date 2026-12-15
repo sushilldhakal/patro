@@ -70,6 +70,7 @@ import {
   NAK_MID,
   NAK_OUTER,
 } from "@vedic-patro/ui/sky3d/EclipticWheel";
+import { NakshatraStars } from "@vedic-patro/ui/sky3d/NakshatraStars";
 import {
   usePlaygroundLabels,
   type PlaygroundLabel,
@@ -316,6 +317,8 @@ interface SceneProps {
   camera: MutableRefObject<CameraState>;
   params: SimParams;
   toggles: SimToggles;
+  /** Which नक्षत्र's real stars to light (0 = अश्विनी); -1 lights the Moon's, or all of them with no Moon. */
+  starGroup?: number;
   cameraTarget: CameraTarget;
   cameraFollow: boolean;
   /** The twelve राशि, in the reader's language. */
@@ -348,6 +351,7 @@ function DaySimScene({
   camera,
   params,
   toggles,
+  starGroup = -1,
   cameraTarget,
   cameraFollow,
   rashiNames,
@@ -406,6 +410,8 @@ function DaySimScene({
   const moonPlane = useRef<THREE.Group>(null!);
   const nodeAxis = useRef<THREE.Group>(null!);
   const beltRoot = useRef<THREE.Group>(null!);
+  /** The नक्षत्र whose real stars blaze: the Moon's, or -1 to light them all. */
+  const nakStarsLit = useRef(-1);
   const gridRoot = useRef<THREE.Group>(null!);
   /**
    * The whole moving world, slid so the focused body sits on the origin.
@@ -1069,6 +1075,7 @@ function DaySimScene({
       Math.floor((euclideanModulo(moonEclLon - beltZeroDeg, 360) * 27) / 360) % 27;
     moonNakHighlight.rotation.z = moonNak * (PI2 / 27);
     moonNakHighlight.visible = hasMoon && toggles.nakshatraBelt && toggles.moonSightline && geocentric;
+    nakStarsLit.current = starGroup >= 0 ? starGroup : hasMoon && toggles.moon ? moonNak : -1;
     moonSightline.visible = hasMoon && toggles.moonSightline && geocentric;
 
     if (moonSightline.visible) {
@@ -1369,6 +1376,7 @@ function DaySimScene({
                   it also depends on which body the belt is hung around, which
                   only it knows. A `visible` prop here would fight it. */}
               <primitive object={moonNakHighlight} position={[0, -0.02, 0]} />
+              <NakshatraStars visible={!!toggles.nakshatraStars} litRef={nakStarsLit} />
             </group>
           </group>
         </group>

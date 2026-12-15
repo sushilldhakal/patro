@@ -1040,6 +1040,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
               camera={camera}
               params={params}
               toggles={toggles}
+              starGroup={tourState?.starGroup}
               cameraTarget={cameraTarget}
               cameraFollow={cameraFollow}
               rashiNames={rashiNames}
