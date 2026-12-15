@@ -1,12 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { Animated, PanResponder, Pressable, View, type GestureResponderEvent } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
+import { Animated, PanResponder, Platform, Pressable, Text, View, type GestureResponderEvent } from "react-native";
+import { useColorScheme } from "nativewind";
 import { haptics } from "@vedic-patro/ui/motion";
-import { nativeShadow } from "@vedic-patro/design-tokens";
-import { Text } from "@/components/ui/Text";
-import { nepaliTextStyle } from "@/lib/nepali-text";
-import { useThemeColors } from "@/lib/theme-context";
-
-export type RashiWheelItem = { id: number; name: string; glyph: ReactNode; percentLabel?: string };
+import { fontFamily, mobileRoles, nativeShadow, webTypeScale } from "@vedic-patro/design-tokens";
+import { RASHI_WHEEL_MAX_WIDTH, type RashiWheelProps } from "../contract";
 
 const STEP = 30; // twelve signs
 const VISIBLE_H = 214;
@@ -40,16 +37,9 @@ export function RashiWheel({
   onSelect,
   height = VISIBLE_H,
   ratio = 1.1,
-}: {
-  items: RashiWheelItem[];
-  selectedIndex: number;
-  onSelect: (index: number) => void;
-  /** Window height until the width is known; then it shows the bottom 120° of the wheel, cut flat. */
-  height?: number;
-  /** Wheel diameter as a share of the available width. */
-  ratio?: number;
-}) {
-  const colors = useThemeColors();
+}: RashiWheelProps) {
+  const { colorScheme } = useColorScheme();
+  const colors = mobileRoles(colorScheme === "dark" ? "dark" : "light");
   const n = items.length;
   const [width, setWidth] = useState(0);
   const D = Math.round(width * ratio);
@@ -156,7 +146,7 @@ export function RashiWheel({
   const nameW = Math.floor(2 * rName * Math.sin((STEP / 2) * (Math.PI / 180))) - 2; // one segment's chord
 
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: H, overflow: "hidden" }}>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: H, overflow: "hidden", width: "100%", maxWidth: RASHI_WHEEL_MAX_WIDTH, alignSelf: "center" }}>
       {width > 0 ? (
         <View
           ref={wheelRef}
@@ -183,7 +173,7 @@ export function RashiWheel({
                     adjustsFontSizeToFit
                     minimumFontScale={0.7}
                     style={[
-                      nepaliTextStyle(13),
+                      { fontFamily: fontFamily.native.regular, fontSize: webTypeScale.sm.size, ...(Platform.OS === "android" ? { includeFontPadding: true } : {}) },
                       { position: "absolute", width: nameW, left: -nameW / 2, top: -rName - 10, transform: [{ rotate: "180deg" }], textAlign: "center", fontWeight: active ? "700" : "500", color: active ? colors.secondary : colors.mutedForeground },
                     ]}
                   >

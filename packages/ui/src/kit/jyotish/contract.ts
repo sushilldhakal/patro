@@ -129,6 +129,22 @@ export type RashifalSignCardProps = {
   renderGlyph: (glyph: RashifalGlyph) => ReactNode;
 };
 
+export type RashiWheelItem = { id: number; name: string; glyph: ReactNode; percentLabel?: string };
+
+/** The twelve rashis on a wheel (bottom 120° showing); the sign over the pointer at its foot is chosen. */
+export type RashiWheelProps = {
+  items: RashiWheelItem[];
+  selectedIndex: number;
+  onSelect: (index: number) => void;
+  /** Window height until the width is known; then it shows the bottom 120° of the wheel, cut flat. */
+  height?: number;
+  /** Wheel diameter as a share of the available width. */
+  ratio?: number;
+};
+
+/** Wider screens (iPad, desktop) keep the phone's wheel size instead of a wheel as wide as the page. */
+export const RASHI_WHEEL_MAX_WIDTH = 480;
+
 export type RashifalPersonalCardProps = {
   name: string;
   personal: RashifalPersonal;
@@ -619,6 +635,7 @@ export type JyotishKit = {
   RashifalComponents: ComponentType<RashifalComponentsProps>;
   RashifalGocharChips: ComponentType<RashifalGocharChipsProps>;
   RashifalSignCard: ComponentType<RashifalSignCardProps>;
+  RashiWheel: ComponentType<RashiWheelProps>;
   RashifalPersonalCard: ComponentType<RashifalPersonalCardProps>;
   RashifalProfilePicker: ComponentType<RashifalProfilePickerProps>;
   SaitDayCard: ComponentType<SaitDayCardProps>;
