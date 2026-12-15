@@ -1,11 +1,10 @@
 import { INLINE_LOADER_SIZE } from "@/components/ui/States";
 import { useState } from "react";
 import { AppNavIcon } from "@/components/icons/AppNavIcon";
-import { Modal, Platform, Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { Ionicons } from "@/components/icons/Ionicons";
-import { useDuoEdgePadding } from "@/lib/responsive";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { EMPTY_PROFILE, ProfileForm } from "@/components/auth/ProfileForm";
 import { Sheet, Text as KitText } from "@vedic-patro/ui";
@@ -18,7 +17,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { type Profile } from "@/lib/auth/client";
 import { PROFILES_QUERY_KEY, useProfilesQuery, useKundaliMilanPage, type MilanDetails, type MilanRole } from "@vedic-patro/features/kundali";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import { ThemeScope, useThemeColors } from "@/lib/theme-context";
+import { useThemeColors } from "@/lib/theme-context";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { useQueryClient } from "@tanstack/react-query";
 import { space } from "@vedic-patro/design-tokens";
@@ -261,52 +260,46 @@ function ProfilePickModal({
   onClose: () => void;
   onPick: (profile: Profile) => void;
 }) {
-  const insets = useSafeAreaInsets();
-  const duoEdge = useDuoEdgePadding();
   const { data: profiles, isLoading } = useProfilesQuery(open);
   const colors = useThemeColors();
 
+  // The app's sheet: iPhone gets the native page sheet, iPad a centred card that closes on a tap outside.
   return (
-    <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <ThemeScope style={{ flex: 1 }}>
-      {/* iOS: the native page sheet starts below the status bar and drags down to dismiss. */}
-      <View className="flex-1 bg-background" style={[{ paddingTop: Platform.OS === "ios" ? 0 : insets.top }, duoEdge]}>
-        <View className="flex-row items-center border-b border-border px-4 py-3">
-          <Pressable onPress={onClose} hitSlop={8}>
-            <Ionicons name="close" size={24} color={colors.foreground} />
-          </Pressable>
-          <Text className="ml-3 text-base font-semibold text-foreground" style={nepaliTextStyle(16)}>
-            {title}
-          </Text>
-        </View>
-        <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: Math.max(insets.bottom, space.lg) }}>
-          {isLoading ? (
-            <VedicPatroLoader label={null} size={INLINE_LOADER_SIZE} className="py-6" />
-          ) : (profiles ?? []).length === 0 ? (
-            <Text className="text-sm text-foreground" style={nepaliTextStyle(14)}>
-              {emptyLabel}
-            </Text>
-          ) : (
-            <View className="gap-2">
-              {(profiles ?? []).map((p) => (
-                <Pressable
-                  key={p.id}
-                  onPress={() => onPick(p)}
-                  className={cn("rounded-xl border border-border bg-card p-4 active:bg-muted")}
-                >
-                  <Text className={kundaliDetailClasses.milanPicker.pickName} style={nepaliTextStyle(16)}>
-                    {p.full_name}
-                  </Text>
-                  <Text className={kundaliDetailClasses.milanPicker.pickMeta} style={nepaliTextStyle(12)}>
-                    {p.birth_date || "—"}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          )}
-        </ScrollView>
+    <BottomSheetModal variant="page" visible={open} onClose={onClose} maxHeight="92%">
+      <View className="flex-row items-center border-b border-border px-4 py-3">
+        <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={title}>
+          <Ionicons name="close" size={24} color={colors.foreground} />
+        </Pressable>
+        <Text className="ml-3 text-base font-semibold text-foreground" style={nepaliTextStyle(16)}>
+          {title}
+        </Text>
       </View>
-      </ThemeScope>
-    </Modal>
+      <View style={{ padding: space.lg }}>
+        {isLoading ? (
+          <VedicPatroLoader label={null} size={INLINE_LOADER_SIZE} className="py-6" />
+        ) : (profiles ?? []).length === 0 ? (
+          <Text className="text-sm text-foreground" style={nepaliTextStyle(14)}>
+            {emptyLabel}
+          </Text>
+        ) : (
+          <View className="gap-2">
+            {(profiles ?? []).map((p) => (
+              <Pressable
+                key={p.id}
+                onPress={() => onPick(p)}
+                className={cn("rounded-xl border border-border bg-card p-4 active:bg-muted")}
+              >
+                <Text className={kundaliDetailClasses.milanPicker.pickName} style={nepaliTextStyle(16)}>
+                  {p.full_name}
+                </Text>
+                <Text className={kundaliDetailClasses.milanPicker.pickMeta} style={nepaliTextStyle(12)}>
+                  {p.birth_date || "—"}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </View>
+    </BottomSheetModal>
   );
 }

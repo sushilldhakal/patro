@@ -1,5 +1,8 @@
-import { useState, type ReactNode } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import { useEffect, useState, type ReactNode } from "react";
+import { Dimensions, Modal, Pressable, ScrollView, View } from "react-native";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
+import { useReducedMotionPref } from "@vedic-patro/ui/motion";
 import type { BhavaHouse } from "@vedic-patro/domain/jyotish/bhava";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { kundaliDetailClasses } from "@vedic-patro/design-tokens/classes/kundali-detail-classes";
@@ -398,32 +401,68 @@ function Body({ house, houses, reference, onClose }: { house: BhavaHouse; houses
   );
 }
 
+/* The kit Sheet's motion: the scrim fades while only the panel rises, so nothing dark slides up behind it. */
+const OPEN_SPRING = { duration: 340, dampingRatio: 1 } as const;
+const CLOSE_TIMING = { duration: 200, easing: Easing.bezier(0.32, 0.72, 0, 1) } as const;
+const SCRIM_OPACITY = 0.45;
+
 /** House detail as a bottom drawer: numbered header, tab chips, the chosen tab scrolling, and a close footer. */
 export function BhavaDetailDialog({ houses, houseNumber, reference, onClose }: BhavaDetailDialogProps) {
   const copy = useBhavaDialogCopy();
+  const reduced = useReducedMotionPref();
   const house = houseNumber != null ? houses.find((h) => h.house === houseNumber) : undefined;
+  /* The last house stays drawn while the panel slides away. */
+  const [shownHouse, setShownHouse] = useState(house);
+  const [mounted, setMounted] = useState(Boolean(house));
+  const shown = useSharedValue(0);
+  const open = Boolean(house);
+  if (house && house !== shownHouse) setShownHouse(house);
+  if (open && !mounted) setMounted(true);
+
+  useEffect(() => {
+    if (!mounted) return;
+    if (open) shown.set(reduced ? withTiming(1, { duration: 160 }) : withSpring(1, OPEN_SPRING));
+    else
+      shown.set(
+        withTiming(0, reduced ? { duration: 140 } : CLOSE_TIMING, (finished) => {
+          if (finished) scheduleOnRN(setMounted, false);
+        }),
+      );
+  }, [open, mounted, reduced, shown]);
+
+  const offscreen = Dimensions.get("window").height;
+  const scrimStyle = useAnimatedStyle(() => ({ flex: 1, opacity: shown.get() * SCRIM_OPACITY }));
+  // Size keys live in the animated style: beside it in an array, a plain style is dropped.
+  const panelStyle = useAnimatedStyle(() =>
+    reduced
+      ? { width: "100%", height: "88%", opacity: shown.get() }
+      : { width: "100%", height: "88%", transform: [{ translateY: (1 - shown.get()) * offscreen }] },
+  );
+
+  if (!mounted) return null;
   return (
-    <Modal visible={Boolean(house)} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <View className="flex-1 justify-end">
-        <Pressable
-          className={cn("absolute bottom-0 left-0 right-0 top-0", sheetClass.backdrop)}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={copy.close}
-        />
+        <Pressable className="absolute bottom-0 left-0 right-0 top-0" onPress={onClose} accessibilityRole="button" accessibilityLabel={copy.close}>
+          <Animated.View style={scrimStyle}>
+            <View className="flex-1 bg-black" />
+          </Animated.View>
+        </Pressable>
         {/* A definite height: the body is a flex-1 ScrollView, which collapses inside a max-height-only panel. */}
-        <View className="overflow-hidden rounded-t-2xl border border-border bg-card" style={{ height: "88%" }} accessibilityViewIsModal>
-          <View className={cn(sheetClass.handle, "mt-2 mb-0")} />
-          {house ? (
-            reference ? (
-              <Body key={house.house} house={house} houses={houses} reference={reference} onClose={onClose} />
-            ) : (
-              <View className="px-4 py-6">
-                <Text className={prose.muted}>{copy.loading}</Text>
-              </View>
-            )
-          ) : null}
-        </View>
+        <Animated.View style={panelStyle}>
+          <View className="flex-1 overflow-hidden rounded-t-2xl border border-border bg-card" accessibilityViewIsModal>
+            <View className={cn(sheetClass.handle, "mt-2 mb-0")} />
+            {shownHouse ? (
+              reference ? (
+                <Body key={shownHouse.house} house={shownHouse} houses={houses} reference={reference} onClose={onClose} />
+              ) : (
+                <View className="px-4 py-6">
+                  <Text className={prose.muted}>{copy.loading}</Text>
+                </View>
+              )
+            ) : null}
+          </View>
+        </Animated.View>
       </View>
     </Modal>
   );
