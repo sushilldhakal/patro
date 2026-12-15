@@ -7525,8 +7525,8 @@ export const strings = {
     en: "From the day to the pole star — every unit of the calendar, in one sky.",
   },
   "learn.chapters.day_only_subtitle": {
-    ne: "छ अध्याय — दिन के हो, र किन एउटा घुर्णन मात्र काफी छैन।",
-    en: "Six chapters — what a day is, and why one turn is not enough.",
+    ne: "सात अध्याय — दिन के हो, किन एउटा घुर्णन मात्र काफी छैन, र चन्द्रका सत्ताइस नक्षत्र।",
+    en: "Seven chapters — what a day is, why one turn is not enough, and the Moon's twenty-seven nakshatras.",
   },
   "learn.chapters.solar_system_title": {
     ne: "सूर्य, पृथ्वी र चन्द्र",
@@ -7609,6 +7609,7 @@ export const strings = {
     ne: "नक्षत्र पेटी — सत्ताइस भाग",
     en: "The Nakshatra Belt — Twenty-Seven",
   },
+  "learn.chapters.nakshatra": { ne: "सत्ताइस नक्षत्र", en: "The Twenty-Seven Nakshatras" },
   "learn.chapters.pole_star": { ne: "ध्रुव तारा बदलिन्छ", en: "The Pole Star Changes" },
   "learn.chapters.part_panchanga": { ne: "भाग ७ · पञ्चाङ्ग", en: "Part 7 · The Panchanga" },
   "learn.chapters.tithi": { ne: "तिथि — बाह्र अंशको खुड्किलो", en: "Tithi — Twelve Degrees at a Time" },
@@ -7627,6 +7628,14 @@ export const strings = {
   "learn.chapters.still_mrigashira": {
     ne: "मृगशिरा — सत्ताइस नक्षत्रमध्ये एक। चन्द्रमा एक रातमा यत्ति टेक्छ।",
     en: "Mrigashira — one of the twenty-seven. About one night's travel for the Moon.",
+  },
+  "learn.chapters.still_rohini": {
+    ne: "रोहिणी — वृषको रातो योगतारा, खुला आँखाले सजिलै देखिने।",
+    en: "Rohini — the red yogatara in Vrisha, easy to see with the naked eye.",
+  },
+  "learn.chapters.still_shravana": {
+    ne: "श्रवण — अभिजित् उत्तराषाढा र श्रवणको बीचमा पर्छ।",
+    en: "Shravana — Abhijit sits between Uttarashadha and Shravana.",
   },
   "learn.chapters.still_saptarshi": {
     ne: "सप्तर्षि — यिनका दुई ताराले सधैँ ध्रुव तारातिर देखाउँछन्।",

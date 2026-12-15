@@ -14,7 +14,8 @@
  *     पञ्चाङ्ग engine's own units are introduced in, in the order they are
  *     built on each other — not yet wired to a page, kept ready for one that
  *     wants the full syllabus.
- *   - **`day`** — the ported lab on its own, six narrated chapters. This is
+ *   - **`day`** — the ported lab, six narrated chapters, the नक्षत्र
+ *     chapter and the free playground. This is
  *     what `/learn/earth-rotation-day` runs: that page is a day explainer,
  *     not the full calendar.
  *   - **`solar`** — the Sun, Earth and Moon, for `/learn/solar-system`.
@@ -29,7 +30,8 @@
  */
 
 import { CALENDAR_CHAPTERS, FREE_PLAYGROUND } from "./calendar-chapters";
-import { DAY_CHAPTERS } from "./day-chapters";
+import { DAY_CHAPTERS, DAY_PLAYGROUND } from "./day-chapters";
+import { NAKSHATRA_CHAPTER } from "./nakshatra-chapter";
 import { SOLAR_CHAPTERS } from "./solar-chapters";
 import { PAGE_TOURS } from "./page-tours";
 import type { Chapter } from "./chapter-kit";
@@ -57,7 +59,7 @@ const FIXED_TRACKS: Record<string, ChapterTrack> = {
     id: "day",
     titleKey: "learn.chapters.welcome_title",
     subtitleKey: "learn.chapters.day_only_subtitle",
-    chapters: DAY_CHAPTERS,
+    chapters: [...DAY_CHAPTERS, NAKSHATRA_CHAPTER, DAY_PLAYGROUND],
   },
   solar: {
     id: "solar",
