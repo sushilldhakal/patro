@@ -27,6 +27,7 @@ import { refreshWidgets } from "@/lib/notifications/sync";
 import { applyWidgetStyle } from "@/lib/widgets/today-widget";
 import { setWidgetStyle, useWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
 import { HOME_STYLES, LOCK_STYLES } from "@/widgets/today-widget-props";
+import { CARD_LOOKS } from "@/widgets/panchanga-card-props";
 import { useTheme, useThemeColors, type ThemePreference } from "@/lib/theme-context";
 import { useAyanamshaMode } from "@vedic-patro/features/kundali";
 import { accountClasses } from "@vedic-patro/design-tokens/classes/account-classes";
@@ -351,6 +352,7 @@ export function AppearanceSettings() {
 
 /** One switch per optional home-page section; the calendar and panchanga always stay. */
 const LOCK_ICONS = { date: "calendar-outline", tithi: "contrast-outline", moon: "moon-outline", sun: "sunny-outline", festival: "sparkles-outline" } as const;
+const CARD_SWATCH = { night: ["#141A3A", "#F4D58D"], day: ["#FBF8F2", "#0E5C5E"], saffron: ["#7A2E0E", "#FFC857"] } as const; // design-ok: swatches of the card's own colours
 const HOME_LOOKS = { classic: ["#FBF8F2", "#0E5C5E"], night: ["#141A3A", "#F4D58D"], minimal: ["#FFFFFF", "#1F1D1A"] } as const; // design-ok: swatches of the widget's own colours
 
 /** One choice of widget look: a small sample tile and its name; the picked one has the accent ring. */
@@ -387,6 +389,30 @@ export function WidgetStyleSettings() {
   return (
     <SettingsCard icon="layout" tint="violet" title={t("ui.settings.widgets")} caption={t("ui.settings.widgets_body")}>
       <View className="gap-4">
+        {Platform.OS === "ios" ? (
+          <View className="gap-2">
+            <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(15)}>
+              {t("ui.settings.widgets_card")}
+            </Text>
+            <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
+              {t("ui.settings.widgets_card_body")}
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              <StyleTile label={t("ui.settings.widgets_card_off")} on={style.card === "off"} onPress={() => pick({ card: "off" })}>
+                <View className="h-full w-full items-center justify-center" style={{ backgroundColor: withAlpha(colors.foreground, 0.12) }}>
+                  <Ionicons name="close" size={24} color={colors.foreground} />
+                </View>
+              </StyleTile>
+              {CARD_LOOKS.map((id) => (
+                <StyleTile key={id} label={t(`ui.settings.widgets_card_${id}`)} on={style.card === id} onPress={() => pick({ card: id })}>
+                  <View className="h-full w-full items-center justify-center" style={{ backgroundColor: CARD_SWATCH[id][0] }}>
+                    <Ionicons name="moon" size={24} color={CARD_SWATCH[id][1]} />
+                  </View>
+                </StyleTile>
+              ))}
+            </View>
+          </View>
+        ) : null}
         {Platform.OS === "ios" ? (
           <View className="gap-2">
             <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(15)}>

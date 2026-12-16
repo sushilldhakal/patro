@@ -1,4 +1,4 @@
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import { calculationKey } from "@vedic-patro/domain/calendar/calculation-system";
 import {
   fetchHolidays,
@@ -28,6 +28,7 @@ import type { CalendarEvent } from "@/lib/events/api";
 import { isoToZoned, shiftDate, todayIn } from "@vedic-patro/domain/calendar/event-time";
 import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem } from "@/widgets/today-widget-props";
 import { loadWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
+import type { PanchangaCardProps } from "@/widgets/panchanga-card-props";
 
 type Entry = { date: Date; props: TodayWidgetProps };
 type Widget = { updateSnapshot(props: TodayWidgetProps): void; updateTimeline?(entries: Entry[]): void };
@@ -450,7 +451,7 @@ export async function refreshTodayWidget(options: {
   location?: LocationParams;
 }): Promise<void> {
   const all = (["TodayWidget", "MonthWidget", "AgendaWidget", "PanchangaWidget"] as const).map(load).filter((w): w is Widget => w != null);
-  if (all.length === 0) return;
+  if (all.length === 0 && !loadActivity()) return;
   const { lang, timezone, events, location } = options;
   const data = await gatherShared(timezone, location);
   const tomorrowIso = shiftDate(data.today, 1);
@@ -474,8 +475,61 @@ export function applyWidgetStyle(style: WidgetStyle): boolean {
   return true;
 }
 
+type Activity = { update(props: PanchangaCardProps, staleDate?: Date): Promise<void>; end(policy?: "default" | "immediate"): Promise<void> };
+type ActivityFactory = { start(props: PanchangaCardProps, url?: string, staleDate?: Date): Activity | null; getInstances(): Activity[] };
+let activityFactory: ActivityFactory | null | undefined;
+function loadActivity(): ActivityFactory | null {
+  if (activityFactory !== undefined) return activityFactory;
+  activityFactory = null;
+  if (Platform.OS !== "ios" || !requireOptionalNativeModule("ExpoWidgets")) return null;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    activityFactory = (require("../../widgets/PanchangaActivity") as { default: ActivityFactory }).default;
+  } catch {
+    activityFactory = null;
+  }
+  return activityFactory;
+}
+
+/**
+ * The Panchanga card under the Lock Screen clock (iOS Live Activity). iOS ends a Live Activity after
+ * 8 hours and lets only the open app start one, so each refresh while the app is open starts a fresh
+ * card; a refresh in the background only updates the card that is there.
+ */
+async function pushCard(props: TodayWidgetProps, look: WidgetStyle["card"], staleDate: Date): Promise<void> {
+  const factory = loadActivity();
+  if (!factory) return;
+  const old = factory.getInstances();
+  if (look === "off") {
+    await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
+    return;
+  }
+  const fest = props.upcoming[0];
+  const card: PanchangaCardProps = {
+    look,
+    weekday: props.weekday,
+    day: props.day,
+    month: props.month,
+    year: props.year,
+    adDate: props.adDate,
+    tithiFull: props.tithiFull || props.tithi,
+    tithiUntil: props.tithiUntil,
+    moonSymbol: props.moonSymbol,
+    sunrise: props.sunrise,
+    sunset: props.sunset,
+    festival: fest ? `${fest.time} · ${fest.title}` : "",
+  };
+  if (AppState.currentState === "active") {
+    await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
+    factory.start(card, "vedicpatro://", staleDate);
+  } else {
+    await Promise.all(old.map((a) => a.update(card, staleDate).catch(() => {})));
+  }
+}
+
 function push(all: Widget[], style: WidgetStyle): void {
   if (!last) return;
+  void pushCard(last.now, style.card, last.midnight).catch(() => {});
   const now = { ...last.now, v: Date.now(), lockStyle: style.lock, homeStyle: style.home };
   const tomorrow = { ...last.tomorrow, lockStyle: style.lock, homeStyle: style.home };
   const { midnight } = last;
