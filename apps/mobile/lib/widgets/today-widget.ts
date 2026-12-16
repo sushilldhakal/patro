@@ -27,6 +27,7 @@ import { occurrences } from "@/lib/events/alerts";
 import type { CalendarEvent } from "@/lib/events/api";
 import { isoToZoned, shiftDate, todayIn } from "@vedic-patro/domain/calendar/event-time";
 import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem } from "@/widgets/today-widget-props";
+import { saveWallpaperDays, wallpaperModule } from "@/lib/wallpaper/daily-wallpaper";
 
 type Entry = { date: Date; props: TodayWidgetProps };
 type Widget = { updateSnapshot(props: TodayWidgetProps): void; updateTimeline?(entries: Entry[]): void };
@@ -447,7 +448,7 @@ export async function refreshTodayWidget(options: {
   location?: LocationParams;
 }): Promise<void> {
   const all = (["TodayWidget", "MonthWidget", "AgendaWidget", "PanchangaWidget"] as const).map(load).filter((w): w is Widget => w != null);
-  if (all.length === 0) return;
+  if (all.length === 0 && !wallpaperModule()) return;
   const { lang, timezone, events, location } = options;
   const data = await gatherShared(timezone, location);
   const tomorrowIso = shiftDate(data.today, 1);
@@ -456,6 +457,11 @@ export async function refreshTodayWidget(options: {
   const midnight = new Date(Date.parse(`${tomorrowIso}T00:00:00Z`) + offset);
   const now = propsFor(data.today, data, lang, timezone, events, Date.now());
   const tomorrow = propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime());
+  // Android's daily wallpaper draws from the same snapshot and turns over at midnight by itself.
+  await saveWallpaperDays([
+    { from: midnight.getTime() - 86_400_000, props: now },
+    { from: midnight.getTime(), props: tomorrow },
+  ]);
   for (const w of all) {
     try {
       w.updateSnapshot(now);

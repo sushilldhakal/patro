@@ -332,6 +332,7 @@
       "./plugins/with-android-widget-size.js",
       "./plugins/with-optional-hardware-features.js",
       "./plugins/with-android-large-heap.js",
+      "./plugins/with-android-shortcuts.js",
       "./plugins/with-gradle-memory.js",
       [
         "expo-build-properties",
