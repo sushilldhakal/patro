@@ -1,0 +1,80 @@
+{
+  "slug": "matru-panchakam",
+  "order_index": 157,
+  "category": "stotram",
+  "subcategory": null,
+  "title_sa": "मातृपञ्चकम्",
+  "title_ne": "मातृ पञ्चक",
+  "title_en": "Matru Panchakam",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "आमाको अन्त्येष्टिमा शङ्कराचार्यले गाएका भनिएका पाँच श्लोक।",
+  "description_en": "Five verses Shankaracharya is said to have sung at his mother's last rites.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "अथ श्री मातृपञ्चकम् ।\nमुक्तामणि त्वं नयनं ममेति\nराजेति जीवेति चिर सुत त्वम् ।\nइत्युक्तवत्यास्तव वाचि मातः\nददाम्यहं तण्डुलमेव शुष्कम् ॥",
+          "transliteration": "atha śrī mātṛpañcakam\nmuktāmaṇi tvaṃ nayanaṃ mameti\nrājeti jīveti cira suta tvam\nityuktavatyāstava vāci mātaḥ\ndadāmyahaṃ taṇḍulameva śuṣkam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "अंबेति तातेति शिवेति तस्मिन्\nप्रसूतिकाले यदवोच उच्चैः ।\nकृष्णेति गोविन्द हरे मुकुन्द\nइति जनन्यै अहो रचितोऽयमञ्जलिः ॥",
+          "transliteration": "aṃbeti tāteti śiveti tasmin\nprasūtikāle yadavoca uccaiḥ\nkṛṣṇeti govinda hare mukunda\niti jananyai aho racito'yamañjaliḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "आस्तं तावदियं प्रसूतिसमये दुर्वारशूलव्यथा\nनैरुच्यं तनुशोषणं मलमयी शय्या च संवत्सरी ।\nएकस्यापि न गर्भभारभरणक्लेशस्य यस्याक्षमः\nदातुं निष्कृतिमुन्नतोऽपि तनयस्तस्यै जनन्यै नमः ॥",
+          "transliteration": "āstaṃ tāvadiyaṃ prasūtisamaye durvāraśūlavyathā\nnairucyaṃ tanuśoṣaṇaṃ malamayī śayyā ca saṃvatsarī\nekasyāpi na garbhabhārabharaṇakleśasya yasyākṣamaḥ\ndātuṃ niṣkṛtimunnato'pi tanayastasyai jananyai namaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "गुरुकुलमुपसृत्य स्वप्नकाले तु दृष्ट्वा\nयतिसमुचितवेशं प्रारुदो मां त्वमुच्चैः ।\nगुरुकुलमथ सर्वं प्रारुदत्ते समक्षं\nसपदि चरणयोस्ते मातरस्तु प्रणामः ॥",
+          "transliteration": "gurukulamupasṛtya svapnakāle tu dṛṣṭvā\nyatisamucitaveśaṃ prārudo māṃ tvamuccaiḥ\ngurukulamatha sarvaṃ prārudatte samakṣaṃ\nsapadi caraṇayoste mātarastu praṇāmaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "न दत्तं मातस्ते मरणसमये तोयमपिवा\nस्वधा वा नो दत्ता मरणदिवसे श्राद्धविधिना ।\nन जप्त्वा मातस्ते मरणसमये तारकमनु\nरकाले संप्राप्ते मयि कुरु दयां मातुरतुलाम् ॥",
+          "transliteration": "na dattaṃ mātaste maraṇasamaye toyamapivā\nsvadhā vā no dattā maraṇadivase śrāddhavidhinā\nna japtvā mātaste maraṇasamaye tārakamanu\nrakāle saṃprāpte mayi kuru dayāṃ māturatulām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "इति",
+          "sanskrit": "इति श्रीमत् शङ्कराचार्य विरचितं मातृपञ्चकम् ।",
+          "transliteration": "iti śrīmat śaṅkarācārya viracitaṃ mātṛpañcakam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "slug": "shiva-manasa-puja",
+  "order_index": 145,
+  "category": "stotram",
+  "subcategory": "shiva",
+  "title_sa": "शिवमानसपूजा",
+  "title_ne": "शिव मानस पूजा",
+  "title_en": "Shiva Manasa Puja",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "मनैमन शिवको पूरा पूजा गर्ने पाँच श्लोक।",
+  "description_en": "Five verses that offer Shiva a complete puja within the mind.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "रत्नैः कल्पितमासनं हिमजलैः स्नानं च दिव्याम्बरं\nनानारत्नविभूषितं मृगमदामोदाङ्कितं चन्दनम् ।\nजातीचम्पकबिल्वपत्ररचितं पुष्पं च धूपं तथा\nदीपं देव दयानिधे पशुपते हृत्कल्पितं गृह्यताम् ॥",
+          "transliteration": "ratnaiḥ kalpitamāsanaṃ himajalaiḥ snānaṃ ca divyāmbaraṃ\nnānāratnavibhūṣitaṃ mṛgamadāmodāṅkitaṃ candanam\njātīcampakabilvapatraracitaṃ puṣpaṃ ca dhūpaṃ tathā\ndīpaṃ deva dayānidhe paśupate hṛtkalpitaṃ gṛhyatām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "सौवर्णे नवरत्नखण्डरचिते पात्रे घृतं पायसं\nभक्ष्यं पञ्चविधं पयोदधियुतं रम्भाफलं पानकम् ।\nशाकानामयुतं जलं रुचिकरं कर्पूरखण्डोज्ज्वलम्\nताम्बूलं मनसा मया विरचितं भक्त्या प्रभो स्वीकुरु ॥",
+          "transliteration": "sauvarṇe navaratnakhaṇḍaracite pātre ghṛtaṃ pāyasaṃ\nbhakṣyaṃ pañcavidhaṃ payodadhiyutaṃ rambhāphalaṃ pānakam\nśākānāmayutaṃ jalaṃ rucikaraṃ karpūrakhaṇḍojjvalam\ntāmbūlaṃ manasā mayā viracitaṃ bhaktyā prabho svīkuru",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "छत्रं चामरयोर्युगं व्यजनकं चादर्शकं निर्मलं\nवीणाभेरिमृदङ्गकाहलकला गीतं च नृत्यं तथा ।\nसाष्टाङ्गं प्रणतिः स्तुतिर्बहुविधा ह्येतत्समस्तं मया\nसङ्कल्पेन समर्पितं तव विभो पूजां गृहाण प्रभो ॥",
+          "transliteration": "chatraṃ cāmarayoryugaṃ vyajanakaṃ cādarśakaṃ nirmalaṃ\nvīṇābherimṛdaṅgakāhalakalā gītaṃ ca nṛtyaṃ tathā\nsāṣṭāṅgaṃ praṇatiḥ stutirbahuvidhā hyetatsamastaṃ mayā\nsaṅkalpena samarpitaṃ tava vibho pūjāṃ gṛhāṇa prabho",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "आत्मा त्वं गिरिजा मतिः सहचराः प्राणाः शरीरं गृहं\nपूजा ते विषयोपभोगरचना निद्रा समाधिस्थितिः ।\nसञ्चारः पदयोः प्रदक्षिणविधिः स्तोत्राणि सर्वा गिरो\nयद्यत्कर्म करोमि तत्तदखिलं शम्भो तवाराधनम् ॥",
+          "transliteration": "ātmā tvaṃ girijā matiḥ sahacarāḥ prāṇāḥ śarīraṃ gṛhaṃ\npūjā te viṣayopabhogaracanā nidrā samādhisthitiḥ\nsañcāraḥ padayoḥ pradakṣiṇavidhiḥ stotrāṇi sarvā giro\nyadyatkarma karomi tattadakhilaṃ śambho tavārādhanam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "फलश्रुति 1",
+          "sanskrit": "इत्येवं हरपूजने प्रतिदिनं यो वा त्रिसन्ध्यं स्मरेत्\nसेवाश्लोकचतुष्टयं प्रतिदिनं पूजा हरेर्मानसि ।\nसोऽयं सौख्यमवाप्नुयाद्द्युतिधरं साक्षद्धरेर्दर्शनं\nवासस्तेन महावसानसमये कैलासलोकं गता",
+          "transliteration": "ityevaṃ harapūjane pratidinaṃ yo vā trisandhyaṃ smaret\nsevāślokacatuṣṭayaṃ pratidinaṃ pūjā harermānasi\nso'yaṃ saukhyamavāpnuyāddyutidharaṃ sākṣaddharerdarśanaṃ\nvāsastena mahāvasānasamaye kailāsalokaṃ gatā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "फलश्रुति 2",
+          "sanskrit": "करचरणकृतं वाक्कायजं कर्मजं वा ।\nश्रवणनयनजं वा मानसं वापराधम्",
+          "transliteration": "karacaraṇakṛtaṃ vākkāyajaṃ karmajaṃ vā\nśravaṇanayanajaṃ vā mānasaṃ vāparādham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "फलश्रुति 3",
+          "sanskrit": "विदितमविदितं वा सर्वमेतत् क्षमस्व ।\nजय जय करुणाब्धे श्री महादेव शम्भो",
+          "transliteration": "viditamaviditaṃ vā sarvametat kṣamasva\njaya jaya karuṇābdhe śrī mahādeva śambho",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

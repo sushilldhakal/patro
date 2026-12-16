@@ -1,0 +1,134 @@
+{
+  "slug": "vedasara-shiva-stotram",
+  "order_index": 146,
+  "category": "stotram",
+  "subcategory": "shiva",
+  "title_sa": "वेदसारशिवस्तोत्रम्",
+  "title_ne": "वेदसार शिव स्तोत्र",
+  "title_en": "Vedasara Shiva Stotram",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "‘पशूनां पतिं पापनाशं परेशम्’ बाट सुरु हुने, वेदको सारजस्तो शिवस्तुति।",
+  "description_en": "A hymn to Shiva holding the essence of the Vedas, beginning ‘paśūnāṃ patiṃ pāpanāśaṃ pareśam’.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "पशूनां पतिं पापनाशं परेशं\nगजेन्द्रस्य कृत्तिं वसानं वरेण्यम् ।\nजटाजूटमध्ये स्फुरद्गाङ्गवारिं\nमहादेवमेकं स्मरामि स्मरारिम् ॥",
+          "transliteration": "paśūnāṃ patiṃ pāpanāśaṃ pareśaṃ\ngajendrasya kṛttiṃ vasānaṃ vareṇyam\njaṭājūṭamadhye sphuradgāṅgavāriṃ\nmahādevamekaṃ smarāmi smarārim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "महेशं सुरेशं सुरारातिनाशं\nविभुं विश्वनाथं विभूत्यङ्गभूषम् ।\nविरूपाक्षमिन्द्वर्कवह्नित्रिनेत्रं\nसदानन्दमीडे प्रभुं पञ्चवक्त्रम् ॥",
+          "transliteration": "maheśaṃ sureśaṃ surārātināśaṃ\nvibhuṃ viśvanāthaṃ vibhūtyaṅgabhūṣam\nvirūpākṣamindvarkavahnitrinetraṃ\nsadānandamīḍe prabhuṃ pañcavaktram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "गिरीशं गणेशं गले नीलवर्णं\nगवेन्द्राधिरूढं गुणातीतरूपम् ।\nभवं भास्वरं भस्मना भूषिताङ्गं\nभवानीकलत्रं भजे पञ्चवक्त्रम् ॥",
+          "transliteration": "girīśaṃ gaṇeśaṃ gale nīlavarṇaṃ\ngavendrādhirūḍhaṃ guṇātītarūpam\nbhavaṃ bhāsvaraṃ bhasmanā bhūṣitāṅgaṃ\nbhavānīkalatraṃ bhaje pañcavaktram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "शिवाकान्त शंभो शशाङ्कार्धमौले\nमहेशान शूलिञ्जटाजूटधारिन् ।\nत्वमेको जगद्व्यापको विश्वरूपः\nप्रसीद प्रसीद प्रभो पूर्णरूप ॥",
+          "transliteration": "śivākānta śaṃbho śaśāṅkārdhamaule\nmaheśāna śūliñjaṭājūṭadhārin\ntvameko jagadvyāpako viśvarūpaḥ\nprasīda prasīda prabho pūrṇarūpa",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "परात्मानमेकं जगद्बीजमाद्यं\nनिरीहं निराकारमोंकारवेद्यम् ।\nयतो जायते पाल्यते येन विश्वं\nतमीशं भजे लीयते यत्र विश्वम् ॥",
+          "transliteration": "parātmānamekaṃ jagadbījamādyaṃ\nnirīhaṃ nirākāramoṃkāravedyam\nyato jāyate pālyate yena viśvaṃ\ntamīśaṃ bhaje līyate yatra viśvam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "न भूमिर्नं चापो न वह्निर्न वायु-\nर्न चाकाशमास्ते न तन्द्रा न निद्रा ।\nन चोष्णं न शीतं न देशो न वेषो\nन यस्यास्ति मूर्तिस्त्रिमूर्तिं तमीडे ॥",
+          "transliteration": "na bhūmirnaṃ cāpo na vahnirna vāyu-\nrna cākāśamāste na tandrā na nidrā\nna coṣṇaṃ na śītaṃ na deśo na veṣo\nna yasyāsti mūrtistrimūrtiṃ tamīḍe",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "अजं शाश्वतं कारणं कारणानां\nशिवं केवलं भासकं भासकानाम् ।\nतुरीयं तमःपारमाद्यन्तहीनं\nप्रपद्ये परं पावनं द्वैतहीनम् ॥",
+          "transliteration": "ajaṃ śāśvataṃ kāraṇaṃ kāraṇānāṃ\nśivaṃ kevalaṃ bhāsakaṃ bhāsakānām\nturīyaṃ tamaḥpāramādyantahīnaṃ\nprapadye paraṃ pāvanaṃ dvaitahīnam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "नमस्ते नमस्ते विभो विश्वमूर्ते\nनमस्ते नमस्ते चिदानन्दमूर्ते ।\nनमस्ते नमस्ते तपोयोगगम्य\nनमस्ते नमस्ते श्रुतिज्ञानगम्य ॥",
+          "transliteration": "namaste namaste vibho viśvamūrte\nnamaste namaste cidānandamūrte\nnamaste namaste tapoyogagamya\nnamaste namaste śrutijñānagamya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "प्रभो शूलपाणे विभो विश्वनाथ\nमहादेव शंभो महेश त्रिनेत्र ।\nशिवाकान्त शान्त स्मरारे पुरारे\nत्वदन्यो वरेण्यो न मान्यो न गण्यः ॥",
+          "transliteration": "prabho śūlapāṇe vibho viśvanātha\nmahādeva śaṃbho maheśa trinetra\nśivākānta śānta smarāre purāre\ntvadanyo vareṇyo na mānyo na gaṇyaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "शंभो महेश करुणामय शूलपाणे\nगौरीपते पशुपते पशुपाशनाशिन् ।\nकाशीपते करुणया जगदेतदेक-\nस्त्वंहंसि पासि विदधासि महेश्वरोऽसि ॥",
+          "transliteration": "śaṃbho maheśa karuṇāmaya śūlapāṇe\ngaurīpate paśupate paśupāśanāśin\nkāśīpate karuṇayā jagadetadeka-\nstvaṃhaṃsi pāsi vidadhāsi maheśvaro'si",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "11",
+          "sanskrit": "त्वत्तो जगद्भवति देव भव स्मरारे\nत्वय्येव तिष्ठति जगन्मृड विश्वनाथ ।\nत्वय्येव गच्छति लयं जगदेतदीश\nलिङ्गात्मके हर चराचरविश्वरूपिन् ॥",
+          "transliteration": "tvatto jagadbhavati deva bhava smarāre\ntvayyeva tiṣṭhati jaganmṛḍa viśvanātha\ntvayyeva gacchati layaṃ jagadetadīśa\nliṅgātmake hara carācaraviśvarūpin",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "इति",
+          "sanskrit": "इति श्रीमत्परमहंसपरिव्राजकाचार्यस्य श्रीगोविन्दभगवत्पूज्यपादशिष्यस्य श्रीमच्छंकरभगवतः कृतौ वेदसारशिवस्तोत्रं संपूर्णम् ।",
+          "transliteration": "iti śrīmatparamahaṃsaparivrājakācāryasya śrīgovindabhagavatpūjyapādaśiṣyasya śrīmacchaṃkarabhagavataḥ kṛtau vedasāraśivastotraṃ saṃpūrṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

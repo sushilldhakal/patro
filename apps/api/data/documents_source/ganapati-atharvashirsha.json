@@ -1,0 +1,629 @@
+{
+  "slug": "ganapati-atharvashirsha",
+  "order_index": 123,
+  "category": "stotram",
+  "subcategory": "ganesha",
+  "title_sa": "गणपत्यथर्वशीर्षम्",
+  "title_ne": "गणपति अथर्वशीर्ष",
+  "title_en": "Ganapati Atharvashirsha",
+  "subtitle_ne": "अथर्ववेदीय उपनिषद्",
+  "subtitle_en": "An Atharvaveda Upanishad",
+  "description_ne": "गणेशलाई परब्रह्मका रूपमा वर्णन गर्ने उपनिषद्, शान्तिपाठ र फलश्रुतिसहित।",
+  "description_en": "The Upanishad that praises Ganesha as Brahman itself, with the peace chants and fruits of reciting.",
+  "source_ne": "अथर्ववेद परम्परा",
+  "source_en": "Atharvaveda tradition",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "आरम्भ",
+          "sanskrit": "ॐ भद्रं कर्णेभिः शृणुयाम देवाः ।\nभद्रं पश्येमाक्षभिर्यजत्राः",
+          "transliteration": "oṃ bhadraṃ karṇebhiḥ śṛṇuyāma devāḥ\nbhadraṃ paśyemākṣabhiryajatrāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "आरम्भ 2",
+          "sanskrit": "स्थिरैरङ्गैस्तुष्टुवांसस्तनूभिः ।\nव्यशेम देवहितं यदायुः",
+          "transliteration": "sthirairaṅgaistuṣṭuvāṃsastanūbhiḥ\nvyaśema devahitaṃ yadāyuḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "आरम्भ 3",
+          "sanskrit": "ॐ स्वस्ति न इन्द्रो वृद्धश्रवाः ।\nस्वस्ति नः पूषा विश्ववेदाः",
+          "transliteration": "oṃ svasti na indro vṛddhaśravāḥ\nsvasti naḥ pūṣā viśvavedāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "आरम्भ 4",
+          "sanskrit": "स्वस्तिनस्तार्क्ष्यो अरिष्टनेमिः ।\nस्वस्ति नो बृहस्पतिर्दधातु",
+          "transliteration": "svastinastārkṣyo ariṣṭanemiḥ\nsvasti no bṛhaspatirdadhātu",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "आरम्भ 5",
+          "sanskrit": "ॐ तन्मामवतु तद् वक्तारमवतु अवतु माम् अवतु वक्तारम् ।\nॐ शान्तिः शान्तिः शान्तिः",
+          "transliteration": "oṃ tanmāmavatu tad vaktāramavatu avatu mām avatu vaktāram\noṃ śāntiḥ śāntiḥ śāntiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "आरम्भ 6",
+          "sanskrit": "हरिः ॐ नमस्ते गणपतये ।\nत्वमेव प्रत्यक्षं तत्त्वमसि",
+          "transliteration": "hariḥ oṃ namaste gaṇapataye\ntvameva pratyakṣaṃ tattvamasi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "आरम्भ 7",
+          "sanskrit": "त्वमेव केवलं कर्ताऽसि ।\nत्वमेव केवलं धर्ताऽसि",
+          "transliteration": "tvameva kevalaṃ kartā'si\ntvameva kevalaṃ dhartā'si",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "आरम्भ 8",
+          "sanskrit": "त्वमेव केवलं हर्ताऽसि ।\nत्वमेव सर्वं खल्विदं ब्रह्मासि",
+          "transliteration": "tvameva kevalaṃ hartā'si\ntvameva sarvaṃ khalvidaṃ brahmāsi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "1",
+          "sanskrit": "त्वं साक्षादात्माऽसि नित्यम् ॥",
+          "transliteration": "tvaṃ sākṣādātmā'si nityam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "2",
+          "sanskrit": "सत्यं वच्मि (वदिष्यामि) ॥",
+          "transliteration": "satyaṃ vacmi (vadiṣyāmi)",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "2.1",
+          "sanskrit": "अव त्वं माम् ।\nअव वक्तारम्",
+          "transliteration": "ava tvaṃ mām\nava vaktāram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "2.2",
+          "sanskrit": "अव श्रोतारम् ।\nअव दातारम्",
+          "transliteration": "ava śrotāram\nava dātāram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "2.3",
+          "sanskrit": "अव धातारम् ।\nअवानूचानमव शिष्यम्",
+          "transliteration": "ava dhātāram\navānūcānamava śiṣyam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 14,
+          "verse_label": "2.4",
+          "sanskrit": "अव पश्चात्तात् ।\nअव पुरस्तात्",
+          "transliteration": "ava paścāttāt\nava purastāt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 15,
+          "verse_label": "2.5",
+          "sanskrit": "अवोत्तरात्तात् ।\nअव दक्षिणात्तात्",
+          "transliteration": "avottarāttāt\nava dakṣiṇāttāt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 16,
+          "verse_label": "2.6",
+          "sanskrit": "अव चोर्ध्वात्तात् ।\nअवाधरात्तात्",
+          "transliteration": "ava cordhvāttāt\navādharāttāt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 17,
+          "verse_label": "3",
+          "sanskrit": "सर्वतो मां पाहि पाहि समन्तात् ॥",
+          "transliteration": "sarvato māṃ pāhi pāhi samantāt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 18,
+          "verse_label": "3.1",
+          "sanskrit": "त्वं वाङ्ग्मयस्त्वं चिन्मयः ।\nत्वमानन्दमयस्त्वं ब्रह्ममयः",
+          "transliteration": "tvaṃ vāṅgmayastvaṃ cinmayaḥ\ntvamānandamayastvaṃ brahmamayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 19,
+          "verse_label": "3.2",
+          "sanskrit": "त्वं सच्चिदानन्दाद्वितीयोऽसि ।\nत्वं प्रत्यक्षं ब्रह्मासि",
+          "transliteration": "tvaṃ saccidānandādvitīyo'si\ntvaṃ pratyakṣaṃ brahmāsi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 20,
+          "verse_label": "4",
+          "sanskrit": "त्वं ज्ञानमयो विज्ञानमयोऽसि ॥",
+          "transliteration": "tvaṃ jñānamayo vijñānamayo'si",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 21,
+          "verse_label": "4.1",
+          "sanskrit": "सर्वं जगदिदं त्वत्तो जायते ।\nसर्वं जगदिदं त्वत्तस्तिष्ठति",
+          "transliteration": "sarvaṃ jagadidaṃ tvatto jāyate\nsarvaṃ jagadidaṃ tvattastiṣṭhati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 22,
+          "verse_label": "4.2",
+          "sanskrit": "सर्वं जगदिदं त्वयि लयमेष्यति ।\nसर्वं जगदिदं त्वयि प्रत्येति",
+          "transliteration": "sarvaṃ jagadidaṃ tvayi layameṣyati\nsarvaṃ jagadidaṃ tvayi pratyeti",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 23,
+          "verse_label": "4.3",
+          "sanskrit": "त्वं भूमिरापोऽनलोऽनिलो नभः",
+          "transliteration": "tvaṃ bhūmirāpo'nalo'nilo nabhaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 24,
+          "verse_label": "5",
+          "sanskrit": "त्वं चत्वारि वाक्पदानि ॥",
+          "transliteration": "tvaṃ catvāri vākpadāni",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 25,
+          "verse_label": "5.1",
+          "sanskrit": "त्वं गुणत्रयातीतः । त्वमवस्थात्रयातीतः ।\nत्वं देहत्रयातीतः",
+          "transliteration": "tvaṃ guṇatrayātītaḥ tvamavasthātrayātītaḥ\ntvaṃ dehatrayātītaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 26,
+          "verse_label": "5.2",
+          "sanskrit": "त्वं कालत्रयातीतः ।\nत्वं मूलाधारः स्थिथोऽसि नित्यम्",
+          "transliteration": "tvaṃ kālatrayātītaḥ\ntvaṃ mūlādhāraḥ sthitho'si nityam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 27,
+          "verse_label": "5.3",
+          "sanskrit": "त्वं शक्तित्रयात्मकः ।\nत्वां योगिनो ध्यायन्ति नित्यम्",
+          "transliteration": "tvaṃ śaktitrayātmakaḥ\ntvāṃ yogino dhyāyanti nityam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 28,
+          "verse_label": "6",
+          "sanskrit": "त्वं ब्रह्मा त्वं विष्णुस्त्वं रुद्रस्त्वमिन्द्रस्त्वमग्निस्त्वं वायुस्त्वं सूर्यस्त्वं चन्द्रमास्त्वं ब्रह्मभूर्भुवःस्वरोम् ॥",
+          "transliteration": "tvaṃ brahmā tvaṃ viṣṇustvaṃ rudrastvamindrastvamagnistvaṃ vāyustvaṃ sūryastvaṃ candramāstvaṃ brahmabhūrbhuvaḥsvarom",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 29,
+          "verse_label": "6.1",
+          "sanskrit": "गणादिं पूर्वमुच्चार्य वर्णादींस्तदनन्तरम् ।\nअनुस्वारः परतरः",
+          "transliteration": "gaṇādiṃ pūrvamuccārya varṇādīṃstadanantaram\nanusvāraḥ parataraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 30,
+          "verse_label": "6.2",
+          "sanskrit": "अर्धेन्दुलसितम् ।\nतारेण ऋद्धम्",
+          "transliteration": "ardhendulasitam\ntāreṇa ṛddham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 31,
+          "verse_label": "6.3",
+          "sanskrit": "एतत्तव मनुस्वरूपम् ।\nगकारः पूर्वरूपम्",
+          "transliteration": "etattava manusvarūpam\ngakāraḥ pūrvarūpam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 32,
+          "verse_label": "6.4",
+          "sanskrit": "अकारो मध्यमरूपम् ।\nअनुस्वारश्चान्त्यरूपम्",
+          "transliteration": "akāro madhyamarūpam\nanusvāraścāntyarūpam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 33,
+          "verse_label": "6.5",
+          "sanskrit": "बिन्दुरुत्तररूपम् ।\nनादः सन्धानम्",
+          "transliteration": "binduruttararūpam\nnādaḥ sandhānam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 34,
+          "verse_label": "6.6",
+          "sanskrit": "संहितासन्धिः ।\nसैषा गणेशविद्या",
+          "transliteration": "saṃhitāsandhiḥ\nsaiṣā gaṇeśavidyā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 35,
+          "verse_label": "6.7",
+          "sanskrit": "गणक ऋषिः ।\nनिचृद्गायत्रीच्छन्दः",
+          "transliteration": "gaṇaka ṛṣiḥ\nnicṛdgāyatrīcchandaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 36,
+          "verse_label": "6.8",
+          "sanskrit": "गणपतिर्देवता",
+          "transliteration": "gaṇapatirdevatā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 37,
+          "verse_label": "7",
+          "sanskrit": "ॐ गं गणपतये नमः ॥",
+          "transliteration": "oṃ gaṃ gaṇapataye namaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 38,
+          "verse_label": "8",
+          "sanskrit": "एकदन्ताय विद्महे वक्रतुण्डाय धीमहि ।\nतन्नो दन्तिः प्रचोदयात् ॥",
+          "transliteration": "ekadantāya vidmahe vakratuṇḍāya dhīmahi\ntanno dantiḥ pracodayāt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 39,
+          "verse_label": "8.1",
+          "sanskrit": "एकदन्तं चतुर्हस्तं पाशमङ्कुशधारिणम् ।\nरदं च वरदं हस्तैर्बिभ्राणं मूषकध्वजम्",
+          "transliteration": "ekadantaṃ caturhastaṃ pāśamaṅkuśadhāriṇam\nradaṃ ca varadaṃ hastairbibhrāṇaṃ mūṣakadhvajam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 40,
+          "verse_label": "8.2",
+          "sanskrit": "रक्तं लम्बोदरं शूर्पकर्णकं रक्तवाससम् ।\nरक्तगन्धानुलिप्ताङ्गं रक्तपुष्पैः सुपूजितम्",
+          "transliteration": "raktaṃ lambodaraṃ śūrpakarṇakaṃ raktavāsasam\nraktagandhānuliptāṅgaṃ raktapuṣpaiḥ supūjitam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 41,
+          "verse_label": "8.3",
+          "sanskrit": "भक्तानुकम्पिनं देवं जगत्कारणमच्युतम् ।\nआविर्भूतं च सृष्ट्यादौ प्रकृतेः पुरुषात्परम्",
+          "transliteration": "bhaktānukampinaṃ devaṃ jagatkāraṇamacyutam\nāvirbhūtaṃ ca sṛṣṭyādau prakṛteḥ puruṣātparam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 42,
+          "verse_label": "9",
+          "sanskrit": "एवं ध्यायति यो नित्यं स योगी योगिनां वरः ॥",
+          "transliteration": "evaṃ dhyāyati yo nityaṃ sa yogī yogināṃ varaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 43,
+          "verse_label": "10",
+          "sanskrit": "नमो व्रातपतये नमो गणपतये नमः प्रमथपतये\nनमस्तेऽस्तु लम्बोदरायैकदन्ताय विघ्ननाशिने शिवसुताय\nश्रीवरदमूर्तये नमो नमः ॥",
+          "transliteration": "namo vrātapataye namo gaṇapataye namaḥ pramathapataye\nnamaste'stu lambodarāyaikadantāya vighnanāśine śivasutāya\nśrīvaradamūrtaye namo namaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 44,
+          "verse_label": "10.1",
+          "sanskrit": "एतदथर्वशीर्षं योऽधीते ।\nस ब्रह्मभूयाय कल्पते",
+          "transliteration": "etadatharvaśīrṣaṃ yo'dhīte\nsa brahmabhūyāya kalpate",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 45,
+          "verse_label": "10.2",
+          "sanskrit": "स सर्वतः सुखमेधते ।\nस सर्व विघ्नैर्नबाध्यते",
+          "transliteration": "sa sarvataḥ sukhamedhate\nsa sarva vighnairnabādhyate",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 46,
+          "verse_label": "10.3",
+          "sanskrit": "स पञ्चमहापापात्प्रमुच्यते ।\nसायमधीयानो दिवसकृतं पापं नाशयति",
+          "transliteration": "sa pañcamahāpāpātpramucyate\nsāyamadhīyāno divasakṛtaṃ pāpaṃ nāśayati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 47,
+          "verse_label": "10.4",
+          "sanskrit": "प्रातरधीयानो रात्रिकृतं पापं नाशयति ।\nसायम्प्रातः प्रयुञ्जानो अपापो भवति",
+          "transliteration": "prātaradhīyāno rātrikṛtaṃ pāpaṃ nāśayati\nsāyamprātaḥ prayuñjāno apāpo bhavati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 48,
+          "verse_label": "10.5",
+          "sanskrit": "सर्वत्राधीयानोऽपविघ्नो भवति ।\nधर्मार्थकाममोक्षं च विन्दति",
+          "transliteration": "sarvatrādhīyāno'pavighno bhavati\ndharmārthakāmamokṣaṃ ca vindati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 49,
+          "verse_label": "10.6",
+          "sanskrit": "इदमथर्वशीर्षमशिष्याय न देयम् ।\nयो यदि मोहाद्दास्यति स पापीयान् भवति",
+          "transliteration": "idamatharvaśīrṣamaśiṣyāya na deyam\nyo yadi mohāddāsyati sa pāpīyān bhavati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 50,
+          "verse_label": "11",
+          "sanskrit": "सहस्रावर्तनाद्यं यं काममधीते तं तमनेन साधयेत् ॥",
+          "transliteration": "sahasrāvartanādyaṃ yaṃ kāmamadhīte taṃ tamanena sādhayet",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 51,
+          "verse_label": "12",
+          "sanskrit": "चतुर्थ्यामनश्नन् जपति स विद्यावान् भवति ।\nस यशोवान् भवति ।\nइत्यथर्वणवाक्यम् ॥\nब्रह्माद्याचरणं विद्यात् न बिभेति कदाचनेति ॥",
+          "transliteration": "caturthyāmanaśnan japati sa vidyāvān bhavati\nsa yaśovān bhavati\nityatharvaṇavākyam\nbrahmādyācaraṇaṃ vidyāt na bibheti kadācaneti",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 52,
+          "verse_label": "12.1",
+          "sanskrit": "यो दूर्वाङ्कुरैर्यजति स वैश्रवणोपमो भवति ।\nयो लाजैर्यजति स यशोवान् भवति",
+          "transliteration": "yo dūrvāṅkurairyajati sa vaiśravaṇopamo bhavati\nyo lājairyajati sa yaśovān bhavati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 53,
+          "verse_label": "12.2",
+          "sanskrit": "स मेधावान् भवति ।\nयो मोदकसहस्रेण यजति",
+          "transliteration": "sa medhāvān bhavati\nyo modakasahasreṇa yajati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 54,
+          "verse_label": "12.3",
+          "sanskrit": "स वाञ्छितफलमवाप्नोति ।\nयः साज्यसमिद्भिर्यजति",
+          "transliteration": "sa vāñchitaphalamavāpnoti\nyaḥ sājyasamidbhiryajati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 55,
+          "verse_label": "13",
+          "sanskrit": "स सर्वं लभते स सर्वं लभते ॥",
+          "transliteration": "sa sarvaṃ labhate sa sarvaṃ labhate",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 56,
+          "verse_label": "13.1",
+          "sanskrit": "अष्टौ ब्राह्मणान् सम्यग्ग्राहयित्वा सूर्यवर्चस्वी भवति ।\nसूर्यग्रहे महानद्यां प्रतिमासन्निधौ वा जप्त्वा सिद्धमन्त्रो भवति",
+          "transliteration": "aṣṭau brāhmaṇān samyaggrāhayitvā sūryavarcasvī bhavati\nsūryagrahe mahānadyāṃ pratimāsannidhau vā japtvā siddhamantro bhavati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 57,
+          "verse_label": "13.2",
+          "sanskrit": "महाविघ्नात्प्रमुच्यते ।\nमहादोषात्प्रमुच्यते",
+          "transliteration": "mahāvighnātpramucyate\nmahādoṣātpramucyate",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 58,
+          "verse_label": "13.3",
+          "sanskrit": "महापापात् प्रमुच्यते ।\nस सर्वविद्भवति स सर्वविद्भवति",
+          "transliteration": "mahāpāpāt pramucyate\nsa sarvavidbhavati sa sarvavidbhavati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 59,
+          "verse_label": "14",
+          "sanskrit": "य एवं वेद इत्युपनिषत् ॥",
+          "transliteration": "ya evaṃ veda ityupaniṣat",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 60,
+          "verse_label": "फलश्रुति 1",
+          "sanskrit": "ॐ सहनाववतु ।\nसहनौभुनक्तु",
+          "transliteration": "oṃ sahanāvavatu\nsahanaubhunaktu",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 61,
+          "verse_label": "फलश्रुति 2",
+          "sanskrit": "सह वीर्यं करवावहै ।\nतेजस्विनावधीतमस्तु मा विद्विषावहै",
+          "transliteration": "saha vīryaṃ karavāvahai\ntejasvināvadhītamastu mā vidviṣāvahai",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 62,
+          "verse_label": "फलश्रुति 3",
+          "sanskrit": "ॐ भद्रं कर्णेभिः शृणुयाम देवाः ।\nभद्रं पश्येमाक्षभिर्यजत्राः",
+          "transliteration": "oṃ bhadraṃ karṇebhiḥ śṛṇuyāma devāḥ\nbhadraṃ paśyemākṣabhiryajatrāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 63,
+          "verse_label": "फलश्रुति 4",
+          "sanskrit": "स्थिरैरङ्गैस्तुष्टुवांसस्तनूभिः ।\nव्यशेम देवहितं यदायुः",
+          "transliteration": "sthirairaṅgaistuṣṭuvāṃsastanūbhiḥ\nvyaśema devahitaṃ yadāyuḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 64,
+          "verse_label": "फलश्रुति 5",
+          "sanskrit": "ॐ स्वस्ति न इन्द्रो वृद्धश्रवाः ।\nस्वस्ति नः पूषा विश्ववेदाः",
+          "transliteration": "oṃ svasti na indro vṛddhaśravāḥ\nsvasti naḥ pūṣā viśvavedāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 65,
+          "verse_label": "फलश्रुति 6",
+          "sanskrit": "स्वस्तिनस्तार्क्ष्यो अरिष्टनेमिः ।\nस्वस्ति नो बृहस्पतिर्दधातु",
+          "transliteration": "svastinastārkṣyo ariṣṭanemiḥ\nsvasti no bṛhaspatirdadhātu",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 66,
+          "verse_label": "फलश्रुति 7",
+          "sanskrit": "ॐ शान्तिः शान्तिः शान्तिः",
+          "transliteration": "oṃ śāntiḥ śāntiḥ śāntiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 67,
+          "verse_label": "इति",
+          "sanskrit": "॥ इति श्रीगणपत्यथर्वशीर्षं समाप्तम्",
+          "transliteration": "iti śrīgaṇapatyatharvaśīrṣaṃ samāptam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

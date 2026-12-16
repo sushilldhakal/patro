@@ -1,0 +1,98 @@
+{
+  "slug": "madhurashtakam",
+  "order_index": 134,
+  "category": "stotram",
+  "subcategory": "vishnu",
+  "title_sa": "मधुराष्टकम्",
+  "title_ne": "मधुराष्टक",
+  "title_en": "Madhurashtakam",
+  "subtitle_ne": "वल्लभाचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Vallabhacharya",
+  "description_ne": "श्रीकृष्णको सबै कुरा मधुर छ भन्ने आठ श्लोक।",
+  "description_en": "Eight verses saying everything about Krishna is sweet.",
+  "source_ne": "वल्लभाचार्य रचित",
+  "source_en": "Traditionally attributed to Vallabhacharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "अधरं मधुरं वदनं मधुरं, नयनं मधुरं हसितं मधुरम् ।\nहृदयं मधुरं, गमनं मधुरं, मधुराधिपतेरखिलं मधुरम् ॥",
+          "transliteration": "adharaṃ madhuraṃ vadanaṃ madhuraṃ, nayanaṃ madhuraṃ hasitaṃ madhuram\nhṛdayaṃ madhuraṃ, gamanaṃ madhuraṃ, madhurādhipaterakhilaṃ madhuram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "वसनं मधुरं, चरितं मधुरं, वचनं मधुरं वलितं मधुरम्,\nचलितं मधुरं, भ्रमितं मधुरं, मधुराधिपतेरखिलं मधुरम् ॥",
+          "transliteration": "vasanaṃ madhuraṃ, caritaṃ madhuraṃ, vacanaṃ madhuraṃ valitaṃ madhuram,\ncalitaṃ madhuraṃ, bhramitaṃ madhuraṃ, madhurādhipaterakhilaṃ madhuram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "वेणर्मधुरो रेणुर्मधुरः पाणिर्मधुरः पादौ मधुरौ,\nनृत्यं मधुरं सख्यं मधुरं मधुराधिपतेरखिलं मधुरम् ॥",
+          "transliteration": "veṇarmadhuro reṇurmadhuraḥ pāṇirmadhuraḥ pādau madhurau,\nnṛtyaṃ madhuraṃ sakhyaṃ madhuraṃ madhurādhipaterakhilaṃ madhuram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "गीतं मधुरं पीतं मधुरं, भुक्तं मधुरं सुप्तं मधुरम्,\nरूपं मधुरं तिलकं मधुरं मधुराधिपतेरखिलं मधुरम् ॥",
+          "transliteration": "gītaṃ madhuraṃ pītaṃ madhuraṃ, bhuktaṃ madhuraṃ suptaṃ madhuram,\nrūpaṃ madhuraṃ tilakaṃ madhuraṃ madhurādhipaterakhilaṃ madhuram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "करणं मधुरं, तरणं मधुरं, हरणं मधुरं, रमणं मधुरम्,\nवमितं मधुरं, शमितं मधुरं, मधुराधिपतेरखिलं मधुरम् ॥",
+          "transliteration": "karaṇaṃ madhuraṃ, taraṇaṃ madhuraṃ, haraṇaṃ madhuraṃ, ramaṇaṃ madhuram,\nvamitaṃ madhuraṃ, śamitaṃ madhuraṃ, madhurādhipaterakhilaṃ madhuram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "गुञ्जा मधुरा माला मधुरा यमुना मधुरा वीची मधुरा,\nसलिलं मधुरं, कमलं मधुरं मधुराधिपतेरखिलं मधुरम् ॥",
+          "transliteration": "guñjā madhurā mālā madhurā yamunā madhurā vīcī madhurā,\nsalilaṃ madhuraṃ, kamalaṃ madhuraṃ madhurādhipaterakhilaṃ madhuram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "गोपी मधुरा लीला मधुरा, राधा मधुरा मिलनं मधुरम्,\nदृष्टं मधुरं शिष्टं मधुरं मधुराधिपतेरखिलं मधुरम् ॥",
+          "transliteration": "gopī madhurā līlā madhurā, rādhā madhurā milanaṃ madhuram,\ndṛṣṭaṃ madhuraṃ śiṣṭaṃ madhuraṃ madhurādhipaterakhilaṃ madhuram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "गोपा मधुरा गावो मधुरा, यष्टिर्मधुरा सृष्टिर्मधुरा,\nदलितं मधुरं, फलितं मधुरं, मधुराधिपतेरखिलं मधुरम् ॥",
+          "transliteration": "gopā madhurā gāvo madhurā, yaṣṭirmadhurā sṛṣṭirmadhurā,\ndalitaṃ madhuraṃ, phalitaṃ madhuraṃ, madhurādhipaterakhilaṃ madhuram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

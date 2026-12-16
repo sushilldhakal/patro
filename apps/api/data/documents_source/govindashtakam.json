@@ -1,0 +1,116 @@
+{
+  "slug": "govindashtakam",
+  "order_index": 160,
+  "category": "stotram",
+  "subcategory": "vishnu",
+  "title_sa": "गोविन्दाष्टकम्",
+  "title_ne": "गोविन्दाष्टक",
+  "title_en": "Govindashtakam",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "‘परमानन्दं प्रणमत गोविन्दम्’ — बालकृष्णको लीला गाउने आठ श्लोक।",
+  "description_en": "Eight verses on child Krishna's play — ‘paramānandaṃ praṇamata govindam’.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "सत्यं ज्ञानमनंतं नित्यमनाकाशं परमाकाशम् ।\nगोष्ठप्राङ्गणरिङ्खणलोलमनायासं परमायासम् ।\nमायाकल्पितनानाकारमनाकारं भुवनाकारम् ।\nक्ष्माया नाथमनाथं प्रणमत गोविंदं परमानंदम् ॥",
+          "transliteration": "satyaṃ jñānamanaṃtaṃ nityamanākāśaṃ paramākāśam\ngoṣṭhaprāṅgaṇariṅkhaṇalolamanāyāsaṃ paramāyāsam\nmāyākalpitanānākāramanākāraṃ bhuvanākāram\nkṣmāyā nāthamanāthaṃ praṇamata goviṃdaṃ paramānaṃdam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "मृत्स्नामत्सीहेति यशोदाताडनशैशव संत्रासम् ।\nव्यदितवक्त्रालोकितलोकालोकचतुर्दशलोकालिम् ।\nलोकत्रयपुरमूलस्तंभं लोकालोकमनालोकम् ।\nलोकेशं परमेशं प्रणमत गोविंदं परमानंदम् ॥",
+          "transliteration": "mṛtsnāmatsīheti yaśodātāḍanaśaiśava saṃtrāsam\nvyaditavaktrālokitalokālokacaturdaśalokālim\nlokatrayapuramūlastaṃbhaṃ lokālokamanālokam\nlokeśaṃ parameśaṃ praṇamata goviṃdaṃ paramānaṃdam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "त्रैविष्टपरिपुवीरघ्नं क्षितिभारघ्नं भवरोगघ्नम् ।\nकैवल्यं नवनीताहारमनाहारं भुवनाहारम् ।\nवैमल्यस्फुटचेतोवृत्तिविशेषाभासमनाभासम् ।\nशैवं केवलशांतं प्रणमत गोविंदं परमानंदम् ॥",
+          "transliteration": "traiviṣṭaparipuvīraghnaṃ kṣitibhāraghnaṃ bhavarogaghnam\nkaivalyaṃ navanītāhāramanāhāraṃ bhuvanāhāram\nvaimalyasphuṭacetovṛttiviśeṣābhāsamanābhāsam\nśaivaṃ kevalaśāṃtaṃ praṇamata goviṃdaṃ paramānaṃdam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "गोपालं प्रभुलीलाविग्रहगोपालं कुलगोपालम् ।\nगोपीखेलनगोवर्धनधृतिलीलालालितगोपालम् ।\nगोभिर्निगदित गोविंदस्फुतनामानं बहुनामानम् ।\nगोपीगोचरपथिकं प्रणमत गोविंदं परमानंदम् ॥",
+          "transliteration": "gopālaṃ prabhulīlāvigrahagopālaṃ kulagopālam\ngopīkhelanagovardhanadhṛtilīlālālitagopālam\ngobhirnigadita goviṃdasphutanāmānaṃ bahunāmānam\ngopīgocarapathikaṃ praṇamata goviṃdaṃ paramānaṃdam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "गोपीमंडलगोष्ठिभेदं भेदावस्थमभेदाभम् ।\nशश्वद्गोखुरनिर्घूतोद्धतधूलीधूसरसौभाग्यम् ।\nश्रद्धाभक्तिगृहीतानंदमचिन्त्यं चिंतितसद्भावम् ।\nचिंतामणिमहिमानं प्रणमत गोविंदं परमानंदम् ॥",
+          "transliteration": "gopīmaṃḍalagoṣṭhibhedaṃ bhedāvasthamabhedābham\nśaśvadgokhuranirghūtoddhatadhūlīdhūsarasaubhāgyam\nśraddhābhaktigṛhītānaṃdamacintyaṃ ciṃtitasadbhāvam\nciṃtāmaṇimahimānaṃ praṇamata goviṃdaṃ paramānaṃdam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "स्नानव्याकुलयोशिद्वस्त्रमुपादायागमुपारूढम् ।\nव्यदित्संतिरथ दिग्वस्त्रा ह्युपुदातुमुपाकर्षंतम् ।\nनिर्धूतद्वयशोकविमोहं बुद्धं बुद्धेरंतस्थम् ।\nसत्तामात्रशरीरं प्रणमत गोविंदं परमानंदम् ॥",
+          "transliteration": "snānavyākulayośidvastramupādāyāgamupārūḍham\nvyaditsaṃtiratha digvastrā hyupudātumupākarṣaṃtam\nnirdhūtadvayaśokavimohaṃ buddhaṃ buddheraṃtastham\nsattāmātraśarīraṃ praṇamata goviṃdaṃ paramānaṃdam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "कांतं कारणकारणमादिमनादिं कालमनाभासम् ।\nकालिंदीगतकालियशिरसि मुहुर्नृत्यंतं नृत्यंतम् ।\nकालं कालकलातीतं कलिताशेषं कलिदोषघ्नम् ।\nकालत्रयगतिहेतुं प्रणमत गोविंदं परमानंदम् ॥",
+          "transliteration": "kāṃtaṃ kāraṇakāraṇamādimanādiṃ kālamanābhāsam\nkāliṃdīgatakāliyaśirasi muhurnṛtyaṃtaṃ nṛtyaṃtam\nkālaṃ kālakalātītaṃ kalitāśeṣaṃ kalidoṣaghnam\nkālatrayagatihetuṃ praṇamata goviṃdaṃ paramānaṃdam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "वृंदावनभुवि वृंदारकगणवृन्दाराध्यं वंदेऽहम् ।\nकुंदाभामलमंदस्मेरसुधानंदं सुहृदानंदम् ।\nवंद्याशेषमहामुनिमानसवंद्यानंदपदद्वंद्वम् ।\nवंद्याशेषगुणाब्धिं प्रणमत गोविंदं परमानंदम् ॥",
+          "transliteration": "vṛṃdāvanabhuvi vṛṃdārakagaṇavṛndārādhyaṃ vaṃde'ham\nkuṃdābhāmalamaṃdasmerasudhānaṃdaṃ suhṛdānaṃdam\nvaṃdyāśeṣamahāmunimānasavaṃdyānaṃdapadadvaṃdvam\nvaṃdyāśeṣaguṇābdhiṃ praṇamata goviṃdaṃ paramānaṃdam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "फलश्रुति 1",
+          "sanskrit": "गोविंदाष्टकमेतदधीते गोविंदार्पितचेता यो ।\nगोविंदाच्युत माधव विष्णो गोकुलनायक कृष्णेति ।\nगोविंदाङ्घ्रिसरोजध्यानसुधाजलधौतसमस्ताघो ।\nगोविंदं परमानंदामृतमंतःस्थं स तमभ्येति",
+          "transliteration": "goviṃdāṣṭakametadadhīte goviṃdārpitacetā yo\ngoviṃdācyuta mādhava viṣṇo gokulanāyaka kṛṣṇeti\ngoviṃdāṅghrisarojadhyānasudhājaladhautasamastāgho\ngoviṃdaṃ paramānaṃdāmṛtamaṃtaḥsthaṃ sa tamabhyeti",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "इति",
+          "sanskrit": "॥ इति श्रीमच्छङ्कराचार्यविरचितं श्रीगोविंदाष्टकं संपूर्णम्",
+          "transliteration": "iti śrīmacchaṅkarācāryaviracitaṃ śrīgoviṃdāṣṭakaṃ saṃpūrṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

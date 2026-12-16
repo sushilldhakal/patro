@@ -1,0 +1,80 @@
+{
+  "slug": "ganesha-pancharatnam",
+  "order_index": 124,
+  "category": "stotram",
+  "subcategory": "ganesha",
+  "title_sa": "श्रीमहागणेशपञ्चरत्नम्",
+  "title_ne": "गणेश पञ्चरत्न",
+  "title_en": "Ganesha Pancharatnam",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "‘मुदाकरात्तमोदकं’ बाट सुरु हुने गणेशका पाँच रत्नजस्ता श्लोक।",
+  "description_en": "Five jewel-like verses to Ganesha, beginning ‘mudākarātta-modakam’.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "मुदा करात्त मोदकं सदा विमुक्ति साधकं\nकलाधरावतंसकं विलासि लोक रक्षकम् ।\nअनायकैक नायकं विनाशितेभ दैत्यकं\nनताशुभाशु नाशकं नमामि तं विनायकम् ॥",
+          "transliteration": "mudā karātta modakaṃ sadā vimukti sādhakaṃ\nkalādharāvataṃsakaṃ vilāsi loka rakṣakam\nanāyakaika nāyakaṃ vināśitebha daityakaṃ\nnatāśubhāśu nāśakaṃ namāmi taṃ vināyakam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "नतेतराति भीकरं नवोदितार्क भास्वरं\nनमत् सुरारि निर्जरं नताधिकापदुद्धरम् ।\nसुरेश्वरं निधीश्वरं गजेश्वरं गणेश्वरं\nमहेश्वरं तमाश्रये परात्परं निरन्तरम् ॥",
+          "transliteration": "natetarāti bhīkaraṃ navoditārka bhāsvaraṃ\nnamat surāri nirjaraṃ natādhikāpaduddharam\nsureśvaraṃ nidhīśvaraṃ gajeśvaraṃ gaṇeśvaraṃ\nmaheśvaraṃ tamāśraye parātparaṃ nirantaram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "समस्त लोक शंकरं निरास्त दैत्य कुन्जरं\nदरेतरोदरं वरं वरेभवक्त्रं अक्षरम् ।\nकृपाकरं क्षमाकरं मुदाकरं यशस्करं\nमनस्करं नमस्कृतां नमस्करोमि भास्वरम् ॥",
+          "transliteration": "samasta loka śaṃkaraṃ nirāsta daitya kunjaraṃ\ndaretarodaraṃ varaṃ varebhavaktraṃ akṣaram\nkṛpākaraṃ kṣamākaraṃ mudākaraṃ yaśaskaraṃ\nmanaskaraṃ namaskṛtāṃ namaskaromi bhāsvaram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "अकिंचनार्ति मर्जनं चिरन्तनोक्ति भाजनं\nपुरारिपूर्वनन्दनं सुरारि गर्व चर्वणम् ।\nप्रपञ्चनाश भीषणं धनंजयादि भूषणं\nकपोलदानवारणं भजे पुराणवारणम् ॥",
+          "transliteration": "akiṃcanārti marjanaṃ cirantanokti bhājanaṃ\npurāripūrvanandanaṃ surāri garva carvaṇam\nprapañcanāśa bhīṣaṇaṃ dhanaṃjayādi bhūṣaṇaṃ\nkapoladānavāraṇaṃ bhaje purāṇavāraṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "फलश्रुति 1",
+          "sanskrit": "नितान्त कान्त दन्तकान्तिमन्तकान्तकात्मजं\nअचिन्त्यरूपमन्तहीनमन्तराय कृन्तनम् ।\nहृदन्तरे निरन्तरं वसन्तमेव योगिनां\nतमेकदन्तमेकमेव चिन्तयामि सन्ततम् ॥ ५ ॥ फल श्रुती",
+          "transliteration": "nitānta kānta dantakāntimantakāntakātmajaṃ\nacintyarūpamantahīnamantarāya kṛntanam\nhṛdantare nirantaraṃ vasantameva yogināṃ\ntamekadantamekameva cintayāmi santatam 5 phala śrutī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "फलश्रुति 2",
+          "sanskrit": "महागणेश पञ्चरत्नं आदरेण योन्ऽवहं\nप्रजल्पति प्रभातके हृदि स्मरन्ं गणेश्वरम् ।\nअरोगतां अदोषतां सुसाहितीं सुपुत्रतां\nसमाहितायुरष्ट भूतिमभ्युपैति सोऽचिरत् ॥ इति श्री शंकराचार्य विरचितं श्री महागणेश पञ्चरत्नं संपूर्णम्",
+          "transliteration": "mahāgaṇeśa pañcaratnaṃ ādareṇa yon'vahaṃ\nprajalpati prabhātake hṛdi smaranṃ gaṇeśvaram\narogatāṃ adoṣatāṃ susāhitīṃ suputratāṃ\nsamāhitāyuraṣṭa bhūtimabhyupaiti so'cirat iti śrī śaṃkarācārya viracitaṃ śrī mahāgaṇeśa pañcaratnaṃ saṃpūrṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

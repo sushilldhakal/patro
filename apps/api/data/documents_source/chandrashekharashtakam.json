@@ -1,0 +1,116 @@
+{
+  "slug": "chandrashekharashtakam",
+  "order_index": 155,
+  "category": "stotram",
+  "subcategory": "shiva",
+  "title_sa": "श्रीचन्द्रशेखराष्टकम्",
+  "title_ne": "चन्द्रशेखराष्टक",
+  "title_en": "Chandrashekharashtakam",
+  "subtitle_ne": "मार्कण्डेय ऋषि",
+  "subtitle_en": "The sage Markandeya",
+  "description_ne": "‘चन्द्रशेखरमाश्रये मम किं करिष्यति वै यमः’ — मृत्युको भय हटाउने शिवस्तुति।",
+  "description_en": "‘candraśekharam āśraye mama kiṃ kariṣyati vai yamaḥ’ — Shiva's praise that takes away the fear of death.",
+  "source_ne": "मार्कण्डेय ऋषि",
+  "source_en": "The sage Markandeya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "चन्द्रशेखर चन्द्रशेखर चन्द्रशेखर पाहिमाम् ।\nचन्द्रशेखर चन्द्रशेखर चन्द्रशेखर रक्षमाम् ॥",
+          "transliteration": "candraśekhara candraśekhara candraśekhara pāhimām\ncandraśekhara candraśekhara candraśekhara rakṣamām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "रत्नसानुशरासनं रजतादिशृङ्गनिकेतनं\nसिञ्जिनीकृतपन्नगेश्वरमच्युताननसायकम् ।\nक्षिप्रदघपुरत्रयं त्रिदिवालयैभिवन्दितं\nचन्द्रशेखरमाश्रये मम किं करिष्यति वै यमः ॥",
+          "transliteration": "ratnasānuśarāsanaṃ rajatādiśṛṅganiketanaṃ\nsiñjinīkṛtapannageśvaramacyutānanasāyakam\nkṣipradaghapuratrayaṃ tridivālayaibhivanditaṃ\ncandraśekharamāśraye mama kiṃ kariṣyati vai yamaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "पञ्चपादपपुष्पगन्धपदाम्बुजदूयशोभितं\nभाललोचनजातपावकदग्धमन्मथविग्रहं ।\nभस्मदिग्धकलेवरं भवनाशनं भवमव्ययं\nचन्द्रशेखर चन्द्रशेखर चन्द्रशेखर रक्षमाम् ॥",
+          "transliteration": "pañcapādapapuṣpagandhapadāmbujadūyaśobhitaṃ\nbhālalocanajātapāvakadagdhamanmathavigrahaṃ\nbhasmadigdhakalevaraṃ bhavanāśanaṃ bhavamavyayaṃ\ncandraśekhara candraśekhara candraśekhara rakṣamām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "मत्त्वारणमुख्यचर्मकृतोत्तरीमनोहरं\nपङ्कजासनपद्मलोचनपुजिताङ्घ्रिसरोरुहम् ।\nदेवसिन्धुतरङ्गसीकर सिक्तशुभ्रजटाधरं\nचन्द्रशेखर चन्द्रशेखर चन्द्रशेखर रक्षमाम् ॥",
+          "transliteration": "mattvāraṇamukhyacarmakṛtottarīmanoharaṃ\npaṅkajāsanapadmalocanapujitāṅghrisaroruham\ndevasindhutaraṅgasīkara siktaśubhrajaṭādharaṃ\ncandraśekhara candraśekhara candraśekhara rakṣamām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "यक्षराजसखं भगाक्षहरं भुजङ्गविभूषणं\nशैलराजसुता परिष्कृत चारुवामकलेवरम् ।\nक्ष्वेडनीलगलं परश्वधधारिणं मृगधारिणं\nचन्द्रशेखर चन्द्रशेखर चन्द्रशेखर रक्षमाम् ॥",
+          "transliteration": "yakṣarājasakhaṃ bhagākṣaharaṃ bhujaṅgavibhūṣaṇaṃ\nśailarājasutā pariṣkṛta cāruvāmakalevaram\nkṣveḍanīlagalaṃ paraśvadhadhāriṇaṃ mṛgadhāriṇaṃ\ncandraśekhara candraśekhara candraśekhara rakṣamām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "कुण्डलीकृतकुण्डलेश्वरकुण्डलं वृषवाहनं\nनारदादिमुनीश्वरस्तुतवैभवं भुवनेश्वरम् ।\nअन्धकान्धकामा श्रिता मरपादपं शमनान्तकं\nचन्द्रशेखर चन्द्रशेखर चन्द्रशेखर रक्षमाम् ॥",
+          "transliteration": "kuṇḍalīkṛtakuṇḍaleśvarakuṇḍalaṃ vṛṣavāhanaṃ\nnāradādimunīśvarastutavaibhavaṃ bhuvaneśvaram\nandhakāndhakāmā śritā marapādapaṃ śamanāntakaṃ\ncandraśekhara candraśekhara candraśekhara rakṣamām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "भषजं भवरोगिणामखिलापदामपहारिणं\nदक्षयज्ञर्विनाशनं त्रिगुणात्मकं त्रिविलोचनम् ।\nभुक्तिमुक्तफलप्रदं सकलाघसङ्घनिवर्हनं\nचन्द्रशेखर चन्द्रशेखर चन्द्रशेखर रक्षमाम् ॥",
+          "transliteration": "bhaṣajaṃ bhavarogiṇāmakhilāpadāmapahāriṇaṃ\ndakṣayajñarvināśanaṃ triguṇātmakaṃ trivilocanam\nbhuktimuktaphalapradaṃ sakalāghasaṅghanivarhanaṃ\ncandraśekhara candraśekhara candraśekhara rakṣamām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "भक्त वत्सलमचिञ्तं निधिमक्षयं हरिदम्वरं\nसर्वभूतपतिं परात्पर प्रमेयमनुत्तमम् ।\nसोमवारिज भूहुताशनसोमपानिलखाकृतिं\nचन्द्रशेखर चन्द्रशेखर चन्द्रशेखर रक्षमाम् ॥",
+          "transliteration": "bhakta vatsalamaciñtaṃ nidhimakṣayaṃ haridamvaraṃ\nsarvabhūtapatiṃ parātpara prameyamanuttamam\nsomavārija bhūhutāśanasomapānilakhākṛtiṃ\ncandraśekhara candraśekhara candraśekhara rakṣamām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "विश्वसृष्टिविधालिनं पुनरेव पालनतत्परं\nसंहरन्तमपि प्रपञ्चम शेषलोकनिवासिनम् ।\nक्रिडयन्तमहर्निशं गणनाथयूथ समन्वितं\nचन्द्रशेखर चन्द्रशेकर चन्द्रशेकर रक्षमाम् ॥",
+          "transliteration": "viśvasṛṣṭividhālinaṃ punareva pālanatatparaṃ\nsaṃharantamapi prapañcama śeṣalokanivāsinam\nkriḍayantamaharniśaṃ gaṇanāthayūtha samanvitaṃ\ncandraśekhara candraśekara candraśekara rakṣamām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "मृत्युभीतमृकण्डसूनुकृतस्तव शिव सन्निधौ\nयत्र कुत्र च पठेन्नहि तस्य मृत्युभयं भवेत् ।\nपूर्णमायुररोगितामखिलाथ सम्पदमादरं\nचन्द्रशेखर एव तस्य ददाति मुक्तिमयत्नतः ॥",
+          "transliteration": "mṛtyubhītamṛkaṇḍasūnukṛtastava śiva sannidhau\nyatra kutra ca paṭhennahi tasya mṛtyubhayaṃ bhavet\npūrṇamāyurarogitāmakhilātha sampadamādaraṃ\ncandraśekhara eva tasya dadāti muktimayatnataḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

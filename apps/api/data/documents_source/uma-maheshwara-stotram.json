@@ -1,0 +1,143 @@
+{
+  "slug": "uma-maheshwara-stotram",
+  "order_index": 156,
+  "category": "stotram",
+  "subcategory": "shiva",
+  "title_sa": "उमामहेश्वरस्तोत्रम्",
+  "title_ne": "उमामहेश्वर स्तोत्र",
+  "title_en": "Uma Maheshwara Stotram",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "‘नमो नमः शङ्करपार्वतीभ्याम्’ — शिव र पार्वतीलाई सँगै नमन।",
+  "description_en": "Salutations to Shiva and Parvati together — ‘namo namaḥ śaṅkara-pārvatībhyām’.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "श्री शङ्कराचार्य कृतम् ।\nनमः शिवाभ्यां नवयौवनाभ्याम्\nपरस्पराश्लिष्टवपुर्धराभ्याम् ।\nनागेन्द्रकन्यावृषकेतनाभ्याम्\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "śrī śaṅkarācārya kṛtam\nnamaḥ śivābhyāṃ navayauvanābhyām\nparasparāśliṣṭavapurdharābhyām\nnāgendrakanyāvṛṣaketanābhyām\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "नमः शिवाभ्यां सरसोत्सवाभ्याम्\nनमस्कृताभीष्टवरप्रदाभ्याम् ।\nनारायणेनार्चितपादुकाभ्यां\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "namaḥ śivābhyāṃ sarasotsavābhyām\nnamaskṛtābhīṣṭavarapradābhyām\nnārāyaṇenārcitapādukābhyāṃ\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "नमः शिवाभ्यां वृषवाहनाभ्याम्\nविरिञ्चिविष्ण्विन्द्रसुपूजिताभ्याम् ।\nविभूतिपाटीरविलेपनाभ्याम्\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "namaḥ śivābhyāṃ vṛṣavāhanābhyām\nviriñciviṣṇvindrasupūjitābhyām\nvibhūtipāṭīravilepanābhyām\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "नमः शिवाभ्यां जगदीश्वराभ्याम्\nजगत्पतिभ्यां जयविग्रहाभ्याम् ।\nजम्भारिमुख्यैरभिवन्दिताभ्याम्\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "namaḥ śivābhyāṃ jagadīśvarābhyām\njagatpatibhyāṃ jayavigrahābhyām\njambhārimukhyairabhivanditābhyām\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "नमः शिवाभ्यां परमौषधाभ्याम्\nपञ्चाक्षरी पञ्जररञ्जिताभ्याम् ।\nप्रपञ्चसृष्टिस्थिति संहृताभ्याम्\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "namaḥ śivābhyāṃ paramauṣadhābhyām\npañcākṣarī pañjararañjitābhyām\nprapañcasṛṣṭisthiti saṃhṛtābhyām\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "नमः शिवाभ्यामतिसुन्दराभ्याम्\nअत्यन्तमासक्तहृदम्बुजाभ्याम् ।\nअशेषलोकैकहितङ्कराभ्याम्\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "namaḥ śivābhyāmatisundarābhyām\natyantamāsaktahṛdambujābhyām\naśeṣalokaikahitaṅkarābhyām\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "नमः शिवाभ्यां कलिनाशनाभ्याम्\nकङ्कालकल्याणवपुर्धराभ्याम् ।\nकैलासशैलस्थितदेवताभ्याम्\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "namaḥ śivābhyāṃ kalināśanābhyām\nkaṅkālakalyāṇavapurdharābhyām\nkailāsaśailasthitadevatābhyām\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "नमः शिवाभ्यामशुभापहाभ्याम्\nअशेषलोकैकविशेषिताभ्याम् ।\nअकुण्ठिताभ्याम् स्मृतिसंभृताभ्याम्\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "namaḥ śivābhyāmaśubhāpahābhyām\naśeṣalokaikaviśeṣitābhyām\nakuṇṭhitābhyām smṛtisaṃbhṛtābhyām\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "नमः शिवाभ्यां रथवाहनाभ्याम्\nरवीन्दुवैश्वानरलोचनाभ्याम् ।\nराकाशशाङ्काभमुखाम्बुजाभ्याम्\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "namaḥ śivābhyāṃ rathavāhanābhyām\nravīnduvaiśvānaralocanābhyām\nrākāśaśāṅkābhamukhāmbujābhyām\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "नमः शिवाभ्यां जटिलन्धरभ्याम्\nजरामृतिभ्यां च विवर्जिताभ्याम् ।\nजनार्दनाब्जोद्भवपूजिताभ्याम्\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "namaḥ śivābhyāṃ jaṭilandharabhyām\njarāmṛtibhyāṃ ca vivarjitābhyām\njanārdanābjodbhavapūjitābhyām\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "11",
+          "sanskrit": "नमः शिवाभ्यां विषमेक्षणाभ्याम्\nबिल्वच्छदामल्लिकदामभृद्भ्याम् ।\nशोभावती शान्तवतीश्वराभ्याम्\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "namaḥ śivābhyāṃ viṣamekṣaṇābhyām\nbilvacchadāmallikadāmabhṛdbhyām\nśobhāvatī śāntavatīśvarābhyām\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "12",
+          "sanskrit": "नमः शिवाभ्यां पशुपालकाभ्याम्\nजगत्रयीरक्षण बद्धहृद्भ्याम् ।\nसमस्त देवासुरपूजिताभ्याम्\nनमो नमः शङ्करपार्वतीभ्याम् ॥",
+          "transliteration": "namaḥ śivābhyāṃ paśupālakābhyām\njagatrayīrakṣaṇa baddhahṛdbhyām\nsamasta devāsurapūjitābhyām\nnamo namaḥ śaṅkarapārvatībhyām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "13",
+          "sanskrit": "स्तोत्रं त्रिसन्ध्यं शिवपार्वतीभ्याम्\nभक्त्या पठेद्द्वादशकं नरो यः ।\nस सर्वसौभाग्य फलानि भुङ्क्ते\nशतायुरान्ते शिवलोकमेति ॥",
+          "transliteration": "stotraṃ trisandhyaṃ śivapārvatībhyām\nbhaktyā paṭheddvādaśakaṃ naro yaḥ\nsa sarvasaubhāgya phalāni bhuṅkte\nśatāyurānte śivalokameti",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

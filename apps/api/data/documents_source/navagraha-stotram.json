@@ -1,0 +1,143 @@
+{
+  "slug": "navagraha-stotram",
+  "order_index": 121,
+  "category": "stotram",
+  "subcategory": "navagraha",
+  "title_sa": "नवग्रहस्तोत्रम्",
+  "title_ne": "नवग्रह स्तोत्र",
+  "title_en": "Navagraha Stotram",
+  "subtitle_ne": "व्यास रचित",
+  "subtitle_en": "Traditionally attributed to Vyasa",
+  "description_ne": "सूर्यदेखि केतुसम्म नवै ग्रहको एक-एक श्लोकमा स्तुति, फलश्रुतिसहित।",
+  "description_en": "One verse to each of the nine grahas, from the Sun to Ketu, with the fruits of reciting.",
+  "source_ne": "व्यास रचित",
+  "source_en": "Traditionally attributed to Vyasa",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "जपाकुसुमसङ्काशं काश्यपेयं महाद्युतिम्।\nतमोऽरिं सर्वपापघ्नं प्रणतोऽस्मि दिवाकरम् ॥",
+          "transliteration": "japākusumasaṅkāśaṃ kāśyapeyaṃ mahādyutim\ntamo'riṃ sarvapāpaghnaṃ praṇato'smi divākaram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "दधिशङ्खतुषाराभं क्षीरोदार्णवसम्भवम्।\nनमामि शशिनं सोमं शम्भोर्मुकुटभूषणम् ॥",
+          "transliteration": "dadhiśaṅkhatuṣārābhaṃ kṣīrodārṇavasambhavam\nnamāmi śaśinaṃ somaṃ śambhormukuṭabhūṣaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "धरणीगर्भसम्भूतं विद्युत्कान्तिसमप्रभम्।\nकुमारं शक्तिहस्तं तं मङ्गलं प्रणमाम्यहम् ॥",
+          "transliteration": "dharaṇīgarbhasambhūtaṃ vidyutkāntisamaprabham\nkumāraṃ śaktihastaṃ taṃ maṅgalaṃ praṇamāmyaham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "प्रियङ्गुकलिकाश्यामं रूपेणाप्रतिमं बुधम्।\nसौम्यं सौम्यगुणोपेतं तं बुधं प्रणमाम्यहम् ॥",
+          "transliteration": "priyaṅgukalikāśyāmaṃ rūpeṇāpratimaṃ budham\nsaumyaṃ saumyaguṇopetaṃ taṃ budhaṃ praṇamāmyaham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "देवानां च ऋषीणां च गुरुं काञ्चनसन्निभम्।\nबुद्धिभूतं त्रिलोकेशं तं नमामि बृहस्पतिम् ॥",
+          "transliteration": "devānāṃ ca ṛṣīṇāṃ ca guruṃ kāñcanasannibham\nbuddhibhūtaṃ trilokeśaṃ taṃ namāmi bṛhaspatim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "हिमकुन्दमृणालाभं दैत्यानां परमं गुरुम्।\nसर्वशास्त्रप्रवक्तारं भार्गवं प्रणमाम्यहम् ॥",
+          "transliteration": "himakundamṛṇālābhaṃ daityānāṃ paramaṃ gurum\nsarvaśāstrapravaktāraṃ bhārgavaṃ praṇamāmyaham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "नीलाञ्जनसमाभासं रविपुत्रं यमाग्रजम्।\nछायामार्तण्डसम्भूतं तं नमामि शनैश्चरम् ॥",
+          "transliteration": "nīlāñjanasamābhāsaṃ raviputraṃ yamāgrajam\nchāyāmārtaṇḍasambhūtaṃ taṃ namāmi śanaiścaram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "अर्धकायं महावीर्यं चन्द्रादित्यविमर्दनम्।\nसिंहिकागर्भसंभूतं तं राहुं प्रणमाम्यहम् ॥",
+          "transliteration": "ardhakāyaṃ mahāvīryaṃ candrādityavimardanam\nsiṃhikāgarbhasaṃbhūtaṃ taṃ rāhuṃ praṇamāmyaham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "पलाशपुष्पसङ्काशं तारकाग्रहमस्तकम्।\nरौद्रं रौद्रात्मकं घोरं तं केतुं प्रणमाम्यहम् ॥",
+          "transliteration": "palāśapuṣpasaṅkāśaṃ tārakāgrahamastakam\nraudraṃ raudrātmakaṃ ghoraṃ taṃ ketuṃ praṇamāmyaham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "इति",
+          "sanskrit": "इति व्यासमुखोद्गीतं यः पठेत्सुसमाहितः।\nदिवा वा यदि वा रात्रौ विघ्नशान्तिर्भविष्यति",
+          "transliteration": "iti vyāsamukhodgītaṃ yaḥ paṭhetsusamāhitaḥ\ndivā vā yadi vā rātrau vighnaśāntirbhaviṣyati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "फलश्रुति 1",
+          "sanskrit": "नरनारीनृपाणां च भवेद्दुःस्वप्ननाशनम्।\nऐश्वर्यमतुलं तेषामारोग्यं पुष्टिवर्धनम्",
+          "transliteration": "naranārīnṛpāṇāṃ ca bhavedduḥsvapnanāśanam\naiśvaryamatulaṃ teṣāmārogyaṃ puṣṭivardhanam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "फलश्रुति 2",
+          "sanskrit": "ग्रहनक्षत्रजाः पीडास्तस्कराग्निसमुद्भवाः।\nताः सर्वाः प्रशमं यान्ति व्यासो ब्रूते न संशयः",
+          "transliteration": "grahanakṣatrajāḥ pīḍāstaskarāgnisamudbhavāḥ\ntāḥ sarvāḥ praśamaṃ yānti vyāso brūte na saṃśayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "इति (2)",
+          "sanskrit": "॥ इति श्रीव्यासविरचितम् आदित्यादिनवग्रहस्तोत्रं सम्पूर्णम्",
+          "transliteration": "iti śrīvyāsaviracitam ādityādinavagrahastotraṃ sampūrṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}
