@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { InnerPage } from "@/components/account/AccountList";
-import { AppearanceSettings, AstrologyPreferences, DailyWallpaperSettings, GeneralPreferences, HomeScreenSettings, UnitsSettings } from "@/components/account/SettingsPanel";
+import { AppearanceSettings, AstrologyPreferences, GeneralPreferences, HomeScreenSettings, UnitsSettings, WidgetStyleSettings } from "@/components/account/SettingsPanel";
 import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
@@ -49,7 +49,7 @@ export default function PreferencesScreen() {
         <View className="gap-4">
           <AppearanceSettings />
           <HomeScreenSettings />
-          <DailyWallpaperSettings />
+          <WidgetStyleSettings />
         </View>
       ) : <AstrologyPreferences />}
     </InnerPage>

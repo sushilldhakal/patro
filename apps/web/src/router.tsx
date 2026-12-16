@@ -41,7 +41,6 @@ import { NotFoundPage } from "./components/NotFoundPage";
 
 const Panchanga = lazyRoute(() => import("./pages/Panchanga"), "Panchanga");
 const PanchangaOgPreview = lazyRoute(() => import("./pages/PanchangaOgPreview"), "PanchangaOgPreview");
-const PanchangaWallpaper = lazyRoute(() => import("./pages/PanchangaWallpaper"), "PanchangaWallpaper");
 const PanchangaYear = lazyRoute(() => import("./pages/PanchangaYear"), "PanchangaYear");
 const AvakahadaChakra = lazyRoute(() => import("./pages/AvakahadaChakra"), "AvakahadaChakra");
 const DainikKranti = lazyRoute(() => import("./pages/DainikKranti"), "DainikKranti");
@@ -112,7 +111,7 @@ const rootRoute = createRootRoute({
     // The /panchanga/og-preview route is a headless screenshot target — render
     // it bare (no header / bottom nav) so the captured element is the chart alone.
     const bare = useRouterState({
-      select: (s) => ["/panchanga/og-preview", "/panchanga/wallpaper"].includes(s.location.pathname.replace(/\/$/, "")),
+      select: (s) => s.location.pathname.replace(/\/$/, "") === "/panchanga/og-preview",
     });
     if (bare) {
       return (
@@ -170,12 +169,6 @@ const panchangaOgPreviewRoute = createRoute({
   path: "/panchanga/og-preview",
   validateSearch: validatePanchangaSearch,
   component: PanchangaOgPreview,
-});
-const panchangaWallpaperRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/panchanga/wallpaper",
-  validateSearch: validatePanchangaSearch,
-  component: PanchangaWallpaper,
 });
 const panchangaRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -464,7 +457,6 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   panchangaShellRoute.addChildren(panchangaShellChildRoutes),
   panchangaOgPreviewRoute,
-  panchangaWallpaperRoute,
   panchangaRoute,
   chandraKrantiLegacyRoute,
   dainikKrantiNeLegacyRoute,

@@ -498,44 +498,11 @@ mod screenshot {
     static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
     const TTL: Duration = Duration::from_secs(86_400);
     const TIMEOUT: Duration = Duration::from_secs(40);
-    /// A page of the web app to screenshot: its path, the query keys it reads (anything else is
-    /// dropped from the URL and cache key) and the CSS window it is drawn in, at 2x or 3x.
-    pub(super) struct Page {
-        pub path: &'static str,
-        pub keys: &'static [&'static str],
-        pub window: (u32, u32),
-        pub scale: u32,
-    }
-
-    /// The share cards (`/og-image`): 1200 × 630 at 2x.
-    pub(super) const OG_PREVIEW: Page = Page {
-        path: "/panchanga/og-preview",
-        keys: &[
-            "card", "date", "time", "lat", "lon", "tz", "city", "place", "app",
-        ],
-        window: (1200, 630),
-        scale: 2,
-    };
-
-    /// The iPhone wallpaper (`/v1/wallpaper`): 393 × 852 at 3x, 1179 × 2556.
-    pub(super) const WALLPAPER: Page = Page {
-        path: "/panchanga/wallpaper",
-        keys: &[
-            "date", "lat", "lon", "tz", "city", "place", "lang", "system", "screen", "ad",
-        ],
-        window: (393, 852),
-        scale: 3,
-    };
-
+    /// Query keys the preview page reads; anything else is dropped from the URL and cache key.
+    const KEYS: [&str; 9] = [
+        "card", "date", "time", "lat", "lon", "tz", "city", "place", "app",
+    ];
     const KATHMANDU_OFFSET_S: u64 = 20_700;
-
-    /// Today's day number in Kathmandu, for keys of pages drawn without a date.
-    pub(super) fn kathmandu_day() -> Option<u64> {
-        let now = SystemTime::now()
-            .duration_since(SystemTime::UNIX_EPOCH)
-            .ok()?;
-        Some((now.as_secs() + KATHMANDU_OFFSET_S) / 86_400)
-    }
 
     fn fresh(path: &Path) -> bool {
         fs::metadata(path)
@@ -553,21 +520,25 @@ mod screenshot {
         }
     }
 
-    /// `day`: a page drawn without a date shows today, so the caller's notion of today is part
-    /// of the key (0 when the query names the date).
-    pub(super) fn png(page: &Page, query: &str, day: u64) -> Option<Vec<u8>> {
+    pub(super) fn png(query: &str) -> Option<Vec<u8>> {
         let browser = std::env::var("PATRO_RS_OG_BROWSER")
             .ok()
             .filter(|b| !b.is_empty())?;
         let query = query
             .split('&')
-            .filter(|p| page.keys.contains(&p.split('=').next().unwrap_or("")))
+            .filter(|p| KEYS.contains(&p.split('=').next().unwrap_or("")))
             .collect::<Vec<_>>()
             .join("&");
-        let digest = format!(
-            "{:x}",
-            Sha256::digest(format!("{}:{day}:{query}", page.path))
-        );
+        // A query without a date draws today, so today's Kathmandu day is part of its key.
+        let day = if query.contains("date=") {
+            0
+        } else {
+            let now = SystemTime::now()
+                .duration_since(SystemTime::UNIX_EPOCH)
+                .ok()?;
+            (now.as_secs() + KATHMANDU_OFFSET_S) / 86_400
+        };
+        let digest = format!("{:x}", Sha256::digest(format!("{day}:{query}")));
         let dir = PathBuf::from(
             std::env::var("PATRO_RS_OG_CACHE")
                 .unwrap_or_else(|_| "/tmp/vedicpatro-og-cache".into()),
@@ -587,14 +558,14 @@ mod screenshot {
             }
         }
         let tmp = dir.join(format!("{digest}.part.png"));
-        let url = format!("{}{}?{query}", super::frontend_url(), page.path);
+        let url = format!("{}/panchanga/og-preview?{query}", super::frontend_url());
         let mut child = Command::new(browser)
             .args([
                 "--headless",
                 "--no-sandbox",
                 "--hide-scrollbars",
-                &format!("--window-size={},{}", page.window.0, page.window.1),
-                &format!("--force-device-scale-factor={}", page.scale),
+                "--window-size=1200,630",
+                "--force-device-scale-factor=2",
                 // Virtual time only runs while the network is idle, so the day's data is in.
                 "--virtual-time-budget=15000",
             ])
@@ -644,16 +615,7 @@ pub async fn og_image(
     };
     // The three daily cards (day chart, periods, D1) are the web page itself; the drawn
     // card below is the fallback when no browser is configured or the screenshot fails.
-    let query = uri.query().unwrap_or("");
-    let day = if query.contains("date=") {
-        Some(0)
-    } else {
-        screenshot::kathmandu_day()
-    };
-    if !full
-        && let Some(day) = day
-        && let Some(png) = screenshot::png(&screenshot::OG_PREVIEW, query, day)
-    {
+    if !full && let Some(png) = screenshot::png(uri.query().unwrap_or("")) {
         return crate::respond::raw_bytes_payload(
             png,
             "image/png",
@@ -794,76 +756,4 @@ fn system_years(system: astronomy::System) -> Value {
     system
         .supported_years()
         .map_or(Value::Null, |(a, b)| json!([a, b]))
-}
-
-/// Wallpapers change with the day, so they are kept briefly (the disk copy is keyed by the
-/// reader's own day, so a new day never serves yesterday's picture for long).
-const WALLPAPER_CACHE_CONTROL: &str = "public, max-age=600, s-maxage=600";
-
-/// `GET /v1/wallpaper`: the day's Panchanga as an iPhone wallpaper PNG (1179 × 2556), for an
-/// Apple Shortcut that sets it each morning. The web app's `/panchanga/wallpaper` page works out
-/// the day for the place; this only takes its picture. Query: `lat`, `lon`, `tz` (required),
-/// `place`, `lang` (`ne`|`en`), `system` (`drik`|`surya_siddhanta`), `screen` (`lock`|`home`),
-/// `ad` (`1`: the AD date too).
-pub async fn wallpaper(AxumQuery(q): AxumQuery<Query>, headers: HeaderMap, uri: Uri) -> Response {
-    let started = Instant::now();
-    let coord = |key: &str, limit: f64| {
-        q.get(key)
-            .and_then(|v| v.parse::<f64>().ok())
-            .filter(|v| v.is_finite() && v.abs() <= limit)
-    };
-    if coord("lat", 90.0).is_none() || coord("lon", 180.0).is_none() {
-        return detail(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "lat and lon are required numbers",
-        );
-    }
-    let Some(zone) = q.get("tz").and_then(|tz| jiff::tz::TimeZone::get(tz).ok()) else {
-        return detail(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "tz must be an IANA time zone",
-        );
-    };
-    for (key, allowed) in [
-        ("lang", &["ne", "en"][..]),
-        ("system", &["drik", "surya_siddhanta"][..]),
-        ("screen", &["lock", "home"][..]),
-        ("ad", &["0", "1"][..]),
-    ] {
-        if q.get(key).is_some_and(|v| !allowed.contains(&v.as_str())) {
-            return detail(
-                StatusCode::UNPROCESSABLE_ENTITY,
-                &format!("{key} must be one of {}", allowed.join(", ")),
-            );
-        }
-    }
-    let mut query = uri.query().unwrap_or("").to_owned();
-    // The reader's own day, named to the page (which would otherwise take the browser's day):
-    // in Sydney the new day starts hours before Kathmandu's.
-    if !q.contains_key("date") {
-        let today = jiff::Timestamp::now().to_zoned(zone).date();
-        query = format!("{query}&date={today}");
-    }
-    let shot =
-        tokio::task::spawn_blocking(move || screenshot::png(&screenshot::WALLPAPER, &query, 0))
-            .await
-            .ok()
-            .flatten();
-    match shot {
-        Some(png) => crate::respond::raw_bytes_payload(
-            png,
-            "image/png",
-            &[
-                ("cache-control", WALLPAPER_CACHE_CONTROL),
-                ("cdn-cache-control", WALLPAPER_CACHE_CONTROL),
-            ],
-            &headers,
-            1024,
-            started,
-        ),
-        None => detail(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "the wallpaper could not be drawn right now",
-        ),
-    }
 }

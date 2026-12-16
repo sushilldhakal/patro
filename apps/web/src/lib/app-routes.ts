@@ -37,7 +37,6 @@ interface RouteMeta {
 const ROUTES: RouteMeta[] = [
   { id: "home", path: "/", seoKey: "seo.routes.home", sitemap: { changefreq: "daily", priority: "1.0" }, prerender: true },
   { id: "panchanga-og-preview", path: "/panchanga/og-preview", noindex: true },
-  { id: "panchanga-wallpaper", path: "/panchanga/wallpaper", noindex: true },
   { id: "panchanga", path: "/panchanga", seoKey: "seo.routes.panchanga", sitemap: { changefreq: "daily", priority: "0.9" }, prerender: true },
   { id: "panchanga-year", path: "/panchanga/year", seoKey: "seo.routes.panchanga_year", sitemap: { changefreq: "weekly", priority: "0.7" }, prerender: true },
   { id: "avakahada-chakra", path: "/panchanga/avakahada-chakra", seoKey: "seo.routes.avakahada", sitemap: { changefreq: "monthly", priority: "0.6" }, prerender: true },

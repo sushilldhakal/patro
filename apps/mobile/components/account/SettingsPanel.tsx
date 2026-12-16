@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Image, Linking, Platform, Pressable, Share, Switch, View } from "react-native";
+import { Linking, Platform, Pressable, Switch, View } from "react-native";
 import { withAlpha } from "@vedic-patro/design-tokens";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { ACCOUNT_TINTS, type AccountIconName, type AccountTint, ACCOUNT_ICONS } from "@vedic-patro/ui/kit/account";
@@ -23,21 +23,14 @@ import { notifStore, type CachedProfile } from "@/lib/notifications/store";
 import { syncNotifications } from "@/lib/notifications/sync";
 import { DEFAULT_BRIEFING, DEFAULT_RASHIFAL_SETTINGS, type BriefingSettings, type RashifalSettings } from "@/lib/notifications/types";
 import { HOME_SECTIONS, setHomeSectionShown, useHomeSections } from "@/lib/home-sections";
+import { refreshWidgets } from "@/lib/notifications/sync";
+import { applyWidgetStyle } from "@/lib/widgets/today-widget";
+import { setWidgetStyle, useWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
+import { HOME_STYLES, LOCK_STYLES } from "@/widgets/today-widget-props";
 import { useTheme, useThemeColors, type ThemePreference } from "@/lib/theme-context";
 import { useAyanamshaMode } from "@vedic-patro/features/kundali";
 import { accountClasses } from "@vedic-patro/design-tokens/classes/account-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import {
-  WALLPAPER_DESIGNS,
-  WALLPAPER_TARGETS,
-  getWallpaperSettings,
-  setWallpaperSettings,
-  wallpaperModule,
-  wallpaperUrl,
-  WALLPAPER_SHORTCUT_LINK,
-  type WallpaperSettings,
-} from "@/lib/wallpaper/daily-wallpaper";
-import { readStoredLocation } from "@/lib/use-panchanga-location";
 
 /*
  * The settings, one section per inner page of the profile page: notifications and reminders, language
@@ -357,6 +350,81 @@ export function AppearanceSettings() {
 }
 
 /** One switch per optional home-page section; the calendar and panchanga always stay. */
+const LOCK_ICONS = { date: "calendar-outline", tithi: "contrast-outline", moon: "moon-outline", sun: "sunny-outline", festival: "sparkles-outline" } as const;
+const HOME_LOOKS = { classic: ["#FBF8F2", "#0E5C5E"], night: ["#141A3A", "#F4D58D"], minimal: ["#FFFFFF", "#1F1D1A"] } as const; // design-ok: swatches of the widget's own colours
+
+/** One choice of widget look: a small sample tile and its name; the picked one has the accent ring. */
+function StyleTile({ label, on, onPress, children }: { label: string; on: boolean; onPress: () => void; children: ReactNode }) {
+  const colors = useThemeColors();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={label} className="items-center gap-1.5" style={{ width: 76 }}>
+      <View
+        className="h-16 w-16 overflow-hidden rounded-2xl"
+        style={{ borderWidth: 2, borderColor: on ? colors.secondary : "transparent" }}
+      >
+        {children}
+      </View>
+      <Text className={cn(accountClasses.settingsRowText, on && "text-secondary")} style={nepaliTextStyle(12)} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/**
+ * The Today widget's look on the Lock Screen (iOS) and the Home Screen, with how to add it: an app can't
+ * place a widget itself, so the reader adds it once from the system's widget gallery.
+ */
+export function WidgetStyleSettings() {
+  const { t, lang } = useLocale();
+  const colors = useThemeColors();
+  const style = useWidgetStyle();
+  if (Platform.OS === "web") return null;
+  const pick = (next: Partial<WidgetStyle>) => {
+    setWidgetStyle(next);
+    if (!applyWidgetStyle({ ...style, ...next })) void refreshWidgets(lang === "en" ? "en" : "ne").catch(() => {});
+  };
+  return (
+    <SettingsCard icon="layout" tint="violet" title={t("ui.settings.widgets")} caption={t("ui.settings.widgets_body")}>
+      <View className="gap-4">
+        {Platform.OS === "ios" ? (
+          <View className="gap-2">
+            <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(15)}>
+              {t("ui.settings.widgets_lock")}
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {LOCK_STYLES.map((id) => (
+                <StyleTile key={id} label={t(`ui.settings.widgets_lock_${id}`)} on={style.lock === id} onPress={() => pick({ lock: id })}>
+                  <View className="h-full w-full items-center justify-center" style={{ backgroundColor: withAlpha(colors.foreground, 0.12) }}>
+                    <Ionicons name={LOCK_ICONS[id]} size={26} color={colors.foreground} />
+                  </View>
+                </StyleTile>
+              ))}
+            </View>
+          </View>
+        ) : null}
+        <View className="gap-2">
+          <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(15)}>
+            {t("ui.settings.widgets_home")}
+          </Text>
+          <View className="flex-row flex-wrap gap-2">
+            {HOME_STYLES.map((id) => (
+              <StyleTile key={id} label={t(`ui.settings.widgets_home_${id}`)} on={style.home === id} onPress={() => pick({ home: id })}>
+                <View className="h-full w-full justify-end p-2" style={{ backgroundColor: HOME_LOOKS[id][0] }}>
+                  <Ionicons name={id === "night" ? "moon" : id === "classic" ? "list" : "calendar-clear-outline"} size={22} color={HOME_LOOKS[id][1]} />
+                </View>
+              </StyleTile>
+            ))}
+          </View>
+        </View>
+        <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
+          {t(Platform.OS === "ios" ? "ui.settings.widgets_how_ios" : "ui.settings.widgets_how_android")}
+        </Text>
+      </View>
+    </SettingsCard>
+  );
+}
+
 export function HomeScreenSettings() {
   const { t } = useLocale();
   const colors = useThemeColors();
@@ -388,169 +456,6 @@ export function HomeScreenSettings() {
             </View>
           );
         })}
-      </View>
-    </SettingsCard>
-  );
-}
-
-/**
- * Android: the daily Panchanga wallpaper (lib/wallpaper/daily-wallpaper.ts). Turned on, the phone's
- * wallpaper shows the day's BS date, tithi, limbs, sun times and muhurta, and turns over at midnight
- * with the app closed. Shown only where the native module is in the build.
- */
-export function DailyWallpaperSettings() {
-  const { t } = useLocale();
-  const colors = useThemeColors();
-  const [settings, setSettings] = useState<WallpaperSettings>(getWallpaperSettings);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [status, setStatus] = useState<"idle" | "busy" | "done" | "failed">("idle");
-  const mod = wallpaperModule();
-
-  useEffect(() => {
-    let live = true;
-    void mod?.preview(settings.design).then((uri) => live && setPreview(uri)).catch(() => live && setPreview(null));
-    return () => {
-      live = false;
-    };
-  }, [mod, settings.design]);
-
-  if (!mod) return Platform.OS === "ios" ? <WallpaperShortcutSettings /> : null;
-  const save = (next: WallpaperSettings) => {
-    setSettings(next);
-    setStatus("idle");
-    void setWallpaperSettings(next).catch(() => setStatus("failed"));
-  };
-  const setNow = async () => {
-    setStatus("busy");
-    const ok = await mod.applyNow(settings.target, settings.design).catch(() => false);
-    setStatus(ok ? "done" : "failed");
-  };
-
-  return (
-    <SettingsCard icon="phone" tint="orange" title={t("ui.settings.wallpaper")} caption={t("ui.settings.wallpaper_caption")}>
-      <View className="gap-4">
-        <View className="flex-row items-center justify-between gap-3">
-          <Text className={cn(accountClasses.settingsRowTitle, "min-w-0 flex-1")} style={nepaliTextStyle(15)}>
-            {t("ui.settings.wallpaper_daily")}
-          </Text>
-          <Switch
-            value={settings.enabled}
-            onValueChange={(enabled) => save({ ...settings, enabled })}
-            trackColor={{ true: colors.secondary }}
-            accessibilityLabel={t("ui.settings.wallpaper_daily")}
-          />
-        </View>
-        <View className="flex-row gap-4">
-          {preview ? (
-            <Image
-              source={{ uri: preview }}
-              className="rounded-xl"
-              style={{ width: 96, aspectRatio: 9 / 19.5 }}
-              accessibilityLabel={t("ui.settings.wallpaper_preview")}
-            />
-          ) : null}
-          <View className="min-w-0 flex-1 gap-3">
-            <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-              {t("ui.settings.wallpaper_design")}
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {WALLPAPER_DESIGNS.map((d) => (
-                <Chip key={d} label={t(`ui.settings.wallpaper_design_${d}`)} active={settings.design === d} onPress={() => save({ ...settings, design: d })} />
-              ))}
-            </View>
-            <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-              {t("ui.settings.wallpaper_where")}
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {WALLPAPER_TARGETS.map((w) => (
-                <Chip key={w} label={t(`ui.settings.wallpaper_where_${w}`)} active={settings.target === w} onPress={() => save({ ...settings, target: w })} />
-              ))}
-            </View>
-          </View>
-        </View>
-        {preview ? null : (
-          <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-            {t("ui.settings.wallpaper_no_data")}
-          </Text>
-        )}
-        <Button
-          label={status === "busy" ? t("ui.settings.wallpaper_setting") : t("ui.settings.wallpaper_set_now")}
-          disabled={status === "busy" || !preview}
-          onPress={() => void setNow()}
-        />
-        {status === "done" || status === "failed" ? (
-          <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-            {t(status === "done" ? "ui.settings.wallpaper_done" : "ui.settings.wallpaper_failed")}
-          </Text>
-        ) : null}
-      </View>
-    </SettingsCard>
-  );
-}
-
-/**
- * iPhone: iOS lets no app change the wallpaper, so the wallpaper comes from a link the server draws
- * each day, and an Apple Shortcut sets it: "Get Contents of URL" with this link, then "Set
- * Wallpaper", run by a daily automation (for example at 5:00). This card picks the screen, shares
- * the reader's own link (place, language and calculation filled in) and says how to set it up.
- */
-function WallpaperShortcutSettings() {
-  const { t, lang } = useLocale();
-  const { system } = useCalculationSystem();
-  const colors = useThemeColors();
-  const [screen, setScreen] = useState<"lock" | "home">("lock");
-  const [ad, setAd] = useState(false);
-  const [place, setPlace] = useState<{ lat: number; lon: number; timezone: string; label: string } | null>(null);
-
-  useEffect(() => {
-    let live = true;
-    void readStoredLocation().then((loc) => {
-      const { lat, lon, timezone } = loc.params;
-      if (live && lat != null && lon != null) setPlace({ lat, lon, timezone: timezone ?? "Asia/Kathmandu", label: loc.label });
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  const url = place
-    ? wallpaperUrl({ lat: place.lat, lon: place.lon, timezone: place.timezone, place: place.label, lang: lang === "en" ? "en" : "ne", system, screen, ad })
-    : "";
-  const steps = [1, 2, 3, 4].map((n) => t(`ui.settings.wallpaper_ios_step_${n}`));
-
-  return (
-    <SettingsCard icon="phone" tint="orange" title={t("ui.settings.wallpaper")} caption={t("ui.settings.wallpaper_ios_caption")}>
-      <View className="gap-4">
-        <View className="flex-row items-center justify-between gap-3">
-          <Text className={cn(accountClasses.settingsRowTitle, "min-w-0 flex-1")} style={nepaliTextStyle(15)}>
-            {t("ui.settings.wallpaper_ad")}
-          </Text>
-          <Switch value={ad} onValueChange={setAd} trackColor={{ true: colors.secondary }} accessibilityLabel={t("ui.settings.wallpaper_ad")} />
-        </View>
-        <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-          {t("ui.settings.wallpaper_ios_screen")}
-        </Text>
-        <View className="flex-row flex-wrap gap-2">
-          {(["lock", "home"] as const).map((w) => (
-            <Chip key={w} label={t(`ui.settings.wallpaper_where_${w}`)} active={screen === w} onPress={() => setScreen(w)} />
-          ))}
-        </View>
-        {url ? (
-          <Text selectable className={accountClasses.settingsRowText} numberOfLines={3}>
-            {url}
-          </Text>
-        ) : null}
-        <Button label={t("ui.settings.wallpaper_ios_share")} disabled={!url} onPress={() => void Share.share({ message: url, url })} />
-        {WALLPAPER_SHORTCUT_LINK ? (
-          <Button variant="outline" label={t("ui.settings.wallpaper_ios_get")} onPress={() => void Linking.openURL(WALLPAPER_SHORTCUT_LINK)} />
-        ) : null}
-        <View className="gap-2">
-          {steps.map((step, i) => (
-            <Text key={step} className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-              {`${i + 1}. ${step}`}
-            </Text>
-          ))}
-        </View>
       </View>
     </SettingsCard>
   );

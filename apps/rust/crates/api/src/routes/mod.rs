@@ -361,7 +361,6 @@ fn catalog() -> Router<AppState> {
         .route("/about", get(handlers::catalog::about))
         .route("/meta/provenance", get(handlers::share::provenance))
         .route("/og-image", get(handlers::share::og_image))
-        .route("/v1/wallpaper", get(handlers::share::wallpaper))
         .route("/share/panchanga", get(handlers::share::share_panchanga))
         .route("/v1/cities/search", get(handlers::catalog::cities_search))
         .route(

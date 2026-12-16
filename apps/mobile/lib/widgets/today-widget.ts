@@ -27,7 +27,7 @@ import { occurrences } from "@/lib/events/alerts";
 import type { CalendarEvent } from "@/lib/events/api";
 import { isoToZoned, shiftDate, todayIn } from "@vedic-patro/domain/calendar/event-time";
 import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem } from "@/widgets/today-widget-props";
-import { saveWallpaperDays, wallpaperModule } from "@/lib/wallpaper/daily-wallpaper";
+import { loadWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
 
 type Entry = { date: Date; props: TodayWidgetProps };
 type Widget = { updateSnapshot(props: TodayWidgetProps): void; updateTimeline?(entries: Entry[]): void };
@@ -391,6 +391,8 @@ function propsFor(today: string, data: Built, lang: "ne" | "en", timezone: strin
   const tithi = (en ? row?.tithi : row?.tithi_ne) ?? "";
   return {
     v: now,
+    lockStyle: "date",
+    homeStyle: "classic",
     bsDate: `${monthName(bs.month)} ${digits(bs.day)}, ${digits(bs.year)}`,
     weekday: weekdayName(today),
     tithi,
@@ -448,20 +450,35 @@ export async function refreshTodayWidget(options: {
   location?: LocationParams;
 }): Promise<void> {
   const all = (["TodayWidget", "MonthWidget", "AgendaWidget", "PanchangaWidget"] as const).map(load).filter((w): w is Widget => w != null);
-  if (all.length === 0 && !wallpaperModule()) return;
+  if (all.length === 0) return;
   const { lang, timezone, events, location } = options;
   const data = await gatherShared(timezone, location);
   const tomorrowIso = shiftDate(data.today, 1);
   // Local midnight in the place's zone, as an instant.
   const offset = Date.parse(`${data.today}T12:00:00Z`) - Date.parse(`${isoToZoned(`${data.today}T12:00:00Z`, timezone).date}T${isoToZoned(`${data.today}T12:00:00Z`, timezone).time}:00Z`);
   const midnight = new Date(Date.parse(`${tomorrowIso}T00:00:00Z`) + offset);
-  const now = propsFor(data.today, data, lang, timezone, events, Date.now());
-  const tomorrow = propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime());
-  // Android's daily wallpaper draws from the same snapshot and turns over at midnight by itself.
-  await saveWallpaperDays([
-    { from: midnight.getTime() - 86_400_000, props: now },
-    { from: midnight.getTime(), props: tomorrow },
-  ]);
+  last = {
+    now: propsFor(data.today, data, lang, timezone, events, Date.now()),
+    tomorrow: propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime()),
+    midnight,
+  };
+  push(all, await loadWidgetStyle());
+}
+
+let last: { now: TodayWidgetProps; tomorrow: TodayWidgetProps; midnight: Date } | null = null;
+
+/** Redraw the widgets in a newly picked style from the last snapshot; false when there is none yet. */
+export function applyWidgetStyle(style: WidgetStyle): boolean {
+  if (!last) return false;
+  push((["TodayWidget", "MonthWidget", "AgendaWidget", "PanchangaWidget"] as const).map(load).filter((w): w is Widget => w != null), style);
+  return true;
+}
+
+function push(all: Widget[], style: WidgetStyle): void {
+  if (!last) return;
+  const now = { ...last.now, v: Date.now(), lockStyle: style.lock, homeStyle: style.home };
+  const tomorrow = { ...last.tomorrow, lockStyle: style.lock, homeStyle: style.home };
+  const { midnight } = last;
   for (const w of all) {
     try {
       w.updateSnapshot(now);

@@ -38,9 +38,18 @@ export type WidgetLabels = {
 /** One square of the month grid. `k` holds flags: t today, h holiday, s Saturday, o outside the month, f festival, e the user's event. */
 export type WidgetCell = { d: string; a: string; k: string };
 
+/** What the Today widget shows on the Lock Screen (iOS), picked in Preferences → Appearance → Widgets. */
+export const LOCK_STYLES = ["date", "tithi", "moon", "sun", "festival"] as const;
+export type LockStyle = (typeof LOCK_STYLES)[number];
+/** How the Today widget looks on the Home Screen. */
+export const HOME_STYLES = ["classic", "night", "minimal"] as const;
+export type HomeStyle = (typeof HOME_STYLES)[number];
+
 export type TodayWidgetProps = {
   /** Bumps on every refresh; old snapshots without it draw the empty state. */
   v: number;
+  lockStyle: LockStyle;
+  homeStyle: HomeStyle;
   /** "कार्तिक २५, २०८३" (kept for builds that still run the first widget layout) */
   bsDate: string;
   weekday: string;
@@ -100,6 +109,8 @@ export type TodayWidgetProps = {
 
 export const EMPTY_WIDGET_PROPS: TodayWidgetProps = {
   v: 0,
+  lockStyle: "date",
+  homeStyle: "classic",
   bsDate: "",
   weekday: "",
   tithi: "",
