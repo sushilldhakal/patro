@@ -1,5 +1,5 @@
 /** What the Lock Screen Panchanga card (a Live Activity, iOS) shows, already in the reader's language. */
-export const CARD_LOOKS = ["night", "day", "saffron"] as const;
+export const CARD_LOOKS = ["night", "day"] as const;
 export type CardLook = (typeof CARD_LOOKS)[number];
 
 /** What the Dynamic Island shows beside the Moon: the BS date, another city's clock, the temperature or the rising lagna. */

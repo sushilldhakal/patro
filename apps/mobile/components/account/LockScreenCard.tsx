@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Linking, View } from "react-native";
+import { View } from "react-native";
 import { withAlpha } from "@vedic-patro/design-tokens";
 import { accountClasses } from "@vedic-patro/design-tokens/classes/account-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -9,11 +9,9 @@ import { SettingsCard } from "@/components/account/AccountList";
 import { CARD_SWATCH, StyleTile, useWidgetStylePick } from "@/components/account/SettingsPanel";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Chip } from "@/components/reminders/AddReminderForm";
-import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import { ensureNotificationPermission, getNotificationPermission, type NotifPermission } from "@/lib/notifications/permissions";
 import { useThemeColors } from "@/lib/theme-context";
 import { previewCard } from "@/lib/widgets/panchanga-card";
 import { CARD_CITIES, CARD_LOOKS, ISLAND_SHOWS, type CardLook } from "@/widgets/panchanga-card-props";
@@ -22,14 +20,12 @@ import { CARD_CITIES, CARD_LOOKS, ISLAND_SHOWS, type CardLook } from "@/widgets/
 const LOOKS = {
   night: { bg: "#141A3A", ink: "#EEF0FA", muted: "#C9CFF2", accent: "#F4D58D" }, // design-ok: the card's own colours
   day: { bg: "#FBF8F2", ink: "#1F1D1A", muted: "#6B655C", accent: "#0E5C5E" }, // design-ok
-  saffron: { bg: "#7A2E0E", ink: "#FFF4E6", muted: "#F3C9A8", accent: "#FFC857" }, // design-ok
 } as const;
 const SCREEN = { bg: "#2A2F4F", ink: "#FFFFFF", island: "#000000", moon: "#F4D58D" } as const; // design-ok: a Lock Screen sample
 const CLS = {
   screen: "w-full max-w-[320px] items-center gap-3 overflow-hidden rounded-3xl px-3 pb-4 pt-3",
   island: "flex-row items-center gap-3 rounded-full px-4 py-2",
   card: "mt-6 w-full gap-1 rounded-2xl p-4",
-  step: "h-6 w-6 items-center justify-center rounded-full",
 } as const;
 const ISLAND_ICONS = { date: "calendar-outline", city: "time-outline", temp: "thermometer-outline", lagna: "planet-outline" } as const;
 
@@ -109,15 +105,11 @@ function CardPreview({ look, island, city }: { look: CardLook; island: (typeof I
   );
 }
 
-/** Preferences → Lock Screen card: its look, what the Dynamic Island shows, and the automation that keeps it up. */
+/** Preferences → Lock Screen card: its look and what the Dynamic Island shows. */
 export function LockScreenCardSettings() {
   const { t, lang } = useLocale();
   const colors = useThemeColors();
   const { style, pick, problem } = useWidgetStylePick();
-  const [permission, setPermission] = useState<NotifPermission | null>(null);
-  useEffect(() => {
-    void getNotificationPermission().then(setPermission);
-  }, []);
   const lookShown: CardLook = style.card === "off" ? "night" : style.card;
   return (
     <View className="gap-5">
@@ -169,36 +161,6 @@ export function LockScreenCardSettings() {
         </View>
       </SettingsCard>
 
-      <SettingsCard icon="sync" tint="teal" title={t("ui.settings.card_keep")} caption={t("ui.settings.card_keep_body")}>
-        <View className="gap-3">
-          {(["card_step_1", "card_step_2", "card_step_3"] as const).map((key, i) => (
-            <View key={key} className="flex-row items-start gap-3">
-              <View className={CLS.step} style={{ backgroundColor: withAlpha(colors.secondary, 0.16) }}>
-                <Text className="text-xs font-bold text-secondary">{i + 1}</Text>
-              </View>
-              <Text className={cn(accountClasses.settingsRowText, "flex-1")} style={nepaliTextStyle(14)}>
-                {t(`ui.settings.${key}`)}
-              </Text>
-            </View>
-          ))}
-          <Button label={t("ui.settings.card_open_shortcuts")} onPress={() => void Linking.openURL("shortcuts://").catch(() => {})} />
-          <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-            {t("ui.settings.card_quiet")}
-          </Text>
-          {permission && permission !== "granted" ? (
-            <View className="gap-2">
-              <Text className={cn(accountClasses.settingsRowText, "text-destructive")} style={nepaliTextStyle(13)}>
-                {t("ui.settings.card_notify_needed")}
-              </Text>
-              <Button
-                variant="outline"
-                label={t("ui.settings.card_notify_allow")}
-                onPress={() => void ensureNotificationPermission().then(async () => setPermission(await getNotificationPermission()))}
-              />
-            </View>
-          ) : null}
-        </View>
-      </SettingsCard>
     </View>
   );
 }

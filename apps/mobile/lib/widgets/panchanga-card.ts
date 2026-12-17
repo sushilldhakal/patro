@@ -1,12 +1,11 @@
 import { AppState, Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
-import * as Notifications from "expo-notifications";
-import { File, Paths } from "expo-file-system";
-import { fetchWeatherForecast, type LocationParams } from "@vedic-patro/api-client";
+import { authFetch, fetchWeatherForecast, type LocationParams } from "@vedic-patro/api-client";
 import { formatDigits } from "@vedic-patro/domain/calendar/bs-calendar";
 import { isoToZoned, shiftDate, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
 import { parseUnits, WEATHER_UNITS_KEY } from "@vedic-patro/features/weather";
 import { tFor } from "@vedic-patro/i18n/runtime";
+import { installationId } from "@/lib/install-analytics";
 import { placesStorage } from "@/lib/places-sync";
 import type { WidgetStyle } from "@/lib/widgets/widget-style";
 import { CARD_CITIES, type CardLook, type PanchangaCardProps } from "@/widgets/panchanga-card-props";
@@ -14,11 +13,10 @@ import type { TodayWidgetProps } from "@/widgets/today-widget-props";
 
 /**
  * The Panchanga card under the Lock Screen clock (an iOS Live Activity) and what keeps it up with the
- * app closed. iOS ends a Live Activity after 8 hours and lets only the open app, or an App Intent, start
- * one. So the app writes several days of card content (patro-card.json in the App Group) and schedules a
- * quiet notification; a Shortcuts automation on that notification runs the app's "Renew Panchanga card"
- * intent (plugins/ios/PanchangaCardIntent.swift), which shows the entry for now, renews the card and
- * schedules the next notification itself.
+ * app closed. iOS ends a Live Activity after 8 hours and lets only the open app start one locally, so the
+ * app sends the server the days of card content ahead and two push tokens: the one that starts a card
+ * (push-to-start, iOS 17.2+) and the running card's own. The server (apps/rust card.rs) starts a fresh
+ * card before the limit and updates the one that is up as the tithi, lagna or temperature changes.
  */
 
 /** One day of card content: the widget props of that date, when its tithi ends, its lagnas. */
@@ -32,8 +30,6 @@ export type CardDay = {
 
 type Entry = { at: number; card: PanchangaCardProps };
 
-const GROUP = "group.com.vedicpatro.mobile";
-const NOTE_ID = "patro-card";
 const HOUR = 3_600_000;
 
 /** Why the last attempt to show the card failed (iOS's own message), or null. */
@@ -42,7 +38,14 @@ export function lastCardError(): string | null {
   return cardError;
 }
 
-type Activity = { update(props: PanchangaCardProps, staleDate?: Date): Promise<void>; end(policy?: "default" | "immediate"): Promise<void> };
+type Sub = { remove(): void };
+type Activity = {
+  update(props: PanchangaCardProps, staleDate?: Date): Promise<void>;
+  end(policy?: "default" | "immediate"): Promise<void>;
+  getId(): string;
+  getPushToken(): Promise<string | null>;
+  addPushTokenListener(fn: (e: { pushToken: string }) => void): Sub;
+};
 type ActivityFactory = { start(props: PanchangaCardProps, url?: string, staleDate?: Date): Activity | null; getInstances(): Activity[] };
 let activityFactory: ActivityFactory | null | undefined;
 let activityLoadError: string | null = null;
@@ -52,6 +55,11 @@ export function loadActivity(): ActivityFactory | null {
   if (Platform.OS !== "ios" || !requireOptionalNativeModule("ExpoWidgets")) return null;
   try {
     activityFactory = (require("../../widgets/PanchangaActivity") as { default: ActivityFactory }).default; // eslint-disable-line @typescript-eslint/no-require-imports
+    const widgets = require("expo-widgets") as { addPushToStartTokenListener?: (fn: (e: { activityPushToStartToken: string }) => void) => Sub }; // eslint-disable-line @typescript-eslint/no-require-imports
+    widgets.addPushToStartTokenListener?.((e) => {
+      tokens.start = e.activityPushToStartToken;
+      void sync();
+    });
   } catch (e) {
     activityFactory = null;
     activityLoadError = e instanceof Error ? e.message : String(e);
@@ -176,25 +184,46 @@ async function buildEntries(days: CardDay[], style: WidgetStyle, look: CardLook,
   return out;
 }
 
-function writeSchedule(body: object) {
+/** What the server needs to keep the card up: tokens, when the card started, the content ahead. */
+const tokens: { start: string | null; activity: string | null } = { start: null, activity: null };
+let serverCard: { off: boolean; entries: Entry[] } | null = null;
+let sentBody = "";
+async function sync(): Promise<void> {
+  if (!serverCard) return;
   try {
-    const dir = Paths.appleSharedContainers?.[GROUP];
-    if (dir) new File(dir, "patro-card.json").write(JSON.stringify(body));
+    const { id } = await installationId();
+    const body = JSON.stringify({
+      installation_id: id,
+      sandbox: __DEV__,
+      start_token: tokens.start,
+      activity_token: tokens.activity,
+      started_at: cardStartedAt || null,
+      off: serverCard.off,
+      entries: serverCard.entries.map((e) => ({ at: e.at, props: JSON.stringify(e.card) })),
+    });
+    if (body === sentBody) return;
+    await authFetch("/v1/card/sync", { method: "POST", body });
+    sentBody = body;
   } catch {
-    /* no App Group (Expo Go): the card still shows while the app is open */
+    /* offline: the next refresh sends it */
   }
 }
 
-/** The quiet notification the Shortcuts automation listens for: at the card's next change, 30 min to 3 h away. */
-async function scheduleNote(nextAt: number | null, title: string, body: string) {
-  await Notifications.cancelScheduledNotificationAsync(NOTE_ID).catch(() => {});
-  if (nextAt == null) return;
-  const now = Date.now();
-  const at = Math.min(Math.max(nextAt, now + 30 * 60_000), now + 3 * HOUR);
-  await Notifications.scheduleNotificationAsync({
-    identifier: NOTE_ID,
-    content: { title, body, sound: false, interruptionLevel: "passive", data: { patroCard: true } },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(at) },
+/** Learns the running card's push token (a card the server started too) and tells the server. */
+const watched = new Set<string>();
+function watchToken(a: Activity) {
+  const id = a.getId();
+  if (watched.has(id)) return;
+  watched.add(id);
+  a.addPushTokenListener((e) => {
+    tokens.activity = e.pushToken;
+    void sync();
+  });
+  void a.getPushToken().then((t) => {
+    if (t && t !== tokens.activity) {
+      tokens.activity = t;
+      void sync();
+    }
   }).catch(() => {});
 }
 
@@ -210,7 +239,7 @@ export function previewCard(look: CardLook): PanchangaCardProps | null {
 /** When this app session last started the card; 0 = not yet, so an open app renews it once. */
 let cardStartedAt = 0;
 
-/** Show the card for now, and leave the days ahead for the Renew intent. */
+/** Show the card for now, and give the server the days ahead. */
 export async function pushCard(days: CardDay[], style: WidgetStyle, lang: "ne" | "en", zone: string, location: LocationParams | undefined): Promise<void> {
   cardError = null;
   lastDays = days;
@@ -224,8 +253,9 @@ export async function pushCard(days: CardDay[], style: WidgetStyle, lang: "ne" |
   const old = factory.getInstances();
   if (look === "off" || days.length === 0) {
     lastEntries = [];
-    writeSchedule({ off: true, entries: [] });
-    await scheduleNote(null, "", "");
+    serverCard = { off: true, entries: [] };
+    tokens.activity = null;
+    void sync();
     await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
     return;
   }
@@ -242,24 +272,21 @@ export async function pushCard(days: CardDay[], style: WidgetStyle, lang: "ne" |
   let started = false;
   if (due && AppState.currentState === "active") {
     try {
-      factory.start(current.card, "vedicpatro://", staleDate);
+      const fresh = factory.start(current.card, "vedicpatro://", staleDate);
       cardStartedAt = now;
       started = true;
+      tokens.activity = null;
+      if (fresh) watchToken(fresh);
       await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
     } catch (e) {
       // With a card still up the update below keeps it; only a missing card is a problem to show.
       if (old.length === 0) cardError = e instanceof Error ? e.message : String(e);
     }
   }
-  if (!started) await Promise.all(old.map((a) => a.update(current.card, staleDate).catch(() => {})));
-  const title = tFor(lang, "widgets.card_note");
-  writeSchedule({
-    off: false,
-    url: "vedicpatro://",
-    startedAt: cardStartedAt || null,
-    noteTitle: title,
-    noteBody: current.card.tithiFull,
-    entries: entries.map((e) => ({ at: e.at, props: JSON.stringify(e.card) })),
-  });
-  await scheduleNote(entries[1]?.at ?? now + 3 * HOUR, title, current.card.tithiFull);
+  if (!started) {
+    old.forEach(watchToken);
+    await Promise.all(old.map((a) => a.update(current.card, staleDate).catch(() => {})));
+  }
+  serverCard = { off: false, entries };
+  await sync();
 }

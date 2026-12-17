@@ -352,7 +352,7 @@ export function AppearanceSettings() {
 
 /** One switch per optional home-page section; the calendar and panchanga always stay. */
 const LOCK_ICONS = { date: "calendar-outline", tithi: "contrast-outline", moon: "moon-outline", sun: "sunny-outline", festival: "sparkles-outline" } as const;
-export const CARD_SWATCH = { night: ["#141A3A", "#F4D58D"], day: ["#FBF8F2", "#0E5C5E"], saffron: ["#7A2E0E", "#FFC857"] } as const; // design-ok: swatches of the card's own colours
+export const CARD_SWATCH = { night: ["#141A3A", "#F4D58D"], day: ["#FBF8F2", "#0E5C5E"] } as const; // design-ok: swatches of the card's own colours
 const HOME_LOOKS = { classic: ["#FBF8F2", "#0E5C5E"], night: ["#141A3A", "#F4D58D"], minimal: ["#FFFFFF", "#1F1D1A"] } as const; // design-ok: swatches of the widget's own colours
 
 /** One choice of widget look: a small sample tile and its name; the picked one has the accent ring. */

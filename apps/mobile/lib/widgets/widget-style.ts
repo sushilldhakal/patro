@@ -18,7 +18,7 @@ export function loadWidgetStyle(): Promise<WidgetStyle> {
       current = {
         lock: (LOCK_STYLES as readonly unknown[]).includes(v.lock) ? v.lock! : "date",
         home: (HOME_STYLES as readonly unknown[]).includes(v.home) ? v.home! : "classic",
-        card: (CARD_LOOKS as readonly unknown[]).includes(v.card) ? v.card! : "off",
+        card: (CARD_LOOKS as readonly unknown[]).includes(v.card) ? v.card! : (v.card as string | undefined) === "saffron" ? "night" : "off",
         island: (ISLAND_SHOWS as readonly unknown[]).includes(v.island) ? v.island! : "date",
         city: CARD_CITIES.some((c) => c.id === v.city) ? v.city! : "kathmandu",
       };

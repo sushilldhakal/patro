@@ -19,7 +19,6 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
   const looks = {
     night: { bg: "#141A3A", ink: "#EEF0FA", muted: "#C9CFF2", accent: "#F4D58D" }, // design-ok: the widget runtime has no theme tokens
     day: { bg: "#FBF8F2", ink: "#1F1D1A", muted: "#6B655C", accent: "#0E5C5E" }, // design-ok
-    saffron: { bg: "#7A2E0E", ink: "#FFF4E6", muted: "#F3C9A8", accent: "#FFC857" }, // design-ok
   };
   const c = environment.isLuminanceReduced ? looks.night : (looks[props.look] ?? looks.night);
   const moon = (props.moonSymbol || "moonphase.waxing.crescent") as Sym;

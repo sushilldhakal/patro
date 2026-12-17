@@ -21,6 +21,7 @@ pub fn router(state: AppState) -> Router {
         .merge(kundali())
         .merge(vastu());
     routes = routes.merge(weather()).merge(news()).merge(nepse());
+    routes = routes.route("/v1/card/sync", post(crate::card::sync));
     if state.accounts.is_some() {
         routes = routes.merge(accounts()).merge(family());
     }

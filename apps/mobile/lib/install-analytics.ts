@@ -38,7 +38,7 @@ let reporting = false;
 let backgroundedAt: number | null = null;
 let pingTimer: ReturnType<typeof setInterval> | null = null;
 
-async function installationId(): Promise<{ id: string; created: boolean }> {
+export async function installationId(): Promise<{ id: string; created: boolean }> {
   const stored = await AsyncStorage.getItem(STORAGE_KEY);
   if (stored) return { id: stored, created: false };
   const id = Crypto.randomUUID();

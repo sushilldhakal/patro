@@ -1,0 +1,420 @@
+//! Keeps each iPhone's Panchanga card under the Lock Screen clock (a Live Activity) up with the app
+//! closed. iOS ends a Live Activity after 8 hours and only the open app may start one locally, so the
+//! app sends its card content for the days ahead with two push tokens (`POST /v1/card/sync`): the one
+//! that starts a card (push-to-start, iOS 17.2+) and the running card's own. Once a minute this starts
+//! a fresh card before the limit, ends the old one, and updates the running card when its entry changes.
+//! The app computes every entry; the server only sends them at their time.
+
+use std::{
+    fmt,
+    sync::{Arc, Mutex, OnceLock},
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+
+use axum::{Json, extract::State, http::StatusCode, response::Response};
+use rusqlite::{Connection, params};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use crate::{respond::detail, state::AppState};
+
+/// A fresh card this long after the last one started, half an hour inside iOS's 8 hours.
+const RESTART_AFTER_MS: i64 = 7 * 3_600_000 + 1_800_000;
+/// Past the last entry by this much the content is too old to put up again.
+const GIVE_UP_AFTER_MS: i64 = 36 * 3_600_000;
+const TICK: Duration = Duration::from_secs(60);
+const TOPIC: &str = "com.vedicpatro.mobile.push-type.liveactivity";
+/// expo-widgets' activity type and the name of our card in it.
+const ATTRIBUTES: &str = "LiveActivityAttributes";
+const CARD: &str = "PanchangaActivity";
+const MAX_ENTRIES: usize = 600;
+const MAX_PROPS: usize = 4_000;
+
+/// One moment of card content: from `at` (ms) the card shows `props` (JSON the app built).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Entry {
+    at: i64,
+    props: String,
+}
+
+/// What the app sends.
+#[derive(Debug, Deserialize)]
+pub struct CardSync {
+    installation_id: String,
+    #[serde(default)]
+    sandbox: bool,
+    start_token: Option<String>,
+    activity_token: Option<String>,
+    started_at: Option<i64>,
+    #[serde(default)]
+    off: bool,
+    #[serde(default)]
+    entries: Vec<Entry>,
+}
+
+/// The card store and the APNs sender.
+#[derive(Clone, Default)]
+pub struct CardPush {
+    inner: Arc<Inner>,
+}
+
+#[derive(Default)]
+struct Inner {
+    db: OnceLock<Option<Mutex<Connection>>>,
+    apns: OnceLock<Option<Apns>>,
+}
+
+impl fmt::Debug for CardPush {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("CardPush")
+    }
+}
+
+struct Apns {
+    client: reqwest::Client,
+    key: jsonwebtoken::EncodingKey,
+    key_id: String,
+    team: String,
+    /// The signed token and when it was made (s); Apple wants a new one at most hourly.
+    jwt: Mutex<(i64, String)>,
+}
+
+/// What a push came to.
+enum Sent {
+    Ok,
+    /// The token is dead (uninstalled, card gone): forget it.
+    Gone,
+    Failed,
+}
+
+fn now_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
+}
+
+fn is_hex(token: &str) -> bool {
+    (32..=400).contains(&token.len()) && token.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// The entry on show at `now` (the first one before they begin) and the next one's time.
+fn current(entries: &[Entry], now: i64) -> Option<(&Entry, Option<i64>)> {
+    let i = entries.iter().rposition(|e| e.at <= now).unwrap_or(0);
+    let cur = entries.get(i)?;
+    Some((cur, entries.get(i + 1).map(|e| e.at)))
+}
+
+impl CardPush {
+    /// Builds the service; the store opens on first use.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Runs `f` on the store (`PATRO_RS_CARD_DB`, default `cards.sqlite`); `None` when it cannot open.
+    fn with_db<T>(&self, f: impl FnOnce(&Connection) -> rusqlite::Result<T>) -> Option<T> {
+        let db = self.inner.db.get_or_init(|| {
+            let path = std::env::var("PATRO_RS_CARD_DB").unwrap_or_else(|_| "cards.sqlite".into());
+            let open = || -> rusqlite::Result<Connection> {
+                let c = Connection::open(&path)?;
+                c.execute_batch(
+                    "PRAGMA journal_mode=WAL;
+                     CREATE TABLE IF NOT EXISTS cards (
+                       id TEXT PRIMARY KEY, sandbox INTEGER NOT NULL, start_token TEXT,
+                       activity_token TEXT, started_at INTEGER, sent_at INTEGER,
+                       off INTEGER NOT NULL, entries TEXT NOT NULL, updated INTEGER NOT NULL)",
+                )?;
+                Ok(c)
+            };
+            open()
+                .inspect_err(|error| tracing::error!(%error, path, "card store did not open"))
+                .ok()
+                .map(Mutex::new)
+        });
+        let conn = db.as_ref()?.lock().ok()?;
+        f(&conn)
+            .inspect_err(|error| tracing::warn!(%error, "card store"))
+            .ok()
+    }
+
+    /// The APNs key (`PATRO_RS_APNS_KEY` = path of the .p8, `PATRO_RS_APNS_KEY_ID`, `PATRO_RS_APNS_TEAM`).
+    fn apns(&self) -> Option<&Apns> {
+        self.inner
+            .apns
+            .get_or_init(|| {
+                let path = std::env::var("PATRO_RS_APNS_KEY").ok()?;
+                let key_id = std::env::var("PATRO_RS_APNS_KEY_ID").ok()?;
+                let team =
+                    std::env::var("PATRO_RS_APNS_TEAM").unwrap_or_else(|_| "H6AS5X74R2".into());
+                let pem = std::fs::read(&path)
+                    .inspect_err(|error| tracing::error!(%error, path, "APNs key unreadable"))
+                    .ok()?;
+                let key = jsonwebtoken::EncodingKey::from_ec_pem(&pem)
+                    .inspect_err(|error| tracing::error!(%error, "APNs key is not an EC key"))
+                    .ok()?;
+                let client = reqwest::Client::builder()
+                    .timeout(Duration::from_secs(15))
+                    .build()
+                    .ok()?;
+                Some(Apns {
+                    client,
+                    key,
+                    key_id,
+                    team,
+                    jwt: Mutex::new((0, String::new())),
+                })
+            })
+            .as_ref()
+    }
+
+    /// Stores what the app sent. The entry it shows now counts as sent: the app just put it up.
+    fn store(&self, s: &CardSync) -> bool {
+        let now = now_ms();
+        let entries: Vec<&Entry> = s.entries.iter().take(MAX_ENTRIES).collect();
+        let shown = current(&s.entries, now).map(|(e, _)| e.at);
+        let Ok(json) = serde_json::to_string(&entries) else {
+            return false;
+        };
+        let start = s.start_token.as_deref().filter(|t| is_hex(t));
+        let activity = s.activity_token.as_deref().filter(|t| is_hex(t));
+        self.with_db(|db| {
+            db.execute(
+                "INSERT INTO cards (id, sandbox, start_token, activity_token, started_at, sent_at, off, entries, updated)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                 ON CONFLICT(id) DO UPDATE SET
+                   sandbox = excluded.sandbox,
+                   start_token = COALESCE(excluded.start_token, start_token),
+                   activity_token = CASE WHEN excluded.off THEN NULL ELSE COALESCE(excluded.activity_token, activity_token) END,
+                   started_at = MAX(COALESCE(excluded.started_at, 0), COALESCE(started_at, 0)),
+                   sent_at = excluded.sent_at, off = excluded.off, entries = excluded.entries, updated = excluded.updated",
+                params![s.installation_id, s.sandbox, start, activity, s.started_at, shown, s.off, json, now],
+            )
+        })
+        .is_some()
+    }
+
+    /// Starts the minute loop that sends the pushes; idle until an APNs key is configured.
+    pub fn spawn_sender(&self) {
+        let service = self.clone();
+        tokio::spawn(async move {
+            if service.apns().is_none() {
+                tracing::warn!(
+                    "PATRO_RS_APNS_KEY / PATRO_RS_APNS_KEY_ID not set — Lock Screen cards are not renewed"
+                );
+                return;
+            }
+            loop {
+                service.tick().await;
+                tokio::time::sleep(TICK).await;
+            }
+        });
+    }
+
+    async fn tick(&self) {
+        type Row = (
+            String,
+            bool,
+            Option<String>,
+            Option<String>,
+            i64,
+            Option<i64>,
+            String,
+        );
+        let rows: Vec<Row> = self
+            .with_db(|db| {
+                let mut stmt = db.prepare_cached(
+                    "SELECT id, sandbox, start_token, activity_token, COALESCE(started_at, 0), sent_at, entries
+                     FROM cards WHERE off = 0 AND (start_token IS NOT NULL OR activity_token IS NOT NULL)",
+                )?;
+                stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?)))?
+                    .collect()
+            })
+            .unwrap_or_default();
+        let now = now_ms();
+        for (id, sandbox, start, activity, started_at, sent_at, entries) in rows {
+            let host = if sandbox {
+                "api.sandbox.push.apple.com"
+            } else {
+                "api.push.apple.com"
+            };
+            let Ok(entries) = serde_json::from_str::<Vec<Entry>>(&entries) else {
+                continue;
+            };
+            let Some((cur, next)) = current(&entries, now) else {
+                continue;
+            };
+            if now - cur.at > GIVE_UP_AFTER_MS {
+                continue;
+            }
+            if now - started_at >= RESTART_AFTER_MS {
+                let Some(token) = start else { continue };
+                match self.send(host, &token, "start", cur, next).await {
+                    Sent::Ok => {
+                        if let Some(old) = &activity {
+                            self.send(host, old, "end", cur, None).await;
+                        }
+                        self.set(
+                            &id,
+                            "started_at = ?2, sent_at = ?3, activity_token = NULL",
+                            now,
+                            cur.at,
+                        );
+                    }
+                    Sent::Gone => self.set(&id, "start_token = NULL", 0, 0),
+                    Sent::Failed => {}
+                }
+            } else if let Some(token) = activity
+                && sent_at != Some(cur.at)
+            {
+                match self.send(host, &token, "update", cur, next).await {
+                    Sent::Ok => self.set(&id, "sent_at = ?3", 0, cur.at),
+                    Sent::Gone => self.set(&id, "activity_token = NULL", 0, 0),
+                    Sent::Failed => {}
+                }
+            }
+        }
+    }
+
+    /// `UPDATE cards SET {set} WHERE id = ?1`, with ?2 and ?3 bound to `a` and `b`.
+    fn set(&self, id: &str, set: &str, a: i64, b: i64) {
+        let sql = format!("UPDATE cards SET {set} WHERE id = ?1");
+        self.with_db(|db| {
+            let mut stmt = db.prepare_cached(&sql)?;
+            let n = stmt.parameter_count();
+            match n {
+                1 => stmt.execute(params![id]),
+                2 => stmt.execute(params![id, a]),
+                _ => stmt.execute(params![id, a, b]),
+            }
+        });
+    }
+
+    async fn send(
+        &self,
+        host: &str,
+        token: &str,
+        event: &str,
+        cur: &Entry,
+        next: Option<i64>,
+    ) -> Sent {
+        let Some(sender) = self.apns() else {
+            return Sent::Failed;
+        };
+        let Some(jwt) = sender.jwt() else {
+            return Sent::Failed;
+        };
+        let secs = now_ms() / 1000;
+        let mut aps = json!({
+            "timestamp": secs,
+            "event": event,
+            "content-state": { "name": CARD, "props": cur.props },
+        });
+        if let Some(stale) = next {
+            aps["stale-date"] = json!(stale / 1000);
+        }
+        match event {
+            "start" => {
+                aps["attributes-type"] = json!(ATTRIBUTES);
+                aps["attributes"] = json!({ "url": "vedicpatro://" });
+                aps["input-push-token"] = json!(1);
+            }
+            "end" => aps["dismissal-date"] = json!(secs),
+            _ => {}
+        }
+        let reply = sender
+            .client
+            .post(format!("https://{host}/3/device/{token}"))
+            .header("authorization", format!("bearer {jwt}"))
+            .header("apns-push-type", "liveactivity")
+            .header("apns-topic", TOPIC)
+            .header("apns-priority", "10")
+            .json(&json!({ "aps": aps }))
+            .send()
+            .await;
+        match reply {
+            Ok(r) if r.status().is_success() => Sent::Ok,
+            Ok(r) => {
+                let status = r.status();
+                let reason = r
+                    .json::<Value>()
+                    .await
+                    .ok()
+                    .and_then(|v| v["reason"].as_str().map(str::to_owned))
+                    .unwrap_or_default();
+                tracing::warn!(%status, reason, event, "APNs refused a card push");
+                if status == StatusCode::GONE
+                    || reason == "BadDeviceToken"
+                    || reason == "Unregistered"
+                {
+                    Sent::Gone
+                } else {
+                    Sent::Failed
+                }
+            }
+            Err(error) => {
+                tracing::warn!(%error, "APNs unreachable");
+                Sent::Failed
+            }
+        }
+    }
+}
+
+impl Apns {
+    /// The provider token, signed again after 40 minutes.
+    fn jwt(&self) -> Option<String> {
+        let now = now_ms() / 1000;
+        let mut cached = self.jwt.lock().ok()?;
+        if now - cached.0 > 2400 {
+            let mut header = jsonwebtoken::Header::new(jsonwebtoken::Algorithm::ES256);
+            header.kid = Some(self.key_id.clone());
+            let token =
+                jsonwebtoken::encode(&header, &json!({ "iss": self.team, "iat": now }), &self.key)
+                    .inspect_err(|error| tracing::error!(%error, "APNs token not signed"))
+                    .ok()?;
+            *cached = (now, token);
+        }
+        Some(cached.1.clone())
+    }
+}
+
+/// `POST /v1/card/sync`: the app's card content and tokens. Anonymous, keyed by the install id.
+pub async fn sync(State(state): State<AppState>, Json(body): Json<CardSync>) -> Response {
+    let id_ok = (8..=64).contains(&body.installation_id.len())
+        && body
+            .installation_id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-');
+    if !id_ok || body.entries.iter().any(|e| e.props.len() > MAX_PROPS) {
+        return detail(StatusCode::UNPROCESSABLE_ENTITY, "bad card");
+    }
+    let card = state.card.clone();
+    match tokio::task::spawn_blocking(move || card.store(&body)).await {
+        Ok(true) => detail(StatusCode::OK, "ok"),
+        _ => detail(StatusCode::SERVICE_UNAVAILABLE, "card store unavailable"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn current_entry_and_next() {
+        let e = |at| Entry {
+            at,
+            props: String::new(),
+        };
+        let list = [e(10), e(20), e(30)];
+        assert_eq!(
+            current(&list, 5).map(|(c, n)| (c.at, n)),
+            Some((10, Some(20)))
+        );
+        assert_eq!(
+            current(&list, 25).map(|(c, n)| (c.at, n)),
+            Some((20, Some(30)))
+        );
+        assert_eq!(current(&list, 99).map(|(c, n)| (c.at, n)), Some((30, None)));
+        assert!(current(&[], 1).is_none());
+        assert!(is_hex(&"ab".repeat(32)) && !is_hex("zz"));
+    }
+}
