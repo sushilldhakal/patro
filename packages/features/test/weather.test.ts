@@ -84,6 +84,13 @@ test("moon phase from our own sky: full on 25 Nov 2026, last quarter next on 1 D
   assert.ok(Math.abs(next.ms - Date.UTC(2026, 11, 1, 6, 8)) < 90 * 60_000);
 });
 
+test("the Moon's lit share: full near 1, new near 0, quarter near a half", async () => {
+  const { moonLitAt } = await import("../src/weather/moon");
+  assert.ok(moonLitAt(Date.UTC(2026, 10, 24, 14)) > 0.99); // full, 24 Nov 2026 14:53 UTC
+  assert.ok(moonLitAt(Date.UTC(2026, 11, 9, 0, 52)) < 0.01); // new, 9 Dec 2026
+  assert.ok(Math.abs(moonLitAt(Date.UTC(2026, 11, 1, 6, 8)) - 0.5) < 0.03); // last quarter
+});
+
 test("rain never shows a dash", () => {
   const view = buildWeatherView(data, Date.UTC(2026, 10, 25, 8, 20), text);
   assert.equal(view.days[0]?.rainAmount, 'weather.mm:{"amount":"0"}');

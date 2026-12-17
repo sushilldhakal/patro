@@ -253,6 +253,24 @@ impl CardPush {
             if now - cur.at > GIVE_UP_AFTER_MS {
                 continue;
             }
+            // Empty props: no card now (weather mode with nothing coming). End the one that is up, once, with
+            // the last content it showed; the next card is started fresh when the weather comes.
+            if cur.props.is_empty() {
+                if sent_at != Some(cur.at) {
+                    let shown = entries
+                        .iter()
+                        .rev()
+                        .find(|e| e.at <= now && !e.props.is_empty());
+                    if let (Some(token), Some(last)) = (&activity, shown) {
+                        self.send(host, token, "end", last, None).await;
+                    }
+                    self.write(
+                        "UPDATE cards SET started_at = 0, sent_at = ?2, activity_token = NULL WHERE id = ?1",
+                        &[&id, &cur.at],
+                    );
+                }
+                continue;
+            }
             if now - started_at >= RESTART_AFTER_MS {
                 let Some(token) = start else { continue };
                 match self.send(host, &token, "start", cur, next).await {
@@ -419,6 +437,15 @@ mod tests {
         );
         assert_eq!(current(&list, 99).map(|(c, n)| (c.at, n)), Some((30, None)));
         assert!(current(&[], 1).is_none());
+        // A hidden stretch (empty props) is an entry like any other: the tick ends the card there.
+        let hidden = [
+            e(10),
+            Entry {
+                at: 20,
+                props: "{}".into(),
+            },
+        ];
+        assert!(current(&hidden, 15).is_some_and(|(c, _)| c.props.is_empty()));
         assert!(is_hex(&"ab".repeat(32)) && !is_hex("zz"));
     }
 }

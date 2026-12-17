@@ -28,7 +28,7 @@ import type { CalendarEvent } from "@/lib/events/api";
 import { isoToZoned, shiftDate, todayIn } from "@vedic-patro/domain/calendar/event-time";
 import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem } from "@/widgets/today-widget-props";
 import { loadWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
-import { loadActivity, pushCard, type CardDay } from "@/lib/widgets/panchanga-card";
+import { loadActivity, pushCard, type CardAgendaItem, type CardDay } from "@/lib/widgets/panchanga-card";
 
 type Entry = { date: Date; props: TodayWidgetProps };
 type Widget = { updateSnapshot(props: TodayWidgetProps): void; updateTimeline?(entries: Entry[]): void };
@@ -490,6 +490,11 @@ export async function refreshTodayWidget(options: {
   // It goes up at once with the widgets' days; the days past them (only while the card is on) follow.
   const style = await loadWidgetStyle();
   const rows: Record<string, PanchangaRow | null | undefined> = { ...data.panchanga };
+  // The reader's entries over the card's week, as instants: its calendar and task rows.
+  const nowMs = Date.now();
+  const agenda: CardAgendaItem[] = events.flatMap((e) =>
+    occurrences(e, nowMs - 86_400_000, nowMs + (CARD_DAYS + 1) * 86_400_000).map((at) => ({ at, title: e.title, kind: e.kind === "task" || e.kind === "appointment" ? e.kind : "event", allDay: Boolean(e.all_day) })),
+  );
   const setCard = () => {
     const withRows: Built = { ...data, panchanga: Object.fromEntries(Object.entries(rows).filter((e): e is [string, PanchangaRow] => e[1] != null)) };
     const days: CardDay[] = [];
@@ -498,9 +503,10 @@ export async function refreshTodayWidget(options: {
       const row = rows[iso];
       if (i >= 3 && !row) break; // the days stay in a row
       const props = i === 0 ? now : i === 1 ? tomorrow : propsFor(iso, withRows, lang, timezone, events, midnight.getTime() + (i - 1) * 86_400_000);
-      days.push({ iso, props, tithiEnd: row?.tithi?.end, lagna: row?.lagna_spans, yoga: chainOf(row?.yoga), karana: chainOf(row?.karana) });
+      const patro = dayAt(withRows.months, iso);
+      days.push({ iso, props, tithiEnd: row?.tithi?.end, lagna: row?.lagna_spans, yoga: chainOf(row?.yoga), karana: chainOf(row?.karana), rise: patro?.sunrise, set: patro?.sunset });
     }
-    cardInput = { lang, timezone, location, days };
+    cardInput = { lang, timezone, location, days, agenda };
   };
   setCard();
   await push(all, style);
@@ -517,7 +523,7 @@ export async function refreshTodayWidget(options: {
 }
 
 let last: { now: TodayWidgetProps; tomorrow: TodayWidgetProps; midnight: Date } | null = null;
-let cardInput: { lang: "ne" | "en"; timezone: string; location: LocationParams | undefined; days: CardDay[] } | null = null;
+let cardInput: { lang: "ne" | "en"; timezone: string; location: LocationParams | undefined; days: CardDay[]; agenda: CardAgendaItem[] } | null = null;
 
 /** Redraw the widgets in a newly picked style from the last snapshot; false when there is none yet. */
 export async function applyWidgetStyle(style: WidgetStyle): Promise<boolean> {
@@ -528,7 +534,7 @@ export async function applyWidgetStyle(style: WidgetStyle): Promise<boolean> {
 
 async function push(all: Widget[], style: WidgetStyle): Promise<void> {
   if (!last) return;
-  const card = cardInput ? pushCard(cardInput.days, style, cardInput.lang, cardInput.timezone, cardInput.location).catch(() => {}) : Promise.resolve();
+  const card = cardInput ? pushCard(cardInput.days, cardInput.agenda, style, cardInput.lang, cardInput.timezone, cardInput.location).catch(() => {}) : Promise.resolve();
   const now = { ...last.now, v: Date.now(), lockStyle: style.lock, homeStyle: style.home };
   const tomorrow = { ...last.tomorrow, lockStyle: style.lock, homeStyle: style.home };
   const { midnight } = last;

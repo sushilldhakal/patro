@@ -7480,6 +7480,7 @@
     "nothing": "Nothing today",
     "until": "till {{time}}",
     "lagna": "Lagna",
+    "moon_lit": "Moon {{pct}} lit",
     "all_day": "all-day",
     "tithi": "Tithi",
     "nakshatra": "Nakshatra",

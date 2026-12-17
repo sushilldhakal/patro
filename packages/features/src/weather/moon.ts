@@ -42,6 +42,11 @@ function elongationAt(ms: number): number {
   );
 }
 
+/** The Moon's lit share at `ms`, 0 to 1, from the Sun–Moon elongation. */
+export function moonLitAt(ms: number): number {
+  return (1 - Math.cos((elongationAt(ms) * Math.PI) / 180)) / 2;
+}
+
 export function moonPhaseAt(ms: number): MoonPhaseKey {
   const e = elongationAt(ms);
   for (const p of PRINCIPAL) {

@@ -1,14 +1,15 @@
+import { useSyncExternalStore } from "react";
 import { AppState, Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
 import { authFetch, fetchWeatherForecast, type LocationParams } from "@vedic-patro/api-client";
 import { formatDigits } from "@vedic-patro/domain/calendar/bs-calendar";
 import { isoToZoned, shiftDate, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
-import { parseUnits, WEATHER_UNITS_KEY } from "@vedic-patro/features/weather";
+import { moonLitAt, parseUnits, WEATHER_UNITS_KEY, weatherKind, type WeatherKind } from "@vedic-patro/features/weather";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { installationId } from "@/lib/install-analytics";
 import { placesStorage } from "@/lib/places-sync";
 import type { WidgetStyle } from "@/lib/widgets/widget-style";
-import { CARD_CITIES, type CardLook, type PanchangaCardProps } from "@/widgets/panchanga-card-props";
+import { CARD_CITIES, type CardLook, type PanchangaCardProps, type WatchWeather } from "@/widgets/panchanga-card-props";
 import type { TodayWidgetProps } from "@/widgets/today-widget-props";
 
 /**
@@ -28,7 +29,13 @@ export type CardDay = {
   lagna?: { name?: string; name_ne?: string; start_time?: string; end_time?: string }[] | null;
   yoga?: LimbChain | null;
   karana?: LimbChain | null;
+  /** Sunrise and sunset, "HH:MM" in the reader's zone. */
+  rise?: string | null;
+  set?: string | null;
 };
+
+/** The reader's own entries ahead (calendar, appointments, tasks), for the card's calendar and task rows. */
+export type CardAgendaItem = { at: number; title: string; kind: "event" | "task" | "appointment"; allDay: boolean };
 
 /** A yoga or karana of a day: the one at sunrise and the two after it, times "YYYY-MM-DD HH:MM" in the reader's zone. */
 type LimbChain = {
@@ -43,7 +50,8 @@ type LimbChain = {
   next_next_ne?: string | null;
 };
 
-type Entry = { at: number; card: PanchangaCardProps };
+/** One change of the card; `card: null` = no card then (weather mode, with nothing coming). */
+type Entry = { at: number; card: PanchangaCardProps | null };
 
 const HOUR = 3_600_000;
 
@@ -94,6 +102,8 @@ function baseCard(p: TodayWidgetProps, look: CardLook): PanchangaCardProps {
   const fest = p.upcoming[0];
   return {
     look,
+    size: "medium",
+    layout: "panchanga",
     weekday: p.weekday,
     day: p.day,
     month: p.month,
@@ -101,67 +111,70 @@ function baseCard(p: TodayWidgetProps, look: CardLook): PanchangaCardProps {
     adDate: p.adDate,
     tithiFull: p.tithiFull || p.tithi,
     tithiUntil: p.tithiUntil,
+    tithiOn: true,
     moonSymbol: p.moonSymbol,
     sunrise: p.sunrise,
     sunset: p.sunset,
     festival: fest ? `${fest.time} · ${fest.title}` : "",
+    dayFrom: 0,
+    dayTo: 0,
+    dayStart: "",
+    dayEnd: "",
+    dayNight: false,
+    event: "",
+    task: "",
+    weather: "",
+    weatherIcon: "",
+    cityA: "",
+    cityAFrom: 0,
+    cityAWide: false,
+    cityB: "",
+    cityBFrom: 0,
+    cityBWide: false,
     island: "date",
     islandText: `${p.month} ${p.day}`,
     islandDetail: p.tithiFull || p.tithi,
+    islandSymbol: "",
+    islandIcon: "",
     cityFrom: 0,
+    cityWide: false,
     limbs: "",
   };
 }
 
-type Patch = { at: number; patch: Partial<PanchangaCardProps> };
+/** SF Symbols for a weather kind, by day and by night. */
+const WEATHER_SYMBOL: Record<WeatherKind, [string, string]> = {
+  clear: ["sun.max.fill", "moon.stars.fill"],
+  partly: ["cloud.sun.fill", "cloud.moon.fill"],
+  cloudy: ["cloud.fill", "cloud.fill"],
+  fog: ["cloud.fog.fill", "cloud.fog.fill"],
+  drizzle: ["cloud.drizzle.fill", "cloud.drizzle.fill"],
+  rain: ["cloud.rain.fill", "cloud.rain.fill"],
+  showers: ["cloud.sun.rain.fill", "cloud.moon.rain.fill"],
+  snow: ["cloud.snow.fill", "cloud.snow.fill"],
+  thunder: ["cloud.bolt.rain.fill", "cloud.bolt.rain.fill"],
+};
+/** The weather kinds each "watch for" choice covers. */
+const WATCH_KINDS: Record<WatchWeather, WeatherKind[]> = { rain: ["drizzle", "rain", "showers"], snow: ["snow"], storm: ["thunder"], fog: ["fog"] };
 
-/** The Dynamic Island's changes over [from, to): city midnights, hourly temperatures or lagnas. */
-async function islandPatches(days: CardDay[], style: WidgetStyle, lang: "ne" | "en", zone: string, location: LocationParams | undefined, from: number, to: number): Promise<Patch[]> {
-  const en = lang === "en";
-  const digits = (s: string | number) => formatDigits(s, lang);
-  const until = (iso: string) => tFor(lang, "widgets.until", { time: digits(isoToZoned(iso, zone).time) });
-  if (style.island === "city") {
-    const city = CARD_CITIES.find((c) => c.id === style.city) ?? CARD_CITIES[0];
-    const name = en ? city.en : city.ne;
-    const out: Patch[] = [];
-    for (let date = isoToZoned(new Date(from).toISOString(), city.tz).date; ; date = shiftDate(date, 1)) {
-      const at = midnightIn(date, city.tz);
-      if (at >= to) break;
-      out.push({ at, patch: { island: "city", islandText: "", islandDetail: name, cityFrom: at } });
-    }
-    return out;
-  }
-  if (style.island === "temp") {
-    const res = await fetchWeatherForecast(location).catch(() => null);
-    const f = res?.forecast as { hourly?: { time?: string[]; temperature_2m?: (number | null)[] }; utc_offset_seconds?: number } | undefined;
-    const raw = await Promise.resolve(placesStorage.read(WEATHER_UNITS_KEY)).catch(() => null);
-    const fahrenheit = raw ? parseUnits(raw).temp === "f" : false;
-    const offset = (f?.utc_offset_seconds ?? 0) * 1000;
-    const place = res?.location?.name ?? "";
-    const out: Patch[] = [];
-    (f?.hourly?.time ?? []).forEach((t, i) => {
-      const c = f?.hourly?.temperature_2m?.[i];
-      const at = Date.parse(`${t}:00Z`) - offset;
-      if (c == null || at < from - HOUR || at >= to) return;
-      const deg = Math.round(fahrenheit ? (c * 9) / 5 + 32 : c);
-      out.push({ at, patch: { island: "temp", islandText: `${digits(deg)}°`, islandDetail: [place, `${digits(deg)}°${fahrenheit ? "F" : "C"}`].filter(Boolean).join(" · ") } });
-    });
-    return out;
-  }
-  if (style.island === "lagna") {
-    const out: Patch[] = [];
-    for (const d of days) {
-      for (const s of d.lagna ?? []) {
-        const at = Date.parse(s.start_time ?? "");
-        if (!Number.isFinite(at) || at >= to) continue;
-        const name = (en ? s.name : (s.name_ne ?? s.name)) ?? "";
-        const detail = `${tFor(lang, "widgets.lagna")} ${name}${s.end_time ? ` · ${until(s.end_time)}` : ""}`;
-        out.push({ at, patch: { island: "lagna", islandText: name, islandDetail: detail } });
-      }
-    }
-    return out.sort((a, b) => a.at - b.at);
-  }
-  return [];
+type Hour = { at: number; c: number; kind: WeatherKind; date: string };
+type Forecast = { hours: Hour[]; days: Map<string, { max: number | null; min: number | null }>; place: string; fahrenheit: boolean };
+
+/** The hourly forecast for the reader's place, as instants. */
+async function forecastFor(location: LocationParams | undefined): Promise<Forecast | null> {
+  const res = await fetchWeatherForecast(location).catch(() => null);
+  const f = res?.forecast;
+  if (!f?.hourly) return null;
+  const raw = await Promise.resolve(placesStorage.read(WEATHER_UNITS_KEY)).catch(() => null);
+  const offset = (f.utc_offset_seconds ?? 0) * 1000;
+  const hours: Hour[] = [];
+  f.hourly.time.forEach((t, i) => {
+    const c = f.hourly?.temperature_2m[i];
+    if (c == null) return;
+    hours.push({ at: Date.parse(`${t}:00Z`) - offset, c, kind: weatherKind(f.hourly?.weather_code[i]), date: t.slice(0, 10) });
+  });
+  const days = new Map((f.daily?.time ?? []).map((d, i) => [d, { max: f.daily?.temperature_2m_max[i] ?? null, min: f.daily?.temperature_2m_min[i] ?? null }]));
+  return { hours, days, place: res?.location?.name ?? "", fahrenheit: raw ? parseUnits(raw).temp === "f" : false };
 }
 
 /** When each yoga (or karana) of `days` begins, from each day's chain; the first is in force from the first day's start. */
@@ -182,9 +195,26 @@ function limbTimeline(days: CardDay[], key: "yoga" | "karana", lang: "ne" | "en"
   return out.sort((a, b) => a.at - b.at);
 }
 
-/** The card's content from now to the end of the last day, one entry per change. */
-async function buildEntries(days: CardDay[], style: WidgetStyle, look: CardLook, lang: "ne" | "en", zone: string, location: LocationParams | undefined): Promise<Entry[]> {
+const lastAt = <T extends { at: number }>(list: T[], t: number) => list.filter((x) => x.at <= t).at(-1);
+
+/**
+ * The card's content from the last change up to now through the end of the last day, one entry per change: the
+ * tithi, yoga and karana, sunrise and sunset, the reader's entries, the weather hour, the cities' midnights, the
+ * Dynamic Island's value, and (weather mode) when the chosen weather comes and goes.
+ */
+async function buildEntries(
+  days: CardDay[],
+  agenda: CardAgendaItem[],
+  style: WidgetStyle,
+  look: CardLook,
+  lang: "ne" | "en",
+  zone: string,
+  location: LocationParams | undefined,
+): Promise<Entry[]> {
+  const en = lang === "en";
   const digits = (s: string | number) => formatDigits(s, lang);
+  const dateOf = (ms: number, tz = zone) => isoToZoned(new Date(ms).toISOString(), tz).date;
+  const clockAt = (ms: number) => digits(isoToZoned(new Date(ms).toISOString(), zone).time);
   const untilText = (end: string | null | undefined, fromIso: string) => {
     const [date, time] = (end ?? "").split(" ");
     if (!date || !time) return "";
@@ -193,7 +223,7 @@ async function buildEntries(days: CardDay[], style: WidgetStyle, look: CardLook,
   };
   // The day's card from midnight; from the tithi's end, the next tithi. A tithi that ends after midnight
   // stays on the next date's card until it ends, not only until midnight.
-  const segs: Entry[] = [];
+  const segs: { at: number; card: PanchangaCardProps }[] = [];
   const withTithi = (card: PanchangaCardProps, from: CardDay, until: string): PanchangaCardProps => {
     const tithiFull = from.props.tithiFull || from.props.tithi;
     return { ...card, tithiFull, islandDetail: tithiFull, moonSymbol: from.props.moonSymbol, tithiUntil: until };
@@ -215,14 +245,33 @@ async function buildEntries(days: CardDay[], style: WidgetStyle, look: CardLook,
       segs.push({ at: end, card: withTithi(own, next, untilText(next.tithiEnd, d.iso)) });
     }
   });
-  segs.sort((x, y) => x.at - y.at);
   if (segs.length === 0) return [];
-  const now = Date.now();
+  segs.sort((x, y) => x.at - y.at);
+  const from = segs[0]!.at;
   const to = midnightIn(shiftDate(days.at(-1)!.iso, 1), zone);
-  const patches = await islandPatches(days, style, lang, zone, location, Math.min(now, segs[0]!.at), to);
-  const lastAt = <T extends { at: number }>(list: T[], t: number) => list.filter((x) => x.at <= t).at(-1);
-  const yogas = limbTimeline(days, "yoga", lang, zone);
-  const karanas = limbTimeline(days, "karana", lang, zone);
+  const parts = new Set(style.parts);
+
+  // Sunrise and sunset: the daylight bar, and the island's Sun by day.
+  const sun = days
+    .flatMap((d) => [
+      { at: d.rise ? localMs(`${d.iso} ${d.rise}`, zone) : NaN, up: true },
+      { at: d.set ? localMs(`${d.iso} ${d.set}`, zone) : NaN, up: false },
+    ])
+    .filter((x) => Number.isFinite(x.at))
+    .sort((a, b) => a.at - b.at);
+  const isDay = (t: number) => lastAt(sun, t)?.up ?? true;
+
+  // The weather: the row, the island and the weather mode share one forecast.
+  const wx = style.island === "temp" || parts.has("weather") || style.when === "weather" ? await forecastFor(location) : null;
+  const hours = (wx?.hours ?? []).filter((h) => h.at >= from - HOUR && h.at < to);
+  const deg = (c: number | null | undefined) => (c == null ? "" : `${digits(Math.round(wx?.fahrenheit ? (c * 9) / 5 + 32 : c))}°`);
+  const watched = new Set(style.watch.flatMap((w) => WATCH_KINDS[w]));
+  const due = hours.filter((h) => watched.has(h.kind));
+  const showing = (t: number) => style.when !== "weather" || due.some((h) => t >= h.at - 3 * HOUR && t < h.at + HOUR);
+
+  // Yoga and karana.
+  const yogas = parts.has("limbs") ? limbTimeline(days, "yoga", lang, zone) : [];
+  const karanas = parts.has("limbs") ? limbTimeline(days, "karana", lang, zone) : [];
   const limbsAt = (t: number) =>
     [
       [tFor(lang, "widgets.yoga"), lastAt(yogas, t)?.name],
@@ -231,10 +280,116 @@ async function buildEntries(days: CardDay[], style: WidgetStyle, look: CardLook,
       .filter(([, name]) => name)
       .map(([label, name]) => `${label} ${name}`)
       .join(" · ");
-  const times = [...new Set([now, ...segs.map((s) => s.at), ...patches.map((p) => p.at), ...yogas.map((p) => p.at), ...karanas.map((p) => p.at)])].filter((t) => t >= now && t < to).sort((a, b) => a - b);
+
+  // The reader's next entry and next task, within two days.
+  const nextOf = (kinds: CardAgendaItem["kind"][], t: number) => {
+    const item = agenda.filter((a) => kinds.includes(a.kind) && (a.allDay ? dateOf(a.at) >= dateOf(t) : a.at > t) && a.at < t + 2 * 86_400_000).sort((a, b) => a.at - b.at)[0];
+    if (!item) return "";
+    const today = dateOf(t);
+    const day = dateOf(item.at) === today ? "" : tFor(lang, "widgets.tomorrow");
+    const when = item.allDay ? day || tFor(lang, "widgets.today") : [day, clockAt(item.at)].filter(Boolean).join(" ");
+    return `${when} · ${item.title}`;
+  };
+  const agendaPoints = agenda.flatMap((a) => (a.allDay ? [midnightIn(shiftDate(dateOf(a.at), 1), zone)] : [a.at]));
+
+  // Cities: the card can only run a timer, which shows seconds (iOS draws them "--" on the Lock Screen) and drops
+  // the hour under one hour. So each clock counts up from a 12-hour mark, always 1:00 to 12:59, the card clips
+  // the seconds (to "H:MM" or, from 10 o'clock, "HH:MM"); the mark moves at 1:00 and 13:00 in that city and the
+  // width at 10:00 and 22:00.
+  const cityA = CARD_CITIES.find((c) => c.id === style.city) ?? CARD_CITIES[0];
+  const cityB = CARD_CITIES.find((c) => c.id === style.city2) ?? CARD_CITIES[1];
+  const cityName = (c: (typeof CARD_CITIES)[number]) => (en ? c.en : c.ne);
+  const clockOf = (tz: string, t: number) => {
+    const [h = 0, m = 0] = isoToZoned(new Date(t).toISOString(), tz).time.split(":").map(Number);
+    const h12 = h % 12 || 12;
+    // Zone offsets are whole minutes, so the local seconds are the UTC ones.
+    return { from: t - (t % 60_000) - (h12 * 60 + m) * 60_000, wide: h12 >= 10 };
+  };
+  const clockMarks = (tz: string) => {
+    const out: number[] = [];
+    for (let date = dateOf(from, tz); midnightIn(date, tz) < to; date = shiftDate(date, 1)) {
+      for (const hm of ["01:00", "10:00", "13:00", "22:00"]) {
+        const at = Date.parse(zonedToIso(date, hm, tz));
+        if (at > from && at < to) out.push(at);
+      }
+    }
+    return out;
+  };
+  const usesCities = style.layout === "cities" || style.island === "city";
+
+  // Lagna spans and the Moon's lit share for the island.
+  const lagnas = style.island === "lagna" ? days.flatMap((d) => (d.lagna ?? []).map((l) => ({ ...l, at: Date.parse(l.start_time ?? "") }))).filter((l) => Number.isFinite(l.at)).sort((a, b) => a.at - b.at) : [];
+  const moonPoints: number[] = [];
+  if (style.island === "moon") for (let t = Math.floor(from / (3 * HOUR)) * 3 * HOUR; t < to; t += 3 * HOUR) moonPoints.push(t);
+
+  const cardAt = (t: number): PanchangaCardProps | null => {
+    if (!showing(t)) return null;
+    const c: PanchangaCardProps = { ...(lastAt(segs, t) ?? segs[0]!).card, size: style.size, layout: style.layout, tithiOn: parts.has("tithi") };
+    if (!parts.has("festival")) c.festival = "";
+    c.limbs = limbsAt(t);
+    const day = isDay(t);
+    if (parts.has("daylight")) {
+      const a = lastAt(sun, t);
+      const b = sun.find((x) => x.at > t);
+      if (a && b) Object.assign(c, { dayFrom: a.at, dayTo: b.at, dayStart: clockAt(a.at), dayEnd: clockAt(b.at), dayNight: !a.up });
+    }
+    if (parts.has("calendar")) c.event = nextOf(["event", "appointment"], t);
+    if (parts.has("tasks")) c.task = nextOf(["task"], t);
+    const hour = lastAt(hours, t);
+    if (parts.has("weather") && hour) {
+      const span = wx?.days.get(hour.date);
+      // The icon shows the sky; the words name it only when there is room (no festival beside it).
+      const temps = [deg(hour.c), span ? `${deg(span.max)}/${deg(span.min)}` : ""].filter(Boolean).join(" · ");
+      c.weather = c.festival ? temps : `${tFor(lang, `weather.kind.${hour.kind}`)} · ${temps}`;
+      c.weatherIcon = WEATHER_SYMBOL[hour.kind][day ? 0 : 1];
+    }
+    if (style.layout === "cities") {
+      const [a, b] = [clockOf(cityA.tz, t), clockOf(cityB.tz, t)];
+      Object.assign(c, { cityA: cityName(cityA), cityAFrom: a.from, cityAWide: a.wide, cityB: cityName(cityB), cityBFrom: b.from, cityBWide: b.wide });
+    }
+    // The Dynamic Island.
+    c.island = style.island;
+    c.islandSymbol = style.picture === "sky" && day ? "sun.max.fill" : c.moonSymbol;
+    if (style.island === "city") {
+      const a = clockOf(cityA.tz, t);
+      Object.assign(c, { islandText: "", islandDetail: cityName(cityA), cityFrom: a.from, cityWide: a.wide });
+    }
+    if (style.island === "temp" && hour) {
+      const unit = wx?.fahrenheit ? "F" : "C";
+      Object.assign(c, { islandText: deg(hour.c), islandIcon: WEATHER_SYMBOL[hour.kind][day ? 0 : 1], islandDetail: [wx?.place, `${deg(hour.c)}${unit}`, tFor(lang, `weather.kind.${hour.kind}`)].filter(Boolean).join(" · ") });
+    }
+    if (style.island === "moon") {
+      const pct = `${digits(Math.round(moonLitAt(t) * 100))}%`;
+      Object.assign(c, { islandText: pct, islandIcon: c.moonSymbol, islandDetail: tFor(lang, "widgets.moon_lit", { pct }) });
+    }
+    const lagna = lastAt(lagnas, t);
+    if (style.island === "lagna" && lagna) {
+      const name = (en ? lagna.name : (lagna.name_ne ?? lagna.name)) ?? "";
+      const until = lagna.end_time ? ` · ${tFor(lang, "widgets.until", { time: clockAt(Date.parse(lagna.end_time)) })}` : "";
+      Object.assign(c, { islandText: name, islandDetail: `${tFor(lang, "widgets.lagna")} ${name}${until}` });
+    }
+    return c;
+  };
+
+  const points = [
+    ...segs.map((x) => x.at),
+    ...sun.map((x) => x.at),
+    ...(parts.has("weather") || style.island === "temp" ? hours.map((h) => h.at) : []),
+    ...due.flatMap((h) => [h.at - 3 * HOUR, h.at + HOUR]),
+    ...yogas.map((x) => x.at),
+    ...karanas.map((x) => x.at),
+    ...(parts.has("calendar") || parts.has("tasks") ? agendaPoints : []),
+    ...(usesCities ? [...clockMarks(cityA.tz), ...(style.layout === "cities" ? clockMarks(cityB.tz) : [])] : []),
+    ...lagnas.map((l) => l.at),
+    ...moonPoints,
+  ].filter((t) => t >= from && t < to);
+  // Start at the last change before now (not now itself), so the same content sends the same body.
+  const now = Date.now();
+  const start = Math.max(from, ...points.filter((t) => t <= now));
+  const times = [...new Set([start, ...points.filter((t) => t > start)])].sort((a, b) => a - b);
   const out: Entry[] = [];
   for (const t of times) {
-    const card = { ...(lastAt(segs, t) ?? segs[0]!).card, ...(lastAt(patches, t)?.patch ?? {}), limbs: limbsAt(t) };
+    const card = cardAt(t);
     if (out.length && JSON.stringify(out.at(-1)!.card) === JSON.stringify(card)) continue;
     out.push({ at: t, card });
   }
@@ -256,7 +411,7 @@ async function sync(): Promise<void> {
       activity_token: tokens.activity,
       started_at: cardStartedAt || null,
       off: serverCard.off,
-      entries: serverCard.entries.map((e) => ({ at: e.at, props: JSON.stringify(e.card) })),
+      entries: serverCard.entries.map((e) => ({ at: e.at, props: e.card ? JSON.stringify(e.card) : "" })),
     });
     if (body === sentBody) return;
     await authFetch("/v1/card/sync", { method: "POST", body });
@@ -286,10 +441,29 @@ function watchToken(a: Activity) {
 
 let lastDays: CardDay[] = [];
 let lastEntries: Entry[] = [];
+/** Bumped after each build, so the preview redraws as soon as a new setting's card is ready. */
+let built = 0;
+const builtListeners = new Set<() => void>();
+function setEntries(entries: Entry[]) {
+  lastEntries = entries;
+  built += 1;
+  builtListeners.forEach((fn) => fn());
+}
+export function useCardBuilt(): number {
+  return useSyncExternalStore(
+    (fn) => {
+      builtListeners.add(fn);
+      return () => builtListeners.delete(fn);
+    },
+    () => built,
+  );
+}
 /** The card as it stands now, for the preview in Preferences; null before the first refresh. */
 export function previewCard(look: CardLook): PanchangaCardProps | null {
-  const e = lastEntries.filter((x) => x.at <= Date.now()).at(-1) ?? lastEntries[0];
-  if (e) return { ...e.card, look };
+  // In weather mode with no weather now, the card as it will look when it comes.
+  const shown = lastEntries.filter((x) => x.card);
+  const e = shown.filter((x) => x.at <= Date.now()).at(-1) ?? shown[0];
+  if (e?.card) return { ...e.card, look };
   return lastDays[0] ? baseCard(lastDays[0].props, look) : null;
 }
 
@@ -297,9 +471,17 @@ export function previewCard(look: CardLook): PanchangaCardProps | null {
 let cardStartedAt = 0;
 
 /** Show the card for now, and give the server the days ahead. */
-export async function pushCard(days: CardDay[], style: WidgetStyle, lang: "ne" | "en", zone: string, location: LocationParams | undefined): Promise<void> {
+export async function pushCard(
+  days: CardDay[],
+  agenda: CardAgendaItem[],
+  style: WidgetStyle,
+  lang: "ne" | "en",
+  zone: string,
+  location: LocationParams | undefined,
+): Promise<void> {
   cardError = null;
   lastDays = days;
+  if (!lastEntries.length) setEntries([]); // the preview shows the day's base card while the rest is built
   if (Platform.OS !== "ios") return;
   const look = style.card;
   const factory = loadActivity();
@@ -309,17 +491,28 @@ export async function pushCard(days: CardDay[], style: WidgetStyle, lang: "ne" |
   }
   const old = factory.getInstances();
   if (look === "off" || days.length === 0) {
-    lastEntries = [];
+    // Built anyway, so the preview shows the picked rows before the card is turned on.
+    setEntries(days.length ? await buildEntries(days, agenda, style, "night", lang, zone, location) : []);
     serverCard = { off: true, entries: [] };
     tokens.activity = null;
     void sync();
     await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
     return;
   }
-  const entries = await buildEntries(days, style, look, lang, zone, location);
-  lastEntries = entries;
+  const entries = await buildEntries(days, agenda, style, look, lang, zone, location);
+  setEntries(entries);
   const current = entries[0];
   if (!current) return;
+  serverCard = { off: false, entries };
+  if (!current.card) {
+    // Weather mode with no weather coming: no card until it does (the server starts it then).
+    cardStartedAt = 0;
+    tokens.activity = null;
+    await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
+    await sync();
+    return;
+  }
+  const card = current.card;
   const staleDate = new Date(entries[1]?.at ?? current.at + 3 * HOUR);
   // Keep the card that is up: update it in place. Only while the app is open, and only when the card is
   // missing or past half of iOS's 8-hour limit, start a fresh one, and end the old ones after it started
@@ -329,7 +522,7 @@ export async function pushCard(days: CardDay[], style: WidgetStyle, lang: "ne" |
   let started = false;
   if (due && AppState.currentState === "active") {
     try {
-      const fresh = factory.start(current.card, "vedicpatro://", staleDate);
+      const fresh = factory.start(card, "vedicpatro://", staleDate);
       cardStartedAt = now;
       started = true;
       tokens.activity = null;
@@ -342,8 +535,7 @@ export async function pushCard(days: CardDay[], style: WidgetStyle, lang: "ne" |
   }
   if (!started) {
     old.forEach(watchToken);
-    await Promise.all(old.map((a) => a.update(current.card, staleDate).catch(() => {})));
+    await Promise.all(old.map((a) => a.update(card, staleDate).catch(() => {})));
   }
-  serverCard = { off: false, entries };
   await sync();
 }
