@@ -259,6 +259,10 @@ async function buildEntries(
     ])
     .filter((x) => Number.isFinite(x.at))
     .sort((a, b) => a.at - b.at);
+  // Between midnight and the first sunrise the night bar starts at the evening before, a day before the first sunset
+  // (a minute or two off), which the days from today do not hold.
+  const firstSet = sun.find((x) => !x.up);
+  if (firstSet) sun.unshift({ at: firstSet.at - 86_400_000, up: false });
   const isDay = (t: number) => lastAt(sun, t)?.up ?? true;
 
   // The weather: the row, the island and the weather mode share one forecast.
@@ -487,6 +491,8 @@ export async function pushCard(
   const factory = loadActivity();
   if (!factory) {
     if (look !== "off") cardError = activityLoadError ?? "Live Activities are not in this build";
+    // Still built, so the settings page's preview shows the picked look and rows.
+    setEntries(days.length ? await buildEntries(days, agenda, style, look === "off" ? "night" : look, lang, zone, location) : []);
     return;
   }
   const old = factory.getInstances();

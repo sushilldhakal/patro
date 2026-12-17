@@ -474,9 +474,11 @@ export async function refreshTodayWidget(options: {
   timezone: string;
   events: CalendarEvent[];
   location?: LocationParams;
+  /** Build the Lock Screen card's preview even with no widget or Live Activity in this build (Expo Go). */
+  preview?: boolean;
 }): Promise<void> {
   const all = (["TodayWidget", "MonthWidget", "AgendaWidget", "PanchangaWidget"] as const).map(load).filter((w): w is Widget => w != null);
-  if (all.length === 0 && !loadActivity()) return;
+  if (all.length === 0 && !loadActivity() && !options.preview) return;
   const { lang, timezone, events, location } = options;
   const data = await gatherShared(timezone, location);
   const tomorrowIso = shiftDate(data.today, 1);

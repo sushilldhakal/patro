@@ -216,7 +216,8 @@ async function refreshGuestWidget(lang: "ne" | "en") {
  * the foreground. Uses the events already on hand (the cached account copy, or the guest's saved
  * ones) so it costs only the widget's own requests.
  */
-export async function refreshWidgets(lang: "ne" | "en"): Promise<void> {
+/** `preview`: build the Lock Screen card for its settings page even where no widget runs (Expo Go). */
+export async function refreshWidgets(lang: "ne" | "en", { preview = false }: { preview?: boolean } = {}): Promise<void> {
   if (Platform.OS === "web") return;
   const location = await readStoredLocation().catch(() => DEFAULT_PANCHANGA_LOCATION);
   const signedIn = Boolean(tokenStore.access || tokenStore.refresh);
@@ -225,5 +226,5 @@ export async function refreshWidgets(lang: "ne" | "en"): Promise<void> {
   const events = signedIn
     ? await listEvents(since).catch(() => notifStore.getEvents().catch(() => []))
     : await listEvents(since).catch(() => []);
-  await refreshTodayWidget({ lang, timezone: location.params.timezone ?? "Asia/Kathmandu", events, location: location.params });
+  await refreshTodayWidget({ lang, timezone: location.params.timezone ?? "Asia/Kathmandu", events, location: location.params, preview });
 }
