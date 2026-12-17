@@ -442,6 +442,7 @@
         {
           "enableAndroid": true,
           "enablePushNotifications": true,
+          "frequentUpdates": true,
           "widgets": [
             {
               "name": "TodayWidget",

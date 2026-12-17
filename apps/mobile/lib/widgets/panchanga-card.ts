@@ -26,6 +26,21 @@ export type CardDay = {
   /** The tithi's end, "YYYY-MM-DD HH:MM" in the reader's zone. */
   tithiEnd?: string | null;
   lagna?: { name?: string; name_ne?: string; start_time?: string; end_time?: string }[] | null;
+  yoga?: LimbChain | null;
+  karana?: LimbChain | null;
+};
+
+/** A yoga or karana of a day: the one at sunrise and the two after it, times "YYYY-MM-DD HH:MM" in the reader's zone. */
+type LimbChain = {
+  name?: string | null;
+  name_ne?: string | null;
+  start?: string | null;
+  end?: string | null;
+  next?: string | null;
+  next_ne?: string | null;
+  next_end?: string | null;
+  next_next?: string | null;
+  next_next_ne?: string | null;
 };
 
 type Entry = { at: number; card: PanchangaCardProps };
@@ -94,6 +109,7 @@ function baseCard(p: TodayWidgetProps, look: CardLook): PanchangaCardProps {
     islandText: `${p.month} ${p.day}`,
     islandDetail: p.tithiFull || p.tithi,
     cityFrom: 0,
+    limbs: "",
   };
 }
 
@@ -148,6 +164,24 @@ async function islandPatches(days: CardDay[], style: WidgetStyle, lang: "ne" | "
   return [];
 }
 
+/** When each yoga (or karana) of `days` begins, from each day's chain; the first is in force from the first day's start. */
+function limbTimeline(days: CardDay[], key: "yoga" | "karana", lang: "ne" | "en", zone: string): { at: number; name: string }[] {
+  const pick = (en?: string | null, ne?: string | null) => (lang === "en" ? en : (ne ?? en)) ?? "";
+  const out: { at: number; name: string }[] = [];
+  days.forEach((d, i) => {
+    const l = d[key];
+    if (!l) return;
+    const startAt = i === 0 ? midnightIn(d.iso, zone) : l.start ? localMs(l.start, zone) : NaN;
+    const points = [
+      { at: startAt, name: pick(l.name, l.name_ne) },
+      { at: l.end ? localMs(l.end, zone) : NaN, name: pick(l.next, l.next_ne) },
+      { at: l.next_end ? localMs(l.next_end, zone) : NaN, name: pick(l.next_next, l.next_next_ne) },
+    ];
+    for (const p of points) if (Number.isFinite(p.at) && p.name) out.push(p);
+  });
+  return out.sort((a, b) => a.at - b.at);
+}
+
 /** The card's content from now to the end of the last day, one entry per change. */
 async function buildEntries(days: CardDay[], style: WidgetStyle, look: CardLook, lang: "ne" | "en", zone: string, location: LocationParams | undefined): Promise<Entry[]> {
   const digits = (s: string | number) => formatDigits(s, lang);
@@ -157,27 +191,50 @@ async function buildEntries(days: CardDay[], style: WidgetStyle, look: CardLook,
     const clock = digits(time.slice(0, 5));
     return tFor(lang, "widgets.until", { time: date === fromIso ? clock : `${tFor(lang, "widgets.tomorrow")} ${clock}` });
   };
-  // The day's card from midnight; from the tithi's end, the next tithi.
+  // The day's card from midnight; from the tithi's end, the next tithi. A tithi that ends after midnight
+  // stays on the next date's card until it ends, not only until midnight.
   const segs: Entry[] = [];
+  const withTithi = (card: PanchangaCardProps, from: CardDay, until: string): PanchangaCardProps => {
+    const tithiFull = from.props.tithiFull || from.props.tithi;
+    return { ...card, tithiFull, islandDetail: tithiFull, moonSymbol: from.props.moonSymbol, tithiUntil: until };
+  };
   days.forEach((d, i) => {
     const start = midnightIn(d.iso, zone);
-    segs.push({ at: start, card: baseCard(d.props, look) });
+    const own = baseCard(d.props, look);
+    const prev = days[i - 1];
+    const prevEnd = prev?.tithiEnd ? localMs(prev.tithiEnd, zone) : NaN;
+    if (prev && prevEnd > start) {
+      segs.push({ at: start, card: withTithi(own, prev, untilText(prev.tithiEnd, d.iso)) });
+      segs.push({ at: prevEnd, card: own });
+    } else {
+      segs.push({ at: start, card: own });
+    }
     const next = days[i + 1];
     const end = d.tithiEnd ? localMs(d.tithiEnd, zone) : NaN;
     if (next && end > start && end < midnightIn(next.iso, zone)) {
-      const tithiFull = next.props.tithiFull || next.props.tithi;
-      segs.push({ at: end, card: { ...baseCard(d.props, look), tithiFull, islandDetail: tithiFull, moonSymbol: next.props.moonSymbol, tithiUntil: untilText(next.tithiEnd, d.iso) } });
+      segs.push({ at: end, card: withTithi(own, next, untilText(next.tithiEnd, d.iso)) });
     }
   });
+  segs.sort((x, y) => x.at - y.at);
   if (segs.length === 0) return [];
   const now = Date.now();
   const to = midnightIn(shiftDate(days.at(-1)!.iso, 1), zone);
   const patches = await islandPatches(days, style, lang, zone, location, Math.min(now, segs[0]!.at), to);
-  const times = [...new Set([now, ...segs.map((s) => s.at), ...patches.map((p) => p.at)])].filter((t) => t >= now && t < to).sort((a, b) => a - b);
   const lastAt = <T extends { at: number }>(list: T[], t: number) => list.filter((x) => x.at <= t).at(-1);
+  const yogas = limbTimeline(days, "yoga", lang, zone);
+  const karanas = limbTimeline(days, "karana", lang, zone);
+  const limbsAt = (t: number) =>
+    [
+      [tFor(lang, "widgets.yoga"), lastAt(yogas, t)?.name],
+      [tFor(lang, "widgets.karana"), lastAt(karanas, t)?.name],
+    ]
+      .filter(([, name]) => name)
+      .map(([label, name]) => `${label} ${name}`)
+      .join(" · ");
+  const times = [...new Set([now, ...segs.map((s) => s.at), ...patches.map((p) => p.at), ...yogas.map((p) => p.at), ...karanas.map((p) => p.at)])].filter((t) => t >= now && t < to).sort((a, b) => a - b);
   const out: Entry[] = [];
   for (const t of times) {
-    const card = { ...(lastAt(segs, t) ?? segs[0]!).card, ...(lastAt(patches, t)?.patch ?? {}) };
+    const card = { ...(lastAt(segs, t) ?? segs[0]!).card, ...(lastAt(patches, t)?.patch ?? {}), limbs: limbsAt(t) };
     if (out.length && JSON.stringify(out.at(-1)!.card) === JSON.stringify(card)) continue;
     out.push({ at: t, card });
   }

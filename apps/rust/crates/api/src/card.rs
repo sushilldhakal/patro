@@ -12,7 +12,7 @@ use std::{
 };
 
 use axum::{Json, extract::State, http::StatusCode, response::Response};
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, ToSql, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -28,7 +28,10 @@ const TOPIC: &str = "com.vedicpatro.mobile.push-type.liveactivity";
 const ATTRIBUTES: &str = "LiveActivityAttributes";
 const CARD: &str = "PanchangaActivity";
 const MAX_ENTRIES: usize = 600;
-const MAX_PROPS: usize = 4_000;
+/// APNs takes at most 4 KB per Live Activity push; the props travel escaped inside it.
+const MAX_PROPS: usize = 3_000;
+/// A phone that has not synced for this long is forgotten.
+const FORGET_AFTER_MS: i64 = 30 * 86_400_000;
 
 /// One moment of card content: from `at` (ms) the card shows `props` (JSON the app built).
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -220,6 +223,10 @@ impl CardPush {
             Option<i64>,
             String,
         );
+        self.write(
+            "DELETE FROM cards WHERE updated < ?1",
+            &[&(now_ms() - FORGET_AFTER_MS)],
+        );
         let rows: Vec<Row> = self
             .with_db(|db| {
                 let mut stmt = db.prepare_cached(
@@ -253,40 +260,37 @@ impl CardPush {
                         if let Some(old) = &activity {
                             self.send(host, old, "end", cur, None).await;
                         }
-                        self.set(
-                            &id,
-                            "started_at = ?2, sent_at = ?3, activity_token = NULL",
-                            now,
-                            cur.at,
+                        self.write(
+                            "UPDATE cards SET started_at = ?2, sent_at = ?3, activity_token = NULL WHERE id = ?1",
+                            &[&id, &now, &cur.at],
                         );
                     }
-                    Sent::Gone => self.set(&id, "start_token = NULL", 0, 0),
+                    Sent::Gone => {
+                        self.write("UPDATE cards SET start_token = NULL WHERE id = ?1", &[&id]);
+                    }
                     Sent::Failed => {}
                 }
             } else if let Some(token) = activity
                 && sent_at != Some(cur.at)
             {
                 match self.send(host, &token, "update", cur, next).await {
-                    Sent::Ok => self.set(&id, "sent_at = ?3", 0, cur.at),
-                    Sent::Gone => self.set(&id, "activity_token = NULL", 0, 0),
+                    Sent::Ok => self.write(
+                        "UPDATE cards SET sent_at = ?2 WHERE id = ?1",
+                        &[&id, &cur.at],
+                    ),
+                    Sent::Gone => self.write(
+                        "UPDATE cards SET activity_token = NULL WHERE id = ?1",
+                        &[&id],
+                    ),
                     Sent::Failed => {}
                 }
             }
         }
     }
 
-    /// `UPDATE cards SET {set} WHERE id = ?1`, with ?2 and ?3 bound to `a` and `b`.
-    fn set(&self, id: &str, set: &str, a: i64, b: i64) {
-        let sql = format!("UPDATE cards SET {set} WHERE id = ?1");
-        self.with_db(|db| {
-            let mut stmt = db.prepare_cached(&sql)?;
-            let n = stmt.parameter_count();
-            match n {
-                1 => stmt.execute(params![id]),
-                2 => stmt.execute(params![id, a]),
-                _ => stmt.execute(params![id, a, b]),
-            }
-        });
+    /// Runs one write on the store.
+    fn write(&self, sql: &str, args: &[&dyn ToSql]) {
+        self.with_db(|db| db.prepare_cached(sql)?.execute(args));
     }
 
     async fn send(

@@ -48,4 +48,6 @@ export type PanchangaCardProps = {
   islandDetail: string;
   /** City clock: the city's last midnight (ms); the island counts the time from it. 0 = none. */
   cityFrom: number;
+  /** The yoga and karana in force: "योग शिव · करण बव". */
+  limbs: string;
 };

@@ -34,7 +34,7 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
           <T s={`${props.weekday} · ${props.adDate}`} size={13} weight="semibold" color={c.muted} />
           <T s={`${bsDate}, ${props.year}`} size={30} weight="bold" />
           <T s={props.tithiFull} size={17} weight="semibold" color={c.accent} />
-          {props.tithiUntil ? <T s={props.tithiUntil} size={13} color={c.muted} /> : null}
+          {props.tithiUntil || props.limbs ? <T s={[props.tithiUntil, props.limbs].filter(Boolean).join(" · ")} size={13} color={c.muted} /> : null}
         </VStack>
         <Spacer />
         <Image systemName={moon} size={58} color={c.accent} />

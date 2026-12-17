@@ -29,21 +29,21 @@ const CLS = {
 } as const;
 const ISLAND_ICONS = { date: "calendar-outline", city: "time-outline", temp: "thermometer-outline", lagna: "planet-outline" } as const;
 
-/** The minute, ticking: for the sample clock and the city clock in the preview. */
-function useMinute(): number {
+/** The minute, ticking: for the sample clock and the city clock in the preview. Each second until the card's data is in. */
+function useMinute(waiting: boolean): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 15_000);
+    const id = setInterval(() => setNow(Date.now()), waiting ? 1_000 : 15_000);
     return () => clearInterval(id);
-  }, []);
+  }, [waiting]);
   return now;
 }
 
 /** A Lock Screen sample: the Dynamic Island with the chosen value, the clock, and the card under it. */
 function CardPreview({ look, island, city }: { look: CardLook; island: (typeof ISLAND_SHOWS)[number]; city: string }) {
   const { lang } = useLocale();
-  const now = useMinute();
   const card = previewCard(look);
+  const now = useMinute(card == null);
   const c = LOOKS[look];
   const digits = (s: string) => formatDigits(s, lang === "en" ? "en" : "ne");
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -86,6 +86,11 @@ function CardPreview({ look, island, city }: { look: CardLook; island: (typeof I
               <Text className="text-sm font-semibold" style={[nepaliTextStyle(14), { color: c.accent }]} numberOfLines={1}>
                 {card?.tithiFull ?? " "}
               </Text>
+              {card && (card.tithiUntil || card.limbs) ? (
+                <Text className="text-xs" style={[nepaliTextStyle(12), { color: c.muted }]} numberOfLines={1}>
+                  {[card.tithiUntil, card.limbs].filter(Boolean).join(" · ")}
+                </Text>
+              ) : null}
             </View>
             <Ionicons name="moon" size={40} color={c.accent} />
           </View>

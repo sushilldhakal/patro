@@ -96,7 +96,13 @@ type Built = {
   panchanga: Record<string, PanchangaRow>;
 };
 
-type Limb = { name?: string | null; name_ne?: string | null; end?: string | null };
+type Limb = { name?: string | null; name_ne?: string | null; end?: string | null; start?: unknown; next?: unknown; next_ne?: unknown; next_end?: unknown; next_next?: unknown; next_next_ne?: unknown };
+const str = (v: unknown) => (typeof v === "string" ? v : null);
+/** A yoga or karana with the two after it, for the Lock Screen card's change points. */
+const chainOf = (l?: Limb) =>
+  l ? { name: l.name, name_ne: l.name_ne, start: str(l.start), end: l.end, next: str(l.next), next_ne: str(l.next_ne), next_end: str(l.next_end), next_next: str(l.next_next), next_next_ne: str(l.next_next_ne) } : null;
+/** The Lock Screen card's days: the server keeps it up from these while the app is closed. */
+const CARD_DAYS = 7;
 /** The fields of `/panchanga/{date}` the widgets read. */
 type PanchangaRow = {
   tithi?: Limb;
@@ -203,6 +209,24 @@ async function gather(timezone: string, location: LocationParams | undefined): P
 /** How long one widget gather is reused before the network is asked again. */
 const GATHER_REUSE_MS = 5 * 60_000;
 const gatherCache = new Map<string, { at: number; today: string; data: Promise<Built> }>();
+
+/** The Lock Screen card's days past the widgets' own, computed once per place and calculation (a launch refreshes several times). */
+const cardRows = new Map<string, Promise<PanchangaRow | null>>();
+function cardRow(iso: string, location: LocationParams | undefined): Promise<PanchangaRow | null> {
+  const key = `${calculationKey()}|${JSON.stringify(location ?? null)}|${iso}`;
+  const hit = cardRows.get(key);
+  if (hit) return hit;
+  if (cardRows.size > 40) cardRows.clear();
+  const row = fetchPanchanga(iso, "ad", location).then(
+    (r) => r as PanchangaRow,
+    () => {
+      cardRows.delete(key);
+      return null;
+    },
+  );
+  cardRows.set(key, row);
+  return row;
+}
 
 /**
  * `gather`, shared. App start, foreground, the notification sync and the guest refresh each
@@ -459,24 +483,37 @@ export async function refreshTodayWidget(options: {
   // Local midnight in the place's zone, as an instant.
   const offset = Date.parse(`${data.today}T12:00:00Z`) - Date.parse(`${isoToZoned(`${data.today}T12:00:00Z`, timezone).date}T${isoToZoned(`${data.today}T12:00:00Z`, timezone).time}:00Z`);
   const midnight = new Date(Date.parse(`${tomorrowIso}T00:00:00Z`) + offset);
-  last = {
-    now: propsFor(data.today, data, lang, timezone, events, Date.now()),
-    tomorrow: propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime()),
-    midnight,
+  const now = propsFor(data.today, data, lang, timezone, events, Date.now());
+  const tomorrow = propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime());
+  last = { now, tomorrow, midnight };
+  // The Lock Screen card: a week ahead, which the server sends at its times while the app is closed.
+  // It goes up at once with the widgets' days; the days past them (only while the card is on) follow.
+  const style = await loadWidgetStyle();
+  const rows: Record<string, PanchangaRow | null | undefined> = { ...data.panchanga };
+  const setCard = () => {
+    const withRows: Built = { ...data, panchanga: Object.fromEntries(Object.entries(rows).filter((e): e is [string, PanchangaRow] => e[1] != null)) };
+    const days: CardDay[] = [];
+    for (let i = 0; i < CARD_DAYS; i += 1) {
+      const iso = shiftDate(data.today, i);
+      const row = rows[iso];
+      if (i >= 3 && !row) break; // the days stay in a row
+      const props = i === 0 ? now : i === 1 ? tomorrow : propsFor(iso, withRows, lang, timezone, events, midnight.getTime() + (i - 1) * 86_400_000);
+      days.push({ iso, props, tithiEnd: row?.tithi?.end, lagna: row?.lagna_spans, yoga: chainOf(row?.yoga), karana: chainOf(row?.karana) });
+    }
+    cardInput = { lang, timezone, location, days };
   };
-  // The Lock Screen card: today and the next two days, for the Renew intent while the app is closed.
-  const dayAfter = shiftDate(data.today, 2);
-  cardInput = {
-    lang,
-    timezone,
-    location,
-    days: [
-      { iso: data.today, props: last.now },
-      { iso: tomorrowIso, props: last.tomorrow },
-      { iso: dayAfter, props: propsFor(dayAfter, data, lang, timezone, events, midnight.getTime() + 86_400_000) },
-    ].map((d) => ({ ...d, tithiEnd: data.panchanga[d.iso]?.tithi?.end, lagna: data.panchanga[d.iso]?.lagna_spans })),
-  };
-  await push(all, await loadWidgetStyle());
+  setCard();
+  await push(all, style);
+  if (Platform.OS !== "ios" || style.card === "off" || !loadActivity()) return;
+  const missing = Array.from({ length: CARD_DAYS }, (_, i) => shiftDate(data.today, i)).filter((iso) => !rows[iso]);
+  if (missing.length === 0) return;
+  await Promise.all(
+    missing.map(async (iso) => {
+      rows[iso] = await cardRow(iso, location);
+    }),
+  );
+  setCard();
+  await push(all, style);
 }
 
 let last: { now: TodayWidgetProps; tomorrow: TodayWidgetProps; midnight: Date } | null = null;
