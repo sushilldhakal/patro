@@ -724,6 +724,7 @@
       "widgets_body": "Choose how the Vedic Patro · Today widget looks on your Lock Screen and Home Screen.",
       "widgets_card": "Panchanga card on the Lock Screen",
       "widgets_card_body": "A big card under the clock: date, tithi, Moon, sunrise and the next festival. No widget slot needed. Opening the app renews it; iOS takes it away after 8 hours.",
+      "widgets_card_failed": "Couldn't show the card: {{reason}}. Check Settings → Vedic Patro → Live Activities is on.",
       "widgets_card_off": "Off",
       "widgets_card_night": "Night",
       "widgets_card_day": "Day",

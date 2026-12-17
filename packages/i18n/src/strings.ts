@@ -9036,6 +9036,10 @@ export const strings = {
     ne: "घडीमुनि ठूलो कार्ड: मिति, तिथि, चन्द्रमा, सूर्योदय र आउने पर्व। विजेट थप्नु पर्दैन। एप खोल्दा कार्ड नयाँ हुन्छ; iOS ले ८ घण्टापछि हटाउँछ।",
     en: "A big card under the clock: date, tithi, Moon, sunrise and the next festival. No widget slot needed. Opening the app renews it; iOS takes it away after 8 hours.",
   },
+  "ui.settings.widgets_card_failed": {
+    ne: "कार्ड देखाउन सकिएन: {{reason}}। Settings → Vedic Patro → Live Activities खुला छ कि हेर्नुहोस्।",
+    en: "Couldn't show the card: {{reason}}. Check Settings → Vedic Patro → Live Activities is on.",
+  },
   "ui.settings.widgets_card_off": { ne: "बन्द", en: "Off" },
   "ui.settings.widgets_card_night": { ne: "रात्रि", en: "Night" },
   "ui.settings.widgets_card_day": { ne: "दिन", en: "Day" },

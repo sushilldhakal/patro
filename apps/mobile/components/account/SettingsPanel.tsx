@@ -24,7 +24,7 @@ import { syncNotifications } from "@/lib/notifications/sync";
 import { DEFAULT_BRIEFING, DEFAULT_RASHIFAL_SETTINGS, type BriefingSettings, type RashifalSettings } from "@/lib/notifications/types";
 import { HOME_SECTIONS, setHomeSectionShown, useHomeSections } from "@/lib/home-sections";
 import { refreshWidgets } from "@/lib/notifications/sync";
-import { applyWidgetStyle } from "@/lib/widgets/today-widget";
+import { applyWidgetStyle, lastCardError } from "@/lib/widgets/today-widget";
 import { setWidgetStyle, useWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
 import { HOME_STYLES, LOCK_STYLES } from "@/widgets/today-widget-props";
 import { CARD_LOOKS } from "@/widgets/panchanga-card-props";
@@ -381,10 +381,15 @@ export function WidgetStyleSettings() {
   const { t, lang } = useLocale();
   const colors = useThemeColors();
   const style = useWidgetStyle();
+  const [cardProblem, setCardProblem] = useState<string | null>(null);
   if (Platform.OS === "web") return null;
   const pick = (next: Partial<WidgetStyle>) => {
     setWidgetStyle(next);
-    if (!applyWidgetStyle({ ...style, ...next })) void refreshWidgets(lang === "en" ? "en" : "ne").catch(() => {});
+    setCardProblem(null);
+    void (async () => {
+      if (!(await applyWidgetStyle({ ...style, ...next }))) await refreshWidgets(lang === "en" ? "en" : "ne");
+      setCardProblem(lastCardError());
+    })().catch((e: unknown) => setCardProblem(e instanceof Error ? e.message : String(e)));
   };
   return (
     <SettingsCard icon="layout" tint="violet" title={t("ui.settings.widgets")} caption={t("ui.settings.widgets_body")}>
@@ -411,6 +416,11 @@ export function WidgetStyleSettings() {
                 </StyleTile>
               ))}
             </View>
+            {cardProblem ? (
+              <Text className={cn(accountClasses.settingsRowText, "text-destructive")} style={nepaliTextStyle(13)}>
+                {t("ui.settings.widgets_card_failed", { reason: cardProblem })}
+              </Text>
+            ) : null}
           </View>
         ) : null}
         {Platform.OS === "ios" ? (
@@ -436,7 +446,7 @@ export function WidgetStyleSettings() {
           <View className="flex-row flex-wrap gap-2">
             {HOME_STYLES.map((id) => (
               <StyleTile key={id} label={t(`ui.settings.widgets_home_${id}`)} on={style.home === id} onPress={() => pick({ home: id })}>
-                <View className="h-full w-full justify-end p-2" style={{ backgroundColor: HOME_LOOKS[id][0] }}>
+                <View className="h-full w-full items-center justify-center" style={{ backgroundColor: HOME_LOOKS[id][0], borderWidth: 1, borderColor: colors.border }}>
                   <Ionicons name={id === "night" ? "moon" : id === "classic" ? "list" : "calendar-clear-outline"} size={22} color={HOME_LOOKS[id][1]} />
                 </View>
               </StyleTile>

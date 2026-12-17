@@ -463,21 +463,28 @@ export async function refreshTodayWidget(options: {
     tomorrow: propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime()),
     midnight,
   };
-  push(all, await loadWidgetStyle());
+  await push(all, await loadWidgetStyle());
 }
 
 let last: { now: TodayWidgetProps; tomorrow: TodayWidgetProps; midnight: Date } | null = null;
 
 /** Redraw the widgets in a newly picked style from the last snapshot; false when there is none yet. */
-export function applyWidgetStyle(style: WidgetStyle): boolean {
+export async function applyWidgetStyle(style: WidgetStyle): Promise<boolean> {
   if (!last) return false;
-  push((["TodayWidget", "MonthWidget", "AgendaWidget", "PanchangaWidget"] as const).map(load).filter((w): w is Widget => w != null), style);
+  await push((["TodayWidget", "MonthWidget", "AgendaWidget", "PanchangaWidget"] as const).map(load).filter((w): w is Widget => w != null), style);
   return true;
+}
+
+/** Why the last attempt to show the Lock Screen card failed (iOS's own message), or null. */
+let cardError: string | null = null;
+export function lastCardError(): string | null {
+  return cardError;
 }
 
 type Activity = { update(props: PanchangaCardProps, staleDate?: Date): Promise<void>; end(policy?: "default" | "immediate"): Promise<void> };
 type ActivityFactory = { start(props: PanchangaCardProps, url?: string, staleDate?: Date): Activity | null; getInstances(): Activity[] };
 let activityFactory: ActivityFactory | null | undefined;
+let activityLoadError: string | null = null;
 function loadActivity(): ActivityFactory | null {
   if (activityFactory !== undefined) return activityFactory;
   activityFactory = null;
@@ -485,8 +492,9 @@ function loadActivity(): ActivityFactory | null {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     activityFactory = (require("../../widgets/PanchangaActivity") as { default: ActivityFactory }).default;
-  } catch {
+  } catch (e) {
     activityFactory = null;
+    activityLoadError = e instanceof Error ? e.message : String(e);
   }
   return activityFactory;
 }
@@ -497,8 +505,12 @@ function loadActivity(): ActivityFactory | null {
  * card; a refresh in the background only updates the card that is there.
  */
 async function pushCard(props: TodayWidgetProps, look: WidgetStyle["card"], staleDate: Date): Promise<void> {
+  cardError = null;
   const factory = loadActivity();
-  if (!factory) return;
+  if (!factory) {
+    if (look !== "off" && Platform.OS === "ios") cardError = activityLoadError ?? "Live Activities are not in this build";
+    return;
+  }
   const old = factory.getInstances();
   if (look === "off") {
     await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
@@ -519,17 +531,33 @@ async function pushCard(props: TodayWidgetProps, look: WidgetStyle["card"], stal
     sunset: props.sunset,
     festival: fest ? `${fest.time} · ${fest.title}` : "",
   };
-  if (AppState.currentState === "active") {
-    await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
-    factory.start(card, "vedicpatro://", staleDate);
-  } else {
-    await Promise.all(old.map((a) => a.update(card, staleDate).catch(() => {})));
+  // Keep the card that is up: update it in place. Only while the app is open, and only when the card is
+  // missing or past half of iOS's 8-hour limit, start a fresh one, and end the old ones after it started
+  // (ending first and then failing to start, as the app goes to the background, left no card at all).
+  const now = Date.now();
+  const due = old.length === 0 || now - cardStartedAt > 4 * 3_600_000;
+  if (due && AppState.currentState === "active") {
+    try {
+      factory.start(card, "vedicpatro://", staleDate);
+      cardStartedAt = now;
+      await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
+      return;
+    } catch (e) {
+      // With a card still up the update below keeps it; only a missing card is a problem to show.
+      if (old.length === 0) cardError = e instanceof Error ? e.message : String(e);
+    }
   }
+  await Promise.all(old.map((a) => a.update(card, staleDate).catch(() => {})));
 }
 
-function push(all: Widget[], style: WidgetStyle): void {
+/** When this app session last started the Lock Screen card; 0 = not yet, so an open app renews it once. */
+let cardStartedAt = 0;
+
+async function push(all: Widget[], style: WidgetStyle): Promise<void> {
   if (!last) return;
-  void pushCard(last.now, style.card, last.midnight).catch(() => {});
+  const card = pushCard(last.now, style.card, last.midnight).catch((e: unknown) => {
+    cardError = e instanceof Error ? e.message : String(e);
+  });
   const now = { ...last.now, v: Date.now(), lockStyle: style.lock, homeStyle: style.home };
   const tomorrow = { ...last.tomorrow, lockStyle: style.lock, homeStyle: style.home };
   const { midnight } = last;
@@ -552,4 +580,5 @@ function push(all: Widget[], style: WidgetStyle): void {
       }
     }
   }
+  await card;
 }
