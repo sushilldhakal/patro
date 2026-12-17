@@ -1,4 +1,4 @@
-import { AppState, Platform } from "react-native";
+import { Platform } from "react-native";
 import { calculationKey } from "@vedic-patro/domain/calendar/calculation-system";
 import {
   fetchHolidays,
@@ -28,7 +28,7 @@ import type { CalendarEvent } from "@/lib/events/api";
 import { isoToZoned, shiftDate, todayIn } from "@vedic-patro/domain/calendar/event-time";
 import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem } from "@/widgets/today-widget-props";
 import { loadWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
-import type { PanchangaCardProps } from "@/widgets/panchanga-card-props";
+import { loadActivity, pushCard, type CardDay } from "@/lib/widgets/panchanga-card";
 
 type Entry = { date: Date; props: TodayWidgetProps };
 type Widget = { updateSnapshot(props: TodayWidgetProps): void; updateTimeline?(entries: Entry[]): void };
@@ -110,6 +110,7 @@ type PanchangaRow = {
   moon?: { rise?: string | null; set?: string | null };
   ritu?: string | null;
   ritu_ne?: string | null;
+  lagna_spans?: CardDay["lagna"];
 };
 
 const TITHI_ORDER = ["prati", "dwi", "tri", "chatur", "panch", "shash", "sapt", "asht", "nav", "dash", "ekad", "dwad", "trayo", "chaturd"];
@@ -463,10 +464,23 @@ export async function refreshTodayWidget(options: {
     tomorrow: propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime()),
     midnight,
   };
+  // The Lock Screen card: today and the next two days, for the Renew intent while the app is closed.
+  const dayAfter = shiftDate(data.today, 2);
+  cardInput = {
+    lang,
+    timezone,
+    location,
+    days: [
+      { iso: data.today, props: last.now },
+      { iso: tomorrowIso, props: last.tomorrow },
+      { iso: dayAfter, props: propsFor(dayAfter, data, lang, timezone, events, midnight.getTime() + 86_400_000) },
+    ].map((d) => ({ ...d, tithiEnd: data.panchanga[d.iso]?.tithi?.end, lagna: data.panchanga[d.iso]?.lagna_spans })),
+  };
   await push(all, await loadWidgetStyle());
 }
 
 let last: { now: TodayWidgetProps; tomorrow: TodayWidgetProps; midnight: Date } | null = null;
+let cardInput: { lang: "ne" | "en"; timezone: string; location: LocationParams | undefined; days: CardDay[] } | null = null;
 
 /** Redraw the widgets in a newly picked style from the last snapshot; false when there is none yet. */
 export async function applyWidgetStyle(style: WidgetStyle): Promise<boolean> {
@@ -475,89 +489,9 @@ export async function applyWidgetStyle(style: WidgetStyle): Promise<boolean> {
   return true;
 }
 
-/** Why the last attempt to show the Lock Screen card failed (iOS's own message), or null. */
-let cardError: string | null = null;
-export function lastCardError(): string | null {
-  return cardError;
-}
-
-type Activity = { update(props: PanchangaCardProps, staleDate?: Date): Promise<void>; end(policy?: "default" | "immediate"): Promise<void> };
-type ActivityFactory = { start(props: PanchangaCardProps, url?: string, staleDate?: Date): Activity | null; getInstances(): Activity[] };
-let activityFactory: ActivityFactory | null | undefined;
-let activityLoadError: string | null = null;
-function loadActivity(): ActivityFactory | null {
-  if (activityFactory !== undefined) return activityFactory;
-  activityFactory = null;
-  if (Platform.OS !== "ios" || !requireOptionalNativeModule("ExpoWidgets")) return null;
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    activityFactory = (require("../../widgets/PanchangaActivity") as { default: ActivityFactory }).default;
-  } catch (e) {
-    activityFactory = null;
-    activityLoadError = e instanceof Error ? e.message : String(e);
-  }
-  return activityFactory;
-}
-
-/**
- * The Panchanga card under the Lock Screen clock (iOS Live Activity). iOS ends a Live Activity after
- * 8 hours and lets only the open app start one, so each refresh while the app is open starts a fresh
- * card; a refresh in the background only updates the card that is there.
- */
-async function pushCard(props: TodayWidgetProps, look: WidgetStyle["card"], staleDate: Date): Promise<void> {
-  cardError = null;
-  const factory = loadActivity();
-  if (!factory) {
-    if (look !== "off" && Platform.OS === "ios") cardError = activityLoadError ?? "Live Activities are not in this build";
-    return;
-  }
-  const old = factory.getInstances();
-  if (look === "off") {
-    await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
-    return;
-  }
-  const fest = props.upcoming[0];
-  const card: PanchangaCardProps = {
-    look,
-    weekday: props.weekday,
-    day: props.day,
-    month: props.month,
-    year: props.year,
-    adDate: props.adDate,
-    tithiFull: props.tithiFull || props.tithi,
-    tithiUntil: props.tithiUntil,
-    moonSymbol: props.moonSymbol,
-    sunrise: props.sunrise,
-    sunset: props.sunset,
-    festival: fest ? `${fest.time} · ${fest.title}` : "",
-  };
-  // Keep the card that is up: update it in place. Only while the app is open, and only when the card is
-  // missing or past half of iOS's 8-hour limit, start a fresh one, and end the old ones after it started
-  // (ending first and then failing to start, as the app goes to the background, left no card at all).
-  const now = Date.now();
-  const due = old.length === 0 || now - cardStartedAt > 4 * 3_600_000;
-  if (due && AppState.currentState === "active") {
-    try {
-      factory.start(card, "vedicpatro://", staleDate);
-      cardStartedAt = now;
-      await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
-      return;
-    } catch (e) {
-      // With a card still up the update below keeps it; only a missing card is a problem to show.
-      if (old.length === 0) cardError = e instanceof Error ? e.message : String(e);
-    }
-  }
-  await Promise.all(old.map((a) => a.update(card, staleDate).catch(() => {})));
-}
-
-/** When this app session last started the Lock Screen card; 0 = not yet, so an open app renews it once. */
-let cardStartedAt = 0;
-
 async function push(all: Widget[], style: WidgetStyle): Promise<void> {
   if (!last) return;
-  const card = pushCard(last.now, style.card, last.midnight).catch((e: unknown) => {
-    cardError = e instanceof Error ? e.message : String(e);
-  });
+  const card = cardInput ? pushCard(cardInput.days, style, cardInput.lang, cardInput.timezone, cardInput.location).catch(() => {}) : Promise.resolve();
   const now = { ...last.now, v: Date.now(), lockStyle: style.lock, homeStyle: style.home };
   const tomorrow = { ...last.tomorrow, lockStyle: style.lock, homeStyle: style.home };
   const { midnight } = last;

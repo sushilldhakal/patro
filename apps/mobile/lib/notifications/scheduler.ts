@@ -8,6 +8,12 @@ export const NOTIFICATION_BUDGET = Platform.OS === "ios" ? 56 : 120;
 
 let running: Promise<number> = Promise.resolve(0);
 
+/** Everything but the Lock Screen card's notification, which lib/widgets/panchanga-card.ts keeps on its own. */
+async function cancelAllButCard(): Promise<void> {
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(all.filter((n) => n.identifier !== "patro-card").map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
+}
+
 /**
  * Replaces everything this app has scheduled with `planned`.
  *
@@ -23,7 +29,7 @@ export function applySchedule(planned: PlannedNotification[]): Promise<number> {
 async function doApply(planned: PlannedNotification[]): Promise<number> {
   if (Platform.OS === "web") return 0;
   await ensureNotificationChannels();
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  await cancelAllButCard();
   let scheduled = 0;
   for (const n of planned) {
     try {
@@ -60,7 +66,7 @@ async function doApply(planned: PlannedNotification[]): Promise<number> {
 export async function cancelAllNotifications(): Promise<void> {
   if (Platform.OS === "web") return;
   await running.catch(() => 0);
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  await cancelAllButCard();
 }
 
 export async function pendingNotificationCount(): Promise<number> {

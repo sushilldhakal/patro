@@ -2,7 +2,7 @@
 // The widget runtime has no react/compiler-runtime: keep this file out of the compiler (see TodayWidget.ios.tsx).
 
 import { HStack, Image, Spacer, Text, VStack } from "@expo/ui/swift-ui";
-import { background, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, padding } from "@expo/ui/swift-ui/modifiers";
+import { background, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, monospacedDigit, padding } from "@expo/ui/swift-ui/modifiers";
 import type { ComponentProps } from "react";
 import { createLiveActivity, type LiveActivityEnvironment } from "expo-widgets";
 import type { PanchangaCardProps } from "./panchanga-card-props";
@@ -12,7 +12,7 @@ type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
 /**
  * The Panchanga card under the Lock Screen clock (a Live Activity, like a clock app's city card): the BS
  * date, the full tithi and when it ends, the Moon in today's phase, sunrise and sunset, and the next
- * festival. In the Dynamic Island: the Moon and the BS date. Runs in the widget extension's JS runtime.
+ * festival. In the Dynamic Island: the Moon and the BS date, another city's clock, the temperature or the lagna. Runs in the widget extension's JS runtime.
  */
 const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityEnvironment) => {
   "widget";
@@ -59,14 +59,33 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
     </VStack>
   );
 
+  // The Dynamic Island beside the Moon: the BS date, another city's clock (counting up from that city's
+  // midnight, so it runs without updates), the temperature or the rising lagna.
+  const cityClock = (size: number) =>
+    props.island === "city" && props.cityFrom ? (
+      <Text
+        timerInterval={{ lower: new Date(props.cityFrom), upper: new Date(props.cityFrom + 2 * 86_400_000) }}
+        countsDown={false}
+        modifiers={[font({ size, weight: "semibold" }), monospacedDigit(), foregroundStyle("#FFFFFF"), lineLimit(1)]}
+      />
+    ) : null;
+  const islandValue = (size: number) => cityClock(size) ?? <T s={props.islandText || bsDate} size={size} weight="semibold" color="#FFFFFF" />;
+  const detail = props.island && props.island !== "date" ? props.islandDetail : "";
+
   return {
     banner,
     compactLeading: <Image systemName={moon} size={16} color="#F4D58D" />,
-    compactTrailing: <T s={bsDate} size={13} weight="semibold" color="#FFFFFF" />,
+    compactTrailing: islandValue(13),
     minimal: <Image systemName={moon} size={16} color="#F4D58D" />,
     expandedLeading: <Image systemName={moon} size={34} color="#F4D58D" />,
     expandedCenter: <T s={`${bsDate} · ${props.weekday}`} size={15} weight="bold" color="#FFFFFF" />,
-    expandedBottom: <T s={props.tithiUntil ? `${props.tithiFull} · ${props.tithiUntil}` : props.tithiFull} size={14} color="#F4D58D" />,
+    expandedTrailing: detail ? islandValue(15) : undefined,
+    expandedBottom: (
+      <VStack spacing={2}>
+        <T s={props.tithiUntil ? `${props.tithiFull} · ${props.tithiUntil}` : props.tithiFull} size={14} color="#F4D58D" />
+        {detail ? <T s={detail} size={13} color="#C9CFF2" /> : null}
+      </VStack>
+    ),
   };
 };
 

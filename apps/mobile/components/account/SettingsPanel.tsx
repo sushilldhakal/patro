@@ -24,10 +24,10 @@ import { syncNotifications } from "@/lib/notifications/sync";
 import { DEFAULT_BRIEFING, DEFAULT_RASHIFAL_SETTINGS, type BriefingSettings, type RashifalSettings } from "@/lib/notifications/types";
 import { HOME_SECTIONS, setHomeSectionShown, useHomeSections } from "@/lib/home-sections";
 import { refreshWidgets } from "@/lib/notifications/sync";
-import { applyWidgetStyle, lastCardError } from "@/lib/widgets/today-widget";
+import { applyWidgetStyle } from "@/lib/widgets/today-widget";
+import { lastCardError } from "@/lib/widgets/panchanga-card";
 import { setWidgetStyle, useWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
 import { HOME_STYLES, LOCK_STYLES } from "@/widgets/today-widget-props";
-import { CARD_LOOKS } from "@/widgets/panchanga-card-props";
 import { useTheme, useThemeColors, type ThemePreference } from "@/lib/theme-context";
 import { useAyanamshaMode } from "@vedic-patro/features/kundali";
 import { accountClasses } from "@vedic-patro/design-tokens/classes/account-classes";
@@ -352,11 +352,11 @@ export function AppearanceSettings() {
 
 /** One switch per optional home-page section; the calendar and panchanga always stay. */
 const LOCK_ICONS = { date: "calendar-outline", tithi: "contrast-outline", moon: "moon-outline", sun: "sunny-outline", festival: "sparkles-outline" } as const;
-const CARD_SWATCH = { night: ["#141A3A", "#F4D58D"], day: ["#FBF8F2", "#0E5C5E"], saffron: ["#7A2E0E", "#FFC857"] } as const; // design-ok: swatches of the card's own colours
+export const CARD_SWATCH = { night: ["#141A3A", "#F4D58D"], day: ["#FBF8F2", "#0E5C5E"], saffron: ["#7A2E0E", "#FFC857"] } as const; // design-ok: swatches of the card's own colours
 const HOME_LOOKS = { classic: ["#FBF8F2", "#0E5C5E"], night: ["#141A3A", "#F4D58D"], minimal: ["#FFFFFF", "#1F1D1A"] } as const; // design-ok: swatches of the widget's own colours
 
 /** One choice of widget look: a small sample tile and its name; the picked one has the accent ring. */
-function StyleTile({ label, on, onPress, children }: { label: string; on: boolean; onPress: () => void; children: ReactNode }) {
+export function StyleTile({ label, on, onPress, children }: { label: string; on: boolean; onPress: () => void; children: ReactNode }) {
   const colors = useThemeColors();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={label} className="items-center gap-1.5" style={{ width: 76 }}>
@@ -377,51 +377,33 @@ function StyleTile({ label, on, onPress, children }: { label: string; on: boolea
  * The Today widget's look on the Lock Screen (iOS) and the Home Screen, with how to add it: an app can't
  * place a widget itself, so the reader adds it once from the system's widget gallery.
  */
-export function WidgetStyleSettings() {
-  const { t, lang } = useLocale();
-  const colors = useThemeColors();
+/** The widgets' look and a picker that redraws them; `problem` is iOS's reason when the Lock Screen card can't start. */
+export function useWidgetStylePick() {
+  const { lang } = useLocale();
   const style = useWidgetStyle();
-  const [cardProblem, setCardProblem] = useState<string | null>(null);
-  if (Platform.OS === "web") return null;
+  const [problem, setProblem] = useState<string | null>(null);
   const pick = (next: Partial<WidgetStyle>) => {
     setWidgetStyle(next);
-    setCardProblem(null);
+    setProblem(null);
     void (async () => {
       if (!(await applyWidgetStyle({ ...style, ...next }))) await refreshWidgets(lang === "en" ? "en" : "ne");
-      setCardProblem(lastCardError());
-    })().catch((e: unknown) => setCardProblem(e instanceof Error ? e.message : String(e)));
+      setProblem(lastCardError());
+    })().catch((e: unknown) => setProblem(e instanceof Error ? e.message : String(e)));
   };
+  return { style, pick, problem };
+}
+
+export function WidgetStyleSettings() {
+  const { t } = useLocale();
+  const colors = useThemeColors();
+  const router = useRouter();
+  const { style, pick } = useWidgetStylePick();
+  if (Platform.OS === "web") return null;
   return (
     <SettingsCard icon="layout" tint="violet" title={t("ui.settings.widgets")} caption={t("ui.settings.widgets_body")}>
       <View className="gap-4">
         {Platform.OS === "ios" ? (
-          <View className="gap-2">
-            <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(15)}>
-              {t("ui.settings.widgets_card")}
-            </Text>
-            <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-              {t("ui.settings.widgets_card_body")}
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              <StyleTile label={t("ui.settings.widgets_card_off")} on={style.card === "off"} onPress={() => pick({ card: "off" })}>
-                <View className="h-full w-full items-center justify-center" style={{ backgroundColor: withAlpha(colors.foreground, 0.12) }}>
-                  <Ionicons name="close" size={24} color={colors.foreground} />
-                </View>
-              </StyleTile>
-              {CARD_LOOKS.map((id) => (
-                <StyleTile key={id} label={t(`ui.settings.widgets_card_${id}`)} on={style.card === id} onPress={() => pick({ card: id })}>
-                  <View className="h-full w-full items-center justify-center" style={{ backgroundColor: CARD_SWATCH[id][0] }}>
-                    <Ionicons name="moon" size={24} color={CARD_SWATCH[id][1]} />
-                  </View>
-                </StyleTile>
-              ))}
-            </View>
-            {cardProblem ? (
-              <Text className={cn(accountClasses.settingsRowText, "text-destructive")} style={nepaliTextStyle(13)}>
-                {t("ui.settings.widgets_card_failed", { reason: cardProblem })}
-              </Text>
-            ) : null}
-          </View>
+          <NotifRow icon="phone" tint="violet" title={t("ui.settings.card_page")} subtitle={t("ui.settings.widgets_card_body")} onPress={() => router.push("/account/lock-screen-card")} />
         ) : null}
         {Platform.OS === "ios" ? (
           <View className="gap-2">
