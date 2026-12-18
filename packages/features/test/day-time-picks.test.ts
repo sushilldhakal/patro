@@ -93,3 +93,27 @@ test("a window starting a minute before the rounded sunrise stays on the day, no
   );
   assert.equal(picks.shubh[0]!.startDate, "2026-11-07");
 });
+
+test("a window that starts minutes before the next sunrise stays on the next morning (Melbourne, 18 Dec 2026)", () => {
+  const melbourne = {
+    sun: { sunrise: "05:55" },
+    muhurta: {
+      inauspicious_timings: [
+        {
+          key: "visha_tithi",
+          name_ne: "तिथि विष",
+          name_en: "Tithi Visha",
+          segments: [
+            { start_local_time: "2026-12-18T05:55:16+11:00", start_local_time_short: "05:55", end_local_time_short: "06:59" },
+            { start_local_time: "2026-12-19T05:53:12.9+11:00", start_local_time_short: "05:53", until_full_night: true },
+          ],
+        },
+      ],
+    },
+  } satisfies PanchangaDay;
+  const visha = buildDayTimePicks(melbourne, "2026-12-18").ashubh.map((p) => [p.startDate, p.startTime, p.endDate, p.endTime]);
+  assert.deepEqual(visha, [
+    ["2026-12-18", "05:55", "2026-12-18", "06:59"],
+    ["2026-12-19", "05:53", "2026-12-19", "05:55"],
+  ]);
+});

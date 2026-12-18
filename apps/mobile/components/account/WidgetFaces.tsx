@@ -1,11 +1,14 @@
 // The widgets as iOS draws them (widgets/*.ios.tsx, light), at their real sizes and in the system font: pictures of
 // the system's own views, for Widget Studio and the widget editor.
-import type { ComponentProps, ReactNode } from "react";
-import { Platform, Text as SystemText, View } from "react-native";
+import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
+import { Platform, Text as SystemText, useColorScheme, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { brand } from "@vedic-patro/design-tokens";
+import { cn } from "@vedic-patro/design-tokens/cn";
 import { Ionicons } from "@/components/icons/Ionicons";
-import type { HomeStyle, LockStyle, TodayWidgetProps, WidgetAnga, WidgetCell, WidgetDay, WidgetItem } from "@/widgets/today-widget-props";
+import { tFor } from "@vedic-patro/i18n/runtime";
+import { PLAIN_LOOK, type HomeStyle, type LockStyle, type TodayWidgetProps, type WidgetAnga, type WidgetCell, type WidgetDay, type WidgetItem } from "@/widgets/today-widget-props";
+import type { WidgetLook } from "@/lib/widgets/widget-style";
 
 type IonName = ComponentProps<typeof Ionicons>["name"];
 type P = TodayWidgetProps | null;
@@ -18,6 +21,13 @@ export const INK = { full: "#FFFFFF", dim: "#FFFFFFB8", disc: "#FFFFFF2E", faint
 // The verse widget's serif (iOS draws it in its own serif design).
 const VERSE_TEXT = { color: "#FFFFFF", fontSize: 12, fontWeight: "500", fontFamily: Platform.select({ ios: "Georgia", default: "serif" }) } as const; // design-ok: the widget's own type
 export const DAY = { bg: "#FBF8F2", text: "#1F1D1A", muted: "#7A7368", teal: "#0E5C5E", red: brand.vermilion, sun: "#B68A12", edge: "#00000014", line: "#0000001F", faint: "#C2BBB0", saffron: "#C46A12", tint: "#E3EFEE", card: "#F2EDE3" } as const; // design-ok: the widgets' colours
+/** The Om glyph, the same in both languages. */
+const OM = tFor("ne", "widgets.om");
+// The widgets' dark paper, as the widgets draw it (MonthWidget.ios.tsx and the rest).
+const DAY_DARK = { bg: "#1B1A18", text: "#F3EFE8", muted: "#A39E94", teal: "#5FB8B3", red: "#FF6B5E", sun: "#E0B54A", edge: "#FFFFFF14", line: "#FFFFFF1F", faint: "#5E5A53", saffron: "#F2A44B", tint: "#2A3B3A", card: "#26241F" } as const; // design-ok: the widgets' colours
+type Palette = { [K in keyof typeof DAY]: string };
+/** The paper a face is drawn on: each face reads it as `DAY` (light by default). */
+const PaperCtx = createContext<Palette>(DAY);
 export const NIGHT = { bg: "#141A3A", ink: "#EEF0FA", muted: "#C9CFF2", moon: "#F4D58D", phone: "#1B1E2E", line: "#FFFFFF26" } as const; // design-ok
 const PILL: Record<WidgetItem["kind"], [string, string]> = {
   holiday: ["#B3261E", "#FBE7E5"], // design-ok
@@ -74,13 +84,17 @@ const CLS = {
 const WEIGHT = { regular: "400", medium: "500", semibold: "600", bold: "700" } as const;
 export function T({ s, size, weight, color, lines }: { s: string; size: number; weight?: keyof typeof WEIGHT; color: string; lines?: number }) {
   return s ? (
-    <SystemText style={{ color, fontSize: size, fontWeight: WEIGHT[weight ?? "regular"] }} numberOfLines={lines ?? 1}>
+    // One line shrinks to fit, as the widgets' own text does (minimumScaleFactor), instead of being cut.
+    <SystemText style={{ color, fontSize: size, fontWeight: WEIGHT[weight ?? "regular"] }} numberOfLines={lines ?? 1} adjustsFontSizeToFit={(lines ?? 1) === 1} minimumFontScale={0.6}>
       {s}
     </SystemText>
   ) : null;
 }
 const Gap = () => <View className="flex-1" />;
-const Divider = ({ color }: { color?: string }) => <View className="h-px w-full" style={{ backgroundColor: color ?? DAY.line }} />;
+function Divider({ color }: { color?: string }) {
+  const DAY = useContext(PaperCtx);
+  return <View className="h-px w-full" style={{ backgroundColor: color ?? DAY.line }} />;
+}
 const plain = (d?: WidgetDay) => (d?.items ?? []).filter((i) => i.kind !== "sun");
 const entries = (items: WidgetItem[] | undefined) => (items ?? []).filter((i) => i.kind !== "sun" && i.kind !== "shubh" && i.kind !== "ashubh");
 const tithiOf = (p: TodayWidgetProps) => p.tithiFull || p.tithi;
@@ -100,6 +114,7 @@ function Pill({ item, size = 13, when }: { item: WidgetItem; size?: number; when
 }
 
 function DayHeader({ day, size, today }: { day: WidgetDay; size: number; today: boolean }) {
+  const DAY = useContext(PaperCtx);
   return (
     <View className="flex-row items-baseline gap-1.5">
       <T s={day.title} size={size} weight="bold" color={today ? DAY.red : DAY.muted} />
@@ -109,6 +124,7 @@ function DayHeader({ day, size, today }: { day: WidgetDay; size: number; today: 
 }
 
 function DateBlock({ p, size, lines }: { p: TodayWidgetProps; size: number; lines?: number }) {
+  const DAY = useContext(PaperCtx);
   return (
     <View>
       <T s={p.weekday} size={size * 0.31} weight="semibold" color={DAY.red} />
@@ -124,7 +140,10 @@ function DateBlock({ p, size, lines }: { p: TodayWidgetProps; size: number; line
   );
 }
 
-function SunLine({ p, moon, ink = DAY.muted, tint = DAY.sun, size = 10.5 }: { p: TodayWidgetProps; moon?: boolean; ink?: string; tint?: string; size?: number }) {
+function SunLine({ p, moon, ink: inkPick, tint: tintPick, size = 10.5 }: { p: TodayWidgetProps; moon?: boolean; ink?: string; tint?: string; size?: number }) {
+  const DAY = useContext(PaperCtx);
+  const ink = inkPick ?? DAY.muted;
+  const tint = tintPick ?? DAY.sun;
   if (!p.sunrise) return null;
   const at = (icon: IonName, s: string, color: string) => (
     <View className="flex-row items-center gap-0.5">
@@ -143,6 +162,7 @@ function SunLine({ p, moon, ink = DAY.muted, tint = DAY.sun, size = 10.5 }: { p:
 
 /** The Today widget in a Home Screen look, at a size: its layouts in widgets/TodayWidget.ios.tsx. */
 export function TodayFace({ p, home, size }: { p: P; home: HomeStyle; size: HomeSize }) {
+  const DAY = useContext(PaperCtx);
   const night = home === "night";
   const box = [BOX[size], { backgroundColor: night ? NIGHT.bg : DAY.bg }];
   if (!p) return <View style={box} />;
@@ -313,7 +333,7 @@ export function TodayFace({ p, home, size }: { p: P; home: HomeStyle; size: Home
  * The Lock Screen widgets of the Today widget in a style, on a strip of Lock Screen: the line over the clock (inline),
  * the round one and the wide one under it; `family` shows only that one.
  */
-export function LockFace({ p, lock, family }: { p: P; lock: LockStyle; family?: LockFamily }) {
+export function LockFace({ p, lock, family, om }: { p: P; lock: LockStyle; family?: LockFamily; /** The Daily verse widget: ॐ in the round one. */ om?: boolean }) {
   const now = new Date();
   const clock = `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, "0")}`;
   const tithi = p ? tithiOf(p) : "";
@@ -329,8 +349,12 @@ export function LockFace({ p, lock, family }: { p: P; lock: LockStyle; family?: 
       <T s={text} size={12} weight="semibold" color={INK.full} />
     </View>
   );
-  const round =
-    lock === "moon" || lock === "verse" ? disc("moon", "") : lock === "tithi" ? disc("moon", p?.tithi ?? "") : lock === "sun" ? disc("sunny", p?.sunrise ?? "") : lock === "festival" ? disc("sparkles", p?.festivalWhen || p?.day || "") : (
+  const round = om ? (
+    <View className="items-center justify-center" style={[IOS.disc, { backgroundColor: INK.disc }]}>
+      <T s={OM} size={24} weight="bold" color={INK.full} />
+      <T s={p?.verse?.label ?? ""} size={10} weight="semibold" color={INK.full} />
+    </View>
+  ) : lock === "moon" || lock === "verse" ? disc("moon", "") : lock === "tithi" ? disc("moon", p?.tithi ?? "") : lock === "sun" ? disc("sunny", p?.sunrise ?? "") : lock === "festival" ? disc("sparkles", p?.festivalWhen || p?.day || "") : (
       <View className="items-center justify-center" style={[IOS.disc, { backgroundColor: INK.disc }]}>
         <T s={p?.month ?? ""} size={10} weight="semibold" color={INK.full} />
         <T s={p?.day ?? ""} size={22} weight="bold" color={INK.full} />
@@ -420,6 +444,7 @@ export function LockFace({ p, lock, family }: { p: P; lock: LockStyle; family?: 
 
 /** The day's tithi as the Panchanga widget heads it: the moon, weekday and date, the tithi and its end. */
 function TithiBlock({ p, size, lines }: { p: TodayWidgetProps; size: number; lines?: number }) {
+  const DAY = useContext(PaperCtx);
   return (
     <View className="gap-0.5">
       <View className="flex-row items-center gap-1.5">
@@ -436,6 +461,7 @@ function TithiBlock({ p, size, lines }: { p: TodayWidgetProps; size: number; lin
 }
 
 function AngaRow({ a }: { a: WidgetAnga }) {
+  const DAY = useContext(PaperCtx);
   return (
     <View className="flex-row items-baseline gap-1.5">
       <View style={IOS.label}>
@@ -451,6 +477,7 @@ function AngaRow({ a }: { a: WidgetAnga }) {
 
 /** The Panchanga widget at a size: widgets/PanchangaWidget.ios.tsx. */
 function PanchangaFace({ p, size }: { p: P; size: HomeSize }) {
+  const DAY = useContext(PaperCtx);
   const box = [BOX[size], { backgroundColor: DAY.bg }];
   if (!p) return <View style={box} />;
   if (size === "small") {
@@ -554,6 +581,7 @@ const has = (c: WidgetCell, flag: string) => c.k.includes(flag);
 
 /** The month as Apple's month widget draws it: one number a day, today circled, holidays and Saturdays red. */
 function SmallGrid({ p, size }: { p: TodayWidgetProps; size: number }) {
+  const DAY = useContext(PaperCtx);
   return (
     <View style={{ gap: size * 0.25 }}>
       <View className="flex-row">
@@ -584,6 +612,7 @@ function SmallGrid({ p, size }: { p: TodayWidgetProps; size: number }) {
 
 /** The printed patro month (large): the BS day, the AD day under it, dots for festivals and the reader's entries. */
 function BigGrid({ p, rowHeight }: { p: TodayWidgetProps; rowHeight: number }) {
+  const DAY = useContext(PaperCtx);
   const dayColor = (c: WidgetCell) => (has(c, "o") ? DAY.faint : has(c, "h") || has(c, "s") ? DAY.red : DAY.text);
   return (
     <View className="gap-0.5">
@@ -617,6 +646,7 @@ function BigGrid({ p, rowHeight }: { p: TodayWidgetProps; rowHeight: number }) {
 
 /** The Month widget at a size: widgets/MonthWidget.ios.tsx. */
 function MonthFace({ p, size }: { p: P; size: HomeSize }) {
+  const DAY = useContext(PaperCtx);
   const box = [BOX[size], { backgroundColor: DAY.bg }];
   if (!p?.cells.length) return <View style={box} />;
   const six = p.cells.length > 35;
@@ -675,6 +705,7 @@ function MonthFace({ p, size }: { p: P; size: HomeSize }) {
 
 /** The Agenda widget at a size: widgets/AgendaWidget.ios.tsx. */
 function AgendaFace({ p, size }: { p: P; size: HomeSize }) {
+  const DAY = useContext(PaperCtx);
   const box = [BOX[size], { backgroundColor: DAY.bg }];
   if (!p) return <View style={box} />;
   const first = p.agenda[0];
@@ -745,24 +776,222 @@ function AgendaFace({ p, size }: { p: P; size: HomeSize }) {
   return <View style={box}>{list(11, undefined, p.agenda)}</View>;
 }
 
+/** An SF Symbol of the weather widgets as the app's icon set draws it. */
+const ionOfSky = (sym: string): IonName =>
+  sym.includes("bolt") ? "thunderstorm" : sym.includes("snow") ? "snow" : sym.includes("rain") || sym.includes("drizzle") ? "rainy" : sym.includes("fog") ? "cloudy" : sym.includes("cloud.sun") ? "partly-sunny" : sym.includes("cloud.moon") ? "cloudy-night" : sym.includes("cloud") ? "cloud" : sym.includes("moon") ? "moon" : "sunny";
+
+/** The Weather widget, on its day or night sky (WeatherWidget.ios.tsx). */
+function WeatherFace({ p, size, look }: { p: P; size: HomeSize; look: WidgetLook }) {
+  const w = p?.weather;
+  const up = p?.sunAt != null && p.sunAt >= 0 && p.sunAt < 1;
+  const night = look.paper === "dark" || (look.paper !== "light" && !up);
+  const soft = night ? "#B8C2E0" : "#E1EEFB"; // design-ok: the widget's own colours
+  const sky = night ? (["#0F1B3D", "#2A3A6B"] as const) : (["#2F7FD0", "#7DB9EC"] as const); // design-ok
+  const hiLo = w ? `↑${w.hi}  ↓${w.lo}` : "";
+  const hours = w ? (
+    <View className="flex-row">
+      {w.hours.map((h, i) => (
+        <View key={i} className="flex-1 items-center gap-0.5">
+          <T s={h.t} size={11} weight="medium" color={soft} />
+          <Ionicons name={ionOfSky(h.sym)} size={16} color={INK.full} />
+          <T s={h.c} size={13} weight="semibold" color={INK.full} />
+        </View>
+      ))}
+    </View>
+  ) : null;
+  const body = !w ? (
+    <T s="—" size={36} color={INK.full} />
+  ) : size === "small" ? (
+    <>
+      <View className="flex-row items-center justify-between">
+        <T s={w.place} size={13} weight="semibold" color={INK.full} />
+        <Ionicons name={ionOfSky(w.sym)} size={16} color={INK.full} />
+      </View>
+      <T s={w.temp} size={40} color={INK.full} />
+      <Gap />
+      <T s={w.label} size={13} weight="semibold" color={INK.full} />
+      <T s={hiLo} size={12} color={soft} />
+    </>
+  ) : (
+    <View className={cn("flex-1", size === "medium" ? "gap-1" : "gap-2.5")}>
+      <View className="flex-row items-start justify-between">
+        <View>
+          <T s={w.place} size={14} weight="semibold" color={INK.full} />
+          <T s={w.temp} size={size === "medium" ? 30 : 36} color={INK.full} />
+        </View>
+        <View className="items-end gap-0.5">
+          <Ionicons name={ionOfSky(w.sym)} size={20} color={INK.full} />
+          <T s={w.label} size={13} weight="semibold" color={INK.full} />
+          <T s={hiLo} size={12} color={soft} />
+        </View>
+      </View>
+      {size === "medium" ? <Gap /> : null}
+      {hours}
+      {size === "large"
+        ? w.days.map((d, i) => (
+            <View key={i} className="flex-row items-center gap-2">
+              <View style={{ width: 52 }}>{/* design-ok: the weekday column */}
+                <T s={d.d} size={15} weight="semibold" color={INK.full} />
+              </View>
+              <Ionicons name={ionOfSky(d.sym)} size={17} color={INK.full} />
+              <Gap />
+              <T s={d.lo} size={15} color={soft} />
+              <T s={d.hi} size={15} weight="semibold" color={INK.full} />
+            </View>
+          ))
+        : null}
+    </View>
+  );
+  const box = [BOX[size], { borderColor: "transparent" }];
+  if (look.backdrop !== "paper") return <View style={[...box, { backgroundColor: look.backdrop === "glass" ? `${sky[0]}99` : "transparent" }]}>{body}</View>; // design-ok: 60% sky
+  return (
+    <LinearGradient colors={[...sky]} style={box}>
+      {body}
+    </LinearGradient>
+  );
+}
+
+/** The Clock widget: the time now, the BS date and tithi, the Sun on its arc (ClockWidget.ios.tsx). */
+function ClockFace({ p, size }: { p: P; size: HomeSize }) {
+  const DAY = useContext(PaperCtx);
+  const box = [BOX[size], { backgroundColor: DAY.bg }];
+  if (!p) return <View style={box} />;
+  // The place's time, as the widget counts it from this hour's 12-hour mark.
+  const since = p.clockFrom ? Math.floor((Date.now() - p.clockFrom) / 60_000) : null;
+  const now = new Date();
+  const time = since != null ? `${Math.floor(since / 60) % 12 || 12}:${String(since % 60).padStart(2, "0")}` : `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const part = p.clockPart ?? "";
+  const dateLine = `${p.weekday} · ${p.month} ${p.day}`;
+  const tithi = tithiOf(p);
+  const clock = (fs: number) => (
+    <View className="flex-row items-baseline gap-1">
+      <T s={time} size={fs} weight="semibold" color={DAY.text} />
+      <T s={part} size={Math.round(fs * 0.32)} weight="semibold" color={DAY.muted} />
+    </View>
+  );
+  const sunRow = p.sunrise ? (
+    <View className="flex-row gap-2.5">
+      <View className="flex-row items-center gap-0.5">
+        <Ionicons name="sunny" size={11} color={DAY.sun} />
+        <T s={p.sunrise} size={11} weight="medium" color={DAY.muted} />
+      </View>
+      <View className="flex-row items-center gap-0.5">
+        <Ionicons name="moon" size={11} color={DAY.sun} />
+        <T s={p.sunset} size={11} weight="medium" color={DAY.muted} />
+      </View>
+    </View>
+  ) : null;
+  if (size === "small") {
+    return (
+      <View style={box}>
+        <T s={dateLine} size={12} weight="semibold" color={DAY.red} />
+        {clock(36)}
+        <Gap />
+        {sunRow}
+        <T s={tithi} size={12} color={DAY.muted} />
+      </View>
+    );
+  }
+  const r = 52;
+  const up = p.sunAt != null && p.sunAt >= 0 && p.sunAt <= 1;
+  const at = (theta: number) => ({ left: r + 8 - r * Math.cos(theta), top: r + 8 - r * Math.sin(theta) });
+  const sun = at(Math.PI * Math.min(Math.max(p.sunAt ?? 0, 0), 1));
+  const arc = (
+    <View style={{ width: r * 2 + 16, height: r + 16 }}>
+      <View style={{ position: "absolute", left: 2, right: 2, top: r + 8, height: 1, backgroundColor: DAY.line }} />
+      {Array.from({ length: 13 }, (_, k) => {
+        const d = at(Math.PI * (k / 12));
+        return <View key={k} style={{ position: "absolute", left: d.left - 1.5, top: d.top - 1.5, width: 3, height: 3, borderRadius: 2, backgroundColor: DAY.faint }} />; // design-ok: an arc dot
+      })}
+      {up ? (
+        <View style={{ position: "absolute", left: sun.left - 8, top: sun.top - 8 }}>
+          <Ionicons name="sunny" size={16} color={DAY.sun} />
+        </View>
+      ) : (
+        <View style={{ position: "absolute", left: r + 1, top: r - 6 }}>
+          <Ionicons name="moon" size={13} color={DAY.muted} />
+        </View>
+      )}
+    </View>
+  );
+  const top = (
+    <View className="flex-row items-center justify-between">
+      <View className="min-w-0 flex-1 gap-0.5">
+        <T s={dateLine} size={13} weight="semibold" color={DAY.red} />
+        {clock(40)}
+        <T s={tithi} size={13} color={DAY.muted} lines={2} />
+      </View>
+      <View className="items-center gap-1">
+        {p.sunrise ? arc : null}
+        {sunRow}
+      </View>
+    </View>
+  );
+  const w = p.weather;
+  if (size === "medium" || !w) return <View className="justify-center" style={box}>{top}</View>;
+  return (
+    <View className="gap-3" style={box}>
+      {top}
+      <Divider />
+      <View className="flex-row items-center gap-2">
+        <Ionicons name={ionOfSky(w.sym)} size={22} color={DAY.teal} />
+        <T s={w.temp} size={22} weight="semibold" color={DAY.text} />
+        <View>
+          <T s={w.label} size={13} weight="semibold" color={DAY.text} />
+          <T s={`${w.place}  ↑${w.hi} ↓${w.lo}`} size={12} color={DAY.muted} />
+        </View>
+      </View>
+      <View className="flex-row">
+        {w.hours.map((hr, i) => (
+          <View key={i} className="flex-1 items-center gap-1">
+            <T s={hr.t} size={11} weight="medium" color={DAY.muted} />
+            <Ionicons name={ionOfSky(hr.sym)} size={16} color={DAY.teal} />
+            <T s={hr.c} size={13} weight="semibold" color={DAY.text} />
+          </View>
+        ))}
+      </View>
+      <Divider />
+      <View className="flex-row">
+        {w.days.map((d, i) => (
+          <View key={i} className="flex-1 items-center gap-1">
+            <T s={d.d} size={12} weight="semibold" color={DAY.text} />
+            <Ionicons name={ionOfSky(d.sym)} size={16} color={DAY.teal} />
+            <T s={`${d.hi} ${d.lo}`} size={11} color={DAY.muted} />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 /** Every widget and the sizes it comes in: the Home Screen's three, the Lock Screen's round, wide and inline. */
 export const FACE_SIZES = {
   today: ["small", "medium", "large"],
   lock: ["circular", "rectangular", "inline"],
+  verse: ["rectangular", "circular", "inline"],
   panchanga: ["small", "medium", "large"],
   month: ["small", "medium", "large"],
   agenda: ["small", "medium", "large"],
+  clock: ["small", "medium", "large"],
+  weather: ["small", "medium", "large"],
 } as const satisfies Record<string, readonly (HomeSize | LockFamily)[]>;
 export type FaceKind = keyof typeof FACE_SIZES;
 export type FaceSize = HomeSize | LockFamily;
 export const FACE_KINDS = Object.keys(FACE_SIZES) as FaceKind[];
 
 /** Any widget at a size, drawn at its real size. */
-export function WidgetFace({ kind, size, p, home, lock }: { kind: FaceKind; size: FaceSize; p: P; home: HomeStyle; lock: LockStyle }) {
+export function WidgetFace({ kind, size, p, home, lock, look = PLAIN_LOOK }: { kind: FaceKind; size: FaceSize; p: P; home: HomeStyle; lock: LockStyle; look?: WidgetLook }) {
+  const system = useColorScheme();
   if (kind === "lock") return <LockFace p={p} lock={lock} family={size as LockFamily} />;
+  if (kind === "verse") return <LockFace p={p} lock="verse" family={size as LockFamily} om />;
   const s = size as HomeSize;
-  if (kind === "today") return <TodayFace p={p} home={home} size={s} />;
-  if (kind === "panchanga") return <PanchangaFace p={p} size={s} />;
-  if (kind === "month") return <MonthFace p={p} size={s} />;
-  return <AgendaFace p={p} size={s} />;
+  if (kind === "weather") return <WeatherFace p={p} size={s} look={look} />;
+  const base = look.paper === "dark" || (look.paper === "auto" && system === "dark") ? DAY_DARK : DAY;
+  // Transparent shows the wall behind; glass, the paper thinned over it (the widget's own frost can't be drawn here).
+  const bg = look.backdrop === "clear" ? "transparent" : look.backdrop === "glass" ? `${base.bg}99` : base.bg; // design-ok: 60% paper
+  return (
+    <PaperCtx.Provider value={{ ...base, bg }}>
+      {kind === "today" ? <TodayFace p={p} home={home} size={s} /> : kind === "clock" ? <ClockFace p={p} size={s} /> : kind === "panchanga" ? <PanchangaFace p={p} size={s} /> : kind === "month" ? <MonthFace p={p} size={s} /> : <AgendaFace p={p} size={s} />}
+    </PaperCtx.Provider>
+  );
 }

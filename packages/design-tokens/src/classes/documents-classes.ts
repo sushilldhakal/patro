@@ -228,6 +228,8 @@ export const documentsClasses = {
   jumpSectionSelect: "h-9 w-40 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground",
   jumpSectionField: "w-40 shrink-0",
   /** Closed grantha control on the app: same width as the website select. */
+  /** "Daily verse on Lock Screen" under a document's title (iOS). */
+  lockVerse: "min-h-11 flex-row items-center gap-1.5 self-start rounded-full bg-muted px-3.5 active:opacity-70",
   jumpSelectTrigger: "h-9 w-40 flex-row items-center justify-between gap-1 rounded-lg border border-border bg-card px-2.5",
   jumpSelectLabel: "min-w-0 flex-1 text-sm text-foreground",
   jumpMenuHost: "relative flex-1 justify-start px-4 pt-12",

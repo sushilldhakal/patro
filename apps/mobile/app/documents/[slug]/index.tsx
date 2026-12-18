@@ -1,6 +1,6 @@
 import { useContentWidth } from "@/lib/responsive";
 import { useState } from "react";
-import { FlatList, Pressable, ScrollView, View } from "react-native";
+import { Alert, FlatList, Platform, Pressable, ScrollView, View } from "react-native";
 import { cardGridColumns } from "@vedic-patro/ui";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { useLocalSearchParams, usePathname, useRouter } from "expo-router";
@@ -18,8 +18,37 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { reportNavScrollJS } from "@/lib/nav-compact";
 import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { useHeaderHasBack } from "@/lib/header-back";
+import { useLocale } from "@/lib/i18n";
+import { useWidgetStylePick } from "@/components/account/SettingsPanel";
+import { todayIn } from "@vedic-patro/domain/calendar/event-time";
 
-function DocHeader({ page, onJumpChapter }: { page: DocumentDetailPage; onJumpChapter?: (anchor: string) => void }) {
+/** iOS: puts this document on the Lock Screen's verse widget, a verse a day from its first, and says how to add it. */
+function LockScreenVerse({ slug }: { slug: string }) {
+  const { t } = useLocale();
+  const colors = useThemeColors();
+  const { style, pick } = useWidgetStylePick();
+  if (Platform.OS !== "ios") return null;
+  const on = style.lock === "verse" && style.verseDoc === slug;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      onPress={() => {
+        if (!on) pick({ lock: "verse", verseDoc: slug, verseFrom: todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone) });
+        Alert.alert(
+          t("documents.lock_on"),
+          [t("documents.lock_note"), t("ui.settings.help_lock_1"), t("ui.settings.help_lock_2"), t("ui.settings.help_lock_3")].join("\n\n"),
+        );
+      }}
+      className={documentsClasses.lockVerse}
+    >
+      <Ionicons name={on ? "checkmark-circle" : "lock-closed-outline"} size={16} color={on ? colors.secondary : colors.mutedForeground} />
+      <Text className="text-caption font-medium text-foreground">{on ? t("documents.lock_on") : t("documents.lock_show")}</Text>
+    </Pressable>
+  );
+}
+
+function DocHeader({ page, slug, onJumpChapter }: { page: DocumentDetailPage; slug: string; onJumpChapter?: (anchor: string) => void }) {
   const { header, copy } = page;
   const phoneBar = useHeaderHasBack();
   if (!header) return null;
@@ -45,6 +74,7 @@ function DocHeader({ page, onJumpChapter }: { page: DocumentDetailPage; onJumpCh
         </Text>
       </View>
       )}
+      <LockScreenVerse slug={slug} />
       {onJumpChapter && page.chapterPills.length > 0 ? (
         <ScrollView
           horizontal
@@ -158,7 +188,7 @@ export default function DocumentDetailScreen() {
           scrollEventThrottle={32}
           ListHeaderComponent={
             <View className="gap-2 pb-3">
-              <DocHeader page={page} />
+              <DocHeader page={page} slug={doc.slug} />
               <DocumentJumpForm
                 chapterNumbers={page.chapterNumbers}
                 chapterPrefixes={page.chapterPrefixes}
@@ -200,7 +230,7 @@ export default function DocumentDetailScreen() {
         scrollNonce={jumpLabel?.nonce}
         header={
           <View className="gap-2 pb-3">
-            <DocHeader page={page} onJumpChapter={(anchor) => setJumpKey({ key: anchor, nonce: Date.now() })} />
+            <DocHeader page={page} slug={doc.slug} onJumpChapter={(anchor) => setJumpKey({ key: anchor, nonce: Date.now() })} />
             <DocumentJumpForm
               chapterNumbers={page.chapterNumbers}
               chapterPrefixes={page.chapterPrefixes}

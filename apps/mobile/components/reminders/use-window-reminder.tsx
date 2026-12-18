@@ -68,6 +68,7 @@ export function useWindowReminder() {
           online={prep.online}
           initialKey={target?.windowKey}
           subtitle={target?.subtitle}
+          onClose={() => setTarget(null)}
           onCreated={async () => {
             const id = armed.current;
             armed.current = undefined;

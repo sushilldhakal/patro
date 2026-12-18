@@ -73,7 +73,7 @@ export async function dailyVerses(slug: string, from: string, day: string, text:
     const v = await verseAt(doc, (first + k) % Math.max(total, 1));
     if (!v) break;
     const meaning = lang === "en" ? v.meaning_en || v.meaning_ne : v.meaning_ne || v.meaning_en;
-    out.push({ title: `${name} ${formatDigits(v.verse_label, lang)}`, text: tidy(text === "meaning" && meaning ? meaning : v.sanskrit) });
+    out.push({ title: `${name} ${formatDigits(v.verse_label, lang)}`, text: tidy(text === "meaning" && meaning ? meaning : v.sanskrit), label: formatDigits(v.verse_label, lang) });
   }
   return out;
 }

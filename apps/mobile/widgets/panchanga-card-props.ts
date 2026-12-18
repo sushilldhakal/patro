@@ -6,12 +6,12 @@ export type CardLook = (typeof CARD_LOOKS)[number];
  *  Moon by night), the BS date, another city's clock, the weather, the Moon's lit share or the rising lagna. */
 export const ISLAND_ITEMS = ["moon", "sky", "date", "city", "temp", "lit", "lagna"] as const;
 export type IslandItem = (typeof ISLAND_ITEMS)[number];
-/** What fits beside the camera: two on a side, three in all, and one on each side at least. */
-export const ISLAND_SIDE_MAX = 2;
+/** The island's picks, in the reader's order, one to three: the first alone when another app shares the island,
+ *  the first and second either side of the camera, all three when the island is held. */
 export const ISLAND_MAX = 3;
-/** One thing on a side of the compact Dynamic Island: a symbol, text, or a city's clock counting from its 12-hour
- *  mark (`from`, ms; `wide` from 10 o'clock). */
-export type IslandBit = { k: IslandItem; sym?: string; text?: string; from?: number; wide?: boolean };
+/** One pick of the Dynamic Island: a symbol, text, or a city's clock counting from its 12-hour mark (`from`, ms;
+ *  `wide` from 10 o'clock), and its name (`label`) under it when the island is held. */
+export type IslandBit = { k: IslandItem; sym?: string; text?: string; from?: number; wide?: boolean; label?: string };
 /** The card's text size: the date and tithi grow; the small rows stay readable. */
 export const CARD_SIZES = ["small", "medium", "large"] as const;
 export type CardSize = (typeof CARD_SIZES)[number];

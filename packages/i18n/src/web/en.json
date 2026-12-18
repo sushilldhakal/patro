@@ -7182,6 +7182,9 @@
     "carousel_hint": "Swipe or pick a rashi — four cards visible on wide screens."
   },
   "documents": {
+    "lock_show": "Daily verse on Lock Screen",
+    "lock_on": "On your Lock Screen",
+    "lock_note": "One verse a day from today, in order from the first.",
     "eyebrow": "Scriptures & Stotram",
     "page_title": "Documents",
     "page_subtitle": "Mantras, stotras, and Vedic texts — Sanskrit verses with meaning and audio",
@@ -7475,6 +7478,12 @@
   "widgets": {
     "today": "Today",
     "tomorrow": "Tomorrow",
+    "om": "ॐ",
+    "hour_at": "{{h}}",
+    "part_morning": "Morning",
+    "part_afternoon": "Afternoon",
+    "part_evening": "Evening",
+    "part_night": "Night",
     "sunrise": "Sunrise",
     "sunset": "Sunset",
     "nothing": "Nothing today",

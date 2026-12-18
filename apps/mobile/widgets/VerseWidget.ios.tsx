@@ -1,0 +1,45 @@
+"use no memo";
+// The widget runtime has no react/compiler-runtime: React Compiler output (`_c(...)` memo caches in the
+// helper components below) throws there and the widget draws blank. Keep this file out of the compiler.
+
+import { AccessoryWidgetBackground, Text, VStack, ZStack } from "@expo/ui/swift-ui";
+import { font, frame, lineLimit, minimumScaleFactor, widgetURL } from "@expo/ui/swift-ui/modifiers";
+import { createWidget, type WidgetEnvironment } from "expo-widgets";
+import { EMPTY_WIDGET_PROPS, type TodayWidgetProps } from "./today-widget-props";
+
+/**
+ * "दैनिक श्लोक" — a verse a day on the Lock Screen (iOS), found in the widget gallery with nothing to set up: the
+ * Gita from the day it is first drawn, or the document picked in the app (a document's page, or Widget Studio).
+ *  rectangular  the document and verse number, then the verse or its meaning in up to four lines
+ *  circular     ॐ over the verse number
+ *  inline       the document and verse number
+ * Nothing from outside this function is used.
+ */
+const VerseWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) => {
+  "widget";
+  const family = environment.widgetFamily ?? "accessoryRectangular";
+  const v = props.verse;
+  const link = [widgetURL(props.url || "vedicpatro://")];
+  if (family === "accessoryCircular") {
+    return (
+      <ZStack modifiers={link}>
+        <AccessoryWidgetBackground />
+        <VStack spacing={-2}>
+          <Text modifiers={[font({ size: 24, weight: "bold" })]}>ॐ</Text>
+          {v?.label ? <Text modifiers={[font({ size: 10, weight: "semibold" }), lineLimit(1), minimumScaleFactor(0.6)]}>{v.label}</Text> : null}
+        </VStack>
+      </ZStack>
+    );
+  }
+  if (family === "accessoryInline") {
+    return <Text modifiers={link}>{v ? `ॐ ${v.title}` : "ॐ"}</Text>;
+  }
+  return (
+    <VStack alignment="leading" spacing={1} modifiers={[frame({ maxWidth: 1000, maxHeight: 1000, alignment: "topLeading" }), ...link]}>
+      <Text modifiers={[font({ size: 13, weight: "bold", design: "serif" }), lineLimit(1), minimumScaleFactor(0.7)]}>{v ? v.title : "ॐ"}</Text>
+      <Text modifiers={[font({ size: 12, weight: "medium", design: "serif" }), lineLimit(4), minimumScaleFactor(0.85)]}>{v ? v.text : props.tithiFull || props.tithi}</Text>
+    </VStack>
+  );
+};
+
+export default createWidget("VerseWidget", VerseWidget, EMPTY_WIDGET_PROPS);

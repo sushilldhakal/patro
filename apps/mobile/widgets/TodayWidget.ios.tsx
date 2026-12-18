@@ -34,7 +34,9 @@ type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
  */
 const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) => {
   "widget";
-  const dark = environment.colorScheme === "dark";
+  const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
+  // The picked backdrop: the paper, the wallpaper itself, or frosted glass over it.
+  const paperOf = (bg: string) => (props.backdrop === "clear" ? "clear" : props.backdrop === "glass" ? ({ type: "material", material: "ultraThin" } as const) : bg);
   const c = {
     bg: dark ? "#1B1A18" : "#FBF8F2", // design-ok: the widget runtime has no theme tokens
     text: dark ? "#F3EFE8" : "#1F1D1A", // design-ok
@@ -151,7 +153,7 @@ const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
     );
   };
 
-  const root = [containerBackground(c.bg, "widget"), widgetURL(props.url || "vedicpatro://")];
+  const root = [containerBackground(paperOf(c.bg), "widget"), widgetURL(props.url || "vedicpatro://")];
 
   // ── Lock Screen: the style picked in Preferences → Appearance → Widgets ──────
   const lockStyle = props.lockStyle ?? "date";
@@ -219,9 +221,10 @@ const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
     if (lockStyle === "moon") {
       return (
         <HStack spacing={8} alignment="center">
-          <Image systemName={moonSym} size={36} />
+          <Image systemName={moonSym} size={30} />
           <VStack alignment="leading" spacing={0}>
-            <L s={tithiFull} size={14} weight="bold" />
+            {/* A long tithi ("Mangsir Shukla Navami") shrinks to fit beside the Moon instead of being cut. */}
+            <L s={tithiFull} size={14} weight="bold" scale={0.6} />
             {props.tithiUntil ? <L s={props.tithiUntil} size={13} /> : null}
             {props.moonrise ? <L s={`${props.labels?.moonrise ?? ""} ${props.moonrise}`} size={13} weight="medium" /> : null}
           </VStack>
@@ -290,7 +293,7 @@ const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
   const homeStyle = props.homeStyle ?? "classic";
   if (homeStyle === "night") {
     const n = { bg: "#141A3A", ink: "#EEF0FA", muted: "#C9CFF2", moon: "#F4D58D" }; // design-ok: the widget runtime has no theme tokens
-    const nightRoot = [containerBackground(n.bg, "widget"), widgetURL(props.url || "vedicpatro://")];
+    const nightRoot = [containerBackground(paperOf(n.bg), "widget"), widgetURL(props.url || "vedicpatro://")];
     const moonSize = family === "systemSmall" ? 34 : family === "systemMedium" ? 64 : 96;
     const Facts = ({ big }: { big: number }) => (
       <VStack alignment="leading" spacing={2}>

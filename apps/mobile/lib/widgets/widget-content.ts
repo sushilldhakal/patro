@@ -1,6 +1,6 @@
 import { tFor } from "@vedic-patro/i18n/runtime";
 import type { WidgetStyle } from "@/lib/widgets/widget-style";
-import type { TodayWidgetProps, WidgetDay, WidgetItem } from "@/widgets/today-widget-props";
+import { PLAIN_LOOK, type TodayWidgetProps, type WidgetDay, type WidgetItem } from "@/widgets/today-widget-props";
 
 /** What each Home Screen widget can show, picked in its editor in Widget Studio; all of it at first. */
 export const WIDGET_SHOW = {
@@ -8,10 +8,12 @@ export const WIDGET_SHOW = {
   month: ["holidays", "festivals", "entries", "ad", "upcoming"],
   agenda: ["festivals", "events", "tasks", "appointments"],
   panchanga: ["nakshatra", "yoga", "karana", "rashi", "times", "muhurta"],
+  weather: ["hours", "days"],
+  clock: ["sun", "weather", "tithi"],
 } as const;
 export type WidgetKind = keyof typeof WIDGET_SHOW;
 export type WidgetShow<K extends WidgetKind> = (typeof WIDGET_SHOW)[K][number];
-export const SHOW_KEY = { today: "todayShow", month: "monthShow", agenda: "agendaShow", panchanga: "panchangaShow" } as const;
+export const SHOW_KEY = { today: "todayShow", month: "monthShow", agenda: "agendaShow", panchanga: "panchangaShow", weather: "weatherShow", clock: "clockShow" } as const;
 
 const ITEM_KINDS: Record<string, WidgetItem["kind"][]> = {
   festivals: ["holiday", "festival"],
@@ -23,12 +25,23 @@ const ITEM_KINDS: Record<string, WidgetItem["kind"][]> = {
 };
 const ANGA_KEY: Record<string, string> = { nakshatra: "widgets.nakshatra", yoga: "widgets.yoga", karana: "widgets.karana", rashi: "widgets.rashi" };
 
-/** A widget's content with what the reader turned off taken out (the same props feed every widget). */
+/** A widget's content with what the reader turned off taken out (the same props feed every widget), and its paper. */
 export function shapeFor(kind: WidgetKind, p: TodayWidgetProps, style: WidgetStyle): TodayWidgetProps {
+  return { ...contentFor(kind, p, style), ...(style.looks[kind] ?? PLAIN_LOOK) };
+}
+
+function contentFor(kind: WidgetKind, p: TodayWidgetProps, style: WidgetStyle): TodayWidgetProps {
   const show = new Set<string>(style[SHOW_KEY[kind]]);
   const off = new Set((WIDGET_SHOW[kind] as readonly string[]).filter((k) => !show.has(k)).flatMap((k) => ITEM_KINDS[k] ?? []));
   const items = (list: WidgetItem[]) => list.filter((i) => !off.has(i.kind));
   const days = (list: WidgetDay[]) => list.map((d) => ({ ...d, items: items(d.items) }));
+  if (kind === "weather" || kind === "clock") {
+    // Lean: these widgets get an entry an hour, and read none of the lists.
+    const lean = { ...p, days: [], agenda: [], upcoming: [], cells: [], angas: [] };
+    if (kind === "weather") return { ...lean, weather: p.weather && { ...p.weather, hours: show.has("hours") ? p.weather.hours : [], days: show.has("days") ? p.weather.days : [] } };
+    const sun = show.has("sun");
+    return { ...lean, sunrise: sun ? p.sunrise : "", sunset: sun ? p.sunset : "", sunAt: sun ? p.sunAt : undefined, weather: show.has("weather") ? p.weather : undefined, tithi: show.has("tithi") ? p.tithi : "", tithiFull: show.has("tithi") ? p.tithiFull : "" };
+  }
   if (kind === "today") return { ...p, days: days(show.has("tomorrow") ? p.days : p.days.slice(0, 1)), upcoming: items(p.upcoming) };
   if (kind === "agenda") return { ...p, days: days(p.days), agenda: days(p.agenda).filter((d, i) => i === 0 || d.items.length > 0) };
   if (kind === "month") {

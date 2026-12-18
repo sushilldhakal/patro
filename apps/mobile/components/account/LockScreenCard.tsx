@@ -29,7 +29,6 @@ import {
   CARD_SIZES,
   ISLAND_ITEMS,
   ISLAND_MAX,
-  ISLAND_SIDE_MAX,
   WATCH_WEATHER,
   type CardLook,
   type CardPart,
@@ -73,6 +72,7 @@ const CLS = {
   section: "rounded-3xl border border-border bg-card px-4",
   tiles: "flex-row flex-wrap justify-between gap-y-3",
   tile: "min-h-[56px] w-[48.5%] flex-row items-center gap-3 rounded-2xl border px-3.5 py-3",
+  order: "ml-auto h-6 w-6 items-center justify-center rounded-full bg-primary",
 } as const;
 type IonName = ComponentProps<typeof Ionicons>["name"];
 const PART_ICONS: Record<CardPart, IonName> = {
@@ -197,31 +197,23 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const clock = isoToZoned(new Date(now).toISOString(), zone).time;
   const digits = (s: string) => formatDigits(s, lang === "en" ? "en" : "ne");
-  // Each side of the island as the card draws it: pictures in a row, and two texts on a side one over the other in
-  // small type, so the island stays narrow.
-  const word = (b: IslandBit, size: number) =>
-    b.from ? (
-      <SystemText key={b.k} style={[IOS.islandText, { color: PHONE.ink, fontSize: size }]} numberOfLines={1}>
+  // The island as the card draws it: the first pick left of the camera, the second right.
+  const one = (b: IslandBit | undefined) =>
+    !b ? null : b.from ? (
+      <SystemText style={[IOS.islandText, { color: PHONE.ink }]} numberOfLines={1}>
         {digits(`${Math.floor((now - b.from) / 3_600_000)}:${String(Math.floor((now - b.from) / 60_000) % 60).padStart(2, "0")}`)}
       </SystemText>
+    ) : !b.text ? (
+      <Ionicons name={ionFor(b.sym ?? "")} size={17} color={PHONE.moon} />
     ) : (
-      <View key={b.k} className="flex-row items-center gap-0.5">
-        {b.sym ? <Ionicons name={ionFor(b.sym)} size={size - 2} color={PHONE.moon} /> : null}
-        <SystemText style={[IOS.islandText, { color: PHONE.ink, fontSize: size }]} numberOfLines={1}>
+      <View className="flex-row items-center gap-0.5">
+        {b.sym ? <Ionicons name={ionFor(b.sym)} size={13} color={PHONE.moon} /> : null}
+        <SystemText style={[IOS.islandText, { color: PHONE.ink }]} numberOfLines={1}>
           {b.text}
         </SystemText>
       </View>
     );
-  const side = (bits: IslandBit[] | undefined, edge: "left" | "right") => {
-    const pics = (bits ?? []).filter((b) => !b.from && !b.text).map((b) => <Ionicons key={b.k} name={ionFor(b.sym ?? "")} size={17} color={PHONE.moon} />);
-    const words = (bits ?? []).filter((b) => b.from || b.text);
-    const text = words.length ? (
-      <View key="words" className={cn("max-w-[62px]", edge === "left" ? "items-start" : "items-end")}>
-        {words.map((b) => word(b, words.length > 1 ? 11 : 14))}
-      </View>
-    ) : null;
-    return <View className="flex-row items-center gap-1.5">{edge === "left" ? [...pics, text] : [text, ...pics]}</View>;
-  };
+  const picks = [...(card?.islandLeft ?? []), ...(card?.islandRight ?? [])];
   const shift = useSharedValue<number>(SHIFT[mode]);
   useEffect(() => {
     shift.value = withTiming(SHIFT[mode], { duration: 420 });
@@ -247,8 +239,8 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
         >
           <LinearGradient colors={[...PHONE.wall]} style={IOS.screen}>
             <View className={CLS.island} style={{ backgroundColor: PHONE.island }}>
-              {side(card?.islandLeft, "left")}
-              {side(card?.islandRight, "right")}
+              {one(picks[0])}
+              {one(picks[1])}
             </View>
             {mode === "island" ? (
               <View className={CLS.icons}>
@@ -310,7 +302,7 @@ function Row({ title, inline, children }: { title: string; inline?: boolean; chi
 }
 
 /** A choice as a tile, two to a line: on = filled with a coloured icon, off = a dashed outline. */
-function Tile({ icon, label, on, radio, dim, onPress }: { icon: IonName; label: string; on: boolean; radio?: boolean; dim?: boolean; onPress: () => void }) {
+function Tile({ icon, label, on, radio, dim, order, onPress }: { icon: IonName; label: string; on: boolean; radio?: boolean; dim?: boolean; order?: number; onPress: () => void }) {
   const colors = useThemeColors();
   return (
     <Pressable
@@ -324,6 +316,11 @@ function Tile({ icon, label, on, radio, dim, onPress }: { icon: IonName; label: 
       <Text className={cn("shrink text-base", on ? "text-foreground" : "text-muted-foreground")} style={nepaliTextStyle(15)} numberOfLines={2}>
         {label}
       </Text>
+      {order ? (
+        <View className={CLS.order}>
+          <Text className="text-xs font-semibold text-primary-foreground">{String(order)}</Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -360,27 +357,13 @@ export function LockScreenCardSettings() {
     });
   const two = style.layout === "cities";
   const showCities = two || [...style.left, ...style.right].includes("city");
-  // A side of the island: tap to add or take off. Two fit on a side and three in all, each side keeps one, and a
-  // pick from the other side moves over.
-  const other = (k: "left" | "right") => (k === "left" ? "right" : "left");
-  const canAdd = (k: "left" | "right", id: IslandItem) => {
-    const theirs = style[other(k)].filter((x) => x !== id);
-    return theirs.length > 0 && style[k].length < ISLAND_SIDE_MAX && style[k].length + 1 + theirs.length <= ISLAND_MAX;
+  // The island's picks in order (the first in `left`, the rest in `right`): a tap adds one at the end, up to three,
+  // or takes it off; one always stays.
+  const picks = [...style.left, ...style.right];
+  const togglePick = (id: IslandItem) => {
+    const next = picks.includes(id) ? (picks.length > 1 ? picks.filter((x) => x !== id) : picks) : picks.length < ISLAND_MAX ? [...picks, id] : picks;
+    if (next !== picks) islandPick({ left: next.slice(0, 1), right: next.slice(1) });
   };
-  const toggleSide = (k: "left" | "right", id: IslandItem) => {
-    const mine = style[k];
-    if (mine.includes(id)) {
-      if (mine.length > 1) islandPick({ [k]: mine.filter((x) => x !== id) });
-    } else if (canAdd(k, id)) islandPick({ [k]: [...mine, id], [other(k)]: style[other(k)].filter((x) => x !== id) });
-  };
-  const sideTiles = (k: "left" | "right") => (
-    <View className={CLS.tiles}>
-      {ISLAND_ITEMS.map((id) => {
-        const on = style[k].includes(id);
-        return <Tile key={id} icon={ISLAND_ICONS[id]} label={t(`ui.settings.island_${id}`)} on={on} dim={!on && !canAdd(k, id)} onPress={() => toggleSide(k, id)} />;
-      })}
-    </View>
-  );
   return (
     <View className={cn("min-h-0 w-full flex-1", accountClasses.column)}>
       <PhonePreview look={look} mode={mode} />
@@ -483,10 +466,15 @@ export function LockScreenCardSettings() {
         </Section>
 
         <Section title={t("ui.settings.island")} onLayout={(e) => setIslandY(e.nativeEvent.layout.y)}>
-          <Row title={t("ui.settings.island_left")}>{sideTiles("left")}</Row>
-          <Line />
-          <Row title={t("ui.settings.island_right")}>
-            {sideTiles("right")}
+          <Row title={t("ui.settings.island_picks")}>
+            <View className={CLS.tiles}>
+              {ISLAND_ITEMS.map((id) => {
+                const at = picks.indexOf(id);
+                return (
+                  <Tile key={id} icon={ISLAND_ICONS[id]} label={t(`ui.settings.island_${id}`)} on={at >= 0} order={at >= 0 ? at + 1 : undefined} dim={at < 0 && picks.length >= ISLAND_MAX} onPress={() => togglePick(id)} />
+                );
+              })}
+            </View>
             <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
               {t("ui.settings.island_note")}
             </Text>

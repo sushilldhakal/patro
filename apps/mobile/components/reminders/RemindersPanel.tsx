@@ -331,6 +331,7 @@ export function RemindersPanel({ window: windowKey }: { window?: string }) {
           active={sheetOpen}
           online={online}
           initialKey={initialKey}
+          onClose={() => setSheetOpen(false)}
           onCreated={async () => {
             setSheetOpen(false);
             await afterRemindersChanged(l, true);

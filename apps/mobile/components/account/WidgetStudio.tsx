@@ -12,6 +12,8 @@ import { refreshWidgets } from "@/lib/notifications/sync";
 import { shapeFor } from "@/lib/widgets/widget-content";
 import { useWidgetStyle } from "@/lib/widgets/widget-style";
 import { useTodayPreview } from "@/lib/widgets/today-widget";
+import { useDailyVerse } from "@/lib/widgets/daily-verse";
+import { todayIn } from "@vedic-patro/domain/calendar/event-time";
 
 // The gallery shows the widgets a little smaller, a large one at half size so a shelf stays short.
 const SCALE = { small: 0.78, medium: 0.78, large: 0.5 } as const; // design-ok
@@ -23,12 +25,18 @@ const CLS = {
 export const FACE_TITLE: Record<FaceKind, string> = {
   today: "ui.settings.studio_today",
   lock: "ui.settings.widgets_lock",
+  verse: "ui.settings.studio_verse",
+  clock: "ui.settings.studio_clock",
+  weather: "ui.settings.studio_weather",
   panchanga: "ui.settings.studio_panchanga",
   month: "ui.settings.studio_month",
   agenda: "ui.settings.studio_agenda",
 };
-/** The Today widget's content picks also shape its Lock Screen widgets (one widget, all its sizes). */
-export const contentOf = (kind: FaceKind) => (kind === "lock" ? "today" : kind);
+/** The Today widget's content picks also shape its Lock Screen widgets (one widget, all its sizes) and the verse's. */
+export const contentOf = (kind: FaceKind) => (kind === "lock" || kind === "verse" ? "today" : kind);
+/** Lock Screen widgets, and the clock (Android widgets cannot tick), are iOS only. */
+const IOS_ONLY = new Set<FaceKind>(["lock", "verse", "clock"]);
+const lockLike = (kind: FaceKind) => kind === "lock" || kind === "verse";
 
 /** A shelf of the studio: a widget's name, then its sizes side by side. */
 function Shelf({ title, children }: { title: string; children: ReactNode }) {
@@ -70,14 +78,17 @@ export function WidgetStudio() {
   useEffect(() => {
     if (!today) void refreshWidgets(lang === "en" ? "en" : "ne", { preview: true }).catch(() => {});
   }, [today, lang]);
+  // The Daily verse shelf draws today's verse of the picked document (the Gita until one is picked).
+  const day = todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const verse = useDailyVerse(Platform.OS === "ios" ? (style.verseDoc ?? "bhagavad-gita") : null, style.verseFrom || day, day, style.verseText, lang === "en" ? "en" : "ne");
   const open = (kind: FaceKind, size: FaceSize) => router.push({ pathname: "/account/widget-editor", params: { kind, size } });
   return (
     <View className={cn("w-full gap-8 pb-8", accountClasses.column)}>
       <Text className="text-base text-muted-foreground" style={nepaliTextStyle(15)}>
         {t("ui.settings.studio_body")}
       </Text>
-      {FACE_KINDS.filter((kind) => kind !== "lock" || Platform.OS === "ios").map((kind) => {
-        const p = today ? shapeFor(contentOf(kind), today, style) : null;
+      {FACE_KINDS.filter((kind) => !IOS_ONLY.has(kind) || Platform.OS === "ios").map((kind) => {
+        const p = today ? { ...shapeFor(contentOf(kind), today, style), verse: verse ?? today.verse } : null;
         return (
           <Shelf key={kind} title={t(FACE_TITLE[kind])}>
             {FACE_SIZES[kind].map((size, i) => (
@@ -85,15 +96,15 @@ export function WidgetStudio() {
                 key={size}
                 label={t(`ui.settings.size_${size}`)}
                 a11y={`${t(FACE_TITLE[kind])}, ${t(`ui.settings.size_${size}`)}`}
-                marks={kind === "lock" ? "lock" : "home"}
+                marks={lockLike(kind) ? "lock" : "home"}
                 mark={i}
                 onPress={() => open(kind, size)}
               >
-                {kind === "lock" ? (
-                  <LockFace p={p} lock={style.lock} family={size as "circular" | "rectangular" | "inline"} />
+                {lockLike(kind) ? (
+                  <LockFace p={p} lock={kind === "verse" ? "verse" : style.lock} family={size as "circular" | "rectangular" | "inline"} om={kind === "verse"} />
                 ) : (
                   <Scaled {...boxOf(size as "small" | "medium" | "large")} s={SCALE[size as "small" | "medium" | "large"]}>
-                    <WidgetFace kind={kind} size={size} p={p} home={style.home} lock={style.lock} />
+                    <WidgetFace kind={kind} size={size} p={p} home={style.home} lock={style.lock} look={lockLike(kind) ? undefined : style.looks[contentOf(kind)]} />
                   </Scaled>
                 )}
               </Card>

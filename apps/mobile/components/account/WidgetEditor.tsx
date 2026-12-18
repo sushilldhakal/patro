@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { todayIn } from "@vedic-patro/domain/calendar/event-time";
 import { useDocumentLibraryOptions } from "@vedic-patro/features/documents";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
@@ -24,7 +24,7 @@ import { SHOW_KEY, shapeFor, WIDGET_SHOW } from "@/lib/widgets/widget-content";
 import type { WidgetStyle } from "@/lib/widgets/widget-style";
 import { useTodayPreview } from "@/lib/widgets/today-widget";
 import { useDailyVerse, VERSE_TEXTS } from "@/lib/widgets/daily-verse";
-import { HOME_STYLES, LOCK_STYLES } from "@/widgets/today-widget-props";
+import { BACKDROPS, HOME_STYLES, LOCK_STYLES, PAPERS, PLAIN_LOOK } from "@/widgets/today-widget-props";
 
 // The stage keeps the large widget's height, so the page does not jump between sizes.
 const STAGE = { height: LARGE + 32 }; // design-ok: a large widget and its margin
@@ -67,14 +67,17 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
   const content = contentOf(kind);
   // The verse style: today's verse of the picked document (in the draft), drawn in the preview.
   const day = todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone);
-  const versePick = kind === "lock" && style.lock === "verse";
-  const verse = useDailyVerse(versePick ? style.verseDoc : null, style.verseFrom || day, day, style.verseText, lang === "en" ? "en" : "ne");
+  const lockLike = kind === "lock" || kind === "verse";
+  const versePick = kind === "verse" || (kind === "lock" && style.lock === "verse");
+  const verse = useDailyVerse(versePick ? (style.verseDoc ?? "bhagavad-gita") : null, style.verseFrom || day, day, style.verseText, lang === "en" ? "en" : "ne");
   const p = today ? { ...shapeFor(content, today, style), verse: verse ?? undefined } : null;
   const shows: readonly string[] = WIDGET_SHOW[content];
   const showKey = SHOW_KEY[content];
   const shown: readonly string[] = style[showKey];
   const toggle = (id: string) => setDraft({ ...draft, [showKey]: shown.includes(id) ? shown.filter((x) => x !== id) : [...shown, id] });
-  const face = (s: FaceSize, home = style.home, lock = style.lock) => <WidgetFace kind={kind} size={s} p={p} home={home} lock={lock} />;
+  const look = style.looks[content] ?? PLAIN_LOOK;
+  const setLook = (next: Partial<typeof look>) => setDraft({ ...draft, looks: { ...style.looks, [content]: { ...look, ...next } } });
+  const face = (s: FaceSize, home = style.home, lock = style.lock) => <WidgetFace kind={kind} size={s} p={p} home={home} lock={lock} look={look} />;
   // The Home Screen widgets at their real size, a large one a little smaller where the screen is narrow.
   const fit = (s: HomeSize) => Math.min(1, (stageW - 16) / boxOf(s).w);
   const save = () => {
@@ -91,7 +94,7 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
     <View className={cn("w-full gap-6 pb-8", accountClasses.column)}>
       <View className={CLS.stage} style={STAGE} onLayout={(e) => setStageW(e.nativeEvent.layout.width)}>
         <LinearGradient colors={[...WALL]} style={StyleSheet.absoluteFill} />
-        {stageW === 0 ? null : kind === "lock" ? (
+        {stageW === 0 ? null : lockLike ? (
           face(at)
         ) : (
           <Scaled {...boxOf(at as HomeSize)} s={fit(at as HomeSize)}>
@@ -105,7 +108,7 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
           {t("ui.settings.editor_size_note")}
         </Text>
       </Block>
-      {kind === "lock" ? null : (
+      {lockLike ? null : (
         <Block title={t("ui.settings.editor_content")}>
           <View className="flex-row flex-wrap gap-2">
             {shows.map((id) => (
@@ -114,13 +117,22 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
           </View>
         </Block>
       )}
+      {lockLike ? null : (
+        <Block title={t("ui.settings.editor_paper")}>
+          <Segmented value={look.paper} options={PAPERS.map((id) => ({ id, label: t(`ui.settings.paper_${id}`) }))} onChange={(paper) => setLook({ paper })} />
+          {/* Android's launcher draws its own widget frame: only iOS takes the wallpaper or glass behind. */}
+          {Platform.OS === "ios" ? (
+            <Segmented value={look.backdrop} options={BACKDROPS.map((id) => ({ id, label: t(`ui.settings.backdrop_${id}`) }))} onChange={(backdrop) => setLook({ backdrop })} />
+          ) : null}
+        </Block>
+      )}
       {looks.length ? (
         <Block title={t("ui.settings.editor_look")}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4" contentContainerClassName="items-start gap-3 px-4">
             {looks.map((l) => (
               <Pressable key={l.id} onPress={l.pick} accessibilityRole="radio" accessibilityState={{ selected: l.on }} accessibilityLabel={l.label} className="items-center gap-2">
                 <View className="rounded-3xl p-1" style={{ borderWidth: 2, borderColor: l.on ? colors.secondary : "transparent" }}>
-                  {kind === "lock" ? (
+                  {lockLike ? (
                     <Scaled w={LOCK_LOOK.w} h={at === "inline" ? LOCK_LOOK.inline : LOCK_LOOK.h} s={LOOK_SCALE}>
                       {l.face}
                     </Scaled>

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
 import { tFor } from "@vedic-patro/i18n/runtime";
-import { HOME_STYLES, LOCK_STYLES, type HomeStyle, type LockStyle } from "@/widgets/today-widget-props";
+import { BACKDROPS, HOME_STYLES, LOCK_STYLES, PAPERS, type Backdrop, type HomeStyle, type LockStyle, type Paper } from "@/widgets/today-widget-props";
 import {
   CARD_LAYOUTS,
   CARD_LOOKS,
@@ -11,7 +11,6 @@ import {
   CARD_WHEN,
   ISLAND_ITEMS,
   ISLAND_MAX,
-  ISLAND_SIDE_MAX,
   WATCH_WEATHER,
   type CardPlace,
   type CardLayout,
@@ -22,16 +21,18 @@ import {
   type IslandItem,
   type WatchWeather,
 } from "@/widgets/panchanga-card-props";
-import { WIDGET_SHOW, type WidgetShow } from "@/lib/widgets/widget-content";
+import { WIDGET_SHOW, type WidgetKind, type WidgetShow } from "@/lib/widgets/widget-content";
 import { VERSE_TEXTS, type VerseText } from "@/lib/widgets/daily-verse";
 
 /**
  * The widgets' look, picked in Preferences → Appearance → Widgets. Sent with each widget snapshot. `card`: the
  * Panchanga card under the Lock Screen clock (iOS Live Activity), or off, with its text size, layout, parts and
- * when it is up; `left`/`right`: what its Dynamic Island shows each side of the camera; `city`/`city2`: the cities'
+ * when it is up; `left`/`right`: the Dynamic Island's picks in order (the first in `left`, the second and third in
+ * `right`; see ISLAND_MAX); `city`/`city2`: the cities'
  * clocks, picked from the reader's saved places (null: see cardPlaces); `todayShow`…: what each Home Screen widget
  * shows, picked in Widget Studio; `verseDoc`: the document whose verses the Lock Screen's verse style shows, one a
- * day in order from its first on `verseFrom` (ISO date), as the verse or its meaning (`verseText`).
+ * day in order from its first on `verseFrom` (ISO date), as the verse or its meaning (`verseText`); `looks`: each
+ * Home Screen widget's paper and backdrop (missing: auto, paper).
  */
 export type WidgetStyle = {
   lock: LockStyle;
@@ -50,10 +51,14 @@ export type WidgetStyle = {
   monthShow: WidgetShow<"month">[];
   agendaShow: WidgetShow<"agenda">[];
   panchangaShow: WidgetShow<"panchanga">[];
+  weatherShow: WidgetShow<"weather">[];
+  clockShow: WidgetShow<"clock">[];
   verseDoc: string | null;
   verseFrom: string;
   verseText: VerseText;
+  looks: Partial<Record<WidgetKind, WidgetLook>>;
 };
+export type WidgetLook = { paper: Paper; backdrop: Backdrop };
 
 const KEY = "widgetStyle";
 const DEFAULT_PARTS: CardPart[] = ["tithi", "limbs", "daylight", "festival"];
@@ -74,17 +79,17 @@ let current: WidgetStyle = {
   monthShow: [...WIDGET_SHOW.month],
   agendaShow: [...WIDGET_SHOW.agenda],
   panchangaShow: [...WIDGET_SHOW.panchanga],
+  weatherShow: [...WIDGET_SHOW.weather],
+  clockShow: [...WIDGET_SHOW.clock],
   verseDoc: null,
   verseFrom: "",
   verseText: "meaning",
+  looks: {},
 };
 const oneOf = <T>(list: readonly T[], v: unknown, fallback: T): T => ((list as readonly unknown[]).includes(v) ? (v as T) : fallback);
 const someOf = <T>(list: readonly T[], v: unknown, fallback: T[]): T[] => (Array.isArray(v) ? list.filter((x) => v.includes(x)) : fallback);
-/** A side of the Dynamic Island as stored: known picks in the reader's order, none twice, at most two. */
-const sideOf = (v: unknown, fallback: IslandItem[]): IslandItem[] => {
-  const picks = Array.isArray(v) ? [...new Set(v)].filter((x): x is IslandItem => (ISLAND_ITEMS as readonly unknown[]).includes(x)) : [];
-  return (picks.length ? picks : fallback).slice(0, ISLAND_SIDE_MAX);
-};
+/** Dynamic Island picks as stored: known ones in the reader's order, none twice. */
+const picksOf = (v: unknown): IslandItem[] => (Array.isArray(v) ? [...new Set(v)].filter((x): x is IslandItem => (ISLAND_ITEMS as readonly unknown[]).includes(x)) : []);
 const placeOf = (v: unknown): CardPlace | null => {
   const p = v as Partial<CardPlace> | null;
   return p && typeof p === "object" && typeof p.label === "string" && typeof p.tz === "string" ? { label: p.label, tz: p.tz } : null;
@@ -112,8 +117,9 @@ export function loadWidgetStyle(): Promise<WidgetStyle> {
       const v = raw ? (JSON.parse(raw) as Partial<WidgetStyle>) : {};
       // Before the two sides: one picture (left) and one value (right).
       const old = v as { picture?: unknown; island?: unknown };
-      const left = sideOf(v.left, [old.picture === "sky" ? "sky" : "moon"]);
-      const right = sideOf(v.right, [old.island === "moon" ? "lit" : oneOf(["date", "city", "temp", "lagna"] as const, old.island, "date")]).filter((x) => !left.includes(x));
+      // The island's picks in order: `left` holds the first, `right` the second and third.
+      const stored = picksOf([...picksOf(v.left), ...picksOf(v.right)]);
+      const picks = (stored.length ? stored : [old.picture === "sky" ? ("sky" as const) : ("moon" as const), old.island === "moon" ? ("lit" as const) : oneOf(["date", "city", "temp", "lagna"] as const, old.island, "date")]).slice(0, ISLAND_MAX);
       current = {
         lock: (LOCK_STYLES as readonly unknown[]).includes(v.lock) ? v.lock! : "date",
         home: (HOME_STYLES as readonly unknown[]).includes(v.home) ? v.home! : "classic",
@@ -123,17 +129,25 @@ export function loadWidgetStyle(): Promise<WidgetStyle> {
         parts: someOf(CARD_PARTS, v.parts, DEFAULT_PARTS),
         when: oneOf(CARD_WHEN, v.when, "always"),
         watch: someOf(WATCH_WEATHER, v.watch, ["rain"]),
-        left,
-        right: (right.length ? right : left.includes("date") ? ["lagna" as const] : ["date" as const]).slice(0, ISLAND_MAX - left.length),
+        left: picks.slice(0, 1),
+        right: picks.slice(1),
         city: placeOf(v.city),
         city2: placeOf(v.city2),
         todayShow: someOf(WIDGET_SHOW.today, v.todayShow, [...WIDGET_SHOW.today]),
         monthShow: someOf(WIDGET_SHOW.month, v.monthShow, [...WIDGET_SHOW.month]),
         agendaShow: someOf(WIDGET_SHOW.agenda, v.agendaShow, [...WIDGET_SHOW.agenda]),
         panchangaShow: someOf(WIDGET_SHOW.panchanga, v.panchangaShow, [...WIDGET_SHOW.panchanga]),
+        weatherShow: someOf(WIDGET_SHOW.weather, v.weatherShow, [...WIDGET_SHOW.weather]),
+        clockShow: someOf(WIDGET_SHOW.clock, v.clockShow, [...WIDGET_SHOW.clock]),
         verseDoc: typeof v.verseDoc === "string" && v.verseDoc ? v.verseDoc : null,
         verseFrom: typeof v.verseFrom === "string" ? v.verseFrom : "",
         verseText: oneOf(VERSE_TEXTS, v.verseText, "meaning"),
+        looks: Object.fromEntries(
+          (Object.keys(WIDGET_SHOW) as WidgetKind[]).flatMap((k) => {
+            const l = v.looks?.[k];
+            return l ? [[k, { paper: oneOf(PAPERS, l.paper, "auto"), backdrop: oneOf(BACKDROPS, l.backdrop, "paper") }]] : [];
+          }),
+        ),
       };
       listeners.forEach((fn) => fn());
       return current;

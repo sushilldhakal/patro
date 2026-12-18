@@ -28,9 +28,8 @@ type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
  * today's phase on a tile where the cover would be, the BS date (or two cities' clocks), the tithi and the weekday
  * beside it, the daylight bar where the song's progress would be, then the rows the reader picked (the nakshatra,
  * yoga and karana, the next festival, the weather, their next entry and task). The card is frosted over the
- * wallpaper (a see-through tint) and stays inside iOS's 160 pt. In the Dynamic Island: small, what the reader picked
- * each side of the camera, kept narrow so the island stays small; held, the same player layout in black. Runs in the
- * widget extension's JS runtime.
+ * wallpaper (a see-through tint) and stays inside iOS's 160 pt. In the Dynamic Island: the reader's picks, one, two
+ * or three by the room iOS gives (see below). Runs in the widget extension's JS runtime.
  */
 const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityEnvironment) => {
   "widget";
@@ -146,67 +145,53 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
     </VStack>
   );
 
-  // The Dynamic Island. Its width follows the wider side, so each side stays narrow: pictures in a row, and two
-  // texts on one side stand one over the other in small type. Props from before the sides: the picture on the
-  // left, the date (or the old value) on the right.
+  // The Dynamic Island, by the room iOS gives it: the reader's first pick alone when another app shares the island,
+  // the first and second either side of the camera, all three large (each over its name) when the island is held,
+  // with the date, tithi, daylight bar and the limbs under them. Props from before the picks: the picture, then the date.
   const gold = "#F4D58D"; // design-ok: the island is always black
   const soft = "#B9BDD6"; // design-ok
   const white = "#FFFFFF"; // design-ok
-  const left = props.islandLeft ?? [{ k: "moon" as const, sym: picture }];
-  const right = props.islandRight ?? [{ k: "date" as const, text: props.islandText || bsDate }];
-  const word = (b: IslandBit, size: number) =>
-    b.from ? (
+  const picks: IslandBit[] = [...(props.islandLeft ?? [{ k: "moon" as const, sym: picture }]), ...(props.islandRight ?? [{ k: "date" as const, text: props.islandText || bsDate }])].slice(0, 3);
+  // One pick at a size: a picture, a symbol and text, or a city's clock.
+  const one = (b: IslandBit | undefined, size: number) =>
+    !b ? null : b.from ? (
       clockFrom(b.from, Boolean(b.wide), size, white)
+    ) : !b.text ? (
+      <Image systemName={(b.sym || moon) as Sym} size={size + 3} color={gold} />
     ) : (
-      <HStack spacing={2}>
+      <HStack spacing={3}>
         {b.sym ? <Image systemName={b.sym as Sym} size={size - 2} color={gold} /> : null}
-        <T s={b.text ?? ""} size={size} weight="semibold" color={white} />
+        <T s={b.text} size={size} weight="semibold" color={white} />
       </HStack>
     );
-  const side = (bits: IslandBit[], edge: "leading" | "trailing") => {
-    const pics = bits.filter((b) => !b.from && !b.text).map((b) => <Image systemName={(b.sym || moon) as Sym} size={17} color={gold} />);
-    const words = bits.filter((b) => b.from || b.text);
-    const size = words.length > 1 ? 11 : 14;
-    const text = words.length ? (
-      <VStack alignment={edge} spacing={0} modifiers={[frame({ maxWidth: 62, alignment: edge })]}>
-        {words.map((b) => word(b, size))}
+  // Held: a pick over its name, centred in a third of the island.
+  const big = (b: IslandBit | undefined) =>
+    b ? (
+      <VStack spacing={2} modifiers={[frame({ maxWidth: 1000 })]}>
+        {one(b, 19)}
+        {b.label ? <T s={b.label} size={11} color={soft} /> : null}
       </VStack>
     ) : null;
-    return <HStack spacing={5}>{edge === "leading" ? [...pics, text] : [text, ...pics]}</HStack>;
-  };
-  // Held: what the reader put on the sides beyond the picture and the date, at the top right. Below the bar one line
-  // for the nakshatra, yoga and karana and one for the festival and the lagna, inside iOS's height.
-  const extra = [...left, ...right].filter((b) => b.k !== "moon" && b.k !== "sky" && b.k !== "date").slice(0, 2);
 
   return {
     banner,
-    compactLeading: side(left, "leading"),
-    compactTrailing: side(right, "trailing"),
-    minimal: <Image systemName={picture} size={16} color={gold} />,
-    expandedLeading: <VStack modifiers={[padding({ leading: 4, top: 4 })]}>{cover(56, "#232A55", gold)}</VStack>,
-    expandedCenter: (
-      <VStack alignment="leading" spacing={1} modifiers={[frame({ maxWidth: 1000, alignment: "leading" }), padding({ leading: 4, top: 6 })]}>
-        <T s={`${bsDate} · ${props.weekday}`} size={16} weight="bold" color={white} />
-        <T s={props.tithiFull} size={14} weight="semibold" color={gold} />
-        <T s={[props.tithiUntil, props.adDate].filter(Boolean).join(" · ")} size={12} color={soft} />
-      </VStack>
-    ),
-    expandedTrailing: (
-      <VStack alignment="trailing" spacing={2} modifiers={[padding({ trailing: 4, top: 6 })]}>
-        {extra.length ? extra.map((b) => word(b, 13)) : <Image systemName={props.dayNight ? "moon.stars.fill" : "sun.max.fill"} size={18} color={soft} />}
-      </VStack>
-    ),
+    compactLeading: <HStack modifiers={[padding({ leading: 2 })]}>{one(picks[0], 15)}</HStack>,
+    compactTrailing: <HStack modifiers={[padding({ trailing: 2 })]}>{one(picks[1], 15)}</HStack>,
+    minimal: one(picks[0], 12) ?? <Image systemName={picture} size={16} color={gold} />,
+    expandedLeading: <VStack modifiers={[padding({ leading: 6, top: 6 })]}>{big(picks[0])}</VStack>,
+    expandedCenter: <VStack modifiers={[padding({ top: 6 })]}>{big(picks[1])}</VStack>,
+    expandedTrailing: <VStack modifiers={[padding({ trailing: 6, top: 6 })]}>{big(picks[2])}</VStack>,
     expandedBottom: (
-      <VStack alignment="leading" spacing={5} modifiers={[frame({ maxWidth: 1000, alignment: "leading" }), padding({ horizontal: 4, top: 4 })]}>
+      <VStack alignment="leading" spacing={5} modifiers={[frame({ maxWidth: 1000, alignment: "leading" }), padding({ horizontal: 6, top: 6 })]}>
+        <HStack spacing={6}>
+          <T s={`${bsDate} · ${props.weekday}`} size={14} weight="bold" color={white} />
+          <T s={props.tithiFull} size={14} weight="semibold" color={gold} />
+          <Spacer />
+          <T s={props.tithiUntil} size={12} color={soft} />
+        </HStack>
         {hasDay ? dayBar(gold, soft) : null}
         {item("star.fill", props.angas ?? props.limbs, gold, soft)}
-        {props.festival || props.islandDetail ? (
-          <HStack spacing={10}>
-            {item("sparkles", props.festival, gold, soft)}
-            <Spacer />
-            {props.islandDetail ? <T s={props.islandDetail} size={12} color={soft} /> : null}
-          </HStack>
-        ) : null}
+        {props.festival ? item("sparkles", props.festival, gold, soft) : null}
       </VStack>
     ),
   };

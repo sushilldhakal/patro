@@ -984,6 +984,9 @@ export function abhijitFromCalendarDay(day: CalendarDay): AbhijitMuhurtaInfo | n
  * {@link getMuhurtaRows} this returns machine-parseable times, not display
  * strings.
  */
+/** "2026-12-19T05:53:12+11:00" → "2026-12-19"; a bare time ("02:11:35") has no date. */
+const localDateOf = (t: string | undefined) => (t && /^\d{4}-\d{2}-\d{2}T/.test(t) ? t.slice(0, 10) : undefined);
+
 export function getInauspiciousWindows(p: PanchangaDay): InauspiciousWindow[] {
   const detail = getPanchangaDetail(p);
   const m = (detail?.muhurta ?? p.muhurta) as MuhurtaDetail | undefined;
@@ -1004,9 +1007,11 @@ export function getInauspiciousWindows(p: PanchangaDay): InauspiciousWindow[] {
         if (!seg.start_local_time_short) continue;
         if (seg.until_full_night && !seg.end_local_time_short) {
           // Runs to next sunrise — no explicit end time.
-          out.push({ key, nameNe: ne, nameEn: en, start: seg.start_local_time_short, end: "", tillFullNight: true });
+          out.push({ key, nameNe: ne, nameEn: en, start: seg.start_local_time_short,
+          startDate: localDateOf(seg.start_local_time), end: "", tillFullNight: true });
         } else if (seg.end_local_time_short) {
-          out.push({ key, nameNe: ne, nameEn: en, start: seg.start_local_time_short, end: seg.end_local_time_short });
+          out.push({ key, nameNe: ne, nameEn: en, start: seg.start_local_time_short,
+          startDate: localDateOf(seg.start_local_time), end: seg.end_local_time_short });
         }
       }
     }
@@ -1053,6 +1058,7 @@ export function getAuspiciousWindows(p: PanchangaDay): AuspiciousWindow[] {
           nameNe: ne,
           nameEn: en,
           start: seg.start_local_time_short,
+          startDate: localDateOf(seg.start_local_time),
           end: "",
           tillFullNight: true,
         });
@@ -1062,6 +1068,7 @@ export function getAuspiciousWindows(p: PanchangaDay): AuspiciousWindow[] {
           nameNe: ne,
           nameEn: en,
           start: seg.start_local_time_short,
+          startDate: localDateOf(seg.start_local_time),
           end: seg.end_local_time_short,
         });
       }

@@ -7,8 +7,10 @@ import {
   fetchPatroMonth,
   type Holiday,
   type LocationParams,
+  type PanchangaDay,
   type PatroDay,
 } from "@vedic-patro/api-client";
+import { getSunrise, getSunset } from "@vedic-patro/read-models/panchanga/panchanga-format";
 import {
   AD_MONTHS_SHORT,
   AD_MONTHS_SHORT_NE,
@@ -26,12 +28,13 @@ import { tFor } from "@vedic-patro/i18n/runtime";
 import { requireOptionalNativeModule } from "expo";
 import { occurrences } from "@/lib/events/alerts";
 import type { CalendarEvent } from "@/lib/events/api";
-import { isoToZoned, shiftDate, todayIn } from "@vedic-patro/domain/calendar/event-time";
+import { isoToZoned, shiftDate, todayIn, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
 import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem, WidgetVerse } from "@/widgets/today-widget-props";
 import { dailyVerses } from "@/lib/widgets/daily-verse";
-import { loadWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
+import { loadWidgetStyle, setWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
 import { shapeFor, type WidgetKind } from "@/lib/widgets/widget-content";
 import { loadActivity, pushCard, type CardAgendaItem, type CardDay } from "@/lib/widgets/panchanga-card";
+import { forecastFor, widgetWeather, type Forecast } from "@/lib/widgets/forecast";
 
 type Entry = { date: Date; props: TodayWidgetProps };
 type Widget = { updateSnapshot(props: TodayWidgetProps): void; updateTimeline?(entries: Entry[]): void };
@@ -42,9 +45,19 @@ const widgets: Record<string, Widget | null | undefined> = {};
  * throw in builds made before the widget was added (app updates reach those too). A build that does
  * not list a widget kind simply never draws it; registering its layout there is harmless.
  */
-type WidgetName = "TodayWidget" | "MonthWidget" | "AgendaWidget" | "PanchangaWidget";
-/** Each widget and the picks (Widget Studio) its content follows. */
-const KIND_OF: Record<WidgetName, WidgetKind> = { TodayWidget: "today", MonthWidget: "month", AgendaWidget: "agenda", PanchangaWidget: "panchanga" };
+type WidgetName = "TodayWidget" | "MonthWidget" | "AgendaWidget" | "PanchangaWidget" | "WeatherWidget" | "ClockWidget" | "VerseWidget";
+/** Each widget and the picks (Widget Studio) its content follows; the verse widget reads the Today picks' props. */
+const KIND_OF: Record<WidgetName, WidgetKind> = {
+  TodayWidget: "today",
+  MonthWidget: "month",
+  AgendaWidget: "agenda",
+  PanchangaWidget: "panchanga",
+  WeatherWidget: "weather",
+  ClockWidget: "clock",
+  VerseWidget: "today",
+};
+/** Widgets that get an entry every hour (the clock's mark, the Sun's place, that hour's weather). */
+const HOURLY = new Set<WidgetName>(["WeatherWidget", "ClockWidget"]);
 const NAMES = Object.keys(KIND_OF) as WidgetName[];
 function load(name: WidgetName): Widget | null {
   if (widgets[name] !== undefined) return widgets[name]!;
@@ -59,7 +72,13 @@ function load(name: WidgetName): Widget | null {
           ? require("../../widgets/MonthWidget")
           : name === "AgendaWidget"
             ? require("../../widgets/AgendaWidget")
-            : require("../../widgets/PanchangaWidget");
+            : name === "PanchangaWidget"
+              ? require("../../widgets/PanchangaWidget")
+              : name === "WeatherWidget"
+                ? require("../../widgets/WeatherWidget")
+                : name === "ClockWidget"
+                  ? require("../../widgets/ClockWidget")
+                  : require("../../widgets/VerseWidget");
     /* eslint-enable @typescript-eslint/no-require-imports */
     widgets[name] = (mod as { default: Widget }).default;
   } catch {
@@ -123,7 +142,12 @@ type PanchangaRow = {
   ritu?: string | null;
   ritu_ne?: string | null;
   lagna_spans?: CardDay["lagna"];
+  /** Sunrise and sunset at the reader's place (the month calendar's are Kathmandu's). */
+  rise?: string;
+  set?: string;
 };
+/** A located `/panchanga/{date}` day as the widgets keep it, with its sunrise and sunset read out. */
+const asRow = (p: PanchangaDay): PanchangaRow => ({ ...(p as PanchangaRow), rise: getSunrise(p), set: getSunset(p) });
 
 const TITHI_ORDER = ["prati", "dwi", "tri", "chatur", "panch", "shash", "sapt", "asht", "nav", "dash", "ekad", "dwad", "trayo", "chaturd"];
 /** 1–30 from the tithi's English name and the paksha (शुक्ल 1–15, कृष्ण 16–30); null if unknown. */
@@ -174,7 +198,7 @@ async function gather(timezone: string, location: LocationParams | undefined): P
   dates.forEach((d, i) => {
     const row = day[i];
     if (!row) return;
-    panchanga[d] = row;
+    panchanga[d] = asRow(row);
     try {
       const all = buildDayTimePicks(row, d);
       for (const [kind, list] of [["shubh", all.shubh], ["ashubh", all.ashubh]] as const) {
@@ -224,7 +248,7 @@ function cardRow(iso: string, location: LocationParams | undefined): Promise<Pan
   if (hit) return hit;
   if (cardRows.size > 40) cardRows.clear();
   const row = fetchPanchanga(iso, "ad", location).then(
-    (r) => r as PanchangaRow,
+    (r) => asRow(r),
     () => {
       cardRows.delete(key);
       return null;
@@ -277,6 +301,7 @@ function propsFor(today: string, data: Built, lang: "ne" | "en", timezone: strin
     return en ? `${AD_MONTHS_SHORT[mo - 1]} ${d}, ${y}` : `${digits(d)} ${AD_MONTHS_SHORT_NE[mo - 1]}`;
   };
   const row = dayAt(data.months, today);
+  const sun = data.panchanga[today];
 
   // ── The month grid: whole weeks, Sunday first ──────────────────────────────
   const monthDays = data.months.filter((d) => bsFromCivilIso(d.ad_date ?? d.date ?? "").month === bs.month && bsFromCivilIso(d.ad_date ?? d.date ?? "").year === bs.year);
@@ -452,8 +477,8 @@ function propsFor(today: string, data: Built, lang: "ne" | "en", timezone: strin
     month: monthName(bs.month),
     year: digits(bs.year),
     adDate: adShort(today),
-    sunrise: row?.sunrise ? clock(row.sunrise) : "",
-    sunset: row?.sunset ? clock(row.sunset) : "",
+    sunrise: sun?.rise ? clock(sun.rise) : "",
+    sunset: sun?.set ? clock(sun.set) : "",
     monthTitle: `${monthName(bs.month)} ${digits(bs.year)}`,
     monthSub,
     heads: (en ? WEEKDAYS_SHORT.map((w) => w.slice(0, 2)) : WEEKDAYS_SHORT_NE.map(firstSyllable)) as string[],
@@ -485,6 +510,8 @@ export async function refreshTodayWidget(options: {
 }): Promise<void> {
   if (!NAMES.some((n) => load(n)) && !loadActivity() && !options.preview) return;
   const { lang, timezone, events, location } = options;
+  // The weather and clock widgets' forecast, fetched beside the rest.
+  const forecastP = options.preview || load("WeatherWidget") || load("ClockWidget") ? forecastFor(location) : Promise.resolve(null);
   const data = await gatherShared(timezone, location);
   const tomorrowIso = shiftDate(data.today, 1);
   // Local midnight in the place's zone, as an instant.
@@ -492,6 +519,19 @@ export async function refreshTodayWidget(options: {
   const midnight = new Date(Date.parse(`${tomorrowIso}T00:00:00Z`) + offset);
   const now = propsFor(data.today, data, lang, timezone, events, Date.now());
   const tomorrow = propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime());
+  const forecast = await forecastP;
+  const sunOf = (iso: string) => {
+    const r = data.panchanga[iso];
+    return r?.rise && r.set ? { rise: Date.parse(zonedToIso(iso, r.rise, timezone)), set: Date.parse(zonedToIso(iso, r.set, timezone)) } : null;
+  };
+  hourly = { forecast, zone: timezone, sun: new Map([data.today, tomorrowIso].map((iso) => [iso, sunOf(iso)])) };
+  // The Studio's previews of the weather and clock widgets draw from these.
+  const sunToday = hourly.sun.get(data.today);
+  now.weather = forecast ? (widgetWeather(forecast, Date.now(), timezone, lang) ?? undefined) : undefined;
+  now.sunAt = sunToday ? (Date.now() - sunToday.rise) / (sunToday.set - sunToday.rise) : undefined;
+  const [hNow = 0, mNow = 0] = isoToZoned(new Date().toISOString(), timezone).time.split(":").map(Number);
+  now.clockFrom = Date.now() - (Date.now() % 60_000) - ((hNow % 12 || 12) * 60 + mNow) * 60_000;
+  now.clockPart = dayPart(hNow, lang);
   last = { now, tomorrow, midnight, today: data.today, lang };
   previewListeners.forEach((fn) => fn());
   // The Lock Screen card: a week ahead, which the server sends at its times while the app is closed.
@@ -511,8 +551,7 @@ export async function refreshTodayWidget(options: {
       const row = rows[iso];
       if (i >= 3 && !row) break; // the days stay in a row
       const props = i === 0 ? now : i === 1 ? tomorrow : propsFor(iso, withRows, lang, timezone, events, midnight.getTime() + (i - 1) * 86_400_000);
-      const patro = dayAt(withRows.months, iso);
-      days.push({ iso, props, tithiEnd: row?.tithi?.end, lagna: row?.lagna_spans, nakshatra: chainOf(row?.nakshatra), yoga: chainOf(row?.yoga), karana: chainOf(row?.karana), rise: patro?.sunrise, set: patro?.sunset });
+      days.push({ iso, props, tithiEnd: row?.tithi?.end, lagna: row?.lagna_spans, nakshatra: chainOf(row?.nakshatra), yoga: chainOf(row?.yoga), karana: chainOf(row?.karana), rise: row?.rise, set: row?.set });
     }
     cardInput = { lang, timezone, location, days, agenda };
   };
@@ -531,6 +570,43 @@ export async function refreshTodayWidget(options: {
 }
 
 let last: { now: TodayWidgetProps; tomorrow: TodayWidgetProps; midnight: Date; today: string; lang: "ne" | "en" } | null = null;
+let hourly: { forecast: Forecast | null; zone: string; sun: Map<string, { rise: number; set: number } | null> } | null = null;
+
+/** The part of the day beside the clock: AM/PM in English, the Nepali day parts (morning to night) otherwise. */
+const dayPart = (h: number, lang: "ne" | "en") =>
+  lang === "en" ? (h < 12 ? "AM" : "PM") : tFor("ne", `widgets.part_${h >= 4 && h < 12 ? "morning" : h >= 12 && h < 16 ? "afternoon" : h >= 16 && h < 20 ? "evening" : "night"}`);
+
+/**
+ * An hourly widget's timeline from now: an entry at each local hour for 30 hours, each with that hour's clock mark
+ * (a timer from the 12-hour mark: 1:00 to 12:59, the seconds cut), the Sun's place and the weather then.
+ */
+function hourlyEntries(kind: WidgetKind, looks: Partial<TodayWidgetProps>, style: WidgetStyle): Entry[] {
+  if (!last || !hourly) return [];
+  const { zone, forecast, sun } = hourly;
+  const { lang, midnight } = last;
+  const t0 = Date.now();
+  const minute = Number(isoToZoned(new Date(t0).toISOString(), zone).time.slice(3, 5));
+  const next = t0 - (t0 % 60_000) - minute * 60_000 + 3_600_000;
+  const marks = [t0, ...Array.from({ length: 30 }, (_, k) => next + k * 3_600_000)];
+  return marks.map((t) => {
+    const local = isoToZoned(new Date(t).toISOString(), zone);
+    const [h = 0, m = 0] = local.time.split(":").map(Number);
+    const h12 = h % 12 || 12;
+    const s = sun.get(local.date);
+    const base = t >= midnight.getTime() ? last!.tomorrow : last!.now;
+    const props: TodayWidgetProps = {
+      ...base,
+      ...looks,
+      v: t0,
+      clockFrom: t - (t % 60_000) - (h12 * 60 + m) * 60_000,
+      clockWide: h12 >= 10,
+      clockPart: dayPart(h, lang),
+      sunAt: s ? (t - s.rise) / (s.set - s.rise) : undefined,
+      weather: forecast ? (widgetWeather(forecast, t, zone, lang) ?? undefined) : undefined,
+    };
+    return { date: new Date(t), props: shapeFor(kind, props, style) };
+  });
+}
 const previewListeners = new Set<() => void>();
 /** Today's widget content as last built, for the previews in Preferences; null before the first refresh. */
 export function useTodayPreview(): TodayWidgetProps | null {
@@ -570,10 +646,25 @@ async function push(style: WidgetStyle): Promise<void> {
   const looks = { lockStyle: style.lock, homeStyle: style.home };
   const { midnight } = last;
   // The Lock Screen's verse style: today's verse of the picked document, and tomorrow's for the midnight entry.
-  const verses = style.lock === "verse" && style.verseDoc ? await versesFor(style, last.today, last.lang) : [];
+  // The gallery's Daily verse widget works with no setup: the Gita from the day it first draws, kept so the order holds.
+  if (!style.verseDoc && load("VerseWidget")) {
+    setWidgetStyle({ verseDoc: "bhagavad-gita", verseFrom: last.today });
+    style = { ...style, verseDoc: "bhagavad-gita", verseFrom: last.today };
+  }
+  const verses = (style.lock === "verse" || load("VerseWidget")) && style.verseDoc ? await versesFor(style, last.today, last.lang) : [];
   for (const name of NAMES) {
     const w = load(name);
     if (!w) continue;
+    if (HOURLY.has(name)) {
+      const entries = hourlyEntries(KIND_OF[name], looks, style);
+      try {
+        if (entries[0]) w.updateSnapshot(entries[0].props);
+        if (Platform.OS === "ios" && w.updateTimeline && entries.length) w.updateTimeline(entries);
+      } catch {
+        /* no widget support (Expo Go, a build without this widget) */
+      }
+      continue;
+    }
     const now = shapeFor(KIND_OF[name], { ...last.now, v: Date.now(), ...looks, verse: verses[0] }, style);
     const tomorrow = shapeFor(KIND_OF[name], { ...last.tomorrow, ...looks, verse: verses[1] ?? verses[0] }, style);
     try {

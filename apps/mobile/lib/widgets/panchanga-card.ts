@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { AppState, Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
-import { authFetch, fetchWeatherForecast, type LocationParams } from "@vedic-patro/api-client";
+import { authFetch, type LocationParams } from "@vedic-patro/api-client";
 import { formatDigits } from "@vedic-patro/domain/calendar/bs-calendar";
 import { isoToZoned, shiftDate, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
-import { moonLitAt, parseUnits, WEATHER_UNITS_KEY, weatherKind, type WeatherKind } from "@vedic-patro/features/weather";
+import { moonLitAt, type WeatherKind } from "@vedic-patro/features/weather";
+import { forecastFor, WEATHER_SYMBOL } from "@/lib/widgets/forecast";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { installationId } from "@/lib/install-analytics";
-import { placesStorage } from "@/lib/places-sync";
 import { readStoredLocation } from "@/lib/use-panchanga-location";
 import { cardPlaces, type WidgetStyle } from "@/lib/widgets/widget-style";
 import { type CardLook, type IslandBit, type IslandItem, type PanchangaCardProps, type WatchWeather } from "@/widgets/panchanga-card-props";
@@ -139,40 +139,8 @@ function baseCard(p: TodayWidgetProps, look: CardLook): PanchangaCardProps {
   };
 }
 
-/** SF Symbols for a weather kind, by day and by night. */
-const WEATHER_SYMBOL: Record<WeatherKind, [string, string]> = {
-  clear: ["sun.max.fill", "moon.stars.fill"],
-  partly: ["cloud.sun.fill", "cloud.moon.fill"],
-  cloudy: ["cloud.fill", "cloud.fill"],
-  fog: ["cloud.fog.fill", "cloud.fog.fill"],
-  drizzle: ["cloud.drizzle.fill", "cloud.drizzle.fill"],
-  rain: ["cloud.rain.fill", "cloud.rain.fill"],
-  showers: ["cloud.sun.rain.fill", "cloud.moon.rain.fill"],
-  snow: ["cloud.snow.fill", "cloud.snow.fill"],
-  thunder: ["cloud.bolt.rain.fill", "cloud.bolt.rain.fill"],
-};
 /** The weather kinds each "watch for" choice covers. */
 const WATCH_KINDS: Record<WatchWeather, WeatherKind[]> = { rain: ["drizzle", "rain", "showers"], snow: ["snow"], storm: ["thunder"], fog: ["fog"] };
-
-type Hour = { at: number; c: number; kind: WeatherKind; date: string };
-type Forecast = { hours: Hour[]; days: Map<string, { max: number | null; min: number | null }>; place: string; fahrenheit: boolean };
-
-/** The hourly forecast for the reader's place, as instants. */
-async function forecastFor(location: LocationParams | undefined): Promise<Forecast | null> {
-  const res = await fetchWeatherForecast(location).catch(() => null);
-  const f = res?.forecast;
-  if (!f?.hourly) return null;
-  const raw = await Promise.resolve(placesStorage.read(WEATHER_UNITS_KEY)).catch(() => null);
-  const offset = (f.utc_offset_seconds ?? 0) * 1000;
-  const hours: Hour[] = [];
-  f.hourly.time.forEach((t, i) => {
-    const c = f.hourly?.temperature_2m[i];
-    if (c == null) return;
-    hours.push({ at: Date.parse(`${t}:00Z`) - offset, c, kind: weatherKind(f.hourly?.weather_code[i]), date: t.slice(0, 10) });
-  });
-  const days = new Map((f.daily?.time ?? []).map((d, i) => [d, { max: f.daily?.temperature_2m_max[i] ?? null, min: f.daily?.temperature_2m_min[i] ?? null }]));
-  return { hours, days, place: res?.location?.name ?? "", fahrenheit: raw ? parseUnits(raw).temp === "f" : false };
-}
 
 /** When each yoga (or karana) of `days` begins, from each day's chain; the first is in force from the first day's start. */
 function limbTimeline(days: CardDay[], key: "nakshatra" | "yoga" | "karana", lang: "ne" | "en", zone: string): { at: number; name: string }[] {
@@ -367,15 +335,20 @@ async function buildEntries(
     // The Dynamic Island: each side's picks in order; held, a line for the picked lagna, weather and city.
     const lagna = lastAt(lagnas, t);
     const lagnaName = lagna ? ((en ? lagna.name : (lagna.name_ne ?? lagna.name)) ?? "") : "";
-    const bit = (item: IslandItem): IslandBit | null => {
+    const pick = (item: IslandItem): IslandBit | null => {
       const k = item;
       if (k === "moon") return { k, sym: c.moonSymbol };
       if (k === "sky") return { k, sym: day ? "sun.max.fill" : c.moonSymbol };
       if (k === "date") return { k, text: `${c.month} ${c.day}` };
-      if (k === "city") return { k, ...clockOf(cityA.tz, t) };
+      if (k === "city") return { k, ...clockOf(cityA.tz, t), label: cityA.label };
       if (k === "temp") return hour ? { k, sym: WEATHER_SYMBOL[hour.kind][day ? 0 : 1], text: deg(hour.c) } : null;
       if (k === "lit") return { k, sym: c.moonSymbol, text: `${digits(Math.round(moonLitAt(t) * 100))}%` };
       return lagnaName ? { k, text: lagnaName } : null;
+    };
+    // Each pick with its name, shown under it when the island is held.
+    const bit = (item: IslandItem): IslandBit | null => {
+      const b = pick(item);
+      return b ? { label: tFor(lang, `ui.settings.island_${item}`), ...b } : null;
     };
     c.islandLeft = style.left.map(bit).filter((x): x is IslandBit => x != null);
     c.islandRight = style.right.map(bit).filter((x): x is IslandBit => x != null);
