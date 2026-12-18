@@ -10,7 +10,6 @@ import { accountClasses } from "@vedic-patro/design-tokens/classes/account-class
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { ListGroup, ListRow } from "@/components/account/AccountList";
-import { SupportGroup } from "@/components/account/SupportGroup";
 import { AppShell } from "@/components/AppShell";
 import { VedicPatroLoader } from "@/components/branding/VedicPatroLoader";
 import { Ionicons } from "@/components/icons/Ionicons";
@@ -28,7 +27,8 @@ import { appPath } from "@/lib/routes";
 /**
  * The profile page: who you are (opens My profile, where the details, Face ID and deleting the account
  * live) or the way in, then short groups of rows, each with a tinted round icon and a line saying what it
- * holds — General (saved places, notifications, preferences), calendar and profiles, data — About as a sheet.
+ * holds — General (saved places, notifications, preferences), data — About as a sheet. Kundali profiles, rate,
+ * feedback and share live in the side menu (MenuPreferences).
  */
 export default function AccountScreen() {
   const { t, lang, digits } = useLocale();
@@ -137,21 +137,6 @@ export default function AccountScreen() {
             onPress={go("/account/preferences")}
           />
         </ListGroup>
-
-        {signedIn ? (
-          <ListGroup>
-            <ListRow
-              icon="people"
-              tint="indigo"
-              title={copy.profilesTitle}
-              value={page.profiles.length > 0 ? digits(page.profiles.length) : undefined}
-              onPress={go("/account/profiles")}
-            />
-          </ListGroup>
-        ) : null}
-
-        {/* Rate, feedback and share live here and in the side menu. */}
-        <SupportGroup />
 
         <ListGroup>
           <ListRow
