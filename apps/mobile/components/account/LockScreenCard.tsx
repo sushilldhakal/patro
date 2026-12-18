@@ -1,6 +1,7 @@
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 // The card and the island are pictures of iOS's own views, so they draw in the system font at the card's sizes.
-import { Pressable, ScrollView, Text as SystemText, View, type LayoutChangeEvent } from "react-native";
+import { Platform, Pressable, ScrollView, Text as SystemText, View, type LayoutChangeEvent } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { withAlpha } from "@vedic-patro/design-tokens";
@@ -337,6 +338,10 @@ export function LockScreenCardSettings() {
   const [look, setLook] = useState<CardLook>(style.card === "off" ? "night" : style.card);
   const [mode, setMode] = useState<"lock" | "island">("lock");
   const [islandY, setIslandY] = useState(Infinity);
+  // Only iPhones with a Dynamic Island have a status bar this deep (59–68 pt; notched ones 44–50, iPads 20–24), on
+  // the long side in landscape: the island's choices show only there.
+  const insets = useSafeAreaInsets();
+  const hasIsland = Platform.OS === "ios" && Math.max(insets.top, insets.left, insets.right) > 52;
   const state = style.card === "off" ? "off" : style.when === "weather" ? "weather" : "on";
   const setState = (s: typeof state) => (s === "off" ? pick({ card: "off" }) : pick({ card: look, when: s === "weather" ? "weather" : "always" }));
   const lockPick = (next: Parameters<typeof pick>[0]) => {
@@ -465,21 +470,23 @@ export function LockScreenCardSettings() {
           </View>
         </Section>
 
-        <Section title={t("ui.settings.island")} onLayout={(e) => setIslandY(e.nativeEvent.layout.y)}>
-          <Row title={t("ui.settings.island_picks")}>
-            <View className={CLS.tiles}>
-              {ISLAND_ITEMS.map((id) => {
-                const at = picks.indexOf(id);
-                return (
-                  <Tile key={id} icon={ISLAND_ICONS[id]} label={t(`ui.settings.island_${id}`)} on={at >= 0} order={at >= 0 ? at + 1 : undefined} dim={at < 0 && picks.length >= ISLAND_MAX} onPress={() => togglePick(id)} />
-                );
-              })}
-            </View>
-            <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-              {t("ui.settings.island_note")}
-            </Text>
-          </Row>
-        </Section>
+        {hasIsland ? (
+          <Section title={t("ui.settings.island")} onLayout={(e) => setIslandY(e.nativeEvent.layout.y)}>
+            <Row title={t("ui.settings.island_picks")}>
+              <View className={CLS.tiles}>
+                {ISLAND_ITEMS.map((id) => {
+                  const at = picks.indexOf(id);
+                  return (
+                    <Tile key={id} icon={ISLAND_ICONS[id]} label={t(`ui.settings.island_${id}`)} on={at >= 0} order={at >= 0 ? at + 1 : undefined} dim={at < 0 && picks.length >= ISLAND_MAX} onPress={() => togglePick(id)} />
+                  );
+                })}
+              </View>
+              <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
+                {t("ui.settings.island_note")}
+              </Text>
+            </Row>
+          </Section>
+        ) : null}
         <SiteFooter />
       </ScrollView>
     </View>
