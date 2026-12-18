@@ -2,14 +2,16 @@
 export const CARD_LOOKS = ["night", "day"] as const;
 export type CardLook = (typeof CARD_LOOKS)[number];
 
-/** What the Dynamic Island shows beside its picture: the BS date, another city's clock, the weather, the Moon's lit share or the rising lagna. */
-export const ISLAND_SHOWS = ["date", "city", "temp", "moon", "lagna"] as const;
-export type IslandShow = (typeof ISLAND_SHOWS)[number];
-
-/** The Dynamic Island's picture: the Moon in its phase, or the sky (the Sun by day, the Moon by night). */
-export const ISLAND_PICTURES = ["moon", "sky"] as const;
-export type IslandPicture = (typeof ISLAND_PICTURES)[number];
-
+/** What the Dynamic Island can show on each side of the camera: the Moon in its phase, the sky (the Sun by day, the
+ *  Moon by night), the BS date, another city's clock, the weather, the Moon's lit share or the rising lagna. */
+export const ISLAND_ITEMS = ["moon", "sky", "date", "city", "temp", "lit", "lagna"] as const;
+export type IslandItem = (typeof ISLAND_ITEMS)[number];
+/** What fits beside the camera: two on a side, three in all, and one on each side at least. */
+export const ISLAND_SIDE_MAX = 2;
+export const ISLAND_MAX = 3;
+/** One thing on a side of the compact Dynamic Island: a symbol, text, or a city's clock counting from its 12-hour
+ *  mark (`from`, ms; `wide` from 10 o'clock). */
+export type IslandBit = { k: IslandItem; sym?: string; text?: string; from?: number; wide?: boolean };
 /** The card's text size: the date and tithi grow; the small rows stay readable. */
 export const CARD_SIZES = ["small", "medium", "large"] as const;
 export type CardSize = (typeof CARD_SIZES)[number];
@@ -70,19 +72,20 @@ export type PanchangaCardProps = {
   cityB: string;
   cityBFrom: number;
   cityBWide: boolean;
-  /** The Dynamic Island's picture (an SF Symbol) and the small symbol beside its text ("" = none). */
+  /** The expanded Dynamic Island's picture (an SF Symbol; "" = the Moon). */
   islandSymbol: string;
-  islandIcon: string;
-  island: IslandShow;
-  /** Beside the Moon in the Dynamic Island (date, temperature or lagna; empty for the city clock). */
-  islandText: string;
-  /** The line in the expanded Dynamic Island: "लग्न मकर · १३:४२ सम्म", "काठमाडौं". */
+  /** The compact Dynamic Island's two sides, in the reader's order. Missing (props from before them): the picture
+   *  on the left, `islandText` (or the date) on the right. */
+  islandLeft?: IslandBit[];
+  islandRight?: IslandBit[];
+  islandText?: string;
+  /** The expanded Dynamic Island's line for the picked lagna, weather and city: "लग्न मकर · १३:४२ सम्म · काठमाडौं". */
   islandDetail: string;
-  /** City clock: the city's last 12-hour mark (ms); the island counts the time from it. 0 = none. */
-  cityFrom: number;
-  cityWide: boolean;
   /** The yoga and karana in force: "योग शिव · करण बव"; empty = none. */
   limbs: string;
+  /** The card's panchanga line: the nakshatra, yoga and karana in force, "नक्षत्र अश्विनी · योग शिव · करण बव".
+   *  Missing (props from before it): `limbs`. */
+  angas?: string;
   /** The nakshatra in force and its end: "नक्षत्र पूर्वाषाढा · ०८:३७ सम्म" (the expanded Dynamic Island). */
   nakshatra?: string;
   /** Whether the yoga and karana, the festival row and the daylight bar are on the card; the expanded Dynamic

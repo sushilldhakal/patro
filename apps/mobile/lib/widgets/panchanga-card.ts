@@ -10,7 +10,7 @@ import { installationId } from "@/lib/install-analytics";
 import { placesStorage } from "@/lib/places-sync";
 import { readStoredLocation } from "@/lib/use-panchanga-location";
 import { cardPlaces, type WidgetStyle } from "@/lib/widgets/widget-style";
-import { type CardLook, type PanchangaCardProps, type WatchWeather } from "@/widgets/panchanga-card-props";
+import { type CardLook, type IslandBit, type IslandItem, type PanchangaCardProps, type WatchWeather } from "@/widgets/panchanga-card-props";
 import type { TodayWidgetProps } from "@/widgets/today-widget-props";
 
 /**
@@ -133,13 +133,8 @@ function baseCard(p: TodayWidgetProps, look: CardLook): PanchangaCardProps {
     cityB: "",
     cityBFrom: 0,
     cityBWide: false,
-    island: "date",
-    islandText: `${p.month} ${p.day}`,
-    islandDetail: p.tithiFull || p.tithi,
+    islandDetail: "",
     islandSymbol: "",
-    islandIcon: "",
-    cityFrom: 0,
-    cityWide: false,
     limbs: "",
   };
 }
@@ -228,7 +223,7 @@ async function buildEntries(
   const segs: { at: number; card: PanchangaCardProps }[] = [];
   const withTithi = (card: PanchangaCardProps, from: CardDay, until: string): PanchangaCardProps => {
     const tithiFull = from.props.tithiFull || from.props.tithi;
-    return { ...card, tithiFull, islandDetail: tithiFull, moonSymbol: from.props.moonSymbol, tithiUntil: until };
+    return { ...card, tithiFull, moonSymbol: from.props.moonSymbol, tithiUntil: until };
   };
   days.forEach((d, i) => {
     const start = midnightIn(d.iso, zone);
@@ -252,6 +247,7 @@ async function buildEntries(
   const from = segs[0]!.at;
   const to = midnightIn(shiftDate(days.at(-1)!.iso, 1), zone);
   const parts = new Set(style.parts);
+  const island = new Set<IslandItem>([...style.left, ...style.right]);
 
   // Sunrise and sunset: the daylight bar, and the island's Sun by day.
   const sun = days
@@ -268,7 +264,7 @@ async function buildEntries(
   const isDay = (t: number) => lastAt(sun, t)?.up ?? true;
 
   // The weather: the row, the island and the weather mode share one forecast.
-  const wx = style.island === "temp" || parts.has("weather") || style.when === "weather" ? await forecastFor(location) : null;
+  const wx = island.has("temp") || parts.has("weather") || style.when === "weather" ? await forecastFor(location) : null;
   const hours = (wx?.hours ?? []).filter((h) => h.at >= from - HOUR && h.at < to);
   const deg = (c: number | null | undefined) => (c == null ? "" : `${digits(Math.round(wx?.fahrenheit ? (c * 9) / 5 + 32 : c))}°`);
   const watched = new Set(style.watch.flatMap((w) => WATCH_KINDS[w]));
@@ -310,7 +306,7 @@ async function buildEntries(
   // the hour under one hour. So each clock counts up from a 12-hour mark, always 1:00 to 12:59, the card clips
   // the seconds (to "H:MM" or, from 10 o'clock, "HH:MM"); the mark moves at 1:00 and 13:00 in that city and the
   // width at 10:00 and 22:00.
-  const usesCities = style.layout === "cities" || style.island === "city";
+  const usesCities = style.layout === "cities" || island.has("city");
   const here = usesCities ? await readStoredLocation().catch(() => null) : null;
   const [cityA, cityB] = cardPlaces(style, { label: here?.label ?? "", tz: zone }, lang);
   const clockOf = (tz: string, t: number) => {
@@ -331,9 +327,9 @@ async function buildEntries(
   };
 
   // Lagna spans and the Moon's lit share for the island.
-  const lagnas = style.island === "lagna" ? days.flatMap((d) => (d.lagna ?? []).map((l) => ({ ...l, at: Date.parse(l.start_time ?? "") }))).filter((l) => Number.isFinite(l.at)).sort((a, b) => a.at - b.at) : [];
+  const lagnas = island.has("lagna") ? days.flatMap((d) => (d.lagna ?? []).map((l) => ({ ...l, at: Date.parse(l.start_time ?? "") }))).filter((l) => Number.isFinite(l.at)).sort((a, b) => a.at - b.at) : [];
   const moonPoints: number[] = [];
-  if (style.island === "moon") for (let t = Math.floor(from / (3 * HOUR)) * 3 * HOUR; t < to; t += 3 * HOUR) moonPoints.push(t);
+  if (island.has("lit")) for (let t = Math.floor(from / (3 * HOUR)) * 3 * HOUR; t < to; t += 3 * HOUR) moonPoints.push(t);
 
   const cardAt = (t: number): PanchangaCardProps | null => {
     if (!showing(t)) return null;
@@ -348,6 +344,8 @@ async function buildEntries(
     };
     c.limbs = limbsAt(t);
     c.nakshatra = nakshatraAt(t);
+    const star = lastAt(nakshatras, t)?.name;
+    c.angas = [star ? `${tFor(lang, "widgets.nakshatra")} ${star}` : "", c.limbs].filter(Boolean).join(" · ");
     const day = isDay(t);
     const a = lastAt(sun, t);
     const b = sun.find((x) => x.at > t);
@@ -366,34 +364,36 @@ async function buildEntries(
       const [a, b] = [clockOf(cityA.tz, t), clockOf(cityB.tz, t)];
       Object.assign(c, { cityA: cityA.label, cityAFrom: a.from, cityAWide: a.wide, cityB: cityB.label, cityBFrom: b.from, cityBWide: b.wide });
     }
-    // The Dynamic Island.
-    c.island = style.island;
-    c.islandSymbol = style.picture === "sky" && day ? "sun.max.fill" : c.moonSymbol;
-    if (style.island === "city") {
-      const a = clockOf(cityA.tz, t);
-      Object.assign(c, { islandText: "", islandDetail: cityA.label, cityFrom: a.from, cityWide: a.wide });
-    }
-    if (style.island === "temp" && hour) {
-      const unit = wx?.fahrenheit ? "F" : "C";
-      Object.assign(c, { islandText: deg(hour.c), islandIcon: WEATHER_SYMBOL[hour.kind][day ? 0 : 1], islandDetail: [wx?.place, `${deg(hour.c)}${unit}`, tFor(lang, `weather.kind.${hour.kind}`)].filter(Boolean).join(" · ") });
-    }
-    if (style.island === "moon") {
-      const pct = `${digits(Math.round(moonLitAt(t) * 100))}%`;
-      Object.assign(c, { islandText: pct, islandIcon: c.moonSymbol, islandDetail: tFor(lang, "widgets.moon_lit", { pct }) });
-    }
+    // The Dynamic Island: each side's picks in order; held, a line for the picked lagna, weather and city.
     const lagna = lastAt(lagnas, t);
-    if (style.island === "lagna" && lagna) {
-      const name = (en ? lagna.name : (lagna.name_ne ?? lagna.name)) ?? "";
-      const until = lagna.end_time ? ` · ${tFor(lang, "widgets.until", { time: clockAt(Date.parse(lagna.end_time)) })}` : "";
-      Object.assign(c, { islandText: name, islandDetail: `${tFor(lang, "widgets.lagna")} ${name}${until}` });
-    }
+    const lagnaName = lagna ? ((en ? lagna.name : (lagna.name_ne ?? lagna.name)) ?? "") : "";
+    const bit = (item: IslandItem): IslandBit | null => {
+      const k = item;
+      if (k === "moon") return { k, sym: c.moonSymbol };
+      if (k === "sky") return { k, sym: day ? "sun.max.fill" : c.moonSymbol };
+      if (k === "date") return { k, text: `${c.month} ${c.day}` };
+      if (k === "city") return { k, ...clockOf(cityA.tz, t) };
+      if (k === "temp") return hour ? { k, sym: WEATHER_SYMBOL[hour.kind][day ? 0 : 1], text: deg(hour.c) } : null;
+      if (k === "lit") return { k, sym: c.moonSymbol, text: `${digits(Math.round(moonLitAt(t) * 100))}%` };
+      return lagnaName ? { k, text: lagnaName } : null;
+    };
+    c.islandLeft = style.left.map(bit).filter((x): x is IslandBit => x != null);
+    c.islandRight = style.right.map(bit).filter((x): x is IslandBit => x != null);
+    c.islandSymbol = [...style.left, ...style.right].find((i) => i === "moon" || i === "sky") === "sky" && day ? "sun.max.fill" : c.moonSymbol;
+    c.islandDetail = [
+      island.has("lagna") && lagnaName ? `${tFor(lang, "widgets.lagna")} ${lagnaName}${lagna?.end_time ? ` · ${tFor(lang, "widgets.until", { time: clockAt(Date.parse(lagna.end_time)) })}` : ""}` : "",
+      island.has("temp") && hour ? [wx?.place, `${deg(hour.c)}${wx?.fahrenheit ? "F" : "C"}`, tFor(lang, `weather.kind.${hour.kind}`)].filter(Boolean).join(" · ") : "",
+      island.has("city") ? cityA.label : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return c;
   };
 
   const points = [
     ...segs.map((x) => x.at),
     ...sun.map((x) => x.at),
-    ...(parts.has("weather") || style.island === "temp" ? hours.map((h) => h.at) : []),
+    ...(parts.has("weather") || island.has("temp") ? hours.map((h) => h.at) : []),
     ...due.flatMap((h) => [h.at - 3 * HOUR, h.at + HOUR]),
     ...nakshatras.map((x) => x.at),
     ...yogas.map((x) => x.at),

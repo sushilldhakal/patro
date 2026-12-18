@@ -27,12 +27,14 @@ import {
   CARD_LOOKS,
   CARD_PARTS,
   CARD_SIZES,
-  ISLAND_PICTURES,
-  ISLAND_SHOWS,
+  ISLAND_ITEMS,
+  ISLAND_MAX,
+  ISLAND_SIDE_MAX,
   WATCH_WEATHER,
   type CardLook,
   type CardPart,
-  type IslandShow,
+  type IslandBit,
+  type IslandItem,
   type PanchangaCardProps,
 } from "@/widgets/panchanga-card-props";
 
@@ -61,9 +63,9 @@ const IOS = {
 } as const;
 // Points of iOS's own views in the phone picture (the island, icons, Lock Screen buttons, the card) are iOS's sizes.
 const CLS = {
-  card: "w-full gap-[5px] overflow-hidden rounded-3xl", // design-ok: the card's own spacing
+  card: "w-full overflow-hidden rounded-3xl",
   item: "min-w-0 shrink flex-row items-center gap-1",
-  island: "mt-3 h-[37px] w-[236px] flex-row items-center justify-between rounded-full px-4",
+  island: "mt-3 h-[37px] min-w-[236px] flex-row items-center justify-between gap-10 rounded-full px-4",
   icons: "mt-12 w-full flex-row flex-wrap gap-y-7 px-4",
   icon: "h-[62px] w-[62px] rounded-[16px]", // design-ok: an app icon's own size
   buttons: "mb-9 mt-6 w-full flex-row justify-between px-11",
@@ -82,7 +84,7 @@ const PART_ICONS: Record<CardPart, IonName> = {
   tasks: "checkbox",
   weather: "partly-sunny",
 };
-const ISLAND_ICONS: Record<IslandShow, IonName> = { date: "calendar", city: "time", temp: "partly-sunny", moon: "moon", lagna: "planet" };
+const ISLAND_ICONS: Record<IslandItem, IonName> = { moon: "moon", sky: "sunny", date: "calendar", city: "time", temp: "thermometer", lit: "contrast", lagna: "planet" };
 /** The card's SF Symbols, drawn in the preview with the nearest Ionicon. */
 const ionFor = (sf: string): IonName =>
   sf.includes("bolt") ? "thunderstorm" : sf.includes("snow") ? "snow" : sf.includes("rain") || sf.includes("drizzle") ? "rainy" : sf.includes("fog") || sf.startsWith("cloud") ? "cloudy" : sf.startsWith("sun") ? "sunny" : "moon";
@@ -107,9 +109,18 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
     const m = Math.floor((now - from) / 60_000);
     return digits(`${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`);
   };
-  const k = card?.size === "small" ? 0.88 : card?.size === "large" ? 1.12 : 1;
-  const T = ({ s, size, bold, color }: { s: string; size: number; bold?: boolean; color?: string }) => (
-    <SystemText style={{ color: color ?? c.ink, fontSize: size, fontWeight: bold ? "700" : "400" }} numberOfLines={1}>
+  // As the card packs it: four rows or more under the head go tighter, and the head stops growing.
+  const angas = card && card.limbsOn !== false ? (card.angas ?? card.limbs) : "";
+  const cities = card?.layout === "cities" && card.cityA;
+  const festival = card && card.festivalOn !== false ? card.festival : "";
+  const hasDay = Boolean(card && card.dayFrom && card.dayTo > card.dayFrom);
+  const rows = card ? [cities && card.tithiOn, angas, hasDay && card.daylightOn !== false, festival || card.weather, card.event || card.task].filter(Boolean).length : 0;
+  // As the activity: the nakshatra · yoga · karana line wraps to a second line while the banner has room.
+  const angasLines = angas && rows <= 4 ? 2 : 1;
+  const dense = rows + angasLines - 1 >= 4;
+  const k = card?.size === "small" ? 0.88 : card?.size === "large" && !dense ? 1.12 : 1;
+  const T = ({ s, size, bold, medium, color, lines }: { s: string; size: number; bold?: boolean; medium?: boolean; color?: string; lines?: number }) => (
+    <SystemText style={{ color: color ?? c.ink, fontSize: size, fontWeight: bold ? "700" : medium ? "500" : "400" }} numberOfLines={lines ?? 1}>
       {s}
     </SystemText>
   );
@@ -127,8 +138,6 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
         {item(b, bIcon)}
       </View>
     ) : null;
-  const sub = card ? [card.tithiOn ? card.tithiUntil : "", card.limbsOn === false ? "" : card.limbs].filter(Boolean).join(" · ") : "";
-  const cities = card?.layout === "cities" && card.cityA;
   const dayShare = card && card.dayTo > card.dayFrom ? Math.min(1, Math.max(0, (now - card.dayFrom) / (card.dayTo - card.dayFrom))) : 0;
   const cityClock = (name: string, from: number) => (
     <View>
@@ -137,7 +146,7 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
     </View>
   );
   return (
-    <View className={CLS.card} style={{ backgroundColor: c.bg, padding: card?.size === "large" ? 12 : 14 }}>
+    <View className={CLS.card} style={{ backgroundColor: c.bg, padding: dense || card?.size === "large" ? 12 : 14, gap: dense ? 3 : 5 }}>
       {cities ? (
         <View className="flex-row items-center gap-4">
           {cityClock(card.cityA, card.cityAFrom)}
@@ -153,7 +162,7 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
           <View className="min-w-0 flex-1">
             <T s={card ? `${card.month} ${card.day}, ${card.year}` : " "} size={Math.round(26 * k)} bold />
             {card?.tithiOn ? <T s={card.tithiFull} size={Math.round(16 * k)} bold color={c.accent} /> : null}
-            {sub ? <T s={sub} size={12} color={c.muted} /> : null}
+            {card?.tithiOn && card.tithiUntil ? <T s={card.tithiUntil} size={12} color={c.muted} /> : null}
           </View>
           <View className="items-end gap-1">
             <Ionicons name="moon" size={Math.round(38 * k)} color={c.accent} />
@@ -161,8 +170,9 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
           </View>
         </View>
       )}
-      {cities && (card.tithiOn || sub) ? <T s={[card.tithiOn ? card.tithiFull : "", sub].filter(Boolean).join(" · ")} size={Math.round(14 * k)} bold color={c.accent} /> : null}
-      {card && card.daylightOn !== false && card.dayFrom && card.dayTo > card.dayFrom ? (
+      {cities && card.tithiOn ? <T s={[card.tithiFull, card.tithiUntil].filter(Boolean).join(" · ")} size={Math.round(14 * k)} bold color={c.accent} /> : null}
+      {angas ? <T s={angas} size={12} medium lines={angasLines} /> : null}
+      {card && card.daylightOn !== false && hasDay ? (
         <View className="flex-row items-center gap-1.5">
           <Ionicons name={card.dayNight ? "moon" : "sunny"} size={11} color={c.accent} />
           <T s={card.dayStart} size={12} color={c.muted} />
@@ -172,7 +182,7 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
           <T s={card.dayEnd} size={12} color={c.muted} />
         </View>
       ) : null}
-      {card ? pair(card.festivalOn === false ? "" : card.festival, "sparkles", card.weather, ionFor(card.weatherIcon || "cloud")) : null}
+      {card ? pair(festival, "sparkles", card.weather, ionFor(card.weatherIcon || "cloud")) : null}
       {card ? pair(card.event, "calendar", card.task, "checkbox") : null}
     </View>
   );
@@ -191,11 +201,23 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const clock = isoToZoned(new Date(now).toISOString(), zone).time;
   const digits = (s: string) => formatDigits(s, lang === "en" ? "en" : "ne");
-  const islandValue = !card
-    ? ""
-    : card.island === "city" && card.cityFrom
-      ? digits(`${Math.floor((now - card.cityFrom) / 3_600_000)}:${String(Math.floor((now - card.cityFrom) / 60_000) % 60).padStart(2, "0")}`)
-      : card.islandText || `${card.month} ${card.day}`;
+  // Each side of the island as the card draws it: a picture, text, or a city's clock from its 12-hour mark.
+  const bit = (b: IslandBit) =>
+    b.from ? (
+      <SystemText key={b.k} style={[IOS.islandText, { color: PHONE.ink }]} numberOfLines={1}>
+        {digits(`${Math.floor((now - b.from) / 3_600_000)}:${String(Math.floor((now - b.from) / 60_000) % 60).padStart(2, "0")}`)}
+      </SystemText>
+    ) : b.text ? (
+      <View key={b.k} className="flex-row items-center gap-1">
+        {b.sym ? <Ionicons name={ionFor(b.sym)} size={12} color={PHONE.moon} /> : null}
+        <SystemText style={[IOS.islandText, { color: PHONE.ink }]} numberOfLines={1}>
+          {b.text}
+        </SystemText>
+      </View>
+    ) : (
+      <Ionicons key={b.k} name={ionFor(b.sym ?? "")} size={16} color={PHONE.moon} />
+    );
+  const side = (bits: IslandBit[] | undefined) => <View className="flex-row items-center gap-1.5">{(bits ?? []).map(bit)}</View>;
   const shift = useSharedValue<number>(SHIFT[mode]);
   useEffect(() => {
     shift.value = withTiming(SHIFT[mode], { duration: 420 });
@@ -221,13 +243,8 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
         >
           <LinearGradient colors={[...PHONE.wall]} style={IOS.screen}>
             <View className={CLS.island} style={{ backgroundColor: PHONE.island }}>
-              <Ionicons name={card?.islandSymbol === "sun.max.fill" ? "sunny" : "moon"} size={16} color={PHONE.moon} />
-              <View className="flex-row items-center gap-1">
-                {card?.islandIcon ? <Ionicons name={ionFor(card.islandIcon)} size={12} color={PHONE.moon} /> : null}
-                <SystemText style={[IOS.islandText, { color: PHONE.ink }]} numberOfLines={1}>
-                  {islandValue || " "}
-                </SystemText>
-              </View>
+              {side(card?.islandLeft)}
+              {side(card?.islandRight)}
             </View>
             {mode === "island" ? (
               <View className={CLS.icons}>
@@ -289,14 +306,15 @@ function Row({ title, inline, children }: { title: string; inline?: boolean; chi
 }
 
 /** A choice as a tile, two to a line: on = filled with a coloured icon, off = a dashed outline. */
-function Tile({ icon, label, on, radio, onPress }: { icon: IonName; label: string; on: boolean; radio?: boolean; onPress: () => void }) {
+function Tile({ icon, label, on, radio, dim, onPress }: { icon: IonName; label: string; on: boolean; radio?: boolean; dim?: boolean; onPress: () => void }) {
   const colors = useThemeColors();
   return (
     <Pressable
       onPress={onPress}
+      disabled={dim}
       accessibilityRole={radio ? "radio" : "checkbox"}
-      accessibilityState={radio ? { selected: on } : { checked: on }}
-      className={cn(CLS.tile, on ? "border-border bg-background" : "border-dashed border-border")}
+      accessibilityState={radio ? { selected: on, disabled: dim } : { checked: on, disabled: dim }}
+      className={cn(CLS.tile, on ? "border-border bg-background" : "border-dashed border-border", dim && "opacity-40")}
     >
       <Ionicons name={on ? icon : (`${icon}-outline` as IonName)} size={20} color={on ? colors.primary : colors.mutedForeground} />
       <Text className={cn("shrink text-base", on ? "text-foreground" : "text-muted-foreground")} style={nepaliTextStyle(15)} numberOfLines={2}>
@@ -337,7 +355,28 @@ export function LockScreenCardSettings() {
       lockPick(key === "city" ? { city: place } : { city2: place });
     });
   const two = style.layout === "cities";
-  const showCities = two || style.island === "city";
+  const showCities = two || [...style.left, ...style.right].includes("city");
+  // A side of the island: tap to add or take off. Two fit on a side and three in all, each side keeps one, and a
+  // pick from the other side moves over.
+  const other = (k: "left" | "right") => (k === "left" ? "right" : "left");
+  const canAdd = (k: "left" | "right", id: IslandItem) => {
+    const theirs = style[other(k)].filter((x) => x !== id);
+    return theirs.length > 0 && style[k].length < ISLAND_SIDE_MAX && style[k].length + 1 + theirs.length <= ISLAND_MAX;
+  };
+  const toggleSide = (k: "left" | "right", id: IslandItem) => {
+    const mine = style[k];
+    if (mine.includes(id)) {
+      if (mine.length > 1) islandPick({ [k]: mine.filter((x) => x !== id) });
+    } else if (canAdd(k, id)) islandPick({ [k]: [...mine, id], [other(k)]: style[other(k)].filter((x) => x !== id) });
+  };
+  const sideTiles = (k: "left" | "right") => (
+    <View className={CLS.tiles}>
+      {ISLAND_ITEMS.map((id) => {
+        const on = style[k].includes(id);
+        return <Tile key={id} icon={ISLAND_ICONS[id]} label={t(`ui.settings.island_${id}`)} on={on} dim={!on && !canAdd(k, id)} onPress={() => toggleSide(k, id)} />;
+      })}
+    </View>
+  );
   return (
     <View className={cn("min-h-0 w-full flex-1", accountClasses.column)}>
       <PhonePreview look={look} mode={mode} />
@@ -440,19 +479,13 @@ export function LockScreenCardSettings() {
         </Section>
 
         <Section title={t("ui.settings.island")} onLayout={(e) => setIslandY(e.nativeEvent.layout.y)}>
-          <Row title={t("ui.settings.island_picture")}>
-            <Segmented value={style.picture} options={ISLAND_PICTURES.map((id) => ({ id, label: t(`ui.settings.island_picture_${id}`) }))} onChange={(picture) => islandPick({ picture })} />
-            <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-              {t("ui.settings.island_picture_note")}
-            </Text>
-          </Row>
+          <Row title={t("ui.settings.island_left")}>{sideTiles("left")}</Row>
           <Line />
-          <Row title={t("ui.settings.island_side")}>
-            <View className={CLS.tiles}>
-              {ISLAND_SHOWS.map((id) => (
-                <Tile key={id} radio icon={ISLAND_ICONS[id]} label={t(`ui.settings.island_${id}`)} on={style.island === id} onPress={() => islandPick({ island: id })} />
-              ))}
-            </View>
+          <Row title={t("ui.settings.island_right")}>
+            {sideTiles("right")}
+            <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
+              {t("ui.settings.island_note")}
+            </Text>
           </Row>
         </Section>
         <SiteFooter />

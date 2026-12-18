@@ -9,8 +9,9 @@ import {
   CARD_PARTS,
   CARD_SIZES,
   CARD_WHEN,
-  ISLAND_PICTURES,
-  ISLAND_SHOWS,
+  ISLAND_ITEMS,
+  ISLAND_MAX,
+  ISLAND_SIDE_MAX,
   WATCH_WEATHER,
   type CardPlace,
   type CardLayout,
@@ -18,16 +19,17 @@ import {
   type CardPart,
   type CardSize,
   type CardWhen,
-  type IslandPicture,
-  type IslandShow,
+  type IslandItem,
   type WatchWeather,
 } from "@/widgets/panchanga-card-props";
+import { WIDGET_SHOW, type WidgetShow } from "@/lib/widgets/widget-content";
 
 /**
  * The widgets' look, picked in Preferences → Appearance → Widgets. Sent with each widget snapshot. `card`: the
  * Panchanga card under the Lock Screen clock (iOS Live Activity), or off, with its text size, layout, parts and
- * when it is up; `island`/`picture`: what its Dynamic Island shows; `city`/`city2`: the cities' clocks, picked
- * from the reader's saved places (null: see cardPlaces).
+ * when it is up; `left`/`right`: what its Dynamic Island shows each side of the camera; `city`/`city2`: the cities'
+ * clocks, picked from the reader's saved places (null: see cardPlaces); `todayShow`…: what each Home Screen widget
+ * shows, picked in Widget Studio.
  */
 export type WidgetStyle = {
   lock: LockStyle;
@@ -38,10 +40,14 @@ export type WidgetStyle = {
   parts: CardPart[];
   when: CardWhen;
   watch: WatchWeather[];
-  island: IslandShow;
-  picture: IslandPicture;
+  left: IslandItem[];
+  right: IslandItem[];
   city: CardPlace | null;
   city2: CardPlace | null;
+  todayShow: WidgetShow<"today">[];
+  monthShow: WidgetShow<"month">[];
+  agendaShow: WidgetShow<"agenda">[];
+  panchangaShow: WidgetShow<"panchanga">[];
 };
 
 const KEY = "widgetStyle";
@@ -55,13 +61,22 @@ let current: WidgetStyle = {
   parts: DEFAULT_PARTS,
   when: "always",
   watch: ["rain"],
-  island: "date",
-  picture: "moon",
+  left: ["moon"],
+  right: ["date"],
   city: null,
   city2: null,
+  todayShow: [...WIDGET_SHOW.today],
+  monthShow: [...WIDGET_SHOW.month],
+  agendaShow: [...WIDGET_SHOW.agenda],
+  panchangaShow: [...WIDGET_SHOW.panchanga],
 };
 const oneOf = <T>(list: readonly T[], v: unknown, fallback: T): T => ((list as readonly unknown[]).includes(v) ? (v as T) : fallback);
 const someOf = <T>(list: readonly T[], v: unknown, fallback: T[]): T[] => (Array.isArray(v) ? list.filter((x) => v.includes(x)) : fallback);
+/** A side of the Dynamic Island as stored: known picks in the reader's order, none twice, at most two. */
+const sideOf = (v: unknown, fallback: IslandItem[]): IslandItem[] => {
+  const picks = Array.isArray(v) ? [...new Set(v)].filter((x): x is IslandItem => (ISLAND_ITEMS as readonly unknown[]).includes(x)) : [];
+  return (picks.length ? picks : fallback).slice(0, ISLAND_SIDE_MAX);
+};
 const placeOf = (v: unknown): CardPlace | null => {
   const p = v as Partial<CardPlace> | null;
   return p && typeof p === "object" && typeof p.label === "string" && typeof p.tz === "string" ? { label: p.label, tz: p.tz } : null;
@@ -87,6 +102,10 @@ export function loadWidgetStyle(): Promise<WidgetStyle> {
   loading ??= AsyncStorage.getItem(KEY)
     .then((raw) => {
       const v = raw ? (JSON.parse(raw) as Partial<WidgetStyle>) : {};
+      // Before the two sides: one picture (left) and one value (right).
+      const old = v as { picture?: unknown; island?: unknown };
+      const left = sideOf(v.left, [old.picture === "sky" ? "sky" : "moon"]);
+      const right = sideOf(v.right, [old.island === "moon" ? "lit" : oneOf(["date", "city", "temp", "lagna"] as const, old.island, "date")]).filter((x) => !left.includes(x));
       current = {
         lock: (LOCK_STYLES as readonly unknown[]).includes(v.lock) ? v.lock! : "date",
         home: (HOME_STYLES as readonly unknown[]).includes(v.home) ? v.home! : "classic",
@@ -96,10 +115,14 @@ export function loadWidgetStyle(): Promise<WidgetStyle> {
         parts: someOf(CARD_PARTS, v.parts, DEFAULT_PARTS),
         when: oneOf(CARD_WHEN, v.when, "always"),
         watch: someOf(WATCH_WEATHER, v.watch, ["rain"]),
-        island: oneOf(ISLAND_SHOWS, v.island, "date"),
-        picture: oneOf(ISLAND_PICTURES, v.picture, "moon"),
+        left,
+        right: (right.length ? right : left.includes("date") ? ["lagna" as const] : ["date" as const]).slice(0, ISLAND_MAX - left.length),
         city: placeOf(v.city),
         city2: placeOf(v.city2),
+        todayShow: someOf(WIDGET_SHOW.today, v.todayShow, [...WIDGET_SHOW.today]),
+        monthShow: someOf(WIDGET_SHOW.month, v.monthShow, [...WIDGET_SHOW.month]),
+        agendaShow: someOf(WIDGET_SHOW.agenda, v.agendaShow, [...WIDGET_SHOW.agenda]),
+        panchangaShow: someOf(WIDGET_SHOW.panchanga, v.panchangaShow, [...WIDGET_SHOW.panchanga]),
       };
       listeners.forEach((fn) => fn());
       return current;

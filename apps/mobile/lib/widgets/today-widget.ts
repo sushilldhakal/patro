@@ -29,6 +29,7 @@ import type { CalendarEvent } from "@/lib/events/api";
 import { isoToZoned, shiftDate, todayIn } from "@vedic-patro/domain/calendar/event-time";
 import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem } from "@/widgets/today-widget-props";
 import { loadWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
+import { shapeFor, type WidgetKind } from "@/lib/widgets/widget-content";
 import { loadActivity, pushCard, type CardAgendaItem, type CardDay } from "@/lib/widgets/panchanga-card";
 
 type Entry = { date: Date; props: TodayWidgetProps };
@@ -41,6 +42,9 @@ const widgets: Record<string, Widget | null | undefined> = {};
  * not list a widget kind simply never draws it; registering its layout there is harmless.
  */
 type WidgetName = "TodayWidget" | "MonthWidget" | "AgendaWidget" | "PanchangaWidget";
+/** Each widget and the picks (Widget Studio) its content follows. */
+const KIND_OF: Record<WidgetName, WidgetKind> = { TodayWidget: "today", MonthWidget: "month", AgendaWidget: "agenda", PanchangaWidget: "panchanga" };
+const NAMES = Object.keys(KIND_OF) as WidgetName[];
 function load(name: WidgetName): Widget | null {
   if (widgets[name] !== undefined) return widgets[name]!;
   widgets[name] = null;
@@ -478,8 +482,7 @@ export async function refreshTodayWidget(options: {
   /** Build the Lock Screen card's preview even with no widget or Live Activity in this build (Expo Go). */
   preview?: boolean;
 }): Promise<void> {
-  const all = (["TodayWidget", "MonthWidget", "AgendaWidget", "PanchangaWidget"] as const).map(load).filter((w): w is Widget => w != null);
-  if (all.length === 0 && !loadActivity() && !options.preview) return;
+  if (!NAMES.some((n) => load(n)) && !loadActivity() && !options.preview) return;
   const { lang, timezone, events, location } = options;
   const data = await gatherShared(timezone, location);
   const tomorrowIso = shiftDate(data.today, 1);
@@ -513,7 +516,7 @@ export async function refreshTodayWidget(options: {
     cardInput = { lang, timezone, location, days, agenda };
   };
   setCard();
-  await push(all, style);
+  await push(style);
   if (Platform.OS !== "ios" || style.card === "off" || !loadActivity()) return;
   const missing = Array.from({ length: CARD_DAYS }, (_, i) => shiftDate(data.today, i)).filter((iso) => !rows[iso]);
   if (missing.length === 0) return;
@@ -523,7 +526,7 @@ export async function refreshTodayWidget(options: {
     }),
   );
   setCard();
-  await push(all, style);
+  await push(style);
 }
 
 let last: { now: TodayWidgetProps; tomorrow: TodayWidgetProps; midnight: Date } | null = null;
@@ -543,17 +546,20 @@ let cardInput: { lang: "ne" | "en"; timezone: string; location: LocationParams |
 /** Redraw the widgets in a newly picked style from the last snapshot; false when there is none yet. */
 export async function applyWidgetStyle(style: WidgetStyle): Promise<boolean> {
   if (!last) return false;
-  await push((["TodayWidget", "MonthWidget", "AgendaWidget", "PanchangaWidget"] as const).map(load).filter((w): w is Widget => w != null), style);
+  await push(style);
   return true;
 }
 
-async function push(all: Widget[], style: WidgetStyle): Promise<void> {
+async function push(style: WidgetStyle): Promise<void> {
   if (!last) return;
   const card = cardInput ? pushCard(cardInput.days, cardInput.agenda, style, cardInput.lang, cardInput.timezone, cardInput.location).catch(() => {}) : Promise.resolve();
-  const now = { ...last.now, v: Date.now(), lockStyle: style.lock, homeStyle: style.home };
-  const tomorrow = { ...last.tomorrow, lockStyle: style.lock, homeStyle: style.home };
+  const looks = { lockStyle: style.lock, homeStyle: style.home };
   const { midnight } = last;
-  for (const w of all) {
+  for (const name of NAMES) {
+    const w = load(name);
+    if (!w) continue;
+    const now = shapeFor(KIND_OF[name], { ...last.now, v: Date.now(), ...looks }, style);
+    const tomorrow = shapeFor(KIND_OF[name], { ...last.tomorrow, ...looks }, style);
     try {
       w.updateSnapshot(now);
     } catch {

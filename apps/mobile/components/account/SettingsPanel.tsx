@@ -25,7 +25,8 @@ import { DEFAULT_BRIEFING, DEFAULT_RASHIFAL_SETTINGS, type BriefingSettings, typ
 import { HOME_SECTIONS, setHomeSectionShown, useHomeSections } from "@/lib/home-sections";
 import { refreshWidgets } from "@/lib/notifications/sync";
 import { applyWidgetStyle, useTodayPreview } from "@/lib/widgets/today-widget";
-import { HomeFace, PhoneThumb, Scaled, SMALL, ThumbRow } from "@/components/account/WidgetPreviews";
+import { SMALL, TodayFace } from "@/components/account/WidgetFaces";
+import { PhoneThumb, Scaled, ThumbRow } from "@/components/account/WidgetPreviews";
 import { lastCardError } from "@/lib/widgets/panchanga-card";
 import { setWidgetStyle, useWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
 import { useTheme, useThemeColors, type ThemePreference } from "@/lib/theme-context";
@@ -399,7 +400,7 @@ export function WidgetStyleSettings() {
       <ThumbRow
         thumb={
           <Scaled w={SMALL} h={SMALL} s={0.44}>
-            <HomeFace p={today} home={style.home} />
+            <TodayFace p={today} home={style.home} size="small" />
           </Scaled>
         }
         title={t("ui.settings.studio")}

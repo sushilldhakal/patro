@@ -134,16 +134,18 @@ const PanchangaWidget = (props: TodayWidgetProps, environment: WidgetEnvironment
         <VStack alignment="leading" spacing={3} modifiers={[frame({ width: 130, alignment: "leading" })]}>
           <TithiBlock size={15} />
           <Spacer />
-          <HStack spacing={6}>
-            <HStack spacing={2}>
-              <Image systemName="sunrise.fill" size={10} color={c.sun} />
-              <T s={props.sunrise} size={10.5} color={c.muted} />
+          {props.sunrise ? (
+            <HStack spacing={6}>
+              <HStack spacing={2}>
+                <Image systemName="sunrise.fill" size={10} color={c.sun} />
+                <T s={props.sunrise} size={10.5} color={c.muted} />
+              </HStack>
+              <HStack spacing={2}>
+                <Image systemName="sunset.fill" size={10} color={c.sun} />
+                <T s={props.sunset} size={10.5} color={c.muted} />
+              </HStack>
             </HStack>
-            <HStack spacing={2}>
-              <Image systemName="sunset.fill" size={10} color={c.sun} />
-              <T s={props.sunset} size={10.5} color={c.muted} />
-            </HStack>
-          </HStack>
+          ) : null}
         </VStack>
         <VStack alignment="leading" spacing={7}>
           {angas.slice(0, 4).map((a, i) => (
@@ -173,21 +175,23 @@ const PanchangaWidget = (props: TodayWidgetProps, environment: WidgetEnvironment
           <AngaRow key={i} a={a} size={13} />
         ))}
       </VStack>
-      <Times />
-      <HStack alignment="top" spacing={8}>
-        <VStack alignment="leading" spacing={4}>
-          <T s={L?.shubh ?? ""} size={11} weight="bold" color={c.shubh[0]} />
-          {shubh.slice(0, rows).map((w, i) => (
-            <WindowPill key={i} item={w} />
-          ))}
-        </VStack>
-        <VStack alignment="leading" spacing={4}>
-          <T s={L?.ashubh ?? ""} size={11} weight="bold" color={c.ashubh[0]} />
-          {ashubh.slice(0, rows).map((w, i) => (
-            <WindowPill key={i} item={w} />
-          ))}
-        </VStack>
-      </HStack>
+      {props.sunrise ? <Times /> : null}
+      {windows.length === 0 ? null : (
+        <HStack alignment="top" spacing={8}>
+          <VStack alignment="leading" spacing={4}>
+            <T s={L?.shubh ?? ""} size={11} weight="bold" color={c.shubh[0]} />
+            {shubh.slice(0, rows).map((w, i) => (
+              <WindowPill key={i} item={w} />
+            ))}
+          </VStack>
+          <VStack alignment="leading" spacing={4}>
+            <T s={L?.ashubh ?? ""} size={11} weight="bold" color={c.ashubh[0]} />
+            {ashubh.slice(0, rows).map((w, i) => (
+              <WindowPill key={i} item={w} />
+            ))}
+          </VStack>
+        </HStack>
+      )}
       <Spacer />
     </VStack>
   );
