@@ -28,26 +28,8 @@ export type CardWhen = (typeof CARD_WHEN)[number];
 export const WATCH_WEATHER = ["rain", "snow", "storm", "fog"] as const;
 export type WatchWeather = (typeof WATCH_WEATHER)[number];
 
-/** Cities for the Dynamic Island clock: where Nepali families most often live. */
-export const CARD_CITIES = [
-  { id: "kathmandu", tz: "Asia/Kathmandu", en: "Kathmandu", ne: "काठमाडौं" },
-  { id: "delhi", tz: "Asia/Kolkata", en: "Delhi", ne: "दिल्ली" },
-  { id: "dubai", tz: "Asia/Dubai", en: "Dubai", ne: "दुबई" },
-  { id: "doha", tz: "Asia/Qatar", en: "Doha", ne: "दोहा" },
-  { id: "riyadh", tz: "Asia/Riyadh", en: "Riyadh", ne: "रियाद" },
-  { id: "kualalumpur", tz: "Asia/Kuala_Lumpur", en: "Kuala Lumpur", ne: "क्वालालम्पुर" },
-  { id: "seoul", tz: "Asia/Seoul", en: "Seoul", ne: "सोल" },
-  { id: "tokyo", tz: "Asia/Tokyo", en: "Tokyo", ne: "टोकियो" },
-  { id: "hongkong", tz: "Asia/Hong_Kong", en: "Hong Kong", ne: "हङकङ" },
-  { id: "sydney", tz: "Australia/Sydney", en: "Sydney", ne: "सिड्नी" },
-  { id: "melbourne", tz: "Australia/Melbourne", en: "Melbourne", ne: "मेलबर्न" },
-  { id: "london", tz: "Europe/London", en: "London", ne: "लन्डन" },
-  { id: "newyork", tz: "America/New_York", en: "New York", ne: "न्युयोर्क" },
-  { id: "toronto", tz: "America/Toronto", en: "Toronto", ne: "टोरन्टो" },
-  { id: "dallas", tz: "America/Chicago", en: "Dallas", ne: "डालस" },
-  { id: "sanfrancisco", tz: "America/Los_Angeles", en: "San Francisco", ne: "सान फ्रान्सिस्को" },
-] as const;
-export type CardCityId = (typeof CARD_CITIES)[number]["id"];
+/** A city for the card's clocks: one of the reader's saved places (its name and time zone). */
+export type CardPlace = { label: string; tz: string };
 
 export type PanchangaCardProps = {
   look: CardLook;

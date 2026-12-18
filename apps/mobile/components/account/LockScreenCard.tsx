@@ -2,7 +2,6 @@ import { useEffect, useState, type ComponentProps, type ReactNode } from "react"
 // The card and the island are pictures of iOS's own views, so they draw in the system font at the card's sizes.
 import { Pressable, ScrollView, Text as SystemText, View, type LayoutChangeEvent } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { withAlpha } from "@vedic-patro/design-tokens";
 import { accountClasses } from "@vedic-patro/design-tokens/classes/account-classes";
@@ -12,6 +11,7 @@ import { formatDigits } from "@vedic-patro/domain/calendar/bs-calendar";
 import { useWidgetStylePick } from "@/components/account/SettingsPanel";
 import { SiteFooter } from "@/components/branding/SiteFooter";
 import { Ionicons } from "@/components/icons/Ionicons";
+import { openLocationPlaces } from "@/components/search/LocationPlacesScreen";
 import { Chip } from "@/components/reminders/AddReminderForm";
 import { Segmented } from "@/components/ui/Segmented";
 import { Text } from "@/components/ui/Text";
@@ -19,9 +19,10 @@ import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { refreshWidgets } from "@/lib/notifications/sync";
 import { useThemeColors } from "@/lib/theme-context";
+import { usePanchangaLocation } from "@/lib/use-panchanga-location";
+import { cardPlaces } from "@/lib/widgets/widget-style";
 import { previewCard, useCardBuilt } from "@/lib/widgets/panchanga-card";
 import {
-  CARD_CITIES,
   CARD_LAYOUTS,
   CARD_LOOKS,
   CARD_PARTS,
@@ -70,8 +71,6 @@ const CLS = {
   section: "rounded-3xl border border-border bg-card px-4",
   tiles: "flex-row flex-wrap justify-between gap-y-3",
   tile: "min-h-[56px] w-[48.5%] flex-row items-center gap-3 rounded-2xl border px-3.5 py-3",
-  cityRow: "flex-row items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3.5",
-  firstPill: "flex-row items-center gap-1 rounded-full border px-3 py-1.5",
 } as const;
 type IonName = ComponentProps<typeof Ionicons>["name"];
 const PART_ICONS: Record<CardPart, IonName> = {
@@ -311,8 +310,6 @@ function Tile({ icon, label, on, radio, onPress }: { icon: IonName; label: strin
  *  text size and rows, and the Dynamic Island, under a phone that shows each choice as it is made. Everything is free. */
 export function LockScreenCardSettings() {
   const { t, lang } = useLocale();
-  const router = useRouter();
-  const colors = useThemeColors();
   // Opened before the app's first widget refresh (a deep link at launch, or Expo Go): build the card now for the preview.
   useEffect(() => {
     if (!previewCard("night")) void refreshWidgets(lang === "en" ? "en" : "ne", { preview: true }).catch(() => {});
@@ -331,11 +328,16 @@ export function LockScreenCardSettings() {
     setMode("island");
     pick(next);
   };
-  const cityName = (id: string) => {
-    const c = CARD_CITIES.find((x) => x.id === id);
-    return c ? (lang === "en" ? c.en : c.ne) : "";
-  };
-  const showCities = style.layout === "cities" || style.island === "city";
+  const { location } = usePanchangaLocation();
+  const [cityA, cityB] = cardPlaces(style, { label: location.label, tz: location.params.timezone ?? "Asia/Kathmandu" }, lang === "en" ? "en" : "ne");
+  // The app's own place picker (saved places, search to add one), in pick mode: the app's place stays.
+  const chooseCity = (key: "city" | "city2") =>
+    openLocationPlaces((p) => {
+      const place = { label: p.label, tz: p.params.timezone ?? "Asia/Kathmandu" };
+      lockPick(key === "city" ? { city: place } : { city2: place });
+    });
+  const two = style.layout === "cities";
+  const showCities = two || style.island === "city";
   return (
     <View className={cn("min-h-0 w-full flex-1", accountClasses.column)}>
       <PhonePreview look={look} mode={mode} />
@@ -408,17 +410,13 @@ export function LockScreenCardSettings() {
           {showCities ? (
             <>
               <Line />
-              <Pressable onPress={() => router.push("/account/lock-screen-cities")} accessibilityRole="button" className="flex-row items-center gap-3 py-4">
-                <View className="min-w-0 flex-1 gap-0.5">
-                  <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(15)}>
-                    {t("ui.settings.card_cities")}
-                  </Text>
-                  <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)} numberOfLines={1}>
-                    {(style.layout === "cities" ? [style.city, style.city2] : [style.city]).map(cityName).join(", ")}
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} />
-              </Pressable>
+              <CityRow title={t(two ? "ui.settings.card_city_a" : "ui.settings.card_city")} place={cityA.label} onPress={() => chooseCity("city")} />
+              {two ? (
+                <>
+                  <Line />
+                  <CityRow title={t("ui.settings.card_city_b")} place={cityB.label} onPress={() => chooseCity("city2")} />
+                </>
+              ) : null}
             </>
           ) : null}
         </Section>
@@ -463,54 +461,18 @@ export function LockScreenCardSettings() {
   );
 }
 
-/** Preferences → Lock Screen card → Cities: the cities for the two-city card and the Dynamic Island's clock. */
-export function LockScreenCitySettings() {
-  const { t, lang } = useLocale();
+/** A city of the card: its name on the right; a tap opens the app's place picker. */
+function CityRow({ title, place, onPress }: { title: string; place: string; onPress: () => void }) {
   const colors = useThemeColors();
-  const { style, pick } = useWidgetStylePick();
-  const two = style.layout === "cities";
-  const now = useMinute();
   return (
-    <View className="gap-3">
-      <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(14)}>
-        {t(two ? "ui.settings.card_cities_two" : "ui.settings.card_cities_one")}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, ${place}`} className="flex-row items-center gap-3 py-4">
+      <Text className={cn("flex-1", accountClasses.settingsRowTitle)} style={nepaliTextStyle(15)} numberOfLines={1}>
+        {title}
       </Text>
-      {CARD_CITIES.map((c) => {
-        const first = style.city === c.id;
-        const chosen = first || (two && style.city2 === c.id);
-        return (
-          <Pressable
-            key={c.id}
-            onPress={() => (chosen ? undefined : pick(two ? { city2: c.id } : { city: c.id }))}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: chosen }}
-            className={CLS.cityRow}
-          >
-            <View className="min-w-0 flex-1">
-              <Text className="text-base text-foreground" style={nepaliTextStyle(15)} numberOfLines={1}>
-                {lang === "en" ? c.en : c.ne}
-              </Text>
-              <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-                {formatDigits(isoToZoned(new Date(now).toISOString(), c.tz).time, lang === "en" ? "en" : "ne")}
-              </Text>
-            </View>
-            {two && chosen ? (
-              <Pressable
-                onPress={() => (first ? undefined : pick({ city: c.id, city2: style.city }))}
-                accessibilityRole="button"
-                accessibilityState={{ selected: first }}
-                className={cn(CLS.firstPill, first ? "border-foreground bg-foreground" : "border-border bg-background")}
-              >
-                <Ionicons name={first ? "star" : "star-outline"} size={13} color={first ? colors.background : colors.primary} />
-                <Text className={cn("text-sm font-semibold", first ? "text-background" : "text-primary")} style={nepaliTextStyle(13)}>
-                  {t("ui.settings.card_city_primary")}
-                </Text>
-              </Pressable>
-            ) : null}
-            <Ionicons name={chosen ? "checkmark-circle" : "ellipse-outline"} size={24} color={chosen ? colors.primary : colors.mutedForeground} />
-          </Pressable>
-        );
-      })}
-    </View>
+      <Text className={cn("max-w-[55%]", accountClasses.settingsRowText)} style={nepaliTextStyle(15)} numberOfLines={1}>
+        {place}
+      </Text>
+      <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} />
+    </Pressable>
   );
 }

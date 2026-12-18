@@ -8,8 +8,9 @@ import { moonLitAt, parseUnits, WEATHER_UNITS_KEY, weatherKind, type WeatherKind
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { installationId } from "@/lib/install-analytics";
 import { placesStorage } from "@/lib/places-sync";
-import type { WidgetStyle } from "@/lib/widgets/widget-style";
-import { CARD_CITIES, type CardLook, type PanchangaCardProps, type WatchWeather } from "@/widgets/panchanga-card-props";
+import { readStoredLocation } from "@/lib/use-panchanga-location";
+import { cardPlaces, type WidgetStyle } from "@/lib/widgets/widget-style";
+import { type CardLook, type PanchangaCardProps, type WatchWeather } from "@/widgets/panchanga-card-props";
 import type { TodayWidgetProps } from "@/widgets/today-widget-props";
 
 /**
@@ -300,9 +301,9 @@ async function buildEntries(
   // the hour under one hour. So each clock counts up from a 12-hour mark, always 1:00 to 12:59, the card clips
   // the seconds (to "H:MM" or, from 10 o'clock, "HH:MM"); the mark moves at 1:00 and 13:00 in that city and the
   // width at 10:00 and 22:00.
-  const cityA = CARD_CITIES.find((c) => c.id === style.city) ?? CARD_CITIES[0];
-  const cityB = CARD_CITIES.find((c) => c.id === style.city2) ?? CARD_CITIES[1];
-  const cityName = (c: (typeof CARD_CITIES)[number]) => (en ? c.en : c.ne);
+  const usesCities = style.layout === "cities" || style.island === "city";
+  const here = usesCities ? await readStoredLocation().catch(() => null) : null;
+  const [cityA, cityB] = cardPlaces(style, { label: here?.label ?? "", tz: zone }, lang);
   const clockOf = (tz: string, t: number) => {
     const [h = 0, m = 0] = isoToZoned(new Date(t).toISOString(), tz).time.split(":").map(Number);
     const h12 = h % 12 || 12;
@@ -319,7 +320,6 @@ async function buildEntries(
     }
     return out;
   };
-  const usesCities = style.layout === "cities" || style.island === "city";
 
   // Lagna spans and the Moon's lit share for the island.
   const lagnas = style.island === "lagna" ? days.flatMap((d) => (d.lagna ?? []).map((l) => ({ ...l, at: Date.parse(l.start_time ?? "") }))).filter((l) => Number.isFinite(l.at)).sort((a, b) => a.at - b.at) : [];
@@ -349,14 +349,14 @@ async function buildEntries(
     }
     if (style.layout === "cities") {
       const [a, b] = [clockOf(cityA.tz, t), clockOf(cityB.tz, t)];
-      Object.assign(c, { cityA: cityName(cityA), cityAFrom: a.from, cityAWide: a.wide, cityB: cityName(cityB), cityBFrom: b.from, cityBWide: b.wide });
+      Object.assign(c, { cityA: cityA.label, cityAFrom: a.from, cityAWide: a.wide, cityB: cityB.label, cityBFrom: b.from, cityBWide: b.wide });
     }
     // The Dynamic Island.
     c.island = style.island;
     c.islandSymbol = style.picture === "sky" && day ? "sun.max.fill" : c.moonSymbol;
     if (style.island === "city") {
       const a = clockOf(cityA.tz, t);
-      Object.assign(c, { islandText: "", islandDetail: cityName(cityA), cityFrom: a.from, cityWide: a.wide });
+      Object.assign(c, { islandText: "", islandDetail: cityA.label, cityFrom: a.from, cityWide: a.wide });
     }
     if (style.island === "temp" && hour) {
       const unit = wx?.fahrenheit ? "F" : "C";
