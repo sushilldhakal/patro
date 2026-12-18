@@ -42,7 +42,7 @@ export type WidgetCell = { d: string; a: string; k: string };
 export const LOCK_STYLES = ["date", "tithi", "moon", "sun", "festival", "verse"] as const;
 export type LockStyle = (typeof LOCK_STYLES)[number];
 /** How the Today widget looks on the Home Screen. */
-export const HOME_STYLES = ["classic", "night", "minimal"] as const;
+export const HOME_STYLES = ["classic", "night", "minimal", "verse"] as const;
 export type HomeStyle = (typeof HOME_STYLES)[number];
 /** A Home Screen widget's paper: the phone's light or dark, or always one; and what is behind it (iOS): its paper,
  *  nothing (the wallpaper), or frosted glass. Picked per widget in Widget Studio. */

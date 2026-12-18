@@ -9194,6 +9194,7 @@ export const strings = {
   "ui.settings.widgets_home_classic": { ne: "पूरा दिन", en: "Classic" },
   "ui.settings.widgets_home_night": { ne: "रात्रि", en: "Night" },
   "ui.settings.widgets_home_minimal": { ne: "सादा", en: "Minimal" },
+  "ui.settings.widgets_home_verse": { ne: "दैनिक श्लोक", en: "Daily verse" },
   "ui.settings.home_screen": { ne: "गृह पृष्ठ", en: "Home screen" },
   "ui.settings.home_screen_body": {
     ne: "गृह पृष्ठमा के देखाउने, यहाँ छान्नुहोस्। पात्रो र पञ्चाङ्ग सधैँ देखिन्छन्।",

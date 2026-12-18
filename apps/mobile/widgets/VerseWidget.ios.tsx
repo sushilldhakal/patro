@@ -2,8 +2,8 @@
 // The widget runtime has no react/compiler-runtime: React Compiler output (`_c(...)` memo caches in the
 // helper components below) throws there and the widget draws blank. Keep this file out of the compiler.
 
-import { AccessoryWidgetBackground, Text, VStack, ZStack } from "@expo/ui/swift-ui";
-import { font, frame, lineLimit, minimumScaleFactor, widgetURL } from "@expo/ui/swift-ui/modifiers";
+import { AccessoryWidgetBackground, HStack, Spacer, Text, VStack, ZStack } from "@expo/ui/swift-ui";
+import { containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, widgetURL } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import { EMPTY_WIDGET_PROPS, type TodayWidgetProps } from "./today-widget-props";
 
@@ -13,6 +13,7 @@ import { EMPTY_WIDGET_PROPS, type TodayWidgetProps } from "./today-widget-props"
  *  rectangular  the document and verse number, then the verse or its meaning in up to four lines
  *  circular     ॐ over the verse number
  *  inline       the document and verse number
+ *  Home Screen  the verse across the widget (medium and large are the screen's full width), the date under it
  * Nothing from outside this function is used.
  */
 const VerseWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) => {
@@ -29,6 +30,26 @@ const VerseWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
           {v?.label ? <Text modifiers={[font({ size: 10, weight: "semibold" }), lineLimit(1), minimumScaleFactor(0.6)]}>{v.label}</Text> : null}
         </VStack>
       </ZStack>
+    );
+  }
+  if (family.startsWith("system")) {
+    const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
+    const c = dark ? { bg: "#1B1A18", ink: "#F3EFE8", muted: "#A39E94", teal: "#5FB8B3" } : { bg: "#FBF8F2", ink: "#1F1D1A", muted: "#7A7368", teal: "#0E5C5E" }; // design-ok: the widget runtime has no theme tokens
+    const paper = props.backdrop === "clear" ? "clear" : props.backdrop === "glass" ? ({ type: "material", material: "ultraThin" } as const) : c.bg;
+    const small = family === "systemSmall";
+    const tall = family === "systemLarge" || family === "systemExtraLarge";
+    const size = small ? 13 : tall ? 21 : 15;
+    return (
+      <VStack alignment="leading" spacing={small ? 4 : 8} modifiers={[containerBackground(paper, "widget"), frame({ maxWidth: 1000, maxHeight: 1000, alignment: "topLeading" }), ...link]}>
+        <HStack spacing={6}>
+          <Text modifiers={[font({ size: size - 1, weight: "bold", design: "serif" }), foregroundStyle(c.teal), lineLimit(1), minimumScaleFactor(0.7)]}>{v ? v.title : props.tithiFull || props.tithi}</Text>
+          <Spacer />
+          {small ? null : <Text modifiers={[font({ size: 12 }), foregroundStyle(c.muted), lineLimit(1)]}>{`${props.month} ${props.day} · ${props.weekday}`}</Text>}
+        </HStack>
+        {tall ? <Spacer /> : null}
+        {v ? <Text modifiers={[font({ size, weight: "medium", design: "serif" }), foregroundStyle(c.ink), lineLimit(small ? 7 : tall ? 14 : 5), minimumScaleFactor(0.7)]}>{v.text}</Text> : null}
+        <Spacer />
+      </VStack>
     );
   }
   if (family === "accessoryInline") {

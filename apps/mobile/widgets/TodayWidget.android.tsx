@@ -115,6 +115,21 @@ const TodayWidget = (props: TodayWidgetProps, environment: { colorScheme?: strin
 
   // Styles picked in Preferences → Appearance → Widgets (the classic one is below).
   const tithiText = props.tithiFull || props.tithi;
+  // The day's verse across the whole widget, the date under it.
+  if (props.homeStyle === "verse" && props.verse) {
+    const small = w < 200 || h < 120;
+    return (
+      <Column modifiers={root}>
+        <T s={props.verse.title} sz={small ? 13 : 15} bold color={c.teal} />
+        <Gap v={4} />
+        <Text color={c.text} maxLines={h >= 230 ? 14 : small ? 6 : 4} style={{ fontSize: small ? 13 : h >= 230 ? 17 : 15, fontWeight: "500" }}>
+          {props.verse.text}
+        </Text>
+        {small ? null : <Gap v={6} />}
+        {small ? null : <T s={`${props.month} ${props.day} · ${props.weekday}`} sz={12} color={c.muted} />}
+      </Column>
+    );
+  }
   if (props.homeStyle === "night") {
     const n = { bg: "#141A3A", ink: "#EEF0FA", muted: "#C9CFF2", moon: "#F4D58D" }; // design-ok: the widget runtime has no theme tokens
     const small = w < 200 || h < 120;

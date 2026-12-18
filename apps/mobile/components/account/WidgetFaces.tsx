@@ -20,6 +20,8 @@ export const WALL = ["#3D3F63", "#7A6577", "#9A7C83"] as const; // design-ok: a 
 export const INK = { full: "#FFFFFF", dim: "#FFFFFFB8", disc: "#FFFFFF2E", faint: "#FFFFFF40" } as const; // design-ok: the Lock Screen's own ink
 // The verse widget's serif (iOS draws it in its own serif design).
 const VERSE_TEXT = { color: "#FFFFFF", fontSize: 12, fontWeight: "500", fontFamily: Platform.select({ ios: "Georgia", default: "serif" }) } as const; // design-ok: the widget's own type
+// The Today widget's verse look: [title, verse] sizes by widget size, as TodayWidget.ios.tsx draws them.
+const VERSE_HOME = { small: [12, 13, 7], medium: [14, 15, 5], large: [20, 21, 14] } as const; // design-ok: the widget's own type
 export const DAY = { bg: "#FBF8F2", text: "#1F1D1A", muted: "#7A7368", teal: "#0E5C5E", red: brand.vermilion, sun: "#B68A12", edge: "#00000014", line: "#0000001F", faint: "#C2BBB0", saffron: "#C46A12", tint: "#E3EFEE", card: "#F2EDE3" } as const; // design-ok: the widgets' colours
 /** The Om glyph, the same in both languages. */
 const OM = tFor("ne", "widgets.om");
@@ -168,6 +170,25 @@ export function TodayFace({ p, home, size }: { p: P; home: HomeStyle; size: Home
   if (!p) return <View style={box} />;
   const tithi = tithiOf(p);
   const [today, tomorrow] = p.days;
+  if (home === "verse" && p.verse) {
+    const [head, body, lines] = VERSE_HOME[size];
+    return (
+      <View className="gap-1.5" style={box}>
+        <View className="flex-row items-center justify-between gap-2">
+          <SystemText style={[VERSE_TEXT, { color: DAY.teal, fontSize: head, fontWeight: "700" }]} numberOfLines={1}>
+            {p.verse.title}
+          </SystemText>
+          {size === "small" ? null : <T s={`${p.month} ${p.day} · ${p.weekday}`} size={12} color={DAY.muted} />}
+        </View>
+        {size === "large" ? <View className="flex-1" /> : null}
+        <SystemText style={[VERSE_TEXT, { color: DAY.text, fontSize: body, lineHeight: Math.round(body * 1.5) }]} numberOfLines={lines}>
+          {p.verse.text}
+        </SystemText>
+        {size === "large" ? <View className="flex-1" /> : null}
+        {size === "large" ? <T s={tithi} size={13} color={DAY.muted} /> : null}
+      </View>
+    );
+  }
   if (night) {
     const facts = (big: number) => (
       <View className="gap-0.5">

@@ -651,7 +651,7 @@ async function push(style: WidgetStyle): Promise<void> {
     setWidgetStyle({ verseDoc: "bhagavad-gita", verseFrom: last.today });
     style = { ...style, verseDoc: "bhagavad-gita", verseFrom: last.today };
   }
-  const verses = (style.lock === "verse" || load("VerseWidget")) && style.verseDoc ? await versesFor(style, last.today, last.lang) : [];
+  const verses = (style.lock === "verse" || style.home === "verse" || load("VerseWidget")) && style.verseDoc ? await versesFor(style, last.today, last.lang) : [];
   for (const name of NAMES) {
     const w = load(name);
     if (!w) continue;

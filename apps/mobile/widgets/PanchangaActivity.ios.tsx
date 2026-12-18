@@ -139,7 +139,7 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
         <Spacer />
       </HStack>
       {bar ? dayBar(c.accent, c.muted) : null}
-      {angas ? <T s={angas} size={13} weight="medium" color={c.ink} /> : null}
+      {angas ? <T s={angas} size={13} weight="medium" color={c.ink} lines={dense ? 1 : 2} /> : null}
       {pair(festival, "sparkles", props.weather, props.weatherIcon || "cloud.fill")}
       {pair(props.event, "calendar", props.task, "checklist")}
     </VStack>

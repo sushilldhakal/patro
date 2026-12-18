@@ -291,6 +291,25 @@ const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
 
   // ── Home Screen styles other than the classic one ───────────────────────────
   const homeStyle = props.homeStyle ?? "classic";
+  // The day's verse across the whole widget (medium and large are the Home Screen's full width), the date under it.
+  if (homeStyle === "verse" && props.verse) {
+    const small = family === "systemSmall";
+    const tall = family === "systemLarge" || family === "systemExtraLarge";
+    const size = small ? 13 : tall ? 21 : 15;
+    return (
+      <VStack alignment="leading" spacing={small ? 4 : 8} modifiers={[...root, frame({ maxWidth: 1000, maxHeight: 1000, alignment: "topLeading" })]}>
+        <HStack spacing={6}>
+          <Text modifiers={[font({ size: size - 1, weight: "bold", design: "serif" }), foregroundStyle(c.teal), lineLimit(1), minimumScaleFactor(0.7)]}>{props.verse.title}</Text>
+          <Spacer />
+          {small ? null : <T s={dateLine} size={12} color={c.muted} />}
+        </HStack>
+        {tall ? <Spacer /> : null}
+        <Text modifiers={[font({ size, weight: "medium", design: "serif" }), foregroundStyle(c.text), lineLimit(small ? 7 : tall ? 14 : 5), minimumScaleFactor(0.7)]}>{props.verse.text}</Text>
+        <Spacer />
+        {tall ? <T s={tithiFull} size={13} color={c.muted} /> : null}
+      </VStack>
+    );
+  }
   if (homeStyle === "night") {
     const n = { bg: "#141A3A", ink: "#EEF0FA", muted: "#C9CFF2", moon: "#F4D58D" }; // design-ok: the widget runtime has no theme tokens
     const nightRoot = [containerBackground(paperOf(n.bg), "widget"), widgetURL(props.url || "vedicpatro://")];

@@ -68,7 +68,7 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
   // The verse style: today's verse of the picked document (in the draft), drawn in the preview.
   const day = todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone);
   const lockLike = kind === "lock" || kind === "verse";
-  const versePick = kind === "verse" || (kind === "lock" && style.lock === "verse");
+  const versePick = kind === "verse" || (kind === "lock" && style.lock === "verse") || (kind === "today" && style.home === "verse");
   const verse = useDailyVerse(versePick ? (style.verseDoc ?? "bhagavad-gita") : null, style.verseFrom || day, day, style.verseText, lang === "en" ? "en" : "ne");
   const p = today ? { ...shapeFor(content, today, style), verse: verse ?? undefined } : null;
   const shows: readonly string[] = WIDGET_SHOW[content];
@@ -86,7 +86,7 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
   };
   const looks =
     kind === "today"
-      ? HOME_STYLES.map((id) => ({ id, label: t(`ui.settings.widgets_home_${id}`), on: style.home === id, pick: () => setDraft({ ...draft, home: id }), face: face("small", id) }))
+      ? HOME_STYLES.map((id) => ({ id, label: t(`ui.settings.widgets_home_${id}`), on: style.home === id, pick: () => setDraft({ ...draft, home: id, ...(id === "verse" && !style.verseDoc ? { verseDoc: "bhagavad-gita", verseFrom: day } : {}) }), face: face("small", id) }))
       : kind === "lock"
         ? LOCK_STYLES.map((id) => ({ id, label: t(`ui.settings.widgets_lock_${id}`), on: style.lock === id, pick: () => setDraft({ ...draft, lock: id, ...(id === "verse" && !style.verseDoc ? { verseDoc: "bhagavad-gita", verseFrom: day } : {}) }), face: face(at, style.home, id) }))
         : [];
