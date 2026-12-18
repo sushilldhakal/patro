@@ -25,10 +25,9 @@ import { DEFAULT_BRIEFING, DEFAULT_RASHIFAL_SETTINGS, type BriefingSettings, typ
 import { HOME_SECTIONS, setHomeSectionShown, useHomeSections } from "@/lib/home-sections";
 import { refreshWidgets } from "@/lib/notifications/sync";
 import { applyWidgetStyle, useTodayPreview } from "@/lib/widgets/today-widget";
-import { HomeWidgetPreview, LockWidgetPreview } from "@/components/account/WidgetPreviews";
+import { HomeFace, PhoneThumb, Scaled, SMALL, ThumbRow } from "@/components/account/WidgetPreviews";
 import { lastCardError } from "@/lib/widgets/panchanga-card";
 import { setWidgetStyle, useWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
-import { HOME_STYLES, LOCK_STYLES } from "@/widgets/today-widget-props";
 import { useTheme, useThemeColors, type ThemePreference } from "@/lib/theme-context";
 import { useAyanamshaMode } from "@vedic-patro/features/kundali";
 import { accountClasses } from "@vedic-patro/design-tokens/classes/account-classes";
@@ -351,32 +350,6 @@ export function AppearanceSettings() {
   );
 }
 
-/** One switch per optional home-page section; the calendar and panchanga always stay. */
-const LOCK_ICONS = { date: "calendar-outline", tithi: "contrast-outline", moon: "moon-outline", sun: "sunny-outline", festival: "sparkles-outline" } as const;
-const HOME_LOOKS = { classic: ["#FBF8F2", "#0E5C5E"], night: ["#141A3A", "#F4D58D"], minimal: ["#FFFFFF", "#1F1D1A"] } as const; // design-ok: swatches of the widget's own colours
-
-/** One choice of widget look: a small sample tile and its name; the picked one has the accent ring. */
-function StyleTile({ label, on, onPress, children }: { label: string; on: boolean; onPress: () => void; children: ReactNode }) {
-  const colors = useThemeColors();
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={label} className="items-center gap-1.5" style={{ width: 76 }}>
-      <View
-        className="h-16 w-16 overflow-hidden rounded-2xl"
-        style={{ borderWidth: 2, borderColor: on ? colors.secondary : "transparent" }}
-      >
-        {children}
-      </View>
-      <Text className={cn(accountClasses.settingsRowText, on && "text-secondary")} style={nepaliTextStyle(12)} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
-/**
- * The Today widget's look on the Lock Screen (iOS) and the Home Screen, with how to add it: an app can't
- * place a widget itself, so the reader adds it once from the system's widget gallery.
- */
 /** The widgets' look and a picker that redraws them; `problem` is iOS's reason when the Lock Screen card can't start. */
 export function useWidgetStylePick() {
   const { lang } = useLocale();
@@ -393,66 +366,48 @@ export function useWidgetStylePick() {
   return { style, pick, problem };
 }
 
+/** A small grey name over the rows of one kind. */
+const RowsLabel = ({ children }: { children: string }) => (
+  <Text className="px-1 pt-1 text-sm text-muted-foreground" style={nepaliTextStyle(14)}>
+    {children}
+  </Text>
+);
+
+/** Preferences → Appearance: the Lock Screen card (iOS) and the widgets, each a row that opens its own page. */
 export function WidgetStyleSettings() {
   const { t, lang } = useLocale();
-  const colors = useThemeColors();
   const router = useRouter();
-  const { style, pick } = useWidgetStylePick();
-  // Today's content for the previews: each choice shows here at once, whether or not the widget is placed yet.
+  const style = useWidgetStyle();
+  // Today's content for the widget picture on the Widget Studio row.
   const today = useTodayPreview();
   useEffect(() => {
     if (!today && Platform.OS !== "web") void refreshWidgets(lang === "en" ? "en" : "ne", { preview: true }).catch(() => {});
   }, [today, lang]);
   if (Platform.OS === "web") return null;
+  const ios = Platform.OS === "ios";
+  const card = style.card === "off" ? t("ui.settings.widgets_card_off") : t(style.when === "weather" ? "ui.settings.card_state_weather" : "ui.settings.card_state_on");
+  const looks = [t(`ui.settings.widgets_home_${style.home}`), ios ? t(`ui.settings.widgets_lock_${style.lock}`) : ""].filter(Boolean).join(" · ");
   return (
-    <SettingsCard icon="layout" tint="violet" title={t("ui.settings.widgets")} caption={t("ui.settings.widgets_body")}>
-      <View className="gap-4">
-        {Platform.OS === "ios" ? (
-          <NotifRow icon="phone" tint="violet" title={t("ui.settings.card_page")} subtitle={t("ui.settings.widgets_card_body")} onPress={() => router.push("/account/lock-screen-card")} />
-        ) : null}
-        {Platform.OS === "ios" ? (
-          <View className="gap-2">
-            <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(15)}>
-              {t("ui.settings.widgets_lock")}
-            </Text>
-            <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-              {t("ui.settings.widgets_lock_body")}
-            </Text>
-            <LockWidgetPreview p={today} lock={style.lock} />
-            <View className="flex-row flex-wrap gap-2">
-              {LOCK_STYLES.map((id) => (
-                <StyleTile key={id} label={t(`ui.settings.widgets_lock_${id}`)} on={style.lock === id} onPress={() => pick({ lock: id })}>
-                  <View className="h-full w-full items-center justify-center" style={{ backgroundColor: withAlpha(colors.foreground, 0.12) }}>
-                    <Ionicons name={LOCK_ICONS[id]} size={26} color={colors.foreground} />
-                  </View>
-                </StyleTile>
-              ))}
-            </View>
-          </View>
-        ) : null}
-        <View className="gap-2">
-          <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(15)}>
-            {t("ui.settings.widgets_home")}
-          </Text>
-          <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-            {t("ui.settings.widgets_home_body")}
-          </Text>
-          <HomeWidgetPreview p={today} home={style.home} />
-          <View className="flex-row flex-wrap gap-2">
-            {HOME_STYLES.map((id) => (
-              <StyleTile key={id} label={t(`ui.settings.widgets_home_${id}`)} on={style.home === id} onPress={() => pick({ home: id })}>
-                <View className="h-full w-full items-center justify-center" style={{ backgroundColor: HOME_LOOKS[id][0], borderWidth: 1, borderColor: colors.border }}>
-                  <Ionicons name={id === "night" ? "moon" : id === "classic" ? "list" : "calendar-clear-outline"} size={22} color={HOME_LOOKS[id][1]} />
-                </View>
-              </StyleTile>
-            ))}
-          </View>
-        </View>
-        <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-          {t(Platform.OS === "ios" ? "ui.settings.widgets_how_ios" : "ui.settings.widgets_how_android")}
-        </Text>
-      </View>
-    </SettingsCard>
+    <View className="gap-2">
+      {ios ? (
+        <>
+          <RowsLabel>{t("ui.settings.card_preview_lock")}</RowsLabel>
+          <ThumbRow thumb={<PhoneThumb show="card" />} title={t("ui.settings.card_page")} subtitle={card} onPress={() => router.push("/account/lock-screen-card")} />
+        </>
+      ) : null}
+      <RowsLabel>{t("ui.settings.widgets")}</RowsLabel>
+      <ThumbRow
+        thumb={
+          <Scaled w={SMALL} h={SMALL} s={0.44}>
+            <HomeFace p={today} home={style.home} />
+          </Scaled>
+        }
+        title={t("ui.settings.studio")}
+        subtitle={looks}
+        onPress={() => router.push("/account/widget-studio")}
+      />
+      <ThumbRow thumb={<PhoneThumb show="apps" />} title={t("ui.settings.widget_help")} subtitle={t("ui.settings.widget_help_body")} onPress={() => router.push("/account/widget-help")} />
+    </View>
   );
 }
 
