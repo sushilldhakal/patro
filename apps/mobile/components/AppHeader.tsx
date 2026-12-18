@@ -46,18 +46,19 @@ export function NavDrawerHost() {
   useOpenMenuRequest(useCallback(() => setMenuOpen(true), []));
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  /* Navigate once the sheet has gone: pushing under a sheet still on screen made iOS drop it in one
-     frame and hold the push until the new page had rendered. */
-  const pendingHref = useRef<string | null>(null);
-  const go = (href: string) => {
-    pendingHref.current = href;
+  /* Act once the sheet has gone: pushing under a sheet still on screen made iOS drop it in one frame and
+     hold the push until the new page had rendered, and the place picker is a sheet of its own. */
+  const pending = useRef<(() => void) | null>(null);
+  const after = (action: () => void) => {
+    pending.current = action;
     setMenuOpen(false);
   };
+  const go = (href: string) => after(() => navPress(href));
   const onDismissed = useCallback(() => {
-    const href = pendingHref.current;
-    pendingHref.current = null;
-    if (href) navPress(href);
-  }, [navPress]);
+    const action = pending.current;
+    pending.current = null;
+    action?.();
+  }, []);
 
   const content = (
     <View className="gap-2 pb-4 pt-1">
@@ -69,7 +70,7 @@ export function NavDrawerHost() {
         <CloseButton onPress={() => setMenuOpen(false)} />
       </View>
       <View className="mx-4 mt-2">
-        <MenuPreferences onNavigate={go} />
+        <MenuPreferences onNavigate={go} onPlaces={() => after(() => requestLocationPicker())} />
       </View>
     </View>
   );

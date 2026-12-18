@@ -2,6 +2,7 @@ import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { useLocale } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme-context";
 import { nepaliTextStyle } from "@/lib/nepali-text";
@@ -15,14 +16,15 @@ type Option = { key: string; label: string; icon?: keyof typeof Ionicons.glyphMa
 
 /**
  * The side menu ("More"): only what is yours. The pages themselves are on the bar's three hubs; "all
- * pages" lists every one. Settings (the account page, which holds log in too), birth profiles first, then the switches people
+ * pages" lists every one. Settings (the account page, which holds log in too), saved places and birth profiles first, then the switches people
  * reach for most (BS | AD, language, theme, Drik | Surya Siddhanta), each a segmented pill under its name
  * that changes at one tap, then rate, feedback and share.
  */
-export function MenuPreferences({ onNavigate }: { onNavigate: (href: string) => void }) {
+export function MenuPreferences({ onNavigate, onPlaces }: { onNavigate: (href: string) => void; onPlaces: () => void }) {
   const { t, lang, setLang } = useLocale();
   const { isDark, setPreference } = useTheme();
   const { isAuthenticated } = useAuth();
+  const { location } = usePanchangaLocation();
   const calendar = useCalendarSystemToggle();
   const calculation = useCalculationSystemToggle();
 
@@ -30,6 +32,7 @@ export function MenuPreferences({ onNavigate }: { onNavigate: (href: string) => 
     <View className="gap-4">
       <ListGroup>
         <ListRow icon="sliders" tint="violet" title={t("ui.settings.title")} onPress={() => onNavigate("/account")} />
+        <ListRow icon="map-pin" tint="teal" title={t("ui.settings.saved_places")} value={location.label} onPress={onPlaces} />
         {isAuthenticated ? (
           <ListRow icon="people" tint="indigo" title={t("account_page.profiles_title")} onPress={() => onNavigate("/account/profiles")} />
         ) : null}

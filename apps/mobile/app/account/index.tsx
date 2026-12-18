@@ -16,8 +16,7 @@ import { Ionicons } from "@/components/icons/Ionicons";
 import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useLocale } from "@/lib/i18n";
-import { requestLocationPicker, requestSignIn } from "@/lib/menu-request";
-import { usePanchangaLocation } from "@/lib/use-panchanga-location";
+import { requestSignIn } from "@/lib/menu-request";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { afterProfileDeleted } from "@/lib/notifications/triggers";
 import { useOfflineData } from "@/lib/offline/OfflineDataContext";
@@ -27,8 +26,8 @@ import { appPath } from "@/lib/routes";
 /**
  * The profile page: who you are (opens My profile, where the details, Face ID and deleting the account
  * live) or the way in, then short groups of rows, each with a tinted round icon and a line saying what it
- * holds — General (saved places, notifications, preferences), data — About as a sheet. Kundali profiles, rate,
- * feedback and share live in the side menu (MenuPreferences).
+ * holds — General (events, notifications, preferences), data — About as a sheet. Saved places, Kundali profiles,
+ * rate, feedback and share live in the side menu (MenuPreferences).
  */
 export default function AccountScreen() {
   const { t, lang, digits } = useLocale();
@@ -37,7 +36,6 @@ export default function AccountScreen() {
   const router = useRouter();
   const auth = useAuth();
   const offline = useOfflineData();
-  const { location } = usePanchangaLocation();
   const page = useAccountPage({
     auth,
     onProfileDeleted: () => void afterProfileDeleted(lang === "en" ? "en" : "ne"),
@@ -122,7 +120,6 @@ export default function AccountScreen() {
         ) : null}
 
         <ListGroup>
-          <ListRow icon="map-pin" tint="teal" title={t("ui.settings.saved_places")} value={location.label} onPress={requestLocationPicker} />
           <ListRow icon="calendar" tint="green" title={t("ui.account.events_and_sync")} onPress={go("/account/events")} />
           <ListRow
             icon="notifications"
