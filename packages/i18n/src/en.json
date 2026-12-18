@@ -771,6 +771,8 @@
       "widgets_card_day": "Day",
       "widgets_lock": "Lock Screen widget",
       "widgets_home": "Home Screen",
+      "widgets_lock_body": "A small widget you add to your Lock Screen. The sample shows the choice you tap.",
+      "widgets_home_body": "The look of the widget you add to your Home Screen. The sample shows the look you tap.",
       "widgets_lock_date": "Date",
       "widgets_lock_tithi": "Tithi",
       "widgets_lock_moon": "Moon",

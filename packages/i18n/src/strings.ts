@@ -9091,6 +9091,14 @@ export const strings = {
   "ui.settings.widgets_card_day": { ne: "दिन", en: "Day" },
   "ui.settings.widgets_lock": { ne: "लक स्क्रिन विजेट", en: "Lock Screen widget" },
   "ui.settings.widgets_home": { ne: "होम स्क्रिन", en: "Home Screen" },
+  "ui.settings.widgets_lock_body": {
+    ne: "लक स्क्रिनमा आफैँ थप्ने सानो विजेट। जुन छान्नुहुन्छ, नमुनामा त्यस्तै देखिन्छ।",
+    en: "A small widget you add to your Lock Screen. The sample shows the choice you tap.",
+  },
+  "ui.settings.widgets_home_body": {
+    ne: "होम स्क्रिनमा थप्ने विजेटको रूप। जुन छान्नुहुन्छ, नमुनामा त्यस्तै देखिन्छ।",
+    en: "The look of the widget you add to your Home Screen. The sample shows the look you tap.",
+  },
   "ui.settings.widgets_lock_date": { ne: "मिति", en: "Date" },
   "ui.settings.widgets_lock_tithi": { ne: "तिथि", en: "Tithi" },
   "ui.settings.widgets_lock_moon": { ne: "चन्द्रमा", en: "Moon" },

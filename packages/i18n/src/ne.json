@@ -771,6 +771,8 @@
       "widgets_card_day": "दिन",
       "widgets_lock": "लक स्क्रिन विजेट",
       "widgets_home": "होम स्क्रिन",
+      "widgets_lock_body": "लक स्क्रिनमा आफैँ थप्ने सानो विजेट। जुन छान्नुहुन्छ, नमुनामा त्यस्तै देखिन्छ।",
+      "widgets_home_body": "होम स्क्रिनमा थप्ने विजेटको रूप। जुन छान्नुहुन्छ, नमुनामा त्यस्तै देखिन्छ।",
       "widgets_lock_date": "मिति",
       "widgets_lock_tithi": "तिथि",
       "widgets_lock_moon": "चन्द्रमा",

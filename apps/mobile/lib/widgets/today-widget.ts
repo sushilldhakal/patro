@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 import { calculationKey } from "@vedic-patro/domain/calendar/calculation-system";
 import {
@@ -488,6 +489,7 @@ export async function refreshTodayWidget(options: {
   const now = propsFor(data.today, data, lang, timezone, events, Date.now());
   const tomorrow = propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime());
   last = { now, tomorrow, midnight };
+  previewListeners.forEach((fn) => fn());
   // The Lock Screen card: a week ahead, which the server sends at its times while the app is closed.
   // It goes up at once with the widgets' days; the days past them (only while the card is on) follow.
   const style = await loadWidgetStyle();
@@ -525,6 +527,17 @@ export async function refreshTodayWidget(options: {
 }
 
 let last: { now: TodayWidgetProps; tomorrow: TodayWidgetProps; midnight: Date } | null = null;
+const previewListeners = new Set<() => void>();
+/** Today's widget content as last built, for the previews in Preferences; null before the first refresh. */
+export function useTodayPreview(): TodayWidgetProps | null {
+  return useSyncExternalStore(
+    (fn) => {
+      previewListeners.add(fn);
+      return () => previewListeners.delete(fn);
+    },
+    () => last?.now ?? null,
+  );
+}
 let cardInput: { lang: "ne" | "en"; timezone: string; location: LocationParams | undefined; days: CardDay[]; agenda: CardAgendaItem[] } | null = null;
 
 /** Redraw the widgets in a newly picked style from the last snapshot; false when there is none yet. */

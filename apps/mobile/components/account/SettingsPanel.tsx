@@ -24,7 +24,8 @@ import { syncNotifications } from "@/lib/notifications/sync";
 import { DEFAULT_BRIEFING, DEFAULT_RASHIFAL_SETTINGS, type BriefingSettings, type RashifalSettings } from "@/lib/notifications/types";
 import { HOME_SECTIONS, setHomeSectionShown, useHomeSections } from "@/lib/home-sections";
 import { refreshWidgets } from "@/lib/notifications/sync";
-import { applyWidgetStyle } from "@/lib/widgets/today-widget";
+import { applyWidgetStyle, useTodayPreview } from "@/lib/widgets/today-widget";
+import { HomeWidgetPreview, LockWidgetPreview } from "@/components/account/WidgetPreviews";
 import { lastCardError } from "@/lib/widgets/panchanga-card";
 import { setWidgetStyle, useWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
 import { HOME_STYLES, LOCK_STYLES } from "@/widgets/today-widget-props";
@@ -393,10 +394,15 @@ export function useWidgetStylePick() {
 }
 
 export function WidgetStyleSettings() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const colors = useThemeColors();
   const router = useRouter();
   const { style, pick } = useWidgetStylePick();
+  // Today's content for the previews: each choice shows here at once, whether or not the widget is placed yet.
+  const today = useTodayPreview();
+  useEffect(() => {
+    if (!today && Platform.OS !== "web") void refreshWidgets(lang === "en" ? "en" : "ne", { preview: true }).catch(() => {});
+  }, [today, lang]);
   if (Platform.OS === "web") return null;
   return (
     <SettingsCard icon="layout" tint="violet" title={t("ui.settings.widgets")} caption={t("ui.settings.widgets_body")}>
@@ -409,6 +415,10 @@ export function WidgetStyleSettings() {
             <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(15)}>
               {t("ui.settings.widgets_lock")}
             </Text>
+            <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
+              {t("ui.settings.widgets_lock_body")}
+            </Text>
+            <LockWidgetPreview p={today} lock={style.lock} />
             <View className="flex-row flex-wrap gap-2">
               {LOCK_STYLES.map((id) => (
                 <StyleTile key={id} label={t(`ui.settings.widgets_lock_${id}`)} on={style.lock === id} onPress={() => pick({ lock: id })}>
@@ -424,6 +434,10 @@ export function WidgetStyleSettings() {
           <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(15)}>
             {t("ui.settings.widgets_home")}
           </Text>
+          <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
+            {t("ui.settings.widgets_home_body")}
+          </Text>
+          <HomeWidgetPreview p={today} home={style.home} />
           <View className="flex-row flex-wrap gap-2">
             {HOME_STYLES.map((id) => (
               <StyleTile key={id} label={t(`ui.settings.widgets_home_${id}`)} on={style.home === id} onPress={() => pick({ home: id })}>
