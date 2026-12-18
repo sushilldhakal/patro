@@ -14,6 +14,10 @@ concurrency:
   group: metals-daily
   cancel-in-progress: false
 
+# Read-only token: no step writes to the repo through GITHUB_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest

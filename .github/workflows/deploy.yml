@@ -16,6 +16,10 @@ concurrency:
   group: deploy-vm
   cancel-in-progress: false
 
+# Read-only token: no step writes to the repo through GITHUB_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   # The Rust API binary, built on GitHub's ARM runner (same Ubuntu 24.04 / aarch64 as the VM) so the
   # VM never compiles. Runs beside the website build; the VM installs it only when apps/rust changed.
@@ -57,7 +61,7 @@ jobs:
             echo "docs=false" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.changed.outputs.changed == 'true' || steps.changed.outputs.docs == 'true'
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       - if: steps.changed.outputs.changed == 'true' || steps.changed.outputs.docs == 'true'
         uses: Swatinem/rust-cache@v2
         with:
@@ -118,7 +122,7 @@ jobs:
           name: export-static
 
       - name: Copy the website files and the Rust binary to the VM
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634 # v0.1.7
         with:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
@@ -127,7 +131,7 @@ jobs:
           target: /tmp/patro-web
 
       - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.2.0
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
         with:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}

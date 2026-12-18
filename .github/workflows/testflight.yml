@@ -39,6 +39,10 @@ concurrency:
   group: testflight-build
   cancel-in-progress: false
 
+# Read-only token: no step writes to the repo through GITHUB_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   build:
     # A push whose last commit says [skip mobile] (a web/API-only release) builds and publishes nothing for the apps.

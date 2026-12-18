@@ -38,6 +38,10 @@ concurrency:
   group: eas-update-${{ inputs.channel || (contains(github.event.head_commit.message, '[ota production]') && 'production') || 'preview' }}
   cancel-in-progress: true
 
+# Read-only token: no step writes to the repo through GITHUB_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   update:
     # A push whose last commit says [skip mobile] (a web/API-only release) builds and publishes nothing for the apps.
