@@ -70,7 +70,7 @@ siddhanta-table = { path = "crates/siddhanta-table" }
 swiss-eph = "=0.2.1"
 tokio-postgres = "0.7"
 deadpool-postgres = "0.14"
-bcrypt = "0.17"
+bcrypt = "0.19"
 jsonwebtoken = "9"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "http2"] }
 lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls-tls", "hostname"] }
