@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { Linking, Platform, Pressable, Switch, View } from "react-native";
 import { withAlpha } from "@vedic-patro/design-tokens";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
@@ -11,7 +11,6 @@ import { placesStorage } from "@/lib/places-sync";
 import { chooseClockStyle, useClockStyle } from "@/lib/clock-pref";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@/components/icons/Ionicons";
-import { AyanamshaSelector } from "@vedic-patro/ui/kit/jyotish";
 import { Chip } from "@/components/reminders/AddReminderForm";
 import { SettingsCard } from "@/components/account/AccountList";
 import { Icon } from "@vedic-patro/ui";
@@ -22,7 +21,7 @@ import { nepaliTextStyle } from "@/lib/nepali-text";
 import { notifStore, type CachedProfile } from "@/lib/notifications/store";
 import { syncNotifications } from "@/lib/notifications/sync";
 import { DEFAULT_BRIEFING, DEFAULT_RASHIFAL_SETTINGS, type BriefingSettings, type RashifalSettings } from "@/lib/notifications/types";
-import { HOME_SECTIONS, setHomeSectionShown, useHomeSections } from "@/lib/home-sections";
+import { HOME_SECTIONS, setHomeSectionShown, useHomeSections, type HomeSection } from "@/lib/home-sections";
 import { refreshWidgets } from "@/lib/notifications/sync";
 import { applyWidgetStyle, useTodayPreview } from "@/lib/widgets/today-widget";
 import { SMALL, TodayFace } from "@/components/account/WidgetFaces";
@@ -30,7 +29,8 @@ import { PhoneThumb, Scaled, ThumbRow } from "@/components/account/WidgetPreview
 import { lastCardError } from "@/lib/widgets/panchanga-card";
 import { setWidgetStyle, useWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
 import { useTheme, useThemeColors, type ThemePreference } from "@/lib/theme-context";
-import { useAyanamshaMode } from "@vedic-patro/features/kundali";
+import { useAyanamshaMode, useAyanamshaSelector } from "@vedic-patro/features/kundali";
+import { ChoiceRow, PrefGroup, SegmentRow, SwitchRow } from "@/components/account/PreferenceRows";
 import { accountClasses } from "@vedic-patro/design-tokens/classes/account-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 
@@ -215,29 +215,33 @@ export function GeneralPreferences() {
   const l = lang === "en" ? "en" : "ne";
   const { calendar, setCalendar } = useCalendarSystem();
   return (
-    <SettingsCard icon="language" tint="indigo" title={t("ui.settings.language_display")} caption={t("ui.settings.language_display_caption")}>
-      <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(14)}>
-        {t("ui.settings.language")}
-      </Text>
-      <View className="flex-row flex-wrap gap-2">
-        <Chip label={t("switch_to_nepali")} active={l === "ne"} onPress={() => void setLang("ne")} />
-        <Chip label={t("switch_to_english")} active={l === "en"} onPress={() => void setLang("en")} />
-      </View>
-      <Text className={cn("mt-2", accountClasses.settingsRowTitle)} style={nepaliTextStyle(14)}>
-        {t("calendar_system.label")}
-      </Text>
-      <View className="flex-row flex-wrap gap-2">
-        <Chip label={t("calendar_system.bs")} active={calendar === "bs"} onPress={() => setCalendar("bs")} />
-        <Chip label={t("calendar_system.ad")} active={calendar === "ad"} onPress={() => setCalendar("ad")} />
-      </View>
-    </SettingsCard>
+    <PrefGroup title={t("ui.settings.language_display")} note={t("ui.settings.language_display_caption")}>
+      <SegmentRow
+        icon="language-outline"
+        tint="indigo"
+        label={t("ui.settings.language")}
+        options={[
+          { key: "ne", label: t("switch_to_nepali"), active: l === "ne", onPress: () => void setLang("ne") },
+          { key: "en", label: t("switch_to_english"), active: l === "en", onPress: () => void setLang("en") },
+        ]}
+      />
+      <SegmentRow
+        icon="calendar-outline"
+        tint="green"
+        label={t("calendar_system.label")}
+        options={[
+          { key: "bs", label: t("calendar_system.bs"), active: calendar === "bs", onPress: () => setCalendar("bs") },
+          { key: "ad", label: t("calendar_system.ad"), active: calendar === "ad", onPress: () => setCalendar("ad") },
+        ]}
+      />
+    </PrefGroup>
   );
 }
 
 /** Preferences → General: temperature, time, distance, wind, rain and pressure units (the weather page's own). */
 export function UnitsSettings() {
   const { t } = useLocale();
-  const clock = useClockStyle();
+  const clock = useClockStyle() ?? "24";
   const [units, setUnits] = useState<WeatherUnits>(DEFAULT_WEATHER_UNITS);
   useEffect(() => {
     void Promise.resolve(placesStorage.read(WEATHER_UNITS_KEY)).then((raw) => raw && setUnits(parseUnits(raw)));
@@ -247,65 +251,67 @@ export function UnitsSettings() {
     setUnits(merged);
     placesStorage.write(WEATHER_UNITS_KEY, JSON.stringify(merged));
   };
-  const rows: { key: keyof WeatherUnits; title: string }[] = [
-    { key: "temp", title: t("weather.units_temp") },
-    { key: "dist", title: t("weather.units_dist") },
-    { key: "wind", title: t("weather.units_wind") },
-    { key: "rain", title: t("weather.units_rain") },
-    { key: "pressure", title: t("weather.units_pressure") },
+  const rows: { key: keyof WeatherUnits; title: string; icon: ComponentProps<typeof SegmentRow>["icon"]; tint: AccountTint }[] = [
+    { key: "temp", title: t("weather.units_temp"), icon: "thermometer-outline", tint: "orange" },
+    { key: "dist", title: t("weather.units_dist"), icon: "navigate-outline", tint: "teal" },
+    { key: "wind", title: t("weather.units_wind"), icon: "flag-outline", tint: "blue" },
+    { key: "rain", title: t("weather.units_rain"), icon: "rainy-outline", tint: "indigo" },
+    { key: "pressure", title: t("weather.units_pressure"), icon: "speedometer-outline", tint: "gray" },
   ];
   const short: Record<string, string> = { c: "°C", f: "°F", kmh: "km/h", ms: "m/s", mph: "mph", kn: "kn", mm: "mm", in: "in", km: "km", mi: "mi", hpa: "hPa", inhg: "inHg", mmhg: "mmHg" };
   return (
-    <SettingsCard icon="sliders" tint="teal" title={t("ui.settings.units")} caption={t("ui.settings.units_caption")}>
-      <UnitRow title={t("ui.settings.clock")}>
-        <Chip label={t("ui.settings.clock_12")} active={(clock ?? "24") === "12"} onPress={() => chooseClockStyle("12")} />
-        <Chip label={t("ui.settings.clock_24")} active={(clock ?? "24") === "24"} onPress={() => chooseClockStyle("24")} />
-      </UnitRow>
+    <PrefGroup title={t("ui.settings.units")} note={t("ui.settings.units_caption")}>
+      <SegmentRow
+        icon="time-outline"
+        tint="violet"
+        label={t("ui.settings.clock")}
+        options={[
+          { key: "12", label: t("ui.settings.clock_12"), active: clock === "12", onPress: () => chooseClockStyle("12") },
+          { key: "24", label: t("ui.settings.clock_24"), active: clock === "24", onPress: () => chooseClockStyle("24") },
+        ]}
+      />
       {rows.map((r) => (
-        <UnitRow key={r.key} title={r.title}>
-          {(WEATHER_UNIT_CHOICES[r.key] as readonly string[]).map((id) => (
-            <Chip key={id} label={short[id] ?? id} active={units[r.key] === id} onPress={() => set({ [r.key]: id } as Partial<WeatherUnits>)} />
-          ))}
-        </UnitRow>
+        <SegmentRow
+          key={r.key}
+          icon={r.icon}
+          tint={r.tint}
+          label={r.title}
+          options={(WEATHER_UNIT_CHOICES[r.key] as readonly string[]).map((id) => ({
+            key: id,
+            label: short[id] ?? id,
+            active: units[r.key] === id,
+            onPress: () => set({ [r.key]: id } as Partial<WeatherUnits>),
+          }))}
+        />
       ))}
-    </SettingsCard>
+    </PrefGroup>
   );
 }
 
-function UnitRow({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View className="gap-2 border-t border-border pt-3">
-      <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(14)}>
-        {title}
-      </Text>
-      <View className="flex-row flex-wrap gap-2">{children}</View>
-    </View>
-  );
-}
-
-/** Preferences → Astrology: the calculation system and (with Drik) the ayanamsha. */
+/** Preferences → Astrology: the calculation system and (with Drik) the ayanamsha, each a list to pick one from. */
 export function AstrologyPreferences() {
   const { t } = useLocale();
   const { system, setSystem } = useCalculationSystem();
-  const [ayanamsha, setAyanamsha] = useAyanamshaMode();
+  const [mode, setMode] = useAyanamshaMode();
+  const ayanamsha = useAyanamshaSelector({ mode, onModeChange: setMode });
   return (
-    <View className="gap-4">
-      <SettingsCard icon="sparkles" tint="violet" title={t("calculation_system.label")} caption={t("ui.settings.calculation_caption")}>
-        <View className="flex-row flex-wrap gap-2">
-          <Chip label={t("calculation_system.drik")} active={system === "drik"} onPress={() => setSystem("drik")} />
-          <Chip
-            label={t("calculation_system.surya_siddhanta")}
-            active={system === "surya_siddhanta"}
-            onPress={() => setSystem("surya_siddhanta")}
-          />
-        </View>
-        <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-          {t(system === "drik" ? "calculation_system.drik_hint" : "calculation_system.surya_siddhanta_hint")}
-          {" — "}
-          {t("calculation_system.note")}
-        </Text>
-      </SettingsCard>
-      {system === "drik" ? <AyanamshaSelector mode={ayanamsha} onModeChange={setAyanamsha} /> : null}
+    <View className="gap-6">
+      <PrefGroup title={t("calculation_system.label")} note={t("calculation_system.note")}>
+        <ChoiceRow label={t("calculation_system.drik")} hint={t("calculation_system.drik_hint")} on={system === "drik"} onPress={() => setSystem("drik")} />
+        <ChoiceRow
+          label={t("calculation_system.surya_siddhanta")}
+          hint={t("calculation_system.surya_siddhanta_hint")}
+          on={system === "surya_siddhanta"}
+          onPress={() => setSystem("surya_siddhanta")}
+        />
+      </PrefGroup>
+      {system === "drik" ? (
+        <PrefGroup title={ayanamsha.heading} note={ayanamsha.note}>
+          {ayanamsha.chips.map((c) => (
+            <ChoiceRow key={c.id} label={c.label} hint={c.title} on={c.active} onPress={c.select} />
+          ))}
+        </PrefGroup>
+      ) : null}
     </View>
   );
 }
@@ -321,8 +327,8 @@ export function AppearanceSettings() {
     { value: "system", label: t("ui.settings.theme_system"), hint: t("ui.settings.theme_system_hint"), icon: "phone" },
   ];
   return (
-    <SettingsCard icon="palette" tint="pink" title={t("ui.settings.theme")} caption={t("ui.settings.theme_caption")}>
-      <View className="flex-row gap-2">
+    <PrefGroup title={t("ui.settings.theme")} note={t("ui.settings.theme_caption")}>
+      <View className="flex-row gap-2 p-3">
         {themes.map((theme) => {
           const on = preference === theme.value;
           return (
@@ -347,7 +353,7 @@ export function AppearanceSettings() {
           );
         })}
       </View>
-    </SettingsCard>
+    </PrefGroup>
   );
 }
 
@@ -367,9 +373,9 @@ export function useWidgetStylePick() {
   return { style, pick, problem };
 }
 
-/** A small grey name over the rows of one kind. */
+/** A group's name over the rows of one kind, as PrefGroup heads its card. */
 const RowsLabel = ({ children }: { children: string }) => (
-  <Text className="px-1 pt-1 text-sm text-muted-foreground" style={nepaliTextStyle(14)}>
+  <Text className={cn("pt-1", accountClasses.groupTitle)} style={nepaliTextStyle(16)}>
     {children}
   </Text>
 );
@@ -412,38 +418,33 @@ export function WidgetStyleSettings() {
   );
 }
 
+const HOME_ICONS: Record<HomeSection, { icon: ComponentProps<typeof SegmentRow>["icon"]; tint: AccountTint }> = {
+  festivals: { icon: "sparkles-outline", tint: "orange" },
+  news: { icon: "newspaper-outline", tint: "blue" },
+  weather: { icon: "partly-sunny-outline", tint: "teal" },
+  gold: { icon: "diamond-outline", tint: "amber" },
+  forex: { icon: "cash-outline", tint: "green" },
+  watchlist: { icon: "eye-outline", tint: "violet" },
+  shares: { icon: "trending-up-outline", tint: "indigo" },
+};
+
+/** Preferences → Appearance: which cards the home page shows, a switch each. */
 export function HomeScreenSettings() {
   const { t } = useLocale();
-  const colors = useThemeColors();
   const { isAuthenticated } = useAuth();
   const { shown } = useHomeSections();
   return (
-    <SettingsCard icon="home" tint="blue" title={t("ui.settings.home_screen")} caption={t("ui.settings.home_screen_body")}>
-      <View className="gap-4">
-        {HOME_SECTIONS.map((id) => {
-          const title = t(`ui.settings.home_${id}`);
-          return (
-            <View key={id} className="flex-row items-center justify-between gap-3">
-              <View className="min-w-0 flex-1">
-                <Text className={accountClasses.settingsRowTitle} style={nepaliTextStyle(15)}>
-                  {title}
-                </Text>
-                {id === "watchlist" && !isAuthenticated ? (
-                  <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
-                    {t("ui.settings.home_watchlist_sign_in")}
-                  </Text>
-                ) : null}
-              </View>
-              <Switch
-                value={shown(id)}
-                onValueChange={(on) => setHomeSectionShown(id, on)}
-                trackColor={{ true: colors.secondary }}
-                accessibilityLabel={title}
-              />
-            </View>
-          );
-        })}
-      </View>
-    </SettingsCard>
+    <PrefGroup title={t("ui.settings.home_screen")} note={t("ui.settings.home_screen_body")}>
+      {HOME_SECTIONS.map((id) => (
+        <SwitchRow
+          key={id}
+          {...HOME_ICONS[id]}
+          label={t(`ui.settings.home_${id}`)}
+          hint={id === "watchlist" && !isAuthenticated ? t("ui.settings.home_watchlist_sign_in") : undefined}
+          value={shown(id)}
+          onChange={(on) => setHomeSectionShown(id, on)}
+        />
+      ))}
+    </PrefGroup>
   );
 }

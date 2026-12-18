@@ -1,4 +1,4 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -7,26 +7,27 @@ import { useLocale } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme-context";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useCalculationSystemToggle, useCalendarSystemToggle } from "@vedic-patro/features/patro-date";
+import { useAyanamshaMode, useAyanamshaSelector } from "@vedic-patro/features/kundali";
 import { ListGroup, ListRow } from "@vedic-patro/ui/kit/account";
 import { SupportGroup } from "@/components/account/SupportGroup";
-import { nativeShadow } from "@vedic-patro/design-tokens";
-import { haptics } from "@vedic-patro/ui/motion";
-
-type Option = { key: string; label: string; icon?: keyof typeof Ionicons.glyphMap; iconOnly?: boolean; active: boolean; onPress: () => void };
+import { PrefSegment, type SegmentOption } from "@/components/account/PreferenceRows";
 
 /**
  * The side menu ("More"): only what is yours. The pages themselves are on the bar's three hubs; "all
  * pages" lists every one. Settings (the account page, which holds log in too), saved places and birth profiles first, then the switches people
- * reach for most (BS | AD, language, theme, Drik | Surya Siddhanta), each a segmented pill under its name
+ * reach for most (BS | AD, language, theme, Drik | Surya Siddhanta and, with Drik, the ayanamsha), each a segmented pill under its name
  * that changes at one tap, then rate, feedback and share.
  */
 export function MenuPreferences({ onNavigate, onPlaces }: { onNavigate: (href: string) => void; onPlaces: () => void }) {
   const { t, lang, setLang } = useLocale();
-  const { isDark, setPreference } = useTheme();
+  const { isDark, setPreference, colors } = useTheme();
   const { isAuthenticated } = useAuth();
   const { location } = usePanchangaLocation();
   const calendar = useCalendarSystemToggle();
   const calculation = useCalculationSystemToggle();
+  const [mode, setMode] = useAyanamshaMode();
+  const ayanamsha = useAyanamshaSelector({ mode, onModeChange: setMode });
+  const drik = calculation.options.some((o) => o.system === "drik" && o.active);
 
   return (
     <View className="gap-4">
@@ -61,6 +62,18 @@ export function MenuPreferences({ onNavigate, onPlaces }: { onNavigate: (href: s
             onPress: () => calculation.select(o.system),
           }))}
         </Preference>
+        {drik ? (
+          <View className="gap-2.5 border-t border-border py-3">
+            <View className="flex-row items-center gap-3">
+              <Ionicons name="compass-outline" size={18} color={colors.mutedForeground} />
+              <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground" numberOfLines={1} style={nepaliTextStyle()}>
+                {ayanamsha.heading}
+              </Text>
+            </View>
+            {/* The short names ("Lahiri", not "Lahiri (Standard Vedic)"); Preferences → Astrology says what each is. */}
+            <PrefSegment wrap options={ayanamsha.chips.map((c) => ({ key: c.id, label: c.label.replace(/\s*\(.*?\)/, ""), active: c.active, onPress: c.select }))} />
+          </View>
+        ) : null}
       </View>
       <SupportGroup />
     </View>
@@ -68,7 +81,7 @@ export function MenuPreferences({ onNavigate, onPlaces }: { onNavigate: (href: s
 }
 
 /** One line: the preference's icon and name on the left, a compact segmented pill on the right. */
-function Preference({ icon, label, first, children }: { icon: keyof typeof Ionicons.glyphMap; label: string; first?: boolean; children: Option[] }) {
+function Preference({ icon, label, first, children }: { icon: keyof typeof Ionicons.glyphMap; label: string; first?: boolean; children: SegmentOption[] }) {
   const { colors } = useTheme();
   return (
     <View className={first ? "min-h-14 flex-row items-center gap-3" : "min-h-14 flex-row items-center gap-3 border-t border-border"}>
@@ -76,43 +89,7 @@ function Preference({ icon, label, first, children }: { icon: keyof typeof Ionic
       <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground" numberOfLines={1} style={nepaliTextStyle()}>
         {label}
       </Text>
-      <Segmented options={children} />
-    </View>
-  );
-}
-
-function Segmented({ options }: { options: Option[] }) {
-  const { colors } = useTheme();
-  return (
-    <View accessibilityRole="tablist" className="h-9 shrink-0 flex-row rounded-full bg-muted p-0.5">
-      {options.map((o) => (
-        <Pressable
-          key={o.key}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: o.active }}
-          accessibilityLabel={o.label}
-          onPress={() => {
-            if (o.active) return;
-            haptics.tick();
-            o.onPress();
-          }}
-          hitSlop={4}
-          className={o.iconOnly ? "w-10 items-center justify-center rounded-full active:opacity-70" : "items-center justify-center rounded-full px-3 active:opacity-70"}
-          style={o.active ? [{ backgroundColor: colors.background }, nativeShadow("sm")] : undefined}
-        >
-          {o.iconOnly && o.icon ? (
-            <Ionicons name={o.icon} size={17} color={o.active ? colors.foreground : colors.mutedForeground} />
-          ) : (
-            <Text
-              numberOfLines={1}
-              className={o.active ? "text-sm font-bold text-foreground" : "text-sm font-semibold text-muted-foreground"}
-              style={nepaliTextStyle()}
-            >
-              {o.label}
-            </Text>
-          )}
-        </Pressable>
-      ))}
+      <PrefSegment options={children} />
     </View>
   );
 }
