@@ -145,60 +145,71 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
     </VStack>
   );
 
-  // The Dynamic Island, by the room iOS gives it: the reader's first pick alone when another app shares the island,
-  // the first and second either side of the camera, all three large (each over its name) when the island is held,
-  // with the date, tithi, daylight bar and the limbs under them. Props from before the picks: the picture, then the date.
+  // The Dynamic Island. iOS centres it on the camera and gives both sides the wider side's width, so the picks are
+  // shared out to keep both sides narrow: one pick split (its symbol, or its name, left; its value right), two a side
+  // each, three with the first two one over the other in small type. Beside another app's island: the first pick's
+  // symbol (or value). Held: the date and the tithi beside the camera, the picks in a row, the daylight bar and the
+  // limbs, inside iOS's 160 pt. Props from before the picks: the picture, then the date.
   const gold = "#F4D58D"; // design-ok: the island is always black
   const soft = "#B9BDD6"; // design-ok
   const white = "#FFFFFF"; // design-ok
   const picks: IslandBit[] = [...(props.islandLeft ?? [{ k: "moon" as const, sym: picture }]), ...(props.islandRight ?? [{ k: "date" as const, text: props.islandText || bsDate }])].slice(0, 3);
-  // One pick at a size: a picture, a symbol and text, or a city's clock.
-  const one = (b: IslandBit | undefined, size: number) =>
-    !b ? null : b.from ? (
+  // A pick in words: a city's clock, or its symbol and text.
+  const word = (b: IslandBit, size: number) =>
+    b.from ? (
       clockFrom(b.from, Boolean(b.wide), size, white)
-    ) : !b.text ? (
-      <Image systemName={(b.sym || moon) as Sym} size={size + 3} color={gold} />
     ) : (
-      <HStack spacing={3}>
+      <HStack spacing={2}>
         {b.sym ? <Image systemName={b.sym as Sym} size={size - 2} color={gold} /> : null}
-        <T s={b.text} size={size} weight="semibold" color={white} />
+        <T s={b.text ?? ""} size={size} weight="semibold" color={white} />
       </HStack>
     );
-  // Held: a pick over its name, centred in a third of the island.
-  const big = (b: IslandBit | undefined) =>
-    b ? (
-      <VStack spacing={2} modifiers={[frame({ maxWidth: 1000 })]}>
-        {one(b, 19)}
-        {b.label ? <T s={b.label} size={11} color={soft} /> : null}
+  const symbol = (b: IslandBit, size: number) => <Image systemName={(b.sym || moon) as Sym} size={size} color={gold} />;
+  // One side of the camera: its pictures, then its words; two words stand one over the other in small type.
+  const side = (bits: IslandBit[], edge: "leading" | "trailing") => {
+    const pics = bits.filter((b) => !b.from && !b.text).map((b) => symbol(b, 16));
+    const words = bits.filter((b) => b.from || b.text);
+    const text = words.length ? (
+      <VStack alignment={edge} spacing={0}>
+        {words.map((b) => word(b, words.length > 1 ? 11 : 14))}
       </VStack>
     ) : null;
-
-  // iOS centres the island on the camera, so both sides take the wider side's width. One pick is split across
-  // them (its symbol, or its name, left; its value right) and two take a side each, so no side sits empty.
+    return <HStack spacing={4}>{edge === "leading" ? [...pics, text] : [text, ...pics]}</HStack>;
+  };
   const solo = picks.length === 1 && picks[0]!.text ? picks[0] : undefined;
-  const lead = solo ? (solo.sym ? one({ k: solo.k, sym: solo.sym }, 14) : <T s={solo.label ?? ""} size={12} weight="medium" color={soft} />) : one(picks[0], 14);
-  const trail = solo ? one({ k: solo.k, text: solo.text }, 14) : one(picks[1], 14);
+  const split = picks.length === 3 ? 2 : 1;
+  // Held: each pick but the date (already beside the camera) over its name, in equal columns.
+  const row = picks.filter((b) => b.k !== "date");
+  const big = (b: IslandBit) => (
+    <VStack spacing={1} modifiers={[frame({ maxWidth: 1000 })]}>
+      {b.from || b.text ? word(b, 17) : symbol(b, 20)}
+      {b.label ? <T s={b.label} size={10} color={soft} /> : null}
+    </VStack>
+  );
 
   return {
     banner,
-    compactLeading: lead,
-    compactTrailing: trail,
-    // The small circle beside another app's island: the first pick's symbol, else its value.
-    minimal: picks[0]?.sym && !picks[0].from ? <Image systemName={picks[0].sym as Sym} size={15} color={gold} /> : (one(picks[0], 11) ?? <Image systemName={picture} size={16} color={gold} />),
-    expandedLeading: <VStack modifiers={[padding({ leading: 6, top: 6 })]}>{big(picks[0])}</VStack>,
-    expandedCenter: <VStack modifiers={[padding({ top: 6 })]}>{big(picks[1])}</VStack>,
-    expandedTrailing: <VStack modifiers={[padding({ trailing: 6, top: 6 })]}>{big(picks[2])}</VStack>,
+    compactLeading: solo ? (solo.sym ? side([{ k: solo.k, sym: solo.sym }], "leading") : <T s={solo.label ?? ""} size={12} weight="medium" color={soft} />) : side(picks.slice(0, split), "leading"),
+    compactTrailing: solo ? side([{ k: solo.k, text: solo.text }], "trailing") : side(picks.slice(split), "trailing"),
+    minimal: picks[0]?.sym && !picks[0].from ? symbol(picks[0], 15) : picks[0] ? word(picks[0], 11) : symbol({ k: "moon", sym: picture }, 16),
+    expandedLeading: (
+      <VStack alignment="leading" spacing={0} modifiers={[padding({ leading: 8, top: 4 })]}>
+        <T s={bsDate} size={16} weight="bold" color={white} />
+        <T s={props.weekday} size={11} color={soft} />
+      </VStack>
+    ),
+    expandedTrailing: (
+      <VStack alignment="trailing" spacing={0} modifiers={[padding({ trailing: 8, top: 4 })]}>
+        <T s={props.tithiFull} size={14} weight="semibold" color={gold} />
+        <T s={props.tithiUntil} size={11} color={soft} />
+      </VStack>
+    ),
     expandedBottom: (
-      <VStack alignment="leading" spacing={5} modifiers={[frame({ maxWidth: 1000, alignment: "leading" }), padding({ horizontal: 6, top: 6 })]}>
-        <HStack spacing={6}>
-          <T s={`${bsDate} · ${props.weekday}`} size={14} weight="bold" color={white} />
-          <T s={props.tithiFull} size={14} weight="semibold" color={gold} />
-          <Spacer />
-          <T s={props.tithiUntil} size={12} color={soft} />
-        </HStack>
+      <VStack alignment="leading" spacing={6} modifiers={[frame({ maxWidth: 1000, alignment: "leading" }), padding({ horizontal: 8, top: 2 })]}>
+        {row.length ? <HStack spacing={4}>{row.map(big)}</HStack> : null}
         {hasDay ? dayBar(gold, soft) : null}
         {item("star.fill", props.angas ?? props.limbs, gold, soft)}
-        {props.festival ? item("sparkles", props.festival, gold, soft) : null}
+        {row.length ? null : item("sparkles", props.festival, gold, soft)}
       </VStack>
     ),
   };

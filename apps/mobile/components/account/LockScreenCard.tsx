@@ -59,6 +59,7 @@ const SHIFT = { lock: VIEW_H + 18 - PHONE_H, island: 26 } as const;
 const IOS = {
   screen: { flex: 1, alignItems: "center", overflow: "hidden", borderRadius: 56 }, // design-ok: the screen's own corner
   islandText: { fontSize: 13, fontWeight: "600" }, // design-ok: the island's own size
+  islandSmall: { fontSize: 10, lineHeight: 14 }, // design-ok: two picks one over the other in the island
   clock: { marginTop: 48, fontSize: 96, fontWeight: "600", letterSpacing: -2 }, // design-ok: the Lock Screen clock's own size
 } as const;
 // Points of iOS's own views in the phone picture (the island, icons, Lock Screen buttons, the card) are iOS's sizes.
@@ -202,24 +203,26 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const clock = isoToZoned(new Date(now).toISOString(), zone).time;
   const digits = (s: string) => formatDigits(s, lang === "en" ? "en" : "ne");
-  // The island as the card draws it: the first pick left of the camera, the second right.
-  const one = (b: IslandBit | undefined) =>
-    !b ? null : b.from ? (
-      <SystemText style={[IOS.islandText, { color: PHONE.ink }]} numberOfLines={1}>
+  // The island as the card draws it: one pick split either side of the camera (its symbol, or its name, left; its
+  // value right), two a side each, three with the first two one over the other in small type.
+  const one = (b: IslandBit | undefined, small = false) => {
+    const text = [IOS.islandText, small && IOS.islandSmall, { color: PHONE.ink }];
+    return !b ? null : b.from ? (
+      <SystemText style={text} numberOfLines={1}>
         {digits(sinceMark(now, b.from))}
       </SystemText>
     ) : !b.text ? (
       <Ionicons name={ionFor(b.sym ?? "")} size={17} color={PHONE.moon} />
     ) : (
       <View className="flex-row items-center gap-0.5">
-        {b.sym ? <Ionicons name={ionFor(b.sym)} size={13} color={PHONE.moon} /> : null}
-        <SystemText style={[IOS.islandText, { color: PHONE.ink }]} numberOfLines={1}>
+        {b.sym ? <Ionicons name={ionFor(b.sym)} size={small ? 9 : 13} color={PHONE.moon} /> : null}
+        <SystemText style={text} numberOfLines={1}>
           {b.text}
         </SystemText>
       </View>
     );
+  };
   const picks = [...(card?.islandLeft ?? []), ...(card?.islandRight ?? [])];
-  // As the card: one pick is split either side of the camera (its symbol, or its name, left; its value right).
   const solo = picks.length === 1 && picks[0]!.text ? picks[0] : undefined;
   const lead = solo ? (
     solo.sym ? (
@@ -229,10 +232,15 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
         {solo.label}
       </SystemText>
     )
+  ) : picks.length === 3 ? (
+    <View>
+      {one(picks[0], true)}
+      {one(picks[1], true)}
+    </View>
   ) : (
     one(picks[0])
   );
-  const trail = solo ? one({ k: solo.k, text: solo.text }) : one(picks[1]);
+  const trail = solo ? one({ k: solo.k, text: solo.text }) : one(picks[picks.length === 3 ? 2 : 1]);
   const shift = useSharedValue<number>(SHIFT[mode]);
   useEffect(() => {
     shift.value = withTiming(SHIFT[mode], { duration: 420 });

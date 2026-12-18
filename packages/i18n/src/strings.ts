@@ -9043,8 +9043,8 @@ export const strings = {
   "ui.settings.island": { ne: "डाइनामिक आइल्यान्ड", en: "Dynamic Island" },
   "ui.settings.island_picks": { ne: "क्रमैसँग ३ वटा रोज्नुहोस्", en: "Pick up to 3, in order" },
   "ui.settings.island_note": {
-    ne: "अर्को एपसँग आइल्यान्ड बाँड्दा पहिलो मात्र; सधैँ क्यामेराको दायाँबायाँ पहिलो र दोस्रो; थिचिराख्दा तीनवटै ठूला। आकाश: दिनमा सूर्य, रातमा चन्द्रमा।",
-    en: "When another app shares the island, the first only; normally the first and second either side of the camera; held, all three, large. Sky: the Sun by day, the Moon at night.",
+    ne: "एउटा रोजे क्यामेराको दुवैतिर बाँडिन्छ; दुई रोजे एकातिर एउटा; तीन रोजे बायाँ दुई लाइनमा। अर्को एपसँग बाँड्दा पहिलो मात्र; थिचिराख्दा सबै ठूला। आकाश: दिनमा सूर्य, रातमा चन्द्रमा।",
+    en: "One pick is split either side of the camera; two take a side each; three put the first two in two lines on the left. When another app shares the island, the first only; held, all of them, large. Sky: the Sun by day, the Moon at night.",
   },
   "ui.settings.island_moon": { ne: "चन्द्रमा", en: "Moon" },
   "ui.settings.island_sky": { ne: "आकाश", en: "Sky" },
