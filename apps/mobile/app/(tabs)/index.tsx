@@ -7,7 +7,7 @@ import { EventDetailSheet, type CalendarDetail } from "@/components/events/Event
 import { requestSignIn } from "@/lib/menu-request";
 import { setHomeStickyActive } from "@/lib/home-sticky";
 import { updateEvent, type CalendarEvent } from "@/lib/events/api";
-import { adToBS, bsToAD, getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
+import { adToBS, bsToAdOrNull, getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -239,7 +239,8 @@ function HomeScreen() {
     if (!plannerKind || (browseEra !== "bs" && !plannerAd)) return;
     const shown = anchorMonth(anchor);
     if (shown.year === year && shown.month === month) return;
-    const first = plannerAd ? new Date(year, month - 1, 1) : bsToAD(year, month, 1);
+    const first = plannerAd ? new Date(year, month - 1, 1) : bsToAdOrNull(year, month, 1);
+    if (!first) return; // past the BS table's end
     setAnchor(`${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}-${String(first.getDate()).padStart(2, "0")}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, month]);

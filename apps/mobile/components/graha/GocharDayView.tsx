@@ -4,7 +4,7 @@ import { useGocharPage } from "@vedic-patro/features/gochar";
 import { GocharIngressSection, GocharPlanetDeepDive, GocharSkySection } from "@vedic-patro/ui/kit/panchanga";
 import type { GocharDay } from "@/components/graha/GocharTabs";
 import { Text } from "@/components/ui/Text";
-import { adToBS, bsToAD, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
+import { adToBS, bsToAdOrNull, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
 import { getAdMonthLength } from "@vedic-patro/domain/calendar/patro-day";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { applyPatroApiLimits } from "@/lib/patro-browse-years";
@@ -37,12 +37,13 @@ export function GocharDayView({ date, onDateChange: setDate, location, todayAd }
       gregorian: { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() },
     },
     fetchMonth: fetchMonthCalendarOffline,
-    onPickMonth: ({ calendar, year, month, day }) =>
-      setDate(
+    onPickMonth: ({ calendar, year, month, day }) => {
+      const at =
         calendar === "ad"
           ? new Date(year, month - 1, Math.min(day, getAdMonthLength(year, month)))
-          : bsToAD(year, month, Math.min(day, getBSMonthLength(year, month))),
-      ),
+          : bsToAdOrNull(year, month, Math.min(day, getBSMonthLength(year, month)));
+      if (at) setDate(at);
+    },
   });
 
   useEffect(() => {

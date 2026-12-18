@@ -7,7 +7,7 @@ import { DayEvents } from "@vedic-patro/ui/kit/events";
 import { PatroDayTimeHeader } from "@vedic-patro/ui/kit/shell";
 import { FactIcon, MoonPhaseIcon, moonPhaseIconName } from "@vedic-patro/ui/kit/weather";
 import { space, withAlpha } from "@vedic-patro/design-tokens";
-import { adToBS, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
+import { adToBS, bsToAdOrNull } from "@vedic-patro/domain/calendar/bs-calendar";
 import { monthShortLabel } from "@vedic-patro/domain/calendar/patro-month-labels";
 import { tithiIndexFromPanchanga } from "@vedic-patro/read-models/panchanga/tithi-wheel-data";
 import { BackHeader } from "@/components/home/BackHeader";
@@ -147,7 +147,10 @@ export default function DayDetailScreen() {
         day={bs.day}
         weekday={adDate(ad).getDay()}
         today={todayBs}
-        onSelect={(y, m, d) => setAd(isoOf(bsToAD(y, m, d)))}
+        onSelect={(y, m, d) => {
+          const at = bsToAdOrNull(y, m, d);
+          if (at) setAd(isoOf(at));
+        }}
         onStepDay={(delta) => setAd(isoOf(new Date(adDate(ad).getTime() + delta * DAY_MS)))}
         onToday={() => setAd(today)}
       />

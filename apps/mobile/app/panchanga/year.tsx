@@ -7,7 +7,7 @@ import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
 import { PanchangaWheel } from "@/components/panchanga/PanchangaWheel";
 import { Text } from "@/components/ui/Text";
 import { usePanchangaClock } from "@vedic-patro/features/panchanga";
-import { bsToAD, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
+import { bsToAdOrNull, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
 import { civilIsoFromDate } from "@vedic-patro/domain/calendar/patro-day";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useBreakpoint } from "@/lib/responsive";
@@ -71,8 +71,8 @@ export default function PanchangaYearScreen() {
             clock,
             todayAd: page.todayAd,
             onCommit: (year, month, day, nextClock) => {
-              const land = page.startCalendarCommit(nextClock);
-              land(bsToAD(year, month, Math.min(day, getBSMonthLength(year, month))));
+              const at = bsToAdOrNull(year, month, Math.min(day, getBSMonthLength(year, month)));
+              if (at) page.startCalendarCommit(nextClock)(at);
             },
           }}
           yearScrub={page.scrub}

@@ -8,7 +8,7 @@ import { buildAtTimeDatetime, fetchEphemerisPanchangaDay } from "@/lib/ephemeris
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { parseAdStr } from "@vedic-patro/domain/panchanga/panchanga-year-page";
 import { civilIsoFromDate } from "@vedic-patro/domain/calendar/patro-day";
-import { adToBS, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
+import { adToBS, bsToAdOrNull } from "@vedic-patro/domain/calendar/bs-calendar";
 import { rememberBrowse } from "@vedic-patro/domain/calendar/remembered-browse";
 import { todayIn } from "@vedic-patro/domain/calendar/event-time";
 import { defaultClockForTimezone } from "@vedic-patro/domain/panchanga/panchanga-mode";
@@ -93,7 +93,8 @@ export function useAppPanchangaPage() {
 
   /** The wheel's own BS date/time picker. */
   const commitCalendar = (year: number, month: number, day: number, nextClock: string) => {
-    const next = bsToAD(year, month, day);
+    const next = bsToAdOrNull(year, month, day);
+    if (!next) return; // past the BS table's end
     page.commitClock(nextClock, civilIsoFromDate(next) !== adDateStr);
     setDate(next);
   };

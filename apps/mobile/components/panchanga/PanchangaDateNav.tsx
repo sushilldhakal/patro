@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { toAdStr } from "@vedic-patro/domain/calendar/patro-day";
-import { adToBS, bsToAD, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
+import { adToBS, bsToAdOrNull, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
 import type { PanchangaDay } from "@/lib/api";
 import { PatroDateNav } from "@/components/patro-date/PatroDateNav";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
@@ -84,7 +84,11 @@ export function PanchangaDateNav({
   const navMonth = ad ? date.getMonth() + 1 : bsMonth;
   const navDay = ad ? date.getDate() : bsDay;
   const monthLength = (y: number, m: number) => (ad ? new Date(y, m, 0).getDate() : getBSMonthLength(y, m));
-  const toDate = (y: number, m: number, d: number) => (ad ? new Date(y, m - 1, d, 12) : bsToAD(y, m, d));
+  // Moves to a date; a BS date past the table's end (browsing reaches far beyond it) is ignored, not a crash.
+  const go = (y: number, m: number, d: number) => {
+    const next = ad ? new Date(y, m - 1, d, 12) : bsToAdOrNull(y, m, d);
+    if (next) onDateChange(next);
+  };
 
   const adDateStr = adDateStrProp ?? toAdStr(date);
 
@@ -109,7 +113,7 @@ export function PanchangaDateNav({
     era: browseEra,
     onEraChange: handleEraChange,
     year: navYear,
-    onYearChange: (y: number) => onDateChange(toDate(y, navMonth, Math.min(navDay, monthLength(y, navMonth)))),
+    onYearChange: (y: number) => go(y, navMonth, Math.min(navDay, monthLength(y, navMonth))),
     location,
     onLocationChange,
     onToday: () => onDateChange(new Date(`${todayAd}T12:00:00`)),
@@ -119,7 +123,7 @@ export function PanchangaDateNav({
   };
   if (precision === "year") return <PatroDateNav {...shared} mode="year" />;
   if (precision === "month") {
-    const browse = (y: number, m: number) => onDateChange(toDate(y, m, Math.min(navDay, monthLength(y, m))));
+    const browse = (y: number, m: number) => go(y, m, Math.min(navDay, monthLength(y, m)));
     return (
       <PatroDateNav
         {...shared}
@@ -142,14 +146,14 @@ export function PanchangaDateNav({
       month={navMonth}
       onMonthChange={(m) => {
         const safeDay = Math.min(navDay, monthLength(navYear, m));
-        onDateChange(toDate(navYear, m, safeDay));
+        go(navYear, m, safeDay);
       }}
       day={navDay}
       weekday={date.getDay()}
-      onDayChange={(d) => onDateChange(toDate(navYear, navMonth, d))}
+      onDayChange={(d) => go(navYear, navMonth, d)}
       onSelectDate={(y, m, d) => {
         const safeDay = Math.min(d, monthLength(y, m));
-        onDateChange(toDate(y, m, safeDay));
+        go(y, m, safeDay);
       }}
       clock={clock}
       onClockChange={onClockChange}
