@@ -28,6 +28,7 @@ export type CardDay = {
   /** The tithi's end, "YYYY-MM-DD HH:MM" in the reader's zone. */
   tithiEnd?: string | null;
   lagna?: { name?: string; name_ne?: string; start_time?: string; end_time?: string }[] | null;
+  nakshatra?: LimbChain | null;
   yoga?: LimbChain | null;
   karana?: LimbChain | null;
   /** Sunrise and sunset, "HH:MM" in the reader's zone. */
@@ -38,7 +39,7 @@ export type CardDay = {
 /** The reader's own entries ahead (calendar, appointments, tasks), for the card's calendar and task rows. */
 export type CardAgendaItem = { at: number; title: string; kind: "event" | "task" | "appointment"; allDay: boolean };
 
-/** A yoga or karana of a day: the one at sunrise and the two after it, times "YYYY-MM-DD HH:MM" in the reader's zone. */
+/** A nakshatra, yoga or karana of a day: the one at sunrise and the two after it, times "YYYY-MM-DD HH:MM" in the reader's zone. */
 type LimbChain = {
   name?: string | null;
   name_ne?: string | null;
@@ -179,7 +180,7 @@ async function forecastFor(location: LocationParams | undefined): Promise<Foreca
 }
 
 /** When each yoga (or karana) of `days` begins, from each day's chain; the first is in force from the first day's start. */
-function limbTimeline(days: CardDay[], key: "yoga" | "karana", lang: "ne" | "en", zone: string): { at: number; name: string }[] {
+function limbTimeline(days: CardDay[], key: "nakshatra" | "yoga" | "karana", lang: "ne" | "en", zone: string): { at: number; name: string }[] {
   const pick = (en?: string | null, ne?: string | null) => (lang === "en" ? en : (ne ?? en)) ?? "";
   const out: { at: number; name: string }[] = [];
   days.forEach((d, i) => {
@@ -274,9 +275,17 @@ async function buildEntries(
   const due = hours.filter((h) => watched.has(h.kind));
   const showing = (t: number) => style.when !== "weather" || due.some((h) => t >= h.at - 3 * HOUR && t < h.at + HOUR);
 
-  // Yoga and karana.
-  const yogas = parts.has("limbs") ? limbTimeline(days, "yoga", lang, zone) : [];
-  const karanas = parts.has("limbs") ? limbTimeline(days, "karana", lang, zone) : [];
+  // Nakshatra, yoga and karana: the expanded Dynamic Island shows them always, the card's line when picked.
+  const nakshatras = limbTimeline(days, "nakshatra", lang, zone);
+  const yogas = limbTimeline(days, "yoga", lang, zone);
+  const karanas = limbTimeline(days, "karana", lang, zone);
+  const nakshatraAt = (t: number) => {
+    const cur = lastAt(nakshatras, t);
+    if (!cur) return "";
+    const end = nakshatras.find((x) => x.at > t && x.name !== cur.name)?.at;
+    const when = end ? (dateOf(end) === dateOf(t) ? clockAt(end) : `${tFor(lang, "widgets.tomorrow")} ${clockAt(end)}`) : "";
+    return [`${tFor(lang, "widgets.nakshatra")} ${cur.name}`, when ? tFor(lang, "widgets.until", { time: when }) : ""].filter(Boolean).join(" · ");
+  };
   const limbsAt = (t: number) =>
     [
       [tFor(lang, "widgets.yoga"), lastAt(yogas, t)?.name],
@@ -328,15 +337,21 @@ async function buildEntries(
 
   const cardAt = (t: number): PanchangaCardProps | null => {
     if (!showing(t)) return null;
-    const c: PanchangaCardProps = { ...(lastAt(segs, t) ?? segs[0]!).card, size: style.size, layout: style.layout, tithiOn: parts.has("tithi") };
-    if (!parts.has("festival")) c.festival = "";
+    const c: PanchangaCardProps = {
+      ...(lastAt(segs, t) ?? segs[0]!).card,
+      size: style.size,
+      layout: style.layout,
+      tithiOn: parts.has("tithi"),
+      limbsOn: parts.has("limbs"),
+      festivalOn: parts.has("festival"),
+      daylightOn: parts.has("daylight"),
+    };
     c.limbs = limbsAt(t);
+    c.nakshatra = nakshatraAt(t);
     const day = isDay(t);
-    if (parts.has("daylight")) {
-      const a = lastAt(sun, t);
-      const b = sun.find((x) => x.at > t);
-      if (a && b) Object.assign(c, { dayFrom: a.at, dayTo: b.at, dayStart: clockAt(a.at), dayEnd: clockAt(b.at), dayNight: !a.up });
-    }
+    const a = lastAt(sun, t);
+    const b = sun.find((x) => x.at > t);
+    if (a && b) Object.assign(c, { dayFrom: a.at, dayTo: b.at, dayStart: clockAt(a.at), dayEnd: clockAt(b.at), dayNight: !a.up });
     if (parts.has("calendar")) c.event = nextOf(["event", "appointment"], t);
     if (parts.has("tasks")) c.task = nextOf(["task"], t);
     const hour = lastAt(hours, t);
@@ -344,7 +359,7 @@ async function buildEntries(
       const span = wx?.days.get(hour.date);
       // The icon shows the sky; the words name it only when there is room (no festival beside it).
       const temps = [deg(hour.c), span ? `${deg(span.max)}/${deg(span.min)}` : ""].filter(Boolean).join(" · ");
-      c.weather = c.festival ? temps : `${tFor(lang, `weather.kind.${hour.kind}`)} · ${temps}`;
+      c.weather = c.festivalOn && c.festival ? temps : `${tFor(lang, `weather.kind.${hour.kind}`)} · ${temps}`;
       c.weatherIcon = WEATHER_SYMBOL[hour.kind][day ? 0 : 1];
     }
     if (style.layout === "cities") {
@@ -380,6 +395,7 @@ async function buildEntries(
     ...sun.map((x) => x.at),
     ...(parts.has("weather") || style.island === "temp" ? hours.map((h) => h.at) : []),
     ...due.flatMap((h) => [h.at - 3 * HOUR, h.at + HOUR]),
+    ...nakshatras.map((x) => x.at),
     ...yogas.map((x) => x.at),
     ...karanas.map((x) => x.at),
     ...(parts.has("calendar") || parts.has("tasks") ? agendaPoints : []),

@@ -127,7 +127,7 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
         {item(b, bIcon)}
       </View>
     ) : null;
-  const sub = card ? [card.tithiOn ? card.tithiUntil : "", card.limbs].filter(Boolean).join(" · ") : "";
+  const sub = card ? [card.tithiOn ? card.tithiUntil : "", card.limbsOn === false ? "" : card.limbs].filter(Boolean).join(" · ") : "";
   const cities = card?.layout === "cities" && card.cityA;
   const dayShare = card && card.dayTo > card.dayFrom ? Math.min(1, Math.max(0, (now - card.dayFrom) / (card.dayTo - card.dayFrom))) : 0;
   const cityClock = (name: string, from: number) => (
@@ -162,7 +162,7 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
         </View>
       )}
       {cities && (card.tithiOn || sub) ? <T s={[card.tithiOn ? card.tithiFull : "", sub].filter(Boolean).join(" · ")} size={Math.round(14 * k)} bold color={c.accent} /> : null}
-      {card && card.dayFrom && card.dayTo > card.dayFrom ? (
+      {card && card.daylightOn !== false && card.dayFrom && card.dayTo > card.dayFrom ? (
         <View className="flex-row items-center gap-1.5">
           <Ionicons name={card.dayNight ? "moon" : "sunny"} size={11} color={c.accent} />
           <T s={card.dayStart} size={12} color={c.muted} />
@@ -172,7 +172,7 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
           <T s={card.dayEnd} size={12} color={c.muted} />
         </View>
       ) : null}
-      {card ? pair(card.festival, "sparkles", card.weather, ionFor(card.weatherIcon || "cloud")) : null}
+      {card ? pair(card.festivalOn === false ? "" : card.festival, "sparkles", card.weather, ionFor(card.weatherIcon || "cloud")) : null}
       {card ? pair(card.event, "calendar", card.task, "checkbox") : null}
     </View>
   );

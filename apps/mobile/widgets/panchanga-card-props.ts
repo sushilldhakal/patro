@@ -47,9 +47,9 @@ export type PanchangaCardProps = {
   moonSymbol: string;
   sunrise: string;
   sunset: string;
-  /** The next festival and when: "पुष १५ · तमु ल्होसार"; empty = not on the card. */
+  /** The next festival and when: "पुष १५ · तमु ल्होसार"; empty = none. */
   festival: string;
-  /** Sunrise to sunset (by day) or sunset to sunrise (by night) as ms, for the live bar; 0 = no daylight row. */
+  /** Sunrise to sunset (by day) or sunset to sunrise (by night) as ms, for the live bar; 0 = none. */
   dayFrom: number;
   dayTo: number;
   /** The bar's ends as clock text, and whether it is the night's bar. */
@@ -81,6 +81,13 @@ export type PanchangaCardProps = {
   /** City clock: the city's last 12-hour mark (ms); the island counts the time from it. 0 = none. */
   cityFrom: number;
   cityWide: boolean;
-  /** The yoga and karana in force: "योग शिव · करण बव"; empty = not on the card. */
+  /** The yoga and karana in force: "योग शिव · करण बव"; empty = none. */
   limbs: string;
+  /** The nakshatra in force and its end: "नक्षत्र पूर्वाषाढा · ०८:३७ सम्म" (the expanded Dynamic Island). */
+  nakshatra?: string;
+  /** Whether the yoga and karana, the festival row and the daylight bar are on the card; the expanded Dynamic
+   *  Island shows them either way. Missing (props from before these flags) = on. */
+  limbsOn?: boolean;
+  festivalOn?: boolean;
+  daylightOn?: boolean;
 };

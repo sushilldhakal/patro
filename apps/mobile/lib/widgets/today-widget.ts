@@ -98,7 +98,7 @@ type Built = {
 
 type Limb = { name?: string | null; name_ne?: string | null; end?: string | null; start?: unknown; next?: unknown; next_ne?: unknown; next_end?: unknown; next_next?: unknown; next_next_ne?: unknown };
 const str = (v: unknown) => (typeof v === "string" ? v : null);
-/** A yoga or karana with the two after it, for the Lock Screen card's change points. */
+/** A nakshatra, yoga or karana with the two after it, for the Lock Screen card's change points. */
 const chainOf = (l?: Limb) =>
   l ? { name: l.name, name_ne: l.name_ne, start: str(l.start), end: l.end, next: str(l.next), next_ne: str(l.next_ne), next_end: str(l.next_end), next_next: str(l.next_next), next_next_ne: str(l.next_next_ne) } : null;
 /** The Lock Screen card's days: the server keeps it up from these while the app is closed. */
@@ -506,7 +506,7 @@ export async function refreshTodayWidget(options: {
       if (i >= 3 && !row) break; // the days stay in a row
       const props = i === 0 ? now : i === 1 ? tomorrow : propsFor(iso, withRows, lang, timezone, events, midnight.getTime() + (i - 1) * 86_400_000);
       const patro = dayAt(withRows.months, iso);
-      days.push({ iso, props, tithiEnd: row?.tithi?.end, lagna: row?.lagna_spans, yoga: chainOf(row?.yoga), karana: chainOf(row?.karana), rise: patro?.sunrise, set: patro?.sunset });
+      days.push({ iso, props, tithiEnd: row?.tithi?.end, lagna: row?.lagna_spans, nakshatra: chainOf(row?.nakshatra), yoga: chainOf(row?.yoga), karana: chainOf(row?.karana), rise: patro?.sunrise, set: patro?.sunset });
     }
     cardInput = { lang, timezone, location, days, agenda };
   };
