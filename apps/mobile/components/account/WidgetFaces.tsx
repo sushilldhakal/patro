@@ -1,7 +1,7 @@
 // The widgets as iOS draws them (widgets/*.ios.tsx, light), at their real sizes and in the system font: pictures of
 // the system's own views, for Widget Studio and the widget editor.
 import type { ComponentProps, ReactNode } from "react";
-import { Text as SystemText, View } from "react-native";
+import { Platform, Text as SystemText, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { brand } from "@vedic-patro/design-tokens";
 import { Ionicons } from "@/components/icons/Ionicons";
@@ -15,6 +15,8 @@ export type LockFamily = "circular" | "rectangular" | "inline";
 // A wallpaper sample, the Lock Screen's white ink, and the widgets' own colours.
 export const WALL = ["#3D3F63", "#7A6577", "#9A7C83"] as const; // design-ok: a wallpaper sample
 export const INK = { full: "#FFFFFF", dim: "#FFFFFFB8", disc: "#FFFFFF2E", faint: "#FFFFFF40" } as const; // design-ok: the Lock Screen's own ink
+// The verse widget's serif (iOS draws it in its own serif design).
+const VERSE_TEXT = { color: "#FFFFFF", fontSize: 12, fontWeight: "500", fontFamily: Platform.select({ ios: "Georgia", default: "serif" }) } as const; // design-ok: the widget's own type
 export const DAY = { bg: "#FBF8F2", text: "#1F1D1A", muted: "#7A7368", teal: "#0E5C5E", red: brand.vermilion, sun: "#B68A12", edge: "#00000014", line: "#0000001F", faint: "#C2BBB0", saffron: "#C46A12", tint: "#E3EFEE", card: "#F2EDE3" } as const; // design-ok: the widgets' colours
 export const NIGHT = { bg: "#141A3A", ink: "#EEF0FA", muted: "#C9CFF2", moon: "#F4D58D", phone: "#1B1E2E", line: "#FFFFFF26" } as const; // design-ok
 const PILL: Record<WidgetItem["kind"], [string, string]> = {
@@ -318,7 +320,9 @@ export function LockFace({ p, lock, family }: { p: P; lock: LockStyle; family?: 
   const dateLine = p ? `${p.month} ${p.day} · ${p.weekday}` : "";
   const next = p ? (plain(p.days[0])[0] ?? plain(p.days[1])[0]) : undefined;
   const inline =
-    lock === "sun" && p?.sunrise ? `↑ ${p.sunrise}  ↓ ${p.sunset}` : lock === "festival" && p?.festival ? `${p.festival} · ${p.festivalWhen}` : lock === "date" && p ? `${p.month} ${p.day} · ${tithi}` : tithi;
+    lock === "verse" && p?.verse
+      ? p.verse.title
+      : lock === "sun" && p?.sunrise ? `↑ ${p.sunrise}  ↓ ${p.sunset}` : lock === "festival" && p?.festival ? `${p.festival} · ${p.festivalWhen}` : lock === "date" && p ? `${p.month} ${p.day} · ${tithi}` : tithi;
   const disc = (icon: IonName, text: string) => (
     <View className="items-center justify-center" style={[IOS.disc, { backgroundColor: INK.disc }]}>
       <Ionicons name={icon} size={text ? 15 : 30} color={INK.full} />
@@ -326,7 +330,7 @@ export function LockFace({ p, lock, family }: { p: P; lock: LockStyle; family?: 
     </View>
   );
   const round =
-    lock === "moon" ? disc("moon", "") : lock === "tithi" ? disc("moon", p?.tithi ?? "") : lock === "sun" ? disc("sunny", p?.sunrise ?? "") : lock === "festival" ? disc("sparkles", p?.festivalWhen || p?.day || "") : (
+    lock === "moon" || lock === "verse" ? disc("moon", "") : lock === "tithi" ? disc("moon", p?.tithi ?? "") : lock === "sun" ? disc("sunny", p?.sunrise ?? "") : lock === "festival" ? disc("sparkles", p?.festivalWhen || p?.day || "") : (
       <View className="items-center justify-center" style={[IOS.disc, { backgroundColor: INK.disc }]}>
         <T s={p?.month ?? ""} size={10} weight="semibold" color={INK.full} />
         <T s={p?.day ?? ""} size={22} weight="bold" color={INK.full} />
@@ -368,6 +372,21 @@ export function LockFace({ p, lock, family }: { p: P; lock: LockStyle; family?: 
         {label("sunny", `${p?.labels.sunrise ?? ""} ${p?.sunrise ?? ""}`)}
         {label("sunny-outline", `${p?.labels.sunset ?? ""} ${p?.sunset ?? ""}`)}
         <T s={p?.ritu || dateLine} size={13} color={INK.dim} />
+      </>
+    ),
+    // As the widget draws it: the document's name and number, then the verse in up to four lines.
+    verse: p?.verse ? (
+      <>
+        <T s={p.verse.title} size={13} weight="bold" color={INK.full} />
+        <SystemText style={VERSE_TEXT} numberOfLines={4}>
+          {p.verse.text}
+        </SystemText>
+      </>
+    ) : (
+      <>
+        <T s={tithi} size={15} weight="bold" color={INK.full} />
+        <T s={p?.tithiUntil ?? ""} size={13} color={INK.dim} />
+        <T s={dateLine} size={13} weight="medium" color={INK.dim} />
       </>
     ),
     festival: (

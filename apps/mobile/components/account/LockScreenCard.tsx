@@ -40,8 +40,8 @@ import {
 
 // The card's own colours (widgets/PanchangaActivity.ios.tsx), for the preview.
 const LOOKS = {
-  night: { bg: "#141A3A", ink: "#EEF0FA", muted: "#C9CFF2", accent: "#F4D58D" }, // design-ok: the card's own colours
-  day: { bg: "#FBF8F2", ink: "#1F1D1A", muted: "#6B655C", accent: "#0E5C5E" }, // design-ok
+  night: { tint: "#141A3AC7", tile: "#2B3468", ink: "#F2F3FB", muted: "#C9CFF2", accent: "#F4D58D" }, // design-ok: the card's own colours
+  day: { tint: "#FBF8F2DE", tile: "#EADFC8", ink: "#1F1D1A", muted: "#5F594F", accent: "#0E5C5E" }, // design-ok
 } as const;
 // A sample iPhone: its wallpaper, frame and the Dynamic Island's own colours.
 const PHONE = { wall: ["#3D3F63", "#7A6577", "#9A7C83"], frame: "#0B0B0D", island: "#000000", ink: "#FFFFFF", moon: "#F4D58D", button: "#00000059", icon: "#FFFFFF38" } as const; // design-ok: a Lock Screen sample
@@ -65,7 +65,7 @@ const IOS = {
 const CLS = {
   card: "w-full overflow-hidden rounded-3xl",
   item: "min-w-0 shrink flex-row items-center gap-1",
-  island: "mt-3 h-[37px] min-w-[236px] flex-row items-center justify-between gap-10 rounded-full px-4",
+  island: "mt-3 h-[37px] min-w-[126px] flex-row items-center justify-between gap-24 rounded-full px-3.5",
   icons: "mt-12 w-full flex-row flex-wrap gap-y-7 px-4",
   icon: "h-[62px] w-[62px] rounded-[16px]", // design-ok: an app icon's own size
   buttons: "mb-9 mt-6 w-full flex-row justify-between px-11",
@@ -99,7 +99,7 @@ function useMinute(): number {
   return now;
 }
 
-/** The card as iOS lays it out (widgets/PanchangaActivity.ios.tsx), at its own size. */
+/** The card as iOS lays it out (widgets/PanchangaActivity.ios.tsx), at its own size: a player's card. */
 function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: CardLook; now: number }) {
   const { lang } = useLocale();
   const c = LOOKS[look];
@@ -109,26 +109,25 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
     const m = Math.floor((now - from) / 60_000);
     return digits(`${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`);
   };
-  // As the card packs it: four rows or more under the head go tighter, and the head stops growing.
   const angas = card && card.limbsOn !== false ? (card.angas ?? card.limbs) : "";
   const cities = card?.layout === "cities" && card.cityA;
   const festival = card && card.festivalOn !== false ? card.festival : "";
   const hasDay = Boolean(card && card.dayFrom && card.dayTo > card.dayFrom);
-  const rows = card ? [cities && card.tithiOn, angas, hasDay && card.daylightOn !== false, festival || card.weather, card.event || card.task].filter(Boolean).length : 0;
-  // As the activity: the nakshatra · yoga · karana line wraps to a second line while the banner has room.
-  const angasLines = angas && rows <= 4 ? 2 : 1;
-  const dense = rows + angasLines - 1 >= 4;
-  const k = card?.size === "small" ? 0.88 : card?.size === "large" && !dense ? 1.12 : 1;
-  const T = ({ s, size, bold, medium, color, lines }: { s: string; size: number; bold?: boolean; medium?: boolean; color?: string; lines?: number }) => (
-    <SystemText style={{ color: color ?? c.ink, fontSize: size, fontWeight: bold ? "700" : medium ? "500" : "400" }} numberOfLines={lines ?? 1}>
+  const bar = Boolean(card && hasDay && card.daylightOn !== false);
+  const rows = card ? [angas, bar, festival || card.weather, card.event || card.task].filter(Boolean).length : 0;
+  // As the activity: every row on = a smaller cover and tighter gaps.
+  const dense = rows >= 4;
+  const k = card?.size === "small" ? 0.9 : card?.size === "large" && !dense ? 1.1 : 1;
+  const T = ({ s, size, bold, medium, color }: { s: string; size: number; bold?: boolean; medium?: boolean; color?: string }) => (
+    <SystemText style={{ color: color ?? c.ink, fontSize: size, fontWeight: bold ? "700" : medium ? "500" : "400" }} numberOfLines={1}>
       {s}
     </SystemText>
   );
   const item = (s: string, icon: IonName) =>
     s ? (
       <View className={CLS.item}>
-        <Ionicons name={icon} size={11} color={c.accent} />
-        <T s={s} size={12} color={c.muted} />
+        <Ionicons name={icon} size={12} color={c.accent} />
+        <T s={s} size={13} color={c.muted} />
       </View>
     ) : null;
   const pair = (a: string, aIcon: IonName, b: string, bIcon: IonName) =>
@@ -140,48 +139,45 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
     ) : null;
   const dayShare = card && card.dayTo > card.dayFrom ? Math.min(1, Math.max(0, (now - card.dayFrom) / (card.dayTo - card.dayFrom))) : 0;
   const cityClock = (name: string, from: number) => (
-    <View>
+    <View className="flex-row items-baseline gap-1">
       <T s={name} size={12} bold color={c.muted} />
-      <T s={sinceMark(from)} size={Math.round(22 * k)} bold />
+      <T s={sinceMark(from)} size={Math.round(20 * k)} bold />
     </View>
   );
+  const until = card?.tithiOn ? card.tithiUntil : "";
+  const small = card ? (cities ? [`${card.month} ${card.day}`, card.weekday, until] : [card.weekday, card.adDate, until]).filter(Boolean).join(" · ") : "";
+  const cover = Math.round((dense ? 52 : 60) * k);
+  const box = { backgroundColor: c.tint, paddingHorizontal: 16, paddingVertical: dense ? 12 : 14, gap: dense ? 6 : 9 }; // design-ok: the activity's own insets
   return (
-    <View className={CLS.card} style={{ backgroundColor: c.bg, padding: dense || card?.size === "large" ? 12 : 14, gap: dense ? 3 : 5 }}>
-      {cities ? (
-        <View className="flex-row items-center gap-4">
-          {cityClock(card.cityA, card.cityAFrom)}
-          {card.cityB ? cityClock(card.cityB, card.cityBFrom) : null}
-          <View className="flex-1" />
-          <View className="items-end gap-0.5">
-            <Ionicons name="moon" size={Math.round(30 * k)} color={c.accent} />
-            <T s={`${card.month} ${card.day} · ${card.weekday}`} size={12} bold color={c.muted} />
-          </View>
+    <View className={CLS.card} style={box}>
+      <View className="flex-row items-center gap-3">
+        <View className="items-center justify-center" style={{ width: cover, height: cover, borderRadius: Math.round(cover * 0.22), backgroundColor: c.tile }}>
+          <Ionicons name="moon" size={Math.round(cover * 0.6)} color={c.accent} />
         </View>
-      ) : (
-        <View className="flex-row items-center gap-3">
-          <View className="min-w-0 flex-1">
-            <T s={card ? `${card.month} ${card.day}, ${card.year}` : " "} size={Math.round(26 * k)} bold />
-            {card?.tithiOn ? <T s={card.tithiFull} size={Math.round(16 * k)} bold color={c.accent} /> : null}
-            {card?.tithiOn && card.tithiUntil ? <T s={card.tithiUntil} size={12} color={c.muted} /> : null}
-          </View>
-          <View className="items-end gap-1">
-            <Ionicons name="moon" size={Math.round(38 * k)} color={c.accent} />
-            {card ? <T s={`${card.weekday} · ${card.adDate}`} size={12} bold color={c.muted} /> : null}
-          </View>
+        <View className="min-w-0 flex-1">
+          {cities ? (
+            <View className="flex-row gap-3">
+              {cityClock(card.cityA, card.cityAFrom)}
+              {card.cityB ? cityClock(card.cityB, card.cityBFrom) : null}
+            </View>
+          ) : (
+            <T s={card ? `${card.month} ${card.day}, ${card.year}` : " "} size={Math.round(19 * k)} bold />
+          )}
+          {card?.tithiOn ? <T s={card.tithiFull} size={Math.round(15 * k)} bold color={c.accent} /> : null}
+          <T s={small} size={13} color={c.muted} />
         </View>
-      )}
-      {cities && card.tithiOn ? <T s={[card.tithiFull, card.tithiUntil].filter(Boolean).join(" · ")} size={Math.round(14 * k)} bold color={c.accent} /> : null}
-      {angas ? <T s={angas} size={12} medium lines={angasLines} /> : null}
-      {card && card.daylightOn !== false && hasDay ? (
-        <View className="flex-row items-center gap-1.5">
-          <Ionicons name={card.dayNight ? "moon" : "sunny"} size={11} color={c.accent} />
-          <T s={card.dayStart} size={12} color={c.muted} />
+      </View>
+      {card && bar ? (
+        <View className="flex-row items-center gap-2">
+          <Ionicons name={card.dayNight ? "moon" : "sunny"} size={12} color={c.accent} />
+          <T s={card.dayStart} size={12} medium color={c.muted} />
           <View className="h-1 flex-1 overflow-hidden rounded-full" style={{ backgroundColor: withAlpha(c.muted, 0.25) }}>
             <View className="h-full" style={{ width: `${Math.round(dayShare * 100)}%`, backgroundColor: c.accent }} />
           </View>
-          <T s={card.dayEnd} size={12} color={c.muted} />
+          <T s={card.dayEnd} size={12} medium color={c.muted} />
         </View>
       ) : null}
+      {angas ? <T s={angas} size={13} medium /> : null}
       {card ? pair(festival, "sparkles", card.weather, ionFor(card.weatherIcon || "cloud")) : null}
       {card ? pair(card.event, "calendar", card.task, "checkbox") : null}
     </View>
@@ -201,23 +197,31 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const clock = isoToZoned(new Date(now).toISOString(), zone).time;
   const digits = (s: string) => formatDigits(s, lang === "en" ? "en" : "ne");
-  // Each side of the island as the card draws it: a picture, text, or a city's clock from its 12-hour mark.
-  const bit = (b: IslandBit) =>
+  // Each side of the island as the card draws it: pictures in a row, and two texts on a side one over the other in
+  // small type, so the island stays narrow.
+  const word = (b: IslandBit, size: number) =>
     b.from ? (
-      <SystemText key={b.k} style={[IOS.islandText, { color: PHONE.ink }]} numberOfLines={1}>
+      <SystemText key={b.k} style={[IOS.islandText, { color: PHONE.ink, fontSize: size }]} numberOfLines={1}>
         {digits(`${Math.floor((now - b.from) / 3_600_000)}:${String(Math.floor((now - b.from) / 60_000) % 60).padStart(2, "0")}`)}
       </SystemText>
-    ) : b.text ? (
-      <View key={b.k} className="flex-row items-center gap-1">
-        {b.sym ? <Ionicons name={ionFor(b.sym)} size={12} color={PHONE.moon} /> : null}
-        <SystemText style={[IOS.islandText, { color: PHONE.ink }]} numberOfLines={1}>
+    ) : (
+      <View key={b.k} className="flex-row items-center gap-0.5">
+        {b.sym ? <Ionicons name={ionFor(b.sym)} size={size - 2} color={PHONE.moon} /> : null}
+        <SystemText style={[IOS.islandText, { color: PHONE.ink, fontSize: size }]} numberOfLines={1}>
           {b.text}
         </SystemText>
       </View>
-    ) : (
-      <Ionicons key={b.k} name={ionFor(b.sym ?? "")} size={16} color={PHONE.moon} />
     );
-  const side = (bits: IslandBit[] | undefined) => <View className="flex-row items-center gap-1.5">{(bits ?? []).map(bit)}</View>;
+  const side = (bits: IslandBit[] | undefined, edge: "left" | "right") => {
+    const pics = (bits ?? []).filter((b) => !b.from && !b.text).map((b) => <Ionicons key={b.k} name={ionFor(b.sym ?? "")} size={17} color={PHONE.moon} />);
+    const words = (bits ?? []).filter((b) => b.from || b.text);
+    const text = words.length ? (
+      <View key="words" className={cn("max-w-[62px]", edge === "left" ? "items-start" : "items-end")}>
+        {words.map((b) => word(b, words.length > 1 ? 11 : 14))}
+      </View>
+    ) : null;
+    return <View className="flex-row items-center gap-1.5">{edge === "left" ? [...pics, text] : [text, ...pics]}</View>;
+  };
   const shift = useSharedValue<number>(SHIFT[mode]);
   useEffect(() => {
     shift.value = withTiming(SHIFT[mode], { duration: 420 });
@@ -243,8 +247,8 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
         >
           <LinearGradient colors={[...PHONE.wall]} style={IOS.screen}>
             <View className={CLS.island} style={{ backgroundColor: PHONE.island }}>
-              {side(card?.islandLeft)}
-              {side(card?.islandRight)}
+              {side(card?.islandLeft, "left")}
+              {side(card?.islandRight, "right")}
             </View>
             {mode === "island" ? (
               <View className={CLS.icons}>

@@ -162,7 +162,9 @@ const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
   const dateLine = `${props.month} ${props.day} · ${props.weekday}`;
   if (family === "accessoryInline") {
     const line =
-      lockStyle === "sun" && props.sunrise
+      lockStyle === "verse" && props.verse
+        ? props.verse.title
+        : lockStyle === "sun" && props.sunrise
         ? `↑ ${props.sunrise}  ↓ ${props.sunset}`
         : lockStyle === "festival" && props.festival
           ? `${props.festival} · ${props.festivalWhen}`
@@ -172,7 +174,7 @@ const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
     return <Text>{line}</Text>;
   }
   if (family === "accessoryCircular") {
-    if (lockStyle === "moon") {
+    if (lockStyle === "moon" || lockStyle === "verse") {
       return (
         <ZStack>
           <AccessoryWidgetBackground />
@@ -204,6 +206,16 @@ const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
     );
   }
   if (family === "accessoryRectangular") {
+    // The day's verse of the picked document, as large as the widget allows: its name and number, then the verse
+    // or its meaning in up to four lines (a long one ends in …). No document picked yet: the tithi style.
+    if (lockStyle === "verse" && props.verse) {
+      return (
+        <VStack alignment="leading" spacing={1} modifiers={[frame({ maxWidth: 1000, maxHeight: 1000, alignment: "topLeading" })]}>
+          <Text modifiers={[font({ size: 13, weight: "bold", design: "serif" }), lineLimit(1), minimumScaleFactor(0.7)]}>{props.verse.title}</Text>
+          <Text modifiers={[font({ size: 12, weight: "medium", design: "serif" }), lineLimit(4), minimumScaleFactor(0.85)]}>{props.verse.text}</Text>
+        </VStack>
+      );
+    }
     if (lockStyle === "moon") {
       return (
         <HStack spacing={8} alignment="center">
@@ -217,7 +229,7 @@ const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
         </HStack>
       );
     }
-    if (lockStyle === "tithi") {
+    if (lockStyle === "tithi" || lockStyle === "verse") {
       return (
         <VStack alignment="leading" spacing={0}>
           <L s={tithiFull} size={15} weight="bold" />

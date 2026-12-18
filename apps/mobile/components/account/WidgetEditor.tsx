@@ -1,5 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { todayIn } from "@vedic-patro/domain/calendar/event-time";
+import { useDocumentLibraryOptions } from "@vedic-patro/features/documents";
+import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
+import { Ionicons } from "@/components/icons/Ionicons";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -19,6 +23,7 @@ import { refreshWidgets } from "@/lib/notifications/sync";
 import { SHOW_KEY, shapeFor, WIDGET_SHOW } from "@/lib/widgets/widget-content";
 import type { WidgetStyle } from "@/lib/widgets/widget-style";
 import { useTodayPreview } from "@/lib/widgets/today-widget";
+import { useDailyVerse, VERSE_TEXTS } from "@/lib/widgets/daily-verse";
 import { HOME_STYLES, LOCK_STYLES } from "@/widgets/today-widget-props";
 
 // The stage keeps the large widget's height, so the page does not jump between sizes.
@@ -60,7 +65,11 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
   const [stageW, setStageW] = useState(0);
   const style = { ...saved, ...draft };
   const content = contentOf(kind);
-  const p = today ? shapeFor(content, today, style) : null;
+  // The verse style: today's verse of the picked document (in the draft), drawn in the preview.
+  const day = todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const versePick = kind === "lock" && style.lock === "verse";
+  const verse = useDailyVerse(versePick ? style.verseDoc : null, style.verseFrom || day, day, style.verseText, lang === "en" ? "en" : "ne");
+  const p = today ? { ...shapeFor(content, today, style), verse: verse ?? undefined } : null;
   const shows: readonly string[] = WIDGET_SHOW[content];
   const showKey = SHOW_KEY[content];
   const shown: readonly string[] = style[showKey];
@@ -76,7 +85,7 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
     kind === "today"
       ? HOME_STYLES.map((id) => ({ id, label: t(`ui.settings.widgets_home_${id}`), on: style.home === id, pick: () => setDraft({ ...draft, home: id }), face: face("small", id) }))
       : kind === "lock"
-        ? LOCK_STYLES.map((id) => ({ id, label: t(`ui.settings.widgets_lock_${id}`), on: style.lock === id, pick: () => setDraft({ ...draft, lock: id }), face: face(at, style.home, id) }))
+        ? LOCK_STYLES.map((id) => ({ id, label: t(`ui.settings.widgets_lock_${id}`), on: style.lock === id, pick: () => setDraft({ ...draft, lock: id, ...(id === "verse" && !style.verseDoc ? { verseDoc: "bhagavad-gita", verseFrom: day } : {}) }), face: face(at, style.home, id) }))
         : [];
   return (
     <View className={cn("w-full gap-6 pb-8", accountClasses.column)}>
@@ -129,7 +138,60 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
           </ScrollView>
         </Block>
       ) : null}
+      {versePick ? (
+        <Block title={t("ui.settings.verse_source")}>
+          <DocumentSelect slug={style.verseDoc} onPick={(slug) => setDraft({ ...draft, verseDoc: slug, verseFrom: day })} />
+          <Segmented value={style.verseText} options={VERSE_TEXTS.map((id) => ({ id, label: t(`ui.settings.verse_text_${id}`) }))} onChange={(verseText) => setDraft({ ...draft, verseText })} />
+          <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
+            {t("ui.settings.verse_note")}
+          </Text>
+        </Block>
+      ) : null}
       <Button label={t("ui.settings.editor_save")} size="lg" onPress={save} />
     </View>
+  );
+}
+
+/** The verse style's document: a field that opens the library's titles (as the reader's document picker does). */
+function DocumentSelect({ slug, onPick }: { slug: string | null; onPick: (slug: string) => void }) {
+  const { t } = useLocale();
+  const colors = useThemeColors();
+  const library = useDocumentLibraryOptions();
+  const [open, setOpen] = useState(false);
+  const current = library.find((d) => d.slug === slug);
+  return (
+    <>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t("ui.settings.verse_pick")} className={cn(documentsClasses.jumpSelectTrigger, "h-12 w-full px-4")}>
+        <Text className={documentsClasses.jumpSelectLabel} style={nepaliTextStyle(15)} numberOfLines={1}>
+          {current?.title ?? t("ui.settings.verse_pick")}
+        </Text>
+        <Ionicons name="chevron-down" size={18} color={colors.mutedForeground} />
+      </Pressable>
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <View className={documentsClasses.jumpMenuHost}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("ui.settings.verse_pick")} onPress={() => setOpen(false)} className={documentsClasses.jumpMenuBackdrop} />
+          <View className={documentsClasses.jumpMenuSheet}>
+            <ScrollView className={documentsClasses.jumpMenuList}>
+              {library.map((doc) => (
+                <Pressable
+                  key={doc.slug}
+                  onPress={() => {
+                    onPick(doc.slug);
+                    setOpen(false);
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: doc.slug === slug }}
+                  className={cn(documentsClasses.jumpMenuRow, doc.slug === slug && documentsClasses.jumpMenuRowOn)}
+                >
+                  <Text className={documentsClasses.jumpSelectLabel} style={nepaliTextStyle(15)}>
+                    {doc.title}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 }

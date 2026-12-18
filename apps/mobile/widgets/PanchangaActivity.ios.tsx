@@ -2,7 +2,21 @@
 // The widget runtime has no react/compiler-runtime: keep this file out of the compiler (see TodayWidget.ios.tsx).
 
 import { HStack, Image, ProgressView, Spacer, Text, VStack } from "@expo/ui/swift-ui";
-import { background, clipped, font, foregroundStyle, frame, labelsHidden, lineLimit, minimumScaleFactor, monospacedDigit, padding, tint } from "@expo/ui/swift-ui/modifiers";
+import {
+  activityBackgroundTint,
+  background,
+  clipShape,
+  clipped,
+  font,
+  foregroundStyle,
+  frame,
+  labelsHidden,
+  lineLimit,
+  minimumScaleFactor,
+  monospacedDigit,
+  padding,
+  tint,
+} from "@expo/ui/swift-ui/modifiers";
 import type { ComponentProps } from "react";
 import { createLiveActivity, type LiveActivityEnvironment } from "expo-widgets";
 import type { IslandBit, PanchangaCardProps } from "./panchanga-card-props";
@@ -10,19 +24,20 @@ import type { IslandBit, PanchangaCardProps } from "./panchanga-card-props";
 type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
 
 /**
- * The Panchanga card under the Lock Screen clock (a Live Activity, like a clock app's city card): the BS date
- * (or two cities' clocks), the tithi, yoga and karana, the Moon in today's phase, and the rows the reader picked:
- * the daylight bar, the next festival, the weather, their next entry and task. iOS gives a Lock Screen card about
- * 160 pt of height, so the rows go two to a line and a full card packs tighter. In the Dynamic Island: what the
- * reader picked for each side of the camera (the Moon or the sky, the BS date, a city's clock, the weather, the
- * Moon's lit share, the lagna); touched and held, the day's whole panchanga (tithi, nakshatra, yoga and karana, the
- * daylight bar, the next festival). Runs in the widget extension's JS runtime.
+ * The Panchanga card under the Lock Screen clock (a Live Activity), laid out like a music player's card: the Moon in
+ * today's phase on a tile where the cover would be, the BS date (or two cities' clocks), the tithi and the weekday
+ * beside it, the daylight bar where the song's progress would be, then the rows the reader picked (the nakshatra,
+ * yoga and karana, the next festival, the weather, their next entry and task). The card is frosted over the
+ * wallpaper (a see-through tint) and stays inside iOS's 160 pt. In the Dynamic Island: small, what the reader picked
+ * each side of the camera, kept narrow so the island stays small; held, the same player layout in black. Runs in the
+ * widget extension's JS runtime.
  */
 const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityEnvironment) => {
   "widget";
   const looks = {
-    night: { bg: "#141A3A", ink: "#EEF0FA", muted: "#C9CFF2", accent: "#F4D58D" }, // design-ok: the widget runtime has no theme tokens
-    day: { bg: "#FBF8F2", ink: "#1F1D1A", muted: "#6B655C", accent: "#0E5C5E" }, // design-ok
+    // `tint` is the frosted card (see-through), `tile` the Moon's cover.
+    night: { tint: "#141A3AC7", tile: "#2B3468", ink: "#F2F3FB", muted: "#C9CFF2", accent: "#F4D58D" }, // design-ok: the widget runtime has no theme tokens
+    day: { tint: "#FBF8F2DE", tile: "#EADFC8", ink: "#1F1D1A", muted: "#5F594F", accent: "#0E5C5E" }, // design-ok
   };
   const c = environment.isLuminanceReduced ? looks.night : (looks[props.look] ?? looks.night);
   const moon = (props.moonSymbol || "moonphase.waxing.crescent") as Sym;
@@ -32,16 +47,18 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
   const angas = props.limbsOn === false ? "" : (props.angas ?? props.limbs);
   const festival = props.festivalOn === false ? "" : props.festival;
   const hasDay = Boolean(props.dayFrom && props.dayTo > props.dayFrom);
+  const bar = hasDay && props.daylightOn !== false;
   const cities = props.layout === "cities" && Boolean(props.cityA);
-  const rows = [cities && props.tithiOn, angas, hasDay && props.daylightOn !== false, festival || props.weather, props.event || props.task].filter(Boolean).length;
-  // Four rows or more under the head: tighter, and the head stops growing, to stay inside the 160 pt.
-  // The nakshatra · yoga · karana line wraps to a second line while the banner (160 pt) has room for it.
-  const angasLines = angas && rows <= 4 ? 2 : 1;
-  const dense = rows + angasLines - 1 >= 4;
-  // Text size: the date and the tithi grow; the rows stay at 12 pt so they fit.
-  const k = props.size === "small" ? 0.88 : props.size === "large" && !dense ? 1.12 : 1;
+  const rows = [angas, bar, festival || props.weather, props.event || props.task].filter(Boolean).length;
+  // Every row on: a smaller cover and tighter gaps, to stay inside the 160 pt.
+  const dense = rows >= 4;
+  const k = props.size === "small" ? 0.9 : props.size === "large" && !dense ? 1.1 : 1;
   const T = ({ s, size, weight, color, lines }: { s: string; size: number; weight?: "regular" | "medium" | "semibold" | "bold"; color?: string; lines?: number }) => (
     <Text modifiers={[font({ size, weight: weight ?? "regular" }), foregroundStyle(color ?? c.ink), lineLimit(lines ?? 1), minimumScaleFactor(0.7)]}>{s}</Text>
+  );
+  // The Moon on a rounded tile, where a player shows the cover.
+  const cover = (size: number, bg: string, color: string) => (
+    <Image systemName={moon} size={Math.round(size * 0.6)} color={color} modifiers={[frame({ width: size, height: size }), background(bg), clipShape("roundedRectangle", Math.round(size * 0.22))]} />
   );
   // A city's clock: a timer from its 12-hour mark ("5:35:12"), laid out whole and then cut before the seconds,
   // which iOS draws as "--" on the Lock Screen. In monospaced digits a digit is about 0.59 of the font size and a
@@ -63,118 +80,133 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
   );
   const item = (icon: string, s: string | undefined, accent = c.accent, ink = c.muted) =>
     s ? (
-      <HStack spacing={4}>
-        <Image systemName={icon as Sym} size={11} color={accent} />
-        <T s={s} size={12} color={ink} />
+      <HStack spacing={5}>
+        <Image systemName={icon as Sym} size={12} color={accent} />
+        <T s={s} size={13} color={ink} />
       </HStack>
     ) : null;
-  const pair = (a: string, aIcon: string, b: string, bIcon: string) =>
+  const pair = (a: string, aIcon: string, b: string, bIcon: string, accent = c.accent, ink = c.muted) =>
     a || b ? (
       <HStack spacing={10}>
-        {item(aIcon, a)}
+        {item(aIcon, a, accent, ink)}
         <Spacer />
-        {item(bIcon, b)}
+        {item(bIcon, b, accent, ink)}
       </HStack>
     ) : null;
-  // Sunrise to sunset (or the night's span) as a live bar.
+  // Sunrise to sunset (or the night's span) as a live bar, its ends' times either side, like a song's progress.
   const dayBar = (accent: string, ink: string) => (
-    <HStack spacing={6}>
-      <Image systemName={props.dayNight ? "moon.fill" : "sun.max.fill"} size={11} color={accent} />
-      <T s={props.dayStart} size={12} color={ink} />
+    <HStack spacing={8}>
+      <Image systemName={props.dayNight ? "moon.fill" : "sun.max.fill"} size={12} color={accent} />
+      <Text modifiers={[font({ size: 12, weight: "medium" }), monospacedDigit(), foregroundStyle(ink), lineLimit(1)]}>{props.dayStart}</Text>
       <ProgressView timerInterval={{ lower: new Date(props.dayFrom), upper: new Date(props.dayTo) }} countsDown={false} modifiers={[tint(accent), labelsHidden()]} />
-      <T s={props.dayEnd} size={12} color={ink} />
+      <Text modifiers={[font({ size: 12, weight: "medium" }), monospacedDigit(), foregroundStyle(ink), lineLimit(1)]}>{props.dayEnd}</Text>
     </HStack>
   );
+  const until = props.tithiOn ? props.tithiUntil : "";
 
-  const head = cities ? (
-      <HStack alignment="center" spacing={16}>
-        <VStack alignment="leading" spacing={1}>
-          <T s={props.cityA} size={12} weight="semibold" color={c.muted} />
-          {clockFrom(props.cityAFrom, props.cityAWide, Math.round(22 * k), c.ink)}
-        </VStack>
-        {props.cityB ? (
-          <VStack alignment="leading" spacing={1}>
-            <T s={props.cityB} size={12} weight="semibold" color={c.muted} />
-            {clockFrom(props.cityBFrom, props.cityBWide, Math.round(22 * k), c.ink)}
-          </VStack>
-        ) : null}
-        <Spacer />
-        <VStack alignment="trailing" spacing={2}>
-          <Image systemName={moon} size={Math.round(30 * k)} color={c.accent} />
-          <T s={`${bsDate} · ${props.weekday}`} size={12} weight="semibold" color={c.muted} />
-        </VStack>
+  // Beside the cover: the title (the BS date, or the two cities' clocks), the tithi, then the day in small type.
+  const title = cities ? (
+    <HStack spacing={12}>
+      <HStack spacing={4}>
+        <T s={props.cityA} size={12} weight="semibold" color={c.muted} />
+        {clockFrom(props.cityAFrom, props.cityAWide, Math.round(20 * k), c.ink)}
       </HStack>
-    ) : (
-      <HStack alignment="center" spacing={12}>
-        <VStack alignment="leading" spacing={1}>
-          <T s={`${bsDate}, ${props.year}`} size={Math.round(26 * k)} weight="bold" />
-          {props.tithiOn ? <T s={props.tithiFull} size={Math.round(16 * k)} weight="semibold" color={c.accent} /> : null}
-          {props.tithiOn && props.tithiUntil ? <T s={props.tithiUntil} size={12} color={c.muted} /> : null}
-        </VStack>
-        <Spacer />
-        <VStack alignment="trailing" spacing={3}>
-          <Image systemName={moon} size={Math.round(38 * k)} color={c.accent} />
-          <T s={`${props.weekday} · ${props.adDate}`} size={12} weight="semibold" color={c.muted} />
-        </VStack>
-      </HStack>
-    );
+      {props.cityB ? (
+        <HStack spacing={4}>
+          <T s={props.cityB} size={12} weight="semibold" color={c.muted} />
+          {clockFrom(props.cityBFrom, props.cityBWide, Math.round(20 * k), c.ink)}
+        </HStack>
+      ) : null}
+    </HStack>
+  ) : (
+    <T s={`${bsDate}, ${props.year}`} size={Math.round(19 * k)} weight="bold" />
+  );
+  const small = (cities ? [bsDate, props.weekday, until] : [props.weekday, props.adDate, until]).filter(Boolean).join(" · ");
+  const coverSize = Math.round((dense ? 52 : 60) * k);
 
   const banner = (
-    <VStack alignment="leading" spacing={dense ? 3 : 5} modifiers={[padding({ all: dense || props.size === "large" ? 12 : 14 }), frame({ maxWidth: 1000, alignment: "leading" }), background(c.bg)]}>
-      {head}
-      {cities && props.tithiOn ? (
-        <T s={[props.tithiFull, props.tithiUntil].filter(Boolean).join(" · ")} size={Math.round(14 * k)} weight="semibold" color={c.accent} />
-      ) : null}
-      {angas ? <T s={angas} size={12} weight="medium" color={c.ink} lines={angasLines} /> : null}
-      {hasDay && props.daylightOn !== false ? dayBar(c.accent, c.muted) : null}
+    <VStack
+      alignment="leading"
+      spacing={dense ? 6 : 9}
+      modifiers={[padding({ horizontal: 16, vertical: dense ? 12 : 14 }), frame({ maxWidth: 1000, alignment: "leading" }), activityBackgroundTint(c.tint)]}
+    >
+      <HStack alignment="center" spacing={12}>
+        {cover(coverSize, c.tile, c.accent)}
+        <VStack alignment="leading" spacing={1}>
+          {title}
+          {props.tithiOn ? <T s={props.tithiFull} size={Math.round(15 * k)} weight="semibold" color={c.accent} /> : null}
+          <T s={small} size={13} color={c.muted} />
+        </VStack>
+        <Spacer />
+      </HStack>
+      {bar ? dayBar(c.accent, c.muted) : null}
+      {angas ? <T s={angas} size={13} weight="medium" color={c.ink} /> : null}
       {pair(festival, "sparkles", props.weather, props.weatherIcon || "cloud.fill")}
       {pair(props.event, "calendar", props.task, "checklist")}
     </VStack>
   );
 
-  // The Dynamic Island: each side's picks (a picture, text, or a city's clock counting up from its 12-hour mark, so
-  // it runs without updates). Props from before the sides: the picture, then the date or the old value.
+  // The Dynamic Island. Its width follows the wider side, so each side stays narrow: pictures in a row, and two
+  // texts on one side stand one over the other in small type. Props from before the sides: the picture on the
+  // left, the date (or the old value) on the right.
   const gold = "#F4D58D"; // design-ok: the island is always black
-  const soft = "#C9CFF2"; // design-ok
+  const soft = "#B9BDD6"; // design-ok
+  const white = "#FFFFFF"; // design-ok
   const left = props.islandLeft ?? [{ k: "moon" as const, sym: picture }];
   const right = props.islandRight ?? [{ k: "date" as const, text: props.islandText || bsDate }];
-  const bit = (b: IslandBit, size: number) =>
+  const word = (b: IslandBit, size: number) =>
     b.from ? (
-      clockFrom(b.from, Boolean(b.wide), size, "#FFFFFF")
-    ) : b.text ? (
-      <HStack spacing={3}>
-        {b.sym ? <Image systemName={b.sym as Sym} size={size - 1} color={gold} /> : null}
-        <T s={b.text} size={size} weight="semibold" color="#FFFFFF" />
-      </HStack>
+      clockFrom(b.from, Boolean(b.wide), size, white)
     ) : (
-      <Image systemName={(b.sym || moon) as Sym} size={size + 3} color={gold} />
+      <HStack spacing={2}>
+        {b.sym ? <Image systemName={b.sym as Sym} size={size - 2} color={gold} /> : null}
+        <T s={b.text ?? ""} size={size} weight="semibold" color={white} />
+      </HStack>
     );
-  const side = (bits: IslandBit[], size: number) => <HStack spacing={5}>{bits.map((b) => bit(b, size))}</HStack>;
-  // Held: the picks that say more than the picture and the date stand at the top right, else the AD date.
-  const extra = [...left, ...right].filter((b) => b.k !== "moon" && b.k !== "sky" && b.k !== "date");
-
-  // Touched and held: the tithi, the nakshatra, the yoga and karana, the daylight bar, the next festival and the
-  // picked lagna, weather and city line, whatever the card shows. The line stays off the island's round corner.
-  const detail = props.islandDetail ? (
-    <Text modifiers={[font({ size: 12 }), foregroundStyle(soft), lineLimit(1), minimumScaleFactor(0.8), padding({ trailing: 8 })]}>{props.islandDetail}</Text>
-  ) : null;
+  const side = (bits: IslandBit[], edge: "leading" | "trailing") => {
+    const pics = bits.filter((b) => !b.from && !b.text).map((b) => <Image systemName={(b.sym || moon) as Sym} size={17} color={gold} />);
+    const words = bits.filter((b) => b.from || b.text);
+    const size = words.length > 1 ? 11 : 14;
+    const text = words.length ? (
+      <VStack alignment={edge} spacing={0} modifiers={[frame({ maxWidth: 62, alignment: edge })]}>
+        {words.map((b) => word(b, size))}
+      </VStack>
+    ) : null;
+    return <HStack spacing={5}>{edge === "leading" ? [...pics, text] : [text, ...pics]}</HStack>;
+  };
+  // Held: what the reader put on the sides beyond the picture and the date, at the top right. Below the bar one line
+  // for the nakshatra, yoga and karana and one for the festival and the lagna, inside iOS's height.
+  const extra = [...left, ...right].filter((b) => b.k !== "moon" && b.k !== "sky" && b.k !== "date").slice(0, 2);
 
   return {
     banner,
-    compactLeading: side(left, 13),
-    compactTrailing: side(right, 13),
+    compactLeading: side(left, "leading"),
+    compactTrailing: side(right, "trailing"),
     minimal: <Image systemName={picture} size={16} color={gold} />,
-    expandedLeading: <Image systemName={picture} size={34} color={gold} />,
-    expandedCenter: <T s={`${bsDate} · ${props.weekday}`} size={15} weight="bold" color="#FFFFFF" />,
-    expandedTrailing: extra.length ? side(extra.slice(0, 2), 15) : <T s={props.adDate} size={13} color={soft} />,
+    expandedLeading: <VStack modifiers={[padding({ leading: 4, top: 4 })]}>{cover(56, "#232A55", gold)}</VStack>,
+    expandedCenter: (
+      <VStack alignment="leading" spacing={1} modifiers={[frame({ maxWidth: 1000, alignment: "leading" }), padding({ leading: 4, top: 6 })]}>
+        <T s={`${bsDate} · ${props.weekday}`} size={16} weight="bold" color={white} />
+        <T s={props.tithiFull} size={14} weight="semibold" color={gold} />
+        <T s={[props.tithiUntil, props.adDate].filter(Boolean).join(" · ")} size={12} color={soft} />
+      </VStack>
+    ),
+    expandedTrailing: (
+      <VStack alignment="trailing" spacing={2} modifiers={[padding({ trailing: 4, top: 6 })]}>
+        {extra.length ? extra.map((b) => word(b, 13)) : <Image systemName={props.dayNight ? "moon.stars.fill" : "sun.max.fill"} size={18} color={soft} />}
+      </VStack>
+    ),
     expandedBottom: (
-      <VStack alignment="leading" spacing={3} modifiers={[frame({ maxWidth: 1000, alignment: "leading" })]}>
-        <T s={props.tithiUntil ? `${props.tithiFull} · ${props.tithiUntil}` : props.tithiFull} size={14} weight="semibold" color={gold} />
-        {item("star.fill", props.nakshatra, gold, soft)}
-        {item("circle.hexagongrid.fill", props.limbs, gold, soft)}
+      <VStack alignment="leading" spacing={5} modifiers={[frame({ maxWidth: 1000, alignment: "leading" }), padding({ horizontal: 4, top: 4 })]}>
         {hasDay ? dayBar(gold, soft) : null}
-        {item("sparkles", props.festival, gold, soft)}
-        {detail}
+        {item("star.fill", props.angas ?? props.limbs, gold, soft)}
+        {props.festival || props.islandDetail ? (
+          <HStack spacing={10}>
+            {item("sparkles", props.festival, gold, soft)}
+            <Spacer />
+            {props.islandDetail ? <T s={props.islandDetail} size={12} color={soft} /> : null}
+          </HStack>
+        ) : null}
       </VStack>
     ),
   };

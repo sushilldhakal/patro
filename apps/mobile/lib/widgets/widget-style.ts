@@ -23,13 +23,15 @@ import {
   type WatchWeather,
 } from "@/widgets/panchanga-card-props";
 import { WIDGET_SHOW, type WidgetShow } from "@/lib/widgets/widget-content";
+import { VERSE_TEXTS, type VerseText } from "@/lib/widgets/daily-verse";
 
 /**
  * The widgets' look, picked in Preferences → Appearance → Widgets. Sent with each widget snapshot. `card`: the
  * Panchanga card under the Lock Screen clock (iOS Live Activity), or off, with its text size, layout, parts and
  * when it is up; `left`/`right`: what its Dynamic Island shows each side of the camera; `city`/`city2`: the cities'
  * clocks, picked from the reader's saved places (null: see cardPlaces); `todayShow`…: what each Home Screen widget
- * shows, picked in Widget Studio.
+ * shows, picked in Widget Studio; `verseDoc`: the document whose verses the Lock Screen's verse style shows, one a
+ * day in order from its first on `verseFrom` (ISO date), as the verse or its meaning (`verseText`).
  */
 export type WidgetStyle = {
   lock: LockStyle;
@@ -48,6 +50,9 @@ export type WidgetStyle = {
   monthShow: WidgetShow<"month">[];
   agendaShow: WidgetShow<"agenda">[];
   panchangaShow: WidgetShow<"panchanga">[];
+  verseDoc: string | null;
+  verseFrom: string;
+  verseText: VerseText;
 };
 
 const KEY = "widgetStyle";
@@ -69,6 +74,9 @@ let current: WidgetStyle = {
   monthShow: [...WIDGET_SHOW.month],
   agendaShow: [...WIDGET_SHOW.agenda],
   panchangaShow: [...WIDGET_SHOW.panchanga],
+  verseDoc: null,
+  verseFrom: "",
+  verseText: "meaning",
 };
 const oneOf = <T>(list: readonly T[], v: unknown, fallback: T): T => ((list as readonly unknown[]).includes(v) ? (v as T) : fallback);
 const someOf = <T>(list: readonly T[], v: unknown, fallback: T[]): T[] => (Array.isArray(v) ? list.filter((x) => v.includes(x)) : fallback);
@@ -123,6 +131,9 @@ export function loadWidgetStyle(): Promise<WidgetStyle> {
         monthShow: someOf(WIDGET_SHOW.month, v.monthShow, [...WIDGET_SHOW.month]),
         agendaShow: someOf(WIDGET_SHOW.agenda, v.agendaShow, [...WIDGET_SHOW.agenda]),
         panchangaShow: someOf(WIDGET_SHOW.panchanga, v.panchangaShow, [...WIDGET_SHOW.panchanga]),
+        verseDoc: typeof v.verseDoc === "string" && v.verseDoc ? v.verseDoc : null,
+        verseFrom: typeof v.verseFrom === "string" ? v.verseFrom : "",
+        verseText: oneOf(VERSE_TEXTS, v.verseText, "meaning"),
       };
       listeners.forEach((fn) => fn());
       return current;

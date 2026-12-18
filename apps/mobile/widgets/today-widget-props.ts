@@ -39,16 +39,21 @@ export type WidgetLabels = {
 export type WidgetCell = { d: string; a: string; k: string };
 
 /** What the Today widget shows on the Lock Screen (iOS), picked in Preferences → Appearance → Widgets. */
-export const LOCK_STYLES = ["date", "tithi", "moon", "sun", "festival"] as const;
+export const LOCK_STYLES = ["date", "tithi", "moon", "sun", "festival", "verse"] as const;
 export type LockStyle = (typeof LOCK_STYLES)[number];
 /** How the Today widget looks on the Home Screen. */
 export const HOME_STYLES = ["classic", "night", "minimal"] as const;
 export type HomeStyle = (typeof HOME_STYLES)[number];
 
+/** The day's verse of the reader's picked document: "भगवद्गीता ४.११" and the verse or its meaning. */
+export type WidgetVerse = { title: string; text: string };
+
 export type TodayWidgetProps = {
   /** Bumps on every refresh; old snapshots without it draw the empty state. */
   v: number;
   lockStyle: LockStyle;
+  /** The day's verse, for the "verse" Lock Screen style; missing = no document picked yet (or not readable). */
+  verse?: WidgetVerse;
   homeStyle: HomeStyle;
   /** "कार्तिक २५, २०८३" (kept for builds that still run the first widget layout) */
   bsDate: string;

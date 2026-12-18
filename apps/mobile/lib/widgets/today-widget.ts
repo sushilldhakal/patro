@@ -27,7 +27,8 @@ import { requireOptionalNativeModule } from "expo";
 import { occurrences } from "@/lib/events/alerts";
 import type { CalendarEvent } from "@/lib/events/api";
 import { isoToZoned, shiftDate, todayIn } from "@vedic-patro/domain/calendar/event-time";
-import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem } from "@/widgets/today-widget-props";
+import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem, WidgetVerse } from "@/widgets/today-widget-props";
+import { dailyVerses } from "@/lib/widgets/daily-verse";
 import { loadWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
 import { shapeFor, type WidgetKind } from "@/lib/widgets/widget-content";
 import { loadActivity, pushCard, type CardAgendaItem, type CardDay } from "@/lib/widgets/panchanga-card";
@@ -491,7 +492,7 @@ export async function refreshTodayWidget(options: {
   const midnight = new Date(Date.parse(`${tomorrowIso}T00:00:00Z`) + offset);
   const now = propsFor(data.today, data, lang, timezone, events, Date.now());
   const tomorrow = propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime());
-  last = { now, tomorrow, midnight };
+  last = { now, tomorrow, midnight, today: data.today, lang };
   previewListeners.forEach((fn) => fn());
   // The Lock Screen card: a week ahead, which the server sends at its times while the app is closed.
   // It goes up at once with the widgets' days; the days past them (only while the card is on) follow.
@@ -529,7 +530,7 @@ export async function refreshTodayWidget(options: {
   await push(style);
 }
 
-let last: { now: TodayWidgetProps; tomorrow: TodayWidgetProps; midnight: Date } | null = null;
+let last: { now: TodayWidgetProps; tomorrow: TodayWidgetProps; midnight: Date; today: string; lang: "ne" | "en" } | null = null;
 const previewListeners = new Set<() => void>();
 /** Today's widget content as last built, for the previews in Preferences; null before the first refresh. */
 export function useTodayPreview(): TodayWidgetProps | null {
@@ -550,16 +551,31 @@ export async function applyWidgetStyle(style: WidgetStyle): Promise<boolean> {
   return true;
 }
 
+/** The verses last read, kept for when the document cannot be read (offline): the widget keeps its verse. */
+let lastVerses: { key: string; verses: WidgetVerse[] } | null = null;
+async function versesFor(style: WidgetStyle, today: string, lang: "ne" | "en"): Promise<WidgetVerse[]> {
+  const key = [style.verseDoc, style.verseFrom, style.verseText, lang].join("|");
+  try {
+    const verses = await dailyVerses(style.verseDoc!, style.verseFrom || today, today, style.verseText, lang);
+    lastVerses = { key, verses };
+    return verses;
+  } catch {
+    return lastVerses?.key === key ? lastVerses.verses : [];
+  }
+}
+
 async function push(style: WidgetStyle): Promise<void> {
   if (!last) return;
   const card = cardInput ? pushCard(cardInput.days, cardInput.agenda, style, cardInput.lang, cardInput.timezone, cardInput.location).catch(() => {}) : Promise.resolve();
   const looks = { lockStyle: style.lock, homeStyle: style.home };
   const { midnight } = last;
+  // The Lock Screen's verse style: today's verse of the picked document, and tomorrow's for the midnight entry.
+  const verses = style.lock === "verse" && style.verseDoc ? await versesFor(style, last.today, last.lang) : [];
   for (const name of NAMES) {
     const w = load(name);
     if (!w) continue;
-    const now = shapeFor(KIND_OF[name], { ...last.now, v: Date.now(), ...looks }, style);
-    const tomorrow = shapeFor(KIND_OF[name], { ...last.tomorrow, ...looks }, style);
+    const now = shapeFor(KIND_OF[name], { ...last.now, v: Date.now(), ...looks, verse: verses[0] }, style);
+    const tomorrow = shapeFor(KIND_OF[name], { ...last.tomorrow, ...looks, verse: verses[1] ?? verses[0] }, style);
     try {
       w.updateSnapshot(now);
     } catch {
