@@ -3,7 +3,7 @@
   "sideEffects": false,
   "version": "0.0.0",
   "private": true,
-  "description": "UI kit shared by the website and the mobile app: Box, Text, Pressable, Card, Button, Icon, Table, Sheet \u2014 one props contract, drawn with HTML + Tailwind on the website and React Native + NativeWind in the app.",
+  "description": "UI kit shared by the website and the mobile app: Box, Text, Pressable, Card, Button, Icon, Table, Sheet — one props contract, drawn with HTML + Tailwind on the website and React Native + NativeWind in the app.",
   "type": "module",
   "exports": {
     ".": {
@@ -49,14 +49,14 @@
   },
   "peerDependencies": {
     "expo-haptics": "*",
-    "nativewind": "*",
+    "lottie-react-native": "^7.5.2",
+    "nativewind": "^4.2.7",
     "react": "*",
     "react-native": "*",
     "react-native-gesture-handler": "*",
     "react-native-reanimated": "*",
     "react-native-svg": "*",
-    "react-native-worklets": "*",
-    "lottie-react-native": "*"
+    "react-native-worklets": "*"
   },
   "peerDependenciesMeta": {
     "react-native": {
@@ -86,6 +86,6 @@
   },
   "devDependencies": {
     "@types/react-dom": "^19.3.0",
-    "tsx": "^4.23.8"
+    "tsx": "^4.23.16"
   }
 }

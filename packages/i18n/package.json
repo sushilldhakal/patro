@@ -22,7 +22,7 @@
     "test": "node --import tsx --test test/*.test.ts"
   },
   "devDependencies": {
-    "tsx": "^4.23.8"
+    "tsx": "^4.23.16"
   },
   "dependencies": {
     "@vedic-patro/domain": "*"
