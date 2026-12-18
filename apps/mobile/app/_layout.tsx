@@ -315,6 +315,9 @@ const RUNTIME_NOTO_FONTS = {
    that finishes, and iOS keeps the fallback face on text laid out then: home's text stayed light until
    it remounted. Remount the stack once those fonts are in (still under the splash). Builds register
    the fonts at launch, so there the stack mounts once. */
+/** A font that fails or never answers must not keep the loader up: past this the app opens in the system font. */
+const FONT_WAIT_MS = 5_000;
+
 const NOTO_LOADS_AT_RUNTIME = Platform.OS === "web" || Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 function RootLayout() {
@@ -327,7 +330,7 @@ function RootLayout() {
   useEffect(() => {
     if (navigationRef) sentryNavigation.registerNavigationContainer(navigationRef);
   }, [navigationRef]);
-  const [loaded] = useFonts({
+  const [fontsDone, fontError] = useFonts({
     /* Noto (semi-condensed, see assets/fonts/README.md) is built into the iOS and Android apps by the
        expo-font plugin and registered by the OS at launch. Registered here at runtime instead, the
        weights could drop back to regular after the app reloaded into an update. Web loads them, and so
@@ -339,6 +342,15 @@ function RootLayout() {
     FiraCode_700Bold,
     ...Ionicons.font,
   });
+  const [fontWaitOver, setFontWaitOver] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setFontWaitOver(true), FONT_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (fontError) Sentry.captureException(fontError);
+  }, [fontError]);
+  const loaded = fontsDone || fontError != null || fontWaitOver;
 
   // "checking" until we know whether this install has been through onboarding
   // (theme/language/calendar/offline-or-online) — resolved once, before the
@@ -359,9 +371,12 @@ function RootLayout() {
       loadCalculationSystemPreference(),
       loadStoredLocation(),
       restoreLanguage.catch(() => undefined),
-    ]).then(([done]) => {
-      if (active) setOnboarded(done);
-    });
+    ])
+      // A preference that fails to load keeps its default; the app still opens.
+      .then(([done]) => done, () => isOnboardingComplete())
+      .then((done) => {
+        if (active) setOnboarded(done);
+      });
     return () => {
       active = false;
     };

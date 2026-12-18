@@ -114,7 +114,9 @@ export default function ReaderScreen() {
             })
           }
           onShouldStartLoadWithRequest={(r) => {
-            if (/^(https?|about|data|blob):/i.test(r.url)) return true;
+            if (/^(https?|about|blob):/i.test(r.url)) return true;
+            // data: only inside a frame: a whole page from one has no site to show, so it could pose as any.
+            if (/^data:/i.test(r.url)) return r.isTopFrame === false;
             // tel:, mailto:, app links and the like belong to the system, but only from the page
             // itself: iOS also asks for ad iframes, which would otherwise open the App Store unasked.
             if (r.isTopFrame !== false) void Linking.openURL(r.url).catch(() => {});
