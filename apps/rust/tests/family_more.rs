@@ -554,6 +554,24 @@ async fn evidence_claims_public_and_connected_trees() {
         .post(&format!("{base}/report"), json!({"reason": "wrong"}))
         .await;
     let (_, admin) = owner.admin(Method::GET, "/v1/admin/banshabali").await;
+    assert_eq!(admin["reports"][0]["reason"], "wrong");
+    assert!(
+        admin["reports"][0]["by"]["email"].is_string(),
+        "the admin sees who reported"
+    );
+    {
+        let sent = outbox.lock().expect("outbox").clone();
+        let notice = sent
+            .iter()
+            .find(|m| m["kind"] == "admin" && m["text"] == "A family tree was reported")
+            .expect("the admin inbox is told");
+        assert_eq!(notice["to"], "vedicnepalpatro@gmail.com");
+        let facts = notice["facts"].to_string();
+        assert!(
+            facts.contains("wrong") && facts.contains("Dhakal"),
+            "the email says what and where: {facts}"
+        );
+    }
     let report = admin["reports"][0]["id"]
         .as_str()
         .expect("report")
