@@ -299,8 +299,8 @@ async function buildEntries(
   const moonPoints: number[] = [];
   if (island.has("lit")) for (let t = Math.floor(from / (3 * HOUR)) * 3 * HOUR; t < to; t += 3 * HOUR) moonPoints.push(t);
 
-  const cardAt = (t: number): PanchangaCardProps | null => {
-    if (!showing(t)) return null;
+  const cardAt = (t: number, always = false): PanchangaCardProps | null => {
+    if (!always && !showing(t)) return null;
     const c: PanchangaCardProps = {
       ...(lastAt(segs, t) ?? segs[0]!).card,
       size: style.size,
@@ -380,6 +380,8 @@ async function buildEntries(
   const now = Date.now();
   const start = Math.max(from, ...points.filter((t) => t <= now));
   const times = [...new Set([start, ...points.filter((t) => t > start)])].sort((a, b) => a - b);
+  // Weather mode with none of the chosen weather this week: the preview still shows the card, picks and all.
+  nowCard = cardAt(now, true);
   const out: Entry[] = [];
   for (const t of times) {
     const card = cardAt(t);
@@ -434,6 +436,8 @@ function watchToken(a: Activity) {
 
 let lastDays: CardDay[] = [];
 let lastEntries: Entry[] = [];
+/** The card at the last build, shown or not (the preview's fallback in weather mode). */
+let nowCard: PanchangaCardProps | null = null;
 /** Bumped after each build, so the preview redraws as soon as a new setting's card is ready. */
 let built = 0;
 const builtListeners = new Set<() => void>();
@@ -456,7 +460,8 @@ export function previewCard(look: CardLook): PanchangaCardProps | null {
   // In weather mode with no weather now, the card as it will look when it comes.
   const shown = lastEntries.filter((x) => x.card);
   const e = shown.filter((x) => x.at <= Date.now()).at(-1) ?? shown[0];
-  if (e?.card) return { ...e.card, look };
+  const card = e?.card ?? nowCard;
+  if (card) return { ...card, look };
   return lastDays[0] ? baseCard(lastDays[0].props, look) : null;
 }
 

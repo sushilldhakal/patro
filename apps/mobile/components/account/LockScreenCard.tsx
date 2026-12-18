@@ -90,6 +90,15 @@ const ISLAND_ICONS: Record<IslandItem, IonName> = { moon: "moon", sky: "sunny", 
 const ionFor = (sf: string): IonName =>
   sf.includes("bolt") ? "thunderstorm" : sf.includes("snow") ? "snow" : sf.includes("rain") || sf.includes("drizzle") ? "rainy" : sf.includes("fog") || sf.startsWith("cloud") ? "cloudy" : sf.startsWith("sun") ? "sunny" : "moon";
 
+/**
+ * A city's clock as the card's timer draws it: the time since its 12-hour mark, 1:00 to 12:59. A card still to come
+ * (weather mode) counts from a later mark, so whole 12 hours are stepped off to read now.
+ */
+function sinceMark(now: number, from: number): string {
+  const m = ((((Math.floor((now - from) / 60_000) - 60) % 720) + 720) % 720) + 60;
+  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+}
+
 /** The minute, ticking: for the sample clock and the cities' clocks in the preview. */
 function useMinute(): number {
   const [now, setNow] = useState(() => Date.now());
@@ -105,11 +114,6 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
   const { lang } = useLocale();
   const c = LOOKS[look];
   const digits = (s: string) => formatDigits(s, lang === "en" ? "en" : "ne");
-  // As the card draws it: the time since the city's 12-hour mark, 1:00 to 12:59.
-  const sinceMark = (from: number) => {
-    const m = Math.floor((now - from) / 60_000);
-    return digits(`${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`);
-  };
   const angas = card && card.limbsOn !== false ? (card.angas ?? card.limbs) : "";
   const cities = card?.layout === "cities" && card.cityA;
   const festival = card && card.festivalOn !== false ? card.festival : "";
@@ -142,7 +146,7 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
   const cityClock = (name: string, from: number) => (
     <View className="flex-row items-baseline gap-1">
       <T s={name} size={12} bold color={c.muted} />
-      <T s={sinceMark(from)} size={Math.round(20 * k)} bold />
+      <T s={digits(sinceMark(now, from))} size={Math.round(20 * k)} bold />
     </View>
   );
   const until = card?.tithiOn ? card.tithiUntil : "";
@@ -202,7 +206,7 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
   const one = (b: IslandBit | undefined) =>
     !b ? null : b.from ? (
       <SystemText style={[IOS.islandText, { color: PHONE.ink }]} numberOfLines={1}>
-        {digits(`${Math.floor((now - b.from) / 3_600_000)}:${String(Math.floor((now - b.from) / 60_000) % 60).padStart(2, "0")}`)}
+        {digits(sinceMark(now, b.from))}
       </SystemText>
     ) : !b.text ? (
       <Ionicons name={ionFor(b.sym ?? "")} size={17} color={PHONE.moon} />
