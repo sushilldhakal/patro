@@ -20,23 +20,29 @@ export function AuthDialog({
   const router = useRouter();
   const auth = useAuth();
   // Signed out with Face ID on: tapping sign in asks for Face ID first, and the
-  // password form only shows if the reader cancels it.
-  const [tryingBiometric, setTryingBiometric] = useState(false);
+  // password form only shows if the reader cancels it. The dialog waits for that answer instead of
+  // opening and closing again: iOS drops a sheet presented again while it is still closing, and
+  // the app then takes no taps.
+  const [biometricDone, setBiometricDone] = useState(false);
   const triedThisOpen = useRef(false);
   useEffect(() => {
     if (!open) {
       triedThisOpen.current = false;
+      setBiometricDone(false);
       return;
     }
-    if (triedThisOpen.current || initialMode !== "login") return;
+    if (triedThisOpen.current) return;
     triedThisOpen.current = true;
-    setTryingBiometric(true);
+    if (initialMode !== "login") {
+      setBiometricDone(true);
+      return;
+    }
     void auth
       .resumeWithBiometrics()
       .then((ok) => {
         if (ok) onOpenChange(false);
       })
-      .finally(() => setTryingBiometric(false));
+      .finally(() => setBiometricDone(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   const d = useAuthDialog({
@@ -53,7 +59,7 @@ export function AuthDialog({
   };
   return (
     <AuthDialogView
-      open={open && !tryingBiometric}
+      open={open && biometricDone}
       onClose={d.close}
       title={d.copy.title}
       description={d.copy.description}

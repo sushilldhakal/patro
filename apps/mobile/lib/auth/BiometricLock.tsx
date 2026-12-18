@@ -25,6 +25,7 @@ import { useLocale } from "@/lib/i18n";
 
 const ENABLED_KEY = BIOMETRIC_ENABLED_KEY;
 const PROMPTED_KEY = "device:biometric_prompted";
+const OFFER_AFTER_SIGN_IN_MS = 700;
 
 interface BiometricLockValue {
   available: boolean;
@@ -97,7 +98,9 @@ export function BiometricLockProvider({ children }: { children: ReactNode }) {
     void (async () => {
       if (await deviceStore.get<boolean>(PROMPTED_KEY)) return;
       await deviceStore.set(PROMPTED_KEY, true);
-      setOfferOpen(true);
+      // After the sign-in dialog has gone: iOS refuses a second sheet while the first is still up.
+      // shortcut: fixed delay past the Sheet's 200 ms exit; useModalRetry covers a slower close.
+      setTimeout(() => setOfferOpen(true), OFFER_AFTER_SIGN_IN_MS);
     })();
   }, [ready, authLoading, isAuthenticated, enabled, info.available, label, pick, setEnabled]);
 

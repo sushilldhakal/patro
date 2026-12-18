@@ -11,6 +11,7 @@ import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useBreakpoint } from "@/lib/responsive";
 import { inkOn } from "@/lib/theme";
 import { ThemeScope, useThemeColors } from "@/lib/theme-context";
+import { useModalRetry } from "@vedic-patro/ui/modal-retry";
 
 /** The phone sheet / tablet card's widest. */
 const CARD_MAX_WIDTH = 420;
@@ -38,10 +39,11 @@ export function BiometricOfferSheet({
   const insets = useSafeAreaInsets();
   const { isTablet } = useBreakpoint();
   const glyph = kind === "fingerprint" ? FingerprintNode : ScanFaceNode;
+  const retry = useModalRetry(open);
   const points = [t("ui.auth.biometric_point_open", { label }), t("ui.auth.biometric_point_signin", { label }), t("ui.auth.biometric_point_private")];
 
   return (
-    <Modal visible={open} transparent animationType={isTablet ? "fade" : "slide"} onRequestClose={onDecline} statusBarTranslucent>
+    <Modal key={retry.key} visible={open} onShow={retry.onShow} transparent animationType={isTablet ? "fade" : "slide"} onRequestClose={onDecline} statusBarTranslucent>
       <ThemeScope style={{ flex: 1 }}>
       <View className={isTablet ? "flex-1 items-center justify-center bg-black/40 px-6" : "flex-1 justify-end bg-black/40"}>
         <Pressable className="absolute inset-0" onPress={onDecline} accessibilityLabel={t("ui.auth.not_now")} />

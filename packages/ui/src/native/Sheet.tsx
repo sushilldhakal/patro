@@ -10,6 +10,7 @@ import type { SheetProps } from "../contract";
 import { Icon } from "./Icon";
 import { haptics, useReducedMotionPref } from "./motion";
 import { Text } from "./Text";
+import { useModalRetry } from "./use-modal-retry";
 
 /* A top sheet draws under the status bar (the modal is edge to edge), so its
    title and close button sat on the clock and battery. The kit cannot read the
@@ -97,9 +98,10 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, full
     });
 
   const onPanelLayout = (e: LayoutChangeEvent) => height.set(e.nativeEvent.layout.height);
+  const retry = useModalRetry(mounted && open);
 
   return (
-    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} testID={testID}>
+    <Modal key={retry.key} visible={mounted} onShow={retry.onShow} transparent animationType="none" onRequestClose={onClose} testID={testID}>
       {/* A modal is its own native root: gestures inside it need their own handler root. */}
       <GestureHandlerRootView style={{ flex: 1 }}>
         {/* A form scrolls its focused field above the keyboard by itself on iOS; Android, drawn edge to

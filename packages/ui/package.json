@@ -13,6 +13,7 @@
     "./web": "./src/web/index.ts",
     "./native": "./src/native/index.ts",
     "./gestures": "./src/native/gestures.ts",
+    "./modal-retry": "./src/native/use-modal-retry.ts",
     "./contract": "./src/contract.ts",
     "./classes": "./src/classes.ts",
     "./browser-storage": "./src/web/browser-storage.ts",
