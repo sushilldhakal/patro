@@ -551,7 +551,9 @@ export async function refreshTodayWidget(options: {
       const row = rows[iso];
       if (i >= 3 && !row) break; // the days stay in a row
       const props = i === 0 ? now : i === 1 ? tomorrow : propsFor(iso, withRows, lang, timezone, events, midnight.getTime() + (i - 1) * 86_400_000);
-      days.push({ iso, props, tithiEnd: row?.tithi?.end, lagna: row?.lagna_spans, nakshatra: chainOf(row?.nakshatra), yoga: chainOf(row?.yoga), karana: chainOf(row?.karana), rise: row?.rise, set: row?.set });
+      // A day's lagnas run sunrise to sunrise: before today's sunrise the lagna is yesterday's last one.
+      const lagna = i === 0 ? [...(rows[shiftDate(iso, -1)]?.lagna_spans ?? []), ...(row?.lagna_spans ?? [])] : row?.lagna_spans;
+      days.push({ iso, props, tithiEnd: row?.tithi?.end, lagna, nakshatra: chainOf(row?.nakshatra), yoga: chainOf(row?.yoga), karana: chainOf(row?.karana), rise: row?.rise, set: row?.set });
     }
     cardInput = { lang, timezone, location, days, agenda };
   };

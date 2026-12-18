@@ -44,7 +44,7 @@ const LOOKS = {
   day: { tint: "#FBF8F2DE", tile: "#EADFC8", ink: "#1F1D1A", muted: "#5F594F", accent: "#0E5C5E" }, // design-ok
 } as const;
 // A sample iPhone: its wallpaper, frame and the Dynamic Island's own colours.
-const PHONE = { wall: ["#3D3F63", "#7A6577", "#9A7C83"], frame: "#0B0B0D", island: "#000000", ink: "#FFFFFF", moon: "#F4D58D", button: "#00000059", icon: "#FFFFFF38" } as const; // design-ok: a Lock Screen sample
+const PHONE = { wall: ["#3D3F63", "#7A6577", "#9A7C83"], frame: "#0B0B0D", island: "#000000", ink: "#FFFFFF", soft: "#B9BDD6", moon: "#F4D58D", button: "#00000059", icon: "#FFFFFF38" } as const; // design-ok: a Lock Screen sample
 // The phone is drawn at an iPhone's own size in points and scaled down, so the card in it is the real card in miniature.
 const SCREEN_W = 393;
 const SCREEN_H = 852;
@@ -219,6 +219,20 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
       </View>
     );
   const picks = [...(card?.islandLeft ?? []), ...(card?.islandRight ?? [])];
+  // As the card: one pick is split either side of the camera (its symbol, or its name, left; its value right).
+  const solo = picks.length === 1 && picks[0]!.text ? picks[0] : undefined;
+  const lead = solo ? (
+    solo.sym ? (
+      one({ k: solo.k, sym: solo.sym })
+    ) : (
+      <SystemText style={[IOS.islandText, { color: PHONE.soft }]} numberOfLines={1}>
+        {solo.label}
+      </SystemText>
+    )
+  ) : (
+    one(picks[0])
+  );
+  const trail = solo ? one({ k: solo.k, text: solo.text }) : one(picks[1]);
   const shift = useSharedValue<number>(SHIFT[mode]);
   useEffect(() => {
     shift.value = withTiming(SHIFT[mode], { duration: 420 });
@@ -244,8 +258,8 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
         >
           <LinearGradient colors={[...PHONE.wall]} style={IOS.screen}>
             <View className={CLS.island} style={{ backgroundColor: PHONE.island }}>
-              {one(picks[0])}
-              {one(picks[1])}
+              {lead}
+              {trail}
             </View>
             {mode === "island" ? (
               <View className={CLS.icons}>

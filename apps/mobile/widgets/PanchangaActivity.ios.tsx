@@ -173,11 +173,18 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
       </VStack>
     ) : null;
 
+  // iOS centres the island on the camera, so both sides take the wider side's width. One pick is split across
+  // them (its symbol, or its name, left; its value right) and two take a side each, so no side sits empty.
+  const solo = picks.length === 1 && picks[0]!.text ? picks[0] : undefined;
+  const lead = solo ? (solo.sym ? one({ k: solo.k, sym: solo.sym }, 14) : <T s={solo.label ?? ""} size={12} weight="medium" color={soft} />) : one(picks[0], 14);
+  const trail = solo ? one({ k: solo.k, text: solo.text }, 14) : one(picks[1], 14);
+
   return {
     banner,
-    compactLeading: <HStack modifiers={[padding({ leading: 2 })]}>{one(picks[0], 15)}</HStack>,
-    compactTrailing: <HStack modifiers={[padding({ trailing: 2 })]}>{one(picks[1], 15)}</HStack>,
-    minimal: one(picks[0], 12) ?? <Image systemName={picture} size={16} color={gold} />,
+    compactLeading: lead,
+    compactTrailing: trail,
+    // The small circle beside another app's island: the first pick's symbol, else its value.
+    minimal: picks[0]?.sym && !picks[0].from ? <Image systemName={picks[0].sym as Sym} size={15} color={gold} /> : (one(picks[0], 11) ?? <Image systemName={picture} size={16} color={gold} />),
     expandedLeading: <VStack modifiers={[padding({ leading: 6, top: 6 })]}>{big(picks[0])}</VStack>,
     expandedCenter: <VStack modifiers={[padding({ top: 6 })]}>{big(picks[1])}</VStack>,
     expandedTrailing: <VStack modifiers={[padding({ trailing: 6, top: 6 })]}>{big(picks[2])}</VStack>,
