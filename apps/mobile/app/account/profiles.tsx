@@ -80,9 +80,9 @@ export default function ProfilesScreen() {
         />
       </View>
 
-      {page.loadError ? (
-        <Text className={accountClasses.errorText} style={nepaliTextStyle()}>
-          {page.loadError}
+      {page.loadError ?? page.actionError ? (
+        <Text accessibilityRole="alert" className={accountClasses.errorText} style={nepaliTextStyle()}>
+          {page.loadError ?? page.actionError}
         </Text>
       ) : null}
 
@@ -123,11 +123,12 @@ export default function ProfilesScreen() {
               </View>
               <View className={cn("flex-row", accountClasses.profileActions)}>
                 {!isDefault ? (
-                  <IconBtn icon="star-outline" onPress={() => void page.makeDefault(p)} />
+                  <IconBtn icon="star-outline" disabled={page.busy} onPress={() => void page.makeDefault(p)} />
                 ) : null}
                 <IconBtn icon="pencil-outline" onPress={() => page.startEdit(p)} />
                 <IconBtn
                   icon="trash-outline"
+                  disabled={page.busy}
                   tone={colors.destructive}
                   onPress={() =>
                     Alert.alert(copy.deleteProfileConfirm, p.full_name, [
@@ -151,17 +152,20 @@ function IconBtn({
   icon,
   onPress,
   tone,
+  disabled,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   onPress: () => void;
   tone?: string;
+  disabled?: boolean;
 }) {
   const colors = useThemeColors();
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       hitSlop={6}
-      className={accountClasses.profileIconButton}
+      className={cn(accountClasses.profileIconButton, disabled && "opacity-50")}
     >
       <Ionicons name={icon} size={16} color={tone ?? colors.foreground} />
     </Pressable>

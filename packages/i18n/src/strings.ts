@@ -5681,6 +5681,8 @@ export const strings = {
   },
   "account_page.resent": { ne: "प्रमाणीकरण इमेल पठाइयो ✓", en: "Verification email sent ✓" },
   "account_page.resend": { ne: "प्रमाणीकरण इमेल पुनः पठाउनुहोस्", en: "Resend verification email" },
+  "account_page.resend_failed": { ne: "इमेल पठाउन सकिएन। फेरि प्रयास गर्नुहोस्।", en: "Could not send the email. Try again." },
+  "account_page.action_failed": { ne: "भएन। फेरि प्रयास गर्नुहोस्।", en: "That did not go through. Try again." },
   "account_page.profiles_title": { ne: "कुण्डली प्रोफाइलहरू", en: "Kundali profiles" },
   "account_page.add_profile": { ne: "प्रोफाइल थप्नुहोस्", en: "Add profile" },
   "account_page.no_profiles": {
@@ -8885,6 +8887,7 @@ export const strings = {
   },
   "events.saved": { ne: "सुरक्षित भयो", en: "Saved" },
   "events.save_failed": { ne: "सुरक्षित भएन। फेरि प्रयास गर्नुहोस्।", en: "Could not save. Try again." },
+  "events.delete_failed": { ne: "मेटिएन। फेरि प्रयास गर्नुहोस्।", en: "Could not delete. Try again." },
   "events.need_title": { ne: "शीर्षक लेख्नुहोस् वा साइत छान्नुहोस्", en: "Write a title or pick a saait" },
   "events.open_day": { ne: "यस दिनको पञ्चाङ्ग हेर्नुहोस्", en: "Open this day's panchanga" },
   "events.hold_to_add": { ne: "नयाँ थप्न थिचिराख्नुहोस्", en: "Touch and hold to add" },

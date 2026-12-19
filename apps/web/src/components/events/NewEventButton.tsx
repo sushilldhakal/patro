@@ -584,13 +584,22 @@ function EventFormWeb({ initialKind, guest, onClose, onSignIn, editing, slot, in
           {editing ? (
             <button
               type="button"
+              disabled={saving}
               onClick={async () => {
                 if (!confirm(t("events.delete"))) return;
-                await deleteEvent(editing.id);
-                void queryClient.invalidateQueries({ queryKey: ["events"] });
-                onClose();
+                setSaving(true);
+                setError(null);
+                try {
+                  await deleteEvent(editing.id);
+                  void queryClient.invalidateQueries({ queryKey: ["events"] });
+                  onClose();
+                } catch {
+                  setError(t("events.delete_failed"));
+                } finally {
+                  setSaving(false);
+                }
               }}
-              className="rounded-full px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10"
+              className="rounded-full px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:opacity-50"
             >
               {t("events.delete")}
             </button>

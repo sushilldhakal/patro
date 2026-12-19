@@ -6,7 +6,7 @@
  * account, and copy. Each app asks for confirmation in its own UI and adds
  * its own rows (the app's biometric lock and offline data).
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   apiResendVerification,
@@ -46,7 +46,25 @@ export function useAccountPage({
   const { user } = auth;
   const profilesQuery = useProfilesQuery(Boolean(user));
   const [editing, setEditing] = useState<Profile | "new" | null>(null);
-  const [resent, setResent] = useState(false);
+  const [resent, setResent] = useState<boolean | "sending" | "failed">(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const running = useRef(false);
+  /** One profile action at a time; a failure is shown, not swallowed. */
+  const run = async (action: () => Promise<void>) => {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    setActionError(null);
+    try {
+      await action();
+    } catch {
+      setActionError(t("account_page.action_failed"));
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
+  };
 
   const status: AccountStatus = auth.loading ? "loading" : user ? "ready" : "signed-out";
   const reloadProfiles = () => void queryClient.invalidateQueries({ queryKey: PROFILES_QUERY_KEY });
@@ -79,24 +97,37 @@ export function useAccountPage({
       reloadProfiles();
       await auth.refreshUser();
     },
-    makeDefault: async (p: Profile) => {
-      await updateProfile(p.id, { is_default: true });
-      reloadProfiles();
-    },
+    /** A profile action failed (show it where `loadError` goes). */
+    actionError,
+    /** A profile action is running: its buttons are off, so a second tap sends nothing. */
+    busy,
+    makeDefault: (p: Profile) =>
+      run(async () => {
+        await updateProfile(p.id, { is_default: true });
+        reloadProfiles();
+      }),
     /** Delete a profile; ask the reader first (`copy.deleteProfileConfirm`). */
-    removeProfile: async (p: Profile) => {
-      await deleteProfile(p.id);
-      onProfileDeleted?.();
-      reloadProfiles();
-    },
+    removeProfile: (p: Profile) =>
+      run(async () => {
+        await deleteProfile(p.id);
+        onProfileDeleted?.();
+        reloadProfiles();
+      }),
     verification: {
       needed: Boolean(user && !user.is_verified),
-      sent: resent,
+      sent: resent === true,
       resend: async () => {
-        await apiResendVerification();
-        setResent(true);
+        if (resent === "sending") return;
+        setResent("sending");
+        try {
+          await apiResendVerification();
+          setResent(true);
+        } catch {
+          setResent("failed");
+        }
       },
-      label: resent ? t("account_page.resent") : t("account_page.resend"),
+      label:
+        resent === true ? t("account_page.resent") : resent === "failed" ? t("account_page.resend_failed") : t("account_page.resend"),
     },
     /** Delete the account; ask first (`copy.deleteAccountConfirm`). False when it failed (show `copy.deleteAccountError`). */
     deleteAccount: async () => {

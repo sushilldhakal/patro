@@ -42,10 +42,20 @@ export function AdminBanshabali() {
   useRouteLoading(loading);
   const [shown, setShown] = useState<string | null>(null);
   const list = useQuery({ queryKey: ["admin-banshabali", user?.id], queryFn: () => authFetch<{ trees: Tree[]; reports: Report[] }>(BASE), enabled: user !== null, retry: false });
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  // One action at a time, and a failure says so (a failed take-down must not look done).
   const act = async (path: string, confirmText?: string) => {
-    if (confirmText && !window.confirm(confirmText)) return;
-    await authFetch(`${BASE}/${path}`, { method: "POST" });
-    await list.refetch();
+    if (busy || (confirmText && !window.confirm(confirmText))) return;
+    setBusy(true);
+    setFailed(null);
+    try {
+      await authFetch(`${BASE}/${path}`, { method: "POST" });
+    } catch (e) {
+      setFailed(`${path} failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    await list.refetch().catch(() => undefined);
+    setBusy(false);
   };
   if (loading) return null;
   if (!user || list.isError) return <main className="p-6">{user ? "Not allowed." : "Sign in first."}</main>;
@@ -58,6 +68,7 @@ export function AdminBanshabali() {
   const toggle = (id: string) => setShown((s) => (s === id ? null : id));
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-6">
+      {failed ? <p role="alert" className="text-sm text-destructive">{failed}</p> : null}
       <header className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold">Banshabali admin</h1>
         <div className="flex flex-wrap gap-2 text-sm">
@@ -104,8 +115,8 @@ export function AdminBanshabali() {
               <Button variant="outline" onClick={() => toggle(r.tree)}>
                 {shown === r.tree ? "Hide people" : "See people"}
               </Button>
-              <Button onClick={() => void act(`reports/${r.id}/close`)}>Mark done</Button>
-              <Button variant="destructive" className="ml-auto" onClick={() => void act(`trees/${r.tree}/suspend`, `Take down ${r.name}? It cannot be made public again.`)}>
+              <Button disabled={busy} onClick={() => void act(`reports/${r.id}/close`)}>Mark done</Button>
+              <Button variant="destructive" className="ml-auto" disabled={busy} onClick={() => void act(`trees/${r.tree}/suspend`, `Take down ${r.name}? It cannot be made public again.`)}>
                 Take down tree
               </Button>
             </div>
@@ -123,8 +134,8 @@ export function AdminBanshabali() {
               <Button variant="outline" onClick={() => toggle(t.id)}>
                 {shown === t.id ? "Hide preview" : "What the public would see"}
               </Button>
-              <Button onClick={() => void act(`trees/${t.id}/approve`)}>Make public</Button>
-              <Button variant="outline" onClick={() => void act(`trees/${t.id}/refuse`)}>Keep private</Button>
+              <Button disabled={busy} onClick={() => void act(`trees/${t.id}/approve`)}>Make public</Button>
+              <Button variant="outline" disabled={busy} onClick={() => void act(`trees/${t.id}/refuse`)}>Keep private</Button>
             </div>
             {shown === t.id ? <People tree={t.id} /> : null}
           </article>
@@ -142,7 +153,7 @@ export function AdminBanshabali() {
                     {shown === t.id ? "Hide" : "Look"}
                   </Button>
                   {t.visibility === "public" ? (
-                    <Button variant="destructive" size="sm" onClick={() => void act(`trees/${t.id}/suspend`, `Take down ${t.name}?`)}>
+                    <Button variant="destructive" size="sm" disabled={busy} onClick={() => void act(`trees/${t.id}/suspend`, `Take down ${t.name}?`)}>
                       Take down
                     </Button>
                   ) : null}
