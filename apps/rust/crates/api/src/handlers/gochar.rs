@@ -151,6 +151,9 @@ pub(crate) async fn gochar_year_summary(
     }
 }
 
+/// Longest ingress span served, in days (a BS year is at most 367).
+const MAX_INGRESS_DAYS: f64 = 400.0;
+
 /// The 422 items for the ingress query (`from`, `to` required; `level` literal).
 fn ingress_query_errors(q: &Query) -> Vec<Value> {
     let mut errors = Vec::new();
@@ -235,6 +238,13 @@ pub(crate) async fn gochar_ingress_range(
             (Err(e), _) | (_, Err(e)) => return detail(StatusCode::BAD_REQUEST, &e),
         },
     };
+    // A span of centuries held a CPU lane for hours; the apps ask for a year at most.
+    if (to.to_jd_ut() - from.to_jd_ut()).abs() > MAX_INGRESS_DAYS {
+        return detail(
+            StatusCode::BAD_REQUEST,
+            "`from` and `to` may be at most 400 days apart",
+        );
+    }
     match gochar_ingress(
         from.to_jd_ut(),
         to.to_jd_ut(),
