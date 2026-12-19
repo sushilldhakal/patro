@@ -169,6 +169,10 @@ pub fn apple_account_email(verified_claim: Option<&str>, subject: &str) -> Strin
     }
 }
 
+/// The 409 of a Facebook sign-in whose email has an account not linked to that Facebook user; the route
+/// mails that address a set-password link, the way back in for accounts made before Facebook ids were stored.
+pub const FACEBOOK_EMAIL_TAKEN: &str = "This email already has a Vedic Patro account. We have emailed it a link to set a password, or sign in with Google.";
+
 impl Accounts {
     /// Deletes refresh and email tokens that ended long ago (they can never be used again).
     pub async fn prune_expired(&self) {
@@ -269,9 +273,9 @@ impl Accounts {
         Ok(())
     }
 
-    /// A provider vouched for the email of an account nobody had verified: whoever signed it up with a password may
-    /// not own the address. Verify it for the provider's user and lock that stranger out: a new random password and
-    /// every session ended (they could otherwise keep signing in to the now-verified account).
+    /// A provider vouched for the email of an account nobody had verified: whoever signed it up with a password or a
+    /// Facebook login may not own the address. Verify it for the provider's user and lock that stranger out: a new
+    /// random password, the Facebook link dropped and every session ended.
     async fn claim_unverified(
         &self,
         id: &str,
@@ -282,7 +286,7 @@ impl Accounts {
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         tx.execute(
-            "UPDATE users SET is_verified = true, password_hash = $2, apple_user_id = COALESCE($3, apple_user_id), sessions_valid_after = now() WHERE id = $1",
+            "UPDATE users SET is_verified = true, password_hash = $2, apple_user_id = COALESCE($3, apple_user_id), facebook_user_id = NULL, sessions_valid_after = now() WHERE id = $1",
             &[&id, &hash, &apple_user_id],
         )
         .await?;
@@ -430,7 +434,8 @@ impl Accounts {
 
     /// Facebook: the Facebook user id is the identity. Facebook does not vouch for the email, so it
     /// never claims or links an account that already has it: that one is signed into with its own
-    /// password or Google. A new email gets a new, unverified account linked to the Facebook id.
+    /// password or Google. A new email gets a new, unverified account linked to the Facebook id; verifying
+    /// or resetting that address, or a Google/Apple sign-in claiming it, drops the link.
     ///
     /// # Errors
     ///
@@ -455,10 +460,7 @@ impl Accounts {
         let user = if let Some(row) = linked {
             User::from_row(&row)
         } else if self.by_email(&email).await?.is_some() {
-            return Err(AccountError::Conflict(
-                "This email already has a Vedic Patro account. Sign in with your email and password, or with Google."
-                    .to_owned(),
-            ));
+            return Err(AccountError::Conflict(FACEBOOK_EMAIL_TAKEN.to_owned()));
         } else {
             let user = self
                 .add_account(&email, &hashed(&opaque_token()).await, Verified::No, None)
@@ -662,7 +664,8 @@ impl Accounts {
         Ok((row.get(0), account))
     }
 
-    /// Marks the email verified.
+    /// Marks the email verified. Proving the address outranks a Facebook link made before it was proven
+    /// (anyone can type someone else's email into a Facebook sign-up), so that link is dropped.
     ///
     /// # Errors
     ///
@@ -672,7 +675,7 @@ impl Accounts {
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         tx.execute(
-            "UPDATE users SET is_verified = true WHERE id = $1",
+            "UPDATE users SET is_verified = true, facebook_user_id = NULL WHERE id = $1",
             &[&user.id],
         )
         .await?;
@@ -713,7 +716,7 @@ impl Accounts {
         }
     }
 
-    /// Sets the new password and ends every session.
+    /// Sets the new password, drops any Facebook link and ends every session: the reset proves the address.
     ///
     /// # Errors
     ///
@@ -725,7 +728,7 @@ impl Accounts {
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         tx.execute(
-            "UPDATE users SET password_hash = $2, sessions_valid_after = now() WHERE id = $1",
+            "UPDATE users SET password_hash = $2, facebook_user_id = NULL, sessions_valid_after = now() WHERE id = $1",
             &[&user.id, &hash],
         )
         .await?;

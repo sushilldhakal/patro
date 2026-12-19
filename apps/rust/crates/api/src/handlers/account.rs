@@ -384,10 +384,22 @@ pub async fn facebook(
             .verify_facebook(&text(&b, "access_token"))
             .await
             .map_err(|e| error(&e))?;
-        let tokens = acc
-            .sign_in_facebook(&facebook_id, &email)
-            .await
-            .map_err(|e| error(&e))?;
+        let tokens = match acc.sign_in_facebook(&facebook_id, &email).await {
+            Err(AccountError::Conflict(why)) => {
+                // The address already has an account Facebook may not own: a set-password link to that
+                // address is the owner's way back in (accounts made before Facebook ids were stored).
+                if check("forgot", &headers, 20, Some((&email, 3)), HOUR).is_ok()
+                    && let Some(link) = acc
+                        .request_password_reset(&email)
+                        .await
+                        .map_err(|e| error(&e))?
+                {
+                    mail(acc, link, Mail::Reset);
+                }
+                return Err(error(&AccountError::Conflict(why)));
+            }
+            other => other.map_err(|e| error(&e))?,
+        };
         Ok(json_status(
             StatusCode::OK,
             &tokens.out(),

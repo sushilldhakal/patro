@@ -3392,6 +3392,7 @@
     "google_error": "Google sign-in failed",
     "continue_with_google": "Continue with Google",
     "facebook_error": "Facebook sign-in failed",
+    "facebook_email_taken": "This email already has an account. We emailed it a link to set a password, or sign in with Google.",
     "facebook_load_error": "Could not load Facebook sign-in",
     "facebook_cancelled": "Facebook sign-in was cancelled",
     "facebook_not_authorized": "Allow email access in Facebook to sign in",

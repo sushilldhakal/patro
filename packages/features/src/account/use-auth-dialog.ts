@@ -6,7 +6,7 @@
  * context and draws the dialog (a website dialog, an app modal sheet).
  */
 import { useState } from "react";
-import { apiForgotPassword } from "@vedic-patro/api-client";
+import { ApiError, apiForgotPassword } from "@vedic-patro/api-client";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { MIN_PASSWORD_LENGTH } from "./use-account-email-pages";
 
@@ -109,22 +109,23 @@ export function useAuthDialog({
     }
   }
 
-  async function social(run: () => Promise<unknown>, errorKey: string) {
+  /** `conflictKey`: the message for a 409 (Facebook's email already has an account; the server mailed it a set-password link). */
+  async function social(run: () => Promise<unknown>, errorKey: string, conflictKey?: string) {
     if (busy) return;
     setError(null);
     setBusy(true);
     try {
       await run();
       close();
-    } catch {
-      setError(t(errorKey));
+    } catch (e) {
+      setError(t(conflictKey && e instanceof ApiError && e.status === 409 ? conflictKey : errorKey));
     } finally {
       setBusy(false);
     }
   }
 
   const onGoogle = (idToken: string) => social(() => auth.loginWithGoogle(idToken), "auth.google_error");
-  const onFacebook = (accessToken: string) => social(() => auth.loginWithFacebook(accessToken), "auth.facebook_error");
+  const onFacebook = (accessToken: string) => social(() => auth.loginWithFacebook(accessToken), "auth.facebook_error", "auth.facebook_email_taken");
   const loginWithApple = auth.loginWithApple;
   const onApple = (identityToken: string, appleEmail?: string | null) =>
     loginWithApple ? social(() => loginWithApple(identityToken, appleEmail), "ui.auth.apple_sign_in_failed") : Promise.resolve();

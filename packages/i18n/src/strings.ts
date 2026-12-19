@@ -2391,6 +2391,10 @@ export const strings = {
   "auth.google_error": { ne: "गुगल लग-इन असफल", en: "Google sign-in failed" },
   "auth.continue_with_google": { ne: "गुगलबाट जारी राख्नुहोस्", en: "Continue with Google" },
   "auth.facebook_error": { ne: "फेसबुक लग-इन असफल", en: "Facebook sign-in failed" },
+  "auth.facebook_email_taken": {
+    ne: "यो इमेलमा पहिले नै खाता छ। पासवर्ड राख्ने लिङ्क त्यही इमेलमा पठाइएको छ, वा गुगलबाट लग-इन गर्नुहोस्।",
+    en: "This email already has an account. We emailed it a link to set a password, or sign in with Google.",
+  },
   "auth.facebook_load_error": { ne: "फेसबुक लग-इन लोड हुन सकेन", en: "Could not load Facebook sign-in" },
   "auth.facebook_cancelled": { ne: "फेसबुक लग-इन रद्द भयो", en: "Facebook sign-in was cancelled" },
   "auth.facebook_not_authorized": {
