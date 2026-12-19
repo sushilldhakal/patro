@@ -122,7 +122,9 @@ for (const c of drikCases) {
     delete got.generated_at;
     delete got.hash;
     const strip = (p: Record<string, unknown>) => {
-      const rows = (p[kind] as { id: string }[]).filter((f) => !ADHIK_OWNED.has(f.id));
+      // Python kept only a festival's first occurrence in a BS year; the second (late Chaitra) is ours.
+      const seen = new Set<string>();
+      const rows = (p[kind] as { id: string }[]).filter((f) => !ADHIK_OWNED.has(f.id) && !seen.has(f.id) && seen.add(f.id));
       return { ...p, [kind]: rows, count: rows.length };
     };
     assert.deepEqual(strip(got), strip(c.response));

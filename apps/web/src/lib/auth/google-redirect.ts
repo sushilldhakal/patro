@@ -100,7 +100,7 @@ export function startGoogleRedirect(): void {
  * `path` when it stays on this site, else "/": a page address like `//evil.example/x` (or with a
  * backslash, which browsers read as `/`) would send the signed-in reader off-site.
  */
-export function sameSitePath(path: string | null | undefined): string {
+function sameSitePath(path: string | null | undefined): string {
   return path && path.startsWith("/") && !/^\/[/\\]/.test(path) && !path.includes("\\") ? path : "/";
 }
 
