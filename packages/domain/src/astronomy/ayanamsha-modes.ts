@@ -9,6 +9,15 @@ import { utToTt } from "./drik-analytic";
 
 export type DrikAyanamsha = "lahiri" | "kp" | "raman" | "true_citra" | "true_pushya";
 
+/** The name a panchanga payload gives each mode, as the server prints it. */
+export const DRIK_AYANAMSHA_TITLES: Record<DrikAyanamsha, string> = {
+  lahiri: "Lahiri",
+  kp: "KP",
+  raman: "Raman",
+  true_citra: "True Chitra",
+  true_pushya: "True Pushya",
+};
+
 const J2000 = 2451545;
 const AS = Math.PI / 648000;
 const RAD = Math.PI / 180;

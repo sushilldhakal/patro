@@ -6,6 +6,7 @@
 // until the bracket is under one second. Instants are Julian Days (UT). The sky is the reader's (Surya
 // Siddhanta or Drik); every position comes from it.
 import type { Sky } from "../../astronomy/sky";
+import { DRIK_AYANAMSHA_TITLES } from "../../astronomy/ayanamsha-modes";
 import { civilFromJdn, civilJdn, bsDateOf, bsMonth, utcOffsetMinutes } from "../../astronomy/lunar-month";
 import { lagnaAt } from "../../astronomy/siddhanta-offline";
 import { moonRiseSet } from "../../astronomy/moon-rise";
@@ -543,7 +544,7 @@ export function gocharDay(sky: Sky, jdn: number, where: PlaceBlock, upcoming: bo
     anchor: "sunrise",
     computed_at: { utc: utcIso(sunrise), local: wallIn(sunrise, where.timeZone).hm, note: "Positions at local true sunrise (Udaya)" },
     location: place(where),
-    ayanamsa: { name: drik ? "Lahiri" : "Surya Siddhanta", degrees: drik ? pyRound(sky.positionsAt(sunrise, 1, false)?.ayanamsha ?? 0, 6) : null },
+    ayanamsa: { name: drik ? DRIK_AYANAMSHA_TITLES[sky.ayanamsha] : "Surya Siddhanta", degrees: drik ? pyRound(sky.positionsAt(sunrise, 1, false)?.ayanamsha ?? 0, 6) : null },
     gochar: table,
     vedic_stars: [],
   };

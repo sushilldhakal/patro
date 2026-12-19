@@ -367,6 +367,20 @@ export function adToBS(date: Date): BikramSambatDate {
   return { year: match.year, month: match.month, day, monthName }
 }
 
+/** The BS date of an AD day, or null outside the BS table (adToBS would clamp or overrun there). */
+export function adToBsOrNull(date: Date): BikramSambatDate | null {
+  const adMs = normalizeToUtcDate(date)
+  const { monthStarts, lengths } = activeTable()
+  const first = monthStarts[0]
+  const last = monthStarts[monthStarts.length - 1]
+  if (!first || !last || adMs < first.adMs) return null
+  const lastLength = lengths[last.year]?.[last.month - 1] ?? 30
+  return adMs < last.adMs + lastLength * 86_400_000 ? adToBS(date) : null
+}
+
+/** A zoned day's civil date as a Date at UTC midnight (years 0–99 too, which `new Date(y, m, d)` puts in the 1900s). */
+const civilDayOf = (z: ZonedParts): Date => new Date(civilGregorianToUtcMs(z.year, z.month, z.day))
+
 export function formatBSDate(date: Date): string {
   const bs = adToBS(date)
   return `${bs.monthName} ${bs.day}, ${bs.year}`
@@ -575,36 +589,6 @@ export function formatBsCivilIsoRange(
 }
 
 /**
- * Compact weekday + BS month/day + AD short for element span cards.
- * e.g. सोम असार ३१ · Jun १४ / Mon Ashadh 31 · Jun 14
- */
-export function formatBsAdStamp(
-  iso: string,
-  options?: {
-    lang?: string
-    timeZone?: string
-    digits?: (v: string | number) => string
-  },
-): { weekday: string; bsMonthDay: string; adShort: string; label: string } {
-  const { lang = "ne", timeZone, digits = String } = options ?? {}
-  const z = getZonedParts(new Date(iso), timeZone)
-  const bs = adToBS(new Date(z.year, z.month - 1, z.day))
-  const isEn = lang.slice(0, 2) === "en"
-  const weekday = isEn
-    ? (WEEKDAYS_SHORT[z.weekday] ?? "")
-    : (WEEKDAYS_SHORT_NE[z.weekday] ?? "")
-  const month = isEn ? BS_MONTH_NAMES[bs.month - 1] : BS_MONTHS_NE[bs.month - 1]
-  const bsMonthDay = `${month} ${digits(bs.day)}`
-  const adShort = `${AD_MONTHS_SHORT[z.month - 1]} ${digits(z.day)}`
-  return {
-    weekday,
-    bsMonthDay,
-    adShort,
-    label: `${weekday} ${bsMonthDay} · ${adShort}`,
-  }
-}
-
-/**
  * Zoned instant as BS calendar date + weekday + clock.
  * e.g. असार ४, २०७६, सोमबार ०६:३७
  */
@@ -618,7 +602,8 @@ export function formatZonedBsMoment(
 ): string {
   const { lang = "ne", timeZone, digits = String } = options ?? {}
   const z = getZonedParts(date, timeZone)
-  const bs = adToBS(new Date(z.year, z.month - 1, z.day))
+  const bs = adToBsOrNull(civilDayOf(z))
+  if (!bs) return formatZonedAdMoment(date, options)
   const time = `${z.hour}:${z.minute}`
   const isEn = lang.slice(0, 2) === "en"
 
@@ -696,11 +681,11 @@ export function formatDashaInstant(
 ): string {
   if (Number.isNaN(date.getTime())) return "";
   const z = getZonedParts(date, timeZone);
-  if (calendar === "ad") {
+  const bs = calendar === "bs" ? adToBsOrNull(civilDayOf(z)) : null;
+  if (!bs) {
     if (lang === "en") return `${AD_MONTHS_SHORT[z.month - 1]} ${z.day}, ${z.year}`;
     return `${AD_MONTH_NAMES_NE[z.month - 1]} ${toNepaliDigits(z.day)}, ${toNepaliDigits(z.year)}`;
   }
-  const bs = adToBS(new Date(z.year, z.month - 1, z.day));
   if (lang === "en") return `${BS_MONTH_NAMES[bs.month - 1]} ${bs.day}, ${bs.year}`;
   return `${BS_MONTHS_NE[bs.month - 1]} ${toNepaliDigits(bs.day)}, ${toNepaliDigits(bs.year)}`;
 }

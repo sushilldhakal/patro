@@ -12,7 +12,7 @@ import { ceremonySaits, festivalSaits } from "./festival-saits";
 // A year's festivals are the same for every day of it at a place: the year views ask for all 366, so the list is kept.
 const YEAR_LISTS = new Map<string, ReturnType<typeof generateFestivals>>();
 function yearFestivals(sky: Sky, surya: Sky, place: Place, year: number, observer: ReturnType<typeof festivalObserver>) {
-  const key = `${sky.system}|${place.latitude}|${place.longitude}|${place.timeZone}|${year}`;
+  const key = `${sky.system}|${sky.ayanamsha}|${place.latitude}|${place.longitude}|${place.timeZone}|${year}`;
   let list = YEAR_LISTS.get(key);
   if (!list) {
     list = generateFestivals({ observer, surya }, year);

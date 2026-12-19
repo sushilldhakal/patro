@@ -79,3 +79,16 @@ test("julianDayNumber and localClock", () => {
   assert.equal(localClock(2451544.5, 345), "05:45");
   assert.equal(localClock(null, 345), "");
 });
+
+test("a zone a day off its longitude reads its own date (Kiritimati, UTC+14 at 157° W)", async () => {
+  const sky = new Sky("drik", io);
+  await sky.open();
+  const utcOffsetMinutes = 840;
+  for (const d of [18, 19, 20]) {
+    const day = skyDay(sky, { year: 2026, month: 11, day: d, latitude: 1.87, longitude: -157.47, utcOffsetMinutes });
+    assert.ok(day?.sunriseJd != null && day.sunsetJd != null);
+    const civil = (jd: number) => Math.floor(jd + 0.5 + utcOffsetMinutes / 1440);
+    assert.equal(civil(day.sunriseJd), julianDayNumber(2026, 11, d), `sunrise of the ${d}th on the ${d}th`);
+    assert.equal(civil(day.sunsetJd), julianDayNumber(2026, 11, d), `sunset of the ${d}th on the ${d}th`);
+  }
+});

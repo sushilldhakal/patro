@@ -2,7 +2,7 @@
 // Rust server's builder of the same name (`panchanga::daily`, `blocks_time`), so a payload made here is
 // the payload the server makes.
 import { moonRiseSet } from "../../astronomy/moon-rise";
-import { sunriseSunset, type PositionSource } from "../../astronomy/siddhanta-offline";
+import { civilDayStart, sunriseSunset, type PositionSource } from "../../astronomy/siddhanta-offline";
 import type { Sky } from "../../astronomy/sky";
 import { pyFloorDiv, pyInt, pyMod, pyRound, pyRoundInt } from "./py";
 import { addSeconds, secondsSince, wallIn } from "./instant";
@@ -30,7 +30,7 @@ import {
   YOGA_NAMES_NE,
 } from "./tables.generated";
 import { utcIso } from "./instant";
-import { GREGORIAN_CUTOVER_JDN } from "../../astronomy/lunar-month";
+import { GREGORIAN_CUTOVER_JDN, utcOffsetMinutes } from "../../astronomy/lunar-month";
 import type { ApiHoraSlot, ChoghadiyaSlot, ClockStamp, DayDuration, MoonPhase, NakshatraPadaSpan, PanchangaAnga, RashiBlock, RashiSpan, SeasonBlock, SuryaNakshatra } from "../../api-types";
 
 /** One node of a JSON payload, for code that walks or compares any route's reply. */
@@ -385,9 +385,13 @@ export interface DayTimes {
 /** Whole seconds, as the server prints a rise or set. */
 const wholeSeconds = (jd: number) => Math.floor((jd + 0.5) * 86400) / 86400 - 0.5;
 
+/** Where `sunriseSunset` starts civil day `civilJdn` at the place (the zone's own day, even across the date line). */
+const dayStartAt = (civilJdn: number, place: Place) =>
+  civilDayStart(civilJdn, place.longitude, utcOffsetMinutes(place.timeZone, civilJdn));
+
 /** The day's own sunrise and sunset (whole seconds), or null where the Sun does not rise or set. */
 export function sunTimes(sky: Sky, civilJdn: number, place: Place): { sunrise: number; sunset: number } | null {
-  const today = sunriseSunset(sky.source, civilJdn - 0.5, place.latitude, place.longitude);
+  const today = sunriseSunset(sky.source, dayStartAt(civilJdn, place), place.latitude, place.longitude);
   if (today.sunriseJd === null || today.sunsetJd === null) return null;
   return { sunrise: wholeSeconds(today.sunriseJd), sunset: wholeSeconds(today.sunsetJd) };
 }
@@ -395,7 +399,7 @@ export function sunTimes(sky: Sky, civilJdn: number, place: Place): { sunrise: n
 /** Sunrise, sunset, the next sunrise and the Moon's rise and set that fall between sunrises. */
 export function dayTimes(sky: Sky, civilJdn: number, place: Place): DayTimes | null {
   const source: PositionSource = sky.source;
-  const dayStart = civilJdn - 0.5;
+  const dayStart = dayStartAt(civilJdn, place);
   const today = sunriseSunset(source, dayStart, place.latitude, place.longitude);
   const tomorrow = sunriseSunset(source, dayStart + 1, place.latitude, place.longitude);
   if (today.sunriseJd === null || today.sunsetJd === null || tomorrow.sunriseJd === null) return null;

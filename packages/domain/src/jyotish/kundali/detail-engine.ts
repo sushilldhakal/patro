@@ -413,7 +413,7 @@ export function kundaliDetail(
     },
     combustion,
     lagnaRashi,
-    ayanamsha: sky.system === "drik" ? "lahiri" : "surya_siddhanta",
+    ayanamsha: sky.system === "drik" ? sky.ayanamsha : "surya_siddhanta",
     location: locationBlock({ ...place, year: 0, month: 0, day: 0 } as DayInput),
     birth_instant: local.iso,
     ...(q.era ? { era: q.era, language: q.language ?? eraLanguage(q.era) } : {}),
@@ -452,7 +452,7 @@ export function kundaliReport(sky: Sky, jd: number, place: Omit<DayInput, "year"
   });
   const header: ReportHeader = {
     kind: "header",
-    ayanamsha: sky.system === "drik" ? "lahiri" : "surya_siddhanta",
+    ayanamsha: sky.system === "drik" ? sky.ayanamsha : "surya_siddhanta",
     location: locationBlock({ ...place, year: 0, month: 0, day: 0 } as DayInput),
     birth_instant: local.iso,
   };

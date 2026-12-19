@@ -75,7 +75,8 @@ export function useHomeMonth({
   onLimits?: (limits: NonNullable<MonthCalendar["limits"]>) => void;
 }) {
   const { lang } = useLocale();
-  const { system } = useCalculationSystem();
+  // The whole calculation (system and ayanamsha): KP and Lahiri months differ.
+  const { key: calculation } = useCalculationSystem();
   const isGregorian = isGregorianEraBrowse(era);
 
   const prevBs = useMemo(() => shiftPatroBrowseMonth(era, year, month, -1), [era, year, month]);
@@ -95,7 +96,7 @@ export function useHomeMonth({
 
   const monthQueries = useQueries({
     queries: requiredMonths.map(({ year: y, month: m }) => ({
-      queryKey: ["panchanga", "month", system, era, lang, y, m, locationCacheKey(location), "lite", "intl"] as const,
+      queryKey: ["panchanga", "month", calculation, era, lang, y, m, locationCacheKey(location), "lite", "intl"] as const,
       queryFn: () => fetchMonth(y, m, location, { full: false, era }),
       staleTime: HOUR,
       enabled: !panchangaView && y !== 0,
@@ -123,7 +124,7 @@ export function useHomeMonth({
           if (cancelled) return;
           if (y === 0) continue;
           await queryClient.prefetchQuery({
-            queryKey: ["panchanga", "month", system, era, lang, y, m, locationCacheKey(location), "lite", "intl"] as const,
+            queryKey: ["panchanga", "month", calculation, era, lang, y, m, locationCacheKey(location), "lite", "intl"] as const,
             queryFn: () => fetchMonth(y, m, location, { full: false, era }),
             staleTime: HOUR,
           });
@@ -135,7 +136,7 @@ export function useHomeMonth({
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shownReady, system, era, lang, prevBs.year, prevBs.month, nextBs.year, nextBs.month, panchangaView, isGregorian, canFetchPrev, canFetchNext, locationCacheKey(location)]);
+  }, [shownReady, calculation, era, lang, prevBs.year, prevBs.month, nextBs.year, nextBs.month, panchangaView, isGregorian, canFetchPrev, canFetchNext, locationCacheKey(location)]);
   const at = (y: number, m: number) => monthQueries[requiredMonths.findIndex((r) => r.year === y && r.month === m)];
   const currentQ = at(year, month);
   const prevQ = isGregorian ? undefined : at(prevBs.year, prevBs.month);

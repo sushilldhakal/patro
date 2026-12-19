@@ -306,10 +306,18 @@ function remember<M>(months: Map<string, M>, key: string, month: M): void {
 const cell = (negative: string, positive: string, value: number) =>
   `${value < 0 ? negative : positive}${Math.abs(Math.round(value * 100))}`;
 
-/** `{system}-{ayanamsha}.{bsYear}.{month}.{lat}.{lon}.{flags}`: letters, digits, `-`, `_` and `.` only. */
-function monthKey(calc: { system: SkySystem; ayanamsha: DrikAyanamsha }, q: LocalMonthQuery, lat: number, lon: number): string {
+/** Bump when a calculation fix changes month rows, so months stored by older versions are left alone. */
+const MONTH_ENGINE = "m2";
+
+/**
+ * `{system}-{ayanamsha}.{bsYear}.{month}.{lat}.{lon}.{flags}.{zone}.{engine}`: letters, digits, `-`, `_` and
+ * `.` only. The zone is in it: two places in one cell on either side of a border (Biratnagar, Jogbani)
+ * keep different clocks, and the day a tithi belongs to can follow the clock.
+ */
+function monthKey(calc: { system: SkySystem; ayanamsha: DrikAyanamsha }, q: LocalMonthQuery, lat: number, lon: number, timeZone: string): string {
   const system = calc.system === "surya" ? "surya" : `drik-${calc.ayanamsha}`;
-  return [system, q.year, q.month, cell("s", "n", lat), cell("w", "e", lon), q.excludeInternational ? "x1" : "x0"].join(".");
+  const zone = timeZone.replace(/\+/g, "p").replace(/[^A-Za-z0-9_-]/g, "_");
+  return [system, q.year, q.month, cell("s", "n", lat), cell("w", "e", lon), q.excludeInternational ? "x1" : "x0", zone, MONTH_ENGINE].join(".");
 }
 
 function looksLikeMonth(v: Record<string, unknown>, q: LocalMonthQuery): v is Record<string, unknown> & SharedMonth {
@@ -409,7 +417,7 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
         const { lat, lon } = lite.location;
         const calc = options.system();
         if (!calc) return null;
-        const key = `${monthKey(calc, q, lat ?? 0, lon ?? 0)}.${q.slim ? "slim" : "full"}.${q.era}.${q.language ?? ""}.${lite.location.city_id ?? ""}`;
+        const key = `${monthKey(calc, q, lat ?? 0, lon ?? 0, lite.location.timezone ?? "")}.${q.slim ? "slim" : "full"}.${q.era}.${q.language ?? ""}.${lite.location.city_id ?? ""}`;
         const memo = FULL_MONTHS.get(key);
         if (memo) return memo;
         const suryaSky = await loadSky("surya");
@@ -434,7 +442,7 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
         return run(location, async (_m, skies, place) => {
           const lat = Math.round(place.latitude * 100) / 100;
           const lon = Math.round(place.longitude * 100) / 100;
-          const key = `${monthKey(calc, q, lat, lon)}.${q.era}`;
+          const key = `${monthKey(calc, q, lat, lon, place.timeZone)}.${q.era}`;
           const echo = {
             lat,
             lon,
@@ -462,7 +470,7 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
         // location echo, the language) is left out of what is shared and put back after.
         const lat = Math.round(place.latitude * 100) / 100;
         const lon = Math.round(place.longitude * 100) / 100;
-        const key = monthKey(calc, q, lat, lon);
+        const key = monthKey(calc, q, lat, lon, place.timeZone);
         const echo = {
           lat,
           lon,

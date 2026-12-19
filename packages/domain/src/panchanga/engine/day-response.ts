@@ -6,7 +6,7 @@ import { eraLanguage, renderForEra } from "./era-render";
 import type { JsonNode } from "./blocks";
 import type { DayAnga, PanchangaAnga, PanchangaDay, PanchangaDayDetail } from "../../api-types";
 import { jdOfIso, wallIn } from "./instant";
-import { civilJdn, GREGORIAN_CUTOVER_JDN } from "../../astronomy/lunar-month";
+import { civilDayExists, civilJdn, GREGORIAN_CUTOVER_JDN } from "../../astronomy/lunar-month";
 import { dayFestivals } from "../../festivals/day-festivals";
 import { midnightOverlay } from "./midnight";
 import { civilTimeline } from "./civil-timeline";
@@ -74,6 +74,8 @@ const same = (a: JsonNode, b: JsonNode) => JSON.stringify(a) === JSON.stringify(
  * part of it yet: the caller must not use this for a request with `festivals=true`.
  */
 export function dayState(sky: Sky, input: DayInput, options: DayOptions): PanchangaDay | null {
+  // A day the zone's clock skipped has no panchanga of its own; the server says so.
+  if (!civilDayExists(civilJdn(input.year, input.month, input.day), input.timeZone)) return null;
   const base = buildDay(sky, input, options.lean);
   if (!base) return null;
   let f = base;

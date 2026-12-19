@@ -554,6 +554,16 @@ export interface SunriseSunset {
 }
 
 /**
+ * The `dayStartJd` that makes `sunriseSunset` read civil day `jdn` at a place `utcOffsetMinutes` ahead of
+ * UT: the place's mean solar midnight nearest its civil midnight. That is the same day everywhere except
+ * where the zone sits a day off the longitude (Kiritimati UTC+14 at 157° W, Samoa, Tonga), which read
+ * the next day's sunrise, and so the next day's tithi, without it.
+ */
+export function civilDayStart(jdn: number, longitude: number, utcOffsetMinutes: number): number {
+  return jdn - 0.5 + Math.round(longitude / 360 - utcOffsetMinutes / 1440);
+}
+
+/**
  * Sunrise and sunset for the local day whose civil date is the UT date of
  * `dayStartJd` (00:00 UT). The scan starts at that date's local midnight
  * (`longitude / 360` days earlier), so places far east or west of Greenwich

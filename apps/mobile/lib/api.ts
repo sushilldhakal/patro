@@ -16,7 +16,7 @@ import {
   fetchRashifalForDay,
   setCalculationResolver,
 } from "@vedic-patro/api-client";
-import { getCalculation, withCalculation } from "@vedic-patro/domain/calendar/calculation-system";
+import { calculationKey, getCalculation, withCalculation } from "@vedic-patro/domain/calendar/calculation-system";
 
 // Requests shared with the other app — see packages/api-client/src/client.ts.
 import {
@@ -314,29 +314,31 @@ configureApiClient({
  */
 const LANGUAGE_KEY_VERSION = `${PANCHANGA_CACHE_VERSION}.l1`;
 
+// Every key names the calculation (system and ayanamsha), so a cache restored after a switch
+// (the reset clears memory, not a persisted copy written before it) cannot serve another system's days.
 export const panchangaKeys = {
-  today: (loc?: LocationParams) => ["panchanga", "today", locationKey(loc)] as const,
+  today: (loc?: LocationParams) => ["panchanga", "today", calculationKey(), locationKey(loc)] as const,
   day: (date: string, era: string, loc?: LocationParams) =>
-    ["panchanga", "day", LANGUAGE_KEY_VERSION, date, era, uiLanguage(), locationKey(loc)] as const,
+    ["panchanga", "day", LANGUAGE_KEY_VERSION, calculationKey(), date, era, uiLanguage(), locationKey(loc)] as const,
   atTime: (datetime: string, loc?: LocationParams) =>
-    ["panchanga", "at-time", PANCHANGA_CACHE_VERSION, datetime, locationKey(loc)] as const,
+    ["panchanga", "at-time", PANCHANGA_CACHE_VERSION, calculationKey(), datetime, locationKey(loc)] as const,
   civil: (date: string, loc?: LocationParams) =>
-    ["panchanga", "civil", PANCHANGA_CACHE_VERSION, date, locationKey(loc)] as const,
+    ["panchanga", "civil", PANCHANGA_CACHE_VERSION, calculationKey(), date, locationKey(loc)] as const,
 };
 
 export const apiKeys = {
   month: (y: number, m: number, loc?: LocationParams, era: MonthBrowseEra = "bs") =>
-    ["month", LANGUAGE_KEY_VERSION, era, uiLanguage(), y, m, locationKey(loc)] as const,
+    ["month", LANGUAGE_KEY_VERSION, calculationKey(), era, uiLanguage(), y, m, locationKey(loc)] as const,
   /** Same request as `panchangaKeys.day`, so the same key: the home panel's day is the panchanga page's. */
   panchanga: (date: string, era: string, loc?: LocationParams) => panchangaKeys.day(date, era, loc),
-  today: (loc?: LocationParams) => ["panchanga", "today", locationKey(loc)] as const,
-  holidays: (year: number) => ["holidays", year] as const,
-  convertAd: (d: string) => ["convert", "ad", d] as const,
-  convertBs: (d: string) => ["convert", "bs", d] as const,
+  today: (loc?: LocationParams) => panchangaKeys.today(loc),
+  holidays: (year: number) => ["holidays", calculationKey(), year] as const,
+  convertAd: (d: string) => ["convert", "ad", calculationKey(), d] as const,
+  convertBs: (d: string) => ["convert", "bs", calculationKey(), d] as const,
   saitMonthAll: (y: number, m: number, loc?: LocationParams) =>
-    ["sait", "month-all", SAIT_CACHE_VERSION, y, m, locationKey(loc)] as const,
+    ["sait", "month-all", SAIT_CACHE_VERSION, calculationKey(), y, m, locationKey(loc)] as const,
   festivals: (year: number, language: "ne" | "en" = uiLanguage()) =>
-    ["festivals", "bs", year, language] as const,
+    ["festivals", "bs", calculationKey(), year, language] as const,
 };
 
 export const fetchMonthCalendar = async (

@@ -14,6 +14,7 @@ import {
   SIDDHANTA_BODIES,
   grahaAt,
   lagnaAt,
+  civilDayStart,
   sunriseSunset,
   tithiAt,
   yogaAt,
@@ -28,7 +29,7 @@ export interface SkyDayInput {
   latitude: number;
   /** Degrees east. */
   longitude: number;
-  /** The place's UTC offset on that day, minutes (Kathmandu 345). The engine returns instants; this is for printing them with `localClock`. */
+  /** The place's UTC offset on that day, minutes (Kathmandu 345): picks the place's own day, and prints the instants with `localClock`. */
   utcOffsetMinutes: number;
 }
 
@@ -92,8 +93,8 @@ export function localClock(jdUt: number | null, utcOffsetMinutes: number): strin
  */
 export function skyDay(sky: Sky, input: SkyDayInput): SkyDay | null {
   const { year, month, day, latitude, longitude } = input;
-  // 00:00 UT of the civil date; sunriseSunset shifts it to the place's own midnight.
-  const dayStartJd = julianDayNumber(year, month, day) - 0.5;
+  // 00:00 UT of the civil date (a day off where the zone is); sunriseSunset shifts it to the place's own midnight.
+  const dayStartJd = civilDayStart(julianDayNumber(year, month, day), longitude, input.utcOffsetMinutes);
   const source = sky.source;
   const { sunriseJd, sunsetJd } = sunriseSunset(source, dayStartJd, latitude, longitude);
   // A place with no sunrise that day (polar) is read at local noon instead.

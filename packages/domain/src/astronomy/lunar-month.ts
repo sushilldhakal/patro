@@ -178,10 +178,32 @@ export function localJdn(jd: number, timeZone: string): number {
   return Math.floor(jd + 0.5 + utcOffsetMinutes(timeZone, jd) / 1440);
 }
 
+/**
+ * Whether civil day `jdn` happens on the zone's clock: false for a day the clock skipped whole (Samoa's
+ * 2011-12-30), whose midnight lands on the day before's. Read at the day's middle, clear of any DST hour.
+ */
+export function civilDayExists(jdn: number, timeZone: string): boolean {
+  return localJdn(localMidnightJd(jdn, timeZone) + 0.5, timeZone) === jdn;
+}
+
 /** The instant the civil day `jdn` starts on the zone's clock. */
 export function localMidnightJd(jdn: number, timeZone: string): number {
-  const guess = jdn - 0.5;
-  return guess - utcOffsetMinutes(timeZone, guess - utcOffsetMinutes(timeZone, guess) / 1440) / 1440;
+  return wallClockJd(jdn - 0.5, timeZone);
+}
+
+/**
+ * The UT instant of a wall-clock reading (`wall`, a JD read as if UT) on the zone's clock. A reading the clock
+ * skipped (spring forward, a skipped day) or showed twice (fall back) takes the offset from before the change,
+ * as the server does, so both name the same moment. Offsets change at most once in two days.
+ */
+export function wallClockJd(wall: number, timeZone: string): number {
+  const before = utcOffsetMinutes(timeZone, wall - 1);
+  const after = utcOffsetMinutes(timeZone, wall + 1);
+  const onBefore = wall - before / 1440;
+  if (before === after) return onBefore;
+  const onAfter = wall - after / 1440;
+  // Past the change only the new offset reads back as this wall time.
+  return utcOffsetMinutes(timeZone, onBefore) !== before && utcOffsetMinutes(timeZone, onAfter) === after ? onAfter : onBefore;
 }
 
 // ---------------------------------------------------------------- sunrise

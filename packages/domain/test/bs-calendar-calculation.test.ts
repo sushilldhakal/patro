@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { adToBS, bsToAD, getBSMonthLength } from "../src/calendar/bs-calendar";
+import { adToBS, adToBsOrNull, bsToAD, formatDashaInstant, formatZonedBsMoment, getBSMonthLength } from "../src/calendar/bs-calendar";
 import { DEFAULT_AYANAMSHA, DEFAULT_CALCULATION_SYSTEM, setAyanamsha, setCalculationSystem } from "../src/calendar/calculation-system";
 
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -35,4 +35,19 @@ test("every calculation shows the patro's month grid: drik's months are the Sury
     setCalculationSystem(DEFAULT_CALCULATION_SYSTEM);
     setAyanamsha(DEFAULT_AYANAMSHA);
   }
+});
+
+test("BS labels read years 0–99 as written and fall back to AD outside the table", () => {
+  // AD 50: `new Date(50, …)` would read 1950 (BS 2006).
+  const ad50 = new Date(Date.UTC(2000, 5, 15, 6));
+  ad50.setUTCFullYear(50);
+  const bs = adToBsOrNull(ad50);
+  assert.ok(bs && bs.year >= 106 && bs.year <= 107, JSON.stringify(bs));
+  assert.match(formatDashaInstant(ad50, "en", "UTC"), /, 10[67]$/);
+  // Past BS 3000's last day there is no BS date: the label is AD, never "Chaitra 43800".
+  const far = utc("2950-01-01");
+  assert.equal(adToBsOrNull(far), null);
+  assert.equal(formatDashaInstant(far, "en", "UTC"), "Jan 1, 2950");
+  assert.match(formatZonedBsMoment(far, { lang: "en", timeZone: "UTC" }), /^January 1, 2950/);
+  assert.deepEqual(adToBsOrNull(utc("2026-04-14")), adToBS(utc("2026-04-14")));
 });

@@ -3,6 +3,7 @@
 // `isComplete` says whether the result may stand in for the server's answer.
 import { bsDateOf } from "../../astronomy/lunar-month";
 import type { Sky } from "../../astronomy/sky";
+import { DRIK_AYANAMSHA_TITLES } from "../../astronomy/ayanamsha-modes";
 import {
   aayan,
   choghadiya,
@@ -86,7 +87,7 @@ export function buildDay(sky: Sky, input: DayInput, lean = false): PanchangaDayD
   const nightSeconds = secondsSince(nextSunrise, sunset);
   const dayGhati = Math.min((daySeconds / (daySeconds + nightSeconds)) * 60, 60);
   const ayanamsa = {
-    name: sky.system === "drik" ? "Lahiri" : "Surya Siddhanta",
+    name: sky.system === "drik" ? DRIK_AYANAMSHA_TITLES[sky.ayanamsha] : "Surya Siddhanta",
     // The server prints no ayanamsha for the Surya Siddhanta (its longitudes are already sidereal).
     degrees: sky.system === "drik" ? pyRound(sky.positionsAt(sunrise, 1, false)?.ayanamsha ?? 0, 6) : null,
   };

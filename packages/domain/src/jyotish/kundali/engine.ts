@@ -84,7 +84,7 @@ export function momentJd(q: KundaliMoment, timeZone: string): number | null {
   return localInstant(jdn, seconds, timeZone);
 }
 
-const ayanamshaKey = (sky: Sky) => (sky.system === "surya" ? "surya_siddhanta" : "lahiri");
+const ayanamshaKey = (sky: Sky) => (sky.system === "surya" ? "surya_siddhanta" : sky.ayanamsha);
 const echo = (q: KundaliEcho): EraEcho => (q.era ? { era: q.era, language: q.language ?? eraLanguage(q.era) } : {});
 const placeBlock = (place: KundaliPlace) => locationBlock({ ...place, year: 0, month: 0, day: 0 } as DayInput);
 

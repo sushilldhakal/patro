@@ -1,6 +1,6 @@
 // The panchanga element routes (`/panchanga/element/{name}/day|month|spans`, `patro::catalog`): one anga or table
 // of the day payload, a BS month of it, or its spans over a window.
-import { civilFromJdn, bsMonth, civilJdn, FIRST_DEVICE_JDN } from "../../astronomy/lunar-month";
+import { civilFromJdn, bsMonth, civilJdn, FIRST_DEVICE_JDN, localMidnightJd as localMidnight } from "../../astronomy/lunar-month";
 import type { Sky } from "../../astronomy/sky";
 import { KARANA_NAMES, KARANA_NAMES_NE, NAKSHATRA_NAMES, NAKSHATRA_NAMES_NE, RASHI_NAMES, RASHI_NAMES_NE, TITHI_NAMES, TITHI_NAMES_NE, YOGA_NAMES, YOGA_NAMES_NE } from "./tables.generated";
 import { endOf, karanaAt, karanaName, nakshatraAt, startOf, sunMoon, sunTimes, tithiInfo, yogaAt } from "./blocks";
@@ -8,7 +8,6 @@ import type { ElementData, ElementDayResponse, ElementMonthDay, ElementMonthResp
 import type { ElementKind } from "../../vocabulary";
 import { buildDay, locationBlock, type DayInput } from "./day";
 import { eraLanguage, renderForEra } from "./era-render";
-import { localMidnight } from "./midnight";
 import { pyInt, pyRound } from "./py";
 import { addSeconds, wallIn } from "./instant";
 
@@ -197,7 +196,7 @@ export function elementSpans(sky: Sky, name: string, startJd: number, endJd: num
   if (Math.floor(startJd + 0.5) < FIRST_DEVICE_JDN) return null;
   const zone = place.timeZone;
   const start = localMidnight(civilJdn(startDay.year, startDay.month, startDay.day), zone);
-  const end = localMidnight(civilJdn(endDay.year, endDay.month, endDay.day), zone) + 1;
+  const end = localMidnight(civilJdn(endDay.year, endDay.month, endDay.day) + 1, zone);
   const spans: ElementSpan[] = [];
   let cursor = start;
   let prevEnd: number | null = null;
