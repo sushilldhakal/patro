@@ -1,3 +1,4 @@
+import { validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
 import type { LocationParams } from "@/lib/api";
 import {
   buildPageSearch,
@@ -172,13 +173,16 @@ export function validateLocationSearch(search: Record<string, unknown>): Locatio
   const out: LocationSearch = {};
   const city = toInt(search.city);
   if (city != null) out.city = city;
+  // A shared link is saved as the reader's place: keep only a point on Earth and a zone this browser knows.
   const lat = toNum(search.lat);
-  if (lat != null) out.lat = lat;
   const lon = toNum(search.lon);
-  if (lon != null) out.lon = lon;
+  if (lat != null && lon != null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+    out.lat = lat;
+    out.lon = lon;
+  }
   const tz = toStr(search.tz);
-  if (tz) out.tz = tz;
-  const place = toStr(search.place);
+  if (tz && tz.length <= 64 && validTimeZone(tz) === tz) out.tz = tz;
+  const place = toStr(search.place)?.slice(0, 120);
   if (place) out.place = place;
   return out;
 }

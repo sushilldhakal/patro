@@ -60,6 +60,13 @@ function parseDisplay(search: Record<string, unknown>, fallbackLanguage: Languag
   };
 }
 
+/** Days in a month of `era` (BC/BBS years count backwards, so only the 32-day cap applies there). */
+function monthLength(era: string, year: number, month: number): number {
+  if (era === "ad") return new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (era === "bs") return getBSMonthLength(year, month);
+  return 32;
+}
+
 /** Read day identity + display context from router search (panchanga, graha day, …). */
 export function parsePatroDayUrl(
   search: Record<string, unknown>,
@@ -71,7 +78,9 @@ export function parsePatroDayUrl(
   // Julian day is resolved server-side only — never read `jd` from the router URL.
 
   const year = toPositiveInt(search.year);
-  const month = toPositiveInt(search.month);
+  // Month 13 or day 40 used to roll over into another month; a month that does not exist is ignored.
+  const rawMonth = toPositiveInt(search.month);
+  const month = rawMonth != null && rawMonth <= 12 ? rawMonth : undefined;
   const day = toPositiveInt(search.day);
   if (year != null && month != null && day != null) {
     const inputEra = isEra(search.inputEra)
@@ -79,13 +88,13 @@ export function parsePatroDayUrl(
       : isEra(search.era)
         ? search.era
         : display.era;
-    return { kind: "input", inputEra, year, month, day, display };
+    return { kind: "input", inputEra, year, month, day: Math.min(day, monthLength(inputEra, year, month)), display };
   }
 
   // `date=YYYY-MM-DD` (AD): the daily Facebook posts and their og-preview image link a day this way.
   const iso = typeof search.date === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(search.date) : null;
   const [isoYear, isoMonth, isoDay] = iso ? [Number(iso[1]), Number(iso[2]), Number(iso[3])] : [0, 0, 0];
-  if (year == null && iso && isoMonth >= 1 && isoMonth <= 12 && isoDay >= 1 && isoDay <= 31) {
+  if (year == null && iso && isoMonth >= 1 && isoMonth <= 12 && isoDay >= 1 && isoDay <= monthLength("ad", isoYear, isoMonth)) {
     return { kind: "input", inputEra: "ad", year: isoYear, month: isoMonth, day: isoDay, display };
   }
 

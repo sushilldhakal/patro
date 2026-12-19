@@ -58,6 +58,13 @@ type DayPayload = {
   muhurta?: { abhijit?: Span; rahu_kalam?: Span };
 };
 
+function realIsoDay(iso: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return false;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3]);
+}
+
 /**
  * One day, opened from a festival card: back and home's date title (badge + year line, which opens
  * the day picker); the day's card (date on the left; festivals and tithi on the right; moon, sunrise
@@ -66,7 +73,8 @@ type DayPayload = {
  */
 export default function DayDetailScreen() {
   const params = useLocalSearchParams<{ ad: string }>();
-  const ad = params.ad ?? todayNp();
+  // A deep link with a bad or impossible date (2026-02-31) opens today instead of rolling or crashing.
+  const ad = params.ad && realIsoDay(params.ad) ? params.ad : todayNp();
   const router = useRouter();
   const colors = useThemeColors();
   const { t, digits, lang } = useLocale();
