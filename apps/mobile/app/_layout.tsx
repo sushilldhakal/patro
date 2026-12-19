@@ -529,6 +529,9 @@ function RootShell({
             fullScreenGestureEnabled: true,
             gestureEnabled: true,
             freezeOnBlur: true,
+            // iOS takes the clock and battery colour from each page, not from <StatusBar>: without this a
+            // phone in dark mode shows white icons over the app's light theme.
+            statusBarStyle: isDark ? "light" : "dark",
             ...(railFade ?? {}),
             contentStyle: { backgroundColor: colors.background },
           }}
@@ -549,7 +552,7 @@ function RootShell({
               tab page from a pushed page brings this instance back instead of stacking a copy. */}
           <Stack.Screen name="(tabs)" dangerouslySingular options={{ gestureEnabled: false }} />
           {/* A sideways swipe on weather changes place; a full-screen swipe-back would steal it. */}
-          <Stack.Screen name="weather" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="weather" options={{ gestureEnabled: false, statusBarStyle: "light" }} />
           {/* Rashifal's wheel turns with a sideways drag: swipe-back only from the screen edge. */}
           <Stack.Screen name="rashifal" options={{ fullScreenGestureEnabled: false }} />
           {/* A saved place swipes left for edit / delete: the full-screen back pan would claim that drag. */}
