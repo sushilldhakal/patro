@@ -33,6 +33,6 @@ jobs:
         run: node scripts/metals-daily.mjs out
       - name: Upload to R2
         run: |
-          npx --yes wrangler@4 r2 object put vedicpatro-static/metals/history.json --remote \
+          npx --yes wrangler@4.176.0 r2 object put vedicpatro-static/metals/history.json --remote \
             --file out/history.json --content-type "application/json; charset=utf-8" \
             --cache-control "public, max-age=1800"

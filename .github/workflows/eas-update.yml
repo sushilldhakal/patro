@@ -37,9 +37,11 @@ concurrency:
   group: eas-update-${{ inputs.channel || (contains(github.event.head_commit.message, '[ota production]') && 'production') || 'preview' }}
   cancel-in-progress: true
 
-# Read-only token: no step writes to the repo through GITHUB_TOKEN.
+# Read-only token: no step writes to the repo through GITHUB_TOKEN; `actions: read` lets the job
+# see this commit's CI run.
 permissions:
   contents: read
+  actions: read
 
 jobs:
   update:
@@ -60,10 +62,16 @@ jobs:
 
       - uses: expo/expo-github-action@v9
         with:
-          eas-version: latest
+          eas-version: 28.5.0
           token: ${{ secrets.EXPO_TOKEN }}
 
       - run: npm ci --no-audit --no-fund
+
+      # No update reaches a phone unless CI passed on this commit.
+      - name: Wait for CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/wait-for-ci.sh
 
       - name: Publish update
         working-directory: apps/mobile

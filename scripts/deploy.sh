@@ -53,16 +53,44 @@ fi
 
 # The Rust API, the only API server. Its rules and fonts (apps/rust/rules, apps/rust/assets, and the
 # festival rules shared with the app in packages/domain/src/festivals/rules) are compiled into it.
+RUST_PATHS=(apps/rust packages/domain/src/festivals/rules packages/api-client/contracts)
 if [[ -z "${RUST_BIN:-}" ]]; then
-  # deploy.yml builds the server only for pushes that touch apps/rust, and sends no binary otherwise
-  echo "==> Rust API not built in this push — skipping"
+  # deploy.yml builds the server only when it changed since the last successful deploy. No binary
+  # while the server is behind means that went wrong: say so instead of reporting success.
+  if changed_since_last_deploy rust "${RUST_PATHS[@]}"; then
+    echo "==> Rust API is behind ${HEAD_SHA} (last deployed: $(cat "${STATE_DIR}/rust.sha" 2>/dev/null || echo none)) and no binary came with this run." >&2
+    echo "    Run the deploy workflow by hand (Actions > Deploy to Oracle VM > Run workflow) to build and install it." >&2
+    exit 1
+  fi
+  echo "==> Rust API unchanged — skipping"
 elif [[ "${force}" == "all" || "${force}" == "rust" ]] \
-  || changed_since_last_deploy rust apps/rust packages/domain/src/festivals/rules packages/api-client/contracts; then
+  || changed_since_last_deploy rust "${RUST_PATHS[@]}"; then
   echo "==> Deploying Rust API"
   bash scripts/deploy-rust.sh
   echo "${HEAD_SHA}" > "${STATE_DIR}/rust.sha"
 else
   echo "==> Rust API unchanged — skipping"
+fi
+
+# The box's other systemd units (backups, news, the watchdog, the daily post) are installed from
+# apps/rust/deploy when they differ, so an edit there takes effect instead of silently not.
+# deploy-rust.sh installs patro-rust.{service,socket} with the binary.
+changed_units=()
+for unit in apps/rust/deploy/*.service apps/rust/deploy/*.timer; do
+  name="$(basename "${unit}")"
+  if [[ "${name}" != patro-rust.* ]] && ! cmp -s "${unit}" "/etc/systemd/system/${name}"; then
+    changed_units+=("${unit}")
+  fi
+done
+if (( ${#changed_units[@]} )); then
+  echo "==> Installing systemd units: ${changed_units[*]##*/}"
+  sudo cp -f "${changed_units[@]}" /etc/systemd/system/
+  sudo systemctl daemon-reload
+  for unit in "${changed_units[@]}"; do
+    if [[ "${unit}" == *.timer ]]; then
+      sudo systemctl enable --now "$(basename "${unit}")"
+    fi
+  done
 fi
 
 # Library documents: deploy.yml sends export_static (built from this commit) whenever apps/rust or

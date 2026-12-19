@@ -20,22 +20,20 @@ installs them. Edit the live file, reload nginx, then copy it here.
 denied and every crate's tests on each push and pull request. The root package's HTTP golden
 tests need the city database and the ephemeris files, so they run on a developer machine.
 
-## One-time staging (not part of the push deploy)
+## One-time setup of a new box (not part of the push deploy)
 
 `stage.sh <binary> [data_dir]` creates `~/patro-rust` on the box: the binary, the large data
-files (they are not in git), `rust.env` (built on the server from the Python `.env`, so no secret
-is copied), and the `patro-rust` systemd unit. The Rust server then listens on `127.0.0.1:8100`
-beside Python (8000); nginx still sends users to Python.
+files (they are not in git), `rust.env` (built on the server from `.env`, so no secret is
+copied; an existing one is kept unless `FORCE_ENV=1`), and the `patro-rust` service and socket.
+The server listens on `127.0.0.1:8000`, where nginx sends `/api`.
 
-## The switch
+## Rust is the only API server (since 2026-11-25)
 
-`cutover.sh` changes nginx's `patro_api` upstream from 8000 to 8100; `rollback.sh` puts it back.
-Both take effect on an nginx reload. Python stays installed and running as the fallback until
-the owner retires it; when that happens, drop the API step from `scripts/deploy.sh`.
-
-
-## 2026-11-25: Rust is the only API server
-nginx sends `/api` to Rust (8000, the port Python used to have; it was 8100 from the cutover until later that day). The Python service, its deploy step and `rollback.sh` are gone; nothing links to Python any more.
+The Python service, its deploy step and the cutover/rollback scripts are gone; nothing links to
+Python any more. Each push deploys through `scripts/deploy.sh`: the binary from GitHub Actions is
+swapped in, and the deploy waits for `GET /ready` (city database present, account database
+answering) or puts the previous binary back. The other units here (`*.service`, `*.timer`) are
+installed by the same deploy whenever they differ from the box's copies.
 
 ## Shared month results
 
@@ -56,6 +54,10 @@ reach Rust. The folder is outside `/home/ubuntu` because nginx (www-data) cannot
 - The same file limits credential POSTs (`/auth/login`, `signup`, social, reset and verify links)
   to 20 a minute per visitor, burst 20, then 429. `/auth/me` and `/auth/refresh` are not counted.
 - `patro-pg-backup.timer` runs `scripts/pg-backup.sh` nightly (03:15 Nepal): `pg_dump -Fc` of
-  `patro` to `/var/backups/patro` (7 kept) and to the private R2 bucket under
-  `backups/postgres/` (30 days). Restore with `pg_restore --clean --if-exists -d patro <file>`.
+  `patro`, plus copies of `cards.sqlite`, `nepse.sqlite` and `documents.db`, to
+  `/var/backups/patro` (7 days) and to R2 under `backups/` (30 days). Set `BACKUP_R2_BUCKET`
+  (and `BACKUP_R2_ACCESS_KEY_ID` / `BACKUP_R2_SECRET_ACCESS_KEY` / `BACKUP_R2_S3_ENDPOINT`) in
+  `.env` to keep backups in a bucket of their own; without any R2 keys the unit fails.
+  Restore with `pg_restore --clean --if-exists -d patro <file>`; gunzip a SQLite copy over the
+  file while the server is stopped. Try a restore into a scratch database now and then.
 - The server refuses to start with the account database on and no `JWT_SECRET`.
