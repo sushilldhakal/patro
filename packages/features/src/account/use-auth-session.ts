@@ -10,6 +10,9 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { flushDeviceData } from "./device-data";
 
+/** `endSession`: end the session for good; the app's Face ID lock must not park it to resume later. */
+export type SignOutOptions = { endSession?: boolean };
+
 /** Query roots that hold one account's data (events and the private calendar feed, profiles, family trees, admin). */
 const ACCOUNT_QUERY_ROOTS = new Set([
   "events",
@@ -52,7 +55,7 @@ export type AuthSessionPlatform<TUser> = {
   facebook: (accessToken: string) => Promise<void>;
   apple?: (identityToken: string, email?: string | null) => Promise<void>;
   /** Server sign-out plus any provider sign-out; clears the stored tokens. */
-  signOut: () => Promise<void>;
+  signOut: (options?: SignOutOptions) => Promise<void>;
   /** Server account deletion; clears the stored tokens. */
   deleteAccount: () => Promise<void>;
   /** Runs when the user is dropped by logout / delete (e.g. stop provider auto-login). */
@@ -150,13 +153,13 @@ export function useAuthSession<TUser extends { id: string }>(platform: AuthSessi
     [signInWith],
   );
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(async (options?: SignOutOptions) => {
     // Changes still waiting go up with this account's tokens first: sign-out drops every device copy.
     await flushDeviceData();
     authEpoch.current += 1;
     platformRef.current.onSignedOut?.();
     applyUser(null);
-    await platformRef.current.signOut();
+    await platformRef.current.signOut(options);
   }, [applyUser]);
 
   const deleteAccount = useCallback(async () => {

@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Mails ADMIN_EMAILS that something on the server went wrong, with the last journal lines.
-# Run as patro-alert@<what>.service: OnFailure= of patro-rust / patro-pg-backup / vedicpatro-fb-daily
-# (<what> = the failed unit) and by patro-watchdog.sh (watchdog-restart, low-memory, disk-full).
+# Run as patro-alert@<what>.service: by patro-rust's ExecStopPost on every unclean stop, OnFailure= of
+# patro-rust / patro-pg-backup / vedicpatro-fb-daily (<what> = the unit) and by patro-watchdog.sh
+# (watchdog-restart, low-memory, disk-full).
 # The unit loads the same env files as patro-rust, so SMTP_* and ADMIN_EMAILS come from there.
 # One mail per <what> per hour at most, so a flapping service cannot flood the inbox.
 set -u
+# Each check below fails soft: an unset variable must never stop the one mail that says something broke.
 what="${1:?usage: patro-alert.sh <unit or event>}"
 stamp="/var/tmp/patro-alert.$(printf '%s' "${what}" | tr -c 'A-Za-z0-9._-' '_')"
 now=$(date +%s)
-if [[ -f "${stamp}" ]] && (( now - $(cat "${stamp}") < 3600 )); then
+last=$(cat "${stamp}" 2>/dev/null)
+if [[ "${last}" =~ ^[0-9]+$ ]] && (( now - last < 3600 )); then
   logger -t patro-alert "skipped ${what}: already mailed within the hour"
   exit 0
 fi
@@ -20,7 +23,7 @@ case "${what}" in
   *.service | *.timer) log=$(journalctl -u "${what}" -n 40 --no-pager -o short-iso 2>&1) ;;
   *) log=$(journalctl -t patro-watchdog -n 40 --no-pager -o short-iso 2>&1) ;;
 esac
-from="${SMTP_FROM:-${SMTP_USER}}"
+from="${SMTP_FROM:-${SMTP_USER:-patro-alert@$(hostname)}}"
 host=$(hostname)
 body=$(mktemp)
 trap 'rm -f "${body}"' EXIT
@@ -37,11 +40,13 @@ scheme=smtp
 tls=(--ssl-reqd)
 [[ "${port}" == 465 ]] && scheme=smtps
 [[ "${SMTP_USE_TLS:-true}" =~ ^(false|no|0)$ ]] && tls=()
+auth=()
+[[ -n "${SMTP_USER:-}" ]] && auth=(--user "${SMTP_USER}:${SMTP_PASSWORD:-}")
 rcpts=()
 IFS=', ' read -r -a list <<< "${ADMIN_EMAILS}"
 for r in "${list[@]}"; do [[ -n "${r}" ]] && rcpts+=(--mail-rcpt "${r}"); done
-if curl -sS -m 30 "${tls[@]}" --url "${scheme}://${SMTP_HOST}:${port}" \
-  --user "${SMTP_USER:-}:${SMTP_PASSWORD:-}" --mail-from "${from}" "${rcpts[@]}" -T "${body}"; then
+if curl -sS -m 30 ${tls[@]+"${tls[@]}"} ${auth[@]+"${auth[@]}"} --url "${scheme}://${SMTP_HOST}:${port}" \
+  --mail-from "${from}" "${rcpts[@]}" -T "${body}"; then
   echo "${now}" > "${stamp}"
   logger -t patro-alert "mailed ${#list[@]} admin(s) about ${what}"
 else

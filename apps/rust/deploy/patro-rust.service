@@ -1,4 +1,5 @@
 [Unit]
+# Only once restarts give up (start limit): each crash before that is mailed by ExecStopPost below.
 OnFailure=patro-alert@%n.service
 Description=Vedic Patro API (Rust)
 After=network-online.target redis-server.service postgresql@16-main.service patro-rust.socket
@@ -18,6 +19,9 @@ EnvironmentFile=/home/ubuntu/patro-rust/rust.env
 ExecStart=/home/ubuntu/patro-rust/bin/vedic-patro
 Restart=always
 RestartSec=5
+# Restart=always restarts a crash instead of failing the unit, so OnFailure= alone almost never fires:
+# mail on every stop that was not clean (patro-alert.sh sends at most one an hour). "+" runs it as root.
+ExecStopPost=+/bin/sh -c '[ "$SERVICE_RESULT" = success ] || systemctl start --no-block patro-alert@%n.service'
 LimitNOFILE=65535
 StandardOutput=journal
 StandardError=journal

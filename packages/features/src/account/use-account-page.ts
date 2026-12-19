@@ -37,7 +37,7 @@ export function useAccountPage({
     loading: boolean;
     refreshUser: () => Promise<unknown>;
     deleteAccount: () => Promise<unknown>;
-    logout: () => Promise<unknown>;
+    logout: (options?: { endSession?: boolean }) => Promise<unknown>;
   };
   /** Platform follow-up after a profile is removed (the app re-syncs its notifications). */
   onProfileDeleted?: () => void;
@@ -140,7 +140,8 @@ export function useAccountPage({
         return null;
       } catch (err) {
         if ((err as { status?: unknown } | null)?.status !== 403) return t("account_page.delete_account_error");
-        await auth.logout().catch(() => undefined);
+        // Ended, not parked: a Face ID resume would bring back the same stale sign-in and refuse again.
+        await auth.logout({ endSession: true }).catch(() => undefined);
         return t("account_page.delete_account_reauth");
       }
     },

@@ -66,3 +66,37 @@ test("a body that stalls after the headers times out", async () => {
   mock.timers.tick(60_000);
   await assert.rejects(done, (e) => e instanceof TimeoutError);
 });
+
+test("the cap counts bytes: Devanagari under 4M characters but over 4 MiB is cut off", async () => {
+  // 3 bytes a character: 1.5M characters is ~4.5 MB.
+  const chunk = new TextEncoder().encode(`{"kind":"section","text":"${"क".repeat(500_000)}"}\n`);
+  let sent = 0;
+  serve(
+    new ReadableStream({
+      pull(controller) {
+        if (sent++ >= 3) controller.close();
+        else controller.enqueue(chunk);
+      },
+    }),
+  );
+  await assert.rejects(streamKundaliReport(moment, undefined, {}, () => {}), (e) => e instanceof NetworkError && /too large/.test(e.message));
+});
+
+test("a body with no stream is read only when it declares a size under the cap", async () => {
+  const noStream = (headers: Record<string, string>) =>
+    (globalThis.fetch = (async () => ({
+      ok: true,
+      status: 200,
+      body: null,
+      headers: new Headers(headers),
+      text: async () => '{"kind":"section","text":"ok"}\n',
+    })) as unknown as typeof fetch);
+  noStream({});
+  await assert.rejects(streamKundaliReport(moment, undefined, {}, () => {}), (e) => e instanceof NetworkError);
+  noStream({ "content-length": String(5 * 1024 * 1024) });
+  await assert.rejects(streamKundaliReport(moment, undefined, {}, () => {}), (e) => e instanceof NetworkError);
+  noStream({ "content-length": "31" });
+  const got: unknown[] = [];
+  await streamKundaliReport(moment, undefined, {}, (r) => got.push(r));
+  assert.equal(got.length, 1);
+});

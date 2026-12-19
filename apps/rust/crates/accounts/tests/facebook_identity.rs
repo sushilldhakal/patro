@@ -3,35 +3,10 @@
 //! Needs a scratch Postgres: `PATRO_RS_TEST_DATABASE_URL` naming a database whose name ends in
 //! `_test` (it is wiped). Without it the test says so and passes.
 
-use accounts::{AccountError, Accounts, accounts::FACEBOOK_EMAIL_TAKEN};
+mod support;
 
-async fn scratch() -> Option<Accounts> {
-    let Ok(url) = std::env::var("PATRO_RS_TEST_DATABASE_URL") else {
-        eprintln!("PATRO_RS_TEST_DATABASE_URL unset: Facebook identity tests skipped");
-        return None;
-    };
-    assert!(
-        url.rsplit('/')
-            .next()
-            .is_some_and(|db| db.ends_with("_test")),
-        "PATRO_RS_TEST_DATABASE_URL must name a *_test database"
-    );
-    let mut cfg = accounts::AccountConfig::with_url(&url);
-    cfg.jwt_secret = "facebook-test-secret".into();
-    cfg.facebook = None;
-    cfg.smtp = None;
-    let (client, conn) = tokio_postgres::connect(&cfg.database_url, tokio_postgres::NoTls)
-        .await
-        .expect("scratch database reachable");
-    tokio::spawn(conn);
-    client
-        .batch_execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
-        .await
-        .expect("wipe scratch schema");
-    let layer = Accounts::new(cfg).expect("pool");
-    layer.init().await.expect("schema");
-    Some(layer)
-}
+use accounts::{AccountError, accounts::FACEBOOK_EMAIL_TAKEN};
+use support::scratch;
 
 fn taken(r: Result<accounts::accounts::IssuedTokens, AccountError>) -> bool {
     matches!(r, Err(AccountError::Conflict(m)) if m == FACEBOOK_EMAIL_TAKEN)

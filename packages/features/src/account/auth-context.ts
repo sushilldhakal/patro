@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { SignOutOptions } from "./use-auth-session";
 
 /** What every app's `<AuthProvider>` gives; an app adds its own extras (the phone's Face ID resume). */
 export interface AuthContextBase<TUser> {
@@ -9,7 +10,8 @@ export interface AuthContextBase<TUser> {
   signup: (email: string, password: string) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
   loginWithFacebook: (accessToken: string) => Promise<void>;
-  logout: () => Promise<void>;
+  /** `endSession`: end it for good, never park it behind Face ID (a fresh sign-in is needed next). */
+  logout: (options?: SignOutOptions) => Promise<void>;
   deleteAccount: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }

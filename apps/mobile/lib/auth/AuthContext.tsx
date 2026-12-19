@@ -104,9 +104,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Unbind this phone's push token while the session's tokens still work: the runtime's own
     // unregister runs after the user is dropped and often found them cleared, so family and reminder
     // pushes kept coming to a signed-out phone. Bounded so sign-out never waits on a slow network.
-    signOut: async () => {
+    signOut: async (options) => {
       await Promise.race([unregisterThisDevice(), new Promise((resolve) => setTimeout(resolve, 5_000))]);
-      await signOutOrPark();
+      if (!options?.endSession) return signOutOrPark();
+      await forgetParkedSession();
+      await apiLogout();
     },
     deleteAccount: apiDeleteAccount,
     // Remember the signed-in user on this device for offline launches.

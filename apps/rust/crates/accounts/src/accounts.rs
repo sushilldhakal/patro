@@ -174,12 +174,16 @@ pub fn apple_account_email(verified_claim: Option<&str>, subject: &str) -> Strin
 pub const FACEBOOK_EMAIL_TAKEN: &str = "This email already has a Vedic Patro account. We have emailed it a link to set a password, or sign in with Google.";
 
 impl Accounts {
-    /// Deletes refresh and email tokens that ended long ago (they can never be used again).
+    /// Deletes refresh and email tokens that ended long ago (they can never be used again). A sign-in's
+    /// tokens go together, once all of them have ended: its signed-out mark is never dropped while a
+    /// token of it could still be presented.
     pub async fn prune_expired(&self) {
         let run = async {
             let c = self.client().await?;
             c.execute(
-                "DELETE FROM refresh_tokens WHERE expires_at < now() - interval '30 days'",
+                "DELETE FROM refresh_tokens r WHERE r.expires_at < now() - interval '30 days' AND NOT EXISTS (
+                     SELECT 1 FROM refresh_tokens o WHERE o.family_id = r.family_id
+                     AND o.expires_at >= now() - interval '30 days')",
                 &[],
             )
             .await?;
@@ -607,8 +611,9 @@ impl Accounts {
         self.start_session(&user, Some(&stored)).await
     }
 
-    /// Ends the sign-in a refresh token belongs to: the token is revoked and every access token of
-    /// that sign-in stops working at once. An unknown token is not an error.
+    /// Ends the sign-in a refresh token belongs to: every refresh token of that sign-in is revoked
+    /// (a successor from a lost reply too) and every access token of it stops working at once. An
+    /// unknown token is not an error.
     ///
     /// # Errors
     ///
@@ -617,7 +622,7 @@ impl Accounts {
         let c = self.client().await?;
         c.execute(
             "UPDATE refresh_tokens SET revoked_at = COALESCE(revoked_at, $2), signed_out_at = $2 \
-             WHERE token_hash = $1 AND signed_out_at IS NULL",
+             WHERE signed_out_at IS NULL AND (token_hash = $1 OR family_id = (SELECT family_id FROM refresh_tokens WHERE token_hash = $1))",
             &[&hash_token(raw), &sys(now())],
         )
         .await?;

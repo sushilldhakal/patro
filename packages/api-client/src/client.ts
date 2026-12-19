@@ -963,15 +963,17 @@ function parseNdjsonLines(text: string, onRecord: (record: ReportRecord) => void
   }
 }
 
-/**
- * Hands each NDJSON record to `onRecord` as it arrives. React Native's fetch
- * has no readable body stream, so there the whole response is read and split.
- */
-/** A whole report is ~200 KB; past this the stream is wrong, not long. */
-const REPORT_MAX_CHARS = 4_000_000;
+/** A whole report is ~200 KB; past 4 MiB the stream is wrong, not long. */
+const REPORT_MAX_BYTES = 4 * 1024 * 1024;
 /** The body must finish this long after the headers arrived (fetchWithTimeout stops timing at the headers). */
 const REPORT_BODY_TIMEOUT_MS = 60_000;
 
+/**
+ * Hands each NDJSON record to `onRecord` as it arrives, counting the bytes as they come. Every runtime the
+ * apps run on streams the body (browsers, and the app's fetch, which Expo installs from expo/fetch). A
+ * body without a stream cannot be measured while it is read, so it is read only when it declares a size
+ * under the cap (fetch stops at the declared length).
+ */
 async function consumeNdjsonResponse(res: Response, onRecord: (record: ReportRecord) => void, path: string) {
   if (res.body && typeof res.body.getReader === "function") {
     const reader = res.body.getReader();
@@ -985,11 +987,6 @@ async function consumeNdjsonResponse(res: Response, onRecord: (record: ReportRec
       void reader.cancel().catch(() => undefined);
     }, REPORT_BODY_TIMEOUT_MS);
     const flush = (chunk: string, final = false) => {
-      total += chunk.length;
-      if (total > REPORT_MAX_CHARS) {
-        void reader.cancel().catch(() => undefined);
-        throw new NetworkError(path, undefined, `Report too large: ${path}`);
-      }
       buffer += chunk;
       let nl: number;
       while ((nl = buffer.indexOf("\n")) >= 0) {
@@ -1007,6 +1004,11 @@ async function consumeNdjsonResponse(res: Response, onRecord: (record: ReportRec
         const { done, value } = await reader.read();
         if (timedOut) throw new TimeoutError(path, REPORT_BODY_TIMEOUT_MS);
         if (done) break;
+        total += value.byteLength;
+        if (total > REPORT_MAX_BYTES) {
+          void reader.cancel().catch(() => undefined);
+          throw new NetworkError(path, undefined, `Report too large: ${path}`);
+        }
         flush(decoder.decode(value, { stream: true }));
       }
       flush(decoder.decode(), true);
@@ -1015,7 +1017,8 @@ async function consumeNdjsonResponse(res: Response, onRecord: (record: ReportRec
     }
     return;
   }
-  // No stream reader (older React Native): the whole body, still bounded in time.
+  const declared = Number(res.headers.get("content-length"));
+  if (!(declared > 0 && declared <= REPORT_MAX_BYTES)) throw new NetworkError(path, undefined, `Report too large: ${path}`);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const text = await Promise.race([
     res.text(),
@@ -1023,7 +1026,6 @@ async function consumeNdjsonResponse(res: Response, onRecord: (record: ReportRec
       timer = setTimeout(() => reject(new TimeoutError(path, REPORT_BODY_TIMEOUT_MS)), REPORT_BODY_TIMEOUT_MS);
     }),
   ]).finally(() => clearTimeout(timer));
-  if (text.length > REPORT_MAX_CHARS) throw new NetworkError(path, undefined, `Report too large: ${path}`);
   parseNdjsonLines(text, onRecord);
 }
 
