@@ -3714,7 +3714,7 @@
     "today_badge": "आज",
     "festivals_more": "+{{count}}",
     "festivals_dialog_title": "चाडपर्व",
-    "festivals_dialog_desc": "{{weekday}}, {{bsDay}} · {{adDate}}",
+    "festivals_dialog_desc": "{{weekday}}, {{bsDay}}",
     "enrich_error": "तिथि र सूर्योदय लोड गर्न सकिएन — मितिहरू भने सही छन्।",
     "paksha_aria": "पक्ष",
     "paksha_all": "पूरै",

@@ -2826,7 +2826,7 @@ export const strings = {
   "calendar.festivals_more": { ne: "+{{count}}", en: "+{{count}}" },
   "calendar.festivals_dialog_title": { ne: "चाडपर्व", en: "Festivals" },
   "calendar.festivals_dialog_desc": {
-    ne: "{{weekday}}, {{bsDay}} · {{adDate}}",
+    ne: "{{weekday}}, {{bsDay}}",
     en: "{{weekday}}, {{bsDay}} · {{adDate}}",
   },
   "calendar.enrich_error": {
