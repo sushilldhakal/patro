@@ -425,19 +425,26 @@ pub async fn veda_daily(
     }
 }
 
+/// Whether `/v1/asset` may hand out a link for this key: a library recording or picture, nothing else.
+///
+/// The bucket is private and also holds the nightly database dumps (`backups/`) and family media (`family/`); signing
+/// any well-formed key gave anyone a download link for those.
+fn public_asset_key(key: &str) -> bool {
+    const MEDIA: [&str; 8] = ["mp3", "m4a", "wav", "ogg", "png", "jpg", "jpeg", "webp"];
+    let well_formed = key.split('/').all(|s| !s.is_empty() && s != "." && s != "..")
+        && key.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '/' | '-'));
+    let media = key
+        .rsplit_once('.')
+        .is_some_and(|(_, ext)| MEDIA.iter().any(|m| ext.eq_ignore_ascii_case(m)));
+    well_formed && media && key.starts_with("documents/")
+}
+
 /// `GET /v1/asset/{key}`: a 302 to the asset's current link (signed when the bucket is private).
 ///
 /// The static data files (static.vedicpatro.com) link recordings and images here, because a
 /// signed link written into a file would expire long before the file does.
 pub async fn asset_redirect(State(state): State<AppState>, Path(key): Path<String>) -> Response {
-    let safe = !key.is_empty()
-        && key
-            .split('/')
-            .all(|s| !s.is_empty() && s != "." && s != "..")
-        && key
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '/' | '-'));
-    let Some(location) = safe.then(|| state.documents.asset_location(&key)).flatten() else {
+    let Some(location) = public_asset_key(&key).then(|| state.documents.asset_location(&key)).flatten() else {
         return detail(StatusCode::NOT_FOUND, "No such asset");
     };
     Response::builder()
@@ -448,4 +455,21 @@ pub async fn asset_redirect(State(state): State<AppState>, Path(key): Path<Strin
         .header(axum::http::header::CACHE_CONTROL, "private, max-age=3600")
         .body(axum::body::Body::empty())
         .unwrap_or_else(|_| detail(StatusCode::INTERNAL_SERVER_ERROR, "internal error"))
+}
+
+#[cfg(test)]
+mod asset_key_tests {
+    use super::public_asset_key;
+
+    #[test]
+    fn only_library_media_is_signed() {
+        assert!(public_asset_key("documents/gita/bhagavad-gita/bhagavad-gita-5.mp3"));
+        assert!(public_asset_key("documents/shadanga-rudri/shadanga-rudri.png"));
+        assert!(!public_asset_key("backups/postgres/patro-20261219.dump"));
+        assert!(!public_asset_key("family/tree/photo.jpg"));
+        assert!(!public_asset_key("documents/../backups/postgres/patro-20261219.dump"));
+        assert!(!public_asset_key("documents/x/notes.dump"));
+        assert!(!public_asset_key("documents//a.mp3"));
+        assert!(!public_asset_key("1_1.mp3"));
+    }
 }
