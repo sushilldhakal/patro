@@ -12,15 +12,26 @@ export type Playlist = { id: string; name: string; items: PlaylistItem[] };
 
 /** Changes wait this long before the account copy is written, so quick taps make one request. */
 const SAVE_DELAY_MS = 600;
+/** The server's caps (apps/rust accounts/playlists.rs): a bigger list is refused whole. */
+export const PLAYLIST_LIMITS = { lists: 100, items: 500 } as const;
+
+/** Whether the account copy is in reach: "load-failed" (retrying; nothing may be edited) or "save-failed". */
+export type PlaylistSync = "ok" | "load-failed" | "save-failed";
 
 /** `null` until the account's lists arrive (or for a guest). */
 let lists: Playlist[] | null = null;
+let status: PlaylistSync = "ok";
 let signedIn = false;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 
 function set(next: Playlist[] | null) {
   lists = next;
+  listeners.forEach((l) => l());
+}
+function setStatus(next: PlaylistSync) {
+  if (status === next) return;
+  status = next;
   listeners.forEach((l) => l());
 }
 function subscribe(l: () => void) {
@@ -30,14 +41,23 @@ function subscribe(l: () => void) {
   };
 }
 const getLists = () => lists;
+const getStatus = () => status;
 
 function change(next: Playlist[]) {
+  // Before the account's lists arrive there is nothing to edit: saving now would replace them all.
+  if (lists == null) return;
   set(next);
   if (!signedIn) return;
   if (saveTimer) clearTimeout(saveTimer);
-  // A failed write keeps the copy on screen; the next change sends it all again.
-  // A failed PUT is dropped: the next change sends the whole list again.
-  saveTimer = setTimeout(() => void authFetch("/playlists", { method: "PUT", body: JSON.stringify({ playlists: lists ?? [] }) }).catch(() => {}), SAVE_DELAY_MS);
+  // A failed write keeps the copy on screen and says so; the next change sends it all again.
+  saveTimer = setTimeout(
+    () =>
+      void authFetch("/playlists", { method: "PUT", body: JSON.stringify({ playlists: lists ?? [] }) }).then(
+        () => setStatus("ok"),
+        () => setStatus("save-failed"),
+      ),
+    SAVE_DELAY_MS,
+  );
 }
 
 /** Same chapter (and the same verse, or both whole chapters). */
@@ -86,18 +106,30 @@ export function usePlaylistsSync(isAuthenticated: boolean) {
     signedIn = isAuthenticated;
     if (!isAuthenticated) {
       set(null);
+      setStatus("ok");
       return;
     }
     let live = true;
-    void authFetch<{ playlists: Playlist[] }>("/playlists")
-      .then(({ playlists }) => {
-        if (live) set(playlists);
-      })
-      .catch(() => {
-        if (live && lists == null) set([]);
-      });
+    let attempt = 0;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    // A failed load is not an empty account: the lists stay unknown (and uneditable) and it tries again.
+    const load = () =>
+      void authFetch<{ playlists: Playlist[] }>("/playlists").then(
+        ({ playlists }) => {
+          if (!live) return;
+          set(playlists);
+          setStatus("ok");
+        },
+        () => {
+          if (!live) return;
+          setStatus("load-failed");
+          retry = setTimeout(load, Math.min(60_000, 3_000 * 2 ** attempt++));
+        },
+      );
+    load();
     return () => {
       live = false;
+      if (retry) clearTimeout(retry);
     };
   }, [isAuthenticated]);
 }
@@ -105,18 +137,27 @@ export function usePlaylistsSync(isAuthenticated: boolean) {
 /** The lists and every change the Save sheet and the Playlists page make. */
 export function usePlaylists() {
   const all = useSyncExternalStore(subscribe, getLists, getLists);
+  const sync = useSyncExternalStore(subscribe, getStatus, getStatus);
   const now = () => lists ?? [];
   const edit = (id: string, fn: (p: Playlist) => Playlist) => change(now().map((p) => (p.id === id ? fn(p) : p)));
   return {
     /** `null` while loading or signed out. */
     lists: all,
+    sync,
+    /** No room for another playlist. */
+    full: (all?.length ?? 0) >= PLAYLIST_LIMITS.lists,
     has: (id: string, item: PlaylistItem) => Boolean(all?.find((p) => p.id === id)?.items.some((x) => sameItem(x, item))),
-    /** Adds the item if missing, else takes it out (the Save sheet's ticks). */
-    toggle: (id: string, item: PlaylistItem) =>
-      edit(id, (p) => ({ ...p, items: p.items.some((x) => sameItem(x, item)) ? p.items.filter((x) => !sameItem(x, item)) : [...p.items, item] })),
+    /** Adds the item if missing, else takes it out (the Save sheet's ticks). False when the playlist is full. */
+    toggle: (id: string, item: PlaylistItem): boolean => {
+      const list = now().find((p) => p.id === id);
+      const adding = list != null && !list.items.some((x) => sameItem(x, item));
+      if (adding && list.items.length >= PLAYLIST_LIMITS.items) return false;
+      edit(id, (p) => ({ ...p, items: adding ? [...p.items, item] : p.items.filter((x) => !sameItem(x, item)) }));
+      return true;
+    },
     create: (name: string, first?: PlaylistItem) => {
       const trimmed = name.trim().slice(0, 80);
-      if (!trimmed) return;
+      if (!trimmed || now().length >= PLAYLIST_LIMITS.lists) return;
       change([...now(), { id: newId(), name: trimmed, items: first ? [first] : [] }]);
     },
     rename: (id: string, name: string) => {

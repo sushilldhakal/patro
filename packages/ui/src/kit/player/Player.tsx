@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
-import { usePlaybackBar, useFullPlayer, usePlaylists, type PlaylistItem } from "@vedic-patro/features/documents";
+import { PLAYLIST_LIMITS, usePlaybackBar, useFullPlayer, usePlaylists, type PlaylistItem } from "@vedic-patro/features/documents";
 import { Box, Button, Icon, Input, Pressable, Sheet, Text } from "@vedic-patro/ui";
 import { useLocale } from "@vedic-patro/i18n/react";
 import type { Shloka } from "@vedic-patro/api-client";
@@ -373,9 +373,22 @@ export type SavePlaylistSheetProps = {
 /** The playlist name box (the shared Input has no look of its own). */
 const nameField = "h-11 w-full rounded-xl border border-border bg-background px-3 text-base text-foreground";
 
+/** What the reader must know about the account copy: the last save failed, or there is no room left. */
+function PlaylistNotice({ store, limitHit = false }: { store: ReturnType<typeof usePlaylists>; limitHit?: boolean }) {
+  const { t, digits } = useLocale();
+  const text =
+    store.sync === "save-failed"
+      ? t("playlists.save_failed")
+      : store.full || limitHit
+        ? t("playlists.limit", { lists: digits(PLAYLIST_LIMITS.lists), items: digits(PLAYLIST_LIMITS.items) })
+        : null;
+  return text ? <Text className="text-sm font-medium text-destructive">{text}</Text> : null;
+}
+
 export function SavePlaylistSheet({ item, onClose, signedIn, onSignIn }: SavePlaylistSheetProps) {
   const { t, digits } = useLocale();
   const store = usePlaylists();
+  const [limitHit, setLimitHit] = useState(false);
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState("");
   const create = () => {
@@ -387,6 +400,7 @@ export function SavePlaylistSheet({ item, onClose, signedIn, onSignIn }: SavePla
   const close = () => {
     setNaming(false);
     setName("");
+    setLimitHit(false);
     onClose();
   };
   const tile = "flex size-14 items-center justify-center rounded-lg";
@@ -399,16 +413,19 @@ export function SavePlaylistSheet({ item, onClose, signedIn, onSignIn }: SavePla
           <Button label={t("auth.sign_in")} onPress={onSignIn} />
         </Box>
       ) : store.lists == null ? (
-        <Text className="pb-4 text-sm text-muted-foreground">{t("playlists.loading")}</Text>
+        <Text className="pb-4 text-sm text-muted-foreground">{t(store.sync === "load-failed" ? "playlists.load_failed" : "playlists.loading")}</Text>
       ) : (
         <Box className="flex-col gap-1 pb-4">
-          <Pressable onPress={() => setNaming((v) => !v)} label={t("playlists.new")} className={row} nativeClassName="flex-row items-center">
-            <Box className={cn(tile, "border border-border bg-background")} nativeClassName="items-center justify-center">
-              <Icon node={iconPlus} size="md" tone="foreground" />
-            </Box>
-            <Text className="min-w-0 flex-1 text-base text-foreground">{t("playlists.new")}</Text>
-          </Pressable>
-          {naming ? (
+          <PlaylistNotice store={store} limitHit={limitHit} />
+          {store.full ? null : (
+            <Pressable onPress={() => setNaming((v) => !v)} label={t("playlists.new")} className={row} nativeClassName="flex-row items-center">
+              <Box className={cn(tile, "border border-border bg-background")} nativeClassName="items-center justify-center">
+                <Icon node={iconPlus} size="md" tone="foreground" />
+              </Box>
+              <Text className="min-w-0 flex-1 text-base text-foreground">{t("playlists.new")}</Text>
+            </Pressable>
+          )}
+          {naming && !store.full ? (
             <Box className="flex flex-row items-center gap-2 pb-2" nativeClassName="flex-row items-center">
               <Box className="min-w-0 flex-1">
                 <Input value={name} onChange={setName} onSubmit={create} autoFocus placeholder={t("playlists.name")} label={t("playlists.name")} className={nameField} />
@@ -420,7 +437,7 @@ export function SavePlaylistSheet({ item, onClose, signedIn, onSignIn }: SavePla
             ? store.lists.map((p) => {
                 const on = store.has(p.id, item);
                 return (
-                  <Pressable key={p.id} onPress={() => store.toggle(p.id, item)} role="checkbox" selected={on} label={p.name} className={row} nativeClassName="flex-row items-center">
+                  <Pressable key={p.id} onPress={() => setLimitHit(!store.toggle(p.id, item))} role="checkbox" selected={on} label={p.name} className={row} nativeClassName="flex-row items-center">
                     <Box className={cn(tile, "bg-secondary")} nativeClassName="items-center justify-center">
                       <Icon node={iconListMusic} size="md" tone="onSecondary" />
                     </Box>
@@ -486,10 +503,13 @@ export function PlaylistsView({ signedIn, onSignIn, onPlay, onPlayAll, now, onTo
       </Box>
     );
   }
-  if (store.lists == null) return <Text className="text-sm text-muted-foreground">{t("playlists.loading")}</Text>;
+  if (store.lists == null) {
+    return <Text className="text-sm text-muted-foreground">{t(store.sync === "load-failed" ? "playlists.load_failed" : "playlists.loading")}</Text>;
+  }
 
   return (
     <Box className="flex-col gap-3">
+      <PlaylistNotice store={store} />
       <Box className="rounded-3xl border border-border bg-card p-3">
         <Pressable onPress={() => setNaming((v) => !v)} label={t("playlists.new")} className="flex flex-row items-center gap-3 p-1" nativeClassName="flex-row items-center">
           <Box className="flex size-11 items-center justify-center rounded-xl border border-border bg-background" nativeClassName="items-center justify-center">

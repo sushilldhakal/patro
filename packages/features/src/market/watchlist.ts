@@ -19,11 +19,17 @@ export interface WatchlistPlatform {
 
 /** Changes wait this long before the account copy is written, so quick taps make one request. */
 const SAVE_DELAY_MS = 800;
+/** The server's cap (apps/rust accounts/watchlist.rs): a longer list is refused whole. */
+export const WATCHLIST_MAX = 300;
 const EMPTY: string[] = [];
 
 export function createWatchlist(platform: WatchlistPlatform) {
   let ids: string[] = [];
   let signedIn = false;
+  /** The account's list has come down: only then may this device's list replace it. */
+  let accountLoaded = false;
+  /** The last write to the account failed: signing out keeps the device copy instead of losing it. */
+  let saveFailed = false;
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
   const listeners = new Set<() => void>();
 
@@ -37,11 +43,14 @@ export function createWatchlist(platform: WatchlistPlatform) {
     return () => void listeners.delete(l);
   };
   const saveToAccount = () => {
-    if (!signedIn) return;
+    if (!signedIn || !accountLoaded) return;
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       // A failed write keeps the device copy; the next change or sign-in sends it again.
-      void authFetch("/watchlist", { method: "PUT", body: JSON.stringify({ items: ids }) }).catch(() => {});
+      void authFetch("/watchlist", { method: "PUT", body: JSON.stringify({ items: ids }) }).then(
+        () => void (saveFailed = false),
+        () => void (saveFailed = true),
+      );
     }, SAVE_DELAY_MS);
   };
   void Promise.resolve(platform.read()).then((saved) => {
@@ -66,22 +75,33 @@ export function createWatchlist(platform: WatchlistPlatform) {
     useWatchlistSync(isAuthenticated: boolean) {
       useEffect(() => {
         if (!isAuthenticated) {
-          if (signedIn) set([]);
+          if (signedIn && !saveFailed) set([]);
           signedIn = false;
+          accountLoaded = false;
           return;
         }
         signedIn = true;
         let live = true;
-        void authFetch<{ items: string[] }>("/watchlist")
-          .then(({ items }) => {
-            if (!live) return;
-            const merged = [...items, ...ids.filter((x) => !items.includes(x))];
-            set(merged);
-            if (merged.length !== items.length) saveToAccount();
-          })
-          .catch(() => {});
+        let attempt = 0;
+        let retry: ReturnType<typeof setTimeout> | null = null;
+        // Until the account's list arrives nothing is written back, or this device's list would replace it.
+        const load = () =>
+          void authFetch<{ items: string[] }>("/watchlist").then(
+            ({ items }) => {
+              if (!live) return;
+              accountLoaded = true;
+              const merged = [...items, ...ids.filter((x) => !items.includes(x))].slice(0, WATCHLIST_MAX);
+              set(merged);
+              if (merged.length !== items.length) saveToAccount();
+            },
+            () => {
+              if (live) retry = setTimeout(load, Math.min(60_000, 3_000 * 2 ** attempt++));
+            },
+          );
+        load();
         return () => {
           live = false;
+          if (retry) clearTimeout(retry);
         };
       }, [isAuthenticated]);
     },
@@ -94,10 +114,13 @@ export function createWatchlist(platform: WatchlistPlatform) {
       return {
         ids: mine,
         has: (id: string) => mine.includes(id),
-        toggle: (id: string) => {
+        /** Stars or unstars; false when the list is full (nothing changes). */
+        toggle: (id: string): boolean => {
           const full = prefix + id;
+          if (!ids.includes(full) && ids.length >= WATCHLIST_MAX) return false;
           set(ids.includes(full) ? ids.filter((x) => x !== full) : [full, ...ids]);
           saveToAccount();
+          return true;
         },
         remove: (id: string) => removeWatched(prefix + id),
       };

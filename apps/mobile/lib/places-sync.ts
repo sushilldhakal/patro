@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { PLACES_STORAGE_KEY, type WeatherPlacesStorage } from "@vedic-patro/features/weather";
+import { MAX_SAVED_PLACES, PLACES_STORAGE_KEY, type WeatherPlacesStorage } from "@vedic-patro/features/weather";
 import { authFetch } from "@/lib/auth/client";
 
 /** `{places: [{id, label, params}], primaryId}` as use-weather-places writes it. */
@@ -9,14 +9,21 @@ type Saved = { places: { id: string }[]; primaryId: string };
 const SAVE_DELAY_MS = 800;
 
 let signedIn = false;
+/** The account's list has come down: only then may this device's list replace it. */
+let accountLoaded = false;
+/** The last write to the account failed: signing out keeps the device copy instead of losing it. */
+let saveFailed = false;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
 function saveToAccount(raw: string) {
-  if (!signedIn) return;
+  if (!signedIn || !accountLoaded) return;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     // A failed write keeps the device copy; the next change or sign-in sends it again.
-    void authFetch("/places", { method: "PUT", body: raw }).catch(() => {});
+    void authFetch("/places", { method: "PUT", body: raw }).then(
+      () => void (saveFailed = false),
+      () => void (saveFailed = true),
+    );
   }, SAVE_DELAY_MS);
 }
 
@@ -42,7 +49,8 @@ function parse(raw: string | null): Saved | null {
 function mergePlaces(account: Saved | null, device: Saved | null): Saved | null {
   if (!account) return device;
   const extra = (device?.places ?? []).filter((p) => !account.places.some((a) => a.id === p.id));
-  return { ...account, places: [...account.places, ...extra] };
+  // The server keeps at most MAX_SAVED_PLACES and refuses a longer list whole.
+  return { ...account, places: [...account.places, ...extra].slice(0, MAX_SAVED_PLACES) };
 }
 
 /**
@@ -53,24 +61,35 @@ function mergePlaces(account: Saved | null, device: Saved | null): Saved | null 
 export function usePlacesSync(isAuthenticated: boolean) {
   useEffect(() => {
     if (!isAuthenticated) {
-      if (signedIn) void AsyncStorage.removeItem(PLACES_STORAGE_KEY);
+      if (signedIn && !saveFailed) void AsyncStorage.removeItem(PLACES_STORAGE_KEY);
       signedIn = false;
+      accountLoaded = false;
       return;
     }
     signedIn = true;
     let live = true;
-    void Promise.all([authFetch<Saved | null>("/places"), AsyncStorage.getItem(PLACES_STORAGE_KEY)])
-      .then(([account, local]) => {
-        if (!live) return;
-        const merged = mergePlaces(account, parse(local));
-        if (!merged) return;
-        const raw = JSON.stringify(merged);
-        void AsyncStorage.setItem(PLACES_STORAGE_KEY, raw);
-        if (!account || merged.places.length !== account.places.length) saveToAccount(raw);
-      })
-      .catch(() => {});
+    let attempt = 0;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    // Until the account's list arrives nothing is written back, or this device's list would replace it.
+    const load = () =>
+      void Promise.all([authFetch<Saved | null>("/places"), AsyncStorage.getItem(PLACES_STORAGE_KEY)]).then(
+        ([account, local]) => {
+          if (!live) return;
+          accountLoaded = true;
+          const merged = mergePlaces(account, parse(local));
+          if (!merged) return;
+          const raw = JSON.stringify(merged);
+          void AsyncStorage.setItem(PLACES_STORAGE_KEY, raw);
+          if (!account || merged.places.length !== account.places.length) saveToAccount(raw);
+        },
+        () => {
+          if (live) retry = setTimeout(load, Math.min(60_000, 3_000 * 2 ** attempt++));
+        },
+      );
+    load();
     return () => {
       live = false;
+      if (retry) clearTimeout(retry);
     };
   }, [isAuthenticated]);
 }

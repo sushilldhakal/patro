@@ -292,10 +292,11 @@ export function useWeatherPage({
   // Every place's forecast (same cache key as the page's own): the pager draws its neighbours
   // while the finger drags, and the places list shows each one's temperature.
   const pageQueries = useQueries({
-    queries: places.pages.map((p) => ({
+    // Only the pages beside this one (and every place while the list is open): not 50 forecasts on open.
+    queries: places.pages.map((p, i) => ({
       queryKey: weatherKeys.forecast(p.params),
       queryFn: () => fetchWeatherForecast(p.params),
-      enabled: !(p.id === HERE_ID && places.waiting),
+      enabled: !(p.id === HERE_ID && places.waiting) && (listOpen || Math.abs(i - places.index) <= 1),
       staleTime: 1000 * 60 * 15,
     })),
   });

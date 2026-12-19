@@ -30,6 +30,8 @@ type Saved = { places: WeatherPlace[]; primaryId: string; here?: { key: string; 
 export const HERE_ID = "here";
 /** Where the list is kept; the app also syncs it with the account under this key. */
 export const PLACES_STORAGE_KEY = "weather.places.v1";
+/** The account keeps at most this many saved places (apps/rust accounts/places.rs); more are not added. */
+export const MAX_SAVED_PLACES = 50;
 const STORAGE_KEY = PLACES_STORAGE_KEY;
 /** Give up on GPS after this long (a permission prompt left open, no fix indoors). */
 const GPS_WAIT_MS = 12_000;
@@ -228,6 +230,7 @@ export function useWeatherPlaces({
         return;
       }
       const exists = saved.places.findIndex((p) => p.id === placeId(place.params) || samePlace(p.params, place.params));
+      if (exists < 0 && saved.places.length >= MAX_SAVED_PLACES) return;
       const id = exists >= 0 ? saved.places[exists]!.id : placeId(place.params);
       const places =
         exists >= 0
