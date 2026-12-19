@@ -42,6 +42,10 @@ const BACKFILL_FROM: i64 = 946_684_800;
 const STALE_OPEN_SECS: i64 = 180;
 /// The error log goes up after this many failed reads in a row.
 const FAILURES_BEFORE_ERROR: u32 = 3;
+/// Merolagani replies (the market summary, a scrip's whole history) stay well under this.
+const MAX_BODY_BYTES: usize = 16 << 20;
+/// Ticks are kept this long; an older day's intraday chart comes from merolagani's feed.
+const TICK_DAYS: i64 = 90;
 
 /// One scrip's quote, as the app shows it.
 #[derive(Debug, Clone, Serialize)]
@@ -396,7 +400,7 @@ impl NepseService {
         from: i64,
         to: i64,
     ) -> Result<Chart, String> {
-        let chart: Chart = self
+        let response = self
             .inner
             .client
             .get(CHART_URL)
@@ -412,11 +416,8 @@ impl NepseService {
             .send()
             .await
             .and_then(reqwest::Response::error_for_status)
-            .map_err(|e| e.to_string())?
-            .json()
-            .await
             .map_err(|e| e.to_string())?;
-        Ok(chart)
+        common::capped::json(response, MAX_BODY_BYTES).await
     }
 
     async fn names(&self) -> Arc<HashMap<String, String>> {
@@ -426,16 +427,15 @@ impl NepseService {
             return names;
         }
         let read = async {
-            let list: Vec<NameRow> = self
+            let response = self
                 .inner
                 .client
                 .get(NAMES_URL)
                 .send()
-                .await?
-                .error_for_status()?
-                .json()
-                .await?;
-            Ok::<_, reqwest::Error>(list)
+                .await
+                .and_then(reqwest::Response::error_for_status)
+                .map_err(|e| e.to_string())?;
+            common::capped::json::<Vec<NameRow>>(response, MAX_BODY_BYTES).await
         };
         match read.await {
             Ok(list) => {
@@ -469,17 +469,16 @@ impl NepseService {
 
     /// Reads the market once, saves what changed and swaps in the new snapshot.
     async fn poll(&self) -> Result<(), String> {
-        let body = self
+        let response = self
             .inner
             .client
             .get(SUMMARY_URL)
             .send()
             .await
             .and_then(reqwest::Response::error_for_status)
-            .map_err(|e| e.to_string())?
-            .text()
-            .await
             .map_err(|e| e.to_string())?;
+        let body = common::capped::body(response, MAX_BODY_BYTES).await?;
+        let body = String::from_utf8_lossy(&body);
         let now = Timestamp::now();
         let names = self.names().await;
         let live = parse_summary(&body, now, &names)?;
@@ -595,6 +594,7 @@ fn save(db: &Connection, live: &Live, now: Timestamp) -> rusqlite::Result<()> {
              ON CONFLICT (symbol, date) DO UPDATE SET open = ?3, high = ?4, low = ?5, close = ?6,
                  volume = ?7, turnover = ?8, prev_close = ?9",
         )?;
+        let mut prune = tx.prepare_cached("DELETE FROM ticks WHERE symbol = ?1 AND ts < ?2")?;
         let mut tick = tx.prepare_cached(
             "INSERT OR IGNORE INTO ticks (symbol, ts, ltp, volume, turnover)
              SELECT ?1, ?2, ?3, ?4, ?5 WHERE NOT EXISTS (
@@ -622,6 +622,9 @@ fn save(db: &Connection, live: &Live, now: Timestamp) -> rusqlite::Result<()> {
                     q.volume,
                     q.turnover
                 ])?;
+            } else {
+                // Off the window reads come every 15 min: a range on the key, cheap per scrip.
+                prune.execute(params![q.symbol, now.as_second() - TICK_DAYS * 86_400])?;
             }
         }
     }
@@ -931,6 +934,12 @@ mod tests {
             .query_row("SELECT COUNT(*) FROM ticks", [], |r| r.get(0))
             .expect("counts");
         assert_eq!(ticks, 2, "no ticks off a trading day");
+        // A read off the window 91 days on drops ticks past the retention.
+        save(&db, &live, at("2027-02-25T13:00:00Z")).expect("saves");
+        let ticks: i64 = db
+            .query_row("SELECT COUNT(*) FROM ticks", [], |r| r.get(0))
+            .expect("counts");
+        assert_eq!(ticks, 0, "ticks older than TICK_DAYS are pruned");
         assert!(
             !parse_summary(BODY, at("2026-11-28T06:00:00Z"), &names)
                 .expect("parses")

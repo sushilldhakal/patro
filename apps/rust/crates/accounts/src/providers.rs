@@ -74,7 +74,9 @@ impl Providers {
         {
             return Some(set.clone());
         }
-        let set: JwkSet = self.http.get(url).send().await.ok()?.json().await.ok()?;
+        let set: JwkSet = common::capped::json(self.http.get(url).send().await.ok()?, 1 << 20)
+            .await
+            .ok()?;
         self.keys
             .lock()
             .ok()?
@@ -196,7 +198,7 @@ impl Accounts {
             .await
             .map_err(|_| provider("Could not reach Facebook"))?;
         let status = resp.status();
-        let body: Option<Value> = resp.json().await.ok();
+        let body: Option<Value> = common::capped::json(resp, 1 << 20).await.ok();
         if !status.is_success() {
             let message = body
                 .as_ref()

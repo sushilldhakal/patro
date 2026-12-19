@@ -82,7 +82,7 @@ pub async fn forecast(
             .await
             .map_err(|error| {
                 tracing::error!(%error, "Open-Meteo forecast request failed");
-                AppError::internal(error)
+                AppError::Internal(error.into())
             })?;
     Ok(Json(json!({
         "location": {"name": city, "latitude": lat, "longitude": lon},

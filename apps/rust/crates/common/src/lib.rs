@@ -1,5 +1,6 @@
 //! Shared building blocks: configuration and the error type every crate returns.
 
+pub mod capped;
 pub mod config;
 pub mod error;
 pub mod keyprobe;

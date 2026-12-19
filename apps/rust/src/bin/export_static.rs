@@ -377,17 +377,21 @@ async fn export_veda_daily(ex: &mut Export, first: i32, last: i32) -> anyhow::Re
     for year in first..=last {
         for month in 1..=12 {
             let mut days = serde_json::Map::new();
-            for day in 1..=31 {
+            let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+            let length = match month {
+                2 if leap => 29,
+                2 => 28,
+                4 | 6 | 9 | 11 => 30,
+                _ => 31,
+            };
+            // Every day or no file: a month missing one would be served as complete.
+            for day in 1..=length {
                 let date = format!("{year:04}-{month:02}-{day:02}");
-                if let Some(bytes) = ex.get(&format!("/v1/veda/daily?date={date}")).await? {
-                    days.insert(date, serde_json::from_slice(&bytes)?);
-                }
+                let Some(bytes) = ex.get(&format!("/v1/veda/daily?date={date}")).await? else {
+                    bail!("{date}: no veda daily");
+                };
+                days.insert(date, serde_json::from_slice(&bytes)?);
             }
-            ensure!(
-                days.len() >= 28,
-                "{year}-{month:02}: only {} days",
-                days.len()
-            );
             ex.write(
                 &format!("veda/daily/{year:04}-{month:02}.json"),
                 Value::Object(days).to_string().as_bytes(),

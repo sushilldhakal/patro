@@ -497,6 +497,8 @@ mod screenshot {
     /// One browser at a time: a render is ~115 MB and a few seconds.
     static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
     const TTL: Duration = Duration::from_secs(86_400);
+    /// Cards kept at most (~200 KB each): unique queries can mint one per render.
+    const MAX_FILES: usize = 2_000;
     const TIMEOUT: Duration = Duration::from_secs(40);
     /// Query keys the preview page reads; anything else is dropped from the URL and cache key.
     const KEYS: [&str; 9] = [
@@ -552,9 +554,19 @@ mod screenshot {
             return Some(png); // drawn by the request this one waited for
         }
         fs::create_dir_all(&dir).ok()?;
+        let mut kept = Vec::new();
         for entry in fs::read_dir(&dir).ok()?.flatten() {
-            if !fresh(&entry.path()) {
+            if fresh(&entry.path()) {
+                let at = entry.metadata().and_then(|m| m.modified()).ok();
+                kept.push((at, entry.path()));
+            } else {
                 let _ = fs::remove_file(entry.path());
+            }
+        }
+        if kept.len() >= MAX_FILES {
+            kept.sort();
+            for (_, old) in &kept[..=kept.len() - MAX_FILES] {
+                let _ = fs::remove_file(old);
             }
         }
         let tmp = dir.join(format!("{digest}.part.png"));

@@ -381,7 +381,20 @@ fn cache_key(headers: &HeaderMap, path: &str, query: &str) -> String {
         Some(_) => format!("{epoch}.ayanamsha"),
         None => epoch,
     };
-    let raw = [host.as_str(), path, &sorted.join("&"), epoch.as_str()].join("\n");
+    // A decoded `&`, `=` or newline would let one query pose as another (`a=1%26b%3D2` and
+    // `a=1&b=2`): such a query is keyed by its pairs spelled out, under an epoch of its own.
+    let ambiguous = pairs
+        .iter()
+        .any(|(k, v)| k.contains(['&', '=', '\n']) || v.contains(['&', '=', '\n']));
+    let (query_key, epoch) = if ambiguous {
+        (
+            serde_json::to_string(&pairs).unwrap_or_default(),
+            format!("{epoch}.q"),
+        )
+    } else {
+        (sorted.join("&"), epoch)
+    };
+    let raw = [host.as_str(), path, &query_key, epoch.as_str()].join("\n");
     let digest = Sha256::digest(raw.as_bytes());
     let hex = digest.iter().fold(String::with_capacity(64), |mut out, b| {
         use std::fmt::Write as _;
@@ -678,6 +691,18 @@ async fn compute(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_encoded_separator_does_not_share_a_key() {
+        let headers = HeaderMap::new();
+        let plain = cache_key(&headers, "/v1/x", "a=1&b=2");
+        assert_ne!(plain, cache_key(&headers, "/v1/x", "a=1%26b%3D2"));
+        assert_eq!(
+            plain,
+            cache_key(&headers, "/v1/x", "b=2&a=1"),
+            "order still ignored"
+        );
+    }
 
     fn pairs(q: &str) -> Vec<(String, String)> {
         query_pairs(q)

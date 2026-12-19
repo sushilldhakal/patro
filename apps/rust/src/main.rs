@@ -61,6 +61,13 @@ async fn serve() -> anyhow::Result<()> {
                 });
             }
         }
+        let pruner = layer.clone();
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(std::time::Duration::from_secs(6 * 3600)).await;
+                pruner.prune_expired().await;
+            }
+        });
         state = state.with_accounts(layer);
     } else {
         tracing::warn!("PATRO_RS_DATABASE_URL not set — auth/profile routes are disabled");

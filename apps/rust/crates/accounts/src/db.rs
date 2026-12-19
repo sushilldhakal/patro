@@ -4,9 +4,12 @@
 //! `create_all` makes, so the Rust server and the Python app can share one
 //! database. Python's `_ensure_*` column patches become `ADD COLUMN IF NOT EXISTS`.
 
-use std::{str::FromStr, time::SystemTime};
+use std::{
+    str::FromStr,
+    time::{Duration, SystemTime},
+};
 
-use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod};
+use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod, Runtime};
 use jiff::Timestamp;
 use tokio_postgres::NoTls;
 
@@ -18,8 +21,13 @@ use crate::AccountError;
 ///
 /// The URL does not parse.
 pub fn pool(url: &str, size: usize) -> Result<Pool, AccountError> {
-    let config = tokio_postgres::Config::from_str(url)
+    let mut config = tokio_postgres::Config::from_str(url)
         .map_err(|e| AccountError::Database(format!("bad database URL: {e}")))?;
+    // A runaway query (an admin scan) is stopped by Postgres instead of holding a connection
+    // the sign-in routes need; a dropped request does not cancel its query otherwise.
+    if config.get_options().is_none() {
+        config.options("-c statement_timeout=20000");
+    }
     let manager = Manager::from_config(
         config,
         NoTls,
@@ -27,8 +35,13 @@ pub fn pool(url: &str, size: usize) -> Result<Pool, AccountError> {
             recycling_method: RecyclingMethod::Fast,
         },
     );
+    // Waiting for a connection is bounded too: a full pool answers an error, not a hang.
     Pool::builder(manager)
         .max_size(size)
+        .runtime(Runtime::Tokio1)
+        .wait_timeout(Some(Duration::from_secs(10)))
+        .create_timeout(Some(Duration::from_secs(10)))
+        .recycle_timeout(Some(Duration::from_secs(5)))
         .build()
         .map_err(|e| AccountError::Database(e.to_string()))
 }

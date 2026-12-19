@@ -12,6 +12,8 @@ const REFRESH_AFTER: Duration = Duration::from_secs(20 * 60);
 const MAX_STALE: Duration = Duration::from_secs(2 * 60 * 60);
 /// When Open-Meteo is down, a forecast this old is still better than an error page.
 const SERVE_ON_ERROR: Duration = Duration::from_secs(12 * 60 * 60);
+/// A 16-day hourly forecast is ~100 KB; anything past this is a broken upstream.
+const MAX_BODY_BYTES: usize = 4 << 20;
 
 #[derive(Debug, Clone)]
 struct ForecastEntry {
@@ -71,7 +73,7 @@ impl WeatherService {
         key: String,
         lat: f64,
         lon: f64,
-    ) -> Result<(Value, u64, bool), reqwest::Error> {
+    ) -> Result<(Value, u64, bool), String> {
         if let Some(entry) = self.inner.cache.read().await.get(&key).cloned() {
             let age = entry.fetched_at.elapsed();
             if age < REFRESH_AFTER {
@@ -103,12 +105,7 @@ impl WeatherService {
         }
     }
 
-    async fn refresh(
-        &self,
-        key: &str,
-        lat: f64,
-        lon: f64,
-    ) -> Result<ForecastEntry, reqwest::Error> {
+    async fn refresh(&self, key: &str, lat: f64, lon: f64) -> Result<ForecastEntry, String> {
         let key_lock = {
             let mut locks = self.inner.locks.lock().await;
             Arc::clone(
@@ -149,13 +146,11 @@ impl WeatherService {
                     ),
                 ])
                 .send()
-                .await?
-                .error_for_status()?
-                .json::<Value>()
                 .await
+                .and_then(reqwest::Response::error_for_status)
         };
         // Open-Meteo answers a 5xx or drops a connection now and then: one more try.
-        let payload_result = match fetch().await {
+        let response = match fetch().await {
             Err(e)
                 if e.is_connect()
                     || e.is_timeout()
@@ -165,6 +160,10 @@ impl WeatherService {
                 fetch().await
             }
             other => other,
+        };
+        let payload_result = match response {
+            Ok(response) => common::capped::json::<Value>(response, MAX_BODY_BYTES).await,
+            Err(e) => Err(e.without_url().to_string()),
         };
         let mut payload = match payload_result {
             Ok(payload) => payload,
@@ -211,8 +210,9 @@ impl WeatherService {
     }
 
     /// Open-Meteo's air quality now (US AQI, PM2.5, PM10) and the US AQI by hour for 2 days.
-    async fn air_quality(&self, lat: f64, lon: f64) -> Result<Value, reqwest::Error> {
-        self.inner
+    async fn air_quality(&self, lat: f64, lon: f64) -> Result<Value, String> {
+        let response = self
+            .inner
             .client
             .get(&self.inner.air_endpoint)
             .query(&[
@@ -224,10 +224,10 @@ impl WeatherService {
                 ("hourly", "us_aqi".to_owned()),
             ])
             .send()
-            .await?
-            .error_for_status()?
-            .json::<Value>()
             .await
+            .and_then(reqwest::Response::error_for_status)
+            .map_err(|e| e.without_url().to_string())?;
+        common::capped::json(response, MAX_BODY_BYTES).await
     }
 
     async fn remove_idle_lock(&self, key: &str, key_lock: &Arc<Mutex<()>>) {

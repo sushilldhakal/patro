@@ -158,6 +158,27 @@ pub fn apple_account_email(verified_claim: Option<&str>, subject: &str) -> Strin
 }
 
 impl Accounts {
+    /// Deletes refresh and email tokens that ended long ago (they can never be used again).
+    pub async fn prune_expired(&self) {
+        let run = async {
+            let c = self.client().await?;
+            c.execute(
+                "DELETE FROM refresh_tokens WHERE expires_at < now() - interval '30 days'",
+                &[],
+            )
+            .await?;
+            c.execute(
+                "DELETE FROM email_tokens WHERE expires_at < now() - interval '7 days'",
+                &[],
+            )
+            .await?;
+            Ok::<_, AccountError>(())
+        };
+        if let Err(e) = run.await {
+            tracing::warn!(error = %e, "expired tokens not pruned");
+        }
+    }
+
     async fn by_email(&self, email: &str) -> Result<Option<User>, AccountError> {
         let c = self.client().await?;
         let row = c

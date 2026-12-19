@@ -11,7 +11,12 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use axum::{Json, extract::State, http::StatusCode, response::Response};
+use axum::{
+    Json,
+    extract::State,
+    http::{HeaderMap, StatusCode},
+    response::Response,
+};
 use rusqlite::{Connection, ToSql, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -169,6 +174,19 @@ impl CardPush {
     }
 
     /// Stores what the app sent. The entry it shows now counts as sent: the app just put it up.
+    /// Whether the card store already holds `id`.
+    fn knows(&self, id: &str) -> bool {
+        self.with_db(|db| {
+            db.query_row("SELECT 1 FROM cards WHERE id = ?1", [id], |_| Ok(()))
+                .map(|()| true)
+                .or_else(|e| match e {
+                    rusqlite::Error::QueryReturnedNoRows => Ok(false),
+                    other => Err(other),
+                })
+        })
+        .unwrap_or(false)
+    }
+
     fn store(&self, s: &CardSync) -> bool {
         let now = now_ms();
         let entries: Vec<&Entry> = s.entries.iter().take(MAX_ENTRIES).collect();
@@ -355,8 +373,7 @@ impl CardPush {
             Ok(r) if r.status().is_success() => Sent::Ok,
             Ok(r) => {
                 let status = r.status();
-                let reason = r
-                    .json::<Value>()
+                let reason = common::capped::json::<Value>(r, 64 << 10)
                     .await
                     .ok()
                     .and_then(|v| v["reason"].as_str().map(str::to_owned))
@@ -398,7 +415,11 @@ impl Apns {
 }
 
 /// `POST /v1/card/sync`: the app's card content and tokens. Anonymous, keyed by the install id.
-pub async fn sync(State(state): State<AppState>, Json(body): Json<CardSync>) -> Response {
+pub async fn sync(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<CardSync>,
+) -> Response {
     let id_ok = (8..=64).contains(&body.installation_id.len())
         && body
             .installation_id
@@ -408,8 +429,20 @@ pub async fn sync(State(state): State<AppState>, Json(body): Json<CardSync>) -> 
         return detail(StatusCode::UNPROCESSABLE_ENTITY, "bad card");
     }
     let card = state.card.clone();
-    match tokio::task::spawn_blocking(move || card.store(&body)).await {
-        Ok(true) => detail(StatusCode::OK, "ok"),
+    // Anonymous, so new install ids are rationed per address (updates to known ones are not):
+    // without it a script could fill the store with ids. Installs are rare even behind a carrier NAT.
+    let address = crate::limit::address(&headers, None);
+    match tokio::task::spawn_blocking(move || {
+        let fresh = !card.knows(&body.installation_id);
+        if fresh && !crate::limit::allow(&format!("card-new:{address}"), 30, crate::limit::HOUR) {
+            return None;
+        }
+        Some(card.store(&body))
+    })
+    .await
+    {
+        Ok(None) => detail(StatusCode::TOO_MANY_REQUESTS, "too many new cards"),
+        Ok(Some(true)) => detail(StatusCode::OK, "ok"),
         _ => detail(StatusCode::SERVICE_UNAVAILABLE, "card store unavailable"),
     }
 }
