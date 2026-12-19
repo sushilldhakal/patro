@@ -256,26 +256,47 @@ impl Accounts {
 mod tests {
     use super::apple_verified_email;
     use crate::accounts::apple_account_email;
-    use serde_json::{json, Value};
+    use serde_json::{Value, json};
 
     fn claims(v: Value) -> serde_json::Map<String, Value> {
-        v.as_object().cloned().unwrap_or_default()
+        match v {
+            Value::Object(map) => map,
+            _ => serde_json::Map::new(),
+        }
     }
 
     #[test]
     fn apple_email_counts_only_when_verified() {
         let e = "a@b.com";
-        assert_eq!(apple_verified_email(&claims(json!({"email": e, "email_verified": true}))).as_deref(), Some(e));
-        assert_eq!(apple_verified_email(&claims(json!({"email": e, "email_verified": "true"}))).as_deref(), Some(e));
-        assert_eq!(apple_verified_email(&claims(json!({"email": e, "email_verified": "false"}))), None);
+        assert_eq!(
+            apple_verified_email(&claims(json!({"email": e, "email_verified": true}))).as_deref(),
+            Some(e)
+        );
+        assert_eq!(
+            apple_verified_email(&claims(json!({"email": e, "email_verified": "true"}))).as_deref(),
+            Some(e)
+        );
+        assert_eq!(
+            apple_verified_email(&claims(json!({"email": e, "email_verified": "false"}))),
+            None
+        );
         assert_eq!(apple_verified_email(&claims(json!({"email": e}))), None);
-        assert_eq!(apple_verified_email(&claims(json!({"email_verified": true}))), None);
+        assert_eq!(
+            apple_verified_email(&claims(json!({"email_verified": true}))),
+            None
+        );
     }
 
     #[test]
     fn no_verified_claim_means_the_private_address() {
         assert_eq!(apple_account_email(Some(" A@B.com "), "sub1"), "a@b.com");
-        assert_eq!(apple_account_email(None, "sub1"), "apple.sub1@users.vedicpatro.com");
-        assert_eq!(apple_account_email(Some(""), "sub1"), "apple.sub1@users.vedicpatro.com");
+        assert_eq!(
+            apple_account_email(None, "sub1"),
+            "apple.sub1@users.vedicpatro.com"
+        );
+        assert_eq!(
+            apple_account_email(Some(""), "sub1"),
+            "apple.sub1@users.vedicpatro.com"
+        );
     }
 }

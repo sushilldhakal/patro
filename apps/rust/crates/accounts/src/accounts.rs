@@ -233,7 +233,11 @@ impl Accounts {
     /// A provider vouched for the email of an account nobody had verified: whoever signed it up with a password may
     /// not own the address. Verify it for the provider's user and lock that stranger out: a new random password and
     /// every session ended (they could otherwise keep signing in to the now-verified account).
-    async fn claim_unverified(&self, id: &str, apple_user_id: Option<&str>) -> Result<(), AccountError> {
+    async fn claim_unverified(
+        &self,
+        id: &str,
+        apple_user_id: Option<&str>,
+    ) -> Result<(), AccountError> {
         let hash = hashed(&opaque_token()).await;
         let at = sys(now());
         let mut c = self.client().await?;

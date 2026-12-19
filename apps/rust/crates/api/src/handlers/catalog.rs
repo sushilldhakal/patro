@@ -431,8 +431,12 @@ pub async fn veda_daily(
 /// any well-formed key gave anyone a download link for those.
 fn public_asset_key(key: &str) -> bool {
     const MEDIA: [&str; 8] = ["mp3", "m4a", "wav", "ogg", "png", "jpg", "jpeg", "webp"];
-    let well_formed = key.split('/').all(|s| !s.is_empty() && s != "." && s != "..")
-        && key.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '/' | '-'));
+    let well_formed = key
+        .split('/')
+        .all(|s| !s.is_empty() && s != "." && s != "..")
+        && key
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '/' | '-'));
     let media = key
         .rsplit_once('.')
         .is_some_and(|(_, ext)| MEDIA.iter().any(|m| ext.eq_ignore_ascii_case(m)));
@@ -444,7 +448,10 @@ fn public_asset_key(key: &str) -> bool {
 /// The static data files (static.vedicpatro.com) link recordings and images here, because a
 /// signed link written into a file would expire long before the file does.
 pub async fn asset_redirect(State(state): State<AppState>, Path(key): Path<String>) -> Response {
-    let Some(location) = public_asset_key(&key).then(|| state.documents.asset_location(&key)).flatten() else {
+    let Some(location) = public_asset_key(&key)
+        .then(|| state.documents.asset_location(&key))
+        .flatten()
+    else {
         return detail(StatusCode::NOT_FOUND, "No such asset");
     };
     Response::builder()
@@ -463,11 +470,17 @@ mod asset_key_tests {
 
     #[test]
     fn only_library_media_is_signed() {
-        assert!(public_asset_key("documents/gita/bhagavad-gita/bhagavad-gita-5.mp3"));
-        assert!(public_asset_key("documents/shadanga-rudri/shadanga-rudri.png"));
+        assert!(public_asset_key(
+            "documents/gita/bhagavad-gita/bhagavad-gita-5.mp3"
+        ));
+        assert!(public_asset_key(
+            "documents/shadanga-rudri/shadanga-rudri.png"
+        ));
         assert!(!public_asset_key("backups/postgres/patro-20261219.dump"));
         assert!(!public_asset_key("family/tree/photo.jpg"));
-        assert!(!public_asset_key("documents/../backups/postgres/patro-20261219.dump"));
+        assert!(!public_asset_key(
+            "documents/../backups/postgres/patro-20261219.dump"
+        ));
         assert!(!public_asset_key("documents/x/notes.dump"));
         assert!(!public_asset_key("documents//a.mp3"));
         assert!(!public_asset_key("1_1.mp3"));

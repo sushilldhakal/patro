@@ -115,7 +115,7 @@ struct Scan<'a> {
 
 type ScanResult = Result<usize, (String, usize)>;
 
-/// Deepest nesting the scanner follows: serde_json's own limit. Each level is a stack frame here, so without a cap
+/// Deepest nesting the scanner follows: `serde_json`'s own limit. Each level is a stack frame here, so without a cap
 /// a body of a million `[` overflowed the stack and aborted the whole server.
 const MAX_DEPTH: usize = 128;
 
