@@ -380,6 +380,51 @@ async fn families_share_a_tree_safely() {
         "gone from the tree and its history"
     );
 
+    // A member taken out cannot come back through the link they joined by or one they made.
+    let cousin = Client::signed_up(&app, "cousin@example.com").await;
+    cousin.post(&join, json!({"my_name": "Cousin"})).await;
+    let theirs = cousin
+        .post(&format!("{base}/invites"), json!({"role": "viewer"}))
+        .await;
+    let their_join = format!(
+        "/banshabali/join/{}",
+        theirs["token"].as_str().expect("token")
+    );
+    let members = owner.get(&base).await;
+    let cousin_id = members["members"]
+        .as_array()
+        .expect("members")
+        .iter()
+        .find(|m| m["name"] == "Cousin")
+        .expect("cousin")["id"]
+        .as_str()
+        .expect("id")
+        .to_owned();
+    let (status, _) = owner
+        .call(
+            Method::DELETE,
+            &format!("{base}/members/{cousin_id}"),
+            Value::Null,
+        )
+        .await;
+    assert!(status.is_success(), "taken out: {status}");
+    let (status, _) = cousin
+        .call(Method::POST, &join, json!({"my_name": "Cousin"}))
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "the link they came by is gone"
+    );
+    let (status, _) = nobody.call(Method::GET, &their_join, Value::Null).await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "the links they made are gone"
+    );
+    let (status, _) = cousin.call(Method::GET, &base, Value::Null).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "out of the tree");
+
     // The last owner cannot leave; deleting the account hands the tree on.
     let full = owner.get(&base).await;
     let mine = full["members"]

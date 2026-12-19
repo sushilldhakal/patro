@@ -1171,7 +1171,9 @@ impl Accounts {
         Ok(())
     }
 
-    /// Takes a member out (the owner), or leaves a tree.
+    /// Takes a member out (the owner), or leaves a tree. The links the member made are cancelled; a
+    /// member taken out also loses the link they came in by, so no old link brings them back (links
+    /// from before links were tracked are all cancelled then, since any of them could be theirs).
     ///
     /// # Errors
     ///
@@ -1190,11 +1192,22 @@ impl Accounts {
             return Err(not_allowed());
         }
         keep_an_owner(&tx, tree, member_id).await?;
-        tx.execute(
-            "DELETE FROM family_members WHERE id = $1 AND tree_id = $2",
-            &[&member_id, &tree],
-        )
-        .await?;
+        let gone = tx
+            .query_opt(
+                "DELETE FROM family_members WHERE id = $1 AND tree_id = $2 RETURNING user_id, invite_id",
+                &[&member_id, &tree],
+            )
+            .await?;
+        if let Some(gone) = gone {
+            let (gone_user, came_by): (String, Option<String>) = (gone.get(0), gone.get(1));
+            let removed = me.id != member_id;
+            tx.execute(
+                "DELETE FROM family_invites WHERE tree_id = $1 AND (created_by = $2
+                 OR ($3 AND (id = $4 OR ($4 IS NULL AND created_by IS NULL))))",
+                &[&tree, &gone_user, &removed, &came_by],
+            )
+            .await?;
+        }
         tx.commit().await?;
         Ok(())
     }
@@ -1244,8 +1257,8 @@ impl Accounts {
         let token = opaque_token();
         let expires: Timestamp = now() + (INVITE_DAYS * 24).hours();
         tx.execute(
-            "INSERT INTO family_invites (id, tree_id, token_hash, role, person_id, inviter_name, uses_left, expires_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+            "INSERT INTO family_invites (id, tree_id, token_hash, role, person_id, inviter_name, uses_left, expires_at, created_by)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
             &[
                 &new_id(),
                 &tree,
@@ -1255,6 +1268,7 @@ impl Accounts {
                 &me.name,
                 &INVITE_USES,
                 &sys(expires),
+                &user,
             ],
         )
         .await?;
@@ -1386,10 +1400,16 @@ impl Accounts {
         }
         let name = person_name(my_name)?;
         self.room_for_tree(&tx, user).await?;
+        let invite: String = row.get(0);
         join(&tx, &tree, user, Role::parse(row.get(2)), &name).await?;
         tx.execute(
+            "UPDATE family_members SET invite_id = $3 WHERE tree_id = $1 AND user_id = $2",
+            &[&tree, &user, &invite],
+        )
+        .await?;
+        tx.execute(
             "UPDATE family_invites SET uses_left = uses_left - 1 WHERE id = $1",
-            &[&row.get::<_, String>(0)],
+            &[&invite],
         )
         .await?;
         tx.commit().await?;

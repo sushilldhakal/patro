@@ -335,6 +335,9 @@ CREATE INDEX IF NOT EXISTS ix_family_invites_tree_id ON family_invites (tree_id)
 ALTER TABLE family_trees ADD COLUMN IF NOT EXISTS visibility VARCHAR(12) NOT NULL DEFAULT 'private';
 ALTER TABLE family_trees ADD COLUMN IF NOT EXISTS discoverable BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE family_members ADD COLUMN IF NOT EXISTS notices BOOLEAN NOT NULL DEFAULT TRUE;
+-- Who made each link and which link each member came in by: taking a member out cancels both.
+ALTER TABLE family_invites ADD COLUMN IF NOT EXISTS created_by VARCHAR(36);
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS invite_id VARCHAR(36);
 CREATE TABLE IF NOT EXISTS family_media (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
