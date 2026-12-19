@@ -429,14 +429,9 @@ fn year_sun_times_month(
             location.ensure_supported(day)?;
             let observer = location.observer();
             let event = |crossing| {
-                astronomy::engine::rise_set_on_day(
-                    astronomy::surya_siddhanta::Body::Sun,
-                    day,
-                    &observer,
-                    crossing,
-                )
-                .map(|m| timescale::JdInstant(m.to_jd()))
-                .ok_or(panchanga::daily::DailyError::NoSunrise(day))
+                astronomy::engine::day_rise_set(day, &observer, crossing)
+                    .map(|m| timescale::JdInstant(m.to_jd()))
+                    .ok_or(panchanga::daily::DailyError::NoSunrise(day))
             };
             let rise = event(astronomy::surya_siddhanta::Crossing::Rise)?;
             let set = event(astronomy::surya_siddhanta::Crossing::Set)?;

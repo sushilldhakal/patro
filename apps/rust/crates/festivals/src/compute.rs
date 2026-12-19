@@ -1,9 +1,9 @@
 //! The day a festival rule falls on in a Gregorian year (`festival_rules.py`).
 
-use astronomy::surya_siddhanta::{Body, Crossing};
+use astronomy::surya_siddhanta::Crossing;
 use astronomy::{
     System,
-    engine::{Observer, rise_set_on_day},
+    engine::{Observer, day_rise_set},
 };
 use calendar::{BsDate, bs_to_civil, find_sankranti_after_jd};
 use panchanga::{
@@ -129,7 +129,7 @@ fn ayana(rule: &Map<String, Value>, gregorian_year: i32, observer: &Observer) ->
         jd -= signed_diff(tropical_sun_longitude(observer.system, jd) - target) / sun_deg_per_day;
     }
     let day = observer.zone.local_day(Moment::from_jd(jd));
-    match rise_set_on_day(Body::Sun, day, observer, Crossing::Rise)? {
+    match day_rise_set(day, observer, Crossing::Rise)? {
         Moment::Utc(sunrise) if sunrise.to_jd() >= jd => Some(day),
         _ => Some(day.add_days(1)),
     }

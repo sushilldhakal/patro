@@ -95,6 +95,29 @@ fn local_midnight_jd(day: CivilDay, zone: &Zone) -> f64 {
     }
 }
 
+/// The latitude a polar location's panchanga day is reckoned at: the nearest at which the Sun rises
+/// and sets every day of the year (refraction keeps it up all day from ~65.7°).
+pub const POLAR_DAY_LATITUDE: f64 = 65.0;
+
+/// The Sun's rise or set that begins and ends a panchanga day. Beyond the polar circles, on a day the
+/// Sun does not cross, the day is reckoned at the same longitude and clock at ±[`POLAR_DAY_LATITUDE`]:
+/// a calendar day must still begin, and the classical texts give no rule for such days (Surya
+/// Siddhanta 12 only describes the six-month day at Meru). Shown sunrise/sunset there are that
+/// latitude's, not the place's.
+#[must_use]
+pub fn day_rise_set(day: CivilDay, observer: &Observer, crossing: Crossing) -> Option<Moment> {
+    rise_set_on_day(Body::Sun, day, observer, crossing).or_else(|| {
+        if observer.latitude.abs() <= POLAR_DAY_LATITUDE {
+            return None;
+        }
+        let reckoned = Observer {
+            latitude: POLAR_DAY_LATITUDE.copysign(observer.latitude),
+            ..observer.clone()
+        };
+        rise_set_on_day(Body::Sun, day, &reckoned, crossing)
+    })
+}
+
 /// Whether coordinates fall in Nepal's bounding box (`timescale.is_nepal_observer`).
 #[must_use]
 pub fn is_nepal_observer(latitude: f64, longitude: f64) -> bool {
@@ -191,7 +214,7 @@ pub fn sunset(jd_ut: f64, observer: &Observer) -> Option<Moment> {
 
 #[cfg(test)]
 mod polar_tests {
-    use super::{Observer, rise_set_on_day};
+    use super::{Observer, POLAR_DAY_LATITUDE, day_rise_set, rise_set_on_day};
     use crate::{
         System,
         surya_siddhanta::{Body, Crossing},
@@ -205,6 +228,26 @@ mod polar_tests {
             longitude,
             zone: Zone::get(zone).expect("zone"),
         }
+    }
+
+    #[test]
+    fn a_polar_day_is_reckoned_at_the_nearest_latitude_with_a_sunrise() {
+        let svalbard = at(78.22, 15.65, "Arctic/Longyearbyen");
+        let reckoned = at(POLAR_DAY_LATITUDE, 15.65, "Arctic/Longyearbyen");
+        for day in [CivilDay::new(2026, 6, 15), CivilDay::new(2026, 12, 30)] {
+            assert!(rise_set_on_day(Body::Sun, day, &svalbard, Crossing::Rise).is_none());
+            for crossing in [Crossing::Rise, Crossing::Set] {
+                let polar = day_rise_set(day, &svalbard, crossing).expect("a day boundary");
+                let at_65 = rise_set_on_day(Body::Sun, day, &reckoned, crossing).expect("65°");
+                assert!((polar.to_jd() - at_65.to_jd()).abs() < 1e-9);
+            }
+        }
+        // Where the Sun does cross, nothing changes; below the polar latitude a miss stays a miss.
+        let day = CivilDay::new(2026, 3, 20);
+        assert_eq!(
+            day_rise_set(day, &svalbard, Crossing::Rise).map(|m| m.to_jd()),
+            rise_set_on_day(Body::Sun, day, &svalbard, Crossing::Rise).map(|m| m.to_jd())
+        );
     }
 
     #[test]

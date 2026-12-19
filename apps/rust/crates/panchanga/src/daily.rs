@@ -10,8 +10,8 @@
 use astronomy::{
     System,
     engine::{
-        Observer, moon_longitude, moon_phase_angle_and_fraction_from, rise_set_after,
-        rise_set_on_day, sun_moon_longitudes,
+        Observer, day_rise_set, moon_longitude, moon_phase_angle_and_fraction_from, rise_set_after,
+        sun_moon_longitudes,
     },
     surya_siddhanta::{Body, Crossing},
 };
@@ -799,10 +799,7 @@ pub struct SunTimes {
 /// [`DailyError`] when the Sun does not rise (polar night) or the day is before 1582.
 pub fn sunrise_on(day: CivilDay, location: &Location) -> Result<UtcInstant, DailyError> {
     location.ensure_supported(day)?;
-    utc(
-        rise_set_on_day(Body::Sun, day, &location.observer(), Crossing::Rise),
-        day,
-    )
+    utc(day_rise_set(day, &location.observer(), Crossing::Rise), day)
 }
 
 /// An instant kind a sunrise can be read as: a `datetime` ([`UtcInstant`], days from
@@ -827,7 +824,7 @@ impl SunriseInstant for UtcInstant {
 impl SunriseInstant for JdInstant {
     fn sunrise_on(day: CivilDay, location: &Location) -> Result<Self, DailyError> {
         location.ensure_supported(day)?;
-        rise_set_on_day(Body::Sun, day, &location.observer(), Crossing::Rise)
+        day_rise_set(day, &location.observer(), Crossing::Rise)
             .map(|m| Self(m.to_jd()))
             .ok_or(DailyError::NoSunrise(day))
     }
@@ -841,19 +838,10 @@ impl SunriseInstant for JdInstant {
 pub fn sun_times(day: CivilDay, location: &Location) -> Result<SunTimes, DailyError> {
     location.ensure_supported(day)?;
     let observer = location.observer();
-    let sunrise = utc(
-        rise_set_on_day(Body::Sun, day, &observer, Crossing::Rise),
-        day,
-    )?;
-    let sunset = utc(
-        rise_set_on_day(Body::Sun, day, &observer, Crossing::Set),
-        day,
-    )?;
+    let sunrise = utc(day_rise_set(day, &observer, Crossing::Rise), day)?;
+    let sunset = utc(day_rise_set(day, &observer, Crossing::Set), day)?;
     let next_day = day.add_days(1);
-    let next_sunrise = utc(
-        rise_set_on_day(Body::Sun, next_day, &observer, Crossing::Rise),
-        next_day,
-    )?;
+    let next_sunrise = utc(day_rise_set(next_day, &observer, Crossing::Rise), next_day)?;
     Ok(SunTimes {
         sunrise,
         sunset,
@@ -885,7 +873,7 @@ fn day_times_as<I: PyInstant>(
 ) -> Result<DayTimes<I>, DailyError> {
     location.ensure_supported(day)?;
     let observer = location.observer();
-    let event = |d: CivilDay, crossing| match rise_set_on_day(Body::Sun, d, &observer, crossing) {
+    let event = |d: CivilDay, crossing| match day_rise_set(d, &observer, crossing) {
         Some(m) => convert(m).ok_or(DailyError::BeforeGregorian(d)),
         None => Err(DailyError::NoSunrise(d)),
     };
