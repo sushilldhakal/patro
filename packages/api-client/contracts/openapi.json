@@ -3158,6 +3158,7 @@
    "name": "Surya Panchanga",
    "url": "https://github.com/sushilldhakal/patro"
   },
+  "description": "Public calendar, panchanga, festival, graha, kundali and vastu routes. Signed-in account and family-tree (banshabali) routes, admin routes, live feeds (weather, news, NEPSE) and engine data files are served too but not described here.",
   "license": {
    "name": "MIT"
   },
@@ -4315,6 +4316,26 @@
     "tags": [
      "profiles"
     ]
+   }
+  },
+  "/profiles/sky-favourites": {
+   "get": {
+    "operationId": "get_sky_favourites",
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     }
+    },
+    "summary": "The signed-in user's starred sky objects"
+   },
+   "put": {
+    "operationId": "put_sky_favourites",
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Replace the signed-in user's starred sky objects"
    }
   },
   "/profiles/{profile_id}": {
@@ -16468,26 +16489,6 @@
     "tags": [
      "documents"
     ]
-   }
-  },
-  "/profiles/sky-favourites": {
-   "get": {
-    "summary": "The signed-in user's starred sky objects",
-    "operationId": "get_sky_favourites",
-    "responses": {
-     "200": {
-      "description": "Successful Response"
-     }
-    }
-   },
-   "put": {
-    "summary": "Replace the signed-in user's starred sky objects",
-    "operationId": "put_sky_favourites",
-    "responses": {
-     "200": {
-      "description": "Successful Response"
-     }
-    }
    }
   }
  }
