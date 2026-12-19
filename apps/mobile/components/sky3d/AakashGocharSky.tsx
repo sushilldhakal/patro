@@ -11,6 +11,7 @@
 import { useContentWidth } from "@/lib/responsive";
 import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from "react";
 import {
+  Linking,
   Modal,
   PanResponder,
   Pressable,
@@ -314,6 +315,14 @@ export function AakashGocharSky({
   const deviceOrientation = useDeviceOrientation(sensorMode || gyroPrompt);
   const gyroPromptTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(gyroPromptTimer.current), []);
+  /** Why the phone is not steering the sky, for a few seconds: no tilt reading, or the camera refused. */
+  const [sensorNotice, setSensorNotice] = useState<"no_sensor" | "camera_denied" | null>(null);
+  useEffect(() => {
+    if (!sensorNotice) return;
+    const id = setTimeout(() => setSensorNotice(null), 6000);
+    return () => clearTimeout(id);
+  }, [sensorNotice]);
+  const orientationLatest = deviceOrientation.latest;
 
   const onCompassHeadingChange = useCallback((heading: number) => {
     setCompassHeading(heading);
@@ -339,6 +348,7 @@ export function AakashGocharSky({
       they've had the window to do it. */
   const requestGyro = useCallback(() => {
     setMode("horizon");
+    setSensorNotice(null);
     setGyroPrompt(true);
     clearTimeout(gyroPromptTimer.current);
     /* A backstop, not the trigger. The handover below waits for the phone to
@@ -347,9 +357,11 @@ export function AakashGocharSky({
        cannot sit on screen for ever with nothing to end it. */
     gyroPromptTimer.current = setTimeout(() => {
       setGyroPrompt(false);
-      setGyroMode(true);
+      // No tilt reading at all: say so, rather than a sky in sensor mode that ignores the phone.
+      if (orientationLatest.current.pitchDeg == null) setSensorNotice("no_sensor");
+      else setGyroMode(true);
     }, 8000);
-  }, []);
+  }, [orientationLatest]);
 
   /**
    * The handover: the prompt stays up until the phone is raised into a posture
@@ -391,6 +403,7 @@ export function AakashGocharSky({
       // Denied, or no back camera to ask for — the dial stays a gyro-only
       // compass rather than opening onto a black rectangle.
       if (granted) setArMode(true);
+      else setSensorNotice("camera_denied");
     })();
   }, [cameraPermission, requestCameraPermission]);
 
@@ -1936,6 +1949,35 @@ export function AakashGocharSky({
               >
                 {t("ui.sky3d.point_your_device_up")}
               </Text>
+            </View>
+          </View>
+        ) : null}
+
+        {/* Why the phone is not steering the sky: no tilt reading, a refused camera, or a refused
+            compass (tilt still works then; turning with the phone needs location). */}
+        {sensorNotice || (sensorMode && deviceOrientation.compassDenied) ? (
+          <View
+            pointerEvents="box-none"
+            className="absolute items-center px-6"
+            style={{ bottom: fovBadgeBottom + 34, left: 0, right: 0, zIndex: 41 }}
+          >
+            <View className="flex-row flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-white/15 bg-black/70 px-4 py-2">
+              <Text className="text-center text-sm font-bold text-white" style={nepaliTextStyle(13)}>
+                {t(
+                  sensorNotice === "no_sensor"
+                    ? "ui.sky3d.tilt_sensor_did_not_respond"
+                    : sensorNotice === "camera_denied"
+                      ? "ui.sky3d.camera_needs_permission"
+                      : "ui.sky3d.compass_needs_location",
+                )}
+              </Text>
+              {sensorNotice !== "no_sensor" ? (
+                <Pressable onPress={() => void Linking.openSettings()} accessibilityRole="link" hitSlop={12}>
+                  <Text className="text-sm font-extrabold underline" style={[nepaliTextStyle(13), { color: illustration.amber61 }]}>
+                    {t("ui.reminders.open_settings")}
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
           </View>
         ) : null}

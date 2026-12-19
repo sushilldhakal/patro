@@ -44,6 +44,14 @@ interface Props {
   loadingLabel?: string;
 }
 
+const silentShlokas = new WeakMap<Shloka, Shloka>();
+/** The verse without its recording (no play button), the same object every render so the row's memo holds. */
+function withoutAudio(shloka: Shloka): Shloka {
+  let silent = silentShlokas.get(shloka);
+  if (!silent) silentShlokas.set(shloka, (silent = { ...shloka, audio_url: null }));
+  return silent;
+}
+
 /**
  * Virtualised verse list with the shared transport bar. The active verse is
  * scrolled to centre as playback advances.
@@ -132,13 +140,16 @@ export function DocumentReader({
     if (i >= 0) listRef.current?.scrollToIndex({ index: i, viewPosition: 0, animated: true });
   }, [scrollToKey, rows]);
 
-  const onPlay = useCallback(
-    (shloka: Shloka) => {
-      if (shloka.audio_url) audio.toggleVerse(shloka.id);
-      else audio.playFullAt(shloka.id);
-    },
-    [audio],
-  );
+  // The audio object changes on every playback tick (10×/s): a stable onPlay keeps ShlokaCard's
+  // memo working, so only the playing verse re-renders.
+  const audioRef = useRef(audio);
+  useEffect(() => {
+    audioRef.current = audio;
+  });
+  const onPlay = useCallback((shloka: Shloka) => {
+    if (shloka.audio_url) audioRef.current.toggleVerse(shloka.id);
+    else audioRef.current.playFullAt(shloka.id);
+  }, []);
 
   const renderItem = useCallback(
     ({ item }: { item: ReaderRow }) => {
@@ -198,7 +209,7 @@ export function DocumentReader({
       return (
         <ShlokaCard
           // A play button only once the verse's recording is confirmed in storage.
-          shloka={audio.verifiedIds.has(shloka.id) ? shloka : { ...shloka, audio_url: null }}
+          shloka={audio.verifiedIds.has(shloka.id) ? shloka : withoutAudio(shloka)}
           isActive={isActive}
           isPlaying={isActive && audio.activePlaying}
           progress={isActive ? audio.activeProgress : 0}
