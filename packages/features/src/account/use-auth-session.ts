@@ -161,10 +161,15 @@ export function useAuthSession<TUser extends { id: string }>(platform: AuthSessi
     platformRef.current.onSignedOut?.();
     try {
       await platformRef.current.deleteAccount();
-    } finally {
+    } catch (err) {
+      // 403: the server wants a fresh sign-in first. Nothing was deleted; the caller signs out.
+      if ((err as { status?: unknown } | null)?.status === 403) throw err;
       applyUser(null);
       await platformRef.current.afterDelete?.();
+      throw err;
     }
+    applyUser(null);
+    await platformRef.current.afterDelete?.();
   }, [applyUser]);
 
   return useMemo(

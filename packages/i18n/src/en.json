@@ -5232,7 +5232,8 @@
     "sign_out": "Sign out",
     "delete_account": "Delete account",
     "delete_account_confirm": "Your account and all kundali profiles will be permanently deleted. This cannot be undone.",
-    "delete_account_error": "Could not delete the account."
+    "delete_account_error": "Could not delete the account.",
+    "delete_account_reauth": "For your safety, sign in again, then delete your account within 10 minutes."
   },
   "legal": {
     "privacy_title": "Privacy Policy",

@@ -160,8 +160,9 @@ export default function MyProfileScreen() {
                 text: copy.delete,
                 style: "destructive",
                 onPress: async () => {
-                  if (await page.deleteAccount()) router.replace("/");
-                  else Alert.alert(copy.deleteAccountError);
+                  const failed = await page.deleteAccount();
+                  if (failed === null) router.replace("/");
+                  else Alert.alert(failed);
                 },
               },
             ])

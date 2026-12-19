@@ -73,6 +73,13 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
 CREATE INDEX IF NOT EXISTS ix_refresh_tokens_user_id ON refresh_tokens (user_id);
 CREATE UNIQUE INDEX IF NOT EXISTS ix_refresh_tokens_token_hash ON refresh_tokens (token_hash);
 ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS replaced_by_id VARCHAR(36);
+-- One sign-in = one family across rotations; access tokens carry it, and signing out ends it.
+ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS family_id VARCHAR(36);
+ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS auth_time TIMESTAMP WITH TIME ZONE;
+ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS signed_out_at TIMESTAMP WITH TIME ZONE;
+CREATE INDEX IF NOT EXISTS ix_refresh_tokens_family_id ON refresh_tokens (family_id);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS facebook_user_id VARCHAR(64);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_users_facebook_user_id ON users (facebook_user_id);
 
 CREATE TABLE IF NOT EXISTS email_tokens (
     id VARCHAR(36) NOT NULL PRIMARY KEY,

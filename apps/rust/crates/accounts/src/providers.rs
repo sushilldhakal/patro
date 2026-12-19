@@ -217,12 +217,13 @@ impl Accounts {
         body.ok_or_else(|| provider("Could not reach Facebook"))
     }
 
-    /// `verify_facebook_access_token`: the shared email.
+    /// `verify_facebook_access_token`: the Facebook user id and the email shared with the app.
+    /// Facebook does not say whether that email was verified, so it never vouches for one.
     ///
     /// # Errors
     ///
     /// Not configured (503) or an untrusted token (401).
-    pub async fn verify_facebook(&self, token: &str) -> Result<String, AccountError> {
+    pub async fn verify_facebook(&self, token: &str) -> Result<(String, String), AccountError> {
         let Some((app_id, secret)) = self.config.facebook.clone() else {
             return Err(provider("Facebook sign-in is not configured"));
         };
@@ -251,8 +252,14 @@ impl Accounts {
                 &[("fields", "id,name,email"), ("access_token", token)],
             )
             .await?;
+        let id = match profile.get("id") {
+            Some(Value::String(s)) if !s.is_empty() => s.clone(),
+            _ => return Err(provider("Invalid or expired Facebook token")),
+        };
         match profile.get("email") {
-            Some(v) if truthy(v) => Ok(v.as_str().map_or_else(|| v.to_string(), str::to_owned)),
+            Some(v) if truthy(v) => {
+                Ok((id, v.as_str().map_or_else(|| v.to_string(), str::to_owned)))
+            }
             _ => Err(provider(
                 "Facebook account did not share an email. Grant email permission or use another sign-in method.",
             )),

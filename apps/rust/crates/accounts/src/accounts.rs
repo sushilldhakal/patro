@@ -110,18 +110,30 @@ struct Session {
     expires_at: Timestamp,
     revoked_at: Option<Timestamp>,
     replaced_by_id: Option<String>,
+    /// The sign-in it belongs to (rows from before families: its own id).
+    family_id: String,
+    /// When the credential was presented (rows from before: unknown, so never "recent").
+    auth_time: Timestamp,
 }
 
 impl Session {
-    const COLUMNS: &'static str = "id, user_id, expires_at, revoked_at, replaced_by_id";
+    const COLUMNS: &'static str =
+        "id, user_id, expires_at, revoked_at, replaced_by_id, family_id, auth_time";
 
     fn from_row(row: &Row) -> Self {
+        let id: String = row.get(0);
         Self {
-            id: row.get(0),
             user_id: row.get(1),
             expires_at: ts(row.get(2)),
             revoked_at: row.get::<_, Option<std::time::SystemTime>>(3).map(ts),
             replaced_by_id: row.get(4),
+            family_id: row
+                .get::<_, Option<String>>(5)
+                .unwrap_or_else(|| id.clone()),
+            auth_time: row
+                .get::<_, Option<std::time::SystemTime>>(6)
+                .map_or(Timestamp::UNIX_EPOCH, ts),
+            id,
         }
     }
 
@@ -283,27 +295,31 @@ impl Accounts {
         Ok(())
     }
 
-    /// An access JWT and a persisted refresh token, linked from the one it replaces.
+    /// An access JWT and a persisted refresh token, linked from the one it replaces. A rotation keeps
+    /// the sign-in's family and the time its credential was presented; a new sign-in starts both.
     async fn start_session(
         &self,
         user: &User,
-        rotated_from: Option<&str>,
+        rotated_from: Option<&Session>,
     ) -> Result<IssuedTokens, AccountError> {
         let raw = opaque_token();
         let at = now();
         let expires = at + SignedDuration::from_hours(24 * self.config.refresh_ttl_days);
         let id = new_id();
+        let family = rotated_from.map_or_else(|| id.clone(), |s| s.family_id.clone());
+        let auth_time = rotated_from.map_or(at, |s| s.auth_time);
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         tx.execute(
-            "INSERT INTO refresh_tokens (id, user_id, token_hash, expires_at) VALUES ($1, $2, $3, $4)",
-            &[&id, &user.id, &hash_token(&raw), &sys(expires)],
+            "INSERT INTO refresh_tokens (id, user_id, token_hash, expires_at, family_id, auth_time) \
+             VALUES ($1, $2, $3, $4, $5, $6)",
+            &[&id, &user.id, &hash_token(&raw), &sys(expires), &family, &sys(auth_time)],
         )
         .await?;
         if let Some(old) = rotated_from {
             tx.execute(
                 "UPDATE refresh_tokens SET replaced_by_id = $2 WHERE id = $1",
-                &[&old, &id],
+                &[&old.id, &id],
             )
             .await?;
         }
@@ -315,6 +331,8 @@ impl Accounts {
                 &user.email,
                 at.as_second(),
                 self.config.access_ttl_minutes,
+                &family,
+                auth_time.as_second(),
             ),
             refresh_token: raw,
             expires_in: self.config.access_ttl_minutes * 60,
@@ -405,6 +423,53 @@ impl Accounts {
                 }
                 user
             }
+        };
+        let user = require_active(user)?;
+        self.start_session(&user, None).await
+    }
+
+    /// Facebook: the Facebook user id is the identity. Facebook does not vouch for the email, so it
+    /// never claims or links an account that already has it: that one is signed into with its own
+    /// password or Google. A new email gets a new, unverified account linked to the Facebook id.
+    ///
+    /// # Errors
+    ///
+    /// The email belongs to another account (409), a disabled account, or the database failed.
+    pub async fn sign_in_facebook(
+        &self,
+        facebook_id: &str,
+        email: &str,
+    ) -> Result<IssuedTokens, AccountError> {
+        let email = email.to_lowercase();
+        let c = self.client().await?;
+        let linked = c
+            .query_opt(
+                &format!(
+                    "SELECT {} FROM users WHERE facebook_user_id = $1",
+                    User::COLUMNS
+                ),
+                &[&facebook_id],
+            )
+            .await?;
+        drop(c);
+        let user = if let Some(row) = linked {
+            User::from_row(&row)
+        } else if self.by_email(&email).await?.is_some() {
+            return Err(AccountError::Conflict(
+                "This email already has a Vedic Patro account. Sign in with your email and password, or with Google."
+                    .to_owned(),
+            ));
+        } else {
+            let user = self
+                .add_account(&email, &hashed(&opaque_token()).await, Verified::No, None)
+                .await?;
+            let c = self.client().await?;
+            c.execute(
+                "UPDATE users SET facebook_user_id = $2 WHERE id = $1",
+                &[&user.id, &facebook_id],
+            )
+            .await?;
+            user
         };
         let user = require_active(user)?;
         self.start_session(&user, None).await
@@ -537,10 +602,11 @@ impl Accounts {
         let Some(user) = user.filter(|u| u.is_active) else {
             return Err(AccountError::InvalidSession("User not found".to_owned()));
         };
-        self.start_session(&user, Some(&stored.id)).await
+        self.start_session(&user, Some(&stored)).await
     }
 
-    /// Revokes a live refresh token; an unknown one is not an error.
+    /// Ends the sign-in a refresh token belongs to: the token is revoked and every access token of
+    /// that sign-in stops working at once. An unknown token is not an error.
     ///
     /// # Errors
     ///
@@ -548,7 +614,8 @@ impl Accounts {
     pub async fn sign_out(&self, raw: &str) -> Result<(), AccountError> {
         let c = self.client().await?;
         c.execute(
-            "UPDATE refresh_tokens SET revoked_at = $2 WHERE token_hash = $1 AND revoked_at IS NULL",
+            "UPDATE refresh_tokens SET revoked_at = COALESCE(revoked_at, $2), signed_out_at = $2 \
+             WHERE token_hash = $1 AND signed_out_at IS NULL",
             &[&hash_token(raw), &sys(now())],
         )
         .await?;
@@ -679,23 +746,54 @@ impl Accounts {
     /// `Err(None)`: an invalid token (401 `Invalid or expired token`);
     /// `Err(Some(..))`: no such active user (401 `User not found`) or a database failure.
     pub async fn current_user(&self, token: &str) -> Result<User, Option<AccountError>> {
-        let (subject, issued) = crate::credentials::access_claims(
+        self.current_session(token).await.map(|(user, _)| user)
+    }
+
+    /// [`Self::current_user`] and what the token says (its sign-in and when the credential was presented).
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::current_user`]; a token of a signed-out sign-in is invalid.
+    pub async fn current_session(
+        &self,
+        token: &str,
+    ) -> Result<(User, crate::credentials::AccessToken), Option<AccountError>> {
+        let claims = crate::credentials::access_claims(
             &self.config.jwt_secret,
             token,
             Timestamp::now().as_second(),
         )
         .ok_or(None)?;
+        if let Some(sid) = &claims.sid {
+            match self.signed_out(sid).await {
+                Ok(false) => {}
+                Ok(true) => return Err(None),
+                Err(e) => return Err(Some(e)),
+            }
+        }
         let current = |user: &User| {
             user.sessions_valid_after
-                .is_none_or(|after| issued.is_some_and(|iat| iat >= after.as_second()))
+                .is_none_or(|after| claims.iat.is_some_and(|iat| iat >= after.as_second()))
         };
-        match self.user(&subject).await {
-            Ok(Some(user)) if user.is_active && current(&user) => Ok(user),
+        match self.user(&claims.sub).await {
+            Ok(Some(user)) if user.is_active && current(&user) => Ok((user, claims)),
             Ok(_) => Err(Some(AccountError::InvalidSession(
                 "User not found".to_owned(),
             ))),
             Err(e) => Err(Some(e)),
         }
+    }
+
+    /// Whether the sign-in `family` was ended by signing out.
+    async fn signed_out(&self, family: &str) -> Result<bool, AccountError> {
+        let c = self.client().await?;
+        let row = c
+            .query_opt(
+                "SELECT 1 FROM refresh_tokens WHERE family_id = $1 AND signed_out_at IS NOT NULL LIMIT 1",
+                &[&family],
+            )
+            .await?;
+        Ok(row.is_some())
     }
 
     /// The user id of a valid access token (no database read).

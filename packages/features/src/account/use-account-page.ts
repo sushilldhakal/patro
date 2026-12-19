@@ -37,6 +37,7 @@ export function useAccountPage({
     loading: boolean;
     refreshUser: () => Promise<unknown>;
     deleteAccount: () => Promise<unknown>;
+    logout: () => Promise<unknown>;
   };
   /** Platform follow-up after a profile is removed (the app re-syncs its notifications). */
   onProfileDeleted?: () => void;
@@ -129,13 +130,18 @@ export function useAccountPage({
       label:
         resent === true ? t("account_page.resent") : resent === "failed" ? t("account_page.resend_failed") : t("account_page.resend"),
     },
-    /** Delete the account; ask first (`copy.deleteAccountConfirm`). False when it failed (show `copy.deleteAccountError`). */
-    deleteAccount: async () => {
+    /**
+     * Delete the account; ask first (`copy.deleteAccountConfirm`). Null when deleted, else the message to show.
+     * The server deletes only within minutes of a sign-in: then the reader is signed out to sign in again.
+     */
+    deleteAccount: async (): Promise<string | null> => {
       try {
         await auth.deleteAccount();
-        return true;
-      } catch {
-        return false;
+        return null;
+      } catch (err) {
+        if ((err as { status?: unknown } | null)?.status !== 403) return t("account_page.delete_account_error");
+        await auth.logout().catch(() => undefined);
+        return t("account_page.delete_account_reauth");
       }
     },
     copy: {

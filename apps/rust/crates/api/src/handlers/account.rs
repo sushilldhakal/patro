@@ -77,16 +77,27 @@ pub(crate) fn bearer(headers: &HeaderMap) -> Option<String> {
     Some(param.to_owned())
 }
 
+/// How recent a sign-in must be to delete the account.
+const DELETE_REAUTH_SECONDS: i64 = 10 * 60;
+
 /// `get_current_user`.
 pub(crate) async fn current_user(acc: &Accounts, headers: &HeaderMap) -> Result<User, Response> {
+    current_session(acc, headers).await.map(|(user, _)| user)
+}
+
+/// [`current_user`] and the token's claims.
+pub(crate) async fn current_session(
+    acc: &Accounts,
+    headers: &HeaderMap,
+) -> Result<(User, accounts::credentials::AccessToken), Response> {
     let Some(token) = bearer(headers) else {
         return Err(with_bearer_challenge(detail(
             StatusCode::UNAUTHORIZED,
             "Not authenticated",
         )));
     };
-    match acc.current_user(&token).await {
-        Ok(user) => Ok(user),
+    match acc.current_session(&token).await {
+        Ok(found) => Ok(found),
         Err(None) => Err(with_bearer_challenge(detail(
             StatusCode::UNAUTHORIZED,
             "Invalid or expired token",
@@ -369,12 +380,12 @@ pub async fn facebook(
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, FACEBOOK)?;
         check("social", &headers, 60, None, TEN_MINUTES)?;
-        let email = acc
+        let (facebook_id, email) = acc
             .verify_facebook(&text(&b, "access_token"))
             .await
             .map_err(|e| error(&e))?;
         let tokens = acc
-            .sign_in_verified_email(&email)
+            .sign_in_facebook(&facebook_id, &email)
             .await
             .map_err(|e| error(&e))?;
         Ok(json_status(
@@ -498,7 +509,18 @@ pub async fn delete_me(
     let started = Instant::now();
     let run = async {
         let acc = layer(&state)?;
-        let user = current_user(acc, &headers).await?;
+        let (user, claims) = current_session(acc, &headers).await?;
+        // A phone left unlocked must not be enough to erase an account: the credential has to have
+        // been presented (a sign-in, not a token refresh) in the last few minutes.
+        let fresh = claims
+            .auth_time
+            .is_some_and(|t| t >= jiff::Timestamp::now().as_second() - DELETE_REAUTH_SECONDS);
+        if !fresh {
+            return Err(detail(
+                StatusCode::FORBIDDEN,
+                "For your safety, sign out and sign in again, then delete your account within 10 minutes.",
+            ));
+        }
         acc.delete_account(&user).await.map_err(|e| error(&e))?;
         Ok(json_status(
             StatusCode::OK,
