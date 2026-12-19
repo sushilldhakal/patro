@@ -8,6 +8,7 @@
  */
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { QueryClient } from "@tanstack/react-query";
+import { flushDeviceData } from "./device-data";
 
 /** Query roots that hold one account's data (events and the private calendar feed, profiles, family trees, admin). */
 const ACCOUNT_QUERY_ROOTS = new Set([
@@ -150,6 +151,8 @@ export function useAuthSession<TUser extends { id: string }>(platform: AuthSessi
   );
 
   const logout = useCallback(async () => {
+    // Changes still waiting go up with this account's tokens first: sign-out drops every device copy.
+    await flushDeviceData();
     authEpoch.current += 1;
     platformRef.current.onSignedOut?.();
     applyUser(null);

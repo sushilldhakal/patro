@@ -127,3 +127,21 @@ test("two moves at once send each event once", async () => {
   assert.equal(a + b, 2, "both callers share the one run");
   assert.equal(posted.length, 1);
 });
+
+test("a switch to another account mid-upload stops the move: the rest never reach the new account", async () => {
+  const jwt = (sub: string) => `h.${btoa(JSON.stringify({ sub }))}.s`;
+  await createEvent({ ...EVENT, title: "one" });
+  await createEvent({ ...EVENT, title: "two" });
+  tokens.set({ access_token: jwt("A"), refresh_token: "r", token_type: "bearer" } as TokenPair);
+  const send = globalThis.fetch;
+  const to: string[] = [];
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    to.push(((init?.headers as Record<string, string>) ?? {}).Authorization ?? "");
+    const res = await send(url, init);
+    tokens.access = jwt("B"); // B's tokens arrive right after the first event went up
+    return res;
+  }) as typeof fetch;
+  assert.equal(await uploadGuestEvents(), 1);
+  assert.deepEqual(to, [`Bearer ${jwt("A")}`], "nothing is sent with B's token");
+  assert.deepEqual(saved!.map((e) => e.title), ["two"]);
+});

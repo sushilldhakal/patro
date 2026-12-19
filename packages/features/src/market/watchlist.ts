@@ -30,7 +30,7 @@ export function createWatchlist(platform: WatchlistPlatform) {
   let account: string | null = null;
   /** The account's list has come down: only then may this device's list replace it. */
   let accountLoaded = false;
-  /** The last write to the account failed: signing out keeps the device copy instead of losing it. */
+  /** The last write to the account failed: the next change, sign-in or sign-out sends it again. */
   let saveFailed = false;
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
   const listeners = new Set<() => void>();
@@ -48,17 +48,19 @@ export function createWatchlist(platform: WatchlistPlatform) {
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = null;
   };
+  // Bound to the account it was made in: after a switch it is refused, never sent with the new tokens.
+  const put = (owner: string) =>
+    authFetch("/watchlist", { method: "PUT", body: JSON.stringify({ items: ids }), account: owner }).then(
+      () => void (saveFailed = false),
+      () => void (saveFailed = true),
+    );
   const saveToAccount = () => {
     if (account === null || !accountLoaded) return;
     cancelSave();
     const owner = account;
     saveTimer = setTimeout(() => {
       saveTimer = null;
-      // A failed write keeps the device copy; the next change or sign-in sends it again.
-      void authFetch("/watchlist", { method: "PUT", body: JSON.stringify({ items: ids }), account: owner }).then(
-        () => void (saveFailed = false),
-        () => void (saveFailed = true),
-      );
+      void put(owner);
     }, SAVE_DELAY_MS);
   };
   // Which account the device copy belongs to is settled centrally (account/device-data.ts).
@@ -70,7 +72,11 @@ export function createWatchlist(platform: WatchlistPlatform) {
       saveFailed = false;
       set([]);
     },
-    unsaved: () => saveFailed || saveTimer !== null,
+    flush: async () => {
+      if (account === null || !accountLoaded || !(saveFailed || saveTimer)) return;
+      cancelSave();
+      await put(account);
+    },
   });
   // A copy read before it was dropped (another account's) never comes back.
   const restored = Promise.resolve(platform.read()).then((saved) => {
@@ -95,10 +101,8 @@ export function createWatchlist(platform: WatchlistPlatform) {
     useWatchlistSync(next: string | null) {
       useEffect(() => {
         // A save still waiting belongs to the account it was made in; never send it with another's tokens.
-        if (saveTimer) {
-          cancelSave();
-          if (account !== null) saveFailed = true;
-        }
+        cancelSave();
+        saveFailed = false;
         account = next;
         // Until this account's list arrives nothing is written back, or this device's list would replace it.
         accountLoaded = false;

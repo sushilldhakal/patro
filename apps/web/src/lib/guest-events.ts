@@ -2,7 +2,7 @@
  * A signed-out visitor's events are kept in this browser (same shape as the account's), and moved to
  * the account once they sign in — see `configureGuestEvents` in the shared client.
  */
-import { configureGuestEvents, type CalendarEvent } from "@vedic-patro/api-client";
+import { configureGuestEvents, uploadGuestEvents, type CalendarEvent } from "@vedic-patro/api-client";
 import { deviceDataSettled, registerDeviceList } from "@vedic-patro/features/account";
 
 const KEY = "vp:guest-events";
@@ -16,8 +16,8 @@ function read(): CalendarEvent[] | null {
   }
 }
 
-// Events left here when an account signs out never moved to it: they wait for that account, and
-// another account that signs in first drops them instead of taking them (features/account/device-data.ts).
+// Events still here at sign-out are sent to the account first, then dropped; another account that
+// signs in drops a previous account's instead of taking them (features/account/device-data.ts).
 registerDeviceList({
   clear: () => {
     try {
@@ -26,7 +26,7 @@ registerDeviceList({
       /* blocked storage: nothing kept to drop */
     }
   },
-  unsaved: () => (read() ?? []).length > 0,
+  flush: uploadGuestEvents,
 });
 
 configureGuestEvents({
@@ -39,4 +39,4 @@ configureGuestEvents({
   },
 });
 
-export { uploadGuestEvents } from "@vedic-patro/api-client";
+export { uploadGuestEvents };

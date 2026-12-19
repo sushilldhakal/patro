@@ -13,7 +13,7 @@ const SAVE_DELAY_MS = 800;
 let account: string | null = null;
 /** The account's list has come down: only then may this device's list replace it. */
 let accountLoaded = false;
-/** The last write to the account failed: signing out keeps the device copy instead of losing it. */
+/** The last write to the account failed: the next change, sign-in or sign-out sends it again. */
 let saveFailed = false;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
@@ -24,17 +24,20 @@ function cancelSave() {
   saveTimer = null;
 }
 
+// Bound to the account it was made in: after a switch it is refused, never sent with the new tokens.
+const put = (raw: string, owner: string) =>
+  authFetch("/places", { method: "PUT", body: raw, account: owner }).then(
+    () => void (saveFailed = false),
+    () => void (saveFailed = true),
+  );
+
 function saveToAccount(raw: string) {
   if (account === null || !accountLoaded) return;
   cancelSave();
   const owner = account;
   saveTimer = setTimeout(() => {
     saveTimer = null;
-    // A failed write keeps the device copy; the next change or sign-in sends it again.
-    void authFetch("/places", { method: "PUT", body: raw, account: owner }).then(
-      () => void (saveFailed = false),
-      () => void (saveFailed = true),
-    );
+    void put(raw, owner);
   }, SAVE_DELAY_MS);
 }
 
@@ -46,7 +49,13 @@ registerDeviceList({
     await AsyncStorage.removeItem(PLACES_STORAGE_KEY);
     changed();
   },
-  unsaved: () => saveFailed || saveTimer !== null,
+  flush: async () => {
+    if (account === null || !accountLoaded || !(saveFailed || saveTimer)) return;
+    const owner = account;
+    cancelSave();
+    const raw = await AsyncStorage.getItem(PLACES_STORAGE_KEY);
+    if (raw) await put(raw, owner);
+  },
 });
 
 /** The saved places (place picker and weather): plain AsyncStorage, copied to the account when signed in. */
@@ -87,10 +96,8 @@ function mergePlaces(account: Saved | null, device: Saved | null): Saved | null 
 export function usePlacesSync(next: string | null) {
   useEffect(() => {
     // A save still waiting belongs to the account it was made in; never send it with another's tokens.
-    if (saveTimer) {
-      cancelSave();
-      if (account !== null) saveFailed = true;
-    }
+    cancelSave();
+    saveFailed = false;
     account = next;
     // Until this account's list arrives nothing is written back, or this device's list would replace it.
     accountLoaded = false;

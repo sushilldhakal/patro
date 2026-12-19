@@ -212,6 +212,9 @@ export async function authFetch<T>(path: string, { account, ...init }: RequestIn
   return res.json() as Promise<T>;
 }
 
+/** The account (user id) the stored access token belongs to; null with none, or one that cannot be read. */
+export const storedAccount = (): string | null => tokenAccount(store().access);
+
 /** True as soon as a token is stored, before `apiMe()` has confirmed it is still valid. */
 export function hasStoredSession(): boolean {
   const t = store();

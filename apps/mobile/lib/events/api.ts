@@ -3,7 +3,7 @@
  * Signed out, events are kept in the phone's database instead (`configureGuestEvents`), so a guest's
  * alerts and widget work too; they move to the account on sign-in (`uploadGuestEvents`).
  */
-import { configureGuestEvents, type CalendarEvent } from "@vedic-patro/api-client";
+import { configureGuestEvents, uploadGuestEvents, type CalendarEvent } from "@vedic-patro/api-client";
 import { deviceDataSettled, registerDeviceList } from "@vedic-patro/features/account";
 import { deviceStore } from "@/lib/device-store";
 
@@ -15,11 +15,11 @@ configureGuestEvents({
   ready: deviceDataSettled,
 });
 
-// Events left here when an account signs out never moved to it: they wait for that account, and
-// another account that signs in first drops them instead of taking them (features/account/device-data.ts).
+// Events still here at sign-out are sent to the account first, then dropped; another account that
+// signs in drops a previous account's instead of taking them (features/account/device-data.ts).
 registerDeviceList({
   clear: () => deviceStore.remove(KEY_GUEST),
-  unsaved: async () => ((await deviceStore.get<CalendarEvent[]>(KEY_GUEST)) ?? []).length > 0,
+  flush: uploadGuestEvents,
 });
 
 export {

@@ -5,6 +5,7 @@
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { authFetch } from "@vedic-patro/api-client";
+import { registerDeviceList } from "../account/device-data";
 
 /** A chapter's recording, or one verse of it (`verse` is its label, "2.47"). */
 export type PlaylistItem = { slug: string; chapter?: number; verse?: string; title: string };
@@ -21,7 +22,8 @@ export type PlaylistSync = "ok" | "load-failed" | "save-failed";
 /** `null` until the account's lists arrive (or for a guest). */
 let lists: Playlist[] | null = null;
 let status: PlaylistSync = "ok";
-let signedIn = false;
+/** The signed-in account (user id) the lists are; saves go up bound to it, never with another's tokens. */
+let account: string | null = null;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 
@@ -43,22 +45,44 @@ function subscribe(l: () => void) {
 const getLists = () => lists;
 const getStatus = () => status;
 
+function cancelSave() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+}
+
+// A failed write keeps the copy on screen and says so; the next change sends it all again.
+const put = (owner: string, body: Playlist[]) =>
+  authFetch("/playlists", { method: "PUT", body: JSON.stringify({ playlists: body }), account: owner }).then(
+    () => setStatus("ok"),
+    () => setStatus("save-failed"),
+  );
+
 function change(next: Playlist[]) {
   // Before the account's lists arrive there is nothing to edit: saving now would replace them all.
-  if (lists == null) return;
+  if (lists == null || account === null) return;
   set(next);
-  if (!signedIn) return;
-  if (saveTimer) clearTimeout(saveTimer);
-  // A failed write keeps the copy on screen and says so; the next change sends it all again.
-  saveTimer = setTimeout(
-    () =>
-      void authFetch("/playlists", { method: "PUT", body: JSON.stringify({ playlists: lists ?? [] }) }).then(
-        () => setStatus("ok"),
-        () => setStatus("save-failed"),
-      ),
-    SAVE_DELAY_MS,
-  );
+  cancelSave();
+  const owner = account;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    void put(owner, next);
+  }, SAVE_DELAY_MS);
 }
+
+// Kept in memory only, but settled with the device's other lists: dropped when the account changes,
+// and a change still waiting goes up before sign-out (features/account/device-data.ts).
+registerDeviceList({
+  clear: () => {
+    cancelSave();
+    set(null);
+    setStatus("ok");
+  },
+  flush: async () => {
+    if (account === null || lists === null || !(saveTimer || status === "save-failed")) return;
+    cancelSave();
+    await put(account, lists);
+  },
+});
 
 /** Same chapter (and the same verse, or both whole chapters). */
 export const sameItem = (a: PlaylistItem, b: PlaylistItem) => a.slug === b.slug && a.chapter === b.chapter && a.verse === b.verse;
@@ -101,24 +125,21 @@ const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slic
  * Loads the account's playlists once signed in and clears them on sign-out. Mount once per app,
  * next to the auth provider (as `useWatchlistSync` is).
  */
-export function usePlaylistsSync(account: string | null) {
+export function usePlaylistsSync(next: string | null) {
   useEffect(() => {
     // Keyed by the account, not "signed in": a straight switch from one account to another must
     // drop the first one's lists and any save still waiting to go up with the new tokens.
-    if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = null;
+    cancelSave();
     set(null);
-    signedIn = account !== null;
-    if (account === null) {
-      setStatus("ok");
-      return;
-    }
+    setStatus("ok");
+    account = next;
+    if (next === null) return;
     let live = true;
     let attempt = 0;
     let retry: ReturnType<typeof setTimeout> | null = null;
     // A failed load is not an empty account: the lists stay unknown (and uneditable) and it tries again.
     const load = () =>
-      void authFetch<{ playlists: Playlist[] }>("/playlists").then(
+      void authFetch<{ playlists: Playlist[] }>("/playlists", { account: next }).then(
         ({ playlists }) => {
           if (!live) return;
           set(playlists);
@@ -135,7 +156,7 @@ export function usePlaylistsSync(account: string | null) {
       live = false;
       if (retry) clearTimeout(retry);
     };
-  }, [account]);
+  }, [next]);
 }
 
 /** The lists and every change the Save sheet and the Playlists page make. */

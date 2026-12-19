@@ -6,17 +6,20 @@ import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import * as React from "react";
 import { configureApiClient, configureAuth, type TokenPair } from "@vedic-patro/api-client";
-import { registerDeviceList, settleDeviceData, deviceDataSettled, type DeviceOwnerStore } from "../src/account/device-data";
+import { registerDeviceList, settleDeviceData, deviceDataSettled, flushDeviceData, type DeviceOwnerStore } from "../src/account/device-data";
+import { usePlaylists, usePlaylistsSync, type Playlist } from "../src/documents/playlists";
 import { createWatchlist } from "../src/market/watchlist";
 import { registerSkyFavourites, SKY_FAVOURITES_KEY } from "../src/sky3d/use-sky-bookmarks";
 
 const jwt = (sub: string) => `h.${btoa(JSON.stringify({ sub }))}.s`;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// ─── A fake server holding each account's watchlist ──────────────────────────
+// ─── A fake server holding each account's watchlist and playlists ────────────
 
 const lists: Record<string, string[]> = {};
 const puts: { account: string; items: string[] }[] = [];
+const playlistsOf: Record<string, Playlist[]> = {};
+const playlistPuts: { account: string; names: string[] }[] = [];
 let getDelayMs = 0;
 let access: string | null = null;
 
@@ -24,6 +27,15 @@ globalThis.fetch = (async (url: string, init?: RequestInit) => {
   const bearer = ((init?.headers as Record<string, string>) ?? {}).Authorization?.replace("Bearer ", "");
   const who = bearer ? (JSON.parse(atob(bearer.split(".")[1]!)) as { sub: string }).sub : null;
   if (!who) return new Response("{}", { status: 401 });
+  if (String(url).endsWith("/playlists")) {
+    if (init?.method === "PUT") {
+      const body = (JSON.parse(String(init.body)) as { playlists: Playlist[] }).playlists;
+      playlistPuts.push({ account: who, names: body.map((p) => p.name) });
+      playlistsOf[who] = body;
+    }
+    if (getDelayMs) await wait(getDelayMs);
+    return new Response(JSON.stringify({ playlists: playlistsOf[who] ?? [] }));
+  }
   if (init?.method === "PUT") {
     const items = (JSON.parse(String(init.body)) as { items: string[] }).items;
     puts.push({ account: who, items });
@@ -120,7 +132,9 @@ beforeEach(async () => {
   ownerValue = "earlier";
   await settleDeviceData("fresh", owner);
   for (const k of Object.keys(lists)) delete lists[k];
+  for (const k of Object.keys(playlistsOf)) delete playlistsOf[k];
   puts.length = 0;
+  playlistPuts.length = 0;
   getDelayMs = 0;
   ownerValue = null;
   access = null;
@@ -160,7 +174,13 @@ test("a save waiting when the tokens change to B is never sent with B's tokens",
   await signIn(null, sync);
 });
 
-test("sign-out drops the device copy; a failed save keeps it for that account only", async () => {
+/** What the auth provider's sign-out does: waiting changes go up with the account's tokens, then it ends. */
+async function signOut(sync: (a: string | null) => void) {
+  await flushDeviceData(200);
+  await signIn(null, sync);
+}
+
+test("sign-out sends a waiting save with the account's tokens, then drops the device copy even offline", async () => {
   const { wl, sync, disk } = newWatchlist();
   lists.A = ["share:NABIL"];
   await signIn("A", sync);
@@ -170,26 +190,29 @@ test("sign-out drops the device copy; a failed save keeps it for that account on
   assert.deepEqual(disk(), []);
   assert.equal(ownerValue, null);
 
-  // A again, then a save that cannot go up (server unreachable for it): signing out keeps it for A.
+  // A star made just before signing out goes up to A first.
+  await signIn("A", sync);
+  await wait(10);
+  star(wl, "HBL");
+  await signOut(sync);
+  assert.deepEqual(lists.A, ["share:HBL", "share:NABIL"], "sent to A before the tokens went");
+  assert.deepEqual(current(wl), []);
+
+  // Offline: the save cannot go up, and the list still leaves the screen for the next person.
   await signIn("A", sync);
   await wait(10);
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async () => {
     throw new TypeError("offline");
   }) as unknown as typeof fetch;
-  star(wl, "HBL");
+  star(wl, "ADBL");
   await wait(900);
-  await signIn(null, sync);
-  assert.deepEqual(current(wl), ["share:HBL", "share:NABIL"], "kept on the device for A");
-  assert.equal(ownerValue, "A");
+  await signOut(sync);
   globalThis.fetch = realFetch;
-
-  // B signs in next: A's kept copy is dropped, not merged.
-  lists.B = [];
-  await signIn("B", sync);
-  await wait(10);
-  assert.deepEqual(current(wl), []);
-  assert.deepEqual(puts.filter((p) => p.account === "B"), []);
+  assert.deepEqual(current(wl), [], "never shown to whoever uses the device next");
+  assert.deepEqual(disk(), []);
+  assert.equal(ownerValue, null);
+  assert.deepEqual(puts.filter((p) => p.account !== "A"), []);
   await signIn(null, sync);
 });
 
@@ -218,13 +241,76 @@ test("stars made signed out fold into the account that signs in next", async () 
   unregister();
 });
 
-test("guest events left after sign-out wait for that account; another account drops them", async () => {
+test("guest events still waiting at sign-out are sent to that account, then dropped", async () => {
   let events = ["local:1"];
-  const unregister = registerDeviceList({ clear: () => void (events = []), unsaved: () => events.length > 0 });
+  const sent: string[] = [];
+  const unregister = registerDeviceList({
+    clear: () => void (events = []),
+    flush: async () => void sent.push(...events),
+  });
   await settleDeviceData("A", owner);
+  await flushDeviceData(200);
   await settleDeviceData(null, owner);
-  assert.deepEqual(events, ["local:1"], "kept for A");
-  await settleDeviceData("B", owner);
-  assert.deepEqual(events, [], "never moved to B");
+  assert.deepEqual(sent, ["local:1"]);
+  assert.deepEqual(events, [], "not left for the next person");
   unregister();
+});
+
+test("sign-out never waits on a stuck flush longer than its bound", async () => {
+  const unregister = registerDeviceList({ clear: () => undefined, flush: () => new Promise(() => undefined) });
+  const started = Date.now();
+  await flushDeviceData(50);
+  assert.ok(Date.now() - started < 500);
+  unregister();
+});
+
+// ─── Playlists ───────────────────────────────────────────────────────────────
+
+const playlistSync = effectsOf(usePlaylistsSync);
+
+/** The playlists store, read through its own hook. */
+function playlists() {
+  const internals = (React as unknown as Record<string, { H: unknown }>).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE!;
+  const previous = internals.H;
+  internals.H = { useSyncExternalStore: (_s: unknown, get: () => unknown) => get() };
+  try {
+    return usePlaylists();
+  } finally {
+    internals.H = previous;
+  }
+}
+
+test("playlists: a straight switch A → B shows only B's lists, and A's are never written to B", async () => {
+  playlistsOf.A = [{ id: "a1", name: "A's list", items: [] }];
+  playlistsOf.B = [{ id: "b1", name: "B's list", items: [] }];
+  await signIn("A", playlistSync);
+  await wait(10);
+  assert.deepEqual(playlists().lists?.map((p) => p.name), ["A's list"]);
+  await signIn("B", playlistSync);
+  await wait(10);
+  assert.deepEqual(playlists().lists?.map((p) => p.name), ["B's list"]);
+  assert.deepEqual(playlistPuts, []);
+  await signIn(null, playlistSync);
+});
+
+test("playlists: a save waiting when the tokens change to B is never sent with B's tokens", async () => {
+  playlistsOf.A = [];
+  await signIn("A", playlistSync);
+  await wait(10);
+  playlists().create("Morning");
+  access = jwt("B"); // tokens swapped before the auth provider (and the sync) know about B
+  await wait(800);
+  assert.deepEqual(playlistPuts, []);
+  assert.equal(playlistsOf.B, undefined);
+  await signIn(null, playlistSync);
+});
+
+test("playlists: an unsaved list goes up to its account at sign-out and is not shown after", async () => {
+  playlistsOf.A = [];
+  await signIn("A", playlistSync);
+  await wait(10);
+  playlists().create("Evening");
+  await signOut(playlistSync);
+  assert.deepEqual(playlistPuts, [{ account: "A", names: ["Evening"] }]);
+  assert.equal(playlists().lists, null, "nothing left for the next signed-out reader");
 });

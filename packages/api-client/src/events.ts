@@ -2,7 +2,7 @@
  * The user's events and reminders (`/events`) — one record for both, shared by the website and the
  * app — and the day guidance the new-event form shows as tips.
  */
-import { authFetch, hasStoredSession } from "./auth";
+import { AuthError, authFetch, hasStoredSession, storedAccount } from "./auth";
 import { apiBaseUrl } from "./client";
 
 /**
@@ -168,13 +168,23 @@ export function uploadGuestEvents(): Promise<number> {
 async function moveGuestEvents(): Promise<number> {
   if (!guestStore || !hasStoredSession()) return 0;
   let moved = 0;
+  // Every event goes to the account the move started in: a sign-out or switch midway stops it, so
+  // the rest never reach the next account. (A Face ID resume starts with no access token: the first
+  // request binds the move.)
+  let owner = storedAccount();
   for (const event of await readGuest()) {
     const { id, ...input } = event;
     try {
-      await authFetch<CalendarEvent>("/events", { method: "POST", body: JSON.stringify({ ...input, profile_id: null }) });
-    } catch {
+      await authFetch<CalendarEvent>("/events", {
+        method: "POST",
+        body: JSON.stringify({ ...input, profile_id: null }),
+        ...(owner ? { account: owner } : {}),
+      });
+    } catch (e) {
+      if (e instanceof AuthError && e.status === 401) break;
       continue;
     }
+    owner ??= storedAccount();
     // Read the list again: an event added, edited or deleted during the upload must not be undone
     // by writing back the copy read before it.
     await guestStore.set((await readGuest()).filter((e) => e.id !== id));
