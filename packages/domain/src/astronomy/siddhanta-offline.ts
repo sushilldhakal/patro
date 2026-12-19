@@ -548,6 +548,9 @@ function refineCrossing(
   return c;
 }
 
+/** Nearer the poles than this, a day the Sun does not rise or set is reckoned at this latitude. */
+export const POLAR_DAY_LATITUDE = 65;
+
 export interface SunriseSunset {
   sunriseJd: number | null;
   sunsetJd: number | null;
@@ -573,6 +576,10 @@ export function civilDayStart(jdn: number, longitude: number, utcOffsetMinutes: 
  * Surya source, the upper limb (−0.833°) for a Drik one. Scans the day in
  * two-hour steps (finer near the poles) and refines the crossings, so the Sun's motion during
  * the day is accounted for.
+ *
+ * Beyond `POLAR_DAY_LATITUDE`, a crossing the Sun does not make that day (midnight sun, polar night) is
+ * taken from the same longitude at that latitude, so the panchanga day still has bounds; the server
+ * does the same (apps/rust astronomy::engine::day_rise_set).
  */
 export function sunriseSunset(
   source: PositionSource,
@@ -608,6 +615,10 @@ export function sunriseSunset(
     previousJd = jd;
     previousAlt = alt;
     if (sunriseJd !== null && sunsetJd !== null) break;
+  }
+  if ((sunriseJd === null || sunsetJd === null) && absLat > POLAR_DAY_LATITUDE) {
+    const reckoned = sunriseSunset(source, dayStartJd + longitude / 360, Math.sign(latitude) * POLAR_DAY_LATITUDE, longitude);
+    return { sunriseJd: sunriseJd ?? reckoned.sunriseJd, sunsetJd: sunsetJd ?? reckoned.sunsetJd };
   }
   return { sunriseJd, sunsetJd };
 }

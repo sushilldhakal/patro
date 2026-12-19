@@ -7,8 +7,8 @@
 
 use std::sync::{Arc, LazyLock};
 
-use astronomy::engine::{Observer, rise_set_on_day, sun_longitude};
-use astronomy::surya_siddhanta::{Body, Crossing};
+use astronomy::engine::{Observer, day_rise_set, sun_longitude};
+use astronomy::surya_siddhanta::Crossing;
 use astronomy::{System, angles::Anga, events::next_entry};
 use serde_json::{Value, json};
 use timescale::{
@@ -203,7 +203,7 @@ fn find_aausi(system: System, after: Stamp) -> Option<Stamp> {
 fn udaya_day_on_or_after(instant: Stamp, observer: &Observer) -> CivilDay {
     let day = instant.local_day(&observer.zone);
     match (
-        rise_set_on_day(Body::Sun, day, observer, Crossing::Rise),
+        day_rise_set(day, observer, Crossing::Rise),
         instant,
     ) {
         (Some(Moment::Utc(sunrise)), Stamp::Utc(at)) if sunrise < at => day.add_days(1),
@@ -595,7 +595,7 @@ pub fn calendar_layers(day: CivilDay, paksha: Paksha, observer: &Observer) -> Va
 /// (display tithi 1–15, paksha) at the observer's sunrise on `day` (`get_udaya_tithi`).
 #[must_use]
 pub fn udaya_tithi(day: CivilDay, observer: &Observer) -> Option<(u32, Paksha)> {
-    match rise_set_on_day(Body::Sun, day, observer, Crossing::Rise)? {
+    match day_rise_set(day, observer, Crossing::Rise)? {
         Moment::Utc(sunrise) => {
             let number = tithi_number(observer.system, sunrise.to_jd());
             Some(if number <= 15 {
@@ -662,7 +662,7 @@ impl DateSelection {
 }
 
 fn sunrise_sunset(day: CivilDay, observer: &Observer, crossing: Crossing) -> Option<UtcInstant> {
-    match rise_set_on_day(Body::Sun, day, observer, crossing)? {
+    match day_rise_set(day, observer, crossing)? {
         Moment::Utc(t) => Some(t),
         Moment::Jd(_) => None,
     }

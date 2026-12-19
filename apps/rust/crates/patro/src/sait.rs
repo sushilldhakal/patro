@@ -62,7 +62,7 @@ use std::{
 
 use astronomy::{
     System,
-    engine::{Observer, moon_longitude, rise_set_on_day, sun_longitude},
+    engine::{Observer, day_rise_set, moon_longitude, sun_longitude},
     surya_siddhanta::{Body, Crossing, Direction, EclipseKind, next_eclipse},
 };
 use calendar::{BsDate, bs_to_civil, month_length, month_start};
@@ -876,7 +876,7 @@ fn day_times(
         longitude: location.lon,
         zone: location.zone.clone(),
     };
-    let sunrise = match rise_set_on_day(Body::Sun, day, &observer, Crossing::Rise) {
+    let sunrise = match day_rise_set(day, &observer, Crossing::Rise) {
         Some(timescale::Moment::Utc(i)) => i,
         _ => {
             return Err(SaitError::NotImplemented(
@@ -884,7 +884,7 @@ fn day_times(
             ));
         }
     };
-    let sunset = match rise_set_on_day(Body::Sun, day, &observer, Crossing::Set) {
+    let sunset = match day_rise_set(day, &observer, Crossing::Set) {
         Some(timescale::Moment::Utc(i)) => i,
         _ => {
             return Err(SaitError::NotImplemented(
@@ -893,7 +893,7 @@ fn day_times(
         }
     };
     let next_day = day.add_days(1);
-    let next_sunrise = match rise_set_on_day(Body::Sun, next_day, &observer, Crossing::Rise) {
+    let next_sunrise = match day_rise_set(next_day, &observer, Crossing::Rise) {
         Some(timescale::Moment::Utc(i)) => i,
         _ => {
             return Err(SaitError::NotImplemented(
@@ -1366,7 +1366,7 @@ fn udaya_number_paksha(
         longitude: location.lon,
         zone: location.zone.clone(),
     };
-    let sunrise = match rise_set_on_day(Body::Sun, day, &observer, Crossing::Rise) {
+    let sunrise = match day_rise_set(day, &observer, Crossing::Rise) {
         Some(timescale::Moment::Utc(i)) => i,
         _ => {
             return Err(SaitError::NotImplemented(
