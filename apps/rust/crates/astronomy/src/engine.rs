@@ -245,8 +245,9 @@ mod polar_tests {
         // Where the Sun does cross, nothing changes; below the polar latitude a miss stays a miss.
         let day = CivilDay::new(2026, 3, 20);
         assert_eq!(
-            day_rise_set(day, &svalbard, Crossing::Rise).map(|m| m.to_jd()),
-            rise_set_on_day(Body::Sun, day, &svalbard, Crossing::Rise).map(|m| m.to_jd())
+            day_rise_set(day, &svalbard, Crossing::Rise).map(timescale::Moment::to_jd),
+            rise_set_on_day(Body::Sun, day, &svalbard, Crossing::Rise)
+                .map(timescale::Moment::to_jd)
         );
     }
 

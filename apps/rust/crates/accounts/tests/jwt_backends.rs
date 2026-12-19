@@ -2,8 +2,11 @@
 //! sign/verify fails at run time, so each algorithm the server uses is exercised here: HS256 (access
 //! tokens, covered in credentials.rs), ES256 (APNs provider tokens, api/src/card.rs) and RS256
 //! verified from a JWK (Google / Apple sign-in, accounts/src/providers.rs).
+use base64::Engine as _;
 use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation, jwk::Jwk};
 use serde_json::{Value, json};
+use std::io::Write as _;
+use std::process::{Command, Stdio};
 
 /// Keys made for this run only with the openssl CLI (nothing private is kept in the repo).
 struct Keys {
@@ -15,8 +18,6 @@ struct Keys {
 }
 
 fn openssl(args: &[&str], input: Option<&[u8]>) -> Vec<u8> {
-    use std::io::Write as _;
-    use std::process::{Command, Stdio};
     let mut child = Command::new("openssl")
         .args(args)
         .stdin(Stdio::piped())
@@ -62,7 +63,6 @@ fn keys() -> Keys {
         .step_by(2)
         .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).expect("hex"))
         .collect();
-    use base64::Engine as _;
     let rsa_n = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes);
     Keys {
         ec_private,
