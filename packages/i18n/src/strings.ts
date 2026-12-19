@@ -5708,6 +5708,10 @@ export const strings = {
     en: "Your account and all kundali profiles will be permanently deleted. This cannot be undone.",
   },
   "account_page.delete_account_error": { ne: "खाता मेटाउन सकिएन।", en: "Could not delete the account." },
+  "account_page.delete_account_reauth": {
+    ne: "सुरक्षाका लागि फेरि लग-इन गर्नुहोस्, अनि १० मिनेटभित्र खाता मेटाउनुहोस्।",
+    en: "For your safety, sign in again, then delete your account within 10 minutes.",
+  },
 
   /* ── legal / footer ──────────────────────────────────────────────────── */
   "legal.privacy_title": { ne: "गोपनीयता नीति", en: "Privacy Policy" },
