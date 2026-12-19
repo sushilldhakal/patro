@@ -320,7 +320,9 @@ impl Cities {
             return Ok(Vec::new());
         }
         let exact = q.to_lowercase();
-        let (like, prefix) = (format!("%{q}%"), format!("{q}%").to_lowercase());
+        // The reader's text is matched literally: `%` or `_` in it is not a wildcard.
+        let lit = escape_like(q);
+        let (like, prefix) = (format!("%{lit}%"), format!("{lit}%").to_lowercase());
         let conn = self.connect()?;
         let admin = Self::cols(&conn)?;
         let cols = Self::select_cols(&conn)?;
@@ -331,7 +333,7 @@ impl Cities {
             "GROUP BY lower(ascii_name), country"
         };
         let mut params: Vec<SqlValue> = vec![like.clone().into(), like.into()];
-        let mut filter = String::from("(ascii_name LIKE ? OR name LIKE ?)");
+        let mut filter = String::from(r"(ascii_name LIKE ? ESCAPE '\' OR name LIKE ? ESCAPE '\')");
         if let Some(c) = country {
             filter.push_str(" AND country = ?");
             params.push(c.to_uppercase().into());
@@ -350,7 +352,7 @@ impl Cities {
         };
         params.push(SqlValue::Integer(i64::try_from(limit).unwrap_or(i64::MAX)));
         let sql = format!(
-            "SELECT {cols} FROM (SELECT {inner} FROM cities WHERE {filter} {group}) ORDER BY CASE WHEN lower(ascii_name) = ? THEN 0 WHEN lower(name) = ? THEN 1 WHEN lower(ascii_name) LIKE ? THEN 2 WHEN lower(name) LIKE ? THEN 3 ELSE 4 END, {priority} population DESC LIMIT ?"
+            "SELECT {cols} FROM (SELECT {inner} FROM cities WHERE {filter} {group}) ORDER BY CASE WHEN lower(ascii_name) = ? THEN 0 WHEN lower(name) = ? THEN 1 WHEN lower(ascii_name) LIKE ? ESCAPE '\\' THEN 2 WHEN lower(name) LIKE ? ESCAPE '\\' THEN 3 ELSE 4 END, {priority} population DESC LIMIT ?"
         );
         let mut stmt = conn.prepare(&sql)?;
         let mut results: Vec<City> = stmt
@@ -494,5 +496,20 @@ impl Cities {
             }
         }
         Ok(best)
+    }
+}
+
+/// `text` with SQL LIKE's wildcards (and the escape character) escaped for `ESCAPE '\'`.
+fn escape_like(text: &str) -> String {
+    text.replace('\\', "\\\\")
+        .replace('%', "\\%")
+        .replace('_', "\\_")
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn like_wildcards_match_literally() {
+        assert_eq!(super::escape_like(r"50%_a\b"), r"50\%\_a\\b");
     }
 }

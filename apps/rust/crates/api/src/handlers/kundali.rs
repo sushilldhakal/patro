@@ -149,7 +149,7 @@ pub(crate) async fn report_route(
     };
     let header = json!({
         "kind": "header",
-        "ayanamsha": "surya_siddhanta",
+        "ayanamsha": loc.system.ayanamsha_label(),
         "location": loc.as_json(),
         "birth_instant": observer_iso(instant, &loc),
     });
@@ -240,7 +240,7 @@ pub(crate) async fn vimshottari(
     // Vimshottari only reads the Moon: compute it alone, not all nine grahas.
     let moon = panchanga::moon_longitude(loc.system, instant.to_jd());
     let mut payload = json!({
-        "ayanamsha": "surya_siddhanta",
+        "ayanamsha": loc.system.ayanamsha_label(),
         "moon_longitude": moon,
         "location": loc.as_json(),
         "query_instant": observer_iso(instant, &loc),
@@ -621,10 +621,8 @@ pub(crate) async fn milan(
         (Err(r), _) | (_, Err(r)) => return r,
     };
     let lang = q.get("lang").map_or("ne", String::as_str);
-    json_plain_payload(
-        &jyotish::milan::kundali_milan(&boy, &girl, lang),
-        &q,
-        &headers,
-        started,
-    )
+    let mut payload = jyotish::milan::kundali_milan(&boy, &girl, lang);
+    // The label follows the system the Moons were computed in, not a fixed Surya Siddhanta.
+    payload["ayanamsha"] = json!(system.ayanamsha_label());
+    json_plain_payload(&payload, &q, &headers, started)
 }

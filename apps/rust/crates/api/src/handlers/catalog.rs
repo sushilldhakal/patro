@@ -60,7 +60,12 @@ fn handle(error: CatalogError) -> Response {
         CatalogError::BadRequest(message) => detail(StatusCode::BAD_REQUEST, &message),
         CatalogError::NotFound(message) => detail(StatusCode::NOT_FOUND, &message),
         CatalogError::ServiceUnavailable(message) => {
-            detail(StatusCode::SERVICE_UNAVAILABLE, &message)
+            // The message can hold server paths and SQLite errors: it goes to the log, not the client.
+            tracing::warn!(error = %message, "catalog data unavailable");
+            detail(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "Service temporarily unavailable, please retry shortly.",
+            )
         }
         CatalogError::NotImplemented(message) => detail(StatusCode::NOT_IMPLEMENTED, &message),
         CatalogError::Internal(_) | _ => {

@@ -110,14 +110,19 @@ impl Providers {
     }
 }
 
-/// The token's email when Apple marks it verified (`email_verified` is a boolean or the string "true"). An unverified
-/// email must never pick which existing account an Apple ID signs in to.
-fn apple_verified_email(claims: &serde_json::Map<String, Value>) -> Option<String> {
-    let verified = match claims.get("email_verified") {
+/// Whether the provider marks the token's email verified: `true` or `"true"`; a missing claim is not.
+fn email_verified(claims: &serde_json::Map<String, Value>) -> bool {
+    match claims.get("email_verified") {
         Some(Value::Bool(b)) => *b,
         Some(Value::String(s)) => s == "true",
         _ => false,
-    };
+    }
+}
+
+/// The token's email when Apple marks it verified (`email_verified` is a boolean or the string "true"). An unverified
+/// email must never pick which existing account an Apple ID signs in to.
+fn apple_verified_email(claims: &serde_json::Map<String, Value>) -> Option<String> {
+    let verified = email_verified(claims);
     match claims.get("email") {
         Some(Value::String(e)) if verified && !e.is_empty() => Some(e.clone()),
         _ => None,
@@ -154,7 +159,8 @@ impl Accounts {
             Some(Value::String(e)) if !e.is_empty() => e.clone(),
             _ => return Err(provider("Google token did not include an email")),
         };
-        if claims.get("email_verified") == Some(&Value::Bool(false)) {
+        // Only a verified email may pick the account: a missing claim or "false" never links by email.
+        if !email_verified(&claims) {
             return Err(provider("Google account email is not verified"));
         }
         Ok(email)
@@ -256,7 +262,7 @@ impl Accounts {
 
 #[cfg(test)]
 mod tests {
-    use super::apple_verified_email;
+    use super::{apple_verified_email, email_verified};
     use crate::accounts::apple_account_email;
     use serde_json::{Value, json};
 
@@ -287,6 +293,15 @@ mod tests {
             apple_verified_email(&claims(json!({"email_verified": true}))),
             None
         );
+    }
+
+    #[test]
+    fn only_true_marks_an_email_verified() {
+        assert!(email_verified(&claims(json!({"email_verified": true}))));
+        assert!(email_verified(&claims(json!({"email_verified": "true"}))));
+        assert!(!email_verified(&claims(json!({"email_verified": "false"}))));
+        assert!(!email_verified(&claims(json!({"email_verified": false}))));
+        assert!(!email_verified(&claims(json!({}))));
     }
 
     #[test]

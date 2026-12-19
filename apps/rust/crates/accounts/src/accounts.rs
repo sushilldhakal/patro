@@ -457,7 +457,9 @@ impl Accounts {
             },
             Some(mut user) => {
                 if !user.is_verified {
-                    self.set_verified(&user.id, None).await?;
+                    // A row linked before the verified-email rule may hold a password someone else set:
+                    // the Apple ID's first verified sign-in locks that password and its sessions out.
+                    self.claim_unverified(&user.id, None).await?;
                     user.is_verified = true;
                 }
                 user

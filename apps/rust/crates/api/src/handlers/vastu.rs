@@ -417,6 +417,10 @@ pub async fn house_plan_route(
     let req = requirement(&body["requirement"]);
     match house_plan::build(&rules, plot, &req, site) {
         Ok(payload) => json_cached_post(&payload, &headers, DEFAULT, started),
+        // A room kind the planner has no size for is the caller's mistake, not a server fault.
+        Err(e @ house_plan::PlanError::UnknownKind(_)) => {
+            detail(StatusCode::UNPROCESSABLE_ENTITY, &e.to_string())
+        }
         Err(_) => internal_error(),
     }
 }
