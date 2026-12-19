@@ -139,11 +139,13 @@ fn require_active(user: User) -> Result<User, AccountError> {
     }
 }
 
-/// `apple_account_email`: Apple's email, the client's, or a private address from the subject.
+/// `apple_account_email`: Apple's verified email claim, or a private address from the subject.
+///
+/// Never an email the client sends: `sign_in_with_apple` links an existing account by this address, so a
+/// body-supplied one let anyone sign in to any account by naming its email.
 #[must_use]
-pub fn apple_account_email(claim: Option<&str>, fallback: Option<&str>, subject: &str) -> String {
-    let email = claim.filter(|e| !e.is_empty()).or(fallback);
-    match email.map(str::trim) {
+pub fn apple_account_email(verified_claim: Option<&str>, subject: &str) -> String {
+    match verified_claim.map(str::trim) {
         Some(e) if !e.is_empty() => e.to_lowercase(),
         _ => format!("apple.{subject}@users.vedicpatro.com"),
     }

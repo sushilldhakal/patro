@@ -386,11 +386,8 @@ pub async fn apple(
             .verify_apple(&text(&b, "identity_token"))
             .await
             .map_err(|e| error(&e))?;
-        let email = accounts::accounts::apple_account_email(
-            claim.as_deref(),
-            b.get("email").and_then(Value::as_str),
-            &subject,
-        );
+        // The body's `email` is accepted but never used: only Apple's verified claim may link an account.
+        let email = accounts::accounts::apple_account_email(claim.as_deref(), &subject);
         let tokens = acc
             .sign_in_with_apple(&subject, &email)
             .await
