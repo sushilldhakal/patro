@@ -74,6 +74,8 @@ export function useAuthDialog({
   }
 
   async function submit() {
+    // One sign-in at a time: a second one finishing first would leave the two accounts mixed.
+    if (busy) return;
     setError(null);
     setNotice(null);
 
@@ -108,6 +110,7 @@ export function useAuthDialog({
   }
 
   async function social(run: () => Promise<unknown>, errorKey: string) {
+    if (busy) return;
     setError(null);
     setBusy(true);
     try {

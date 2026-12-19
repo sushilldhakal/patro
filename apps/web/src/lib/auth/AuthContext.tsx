@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
-import { createAuthContext, type AuthContextBase, useAuthSession } from "@vedic-patro/features/account";
+import { useQueryClient } from "@tanstack/react-query";
+import { clearAccountQueries, createAuthContext, type AuthContextBase, useAuthSession } from "@vedic-patro/features/account";
 import {
   apiDeleteAccount,
   apiFacebook,
@@ -25,7 +26,9 @@ const { AuthContext, useAuth } = createAuthContext<AuthContextValue>();
 export { useAuth };
 
 export function AuthProvider({ children, ssr = false }: { children: ReactNode; ssr?: boolean }) {
+  const queryClient = useQueryClient();
   const session = useAuthSession<AuthUser>({
+    onAccountChange: () => clearAccountQueries(queryClient),
     initialLoading: !ssr && isBrowser,
     fetchMe: apiMe,
     hasSession: () => Boolean(tokenStore.access || tokenStore.refresh),

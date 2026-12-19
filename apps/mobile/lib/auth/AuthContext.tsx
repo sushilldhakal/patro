@@ -1,5 +1,6 @@
 import { useCallback, useEffect, type ReactNode } from "react";
-import { createAuthContext, type AuthContextBase, useAuthSession } from "@vedic-patro/features/account";
+import { useQueryClient } from "@tanstack/react-query";
+import { clearAccountQueries, createAuthContext, type AuthContextBase, useAuthSession } from "@vedic-patro/features/account";
 import {
   apiApple,
   apiDeleteAccount,
@@ -62,7 +63,9 @@ const { AuthContext, useAuth } = createAuthContext<AuthContextValue>();
 export { useAuth };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const session = useAuthSession<AuthUser>({
+    onAccountChange: () => clearAccountQueries(queryClient),
     initialLoading: true,
     fetchMe: apiMe,
     hasSession: () => Boolean(tokenStore.access || tokenStore.refresh),

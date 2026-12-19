@@ -7,6 +7,35 @@
  * in; each app keeps its own `<AuthProvider>` and `useAuth`.
  */
 import { useCallback, useMemo, useRef, useState } from "react";
+import type { QueryClient } from "@tanstack/react-query";
+
+/** Query roots that hold one account's data (events and the private calendar feed, profiles, family trees, admin). */
+const ACCOUNT_QUERY_ROOTS = new Set([
+  "events",
+  "profiles",
+  "milan-profiles",
+  "rashifal-personal",
+  "vastu-owner-nakshatra",
+  "banshabali",
+  "banshabali-invite",
+  "admin",
+  "admin-banshabali",
+]);
+
+/** Drops every cached query of the last account, so the next one (or nobody) never sees it. */
+export function clearAccountQueries(client: QueryClient): void {
+  void client
+    .resetQueries({ predicate: (q) => typeof q.queryKey[0] === "string" && ACCOUNT_QUERY_ROOTS.has(q.queryKey[0]) })
+    .catch(() => {});
+}
+
+/**
+ * Whether going from account `prev` (undefined: nothing known yet) to `next` (null: signed out) must drop the cached
+ * account data. A restored session keeps its cache; sign-out and any other account drop it.
+ */
+export function isAccountChange(prev: string | null | undefined, next: string | null): boolean {
+  return next !== prev && !(prev === undefined && next !== null);
+}
 
 export type AuthSessionPlatform<TUser> = {
   /** Fetch the current user with the stored tokens. */
@@ -29,13 +58,15 @@ export type AuthSessionPlatform<TUser> = {
   afterDelete?: () => Promise<void>;
   /** Runs whenever the user changes (e.g. cache it for offline launches). */
   onUser?: (user: TUser | null) => void;
+  /** Runs when the signed-in account changes, sign-out included (not when the first answer restores one). */
+  onAccountChange?: () => void;
   /** After a failed refresh, keep the remembered user instead of signing out. */
   keepUserOnRefreshError?: (err: unknown) => boolean;
   /** Initial loading flag (false for SSR). */
   initialLoading: boolean;
 };
 
-export function useAuthSession<TUser>(platform: AuthSessionPlatform<TUser>) {
+export function useAuthSession<TUser extends { id: string }>(platform: AuthSessionPlatform<TUser>) {
   const [user, setUserState] = useState<TUser | null>(null);
   const [loading, setLoading] = useState(platform.initialLoading);
   /** Bumped on logout so late apiMe() responses cannot restore a stale session. */
@@ -43,8 +74,16 @@ export function useAuthSession<TUser>(platform: AuthSessionPlatform<TUser>) {
   const platformRef = useRef(platform);
   platformRef.current = platform;
 
+  /** The account the cached data belongs to; undefined until the first answer. */
+  const accountId = useRef<string | null | undefined>(undefined);
+  /** Sign-ins run one at a time: two at once could store one account's tokens and show the other's user. */
+  const signInQueue = useRef<Promise<unknown>>(Promise.resolve());
+
   /** Set the signed-in user (and let the platform remember them). */
   const applyUser = useCallback((me: TUser | null) => {
+    const id = me?.id ?? null;
+    if (isAccountChange(accountId.current, id)) platformRef.current.onAccountChange?.();
+    accountId.current = id;
     setUserState(me);
     platformRef.current.onUser?.(me);
   }, []);
@@ -68,13 +107,18 @@ export function useAuthSession<TUser>(platform: AuthSessionPlatform<TUser>) {
   }, [applyUser]);
 
   const signInWith = useCallback(
-    async (exchange: () => Promise<void>) => {
-      authEpoch.current += 1;
-      const epoch = authEpoch.current;
-      await exchange();
-      const me = await platformRef.current.fetchMe();
-      if (epoch !== authEpoch.current) return;
-      applyUser(me);
+    (exchange: () => Promise<void>) => {
+      const run = async () => {
+        authEpoch.current += 1;
+        const epoch = authEpoch.current;
+        await exchange();
+        const me = await platformRef.current.fetchMe();
+        if (epoch !== authEpoch.current) return;
+        applyUser(me);
+      };
+      const next = signInQueue.current.then(run, run);
+      signInQueue.current = next.catch(() => {});
+      return next;
     },
     [applyUser],
   );
