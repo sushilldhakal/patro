@@ -21,13 +21,15 @@
  * The device store is the platform's (localStorage on the website, SecureStore
  * / localStorage in the app) and is passed in; it may be synchronous or async.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchSkyFavourites, putSkyFavourites } from "@vedic-patro/api-client";
 
 export const SKY_FAVOURITES_KEY = "vp.sky.favourites";
 export const SKY_RECENTS_KEY = "vp.sky.recents";
 /** Enough to be useful, few enough that the list stays scannable. */
 export const SKY_RECENTS_MAX = 12;
+/** The account keeps at most this many (apps/rust accounts/sky_favourites.rs); more are not starred. */
+export const SKY_FAVOURITES_MAX = 200;
 
 /** A key/value device store; each call may answer synchronously or with a promise. */
 export type SkyBookmarkStorage = {
@@ -77,21 +79,17 @@ async function writeIds(storage: SkyBookmarkStorage, key: string, ids: string[])
 }
 
 /**
- * Where a signed-in reader's favourites live.
- *
- * NOTE: this endpoint does not exist on the API yet. Every call is wrapped so a
- * 404 is indistinguishable from being signed out — the device copy carries on
- * working and nothing is lost. When the route is added server-side this starts
- * syncing on its own, with no change here.
+ * The device copy, and the account's when `toAccount` (signed in, and the account's list has
+ * been read, so this list already holds it).
  */
-async function putFavourites(storage: SkyBookmarkStorage, ids: string[], signedIn: boolean): Promise<void> {
+async function putFavourites(storage: SkyBookmarkStorage, ids: string[], toAccount: boolean): Promise<void> {
   await writeIds(storage, SKY_FAVOURITES_KEY, ids);
-  if (!signedIn) return;
+  if (!toAccount) return;
   try {
     await putSkyFavourites(ids);
   } catch {
-    /* Offline, or the route is not there yet. The device copy is written
-       either way, so the star stays lit and the next sync will carry it up. */
+    /* Offline. The device copy is written either way, so the star stays lit
+       and the next sync will carry it up. */
   }
 }
 
@@ -100,33 +98,48 @@ async function putFavourites(storage: SkyBookmarkStorage, ids: string[], signedI
  * replace: the reader may have starred things before signing in, and losing
  * those at the moment they log in is the one outcome nobody expects.
  */
-async function syncFavourites(storage: SkyBookmarkStorage, signedIn: boolean): Promise<string[]> {
+async function syncFavourites(storage: SkyBookmarkStorage, signedIn: boolean): Promise<{ ids: string[]; loaded: boolean }> {
   const local = await readIds(storage, SKY_FAVOURITES_KEY);
-  if (!signedIn) return local;
+  if (!signedIn) return { ids: local, loaded: false };
   try {
     const remote = await fetchSkyFavourites();
-    const merged = [...new Set([...(remote.ids ?? []), ...local])];
-    await writeIds(storage, SKY_FAVOURITES_KEY, merged);
-    if (merged.length !== (remote.ids ?? []).length) void putFavourites(storage, merged, true);
-    return merged;
+    return { ids: [...new Set([...(remote.ids ?? []), ...local])].slice(0, SKY_FAVOURITES_MAX), loaded: true };
   } catch {
-    return local;
+    // Not read: nothing goes up, or this device's list would replace the account's.
+    return { ids: local, loaded: false };
   }
+}
+
+/** `ids` with the stars toggled meanwhile applied (true = starred, false = unstarred). */
+function applyToggles(ids: string[], toggles: Map<string, boolean>): string[] {
+  let next = ids;
+  for (const [id, on] of toggles) next = on ? (next.includes(id) ? next : [...next, id]) : next.filter((v) => v !== id);
+  return next;
 }
 
 export function useSkyBookmarks({ signedIn, storage }: { signedIn: boolean; storage: SkyBookmarkStorage }) {
   const [favourites, setFavourites] = useState<string[]>(() => readNow(storage, SKY_FAVOURITES_KEY));
   const [recentIds, setRecentIds] = useState<string[]>(() => readNow(storage, SKY_RECENTS_KEY));
+  /** The account's list has been read: only then do changes go up to it. */
+  const accountLoaded = useRef(false);
+  /** Stars toggled before the account's list was read, replayed onto it when it arrives. */
+  const toggled = useRef(new Map<string, boolean>());
 
   /* Load the device lists, then pull the account's favourites down and fold
      this device's in. Signing in runs it again. */
   useEffect(() => {
     let alive = true;
+    accountLoaded.current = false;
     void readIds(storage, SKY_RECENTS_KEY).then((ids) => {
       if (alive) setRecentIds(ids);
     });
-    void syncFavourites(storage, signedIn).then((ids) => {
-      if (alive) setFavourites(ids);
+    void syncFavourites(storage, signedIn).then(({ ids, loaded }) => {
+      if (!alive) return;
+      const next = applyToggles(ids, toggled.current);
+      accountLoaded.current = loaded;
+      if (loaded) toggled.current.clear();
+      void putFavourites(storage, next, loaded && signedIn);
+      setFavourites(next);
     });
     return () => {
       alive = false;
@@ -136,8 +149,11 @@ export function useSkyBookmarks({ signedIn, storage }: { signedIn: boolean; stor
   const toggleFavourite = useCallback(
     (id: string) => {
       setFavourites((current) => {
-        const next = current.includes(id) ? current.filter((v) => v !== id) : [...current, id];
-        void putFavourites(storage, next, signedIn);
+        const on = !current.includes(id);
+        if (on && current.length >= SKY_FAVOURITES_MAX) return current;
+        const next = on ? [...current, id] : current.filter((v) => v !== id);
+        if (!accountLoaded.current) toggled.current.set(id, on);
+        void putFavourites(storage, next, signedIn && accountLoaded.current);
         return next;
       });
     },

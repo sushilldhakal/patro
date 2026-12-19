@@ -16469,6 +16469,26 @@
      "documents"
     ]
    }
+  },
+  "/profiles/sky-favourites": {
+   "get": {
+    "summary": "The signed-in user's starred sky objects",
+    "operationId": "get_sky_favourites",
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     }
+    }
+   },
+   "put": {
+    "summary": "Replace the signed-in user's starred sky objects",
+    "operationId": "put_sky_favourites",
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     }
+    }
+   }
   }
  }
 }
