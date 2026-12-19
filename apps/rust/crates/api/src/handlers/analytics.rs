@@ -22,6 +22,7 @@ use serde_json::{Map, Value, json};
 use crate::{
     body::{Field, Kind},
     handlers::account::{bearer, error, json_status, layer, validated},
+    limit::address,
     respond::{detail, detail_json},
     state::AppState,
 };
@@ -122,25 +123,6 @@ const FEEDBACK: &[Field] = &[
         default: None,
     },
 ];
-
-/// The caller's address, for the rate count only (never stored).
-fn address(headers: &HeaderMap, peer: Option<SocketAddr>) -> String {
-    let get = |name: &str| {
-        headers
-            .get(name)
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_owned)
-    };
-    get("cf-connecting-ip")
-        .filter(|v| !v.is_empty())
-        .or_else(|| {
-            get("x-forwarded-for")
-                .map(|v| v.split(',').next().unwrap_or_default().trim().to_owned())
-                .filter(|v| !v.is_empty())
-        })
-        .or_else(|| peer.map(|p| p.ip().to_string()))
-        .unwrap_or_else(|| "unknown".to_owned())
-}
 
 /// `_optional_user_id`: the account behind a valid access token, else `None`.
 fn optional_user(acc: &Accounts, headers: &HeaderMap) -> Option<String> {

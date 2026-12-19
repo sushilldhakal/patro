@@ -22,6 +22,7 @@ use serde_json::{Map, Value};
 
 use crate::{
     body::{self, BodyError, Bounds, Field, Kind},
+    limit::{HOUR, TEN_MINUTES, check},
     respond::{Query, detail, detail_json_gzip, json_plain_payload},
     state::AppState,
 };
@@ -269,6 +270,13 @@ pub async fn signup(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, SIGNUP)?;
+        check(
+            "signup",
+            &headers,
+            20,
+            Some((&text(&b, "email"), 5)),
+            TEN_MINUTES,
+        )?;
         let (tokens, link) = acc
             .sign_up(&text(&b, "email"), &text(&b, "password"))
             .await
@@ -296,6 +304,13 @@ pub async fn login(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, LOGIN)?;
+        check(
+            "login",
+            &headers,
+            60,
+            Some((&text(&b, "email"), 10)),
+            TEN_MINUTES,
+        )?;
         let tokens = acc
             .sign_in(&text(&b, "email"), &text(&b, "password"))
             .await
@@ -322,6 +337,7 @@ pub async fn google(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, GOOGLE)?;
+        check("social", &headers, 60, None, TEN_MINUTES)?;
         let email = acc
             .verify_google(&text(&b, "id_token"))
             .await
@@ -352,6 +368,7 @@ pub async fn facebook(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, FACEBOOK)?;
+        check("social", &headers, 60, None, TEN_MINUTES)?;
         let email = acc
             .verify_facebook(&text(&b, "access_token"))
             .await
@@ -382,6 +399,7 @@ pub async fn apple(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, APPLE)?;
+        check("social", &headers, 60, None, TEN_MINUTES)?;
         let (subject, claim) = acc
             .verify_apple(&text(&b, "identity_token"))
             .await
@@ -528,6 +546,7 @@ pub async fn resend_verification(
     let run = async {
         let acc = layer(&state)?;
         let user = current_user(acc, &headers).await?;
+        check("resend", &headers, 20, Some((&user.email, 3)), HOUR)?;
         let text = match acc
             .resend_verification(&user)
             .await
@@ -561,6 +580,7 @@ pub async fn forgot_password(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, FORGOT)?;
+        check("forgot", &headers, 20, Some((&text(&b, "email"), 3)), HOUR)?;
         if let Some(link) = acc
             .request_password_reset(&text(&b, "email"))
             .await
@@ -590,6 +610,7 @@ pub async fn reset_password(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, RESET)?;
+        check("reset", &headers, 20, None, TEN_MINUTES)?;
         acc.reset_password(&text(&b, "token"), &text(&b, "password"))
             .await
             .map_err(|e| error(&e))?;

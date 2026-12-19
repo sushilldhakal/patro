@@ -17,6 +17,10 @@ use crate::{
 
 const VERIFY_TTL: SignedDuration = SignedDuration::from_hours(24);
 const RESET_TTL: SignedDuration = SignedDuration::from_hours(1);
+/// How long a replaced refresh token still works once, for a client that lost the rotation's reply.
+const LOST_REPLY_GRACE: SignedDuration = SignedDuration::from_secs(60);
+/// One bcrypt at a time: the production box has two cores, and a burst of sign-ins took both.
+static BCRYPT: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
 
 /// A row of `users`.
 #[derive(Debug, Clone)]
@@ -460,20 +464,25 @@ impl Accounts {
         Ok(row.as_ref().map(Session::from_row))
     }
 
-    async fn revoke(&self, session_id: &str) -> Result<(), AccountError> {
+    /// Revokes a live refresh token that never had a successor; false when another request spent it first.
+    async fn spend(&self, session_id: &str) -> Result<bool, AccountError> {
         let c = self.client().await?;
-        c.execute(
-            "UPDATE refresh_tokens SET revoked_at = $2 WHERE id = $1",
-            &[&session_id, &sys(now())],
-        )
-        .await?;
-        Ok(())
+        let spent = c
+            .execute(
+                "UPDATE refresh_tokens SET revoked_at = $2 WHERE id = $1 AND revoked_at IS NULL AND replaced_by_id IS NULL",
+                &[&session_id, &sys(now())],
+            )
+            .await?;
+        Ok(spent == 1)
     }
 
     /// Rotates a refresh token: the used one is revoked and a new pair issued.
     ///
     /// A client that lost the reply to a rotation may present the old token
-    /// again while its successor was never used; that successor is retired.
+    /// again within [`LOST_REPLY_GRACE`] while its successor was never used;
+    /// that successor is retired. Spending is conditional, so of two requests
+    /// racing on one token only one gets a session, and a replaced token
+    /// replayed later gets none.
     ///
     /// # Errors
     ///
@@ -483,19 +492,23 @@ impl Accounts {
             return Err(invalid_session());
         };
         let at = now();
-        if stored.is_valid(at) {
-            self.revoke(&stored.id).await?;
+        let spent = if stored.is_valid(at) {
+            self.spend(&stored.id).await?
         } else {
-            let successor = match (&stored.replaced_by_id, stored.expires_at > at) {
-                (Some(next), true) => self.session_where("id", next).await?,
-                _ => None,
-            };
-            match successor {
-                Some(next) if next.is_valid(at) && next.replaced_by_id.is_none() => {
-                    self.revoke(&next.id).await?;
-                }
-                _ => return Err(invalid_session()),
+            let lost_reply = stored.expires_at > at
+                && stored
+                    .revoked_at
+                    .is_some_and(|r| r + LOST_REPLY_GRACE >= at);
+            match (&stored.replaced_by_id, lost_reply) {
+                (Some(next), true) => match self.session_where("id", next).await? {
+                    Some(next) if next.is_valid(at) => self.spend(&next.id).await?,
+                    _ => false,
+                },
+                _ => false,
             }
+        };
+        if !spent {
+            return Err(invalid_session());
         }
         let user = self.user(&stored.user_id).await?;
         let Some(user) = user.filter(|u| u.is_active) else {
@@ -510,11 +523,12 @@ impl Accounts {
     ///
     /// The database failed.
     pub async fn sign_out(&self, raw: &str) -> Result<(), AccountError> {
-        if let Some(stored) = self.session_where("token_hash", &hash_token(raw)).await?
-            && stored.revoked_at.is_none()
-        {
-            self.revoke(&stored.id).await?;
-        }
+        let c = self.client().await?;
+        c.execute(
+            "UPDATE refresh_tokens SET revoked_at = $2 WHERE token_hash = $1 AND revoked_at IS NULL",
+            &[&hash_token(raw), &sys(now())],
+        )
+        .await?;
         Ok(())
     }
 
@@ -708,17 +722,27 @@ fn invalid_link() -> AccountError {
 
 /// bcrypt (cost 12, about a quarter second of CPU) on the blocking pool: on an async worker it
 /// would stall every other request on that worker, and the production box has two.
+///
+/// The [`BCRYPT`] turn moves into the task, so a dropped request frees it only when the hash is done.
 async fn hashed(password: &str) -> String {
     let password = password.to_owned();
-    tokio::task::spawn_blocking(move || hash_password(&password))
-        .await
-        .unwrap_or_else(|e| std::panic::resume_unwind(e.into_panic()))
+    let turn = BCRYPT.acquire().await.ok();
+    tokio::task::spawn_blocking(move || {
+        let _turn = turn;
+        hash_password(&password)
+    })
+    .await
+    .unwrap_or_else(|e| std::panic::resume_unwind(e.into_panic()))
 }
 
-/// [`verify_password`] on the blocking pool, for the same reason as [`hashed`].
+/// [`verify_password`] on the blocking pool, one at a time, for the same reasons as [`hashed`].
 async fn verified(password: &str, hash: &str) -> bool {
     let (password, hash) = (password.to_owned(), hash.to_owned());
-    tokio::task::spawn_blocking(move || verify_password(&password, &hash))
-        .await
-        .unwrap_or_else(|e| std::panic::resume_unwind(e.into_panic()))
+    let turn = BCRYPT.acquire().await.ok();
+    tokio::task::spawn_blocking(move || {
+        let _turn = turn;
+        verify_password(&password, &hash)
+    })
+    .await
+    .unwrap_or_else(|e| std::panic::resume_unwind(e.into_panic()))
 }

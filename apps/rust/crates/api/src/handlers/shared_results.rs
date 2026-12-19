@@ -27,7 +27,7 @@ use axum::{
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use crate::respond::detail;
+use crate::{limit::address, respond::detail};
 
 /// Callers that must send the same bytes before a result is served.
 const VOTES_NEEDED: usize = 3;
@@ -103,24 +103,6 @@ fn well_formed(body: &[u8], year: i32, month: u32) -> bool {
         && rows.iter().enumerate().all(|(i, r)| {
             r["day"].as_u64() == Some(i as u64 + 1) && ROW_KEYS.iter().all(|k| r.get(*k).is_some())
         })
-}
-
-fn address(headers: &HeaderMap, peer: Option<SocketAddr>) -> String {
-    let get = |name: &str| {
-        headers
-            .get(name)
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_owned)
-    };
-    get("cf-connecting-ip")
-        .filter(|v| !v.is_empty())
-        .or_else(|| {
-            get("x-forwarded-for")
-                .map(|v| v.split(',').next().unwrap_or_default().trim().to_owned())
-                .filter(|v| !v.is_empty())
-        })
-        .or_else(|| peer.map(|p| p.ip().to_string()))
-        .unwrap_or_else(|| "unknown".to_owned())
 }
 
 fn hex(bytes: &[u8]) -> String {
