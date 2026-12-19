@@ -209,10 +209,12 @@ impl Cities {
         if !self.path.is_file() {
             return Err(CitiesError::Missing(self.path.clone()));
         }
-        Ok(Connection::open_with_flags(
+        let conn = Connection::open_with_flags(
             &self.path,
             OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
-        )?)
+        )?;
+        conn.busy_timeout(std::time::Duration::from_secs(5))?;
+        Ok(conn)
     }
 
     fn cols(conn: &Connection) -> Result<Cols, CitiesError> {

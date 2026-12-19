@@ -5,15 +5,17 @@
 #
 #   ssh ubuntu@193.123.67.133 'bash /home/ubuntu/patro/scripts/publish-documents.sh <slug>...'
 #   ALL=1  …   # every slug (sync only writes verses that differ)
-#   PLAN=1 …   # update documents.db and export, then list what would go to R2; upload/purge nothing
+#   PLAN=1 …   # change a copy and export it, then list what would go to R2; documents.db, R2 untouched
 #
-# Steps: back up documents.db (VACUUM INTO, last 3 kept) → copy verse text in place
+# Steps: back up documents.db (VACUUM INTO, last 3 kept) → change a copy of it: copy verse text
 # (scripts/sync-document-text.mjs, verse ids kept) or reseed a new / reshaped slug
 # (apps/api/scripts/reseed_document.py, new ids for that slug only) or drop a deleted one →
-# export_static against this server's data → scripts/publish-static.mjs (only changed files under
-# documents/ and veda/ go up; cities and festivals stay as the Mac's export-static.sh left them)
-# → purge nginx's /api/v1/documents and /api/v1/veda cache files → purge the same Cloudflare
-# prefixes and static.vedicpatro.com/manifest.json.
+# export_static from the copy → scripts/publish-static.mjs (only changed files under documents/
+# and veda/ go up; cities and festivals stay as the Mac's export-static.sh left them) → only then
+# copy the changed database into documents.db (SQLite's backup API), so the API never answers
+# with text R2 does not have yet → purge nginx's /api/v1/documents and /api/v1/veda cache files →
+# purge the same Cloudflare prefixes and static.vedicpatro.com/manifest.json.
+# One publish at a time (a lock in the data dir): the deploy's and a hand run's would race on the manifest.
 # shortcut: sync copies verse text only; a changed title/description/chapter field needs a reseed (RESEED=1).
 #
 # Root-only secrets on the server: /etc/patro/rclone.conf (R2 remote "r2") and
@@ -46,14 +48,23 @@ fi
 (( ${#slugs[@]} )) || { echo "usage: publish-documents.sh <slug>... (or ALL=1)" >&2; exit 1; }
 for s in "${slugs[@]}"; do [[ "${s}" =~ ^[a-z0-9-]+$ ]] || { echo "bad slug: ${s}" >&2; exit 1; }; done
 
-sql() { node --no-warnings -e 'const db=new (require("node:sqlite").DatabaseSync)(process.argv[1]);const r=db.prepare(process.argv[2]).all(...process.argv.slice(3));console.log(r.map(o=>Object.values(o)[0]).join("\n"))' "${DB}" "$@"; }
+exec 9>"${DATA}/.publish.lock"
+flock -w 900 9 || { echo "another publish is still running" >&2; exit 1; }
+
+WORK="${DATA}/documents.publish.db"
+STAGE="$(mktemp -d)"
+trap 'rm -rf "${STAGE}" "${WORK}"' EXIT
+sql_on() { node --no-warnings -e 'const db=new (require("node:sqlite").DatabaseSync)(process.argv[1]);db.exec("PRAGMA busy_timeout = 10000");const r=db.prepare(process.argv[2]).all(...process.argv.slice(3));console.log(r.map(o=>Object.values(o)[0]).join("\n"))' "$@"; }
+sql() { sql_on "${WORK}" "$@"; }
 
 backups="${DATA}/backups"
 mkdir -p "${backups}"
 backup="${backups}/documents-$(date -u +%Y%m%dT%H%M%S).db"
 echo "==> Backing up documents.db to ${backup}"
-sql "VACUUM INTO '${backup}'" >/dev/null
+sql_on "${DB}" "VACUUM INTO '${backup}'" >/dev/null
 ls -1t "${backups}"/documents-*.db | tail -n +4 | xargs -r rm -f
+rm -f "${WORK}"
+sql_on "${DB}" "VACUUM INTO '${WORK}'" >/dev/null
 
 reseed=()
 for s in "${slugs[@]}"; do
@@ -63,23 +74,38 @@ for s in "${slugs[@]}"; do
     sql "DELETE FROM documents WHERE slug = ?" "${s}" >/dev/null
   elif [[ -n "${RESEED:-}" || -z "$(sql "SELECT slug FROM documents WHERE slug = ?" "${s}")" ]]; then
     reseed+=("${s}")
-  elif ! node --no-warnings "${REPO_DIR}/scripts/sync-document-text.mjs" "${DB}" "${SRC}" "${s}"; then
+  elif ! node --no-warnings "${REPO_DIR}/scripts/sync-document-text.mjs" "${WORK}" "${SRC}" "${s}"; then
     reseed+=("${s}")
   fi
 done
 if (( ${#reseed[@]} )); then
   echo "==> Reseeding ${reseed[*]} (their verse ids change)"
-  python3 "${REPO_DIR}/apps/api/scripts/reseed_document.py" "${DB}" "${SRC}" "${reseed[@]}"
+  python3 "${REPO_DIR}/apps/api/scripts/reseed_document.py" "${WORK}" "${SRC}" "${reseed[@]}"
 fi
 
 OUT="${RUST_HOME}/static-export"
 VERSION="$(date -u +%Y%m%d%H%M)-$(git -C "${REPO_DIR}" rev-parse --short HEAD)"
 YEAR="$(date -u +%Y)"
 rm -rf "${OUT}"
-echo "==> Exporting static data (v${VERSION})"
-(cd "${REPO_DIR}/apps/rust" && "${EXPORT_BIN}" "${OUT}" "${VERSION}" "$((YEAR - 1))" "$((YEAR + 2))")
+echo "==> Exporting static data (v${VERSION}) from the changed copy"
+# The exporter reads the data dir: the same files, with documents.db the copy.
+for f in "${DATA}"/*; do [[ "$(basename "${f}")" == documents.* ]] || ln -s "${f}" "${STAGE}/"; done
+ln -s "${WORK}" "${STAGE}/documents.db"
+(cd "${REPO_DIR}/apps/rust" && PATRO_RS__DATA_DIR="${STAGE}" "${EXPORT_BIN}" "${OUT}" "${VERSION}" "$((YEAR - 1))" "$((YEAR + 2))")
 sudo env RCLONE_CONFIG="${RCLONE_CONF}" PLAN="${PLAN:-}" ONLY=documents,veda node "${REPO_DIR}/scripts/publish-static.mjs" "${OUT}" "${VERSION}"
-[[ -z "${PLAN:-}" ]] || exit 0
+[[ -z "${PLAN:-}" ]] || { echo "==> PLAN: documents.db left as it was"; exit 0; }
+
+echo "==> R2 has the new files: copying the changed database into documents.db"
+# The backup API writes the live file under SQLite's own locking (any journal mode); the server
+# opens documents.db per request, so the next request reads the new text.
+python3 - "${WORK}" "${DB}" <<'PY'
+import sqlite3, sys
+src = sqlite3.connect(sys.argv[1])
+dst = sqlite3.connect(sys.argv[2], timeout=30)
+src.backup(dst)
+dst.close()
+src.close()
+PY
 
 echo "==> Purging nginx cache for /api/v1/documents and /api/v1/veda"
 # grep exits 1 when nothing is cached; that must not stop the Cloudflare purge below.
