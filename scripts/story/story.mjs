@@ -27,9 +27,12 @@ function clockOn(iso, instant, short) {
   const ms = Date.parse(instant);
   if (!Number.isFinite(ms)) return "";
   const midnight = Date.parse(`${iso}T00:00:00Z`) - KTM_OFFSET_MIN * 60_000;
+  // A time before this midnight (a moonset left over from the day before) reads as its own clock, never negative.
+  const days = Math.max(0, Math.floor((ms - midnight) / 86_400_000));
   const m = /^(\d\d):(\d\d)/.exec(short ?? "");
-  if (m) return `${String(Number(m[1]) + 24 * Math.floor((ms - midnight) / 86_400_000)).padStart(2, "0")}:${m[2]}`;
-  const min = Math.round((ms - midnight) / 60_000);
+  if (m) return `${String(Number(m[1]) + 24 * days).padStart(2, "0")}:${m[2]}`;
+  let min = Math.round((ms - midnight) / 60_000);
+  if (min < 0) min = ((min % 1440) + 1440) % 1440;
   return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 }
 /** "2026-12-19 16:58" (the API's local end time) as a clock on `iso`. */
@@ -45,7 +48,7 @@ export function storyData(p, iso) {
   const bs = p.bs_date ?? {};
   const samvatsara = d.samvatsara?.name_ne ?? "";
   const lunarMonth = p.lunar_month ?? {};
-  // shortcut: Shaka year = BS − 135, one more once the lunar Chaitra (its new year) has begun in BS Chaitra; exact enough for a story line.
+  // Shaka turns over at Chaitra shukla 1, a few weeks before BS Baisakh 1: BS − 135, one more once lunar Chaitra has begun in BS Chaitra.
   const shaka = Number(bs.year) - 135 + (bs.month === 12 && lunarMonth.name === "Chaitra" ? 1 : 0);
   const paksha = (d.paksha?.name_ne ?? "").replace(/\s*पक्ष$/, "");
   const masa = `${lunarMonth.is_adhik ? "अधिक " : ""}${d.paksha?.lunar_month_ne ?? lunarMonth.name_ne ?? ""}`;

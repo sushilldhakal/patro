@@ -56,10 +56,15 @@ function fetchQuick(url: string): Promise<{ ok: boolean; status: number; text: s
  * error body, a half-written export) is a miss, so the API answers rather than the page breaking.
  */
 export function staticShapeOk(file: string, v: unknown): boolean {
-  if (v == null || typeof v !== "object" || Array.isArray(v)) return false;
+  if (v == null || typeof v !== "object") return false;
+  // Lists: a chunk of a chapter or detail index (…/c3.json) and the city table.
+  if (/\/c\d+\.json$/.test(file) || file === "cities/all.json") return Array.isArray(v);
+  if (Array.isArray(v)) return false;
   const o = v as Record<string, unknown>;
   const list = (key: string) => Array.isArray(o[key]);
   if (file === "documents/index.json") return list("documents");
+  // A chapter or verse-detail index: how its items are cut into chunk files.
+  if (file.endsWith("/index.json")) return typeof o.chunk === "number" && o.chunk > 0;
   if (file.startsWith("documents/")) return typeof o.slug === "string";
   if (file === "cities/popular.json") return list("cities");
   if (file.startsWith("festivals/")) return list("festivals");

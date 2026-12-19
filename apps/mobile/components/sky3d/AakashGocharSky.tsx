@@ -514,9 +514,8 @@ export function AakashGocharSky({
    */
   const [aimedCentered, setAimedCentered] = useState(false);
   const { user } = useAuth();
-  const signedIn = !!user;
   const { favourites, recentIds, toggleFavourite, pushRecent } = useSkyBookmarks({
-    signedIn,
+    account: user?.id ?? null,
     storage: skyBookmarkStorage,
   });
 

@@ -117,7 +117,8 @@ function applyToggles(ids: string[], toggles: Map<string, boolean>): string[] {
   return next;
 }
 
-export function useSkyBookmarks({ signedIn, storage }: { signedIn: boolean; storage: SkyBookmarkStorage }) {
+export function useSkyBookmarks({ account, storage }: { account: string | null; storage: SkyBookmarkStorage }) {
+  const signedIn = account !== null;
   const [favourites, setFavourites] = useState<string[]>(() => readNow(storage, SKY_FAVOURITES_KEY));
   const [recentIds, setRecentIds] = useState<string[]>(() => readNow(storage, SKY_RECENTS_KEY));
   /** The account's list has been read: only then do changes go up to it. */
@@ -127,15 +128,25 @@ export function useSkyBookmarks({ signedIn, storage }: { signedIn: boolean; stor
 
   /* Load the device lists, then pull the account's favourites down and fold
      this device's in. Signing in runs it again. */
+  const lastAccount = useRef<string | null>(null);
   useEffect(() => {
     let alive = true;
     accountLoaded.current = false;
+    // Leaving an account (sign-out or a switch) drops its stars from the device, so the next person
+    // (or account) never folds them into their own. Stars made while signed out still fold in.
+    const left = lastAccount.current !== null && lastAccount.current !== account;
+    lastAccount.current = account;
+    if (left) {
+      toggled.current.clear();
+      setFavourites([]);
+    }
     void readIds(storage, SKY_RECENTS_KEY).then((ids) => {
       if (alive) setRecentIds(ids);
     });
-    void syncFavourites(storage, signedIn).then(({ ids, loaded }) => {
+    void (left ? writeIds(storage, SKY_FAVOURITES_KEY, []) : Promise.resolve()).then(() => syncFavourites(storage, signedIn)).then(({ ids, loaded }) => {
       if (!alive) return;
-      const next = applyToggles(ids, toggled.current);
+      // The server refuses a list over the cap whole, so stars replayed onto a full list are dropped.
+      const next = applyToggles(ids, toggled.current).slice(0, SKY_FAVOURITES_MAX);
       accountLoaded.current = loaded;
       if (loaded) toggled.current.clear();
       void putFavourites(storage, next, loaded && signedIn);
@@ -144,7 +155,7 @@ export function useSkyBookmarks({ signedIn, storage }: { signedIn: boolean; stor
     return () => {
       alive = false;
     };
-  }, [signedIn, storage]);
+  }, [account, signedIn, storage]);
 
   const toggleFavourite = useCallback(
     (id: string) => {

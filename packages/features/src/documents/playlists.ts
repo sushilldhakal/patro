@@ -101,11 +101,15 @@ const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slic
  * Loads the account's playlists once signed in and clears them on sign-out. Mount once per app,
  * next to the auth provider (as `useWatchlistSync` is).
  */
-export function usePlaylistsSync(isAuthenticated: boolean) {
+export function usePlaylistsSync(account: string | null) {
   useEffect(() => {
-    signedIn = isAuthenticated;
-    if (!isAuthenticated) {
-      set(null);
+    // Keyed by the account, not "signed in": a straight switch from one account to another must
+    // drop the first one's lists and any save still waiting to go up with the new tokens.
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = null;
+    set(null);
+    signedIn = account !== null;
+    if (account === null) {
       setStatus("ok");
       return;
     }
@@ -131,7 +135,7 @@ export function usePlaylistsSync(isAuthenticated: boolean) {
       live = false;
       if (retry) clearTimeout(retry);
     };
-  }, [isAuthenticated]);
+  }, [account]);
 }
 
 /** The lists and every change the Save sheet and the Playlists page make. */

@@ -32,8 +32,8 @@ export function DocumentFullPlayer() {
   const session = useAudioSession();
   const engine = useAudioEngine();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
-  usePlaylistsSync(isAuthenticated);
+  const { user } = useAuth();
+  usePlaylistsSync(user?.id ?? null);
   const [saving, setSaving] = useState<PlaylistItem | null>(null);
   const [signIn, setSignIn] = useState(false);
   const [sharing, setSharing] = useState<{ text: string; url: string } | null>(null);
@@ -112,7 +112,7 @@ export function DocumentFullPlayer() {
       <SavePlaylistSheet
         item={saving}
         onClose={() => setSaving(null)}
-        signedIn={isAuthenticated}
+        signedIn={user !== null}
         onSignIn={() => {
           setSaving(null);
           setSignIn(true);

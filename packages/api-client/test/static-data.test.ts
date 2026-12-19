@@ -26,6 +26,15 @@ test("a static file of the wrong shape is a miss, so the API answers", () => {
   assert.equal(staticShapeOk("holidays/ad/2026-en.json", null), false);
   assert.equal(staticShapeOk("news/feed-ne.json", { stories: [] }), true);
   assert.equal(staticShapeOk("metals/history.json", { days: "x" }), false);
+  // The reader's chapter files, the verse-detail files and the city table, shaped as published.
+  assert.equal(staticShapeOk("documents/rigveda/1/index.json", { header: {}, total: 191, orders: [], labels: [], chunk: 200 }), true);
+  assert.equal(staticShapeOk("documents/rigveda/1/index.json", { detail: "Not Found" }), false);
+  assert.equal(staticShapeOk("documents/rigveda/1/c0.json", [{ id: 1 }]), true);
+  assert.equal(staticShapeOk("documents/rigveda/1/c0.json", { slug: "rigveda" }), false);
+  assert.equal(staticShapeOk("veda/details/devata/agni/index.json", { slugs: [], chunk: 200 }), true);
+  assert.equal(staticShapeOk("veda/details/devata/agni/c1.json", []), true);
+  assert.equal(staticShapeOk("cities/all.json", [[362, "Shahrak-e Qods"]]), true);
+  assert.equal(staticShapeOk("cities/all.json", { detail: "x" }), false);
 });
 
 test("API paths map to their static files, and only static ones do", () => {

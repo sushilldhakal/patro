@@ -745,10 +745,9 @@ export function AakashGocharSky({
       belongs on screen; a select-only pick leaves the camera where it was. */
   const [aimedCentered, setAimedCentered] = useState(false);
   const { user } = useAuth();
-  const signedIn = !!user;
   /* Signing in pulls the account's list down and folds this browser's into it. */
   const { favourites, recentIds, toggleFavourite, pushRecent } = useSkyBookmarks({
-    signedIn,
+    account: user?.id ?? null,
     storage: skyBookmarkStorage,
   });
 

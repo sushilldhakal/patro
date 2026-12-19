@@ -14,6 +14,8 @@ let accountLoaded = false;
 /** The last write to the account failed: signing out keeps the device copy instead of losing it. */
 let saveFailed = false;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+/** The account the device copy was last synced with: another account never inherits it. */
+let owner: string | null = null;
 
 function saveToAccount(raw: string) {
   if (!signedIn || !accountLoaded) return;
@@ -58,21 +60,31 @@ function mergePlaces(account: Saved | null, device: Saved | null): Saved | null 
  * comes down (places added on this device are kept after it) and every change goes back up. Signing out
  * clears the device copy, so the next person on the phone starts with their own places.
  */
-export function usePlacesSync(isAuthenticated: boolean) {
+export function usePlacesSync(account: string | null) {
   useEffect(() => {
-    if (!isAuthenticated) {
+    // A save still waiting belongs to the account it was made in; never send it with another's tokens.
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      if (signedIn) saveFailed = true;
+    }
+    const inherited = account !== null && owner !== null && owner !== account;
+    // shortcut: owner lives in memory, so after a restart a kept copy merges as if added signed out; persist it if that matters.
+    if (account === null) {
       if (signedIn && !saveFailed) void AsyncStorage.removeItem(PLACES_STORAGE_KEY);
       signedIn = false;
       accountLoaded = false;
       return;
     }
     signedIn = true;
+    owner = account;
+    if (inherited) saveFailed = false;
     let live = true;
     let attempt = 0;
     let retry: ReturnType<typeof setTimeout> | null = null;
     // Until the account's list arrives nothing is written back, or this device's list would replace it.
     const load = () =>
-      void Promise.all([authFetch<Saved | null>("/places"), AsyncStorage.getItem(PLACES_STORAGE_KEY)]).then(
+      void Promise.all([authFetch<Saved | null>("/places"), inherited ? null : AsyncStorage.getItem(PLACES_STORAGE_KEY)]).then(
         ([account, local]) => {
           if (!live) return;
           accountLoaded = true;
@@ -91,5 +103,5 @@ export function usePlacesSync(isAuthenticated: boolean) {
       live = false;
       if (retry) clearTimeout(retry);
     };
-  }, [isAuthenticated]);
+  }, [account]);
 }

@@ -24,9 +24,11 @@ const ACCOUNT_QUERY_ROOTS = new Set([
 
 /** Drops every cached query of the last account, so the next one (or nobody) never sees it. */
 export function clearAccountQueries(client: QueryClient): void {
-  void client
-    .resetQueries({ predicate: (q) => typeof q.queryKey[0] === "string" && ACCOUNT_QUERY_ROOTS.has(q.queryKey[0]) })
-    .catch(() => {});
+  const predicate = (q: { queryKey: readonly unknown[] }) => typeof q.queryKey[0] === "string" && ACCOUNT_QUERY_ROOTS.has(q.queryKey[0]);
+  // Remove, never reset: a reset refetches the open screens at once, while sign-out still holds the old
+  // account's tokens, and refilled the cache with that account's data.
+  void client.cancelQueries({ predicate }).catch(() => {});
+  client.removeQueries({ predicate });
 }
 
 /**

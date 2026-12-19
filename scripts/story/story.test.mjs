@@ -34,4 +34,11 @@ test("story data reads clocks past midnight as 24+ and maps the day", () => {
   assert.equal(d.tithiLine, "मार्गशीर्ष शुक्ल दशमी");
   assert.equal(d.samvat[1], "नेपाल संवत् 1147");
   assert.equal(d.festival, "कीर्तिपुरमा इन्द्रायणी जात्रा");
+  // A moonset before the day's midnight reads as its own clock, not a negative one.
+  const early = storyData({ ...p, detail: { ...p.detail, moonset: { local: "2026-12-18T23:30:00+05:45", local_time_short: "23:30" }, moonrise: { local: "2026-12-18T23:30:00+05:45" } } }, "2026-12-19");
+  assert.equal(early.sunMoon.moonset, "23:30");
+  assert.equal(early.sunMoon.moonrise, "23:30");
+  // Shaka turns over in BS Chaitra once lunar Chaitra begins.
+  assert.equal(storyData({ ...p, bs_date: { ...p.bs_date, year: 2082, month: 12 }, lunar_month: { name: "Chaitra" } }, "2026-03-25").samvat[2], "शक 1948");
+  assert.equal(storyData({ ...p, bs_date: { ...p.bs_date, year: 2082, month: 12 }, lunar_month: { name: "Phalgun" } }, "2026-03-10").samvat[2], "शक 1947");
 });

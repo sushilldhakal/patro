@@ -49,7 +49,7 @@ const metalTint = (id: MetalId) => TINT[id];
 export function Market() {
   const { t } = useLocale();
   const auth = useAuth();
-  useWatchlistSync(auth.isAuthenticated);
+  useWatchlistSync(auth.user?.id ?? null);
   useRouteLoading(false);
   const search = routeApi.useSearch();
   const navigate = useNavigate({ from: "/market" });

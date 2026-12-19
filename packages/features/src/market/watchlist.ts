@@ -31,6 +31,8 @@ export function createWatchlist(platform: WatchlistPlatform) {
   /** The last write to the account failed: signing out keeps the device copy instead of losing it. */
   let saveFailed = false;
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The account the device copy was last synced with: another account never inherits it. */
+  let owner: string | null = null;
   const listeners = new Set<() => void>();
 
   const set = (next: string[]) => {
@@ -72,15 +74,28 @@ export function createWatchlist(platform: WatchlistPlatform) {
      * here beforehand are added after it), and every change goes back up. Signing out clears the device
      * copy, so the next person starts with an empty list.
      */
-    useWatchlistSync(isAuthenticated: boolean) {
+    useWatchlistSync(account: string | null) {
       useEffect(() => {
-        if (!isAuthenticated) {
+        // A save still waiting belongs to the account it was made in; never send it with another's tokens.
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+          if (signedIn) saveFailed = true;
+        }
+        if (account !== null && owner !== null && owner !== account) {
+          // Another account's list (kept after a failed save) is not this one's to merge.
+          set([]);
+          saveFailed = false;
+        }
+        // shortcut: owner lives in memory, so after a restart a kept copy merges as if starred signed out; persist it if that matters.
+        if (account === null) {
           if (signedIn && !saveFailed) set([]);
           signedIn = false;
           accountLoaded = false;
           return;
         }
         signedIn = true;
+        owner = account;
         let live = true;
         let attempt = 0;
         let retry: ReturnType<typeof setTimeout> | null = null;
@@ -103,7 +118,7 @@ export function createWatchlist(platform: WatchlistPlatform) {
           live = false;
           if (retry) clearTimeout(retry);
         };
-      }, [isAuthenticated]);
+      }, [account]);
     },
     /** Starred items of one kind (scrips, currencies, metals), newest first. */
     useWatchlist(kind: WatchKind) {

@@ -53,7 +53,7 @@ type Sort = "added" | "name" | "gain" | "loss";
 export function Watchlist() {
   const { t } = useLocale();
   const auth = useAuth();
-  useWatchlistSync(auth.isAuthenticated);
+  useWatchlistSync(auth.user?.id ?? null);
   useRouteLoading(false);
   const rows = useWatchRows();
   const [query, setQuery] = useState("");

@@ -625,9 +625,9 @@ const styles = StyleSheet.create({
 
 /** Keeps the market watchlist and the saved places on the signed-in account (lib/watchlist.ts, lib/places-sync.ts). */
 function WatchlistSync() {
-  const { isAuthenticated } = useAuth();
-  useWatchlistSync(isAuthenticated);
-  usePlaylistsSync(isAuthenticated);
-  usePlacesSync(isAuthenticated);
+  const account = useAuth().user?.id ?? null;
+  useWatchlistSync(account);
+  usePlaylistsSync(account);
+  usePlacesSync(account);
   return null;
 }

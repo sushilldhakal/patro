@@ -255,7 +255,8 @@ export function useDocumentAudio(
   /** Session first, then the system player, then sound. The notification has to be claimed while the app is still open:
    *  the first play is where the Android media player's notification permission is asked, in context. */
   const arm = useCallback(async () => {
-    await ensurePlaybackSession();
+    // A session that will not start must not swallow the tap: play on without the lock-screen controls.
+    await ensurePlaybackSession().catch(() => {});
     armBackgroundPlayback();
     void ensureNotificationPermission();
   }, []);

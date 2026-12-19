@@ -13,5 +13,5 @@ export function useSearchToken(): string | null {
     select: (state) => ({ token: new URLSearchParams(state.location.searchStr).get("token"), pathname: state.location.pathname }),
     structuralSharing: true,
   });
-  return token ?? (EMAIL_LINK_PAGES.test(pathname) ? stashedLinkToken() : null);
+  return token ?? (EMAIL_LINK_PAGES.test(pathname) ? stashedLinkToken(pathname) : null);
 }

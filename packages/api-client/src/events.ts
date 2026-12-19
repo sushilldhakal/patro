@@ -164,17 +164,17 @@ export function uploadGuestEvents(): Promise<number> {
 
 async function moveGuestEvents(): Promise<number> {
   if (!guestStore || !hasStoredSession()) return 0;
-  let left = await readGuest();
   let moved = 0;
-  for (const event of [...left]) {
+  for (const event of await readGuest()) {
     const { id, ...input } = event;
     try {
       await authFetch<CalendarEvent>("/events", { method: "POST", body: JSON.stringify({ ...input, profile_id: null }) });
     } catch {
       continue;
     }
-    left = left.filter((e) => e.id !== id);
-    await guestStore.set(left);
+    // Read the list again: an event added, edited or deleted during the upload must not be undone
+    // by writing back the copy read before it.
+    await guestStore.set((await readGuest()).filter((e) => e.id !== id));
     moved += 1;
   }
   return moved;
