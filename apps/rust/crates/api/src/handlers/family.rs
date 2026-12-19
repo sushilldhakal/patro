@@ -863,6 +863,14 @@ pub async fn suggestions(
     let started = Instant::now();
     let run = async {
         let (acc, user) = caller(&state, &headers).await?;
+        // The heaviest family read (it compares other trees): 20 per account and 60 per address in ten minutes.
+        crate::limit::check(
+            "family-suggestions",
+            &headers,
+            60,
+            Some((&user, 20)),
+            crate::limit::TEN_MINUTES,
+        )?;
         json(
             acc.family_suggestions(&user, &tree).await,
             &q,

@@ -1,6 +1,7 @@
 import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Pressable, Switch, TextInput, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useHoldUpdates } from "@/lib/use-auto-update";
 import { NEW_EVENT_KINDS, type NewEventKind } from "@vedic-patro/api-client";
 import { bsFromCivilIso, bsToCivilIso } from "@vedic-patro/domain/calendar/bs-calendar";
 import { shiftDate, clockMinutes, addMinutes, todayIn, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
@@ -58,6 +59,7 @@ const ALL_DAY_REMINDER_AT = "09:00";
 const KIND_ALERT: Record<NewEventKind, number> = { event: 1440, task: 0, appointment: 30 };
 
 export function EventForm({ initialKind, onClose, onSaved, editing, slot, initialDate }: { initialKind: NewEventKind; /** A new event on this day ("YYYY-MM-DD"). */ initialDate?: string; onClose: () => void; onSaved: () => void; /** An event to change (its times are on its own clock). */ editing?: CalendarEvent; /** A new event starting here: a tapped slot of the day or week grid. */ slot?: { date: string; time: string; end?: string; endDate?: string; title?: string } }) {
+  useHoldUpdates();
   const init = editing ? eventToDraft(editing) : null;
   const { t, lang } = useLocale();
   const colors = useThemeColors();

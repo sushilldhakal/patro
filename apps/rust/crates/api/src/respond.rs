@@ -575,7 +575,7 @@ pub(crate) fn request_system(state: &AppState, q: &Query) -> Result<System, Resp
     match v.as_str() {
         "" | "surya_siddhanta" | "surya" | "ss" => Ok(System::SuryaSiddhanta),
         "drik" => {
-            let files = state.drik.ok_or_else(|| {
+            let files = state.drik().ok_or_else(|| {
                 detail(
                     StatusCode::NOT_IMPLEMENTED,
                     "siddhanta=drik needs the own-ephemeris files: set PATRO_RS_EPHDATA to the folder holding kernel.veph",

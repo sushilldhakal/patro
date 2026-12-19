@@ -86,7 +86,8 @@ pub(crate) fn check(
 /// The caller's address, for counting only (never stored).
 ///
 /// Production nginx sets `CF-Connecting-IP` from its own `$remote_addr` (Cloudflare's real-IP module resolved), and
-/// the server listens on loopback only, so the header cannot be forged from outside.
+/// the server listens on loopback only, so the header cannot be forged from outside. Of `X-Forwarded-For` the
+/// last entry counts: nginx appends its own peer there, and every earlier entry is whatever the client sent.
 pub(crate) fn address(headers: &HeaderMap, peer: Option<SocketAddr>) -> String {
     let get = |name: &str| {
         headers
@@ -98,7 +99,7 @@ pub(crate) fn address(headers: &HeaderMap, peer: Option<SocketAddr>) -> String {
         .filter(|v| !v.is_empty())
         .or_else(|| {
             get("x-forwarded-for")
-                .map(|v| v.split(',').next().unwrap_or_default().trim().to_owned())
+                .map(|v| v.rsplit(',').next().unwrap_or_default().trim().to_owned())
                 .filter(|v| !v.is_empty())
         })
         .or_else(|| peer.map(|p| p.ip().to_string()))
@@ -108,6 +109,22 @@ pub(crate) fn address(headers: &HeaderMap, peer: Option<SocketAddr>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_client_written_forwarded_entry_is_never_the_address() {
+        let mut h = HeaderMap::new();
+        h.insert(
+            "x-forwarded-for",
+            "6.6.6.6, 203.0.113.9".parse().expect("header"),
+        );
+        assert_eq!(
+            address(&h, None),
+            "203.0.113.9",
+            "nginx's own entry is the last"
+        );
+        h.insert("cf-connecting-ip", "198.51.100.1".parse().expect("header"));
+        assert_eq!(address(&h, None), "198.51.100.1");
+    }
 
     #[test]
     fn limit_holds_per_key_and_window() {

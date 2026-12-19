@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AppState } from "react-native";
+import { AppState, TextInput } from "react-native";
 import * as Updates from "expo-updates";
 import { documentAudioStarted } from "@/lib/documents/document-audio-session";
 import { markSplashReload } from "@/lib/splash-handoff";
@@ -28,6 +28,26 @@ const FOREGROUND_SETTLE_MS = 2_500;
  * the next launch instead.
  */
 const AWAY_BEFORE_RELOAD_MS = 15 * 60_000;
+
+/** Mounted forms (event, profile): while any is open a downloaded update never reloads the app in place. */
+let holds = 0;
+
+/**
+ * Keeps a downloaded update from reloading the app while this component is mounted: an open form has
+ * no draft to come back to, however long the reader was away. The update opens once it closes (on the
+ * next long return) or at the next launch.
+ */
+export function useHoldUpdates(): void {
+  useEffect(() => {
+    holds += 1;
+    return () => {
+      holds -= 1;
+    };
+  }, []);
+}
+
+/** Something on screen would be lost by a reload: a held form, a focused field, a started recording. */
+const reloadHeld = () => holds > 0 || TextInput.State.currentlyFocusedInput() != null || documentAudioStarted();
 
 const isAutoUpdating = () => !__DEV__ && Updates.isEnabled && AUTO_UPDATE_CHANNELS.has(Updates.channel ?? "");
 
@@ -90,7 +110,7 @@ export function useAutoUpdate(): boolean {
         // While the splash is up, or as the reader returns after a long time away: open it now,
         // unless a recording is playing or paused (reloading would cut it off). Otherwise it opens
         // on a later return or the next launch.
-        if (downloaded && canReloadInPlace() && (launching || returnedAfterLongAway) && !documentAudioStarted()) {
+        if (downloaded && canReloadInPlace() && (launching || returnedAfterLongAway) && !reloadHeld()) {
           if (launching) {
             // The reloaded app keeps the splash's logo in place instead of replaying its entrance.
             markSplashReload();
@@ -100,7 +120,7 @@ export function useAutoUpdate(): boolean {
             // only reload if the reader is still here; otherwise it opens on the next launch.
             const at = activeSince;
             await new Promise((resolve) => setTimeout(resolve, Math.max(0, at + FOREGROUND_SETTLE_MS - Date.now())));
-            if (AppState.currentState === "active" && activeSince === at && !documentAudioStarted()) await Updates.reloadAsync();
+            if (AppState.currentState === "active" && activeSince === at && !reloadHeld()) await Updates.reloadAsync();
           }
         }
       } catch {

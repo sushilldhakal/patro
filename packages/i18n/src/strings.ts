@@ -6632,6 +6632,10 @@ export const strings = {
   "market.ranking_empty": { ne: "यो अवधिको तथ्याङ्क अझै तयार छैन।", en: "No figures for this period yet." },
   "market.watchlist": { ne: "मेरो सूची", en: "Watchlist" },
   "market.watch_empty": { ne: "पृष्ठको ☆ थिचेर यहाँ थप्नुहोस्।", en: "Tap ☆ on a page to add it here." },
+  "market.watchlist_full": {
+    ne: "वाचलिस्ट भरियो (३००)। अर्को थप्न एउटा हटाउनुहोस्।",
+    en: "Your watchlist is full (300). Remove one to add another.",
+  },
   "market.watch_add": { ne: "सूचीमा थप्नुहोस्", en: "Add to watchlist" },
   "market.watch_remove": { ne: "सूचीबाट हटाउनुहोस्", en: "Remove from watchlist" },
   "market.top_movers": { ne: "आजका सबैभन्दा चलायमान", en: "Today's top movers" },

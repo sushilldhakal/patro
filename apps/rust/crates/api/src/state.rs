@@ -1,6 +1,6 @@
 //! State shared by every request.
 
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 
 use common::{AppConfig, retry::Retry};
 use ephdata::ayanamsha::Ayanamsha;
@@ -30,9 +30,6 @@ pub struct AppState {
     pub accounts: Option<accounts::Accounts>,
     /// Vastu reference data, read on first use.
     vastu: Arc<Retry<Arc<vastu::Rules>, String>>,
-    /// Our own ephemeris, loaded once at startup from `PATRO_RS_EPHDATA`; `None` keeps
-    /// `siddhanta=drik` answering 501.
-    pub drik: Option<DrikFiles>,
     /// The Surya Siddhanta Chebyshev file (`PATRO_RS_SURYA_CHEB`): batches for clients. `None` answers 501.
     pub surya_cheb: Option<std::sync::Arc<siddhanta_table::cheb::ChebTable>>,
     /// The Drik Chebyshev file (`PATRO_RS_DRIK_CHEB`): batches for clients. `None` answers 501.
@@ -58,12 +55,13 @@ impl DrikFiles {
     }
 }
 
-/// Loads `kernel.veph` from the folder named by
-/// `PATRO_RS_EPHDATA`, once. The data is leaked on purpose: it lives as long as the
-/// process and every request reads it without reference counting.
+/// Loads `kernel.veph` from the folder named by `PATRO_RS_EPHDATA` on first success. A failed load (the
+/// file mid-deploy, a full disk) is tried again 30 s later instead of keeping drik off until a restart.
+/// The data is leaked on purpose: it lives as long as the process and every request reads it without
+/// reference counting.
 fn load_drik() -> Option<DrikFiles> {
-    static LOADED: OnceLock<Option<DrikFiles>> = OnceLock::new();
-    *LOADED.get_or_init(load_drik_files)
+    static LOADED: Retry<DrikFiles> = Retry::new();
+    LOADED.get_or_try(load_drik_files).copied()
 }
 
 fn load_drik_files() -> Option<DrikFiles> {
@@ -110,6 +108,12 @@ fn load_cheb(var: &str) -> Option<std::sync::Arc<siddhanta_table::cheb::ChebTabl
 }
 
 impl AppState {
+    /// Our own ephemeris (`PATRO_RS_EPHDATA`); `None` keeps `siddhanta=drik` answering 501.
+    #[must_use]
+    pub fn drik(&self) -> Option<DrikFiles> {
+        load_drik()
+    }
+
     /// State for one running server.
     #[must_use]
     pub fn new(config: AppConfig) -> Self {
@@ -126,7 +130,6 @@ impl AppState {
             fixed_now: None,
             accounts: None,
             vastu: Arc::new(Retry::new()),
-            drik: load_drik(),
             surya_cheb: load_cheb("PATRO_RS_SURYA_CHEB"),
             drik_cheb: load_cheb("PATRO_RS_DRIK_CHEB"),
         }

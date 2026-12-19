@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { Alert, Pressable, TextInput, View } from "react-native";
 import { brand, withAlpha } from "@vedic-patro/design-tokens";
 import { __iconNode as StarNode } from "lucide-react/dist/esm/icons/star.mjs";
 import { __iconNode as ChevronRightNode } from "lucide-react/dist/esm/icons/chevron-right.mjs";
@@ -52,7 +52,9 @@ export function StarButton({ kind, id }: { kind: WatchKind; id: string }) {
   const on = list.has(id);
   return (
     <Pressable
-      onPress={() => list.toggle(id)}
+      onPress={() => {
+        if (!list.toggle(id)) Alert.alert(t("market.watchlist_full"));
+      }}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
       accessibilityLabel={t(on ? "market.watch_remove" : "market.watch_add")}

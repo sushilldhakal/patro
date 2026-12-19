@@ -26,16 +26,8 @@ async fn facebook_identity() {
         .sign_in_facebook("fb-new", "new@example.com")
         .await
         .expect("again");
-    let a = acc
-        .current_user(&first.access_token)
-        .await
-        .ok()
-        .expect("user");
-    let b = acc
-        .current_user(&again.access_token)
-        .await
-        .ok()
-        .expect("user");
+    let a = acc.current_user(&first.access_token).await.expect("user");
+    let b = acc.current_user(&again.access_token).await.expect("user");
     assert_eq!(a.id, b.id);
     assert!(!a.is_verified, "Facebook never vouches for the email");
 
@@ -61,11 +53,7 @@ async fn facebook_identity() {
         .sign_in_facebook("fb-attacker-2", "victim2@example.com")
         .await
         .expect("attacker");
-    let user = acc
-        .current_user(&att.access_token)
-        .await
-        .ok()
-        .expect("user");
+    let user = acc.current_user(&att.access_token).await.expect("user");
     let link = acc
         .resend_verification(&user)
         .await

@@ -20,6 +20,13 @@ use serde_json::Value;
 /// Bump when a code change alters a daily payload.
 pub const PAYLOAD_VERSION: &str = "2";
 
+/// Most rows kept: every coordinate a reader sends is a new key, so past this the oldest written go
+/// (a row is ~4 KB gzipped, so this is ~400 MB at most).
+const MAX_ROWS: i64 = 100_000;
+/// Rows written between trims.
+const TRIM_EVERY: u64 = 1_000;
+static WRITES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 struct Store {
     conn: Mutex<Connection>,
 }
@@ -42,6 +49,12 @@ fn store() -> Option<&'static Store> {
                  );",
         )
         .ok()?;
+        // Rows of an older payload version can never be read again.
+        let _ = conn.execute(
+            "DELETE FROM days WHERE substr(key, 1, length(?1)) <> ?1",
+            params![versioned("")],
+        );
+        trim(&conn, MAX_ROWS);
         Some(Store {
             conn: Mutex::new(conn),
         })
@@ -119,14 +132,22 @@ pub fn put_text(key: &str, city_id: Option<i64>, text: &str) {
     let Ok(blob) = enc.finish() else {
         return;
     };
-    let _ = store
-        .conn
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .execute(
-            "INSERT OR REPLACE INTO days (key, city_id, payload) VALUES (?1, ?2, ?3)",
-            params![versioned(key), city_id.unwrap_or(0), blob],
-        );
+    let conn = store.conn.lock().unwrap_or_else(PoisonError::into_inner);
+    let _ = conn.execute(
+        "INSERT OR REPLACE INTO days (key, city_id, payload) VALUES (?1, ?2, ?3)",
+        params![versioned(key), city_id.unwrap_or(0), blob],
+    );
+    if WRITES.fetch_add(1, std::sync::atomic::Ordering::Relaxed) % TRIM_EVERY == TRIM_EVERY - 1 {
+        trim(&conn, MAX_ROWS);
+    }
+}
+
+/// Deletes the oldest-written rows past `max` (a replace gets a new rowid, so rowid order is write order).
+fn trim(conn: &Connection, max: i64) {
+    let _ = conn.execute(
+        "DELETE FROM days WHERE rowid <= (SELECT rowid FROM days ORDER BY rowid DESC LIMIT 1 OFFSET ?1)",
+        params![max],
+    );
 }
 
 /// `cache_stats`: `{"enabled", "rows", "cities"}`.
@@ -142,4 +163,42 @@ pub fn stats() -> Value {
         "rows": count("SELECT COUNT(*) FROM days"),
         "cities": count("SELECT COUNT(DISTINCT city_id) FROM days WHERE city_id != 0"),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn trim_keeps_the_newest_rows() {
+        let conn = Connection::open_in_memory().expect("db");
+        conn.execute_batch("CREATE TABLE days (key TEXT PRIMARY KEY, city_id INTEGER NOT NULL, payload BLOB NOT NULL);")
+            .expect("table");
+        for i in 0..10 {
+            conn.execute(
+                "INSERT OR REPLACE INTO days VALUES (?1, 0, x'00')",
+                params![format!("k{i}")],
+            )
+            .expect("row");
+        }
+        // Rewriting k0 makes it the newest.
+        conn.execute("INSERT OR REPLACE INTO days VALUES ('k0', 0, x'00')", [])
+            .expect("row");
+        trim(&conn, 3);
+        let mut keys: Vec<String> = conn
+            .prepare("SELECT key FROM days ORDER BY key")
+            .expect("query")
+            .query_map([], |r| r.get(0))
+            .expect("rows")
+            .map(Result::unwrap)
+            .collect();
+        keys.sort();
+        assert_eq!(keys, ["k0", "k8", "k9"]);
+        trim(&conn, 3);
+        assert_eq!(
+            conn.query_row("SELECT COUNT(*) FROM days", [], |r| r.get::<_, i64>(0))
+                .expect("count"),
+            3
+        );
+    }
 }

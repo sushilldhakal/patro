@@ -51,7 +51,9 @@ export function StarButton({ kind, id }: { kind: WatchKind; id: string }) {
   return (
     <button
       type="button"
-      onClick={() => list.toggle(id)}
+      onClick={() => {
+        if (!list.toggle(id)) window.alert(t("market.watchlist_full"));
+      }}
       aria-pressed={on}
       aria-label={t(on ? "market.watch_remove" : "market.watch_add")}
       className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card hover:bg-muted"

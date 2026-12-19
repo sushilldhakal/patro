@@ -21,6 +21,11 @@ const RESET_TTL: SignedDuration = SignedDuration::from_hours(1);
 const LOST_REPLY_GRACE: SignedDuration = SignedDuration::from_secs(60);
 /// One bcrypt at a time: the production box has two cores, and a burst of sign-ins took both.
 static BCRYPT: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
+/// Longest wait for a bcrypt turn: past it the request is refused (429) instead of queueing for minutes.
+const BCRYPT_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
+/// A cost-12 hash of no password anyone has: an unknown email is checked against it, so it takes as long
+/// as a known one and the answer's timing does not tell which emails have accounts.
+const TIMING_PAD_HASH: &str = "$2b$12$f1FxdaQgXQJ//bxX69pIpuwkXZtUtt/DN/m7SCyghZb6lJRcCds5S";
 
 /// A row of `users`.
 #[derive(Debug, Clone)]
@@ -285,7 +290,7 @@ impl Accounts {
         id: &str,
         apple_user_id: Option<&str>,
     ) -> Result<(), AccountError> {
-        let hash = hashed(&opaque_token()).await;
+        let hash = hashed(&opaque_token()).await?;
         let at = sys(now());
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
@@ -389,7 +394,7 @@ impl Accounts {
             return Err(AccountError::EmailAlreadyRegistered);
         }
         let user = self
-            .add_account(&email, &hashed(password).await, Verified::No, None)
+            .add_account(&email, &hashed(password).await?, Verified::No, None)
             .await?;
         let link = self.new_link(&user, "verify", VERIFY_TTL).await?;
         Ok((self.start_session(&user, None).await?, link))
@@ -403,9 +408,10 @@ impl Accounts {
     pub async fn sign_in(&self, email: &str, password: &str) -> Result<IssuedTokens, AccountError> {
         let user = self.by_email(&email.to_lowercase()).await?;
         let Some(user) = user else {
+            verified(password, TIMING_PAD_HASH).await?;
             return Err(AccountError::InvalidCredentials);
         };
-        if !verified(password, &user.password_hash).await {
+        if !verified(password, &user.password_hash).await? {
             return Err(AccountError::InvalidCredentials);
         }
         let user = require_active(user)?;
@@ -421,7 +427,7 @@ impl Accounts {
         let email = email.to_lowercase();
         let user = match self.by_email(&email).await? {
             None => {
-                self.add_account(&email, &hashed(&opaque_token()).await, Verified::Yes, None)
+                self.add_account(&email, &hashed(&opaque_token()).await?, Verified::Yes, None)
                     .await?
             }
             Some(mut user) => {
@@ -467,7 +473,7 @@ impl Accounts {
             return Err(AccountError::Conflict(FACEBOOK_EMAIL_TAKEN.to_owned()));
         } else {
             let user = self
-                .add_account(&email, &hashed(&opaque_token()).await, Verified::No, None)
+                .add_account(&email, &hashed(&opaque_token()).await?, Verified::No, None)
                 .await?;
             let c = self.client().await?;
             c.execute(
@@ -509,7 +515,7 @@ impl Accounts {
                 None => {
                     self.add_account(
                         email,
-                        &hashed(&opaque_token()).await,
+                        &hashed(&opaque_token()).await?,
                         Verified::Yes,
                         Some(subject),
                     )
@@ -728,7 +734,7 @@ impl Accounts {
     /// An unknown, used or expired link (400).
     pub async fn reset_password(&self, raw: &str, password: &str) -> Result<(), AccountError> {
         let (link_id, user) = self.redeem(raw, "reset").await?;
-        let hash = hashed(password).await;
+        let hash = hashed(password).await?;
         let at = sys(now());
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
@@ -853,25 +859,43 @@ fn invalid_link() -> AccountError {
 /// would stall every other request on that worker, and the production box has two.
 ///
 /// The [`BCRYPT`] turn moves into the task, so a dropped request frees it only when the hash is done.
-async fn hashed(password: &str) -> String {
+async fn hashed(password: &str) -> Result<String, AccountError> {
     let password = password.to_owned();
-    let turn = BCRYPT.acquire().await.ok();
-    tokio::task::spawn_blocking(move || {
+    let turn = bcrypt_turn().await?;
+    Ok(tokio::task::spawn_blocking(move || {
         let _turn = turn;
         hash_password(&password)
     })
     .await
-    .unwrap_or_else(|e| std::panic::resume_unwind(e.into_panic()))
+    .unwrap_or_else(|e| std::panic::resume_unwind(e.into_panic())))
+}
+
+/// A turn at bcrypt within [`BCRYPT_WAIT`], else 429.
+async fn bcrypt_turn() -> Result<tokio::sync::SemaphorePermit<'static>, AccountError> {
+    match tokio::time::timeout(BCRYPT_WAIT, BCRYPT.acquire()).await {
+        Ok(Ok(turn)) => Ok(turn),
+        _ => Err(AccountError::TooManyRequests),
+    }
 }
 
 /// [`verify_password`] on the blocking pool, one at a time, for the same reasons as [`hashed`].
-async fn verified(password: &str, hash: &str) -> bool {
+async fn verified(password: &str, hash: &str) -> Result<bool, AccountError> {
     let (password, hash) = (password.to_owned(), hash.to_owned());
-    let turn = BCRYPT.acquire().await.ok();
-    tokio::task::spawn_blocking(move || {
+    let turn = bcrypt_turn().await?;
+    Ok(tokio::task::spawn_blocking(move || {
         let _turn = turn;
         verify_password(&password, &hash)
     })
     .await
-    .unwrap_or_else(|e| std::panic::resume_unwind(e.into_panic()))
+    .unwrap_or_else(|e| std::panic::resume_unwind(e.into_panic())))
+}
+
+#[cfg(test)]
+mod timing_pad {
+    #[test]
+    fn the_pad_is_a_real_cost_12_hash() {
+        // A malformed pad would be refused at once, and the timing would tell unknown emails apart again.
+        assert!(bcrypt::verify("never-a-password", super::TIMING_PAD_HASH).expect("well formed"));
+        assert!(super::TIMING_PAD_HASH.starts_with("$2b$12$"));
+    }
 }

@@ -6179,6 +6179,7 @@
     "ranking_empty": "No figures for this period yet.",
     "watchlist": "Watchlist",
     "watch_empty": "Tap ☆ on a page to add it here.",
+    "watchlist_full": "Your watchlist is full (300). Remove one to add another.",
     "watch_add": "Add to watchlist",
     "watch_remove": "Remove from watchlist",
     "top_movers": "Today's top movers",

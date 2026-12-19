@@ -718,7 +718,7 @@ pub async fn og_image(
 /// is no own ephemeris to describe, so it answers 501.
 pub async fn provenance(State(state): State<AppState>) -> Response {
     use sha2::{Digest, Sha256};
-    let Some(files) = state.drik else {
+    let Some(files) = state.drik() else {
         return detail(
             StatusCode::NOT_IMPLEMENTED,
             "/meta/provenance describes the own ephemeris; set PATRO_RS_EPHDATA to the folder holding kernel.veph",

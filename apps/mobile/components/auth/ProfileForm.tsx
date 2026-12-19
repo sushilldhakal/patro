@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useHoldUpdates } from "@/lib/use-auto-update";
 import { Pressable, ScrollView } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PLACES_STORAGE_KEY, type WeatherPlace } from "@vedic-patro/features/weather";
@@ -46,6 +47,7 @@ export function ProfileForm({
   store?: (input: ProfileInput) => Promise<Profile>;
   minimal?: boolean;
 }) {
+  useHoldUpdates();
   const { lang } = useLocale();
   const [birthLocation, setBirthLocation] = useState<PanchangaLocation>(() => inputToLocation(initial));
   const saved = useSavedPlaces();
