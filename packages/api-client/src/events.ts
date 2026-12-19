@@ -104,12 +104,16 @@ function newGuestId(): string {
 }
 
 export async function listEvents(since?: string): Promise<CalendarEvent[]> {
-  if (isGuest()) {
+  const fromDevice = async () => {
     const all = await readGuest();
-    const list = since ? all.filter((e) => e.ends_at >= since || e.repeat !== "never") : all;
-    return [...list].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  }
-  return authFetch<CalendarEvent[]>(`/events${since ? `?since=${encodeURIComponent(since)}` : ""}`);
+    return since ? all.filter((e) => e.ends_at >= since || e.repeat !== "never") : all;
+  };
+  if (isGuest()) return [...(await fromDevice())].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  // A move in progress finishes first, so no event is listed twice (on the device and on the account).
+  await uploading?.catch(() => 0);
+  const account = await authFetch<CalendarEvent[]>(`/events${since ? `?since=${encodeURIComponent(since)}` : ""}`);
+  // Guest events the account has not taken yet stay listed (and editable, on the device) until it does.
+  return [...account, ...(await fromDevice())];
 }
 
 export async function createEvent(input: CalendarEventInput): Promise<CalendarEvent> {
@@ -122,7 +126,7 @@ export async function createEvent(input: CalendarEventInput): Promise<CalendarEv
 }
 
 export async function updateEvent(id: string, input: CalendarEventInput): Promise<CalendarEvent> {
-  if (isGuest()) {
+  if (isGuest() || (guestStore && isGuestEvent({ id }))) {
     const row = guestRecord(id, input);
     await guestStore!.set((await readGuest()).map((e) => (e.id === id ? row : e)));
     return row;
@@ -131,20 +135,34 @@ export async function updateEvent(id: string, input: CalendarEventInput): Promis
 }
 
 export async function deleteEvent(id: string): Promise<void> {
-  if (isGuest()) {
+  if (isGuest() || (guestStore && isGuestEvent({ id }))) {
     await guestStore!.set((await readGuest()).filter((e) => e.id !== id));
     return;
   }
   return authFetch<void>(`/events/${id}`, { method: "DELETE" });
 }
 
+let uploading: Promise<number> | null = null;
+
+/** The browser's Web Locks, where there are any: two tabs then never send the same events. */
+type Locks = { request<T>(name: string, run: () => Promise<T>): Promise<T> };
+
 /**
  * Signed in now: move the events saved as a guest to the account. Each one is removed from the
- * device as soon as the server has it, so a failure part-way leaves the rest for the next try and
+ * device as soon as the server has it, so a failure part-way leaves the rest for the next try (they
+ * stay listed meanwhile). One move runs at a time, in this tab and across the browser's tabs, so
  * nothing is sent twice. Profiles are per account, so the guest's profile link is dropped.
  * Returns how many moved.
  */
-export async function uploadGuestEvents(): Promise<number> {
+export function uploadGuestEvents(): Promise<number> {
+  const locks = (globalThis.navigator as { locks?: Locks } | undefined)?.locks;
+  uploading ??= (locks ? locks.request("vp:guest-events-upload", moveGuestEvents) : moveGuestEvents()).finally(() => {
+    uploading = null;
+  });
+  return uploading;
+}
+
+async function moveGuestEvents(): Promise<number> {
   if (!guestStore || !hasStoredSession()) return 0;
   let left = await readGuest();
   let moved = 0;

@@ -119,3 +119,11 @@ test("on sign-in they move to the account once; a failed one stays for the next 
   assert.equal(await uploadGuestEvents(), 0);
   assert.equal(posted.length, 2);
 });
+
+test("two moves at once send each event once", async () => {
+  await createEvent(EVENT);
+  tokens.set({ access_token: "a", refresh_token: "r", token_type: "bearer" } as TokenPair);
+  const [a, b] = await Promise.all([uploadGuestEvents(), uploadGuestEvents()]);
+  assert.equal(a + b, 2, "both callers share the one run");
+  assert.equal(posted.length, 1);
+});
