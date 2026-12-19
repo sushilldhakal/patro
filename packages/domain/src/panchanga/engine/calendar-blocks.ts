@@ -187,7 +187,8 @@ export function nsDateBlock(args: { jdn: number; bsYear: number; display: number
       ? nsMonth === null ? "कृष्ण पक्ष" : `${NS_MONTH_NE[nsMonth]}गा`
       : args.paksha === "shukla" ? "शुक्ल पक्ष" : "कृष्ण पक्ष";
   return {
-    year: args.bsYear - 937,
+    // The NS year turns over at its own new year (Kartik shukla 1), inside the BS year.
+    year: args.bsYear - 937 + (args.jdn >= newYear ? 1 : 0),
     month: args.month ?? "Unknown",
     month_index: idx < 0 ? null : idx + 1,
     month_name_ne: nsMonth === null ? null : NS_MONTH_NE[nsMonth],
