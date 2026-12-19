@@ -202,10 +202,7 @@ fn find_aausi(system: System, after: Stamp) -> Option<Stamp> {
 /// days come from the observer's sunrise, not Kathmandu's.
 fn udaya_day_on_or_after(instant: Stamp, observer: &Observer) -> CivilDay {
     let day = instant.local_day(&observer.zone);
-    match (
-        day_rise_set(day, observer, Crossing::Rise),
-        instant,
-    ) {
+    match (day_rise_set(day, observer, Crossing::Rise), instant) {
         (Some(Moment::Utc(sunrise)), Stamp::Utc(at)) if sunrise < at => day.add_days(1),
         (Some(Moment::Utc(_)), Stamp::Utc(_)) | (None, _) => day,
         (Some(sunrise), at) if sunrise.to_jd() < at.jd() => day.add_days(1),
