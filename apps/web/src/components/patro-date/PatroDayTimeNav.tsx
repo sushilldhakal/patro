@@ -19,7 +19,7 @@ import {
   stepBrowseVikramDay,
 } from "@/lib/patro-date-options";
 import { signedPatroYearFromBrowse } from "@vedic-patro/domain/calendar/patro-year-axis";
-import { addCivilDays, civilPartsFromPickerDate, parseCivilIsoToDate, toAdStr } from "@vedic-patro/domain/calendar/patro-day";
+import { addCivilDays, civilIsoWeekday, civilPartsFromPickerDate, parseCivilIsoToDate, toAdStr } from "@vedic-patro/domain/calendar/patro-day";
 import { isGregorianEraBrowse } from "@vedic-patro/domain/calendar/patro-month-labels";
 
 export type PatroDayTimeNavProps = {
@@ -220,7 +220,7 @@ export function PatroDayTimeNav({
             year={navYear}
             month={navMonth}
             day={navDay}
-            weekday={date.getDay()}
+            weekday={civilIsoWeekday(toAdStr(date))}
             today={todayParts}
             clock={clock}
             onClockChange={onClockChange}

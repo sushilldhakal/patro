@@ -25,7 +25,7 @@ function todayInEra(era: Era, todayAd: string | undefined): { year: number; mont
 /** Weekday (0 = Sunday) of a date in the browsing era; the caller's own value wins. */
 function weekdayInEra(era: Era, year: number, month: number, day: number, given?: number): number {
   if (given != null) return given;
-  if (era === "bs") return bsToAdOrNull(year, month, day)?.getDay() ?? 0;
+  if (era === "bs") return bsToAdOrNull(year, month, day)?.getUTCDay() ?? 0;
   if (era === "ad") return new Date(year, month - 1, day).getDay();
   return 0;
 }

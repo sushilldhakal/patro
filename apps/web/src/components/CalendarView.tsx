@@ -347,7 +347,7 @@ export function CalendarView({
             onDaySelect?.(null);
             if (plannerKind) {
               const first = isGregorian ? new Date(next.year, next.month - 1, 1) : bsToAdOrNull(next.year, next.month, 1);
-              if (first) setAnchor(`${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}-${String(first.getDate()).padStart(2, "0")}`);
+              if (first) setAnchor(civilIsoFromDate(first));
             }
             monthBrowse.setYearMonth(next.year, next.month);
           }}

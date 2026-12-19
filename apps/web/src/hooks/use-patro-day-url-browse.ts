@@ -98,7 +98,7 @@ function dateFromDayState(dayState: PatroDayFetchState, picked: Date | null): Da
   let d: Date | null = null;
   if (dayState.inputEra === "bs") {
     const ad = bsToAdOrNull(dayState.year, dayState.month, dayState.day);
-    d = ad ? new Date(ad.getFullYear(), ad.getMonth(), ad.getDate(), 12) : null;
+    d = ad ? new Date(ad.getUTCFullYear(), ad.getUTCMonth(), ad.getUTCDate(), 12) : null;
   } else if (dayState.inputEra === "ad") {
     d = new Date(dayState.year, dayState.month - 1, dayState.day, 12);
   }

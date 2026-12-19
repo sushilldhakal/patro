@@ -17,9 +17,10 @@ export function civilGregorianToUtcMs(year: number, month: number, day: number):
   return (jdn - 2440588) * 86_400_000;
 }
 
+/** A civil-day marker: UTC midnight (`bsToAD`) or UTC noon (`parseCivilIsoToDate`, `addCivilDays`). */
 function isUtcCivilMidnight(d: Date): boolean {
   return (
-    d.getUTCHours() === 0 &&
+    (d.getUTCHours() === 0 || d.getUTCHours() === 12) &&
     d.getUTCMinutes() === 0 &&
     d.getUTCSeconds() === 0 &&
     d.getUTCMilliseconds() === 0

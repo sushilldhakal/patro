@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { adMonthLabel, bsMonthLabel, bsToAdOrNull, getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
 import type { Era } from "@vedic-patro/domain/calendar/era";
+import { civilIsoFromDate, civilIsoWeekday } from "@vedic-patro/domain/calendar/patro-day";
 import { PatroDayTimeHeader } from "@vedic-patro/ui/kit/shell";
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal";
 import { Ionicons } from "@/components/icons/Ionicons";
@@ -49,7 +50,7 @@ export function DateField({ value, era, onChange, placeholder }: { value: string
         year={date.year}
         month={date.month}
         day={date.day}
-        weekday={ad?.getDay() ?? 0}
+        weekday={ad ? civilIsoWeekday(civilIsoFromDate(ad)) : 0}
         today={today}
         onSelect={set}
         // The sheet alone has no previous/next-day buttons.

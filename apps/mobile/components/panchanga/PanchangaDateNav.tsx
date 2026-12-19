@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { toAdStr } from "@vedic-patro/domain/calendar/patro-day";
+import { addCivilDays, civilIsoWeekday, civilPartsFromPickerDate, toAdStr } from "@vedic-patro/domain/calendar/patro-day";
 import { adToBS, bsToAdOrNull, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
 import type { PanchangaDay } from "@/lib/api";
 import { PatroDateNav } from "@/components/patro-date/PatroDateNav";
@@ -80,9 +80,10 @@ export function PanchangaDateNav({
   const bsYear = vikram?.year ?? fallbackBs.year;
   const bsMonth = vikram?.month ?? fallbackBs.month;
   const bsDay = vikram?.day ?? fallbackBs.day;
-  const navYear = ad ? date.getFullYear() : bsYear;
-  const navMonth = ad ? date.getMonth() + 1 : bsMonth;
-  const navDay = ad ? date.getDate() : bsDay;
+  const civil = civilPartsFromPickerDate(date);
+  const navYear = ad ? civil.year : bsYear;
+  const navMonth = ad ? civil.month : bsMonth;
+  const navDay = ad ? civil.day : bsDay;
   const monthLength = (y: number, m: number) => (ad ? new Date(y, m, 0).getDate() : getBSMonthLength(y, m));
   // Moves to a date; a BS date past the table's end (browsing reaches far beyond it) is ignored, not a crash.
   const go = (y: number, m: number, d: number) => {
@@ -103,9 +104,7 @@ export function PanchangaDateNav({
   }, [ad, bsYear, bsMonth, bsDay, gregorian, wheelData?.date_ad, adDateStr, date, lang, digitFn]);
 
   const stepDay = (delta: number) => {
-    const next = new Date(date);
-    next.setDate(next.getDate() + delta);
-    onDateChange(next);
+    onDateChange(addCivilDays(date, delta));
   };
 
   const shared = {
@@ -149,7 +148,7 @@ export function PanchangaDateNav({
         go(navYear, m, safeDay);
       }}
       day={navDay}
-      weekday={date.getDay()}
+      weekday={civilIsoWeekday(toAdStr(date))}
       onDayChange={(d) => go(navYear, navMonth, d)}
       onSelectDate={(y, m, d) => {
         const safeDay = Math.min(d, monthLength(y, m));

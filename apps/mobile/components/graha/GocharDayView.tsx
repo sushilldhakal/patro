@@ -5,7 +5,7 @@ import { GocharIngressSection, GocharPlanetDeepDive, GocharSkySection } from "@v
 import type { GocharDay } from "@/components/graha/GocharTabs";
 import { Text } from "@/components/ui/Text";
 import { adToBS, bsToAdOrNull, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
-import { getAdMonthLength } from "@vedic-patro/domain/calendar/patro-day";
+import { civilPartsFromPickerDate, getAdMonthLength, toAdStr } from "@vedic-patro/domain/calendar/patro-day";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { applyPatroApiLimits } from "@/lib/patro-browse-years";
 import { useBreakpoint } from "@/lib/responsive";
@@ -13,10 +13,6 @@ import { fetchMonthCalendarOffline } from "@/lib/offline/offline-month";
 import { gocharClasses } from "@vedic-patro/design-tokens/classes/gochar-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { LoadingState } from "@/components/ui/States";
-
-function toAdStr(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 /**
  * Gochar — the app's drawing of `useGocharPage` (@vedic-patro/features).
@@ -34,7 +30,7 @@ export function GocharDayView({ date, onDateChange: setDate, location, todayAd }
     day: {
       dateAd,
       vikram: bs,
-      gregorian: { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() },
+      gregorian: civilPartsFromPickerDate(date),
     },
     fetchMonth: fetchMonthCalendarOffline,
     onPickMonth: ({ calendar, year, month, day }) => {

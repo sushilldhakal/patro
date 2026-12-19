@@ -2,11 +2,12 @@ import { createContext, useContext } from "react";
 import { WEEKDAYS_EN, WEEKDAYS_NE, WEEKDAYS_SHORT, WEEKDAYS_SHORT_NE, adMonthLabel, adToBS, bsMonthLabel, bsToAD, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { shiftDate } from "@vedic-patro/domain/calendar/event-time";
+import { civilIsoFromDate, civilIsoWeekday } from "@vedic-patro/domain/calendar/patro-day";
 import { weekDates, weekdayOf, type PlannerViewKind } from "./calendar-views";
 
 const parse = (iso: string) => new Date(`${iso}T12:00:00`);
 const pad = (n: number) => String(n).padStart(2, "0");
-const isoOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const isoOf = civilIsoFromDate;
 
 /**
  * Which calendar the planner leads with, as the month grid's वि.सं. / ई.सं. choice: the day
@@ -81,7 +82,7 @@ export function usePlannerText() {
         const length = isAd ? new Date(year, month, 0).getDate() : getBSMonthLength(year, month);
         const first = isoOf(firstDate);
         const days = Array.from({ length }, (_, d) => ({ iso: shiftDate(first, d), n: d + 1 }));
-        return { key: month, first, label: text.month(first), lead: firstDate.getDay(), days };
+        return { key: month, first, label: text.month(first), lead: civilIsoWeekday(first), days };
       });
     },
     /** One step back or forward: a day, a week, a year; the list moves by a month. */

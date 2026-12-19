@@ -83,7 +83,7 @@ export function useSaitAside({
         }
         // Keep only the BS days that actually land inside the Gregorian month.
         const ad = bsToAdOrNull(bs.year, bs.month, day);
-        if (ad && ad.getFullYear() === adYear && ad.getMonth() + 1 === adMonth) (cats[id] ??= []).push(ad.getDate());
+        if (ad && ad.getUTCFullYear() === adYear && ad.getUTCMonth() + 1 === adMonth) (cats[id] ??= []).push(ad.getUTCDate());
       }
     }
   });

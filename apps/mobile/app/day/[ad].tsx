@@ -8,6 +8,7 @@ import { PatroDayTimeHeader } from "@vedic-patro/ui/kit/shell";
 import { FactIcon, MoonPhaseIcon, moonPhaseIconName } from "@vedic-patro/ui/kit/weather";
 import { space, withAlpha } from "@vedic-patro/design-tokens";
 import { adToBS, bsToAdOrNull } from "@vedic-patro/domain/calendar/bs-calendar";
+import { civilIsoFromDate } from "@vedic-patro/domain/calendar/patro-day";
 import { monthShortLabel } from "@vedic-patro/domain/calendar/patro-month-labels";
 import { tithiIndexFromPanchanga } from "@vedic-patro/read-models/panchanga/tithi-wheel-data";
 import { BackHeader } from "@/components/home/BackHeader";
@@ -29,7 +30,7 @@ import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 const DAY_MS = 86_400_000;
 /** Today in Kathmandu (+05:45). */
 const todayNp = () => new Date(Date.now() + 345 * 60_000).toISOString().slice(0, 10);
-const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const isoOf = civilIsoFromDate;
 const adDate = (iso: string) => new Date(`${iso}T12:00:00`);
 
 type Anga = { name?: string; name_ne?: string; end?: string; next?: string; next_ne?: string };

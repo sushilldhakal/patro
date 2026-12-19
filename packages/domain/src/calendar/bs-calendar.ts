@@ -326,6 +326,10 @@ export function bsToAdOrNull(year: number, month: number, day: number): Date | n
   }
 }
 
+/**
+ * The AD day of a BS date as a Date at **UTC midnight**. Read it with `getUTC*`, `toAdStr` or `civilIsoFromDate`,
+ * never `getFullYear`/`getMonth`/`getDate`/`getDay`: west of UTC those give the day before.
+ */
 export function bsToAD(year: number, month: number, day: number): Date {
   const { lengths: BS_YEAR_MONTH_LENGTHS, baisakh1: BAISAKH_1_AD } = activeTable()
   const monthStart = monthStartFor(year, month)
@@ -516,11 +520,9 @@ export function bsFromCivilIso(iso: string): BikramSambatDate {
   return adToBS(new Date(parseAdDateOnly(iso)))
 }
 
-/** The AD day (`YYYY-MM-DD`, local parts) of a BS date: the inverse of {@link bsFromCivilIso}. */
+/** The AD day (`YYYY-MM-DD`) of a BS date: the inverse of {@link bsFromCivilIso}. */
 export function bsToCivilIso(year: number, month: number, day: number): string {
-  const ad = bsToAD(year, month, day)
-  const pad = (n: number) => String(n).padStart(2, "0")
-  return `${ad.getFullYear()}-${pad(ad.getMonth() + 1)}-${pad(ad.getDate())}`
+  return toAdStr(bsToAD(year, month, day))
 }
 
 /** Index (0-11) of a BS month by its English name, either spelling of Baisakh; -1 when unknown. */

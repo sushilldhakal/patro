@@ -8,6 +8,7 @@ import { requestSignIn } from "@/lib/menu-request";
 import { setHomeStickyActive } from "@/lib/home-sticky";
 import { updateEvent, type CalendarEvent } from "@/lib/events/api";
 import { adToBS, bsToAdOrNull, getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
+import { civilIsoFromDate } from "@vedic-patro/domain/calendar/patro-day";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -241,7 +242,7 @@ function HomeScreen() {
     if (shown.year === year && shown.month === month) return;
     const first = plannerAd ? new Date(year, month - 1, 1) : bsToAdOrNull(year, month, 1);
     if (!first) return; // past the BS table's end
-    setAnchor(`${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}-${String(first.getDate()).padStart(2, "0")}`);
+    setAnchor(civilIsoFromDate(first));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, month]);
   const splitAside = width >= ASIDE_SIDEBAR_SPLIT;

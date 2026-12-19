@@ -9,7 +9,7 @@ const WEEKDAYS_EN = WEEKDAYS_SHORT;
 
 /** One year-wheel day → the plain `CalendarDay` shape month screens render. */
 function yearWheelDayToCalendarDay(day: YearWheelCalendarDay, lang: "ne" | "en"): CalendarDay {
-  const weekdayIdx = parseCivilIsoToDate(day.date_ad).getDay();
+  const weekdayIdx = parseCivilIsoToDate(day.date_ad).getUTCDay();
   const p = day.panchanga;
 
   return {
