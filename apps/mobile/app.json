@@ -534,6 +534,58 @@
                 "resizeMode": "both",
                 "initialLayout": "./widgets/PanchangaWidget.android.tsx"
               }
+            },
+            {
+              "name": "WeatherWidget",
+              "displayName": "Vedic Patro · Weather",
+              "description": "The weather where you are: now, the next hours and the next days, on a sky that follows the Sun.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ],
+                "initialLayout": "./widgets/WeatherWidget.ios.tsx"
+              },
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./widgets/WeatherWidget.android.tsx"
+              }
+            },
+            {
+              "name": "ClockWidget",
+              "displayName": "Vedic Patro · Clock",
+              "description": "The time with the BS date and tithi, and the Sun on its arc between sunrise and sunset.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ],
+                "initialLayout": "./widgets/ClockWidget.ios.tsx"
+              },
+              "android": null
+            },
+            {
+              "name": "VerseWidget",
+              "displayName": "Vedic Patro · Daily verse",
+              "description": "One verse a day, in order, from the Gita or the scripture you pick in the app: on the Lock Screen or across the Home Screen.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryRectangular",
+                  "accessoryCircular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./widgets/VerseWidget.ios.tsx"
+              },
+              "android": null
             }
           ]
         }

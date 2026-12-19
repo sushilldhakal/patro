@@ -216,15 +216,18 @@ async function refreshGuestWidget(lang: "ne" | "en") {
  * the foreground. Uses the events already on hand (the cached account copy, or the guest's saved
  * ones) so it costs only the widget's own requests.
  */
-/** `preview`: build the Lock Screen card for its settings page even where no widget runs (Expo Go). */
-export async function refreshWidgets(lang: "ne" | "en", { preview = false }: { preview?: boolean } = {}): Promise<void> {
+/**
+ * `preview`: build the Lock Screen card for its settings page even where no widget runs (Expo Go).
+ * `offline`: the events kept on the phone only, no account request (the hourly background redraw).
+ */
+export async function refreshWidgets(lang: "ne" | "en", { preview = false, offline = false }: { preview?: boolean; offline?: boolean } = {}): Promise<void> {
   if (Platform.OS === "web") return;
   const location = await readStoredLocation().catch(() => DEFAULT_PANCHANGA_LOCATION);
   const signedIn = Boolean(tokenStore.access || tokenStore.refresh);
   // Signed in: the account's events (the cache when offline); a guest's are saved on the phone.
   const since = new Date(Date.now() - 86_400_000).toISOString();
-  const events = signedIn
-    ? await listEvents(since).catch(() => notifStore.getEvents().catch(() => []))
-    : await listEvents(since).catch(() => []);
+  // Signed out, listEvents reads the phone only; signed in, the cache stands in for the account.
+  const cached = () => (signedIn ? notifStore.getEvents().catch(() => []) : listEvents(since).catch(() => []));
+  const events = offline && signedIn ? await cached() : await listEvents(since).catch(cached);
   await refreshTodayWidget({ lang, timezone: location.params.timezone ?? "Asia/Kathmandu", events, location: location.params, preview });
 }
