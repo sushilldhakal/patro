@@ -2,7 +2,10 @@
 //! pair says that a person here and a person there are the same one. Both families agree to compare,
 //! both approve every pair, and either can end it.
 
-use std::collections::{BTreeSet, HashMap};
+use std::{
+    collections::{BTreeSet, HashMap},
+    sync::Arc,
+};
 
 use serde_json::{Value, json};
 use tokio_postgres::Transaction;
@@ -26,6 +29,13 @@ const LOOKED_AT: i64 = 200;
 const WORTH_SHOWING: u32 = 55;
 /// Suggestions per comparison.
 const SUGGESTED: usize = 20;
+/// Pairs scored at most between two trees; past it the rest go unsuggested. Two trees of
+/// thousands otherwise held a core for seconds.
+const MOST_PAIRS: usize = 200_000;
+/// Trees of a matching thar compared at most for one tree's suggestions (the newest first).
+const COMPARED_TREES: usize = 30;
+/// One comparison at a time, on the blocking pool, so suggestions never take both cores.
+static COMPARING: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
 
 /// What a reviewer does to a link.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -237,30 +247,51 @@ fn apart(a: &str, b: &str) -> f64 {
     share
 }
 
-fn alike(a: &Person, b: &Person) -> bool {
-    if a.facts.unknown || b.facts.unknown {
-        return false;
+/// A person's names as they sound, with each name's first word too (a married name changes the
+/// last). Empty for an unknown person, who is like no one.
+fn sounds(p: &Person) -> Vec<String> {
+    if p.facts.unknown {
+        return Vec::new();
     }
-    let names = |p: &Person| -> Vec<String> {
-        std::iter::once(p.facts.name.as_str())
-            .chain(p.facts.other_names.split([',', '/', ';']))
-            // The first word too: a married name changes the last.
-            .flat_map(|n| {
-                [
-                    sound(n),
-                    n.split_whitespace().next().map(sound).unwrap_or_default(),
-                ]
-            })
-            .filter(|n| n.len() > 2)
-            .collect()
-    };
-    let theirs = names(b);
-    names(a)
-        .iter()
-        .any(|x| theirs.iter().any(|y| apart(x, y) <= 0.2))
+    std::iter::once(p.facts.name.as_str())
+        .chain(p.facts.other_names.split([',', '/', ';']))
+        .flat_map(|n| {
+            [
+                sound(n),
+                n.split_whitespace().next().map(sound).unwrap_or_default(),
+            ]
+        })
+        .filter(|n| n.len() > 2)
+        .collect()
 }
 
-fn spouses<'t>(tree: &'t Tree, id: &'t str) -> impl Iterator<Item = &'t Person> {
+fn alike(a: &[String], b: &[String]) -> bool {
+    a.iter().any(|x| b.iter().any(|y| apart(x, y) <= 0.2))
+}
+
+/// A tree with everyone's [`sounds`] worked out once, not once per pair scored.
+struct Sounded<'t> {
+    tree: &'t Tree,
+    sounds: HashMap<&'t str, Vec<String>>,
+}
+
+impl<'t> Sounded<'t> {
+    fn new(tree: &'t Tree) -> Self {
+        let sounds = tree
+            .people
+            .iter()
+            .map(|(id, p)| (id.as_str(), sounds(p)))
+            .collect();
+        Self { tree, sounds }
+    }
+
+    fn of(&self, id: &str) -> &[String] {
+        self.sounds.get(id).map_or(&[], Vec::as_slice)
+    }
+}
+
+/// The ids of a person's spouses who are in the tree.
+fn spouses<'t>(tree: &'t Tree, id: &'t str) -> impl Iterator<Item = &'t str> {
     tree.unions.keys().filter_map(move |(a, b)| {
         let other = if a == id {
             b
@@ -269,29 +300,28 @@ fn spouses<'t>(tree: &'t Tree, id: &'t str) -> impl Iterator<Item = &'t Person> 
         } else {
             return None;
         };
-        tree.people.get(other)
+        tree.people.contains_key(other).then_some(other.as_str())
     })
 }
 
 /// How likely two people are the same, out of 100. A shared name alone is never enough to show.
-fn likeness(ta: &Tree, a: &str, tb: &Tree, b: &str) -> u32 {
-    let (Some(pa), Some(pb)) = (ta.people.get(a), tb.people.get(b)) else {
+fn likeness(ta: &Sounded<'_>, a: &str, tb: &Sounded<'_>, b: &str) -> u32 {
+    let (Some(pa), Some(pb)) = (ta.tree.people.get(a), tb.tree.people.get(b)) else {
         return 0;
     };
     let (sa, sb) = (pa.facts.sex, pb.facts.sex);
-    if (sa != sb && sa != Sex::Unknown && sb != Sex::Unknown) || !alike(pa, pb) {
+    if (sa != sb && sa != Sex::Unknown && sb != Sex::Unknown) || !alike(ta.of(a), tb.of(b)) {
         return 0;
     }
-    let parent = |t: &Tree, id: &Option<String>| id.as_ref().and_then(|i| t.people.get(i)).cloned();
-    let both = |x: Option<Person>, y: Option<Person>| match (x, y) {
-        (Some(x), Some(y)) => Some(alike(&x, &y)),
+    // Whether two parents in their trees are alike; `None` unless both are there.
+    let both = |x: &Option<String>, y: &Option<String>| match (x, y) {
+        (Some(x), Some(y)) if ta.tree.people.contains_key(x) && tb.tree.people.contains_key(y) => {
+            Some(alike(ta.of(x), tb.of(y)))
+        }
         _ => None,
     };
     let mut score = 35;
-    for same in [
-        both(parent(ta, &pa.father), parent(tb, &pb.father)),
-        both(parent(ta, &pa.mother), parent(tb, &pb.mother)),
-    ] {
+    for same in [both(&pa.father, &pb.father), both(&pa.mother, &pb.mother)] {
         match same {
             Some(true) => score += 20,
             // Known parents that differ speak against it.
@@ -299,7 +329,7 @@ fn likeness(ta: &Tree, a: &str, tb: &Tree, b: &str) -> u32 {
             None => {}
         }
     }
-    if spouses(ta, a).any(|x| spouses(tb, b).any(|y| alike(x, y))) {
+    if spouses(ta.tree, a).any(|x| spouses(tb.tree, b).any(|y| alike(ta.of(x), tb.of(y)))) {
         score += 20;
     }
     if let (Some(x), Some(y)) = (pa.facts.birth, pb.facts.birth) {
@@ -317,13 +347,36 @@ fn likeness(ta: &Tree, a: &str, tb: &Tree, b: &str) -> u32 {
 }
 
 /// The likeliest pairs between two trees, best first.
+///
+/// Only people whose names start with the same sound are scored (a slip in a name's first letter
+/// is the rare miss this costs), and at most [`MOST_PAIRS`] of them.
 fn likely(ta: &Tree, tb: &Tree) -> Vec<(String, String, u32)> {
+    let (ta, tb) = (Sounded::new(ta), Sounded::new(tb));
+    let mut by_start: HashMap<char, BTreeSet<&str>> = HashMap::new();
+    for (id, names) in &tb.sounds {
+        for start in names.iter().filter_map(|n| n.chars().next()) {
+            by_start.entry(start).or_default().insert(id);
+        }
+    }
     let mut out = Vec::new();
-    for a in ta.people.keys() {
-        for b in tb.people.keys() {
-            let score = likeness(ta, a, tb, b);
+    let mut scored = 0;
+    'people: for a in ta.tree.people.keys() {
+        let candidates: BTreeSet<&str> = ta
+            .of(a)
+            .iter()
+            .filter_map(|n| n.chars().next())
+            .filter_map(|start| by_start.get(&start))
+            .flatten()
+            .copied()
+            .collect();
+        for b in candidates {
+            scored += 1;
+            if scored > MOST_PAIRS {
+                break 'people;
+            }
+            let score = likeness(&ta, a, &tb, b);
             if score >= WORTH_SHOWING {
-                out.push((a.clone(), b.clone(), score));
+                out.push((a.clone(), b.to_owned(), score));
             }
         }
     }
@@ -332,6 +385,18 @@ fn likely(ta: &Tree, tb: &Tree) -> Vec<(String, String, u32)> {
     out.retain(|(a, b, _)| used_a.insert(a.clone()) && used_b.insert(b.clone()));
     out.truncate(SUGGESTED);
     out
+}
+
+/// [`likely`] on the blocking pool, one comparison at a time ([`COMPARING`]). The turn moves into
+/// the task, so a dropped request frees it only when the comparison is done.
+async fn likely_off_workers(ta: Arc<Tree>, tb: Arc<Tree>) -> Vec<(String, String, u32)> {
+    let turn = COMPARING.acquire().await.ok();
+    tokio::task::spawn_blocking(move || {
+        let _turn = turn;
+        likely(&ta, &tb)
+    })
+    .await
+    .unwrap_or_else(|e| std::panic::resume_unwind(e.into_panic()))
 }
 
 /// What a reviewer of the other family sees of a person while comparing: enough to recognise them,
@@ -356,7 +421,10 @@ fn brief(tree: &Tree, id: &str) -> Value {
         "birthplace": if living { "" } else { &p.facts.birthplace },
         "father": name(&p.father),
         "mother": name(&p.mother),
-        "spouses": spouses(tree, id).map(|s| s.facts.name.clone()).collect::<Vec<_>>(),
+        "spouses": spouses(tree, id)
+            .filter_map(|s| tree.people.get(s))
+            .map(|s| s.facts.name.clone())
+            .collect::<Vec<_>>(),
     })
 }
 
@@ -448,8 +516,10 @@ impl Accounts {
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         reviewer(&tx, tree, user).await?;
-        let mine = load(&tx, tree).await?;
+        let mine = Arc::new(load(&tx, tree).await?);
         let mut out = Vec::new();
+        // Scored once the transaction is over: (place in `out`, their tree, people already paired).
+        let mut to_score = Vec::new();
         for row in tx
             .query(
                 "SELECT l.id, l.tree_a, l.tree_b, l.status, t.name FROM family_links l
@@ -475,7 +545,7 @@ impl Accounts {
                 }));
                 continue;
             }
-            let theirs = load(&tx, l.other(tree)).await?;
+            let theirs = Arc::new(load(&tx, l.other(tree)).await?);
             let (here, there) = l.columns(tree);
             let mut paired = BTreeSet::new();
             let mut pairs = Vec::new();
@@ -501,13 +571,6 @@ impl Accounts {
                     "joined": p.get::<_, String>(5) == "joined",
                 }));
             }
-            let suggested: Vec<Value> = likely(&mine, &theirs)
-                .into_iter()
-                .filter(|(a, b, _)| !paired.contains(a) && !paired.contains(b))
-                .map(|(a, b, score)| {
-                    json!({ "mine": brief(&mine, &a), "theirs": brief(&theirs, &b), "score": score })
-                })
-                .collect();
             let people: Vec<Value> = theirs
                 .people
                 .iter()
@@ -516,8 +579,22 @@ impl Accounts {
                 .collect();
             out.push(json!({
                 "id": l.id, "status": l.status, "ours": asked_by_us, "name": row.get::<_, String>(4),
-                "pairs": pairs, "suggested": suggested, "people": people,
+                "pairs": pairs, "suggested": [], "people": people,
             }));
+            to_score.push((out.len() - 1, theirs, paired));
+        }
+        tx.commit().await?;
+        drop(c);
+        for (at, theirs, paired) in to_score {
+            let suggested: Vec<Value> = likely_off_workers(Arc::clone(&mine), Arc::clone(&theirs))
+                .await
+                .into_iter()
+                .filter(|(a, b, _)| !paired.contains(a) && !paired.contains(b))
+                .map(|(a, b, score)| {
+                    json!({ "mine": brief(&mine, &a), "theirs": brief(&theirs, &b), "score": score })
+                })
+                .collect();
+            out[at]["suggested"] = json!(suggested);
         }
         Ok(json!(out))
     }
@@ -698,15 +775,14 @@ impl Accounts {
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         reviewer(&tx, tree, user).await?;
-        let mine = load(&tx, tree).await?;
+        let mine = Arc::new(load(&tx, tree).await?);
         let thars: BTreeSet<String> = mine
             .people
             .values()
             .map(|p| sound(&p.facts.thar))
             .filter(|t| t.len() > 2)
             .collect();
-        let mut out = Vec::new();
-        for row in tx
+        let rows = tx
             .query(
                 "SELECT t.id, t.name, t.thar, t.visibility FROM family_trees t
                  WHERE t.id <> $1 AND (t.visibility = 'public' OR t.discoverable) AND t.visibility <> 'suspended'
@@ -715,13 +791,25 @@ impl Accounts {
                  ORDER BY t.created_at DESC LIMIT $2",
                 &[&tree, &LOOKED_AT],
             )
-            .await?
+            .await?;
+        tx.commit().await?;
+        drop(c);
+        let mut out = Vec::new();
+        // Each tree is read in its own short transaction and compared after it ends.
+        for row in rows
+            .iter()
+            .filter(|row| thars.contains(&sound(row.get(2))))
+            .take(COMPARED_TREES)
         {
-            if !thars.contains(&sound(row.get(2))) {
-                continue;
-            }
             let id: String = row.get(0);
-            let matches = likely(&mine, &load(&tx, &id).await?).len();
+            let theirs = {
+                let mut c = self.client().await?;
+                let tx = c.transaction().await?;
+                let theirs = load(&tx, &id).await?;
+                tx.commit().await?;
+                Arc::new(theirs)
+            };
+            let matches = likely_off_workers(Arc::clone(&mine), theirs).await.len();
             if matches > 0 {
                 let public = row.get::<_, &str>(3) == "public";
                 out.push(json!({
@@ -841,5 +929,33 @@ mod tests {
             !likely(&ours, &older).iter().any(|(a, ..)| a == "g"),
             "born two generations earlier"
         );
+    }
+
+    #[test]
+    fn two_big_trees_of_one_name_stay_bounded() {
+        // Everyone alike by name: the worst case, minutes of CPU per request before the cap.
+        let crowd = |prefix: &str| Tree {
+            people: (0..3_000)
+                .map(|i| {
+                    let person = Person {
+                        father: None,
+                        mother: None,
+                        order: 0,
+                        facts: Facts {
+                            name: "Ram Dhakal".into(),
+                            sex: Sex::Male,
+                            ..Facts::default()
+                        },
+                        version: 1,
+                    };
+                    (format!("{prefix}{i}"), person)
+                })
+                .collect(),
+            unions: std::collections::BTreeMap::new(),
+        };
+        let started = std::time::Instant::now();
+        let found = likely(&crowd("a"), &crowd("b"));
+        assert!(found.len() <= SUGGESTED);
+        assert!(started.elapsed().as_secs() < 30, "{:?}", started.elapsed());
     }
 }
