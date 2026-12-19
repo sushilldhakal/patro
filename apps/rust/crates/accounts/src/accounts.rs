@@ -230,6 +230,28 @@ impl Accounts {
         Ok(())
     }
 
+    /// A provider vouched for the email of an account nobody had verified: whoever signed it up with a password may
+    /// not own the address. Verify it for the provider's user and lock that stranger out: a new random password and
+    /// every session ended (they could otherwise keep signing in to the now-verified account).
+    async fn claim_unverified(&self, id: &str, apple_user_id: Option<&str>) -> Result<(), AccountError> {
+        let hash = hashed(&opaque_token()).await;
+        let at = sys(now());
+        let mut c = self.client().await?;
+        let tx = c.transaction().await?;
+        tx.execute(
+            "UPDATE users SET is_verified = true, password_hash = $2, apple_user_id = COALESCE($3, apple_user_id) WHERE id = $1",
+            &[&id, &hash, &apple_user_id],
+        )
+        .await?;
+        tx.execute(
+            "UPDATE refresh_tokens SET revoked_at = $2 WHERE user_id = $1 AND revoked_at IS NULL",
+            &[&id, &at],
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
     /// An access JWT and a persisted refresh token, linked from the one it replaces.
     async fn start_session(
         &self,
@@ -339,7 +361,7 @@ impl Accounts {
             }
             Some(mut user) => {
                 if !user.is_verified {
-                    self.set_verified(&user.id, None).await?;
+                    self.claim_unverified(&user.id, None).await?;
                     user.is_verified = true;
                 }
                 user
@@ -384,7 +406,11 @@ impl Accounts {
                     .await?
                 }
                 Some(mut user) => {
-                    self.set_verified(&user.id, Some(subject)).await?;
+                    if user.is_verified {
+                        self.set_verified(&user.id, Some(subject)).await?;
+                    } else {
+                        self.claim_unverified(&user.id, Some(subject)).await?;
+                    }
                     user.is_verified = true;
                     user.apple_user_id = Some(subject.to_owned());
                     user
