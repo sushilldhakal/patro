@@ -251,12 +251,24 @@ fn filter_year(festivals: Vec<Value>) -> Vec<Value> {
     let kept: std::collections::HashSet<String> = by_day
         .into_values()
         .flat_map(filter_day)
-        .map(|f| id_of(&f).to_owned())
+        .map(|f| occurrence_key(&f))
         .collect();
     festivals
         .into_iter()
-        .filter(|f| kept.contains(id_of(f)))
+        .filter(|f| kept.contains(&occurrence_key(f)))
         .collect()
+}
+
+/// One occurrence of a festival. A lunar festival can come round twice in one BS year (Ram
+/// Navami in early Baisakh and again late in Chaitra, 354 days on), so a BS year's list is
+/// keyed by id and date. The space sorts before every id character, so ties keep the order
+/// keying by id alone gave.
+fn occurrence_key(f: &Value) -> String {
+    format!(
+        "{} {}",
+        id_of(f),
+        f["start_date"].as_str().unwrap_or_default()
+    )
 }
 
 fn sorted_by_start(map: Map<String, Value>) -> Vec<Value> {
@@ -352,28 +364,49 @@ pub fn generate_bs_festivals(bs_year: i32, location: &Location) -> Vec<Value> {
             else {
                 continue;
             };
+            // Both Gregorian years give a festival that spans New Year: keep the first.
             if s <= year_end && e >= year_start {
-                let replace = merged
-                    .get(id_of(&f))
-                    .and_then(|x: &Value| parse_day(&x["start_date"]))
-                    .is_none_or(|old| s < old);
-                if replace {
-                    merged.insert(id_of(&f).to_owned(), f);
-                }
+                merged.entry(occurrence_key(&f)).or_insert(f);
             }
         }
     }
     let mut merged: Map<String, Value> = sorted_by_start(merged)
         .into_iter()
-        .map(|f| (id_of(&f).to_owned(), f))
+        .map(|f| (occurrence_key(&f), f))
         .collect();
     for (id, o) in overrides(bs_year) {
         let Some(o) = o.as_object() else { continue };
         if truthy(o.get("omit")) || !override_applies(o) {
             continue;
         }
-        if let Some(f) = override_entry(id, o) {
-            merged.insert(id.clone(), f);
+        let Some(f) = override_entry(id, o) else {
+            continue;
+        };
+        // The published date replaces the computed occurrence nearest to it, in its place.
+        let jd = |v: &Value| parse_day(&v["start_date"]).map_or(0.0, CivilDay::to_jd_ut);
+        let at = jd(&f);
+        let target = merged
+            .iter()
+            .filter(|(_, g)| id_of(g) == id)
+            .min_by(|(_, a), (_, b)| (jd(a) - at).abs().total_cmp(&(jd(b) - at).abs()))
+            .map(|(key, _)| key.clone());
+        let key = occurrence_key(&f);
+        match target {
+            None => {
+                merged.insert(key, f);
+            }
+            Some(target) => {
+                merged = std::mem::take(&mut merged)
+                    .into_iter()
+                    .map(|(k, g)| {
+                        if k == target {
+                            (key.clone(), f.clone())
+                        } else {
+                            (k, g)
+                        }
+                    })
+                    .collect();
+            }
         }
     }
     filter_year(sorted_by_start(merged))

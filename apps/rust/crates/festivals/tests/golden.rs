@@ -75,12 +75,37 @@ fn without_lost_masa(bs_year: i32, festivals: &[Value]) -> Vec<Value> {
         .collect()
 }
 
+/// Python kept only the first occurrence of a festival in a BS year and dropped a second one
+/// (Ram Navami late in Chaitra after one in early Baisakh). Rust lists both; compared to Python,
+/// the repeats are left out, and `repeats_in_one_bs_year_are_kept` checks them.
+fn first_occurrences(festivals: Vec<Value>) -> Vec<Value> {
+    let mut seen = std::collections::HashSet::new();
+    festivals
+        .into_iter()
+        .filter(|f| seen.insert(f["id"].as_str().unwrap_or_default().to_owned()))
+        .collect()
+}
+
+#[test]
+fn repeats_in_one_bs_year_are_kept() {
+    let kathmandu = location(&GOLDEN["bs_years"][0]["location"]);
+    let starts = |id: &str| {
+        generate_bs_festivals(2084, &kathmandu)
+            .iter()
+            .filter(|f| f["id"] == id)
+            .map(|f| f["start_date"].as_str().unwrap_or_default().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(starts("ram-navami"), ["2027-04-15", "2028-04-04"]);
+    assert_eq!(starts("navaratri-chaitra"), ["2027-04-07", "2028-03-27"]);
+}
+
 #[test]
 fn bs_years_match() {
     for case in GOLDEN["bs_years"].as_array().expect("list") {
         let y = year(&case["bs_year"]);
         let loc = location(&case["location"]);
-        let got = without_lost_masa(y, &generate_bs_festivals(y, &loc));
+        let got = first_occurrences(without_lost_masa(y, &generate_bs_festivals(y, &loc)));
         let want = without_lost_masa(y, case["festivals"].as_array().expect("list"));
         compare(&format!("BS {y} {}", loc.name), &got, &Value::Array(want));
     }
