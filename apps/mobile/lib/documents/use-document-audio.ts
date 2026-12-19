@@ -643,6 +643,7 @@ export function useDocumentAudio(
     trackIndex: Math.max(0, suktaNow == null ? 0 : suktaList.indexOf(suktaNow)),
     verseStarts: fullAudioUrl ? shlokas.map((s) => s.full_audio_start) : [],
     currentTime: !fullAudioUrl && suktaTracks.length > 0 ? suktaStatus.currentTime : fullStatus.currentTime,
+    duration: fullAudioUrl ? fullStatus.duration : 0,
   });
   const runFullStep = (step: FullStep) => {
     if (!step) return;

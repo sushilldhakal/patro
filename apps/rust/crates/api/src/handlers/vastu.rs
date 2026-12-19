@@ -465,7 +465,8 @@ pub async fn sketch_route(headers: HeaderMap, bytes: Bytes) -> Response {
         bathrooms: count(plan, "bathrooms"),
         combined: count(plan, "combined"),
         master_bedroom: count(plan, "master_bedroom"),
-        extras: strings(plan, "extras"),
+        // One room per kind, as house-plan does: two "puja" rows would share the id "puja".
+        extras: unique(strings(plan, "extras")),
         mode: if text(plan, "mode") == "strict" {
             sketch::Mode::Strict
         } else {

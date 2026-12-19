@@ -305,6 +305,18 @@ export async function staticNearestCity(lat: number, lon: number, country?: stri
 
 // ─── Shared file helpers ──────────────────────────────────────────────────────
 
+/**
+ * Runs a reader built on static files; null (so the API answers) if it throws. staticShapeOk checks a
+ * file's top level only, so a row malformed deeper down surfaces here instead of breaking the page.
+ */
+async function orApi<T>(read: () => Promise<T | null>): Promise<T | null> {
+  try {
+    return await read();
+  } catch {
+    return null;
+  }
+}
+
 /** A static JSON file, or null when it is not there or anything fails. */
 async function staticJson<T>(file: string): Promise<T | null> {
   const res = await staticFile(file);
@@ -412,7 +424,11 @@ export function chapterPageRange(
 }
 
 /** One page of a chapter from its static index and chunks, shaped as the API's paged answer. */
-export async function staticChapterPage(slug: string, chapter: number, req: ChapterPageRequest): Promise<DocumentChapterPage | null> {
+export function staticChapterPage(slug: string, chapter: number, req: ChapterPageRequest): Promise<DocumentChapterPage | null> {
+  return orApi(() => chapterPage(slug, chapter, req));
+}
+
+async function chapterPage(slug: string, chapter: number, req: ChapterPageRequest): Promise<DocumentChapterPage | null> {
   if (!SEGMENT.test(slug) || !Number.isInteger(chapter)) return null;
   if (req.direction && req.direction !== "next" && req.direction !== "prev") return null;
   const dir = `documents/${slug}/${chapter}`;
@@ -446,7 +462,15 @@ interface DetailIndex {
 const DETAIL_KINDS = new Set(["devata", "rishi", "chhanda", "svara"]);
 
 /** Every verse sharing one detail value, a page at a time, optionally within one document. */
-export async function staticVerseDetailPage(
+export function staticVerseDetailPage(
+  kind: VerseDetailKind,
+  value: string,
+  page: { slug?: string; offset?: number; limit?: number },
+): Promise<VerseDetailPage | null> {
+  return orApi(() => verseDetailPage(kind, value, page));
+}
+
+async function verseDetailPage(
   kind: VerseDetailKind,
   value: string,
   { slug, offset = 0, limit = 50 }: { slug?: string; offset?: number; limit?: number },
@@ -469,15 +493,6 @@ export async function staticVerseDetailPage(
 /** SQLite's `lower()` and `LIKE` fold ASCII letters only. */
 const foldAscii = (s: string) => s.replace(/[A-Z]/g, (c) => c.toLowerCase());
 
-/** SQLite `text LIKE pattern` (ASCII case-insensitive, `%` and `_` wildcards, no escape). */
-export function sqlLike(text: string, pattern: string): boolean {
-  const t = foldAscii(text);
-  const p = foldAscii(pattern);
-  if (!/[%_]/.test(p.slice(1, -1)) && p.startsWith("%") && p.endsWith("%") && p.length >= 2) return t.includes(p.slice(1, -1));
-  if (!/[%_]/.test(p.slice(0, -1)) && p.endsWith("%")) return t.startsWith(p.slice(0, -1));
-  const re = p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".");
-  return new RegExp(`^${re}$`, "su").test(t);
-}
 
 export interface CityTable {
   rows: TileRow[];
@@ -511,13 +526,13 @@ function loadCityTable(): Promise<CityTable | null> {
   }, CITY_TABLE_IDLE_MS);
   // Node (SSR, tests) would otherwise stay alive for the timer.
   (cityTableTimer as { unref?: () => void }).unref?.();
-  cityTable ??= staticJson<TileRow[]>("cities/all.json").then((rows) => {
-    if (!rows) {
-      cityTable = null;
-      return null;
-    }
-    return buildCityTable(rows);
-  });
+  cityTable ??= staticJson<TileRow[]>("cities/all.json")
+    .then((rows) => (rows ? buildCityTable(rows) : null))
+    .catch(() => null)
+    .then((table) => {
+      if (!table) cityTable = null; // try the file again next time; the API answers meanwhile
+      return table;
+    });
   return cityTable;
 }
 
@@ -549,10 +564,9 @@ export function searchCityRows(table: CityTable, query: string, limit: number, c
   if (!q) return [];
   const exact = q.toLowerCase();
   const code = country?.toUpperCase();
-  const like = `%${q}%`;
-  const prefix = `${q}%`.toLowerCase();
-  const plainLike = !/[%_]/.test(q);
+  // The server escapes LIKE's wildcards, so the reader's text is matched literally: `%` and `_` are plain.
   const fq = foldAscii(q);
+  const prefix = foldAscii(q.toLowerCase());
   // WHERE (ascii_name LIKE %q% OR name LIKE %q%) [AND country = ?], GROUP BY lower(ascii_name), country,
   // admin1 (the most populous row of a group; the first by id on a tie).
   const best = new Int32Array(table.groups).fill(-1);
@@ -560,10 +574,7 @@ export function searchCityRows(table: CityTable, query: string, limit: number, c
   for (let i = 0; i < table.rows.length; i++) {
     const r = table.rows[i]!;
     if (code && r[5] !== code) continue;
-    const hit = plainLike
-      ? table.ascii[i]!.includes(fq) || table.name[i]!.includes(fq)
-      : sqlLike(r[2], like) || sqlLike(r[1], like);
-    if (!hit) continue;
+    if (!table.ascii[i]!.includes(fq) && !table.name[i]!.includes(fq)) continue;
     const g = table.groupOf[i]!;
     const b = best[g]!;
     if (b < 0) {
@@ -574,8 +585,8 @@ export function searchCityRows(table: CityTable, query: string, limit: number, c
   const rank = (i: number) => {
     if (table.ascii[i] === exact) return 0;
     if (table.name[i] === exact) return 1;
-    if (sqlLike(table.ascii[i]!, prefix)) return 2;
-    if (sqlLike(table.name[i]!, prefix)) return 3;
+    if (table.ascii[i]!.startsWith(prefix)) return 2;
+    if (table.name[i]!.startsWith(prefix)) return 3;
     return 4;
   };
   // ORDER BY rank, prioritized country first, population DESC; equal rows keep group-key order.
@@ -638,6 +649,8 @@ export async function staticCitySearch(query: string, limit: number, country?: s
   const table = await loadCityTable();
   if (!table) return null;
   const lim = Number.isFinite(limit) ? Math.min(Math.max(Math.trunc(limit), 1), 50) : 10;
-  const cities = searchCityRows(table, query, lim, country);
-  return { query, count: cities.length, cities };
+  return orApi(async () => {
+    const cities = searchCityRows(table, query, lim, country);
+    return { query, count: cities.length, cities };
+  });
 }

@@ -7,10 +7,10 @@ import {
   haversineKm,
   nearestInRows,
   searchCityRows,
-  sqlLike,
   staticFileFor,
   staticFileUrl,
   staticFolder,
+  staticChapterPage,
   staticResponseFor,
   staticShapeOk,
   valueKey,
@@ -82,12 +82,18 @@ test("chapter pages pick the route's verses", () => {
   assert.deepEqual(verseLabelForms(" १.२ "), ["१.२", "1.2"]);
 });
 
-test("detail values hash like the exporter, LIKE folds ASCII only", () => {
+test("detail values hash like the exporter", () => {
   assert.equal(valueKey(""), "cbf29ce484222325");
   assert.equal(valueKey("a"), "af63dc4c8601ec8c");
-  assert.ok(sqlLike("Kathmandu", "%MAN%"));
-  assert.ok(sqlLike("Kathmandu", "k_th%"));
-  assert.ok(!sqlLike("Ñepal", "ñ%"));
+});
+
+test("city search matches the reader's text literally, folding ASCII only, as the server does", () => {
+  const r = (id: number, name: string, population: number) => [id, name, name, 0, 0, "NP", population, "UTC", "3", null] as never;
+  const table = buildCityTable([r(1, "Kathmandu", 100), r(2, "Ñepal", 10)]);
+  assert.deepEqual(searchCityRows(table, "MAN", 5).map((c) => c.id), [1]);
+  assert.deepEqual(searchCityRows(table, "k_th", 5), [], "_ is not a wildcard");
+  assert.deepEqual(searchCityRows(table, "%", 5), [], "% is not a wildcard");
+  assert.deepEqual(searchCityRows(table, "ñ", 5), [], "non-ASCII case is not folded");
 });
 
 test("city search groups duplicates and ranks exact, prefix, then population", () => {
@@ -150,4 +156,18 @@ test("a manifest older than 10 minutes is read again, so newly published documen
     "https://static.test/vv1/documents/index.json",
     "https://static.test/vv2/documents/index.json",
   ]);
+});
+
+test("a chapter index malformed below its top level is a miss, not a thrown error", async () => {
+  // Passes staticShapeOk (chunk > 0) but has no orders/labels lists.
+  mock.method(globalThis, "fetch", async (url: string) =>
+    new Response(JSON.stringify(url.endsWith("manifest.json") ? { version: "m1" } : { chunk: 50, orders: null }), { status: 200 }),
+  );
+  configureStaticData("https://static.test");
+  try {
+    assert.equal(await staticChapterPage("gita", 1, {}), null);
+  } finally {
+    mock.restoreAll();
+    configureStaticData(null);
+  }
 });

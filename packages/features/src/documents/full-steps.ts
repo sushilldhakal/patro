@@ -17,12 +17,15 @@ export function fullRecordingSteps({
   trackIndex,
   verseStarts,
   currentTime,
+  duration = 0,
 }: {
   trackCount: number;
   trackIndex: number;
   /** Each verse's start within the one recording, in seconds (ignored for several files). */
   verseStarts: readonly (number | null | undefined)[];
   currentTime: number;
+  /** The recording's length once known (0 before it loads): a verse start past it is not offered. */
+  duration?: number;
 }): { prev: FullStep; next: FullStep } {
   const restart: FullStep = currentTime > 0.5 ? { kind: "seek", time: 0 } : null;
   if (trackCount > 1) {
@@ -31,7 +34,10 @@ export function fullRecordingSteps({
       currentTime > RESTART_AFTER || trackIndex <= 0 ? restart : { kind: "track", index: trackIndex - 1 };
     return { prev, next };
   }
-  const starts = verseStarts.filter((s): s is number => typeof s === "number").sort((a, b) => a - b);
+  // Measured starts can be stale (or wrong) for a re-cut recording: never seek past its end or before 0.
+  const starts = verseStarts
+    .filter((s): s is number => typeof s === "number" && Number.isFinite(s) && s >= 0 && (duration <= 0 || s < duration))
+    .sort((a, b) => a - b);
   if (starts.length === 0) return { prev: restart, next: null };
   const upcoming = starts.find((s) => s > currentTime + 0.25);
   const next: FullStep = upcoming != null ? { kind: "seek", time: upcoming } : null;
