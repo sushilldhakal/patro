@@ -103,6 +103,12 @@ pub fn create_access_token(
 /// `exp <= now`), `iat` not in the future, `type == "access"` and a `sub`.
 #[must_use]
 pub fn access_subject(secret: &str, token: &str, now: i64) -> Option<String> {
+    access_claims(secret, token, now).map(|(sub, _)| sub)
+}
+
+/// [`access_subject`] and the token's `iat`, when it has one.
+#[must_use]
+pub fn access_claims(secret: &str, token: &str, now: i64) -> Option<(String, Option<i64>)> {
     let mut validation = Validation::new(Algorithm::HS256);
     validation.leeway = 0;
     validation.validate_exp = false;
@@ -128,9 +134,10 @@ pub fn access_subject(secret: &str, token: &str, now: i64) -> Option<String> {
     if claims.get("type").and_then(serde_json::Value::as_str) != Some("access") {
         return None;
     }
+    let iat = claims.get("iat").and_then(serde_json::Value::as_i64);
     match claims.get("sub")? {
-        serde_json::Value::String(s) => Some(s.clone()),
-        other => Some(other.to_string()),
+        serde_json::Value::String(s) => Some((s.clone(), iat)),
+        other => Some((other.to_string(), iat)),
     }
 }
 

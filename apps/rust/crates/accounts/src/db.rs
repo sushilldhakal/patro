@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_email ON users (email);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_user_id VARCHAR(128);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sessions_valid_after TIMESTAMP WITH TIME ZONE;
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_apple_user_id ON users (apple_user_id);
 
 CREATE TABLE IF NOT EXISTS refresh_tokens (

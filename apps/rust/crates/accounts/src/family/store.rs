@@ -224,8 +224,9 @@ pub(super) async fn member(
             &[&tree, &user],
         )
         .await?;
+    // A block holds against every way in, a connected tree's member included.
     let role = match (row.get(0), row.get(1), row.get(2)) {
-        (true, _, _) => Role::Linked,
+        (true, _, false) => Role::Linked,
         (_, true, false) => Role::Guest,
         _ => return Err(not_found()),
     };
@@ -1361,6 +1362,17 @@ impl Accounts {
             .ok_or_else(bad_invite)?;
         let tree: String = row.get(1);
         let person: Option<String> = row.get(3);
+        // Someone the family blocked cannot come back through an old link.
+        if tx
+            .query_opt(
+                "SELECT 1 FROM family_blocks WHERE tree_id = $1 AND user_id = $2",
+                &[&tree, &user],
+            )
+            .await?
+            .is_some()
+        {
+            return Err(bad_invite());
+        }
         let out = json!({ "tree": tree, "person": person });
         let already = tx
             .query_opt(

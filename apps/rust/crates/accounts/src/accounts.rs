@@ -35,11 +35,12 @@ pub struct User {
     pub apple_user_id: Option<String>,
     /// When it was made.
     pub created_at: Timestamp,
+    /// Access tokens issued before this no longer count (set by a password reset or an account claim).
+    pub sessions_valid_after: Option<Timestamp>,
 }
 
 impl User {
-    const COLUMNS: &'static str =
-        "id, email, password_hash, is_verified, is_active, apple_user_id, created_at";
+    const COLUMNS: &'static str = "id, email, password_hash, is_verified, is_active, apple_user_id, created_at, sessions_valid_after";
 
     fn from_row(row: &Row) -> Self {
         Self {
@@ -50,6 +51,7 @@ impl User {
             is_active: row.get(4),
             apple_user_id: row.get(5),
             created_at: ts(row.get(6)),
+            sessions_valid_after: row.get::<_, Option<std::time::SystemTime>>(7).map(ts),
         }
     }
 
@@ -243,7 +245,7 @@ impl Accounts {
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         tx.execute(
-            "UPDATE users SET is_verified = true, password_hash = $2, apple_user_id = COALESCE($3, apple_user_id) WHERE id = $1",
+            "UPDATE users SET is_verified = true, password_hash = $2, apple_user_id = COALESCE($3, apple_user_id), sessions_valid_after = now() WHERE id = $1",
             &[&id, &hash, &apple_user_id],
         )
         .await?;
@@ -302,6 +304,14 @@ impl Accounts {
     ) -> Result<EmailLink, AccountError> {
         let raw = opaque_token();
         let c = self.client().await?;
+        if kind == "reset" {
+            // Only the newest reset link works: an older one, leaked or forwarded, can no longer take the account.
+            c.execute(
+                "UPDATE email_tokens SET used_at = now() WHERE user_id = $1 AND kind = 'reset' AND used_at IS NULL",
+                &[&user.id],
+            )
+            .await?;
+        }
         c.execute(
             "INSERT INTO email_tokens (id, user_id, kind, token_hash, expires_at) VALUES ($1, $2, $3, $4, $5)",
             &[&new_id(), &user.id, &kind, &hash_token(&raw), &sys(now() + ttl)],
@@ -562,11 +572,7 @@ impl Accounts {
             &[&user.id],
         )
         .await?;
-        tx.execute(
-            "UPDATE email_tokens SET used_at = $2 WHERE id = $1",
-            &[&link_id, &sys(now())],
-        )
-        .await?;
+        use_link(&tx, &link_id, &user.id, "verify").await?;
         tx.commit().await?;
         Ok(())
     }
@@ -615,15 +621,11 @@ impl Accounts {
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         tx.execute(
-            "UPDATE users SET password_hash = $2 WHERE id = $1",
+            "UPDATE users SET password_hash = $2, sessions_valid_after = now() WHERE id = $1",
             &[&user.id, &hash],
         )
         .await?;
-        tx.execute(
-            "UPDATE email_tokens SET used_at = $2 WHERE id = $1",
-            &[&link_id, &at],
-        )
-        .await?;
+        use_link(&tx, &link_id, &user.id, "reset").await?;
         tx.execute(
             "UPDATE refresh_tokens SET revoked_at = $2 WHERE user_id = $1 AND revoked_at IS NULL",
             &[&user.id, &at],
@@ -640,14 +642,18 @@ impl Accounts {
     /// `Err(None)`: an invalid token (401 `Invalid or expired token`);
     /// `Err(Some(..))`: no such active user (401 `User not found`) or a database failure.
     pub async fn current_user(&self, token: &str) -> Result<User, Option<AccountError>> {
-        let subject = crate::credentials::access_subject(
+        let (subject, issued) = crate::credentials::access_claims(
             &self.config.jwt_secret,
             token,
             Timestamp::now().as_second(),
         )
         .ok_or(None)?;
+        let current = |user: &User| {
+            user.sessions_valid_after
+                .is_none_or(|after| issued.is_some_and(|iat| iat >= after.as_second()))
+        };
         match self.user(&subject).await {
-            Ok(Some(user)) if user.is_active => Ok(user),
+            Ok(Some(user)) if user.is_active && current(&user) => Ok(user),
             Ok(_) => Err(Some(AccountError::InvalidSession(
                 "User not found".to_owned(),
             ))),
@@ -664,6 +670,32 @@ impl Accounts {
             Timestamp::now().as_second(),
         )
     }
+}
+
+/// Spends an email link inside the transaction that acts on it: a second use racing this one finds it spent and the
+/// whole transaction fails. Every other open link of the kind ends with it.
+async fn use_link(
+    tx: &tokio_postgres::Transaction<'_>,
+    link_id: &str,
+    user_id: &str,
+    kind: &str,
+) -> Result<(), AccountError> {
+    let at = sys(now());
+    let spent = tx
+        .execute(
+            "UPDATE email_tokens SET used_at = $2 WHERE id = $1 AND used_at IS NULL",
+            &[&link_id, &at],
+        )
+        .await?;
+    if spent != 1 {
+        return Err(invalid_link());
+    }
+    tx.execute(
+        "UPDATE email_tokens SET used_at = $2 WHERE user_id = $1 AND kind = $3 AND used_at IS NULL",
+        &[&user_id, &at, &kind],
+    )
+    .await?;
+    Ok(())
 }
 
 fn invalid_session() -> AccountError {
