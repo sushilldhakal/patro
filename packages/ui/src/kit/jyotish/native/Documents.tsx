@@ -271,6 +271,9 @@ export function PlaybackBar(props: PlaybackBarProps) {
           <TitleLink open={props.open}>
             <BarHead kicker={bar.full.kicker} title={bar.full.heading} />
           </TitleLink>
+          {props.fullError ? (
+            <Text className={documentsClasses.barTime}>{props.fullError}</Text>
+          ) : (
           <Box className={documentsClasses.barScrubRow} nativeClassName="flex-row items-center">
             <Text className={documentsClasses.barTime}>{bar.full.current}</Text>
             {props.renderSeek ? (
@@ -282,6 +285,7 @@ export function PlaybackBar(props: PlaybackBarProps) {
             )}
             <Text className={cn(documentsClasses.barTime, "text-right")}>{bar.full.total}</Text>
           </Box>
+          )}
         </Box>
         <CloseButton close={props.close} />
       </>,

@@ -286,6 +286,8 @@ export type PlaybackBarProps = {
   fullPlaying: boolean;
   fullCurrentTime: number;
   fullDuration: number;
+  /** The full recording would not load: shown in place of the scrubber; play tries again. */
+  fullError?: string | null;
   onToggleFull: () => void;
   onSeekFull: (time: number) => void;
   activeShloka: Shloka | null;

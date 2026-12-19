@@ -7309,7 +7309,8 @@
     "jump_verse_label": "Verse",
     "jump_verse_placeholder": "e.g. 5.2",
     "jump_button": "Go",
-    "jump_not_found": "That section or verse couldn't be found."
+    "jump_not_found": "That section or verse couldn't be found.",
+    "full_audio_failed": "The recording did not load. Tap play to try again."
   },
   "playlists": {
     "title": "Playlists",

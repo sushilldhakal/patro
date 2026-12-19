@@ -48,7 +48,7 @@ function extendsIds(prev: string, next: string): boolean {
  */
 export function useDocumentAudio(
   shlokas: Shloka[],
-  fullAudioUrl: string | null | undefined,
+  fullAudioUrlIn: string | null | undefined,
   documentTitle?: string,
   /** False while later pages are not loaded, so a partial list is not treated as the whole chapter. */
   complete = true,
@@ -65,6 +65,20 @@ export function useDocumentAudio(
   } else if (!extendsIds(frozenVerse.current.key, playableKey)) {
     frozenVerse.current = { key: playableKey, sources: playable.map((s) => ({ uri: s.audio_url! })) };
   }
+  /* The full recording is checked like the verse clips: a file that is not in storage (404) is
+     treated as no full recording, so the verses' own clips play instead of a dead 0:00 player. */
+  const [fullMissing, setFullMissing] = useState<string | null>(null);
+  useEffect(() => {
+    if (!fullAudioUrlIn) return;
+    let live = true;
+    void isAudioAvailable(fullAudioUrlIn).then((ok) => {
+      if (live && !ok) setFullMissing(fullAudioUrlIn);
+    });
+    return () => {
+      live = false;
+    };
+  }, [fullAudioUrlIn]);
+  const fullAudioUrl = fullAudioUrlIn && fullMissing !== fullAudioUrlIn ? fullAudioUrlIn : null;
   const playlist = useAudioPlaylist({ sources: frozenVerse.current.sources, updateInterval: 100 });
   const verseStatus = useAudioPlaylistStatus(playlist);
 
@@ -479,10 +493,12 @@ export function useDocumentAudio(
     else {
       void arm().then(() => {
         claimLockScreen("full");
+        // After a failed load (offline, a dropped connection) play alone repeats the failure: load it again.
+        if (fullStatus.error && fullAudioUrl) fullPlayer.replace({ uri: fullAudioUrl });
         fullPlayer.play();
       });
     }
-  }, [fullAudioUrl, suktaTracks.length, suktaStatus.playing, suktaStatus.currentIndex, suktaPlaylist, startSukta, fullStatus.playing, fullPlayer, claimLockScreen, arm]);
+  }, [fullStatus.error, fullAudioUrl, suktaTracks.length, suktaStatus.playing, suktaStatus.currentIndex, suktaPlaylist, startSukta, fullStatus.playing, fullPlayer, claimLockScreen, arm]);
 
   const seekFull = useCallback(
     (seconds: number) => {
@@ -665,6 +681,7 @@ export function useDocumentAudio(
       currentTime: !fullAudioUrl && suktaTracks.length > 0 ? suktaStatus.currentTime : fullStatus.currentTime,
       duration: !fullAudioUrl && suktaTracks.length > 0 ? suktaStatus.duration : fullStatus.duration,
       available: Boolean(fullAudioUrl),
+      failed: Boolean(fullAudioUrl && fullStatus.error),
     },
     hasSuktaAudio: !fullAudioUrl && suktaTracks.length > 0,
     /** What a sukta heading needs: whether its file is there, the sukta sounding now, and play / pause. */

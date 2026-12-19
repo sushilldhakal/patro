@@ -49,6 +49,7 @@ export function PlaybackBar({
       fullPlaying={audio.full.playing}
       fullCurrentTime={audio.full.currentTime}
       fullDuration={audio.full.duration}
+      fullError={audio.full.failed ? t("documents.full_audio_failed") : null}
       onToggleFull={audio.toggleFull}
       onSeekFull={audio.seekFull}
       activeShloka={activeShloka}

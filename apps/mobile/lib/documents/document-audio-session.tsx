@@ -176,7 +176,7 @@ export function useDocumentAudioSession(inputs: SessionInputs): SessionAudio {
       hasNext: false,
       hasPrev: false,
       verse: { playing: false, currentTime: 0, duration: 0 },
-      full: { playing: false, currentTime: 0, duration: 0, available: Boolean(fullAudioUrl) },
+      full: { playing: false, currentTime: 0, duration: 0, available: Boolean(fullAudioUrl), failed: false },
       hasSuktaAudio: false,
       suktaNumber: null,
       suktaLabel: null,

@@ -7309,7 +7309,8 @@
     "jump_verse_label": "श्लोक",
     "jump_verse_placeholder": "जस्तै: ५.२",
     "jump_button": "जानुहोस्",
-    "jump_not_found": "यो पाठ वा श्लोक फेला परेन।"
+    "jump_not_found": "यो पाठ वा श्लोक फेला परेन।",
+    "full_audio_failed": "रेकर्डिङ खुलेन। फेरि बजाउन थिच्नुहोस्।"
   },
   "playlists": {
     "title": "प्लेलिस्ट",

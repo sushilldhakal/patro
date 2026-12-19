@@ -10443,6 +10443,7 @@ export const strings = {
     ne: "सूर्यग्रहण · चन्द्र सूर्यलाई ढाक्छ",
     en: "Solar eclipse · Moon covers the Sun",
   },
+  "documents.full_audio_failed": { ne: "रेकर्डिङ खुलेन। फेरि बजाउन थिच्नुहोस्।", en: "The recording did not load. Tap play to try again." },
   "ui.sky3d.space": { ne: "अन्तरिक्ष", en: "Space" },
   "ui.sky3d.view_unavailable": { ne: "यो ब्राउजरमा आकाश दृश्य खुल्न सकेन।", en: "The sky view could not open in this browser." },
   "ui.sky3d.tilt_sensor_did_not_respond": { ne: "फोनको झुकाव सेन्सरले जवाफ दिएन", en: "The phone's tilt sensor did not respond" },
