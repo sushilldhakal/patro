@@ -81,7 +81,7 @@ import { calculationKey } from "@vedic-patro/domain/calendar/calculation-system"
 import { normalizeLang, type Lang } from "@vedic-patro/domain/locale";
 import type { InstantQuery } from "@vedic-patro/domain/calendar/instant";
 import { rememberCity, type LocalCalendar, type SharedMonthStore } from "@vedic-patro/domain/festivals/local-calendar";
-import { apiErrorFrom, fetchBuffered, fetchWithTimeout, requestBytes, requestJson } from "./http";
+import { apiErrorFrom, fetchBuffered, fetchWithTimeout, NetworkError, requestBytes, requestJson, TimeoutError } from "./http";
 import { checkResponse } from "./response-shape";
 import { staticCitySearch, staticFestivalYear, staticLiveJson, staticNearestCity } from "./static-data";
 
@@ -967,12 +967,29 @@ function parseNdjsonLines(text: string, onRecord: (record: ReportRecord) => void
  * Hands each NDJSON record to `onRecord` as it arrives. React Native's fetch
  * has no readable body stream, so there the whole response is read and split.
  */
-async function consumeNdjsonResponse(res: Response, onRecord: (record: ReportRecord) => void) {
+/** A whole report is ~200 KB; past this the stream is wrong, not long. */
+const REPORT_MAX_CHARS = 4_000_000;
+/** The body must finish this long after the headers arrived (fetchWithTimeout stops timing at the headers). */
+const REPORT_BODY_TIMEOUT_MS = 60_000;
+
+async function consumeNdjsonResponse(res: Response, onRecord: (record: ReportRecord) => void, path: string) {
   if (res.body && typeof res.body.getReader === "function") {
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
+    let total = 0;
+    let timedOut = false;
+    // A server that stalls or drips the body would otherwise hold the page (and the buffer) forever.
+    const timer = setTimeout(() => {
+      timedOut = true;
+      void reader.cancel().catch(() => undefined);
+    }, REPORT_BODY_TIMEOUT_MS);
     const flush = (chunk: string, final = false) => {
+      total += chunk.length;
+      if (total > REPORT_MAX_CHARS) {
+        void reader.cancel().catch(() => undefined);
+        throw new NetworkError(path, undefined, `Report too large: ${path}`);
+      }
       buffer += chunk;
       let nl: number;
       while ((nl = buffer.indexOf("\n")) >= 0) {
@@ -985,15 +1002,29 @@ async function consumeNdjsonResponse(res: Response, onRecord: (record: ReportRec
         buffer = "";
       }
     };
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      flush(decoder.decode(value, { stream: true }));
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (timedOut) throw new TimeoutError(path, REPORT_BODY_TIMEOUT_MS);
+        if (done) break;
+        flush(decoder.decode(value, { stream: true }));
+      }
+      flush(decoder.decode(), true);
+    } finally {
+      clearTimeout(timer);
     }
-    flush(decoder.decode(), true);
     return;
   }
-  parseNdjsonLines(await res.text(), onRecord);
+  // No stream reader (older React Native): the whole body, still bounded in time.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const text = await Promise.race([
+    res.text(),
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new TimeoutError(path, REPORT_BODY_TIMEOUT_MS)), REPORT_BODY_TIMEOUT_MS);
+    }),
+  ]).finally(() => clearTimeout(timer));
+  if (text.length > REPORT_MAX_CHARS) throw new NetworkError(path, undefined, `Report too large: ${path}`);
+  parseNdjsonLines(text, onRecord);
 }
 
 export async function streamKundaliReport(
@@ -1024,7 +1055,7 @@ export async function streamKundaliReport(
   if (!res.ok) throw await apiErrorFrom(res, path);
 
   const fromCache = res.headers.get("X-Report-Cache") === "hit";
-  await consumeNdjsonResponse(res, onRecord);
+  await consumeNdjsonResponse(res, onRecord, path);
   return { fromCache };
 }
 
