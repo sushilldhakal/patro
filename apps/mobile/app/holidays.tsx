@@ -24,6 +24,7 @@ import { usePatroYearBrowse } from "@/lib/use-patro-year-browse";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { LoadingState } from "@/components/ui/States";
 import { PageTabs } from "@/components/navigation/PageTabs";
+import { useGrowingCount } from "@/lib/use-deferred-mount";
 
 /**
  * Holidays — the app's drawing of `useHolidaysPage` (@vedic-patro/features).
@@ -50,7 +51,8 @@ export default function HolidaysScreen() {
     };
     const past = page.rows.filter((row) => endOf(row) !== "" && endOf(row) < today);
     if (past.length === 0 || past.length === page.rows.length) return null;
-    return { upcoming: page.rows.filter((row) => !past.includes(row)), past };
+    const pastSet = new Set(past);
+    return { upcoming: page.rows.filter((row) => !pastSet.has(row)), past };
   }, [page.rows, page.search, location.params.timezone]);
   const renderList = (rows: HolidayRow[]) => <HolidayList rows={rows} adFirst={era === "ad"} showHoliday={page.tab === "festivals"} empty={page.copy.empty} />;
 
@@ -126,10 +128,11 @@ export default function HolidaysScreen() {
 function HolidayList({ rows, adFirst, showHoliday, empty }: { rows: HolidayRow[]; adFirst: boolean; showHoliday: boolean; empty: string }) {
   const { t, lang, digits } = useLocale();
   const router = useRouter();
+  const shown = useGrowingCount(rows.length, rows);
   if (rows.length === 0) return <Text className={cn("mb-8", holidaysClasses.emptyText)}>{empty}</Text>;
   const en = lang === "en";
   const groups: { title: string; rows: (HolidayRow & { day: string; weekday: string; other: string })[] }[] = [];
-  for (const row of rows) {
+  for (const row of rows.slice(0, shown)) {
     const iso = String(row.sortValues.adDate);
     const at = new Date(`${iso}T12:00:00Z`);
     const dated = !Number.isNaN(at.getTime());
