@@ -4,3 +4,5 @@ import { RouteAlias } from "@/components/navigation/RouteAlias";
 export default function ChandrakrantiAlias() {
   return <RouteAlias to="/dainikkranti" />;
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

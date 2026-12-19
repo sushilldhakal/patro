@@ -779,3 +779,5 @@ function HomeScreen() {
 }
 
 export default HomeScreen;
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

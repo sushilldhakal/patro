@@ -91,3 +91,5 @@ export default function WatchlistScreen() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

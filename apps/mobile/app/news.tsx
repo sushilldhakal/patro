@@ -158,3 +158,5 @@ export default function NewsScreen() {
     </AppShell>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

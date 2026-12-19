@@ -194,3 +194,5 @@ export default function DocumentChapterScreen() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

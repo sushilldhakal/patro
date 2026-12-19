@@ -147,3 +147,5 @@ export default function RashifalScreen() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

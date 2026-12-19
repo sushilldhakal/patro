@@ -65,3 +65,5 @@ export default function VerifyEmailScreen() {
     </StandaloneChrome>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

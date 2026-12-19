@@ -146,3 +146,5 @@ function DayCard({ day, todayBadge, noonLabel }: { day: AbhijitDayView; todayBad
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

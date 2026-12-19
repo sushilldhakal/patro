@@ -4,3 +4,5 @@ import { Redirect } from "expo-router";
 export default function AccountDataRedirect() {
   return <Redirect href={"/account/me"} />;
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

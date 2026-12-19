@@ -66,3 +66,5 @@ export default function LearnArticleScreen() {
     </AppShell>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

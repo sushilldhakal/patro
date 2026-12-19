@@ -202,3 +202,5 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     </Sheet>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

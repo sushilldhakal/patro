@@ -13,3 +13,5 @@ export default function LockScreenCardScreen() {
     </AppShell>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

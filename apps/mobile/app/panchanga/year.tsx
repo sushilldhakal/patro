@@ -93,3 +93,5 @@ export default function PanchangaYearScreen() {
     </AppShell>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

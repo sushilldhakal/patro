@@ -58,3 +58,5 @@ export default function NepseMostTradedScreen() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

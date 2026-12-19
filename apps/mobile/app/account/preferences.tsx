@@ -53,3 +53,5 @@ export default function PreferencesScreen() {
     </InnerPage>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

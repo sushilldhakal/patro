@@ -160,3 +160,5 @@ export default function KundaliScreen() {
     </>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

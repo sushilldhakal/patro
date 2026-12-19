@@ -4,3 +4,5 @@ import { Redirect } from "expo-router";
 export default function LearnHistoryRedirect() {
   return <Redirect href="/learn/surya-siddhanta" />;
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

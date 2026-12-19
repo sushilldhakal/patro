@@ -90,3 +90,5 @@ export default function ResetPasswordScreen() {
     </StandaloneChrome>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

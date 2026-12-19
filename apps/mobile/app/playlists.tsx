@@ -91,3 +91,5 @@ export default function PlaylistsScreen() {
     </MarketListPage>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

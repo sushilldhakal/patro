@@ -201,3 +201,5 @@ function MonthCard({ month, bsLabel, adLabel }: { month: Omit<AdhikMaasView, "ni
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

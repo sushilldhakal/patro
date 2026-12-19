@@ -4,3 +4,5 @@ import { Redirect } from "expo-router";
 export default function HomeScreenRedirect() {
   return <Redirect href={"/account/preferences?tab=appearance"} />;
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

@@ -13,3 +13,5 @@ export default function RemindersScreen() {
     </InnerPage>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

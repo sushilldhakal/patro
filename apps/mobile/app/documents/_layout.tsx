@@ -15,3 +15,5 @@ export default function DocumentsLayout() {
     />
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

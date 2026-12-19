@@ -171,3 +171,5 @@ function IconBtn({
     </Pressable>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

@@ -190,3 +190,5 @@ function hostOf(url: string): string {
   const m = /^[a-z]+:\/\/([^/?#]+)/i.exec(url);
   return (m?.[1] ?? url).replace(/^www\./, "");
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

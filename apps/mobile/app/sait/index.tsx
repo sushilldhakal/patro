@@ -66,3 +66,5 @@ function SaitScreen() {
 }
 
 export default SaitScreen;
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

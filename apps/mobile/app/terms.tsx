@@ -8,3 +8,5 @@ export default function TermsScreen() {
     </StandaloneChrome>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

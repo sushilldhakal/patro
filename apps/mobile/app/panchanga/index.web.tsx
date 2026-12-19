@@ -158,3 +158,5 @@ export default function PanchangaScreen() {
     </ScrollView>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

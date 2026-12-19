@@ -158,3 +158,5 @@ function PeriodCard({ card, width, durationLabel }: { card: PanchakCardView; wid
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

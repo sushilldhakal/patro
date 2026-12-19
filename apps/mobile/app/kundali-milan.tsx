@@ -303,3 +303,5 @@ function ProfilePickModal({
     </BottomSheetModal>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

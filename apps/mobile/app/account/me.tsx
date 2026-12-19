@@ -196,3 +196,5 @@ function Badge({ label }: { label: string }) {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

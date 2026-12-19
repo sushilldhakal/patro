@@ -694,3 +694,5 @@ function SharesTab() {
     </>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

@@ -621,3 +621,5 @@ function DesktopPatroTable({ rows: allRows, copy, isError }: { rows: DainikDayRo
 }
 
 export default DainikKrantiScreen;
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

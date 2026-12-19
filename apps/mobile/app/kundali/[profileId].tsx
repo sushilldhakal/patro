@@ -278,3 +278,5 @@ export default function KundaliDetailScreen() {
     </>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

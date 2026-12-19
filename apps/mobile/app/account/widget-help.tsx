@@ -11,3 +11,5 @@ export default function WidgetHelpScreen() {
     </InnerPage>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

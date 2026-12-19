@@ -92,3 +92,5 @@ export default function ShantiVidhiScreen() {
     </AppShell>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

@@ -13,3 +13,5 @@ export default function RashifalAlias() {
     />
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

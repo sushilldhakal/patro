@@ -195,3 +195,5 @@ function HolidayList({ rows, adFirst, showHoliday, empty }: { rows: HolidayRow[]
     </Box>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

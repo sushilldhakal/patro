@@ -4,3 +4,5 @@ import { RouteAlias } from "@/components/navigation/RouteAlias";
 export default function SunTimesAlias() {
   return <RouteAlias to="/suryakranti" />;
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";
