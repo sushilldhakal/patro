@@ -1,10 +1,15 @@
-// The browser's sky: BS 1950 to 2150 for both systems is fetched once from `/sky/` (static files,
+// The browser's sky: BS 1950 to 2150 for both systems is fetched once (hashed static files,
 // kept by the browser cache), and only for the system the page uses. Outside those years the built-in
 // fallback answers; only Drik days past 3000 BCE to 3000 CE take a nine-year batch from the server,
 // kept in Cache Storage (see `@vedic-patro/domain/astronomy/sky`).
 import { Sky, SKY_DATA_VERSION, type SkyIo, type SkySystem } from "@vedic-patro/domain/astronomy/sky";
 
 import { getBytes } from "@vedic-patro/api-client";
+import drikUrl from "@vedic-patro/domain/sky-data/drik.cheb.bin?url";
+import suryaUrl from "@vedic-patro/domain/sky-data/surya.cheb.bin?url";
+
+/** The shipped files, by the names the module asks for (one copy, shared with the phone app). */
+const BUNDLED: Record<string, string> = { "surya.cheb": suryaUrl, "drik.cheb": drikUrl };
 
 /** Browsers that report 2 GB or less (`navigator.deviceMemory`, in GB, capped at 8) load no sky files. */
 const LEAN = typeof navigator !== "undefined" && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
@@ -18,7 +23,9 @@ async function bytesOf(response: Response): Promise<Uint8Array> {
 const io: SkyIo = {
   async bundled(name) {
     try {
-      const response = await fetch(`/sky/${name}.bin?v=${SKY_DATA_VERSION}`);
+      const url = BUNDLED[name];
+      if (!url) return null;
+      const response = await fetch(url);
       return response.ok ? await bytesOf(response) : null;
     } catch {
       return null;

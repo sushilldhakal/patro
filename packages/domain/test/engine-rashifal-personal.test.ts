@@ -6,7 +6,7 @@ import { Sky, type SkyIo } from "../src/astronomy/sky";
 import { makeLocalCalendar } from "../src/festivals/local-calendar";
 
 const root = new URL("../../../", import.meta.url);
-const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`apps/web/public/sky/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
+const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`packages/domain/sky-data/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
 type Case = { path: string; status: number; body: string };
 const cases = JSON.parse(readFileSync(new URL("apps/rust/tests/fixtures/http_golden_rashifal_personal.json", root), "utf8")) as Case[];
 const PLACES = new Set(["1283240", "1282898", "5128581"]);

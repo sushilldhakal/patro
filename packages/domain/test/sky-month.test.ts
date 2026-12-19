@@ -9,7 +9,7 @@ import { Sky, type SkyIo } from "../src/astronomy/sky";
 import { skyMonth } from "../src/astronomy/sky-month";
 
 const io: SkyIo = {
-  bundled: async (name) => new Uint8Array(readFileSync(new URL(`../../../apps/web/public/sky/${name}.bin`, import.meta.url))),
+  bundled: async (name) => new Uint8Array(readFileSync(new URL(`../sky-data/${name}.bin`, import.meta.url))),
   readCache: async () => null,
   writeCache: async () => {},
   fetchBytes: async () => {

@@ -7,7 +7,7 @@
  * Lucide icon stands for which feature, which one the app's Ionicons-style
  * names resolve to, and the size/stroke conventions. Renderers stay per app.
  *
- * Names are Lucide's own kebab-case icon names (`lucide-react/dist/esm/icons/<name>`).
+ * Names are Lucide's own kebab-case icon names (`lucide-react/dist/esm/icons/<name>.mjs`).
  */
 import { iconSize, type IconSize } from "@vedic-patro/design-tokens";
 

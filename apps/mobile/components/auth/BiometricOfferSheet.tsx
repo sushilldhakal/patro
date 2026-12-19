@@ -1,8 +1,8 @@
 import { Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { __iconNode as ScanFaceNode } from "lucide-react/dist/esm/icons/scan-face";
-import { __iconNode as FingerprintNode } from "lucide-react/dist/esm/icons/fingerprint";
-import { __iconNode as CheckNode } from "lucide-react/dist/esm/icons/check";
+import { __iconNode as ScanFaceNode } from "lucide-react/dist/esm/icons/scan-face.mjs";
+import { __iconNode as FingerprintNode } from "lucide-react/dist/esm/icons/fingerprint-pattern.mjs";
+import { __iconNode as CheckNode } from "lucide-react/dist/esm/icons/check.mjs";
 import { LucideNative } from "@/components/icons/LucideNative";
 import { Text } from "@/components/ui/Text";
 import type { BiometricKind } from "@/lib/auth/biometrics";

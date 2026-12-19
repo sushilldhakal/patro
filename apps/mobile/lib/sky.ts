@@ -1,5 +1,5 @@
 // The phone's sky: BS 1950 to 2150 for both systems is inside the app, read straight from
-// `apps/web/public/sky/` with no network. Outside those years the built-in fallback answers; only Drik
+// `@vedic-patro/domain/sky-data/` with no network. Outside those years the built-in fallback answers; only Drik
 // days past 3000 BCE to 3000 CE take a nine-year batch from the server, kept in the cache folder and
 // read like the bundled file (see `@vedic-patro/domain/astronomy/sky`).
 import { Asset } from "expo-asset";
@@ -11,10 +11,10 @@ import { Sky, type SkyIo, type SkySystem } from "@vedic-patro/domain/astronomy/s
 
 import { IS_LOW_MEMORY_DEVICE } from "@/lib/device-memory";
 
-/** Metro asset ids of the shipped files, by the names the module asks for (one copy, the website's). */
+/** Metro asset ids of the shipped files, by the names the module asks for (one copy, shared with the website). */
 const BUNDLED: Record<string, number> = {
-  "surya.cheb": require("../../web/public/sky/surya.cheb.bin"),
-  "drik.cheb": require("../../web/public/sky/drik.cheb.bin"),
+  "surya.cheb": require("@vedic-patro/domain/sky-data/surya.cheb.bin"),
+  "drik.cheb": require("@vedic-patro/domain/sky-data/drik.cheb.bin"),
 };
 
 const CACHE_DIR = `${FileSystem.cacheDirectory}sky/`;

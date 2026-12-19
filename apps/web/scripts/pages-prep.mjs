@@ -45,8 +45,6 @@ writeFileSync(
   Cache-Control: public, max-age=31536000, immutable
 /fonts/*
   Cache-Control: public, max-age=2592000
-/sky/*
-  Cache-Control: public, max-age=604800
 /sky3d/*
   Cache-Control: public, max-age=604800
 /favicon.svg

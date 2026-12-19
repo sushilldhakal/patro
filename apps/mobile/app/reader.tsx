@@ -8,14 +8,14 @@ import { WebView as RNWebView } from "react-native-webview";
 const WebView = RNWebView<object>;
 type WebView = RNWebView<object>;
 import { Sheet } from "@vedic-patro/ui";
-import { __iconNode as XNode } from "lucide-react/dist/esm/icons/x";
-import { __iconNode as LockNode } from "lucide-react/dist/esm/icons/lock";
-import { __iconNode as EllipsisNode } from "lucide-react/dist/esm/icons/ellipsis";
-import { __iconNode as RotateCwNode } from "lucide-react/dist/esm/icons/rotate-cw";
-import { __iconNode as ShareNode } from "lucide-react/dist/esm/icons/share";
-import { __iconNode as GlobeNode } from "lucide-react/dist/esm/icons/globe";
-import { __iconNode as ChevronLeftNode } from "lucide-react/dist/esm/icons/chevron-left";
-import { __iconNode as ChevronRightNode } from "lucide-react/dist/esm/icons/chevron-right";
+import { __iconNode as XNode } from "lucide-react/dist/esm/icons/x.mjs";
+import { __iconNode as LockNode } from "lucide-react/dist/esm/icons/lock.mjs";
+import { __iconNode as EllipsisNode } from "lucide-react/dist/esm/icons/ellipsis.mjs";
+import { __iconNode as RotateCwNode } from "lucide-react/dist/esm/icons/rotate-cw.mjs";
+import { __iconNode as ShareNode } from "lucide-react/dist/esm/icons/share.mjs";
+import { __iconNode as GlobeNode } from "lucide-react/dist/esm/icons/globe.mjs";
+import { __iconNode as ChevronLeftNode } from "lucide-react/dist/esm/icons/chevron-left.mjs";
+import { __iconNode as ChevronRightNode } from "lucide-react/dist/esm/icons/chevron-right.mjs";
 import {
   LucideNative,
   type LucideIconNode,

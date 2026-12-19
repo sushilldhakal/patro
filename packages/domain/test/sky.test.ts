@@ -1,4 +1,4 @@
-// The files the apps carry (BS 1950-2150, apps/web/public/sky) against each other and against the
+// The files the apps carry (BS 1950-2150, packages/domain/sky-data) against each other and against the
 // two built-in fallbacks. Nothing here is mocked: the Chebyshev file, the Surya
 // formulas and our own Drik series are all read or run for real, and they must agree.
 import { test } from "node:test";
@@ -12,7 +12,7 @@ import { tithiAt } from "../src/astronomy/siddhanta-offline";
 import { suryaFormulaSource } from "../src/astronomy/surya-formulas";
 
 const file = (name: string) =>
-  new Uint8Array(readFileSync(new URL(`../../../apps/web/public/sky/${name}.bin`, import.meta.url)));
+  new Uint8Array(readFileSync(new URL(`../sky-data/${name}.bin`, import.meta.url)));
 
 const JD_2026 = 2_461_041.5;
 const SUN = 0;

@@ -7,7 +7,7 @@ import { Sky, type SkyIo } from "../src/astronomy/sky";
 import { makeLocalCalendar } from "../src/festivals/local-calendar";
 
 const root = new URL("../../../", import.meta.url);
-const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`apps/web/public/sky/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
+const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`packages/domain/sky-data/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
 type Day = { date_ad: string; date_bs: string; weekday_en: string; tithi: { name: string } };
 
 for (const system of ["surya", "drik"] as const) {

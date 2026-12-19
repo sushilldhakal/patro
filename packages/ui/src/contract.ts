@@ -183,7 +183,7 @@ export type ButtonProps = StyleProps & {
 
 // ─── Icon ────────────────────────────────────────────────────────────────────
 
-/** A Lucide icon's node list: `import { __iconNode } from "lucide-react/dist/esm/icons/<name>"`. */
+/** A Lucide icon's node list: `import { __iconNode } from "lucide-react/dist/esm/icons/<name>.mjs"`. */
 export type IconNode = ReadonlyArray<readonly [string, Readonly<Record<string, string | number>>]>;
 
 /** Theme role the icon is drawn in (the same role colour in light and dark on both platforms). */

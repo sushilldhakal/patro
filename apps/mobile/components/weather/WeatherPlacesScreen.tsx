@@ -17,8 +17,8 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { BarTitle } from "@/components/navigation/BarTitle";
 import { Text } from "@/components/ui/Text";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import { __iconNode as Trash2Node } from "lucide-react/dist/esm/icons/trash-2";
-import { __iconNode as PencilNode } from "lucide-react/dist/esm/icons/pencil";
+import { __iconNode as Trash2Node } from "lucide-react/dist/esm/icons/trash-2.mjs";
+import { __iconNode as PencilNode } from "lucide-react/dist/esm/icons/pencil.mjs";
 import { SwipeableRow } from "@/components/ui/SwipeableRow";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 

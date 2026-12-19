@@ -9,7 +9,7 @@ import { makeLocalCalendar } from "../src/festivals/local-calendar";
 
 const root = new URL("../../../", import.meta.url);
 const io: SkyIo = {
-  bundled: async (n) => new Uint8Array(readFileSync(new URL(`apps/web/public/sky/${n}.bin`, root))),
+  bundled: async (n) => new Uint8Array(readFileSync(new URL(`packages/domain/sky-data/${n}.bin`, root))),
   readCache: async () => null,
   writeCache: async () => {},
   fetchBytes: async () => {

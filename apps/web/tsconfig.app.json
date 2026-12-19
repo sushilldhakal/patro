@@ -9,7 +9,8 @@
     "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["src/*"],
+      "lucide-react/dist/esm/icons/*": ["src/lucide-icon-nodes.d.ts"]
     },
 
     /* Bundler mode */

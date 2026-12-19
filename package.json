@@ -21,12 +21,16 @@
     "check:copy": "node scripts/check-inline-copy.mjs",
     "check:duplicates": "node scripts/check-duplicate-components.mjs",
     "check:no-any": "node scripts/check-no-any.mjs",
-    "check:dead-code": "knip --include files,exports,types,unresolved"
+    "check:dead-code": "knip --include files,exports,types,unresolved",
+    "check:hooks": "eslint -c eslint.hooks.config.mjs --no-warn-ignored apps/mobile packages"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "knip": "^6.55.0",
-    "turbo": "^2.5.8"
+    "turbo": "^2.5.8",
+    "typescript-eslint": "^8.76.0"
   },
   "engines": {
     "node": ">=22"

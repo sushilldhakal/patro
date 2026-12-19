@@ -30,12 +30,12 @@ import { Sheet } from "@vedic-patro/ui";
 import { AppShell } from "@/components/AppShell";
 import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { PageTabs } from "@/components/navigation/PageTabs";
-import { __iconNode as GemNode } from "lucide-react/dist/esm/icons/gem";
-import { __iconNode as RepeatNode } from "lucide-react/dist/esm/icons/repeat";
-import { __iconNode as ArrowLeftRightNode } from "lucide-react/dist/esm/icons/arrow-left-right";
-import { __iconNode as ChevronDownNode } from "lucide-react/dist/esm/icons/chevron-down";
-import { __iconNode as ClockNode } from "lucide-react/dist/esm/icons/clock";
-import { __iconNode as TrendingUpNode } from "lucide-react/dist/esm/icons/trending-up";
+import { __iconNode as GemNode } from "lucide-react/dist/esm/icons/gem.mjs";
+import { __iconNode as RepeatNode } from "lucide-react/dist/esm/icons/repeat.mjs";
+import { __iconNode as ArrowLeftRightNode } from "lucide-react/dist/esm/icons/arrow-left-right.mjs";
+import { __iconNode as ChevronDownNode } from "lucide-react/dist/esm/icons/chevron-down.mjs";
+import { __iconNode as ClockNode } from "lucide-react/dist/esm/icons/clock.mjs";
+import { __iconNode as TrendingUpNode } from "lucide-react/dist/esm/icons/trending-up.mjs";
 import {
   LucideNative,
   type LucideIconNode,

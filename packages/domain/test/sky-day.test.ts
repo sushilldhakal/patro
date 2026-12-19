@@ -9,7 +9,7 @@ import { Sky, type SkyIo } from "../src/astronomy/sky";
 import { julianDayNumber, localClock, skyDay } from "../src/astronomy/sky-day";
 
 const file = (name: string) =>
-  new Uint8Array(readFileSync(new URL(`../../../apps/web/public/sky/${name}.bin`, import.meta.url)));
+  new Uint8Array(readFileSync(new URL(`../sky-data/${name}.bin`, import.meta.url)));
 const fixture = JSON.parse(
   readFileSync(new URL("./fixtures/sky-day-mangsir-2083.json", import.meta.url), "utf8"),
 ) as {

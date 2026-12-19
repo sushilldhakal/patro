@@ -18,7 +18,7 @@ import {
 } from "../src/festivals/festival-engine";
 
 const root = new URL("../../../", import.meta.url);
-const file = (name: string) => new Uint8Array(readFileSync(new URL(`apps/web/public/sky/${name}.bin`, root)));
+const file = (name: string) => new Uint8Array(readFileSync(new URL(`packages/domain/sky-data/${name}.bin`, root)));
 const io: SkyIo = {
   bundled: async (name) => file(name),
   readCache: async () => null,

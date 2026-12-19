@@ -4,7 +4,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { newsClasses as nc } from "@vedic-patro/design-tokens/classes/news-classes";
 import { AppShell } from "@/components/AppShell";
 import { AppNavIcon } from "@/components/icons/AppNavIcon";
-import { __iconNode as ExternalLinkNode } from "lucide-react/dist/esm/icons/external-link";
+import { __iconNode as ExternalLinkNode } from "lucide-react/dist/esm/icons/external-link.mjs";
 import { LucideNative } from "@/components/icons/LucideNative";
 import { PatroPageHeader } from "@/components/patro-date/PatroPageHeader";
 import { Text } from "@/components/ui/Text";

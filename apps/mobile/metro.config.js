@@ -31,7 +31,7 @@ config.transformer = {
 };
 config.resolver = {
   ...config.resolver,
-  // `.bin` is not a Metro asset extension by default, so `require("../../web/public/sky/*.cheb.bin")`
+  // `.bin` is not a Metro asset extension by default, so `require("@vedic-patro/domain/sky-data/*.cheb.bin")`
   // in `lib/sky.ts` failed to resolve even though the files are on disk. Register it.
   assetExts: [...config.resolver.assetExts.filter((ext) => ext !== "svg"), "bin"],
   sourceExts: [...config.resolver.sourceExts, "svg"],
