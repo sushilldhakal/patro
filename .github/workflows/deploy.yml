@@ -35,7 +35,7 @@ jobs:
       run:
         working-directory: apps/rust
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # Build the server only when this push touched apps/rust or the festival rules it compiles in
@@ -71,13 +71,13 @@ jobs:
       - if: steps.changed.outputs.changed != 'true' && steps.changed.outputs.docs == 'true'
         run: cargo build --release -p vedic-patro --locked --bin export_static
       - if: steps.changed.outputs.changed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vedic-patro
           path: apps/rust/target/release/vedic-patro
           retention-days: 7
       - if: steps.changed.outputs.changed == 'true' || steps.changed.outputs.docs == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: export-static
           path: apps/rust/target/release/export_static
@@ -90,8 +90,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -113,16 +113,16 @@ jobs:
           tar -czf "${GITHUB_WORKSPACE}/web-dist.tgz" -C dist .well-known redirects.map
 
       - if: needs.rust.outputs.changed == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: vedic-patro
       - if: needs.rust.outputs.changed == 'true' || needs.rust.outputs.docs == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: export-static
 
       - name: Copy the website files and the Rust binary to the VM
-        uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634 # v0.1.7
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
@@ -131,7 +131,7 @@ jobs:
           target: /tmp/patro-web
 
       - name: Deploy via SSH
-        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
