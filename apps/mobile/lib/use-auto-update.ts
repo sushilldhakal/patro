@@ -63,6 +63,9 @@ export function useAutoUpdate(): boolean {
 
     let lastCheck = 0;
     let busy = false;
+    /* An update fetched on a quick return waits for a later one; every fetch after that answers
+       isNew: false for the same update, so without this it only ever opened on a cold launch. */
+    let downloaded = false;
     let launching = true;
     /** When the app last became active; a newer value means it left and came back meanwhile. */
     let activeSince = Date.now();
@@ -83,10 +86,11 @@ export function useAutoUpdate(): boolean {
         const result = await Updates.checkForUpdateAsync();
         if (!result.isAvailable) return;
         const fetched = await Updates.fetchUpdateAsync();
+        if (fetched.isNew) downloaded = true;
         // While the splash is up, or as the reader returns after a long time away: open it now,
         // unless a recording is playing or paused (reloading would cut it off). Otherwise it opens
         // on a later return or the next launch.
-        if (fetched.isNew && canReloadInPlace() && (launching || returnedAfterLongAway) && !documentAudioStarted()) {
+        if (downloaded && canReloadInPlace() && (launching || returnedAfterLongAway) && !documentAudioStarted()) {
           if (launching) {
             // The reloaded app keeps the splash's logo in place instead of replaying its entrance.
             markSplashReload();

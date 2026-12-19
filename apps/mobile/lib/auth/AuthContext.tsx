@@ -15,6 +15,7 @@ import {
   type AuthUser,
 } from "./client";
 import { deviceStore } from "@/lib/device-store";
+import { unregisterThisDevice } from "@/lib/notifications/register-device";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import {
   BIOMETRIC_ENABLED_KEY,
@@ -74,7 +75,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     google: (idToken) => startSession(async () => tokenStore.set(await apiGoogle(idToken))),
     facebook: (accessToken) => startSession(async () => tokenStore.set(await apiFacebook(accessToken))),
     apple: (identityToken, email) => startSession(async () => tokenStore.set(await apiApple(identityToken, email))),
-    signOut: signOutOrPark,
+    // Unbind this phone's push token while the session's tokens still work: the runtime's own
+    // unregister runs after the user is dropped and often found them cleared, so family and reminder
+    // pushes kept coming to a signed-out phone. Bounded so sign-out never waits on a slow network.
+    signOut: async () => {
+      await Promise.race([unregisterThisDevice(), new Promise((resolve) => setTimeout(resolve, 5_000))]);
+      await signOutOrPark();
+    },
     deleteAccount: apiDeleteAccount,
     // Remember the signed-in user on this device for offline launches.
     onUser: (me) => {
