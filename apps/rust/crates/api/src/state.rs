@@ -2,7 +2,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use common::AppConfig;
+use common::{AppConfig, retry::Retry};
 use geography::Cities;
 use patro::catalog::{DocumentsService, documents_service};
 
@@ -28,7 +28,7 @@ pub struct AppState {
     /// The account layer (Postgres), when `PATRO_RS_DATABASE_URL` is set.
     pub accounts: Option<accounts::Accounts>,
     /// Vastu reference data, read on first use.
-    vastu: Arc<OnceLock<Result<Arc<vastu::Rules>, String>>>,
+    vastu: Arc<Retry<Arc<vastu::Rules>, String>>,
     /// Our own ephemeris, loaded once at startup from `PATRO_RS_EPHDATA`; `None` keeps
     /// `siddhanta=drik` answering 501.
     pub drik: Option<DrikFiles>,
@@ -105,7 +105,7 @@ impl AppState {
             card: crate::card::CardPush::new(),
             fixed_now: None,
             accounts: None,
-            vastu: Arc::new(OnceLock::new()),
+            vastu: Arc::new(Retry::new()),
             drik: load_drik(),
             surya_cheb: load_cheb("PATRO_RS_SURYA_CHEB"),
             drik_cheb: load_cheb("PATRO_RS_DRIK_CHEB"),
@@ -133,12 +133,12 @@ impl AppState {
     /// The data files are missing or malformed.
     pub fn vastu(&self) -> Result<Arc<vastu::Rules>, String> {
         self.vastu
-            .get_or_init(|| {
+            .get_or_try_result(|| {
                 vastu::Rules::load(&self.config.data_dir)
                     .map(Arc::new)
                     .map_err(|e| e.to_string())
             })
-            .clone()
+            .cloned()
     }
 
     /// The current moment: the pinned one in tests, the system clock otherwise.

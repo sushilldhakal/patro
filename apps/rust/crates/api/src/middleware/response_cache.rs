@@ -29,9 +29,10 @@ use axum::{
     middleware::Next,
     response::{IntoResponse, Response},
 };
+use common::retry::RetryAsync;
 use regex::Regex;
 use sha2::{Digest, Sha256};
-use tokio::sync::{OnceCell, watch};
+use tokio::sync::watch;
 
 const KEY_NS: &str = "rsresp:";
 const MIN_TTL_S: u64 = 30;
@@ -194,7 +195,7 @@ impl Store for MemoryStore {
     }
 }
 
-static STORE: OnceCell<Option<Arc<dyn Store>>> = OnceCell::const_new();
+static STORE: RetryAsync<Arc<dyn Store>> = RetryAsync::new();
 static TEST_STORE: Mutex<Option<Arc<dyn Store>>> = Mutex::new(None);
 
 /// Use `store` for every later request (tests).
@@ -211,7 +212,7 @@ async fn store() -> Option<Arc<dyn Store>> {
         return Some(s);
     }
     STORE
-        .get_or_init(|| async {
+        .get_or_try(|| async {
             let url = std::env::var("PATRO_RS_REDIS_URL").ok()?;
             let url = url.trim();
             if url.is_empty() {
@@ -227,13 +228,13 @@ async fn store() -> Option<Arc<dyn Store>> {
             match redis::aio::ConnectionManager::new(client).await {
                 Ok(conn) => Some(Arc::new(RedisStore { conn }) as Arc<dyn Store>),
                 Err(e) => {
-                    tracing::warn!(error = %e, "response cache: Redis unreachable, cache off");
+                    tracing::warn!(error = %e, "response cache: Redis unreachable, cache off (retried in 30 s)");
                     None
                 }
             }
         })
         .await
-        .clone()
+        .cloned()
 }
 
 fn query_pairs(query: &str) -> Vec<(String, String)> {

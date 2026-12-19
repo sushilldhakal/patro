@@ -261,6 +261,7 @@ fn panchanga() -> Router<AppState> {
             get(handlers::panchanga::bc_month),
         )
         .route("/health", get(handlers::health::health))
+        .route("/ready", get(handlers::health::ready))
         .route("/openapi.json", get(handlers::openapi::openapi_json))
         .route("/docs", get(handlers::openapi::docs))
         .route(

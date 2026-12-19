@@ -40,7 +40,10 @@ fn is_nepal(lat: f64, lon: f64, country: Option<&str>) -> bool {
 
 fn snap_enabled() -> bool {
     std::env::var("SNAP_TO_NEAREST_CITY").map_or(true, |v| {
-        !matches!(v.to_lowercase().as_str(), "0" | "false" | "no")
+        !matches!(
+            v.trim().to_lowercase().as_str(),
+            "0" | "false" | "no" | "off"
+        )
     })
 }
 

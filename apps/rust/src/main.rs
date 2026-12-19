@@ -40,10 +40,26 @@ async fn serve() -> anyhow::Result<()> {
             "JWT_SECRET must be set when the account database is on"
         );
         let layer = accounts::Accounts::new(settings).context("account database URL")?;
-        // As Python: a failed start-up DDL is logged; the routes stay mounted.
+        // A failed start-up DDL (Postgres down or starting) is retried until it works; the routes
+        // stay mounted and `GET /ready` answers 503 meanwhile, so a deploy rolls back.
         match layer.init().await {
             Ok(()) => tracing::info!("Auth database ready"),
-            Err(e) => tracing::error!(error = %e, "Failed to initialise auth database"),
+            Err(e) => {
+                tracing::error!(error = %e, "Failed to initialise auth database; retrying every 30 s");
+                let retry = layer.clone();
+                tokio::spawn(async move {
+                    loop {
+                        tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+                        match retry.init().await {
+                            Ok(()) => {
+                                tracing::info!("Auth database ready");
+                                break;
+                            }
+                            Err(e) => tracing::warn!(error = %e, "auth database still failing"),
+                        }
+                    }
+                });
+            }
         }
         state = state.with_accounts(layer);
     } else {

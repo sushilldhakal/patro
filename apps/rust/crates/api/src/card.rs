@@ -7,7 +7,7 @@
 
 use std::{
     fmt,
-    sync::{Arc, Mutex, OnceLock},
+    sync::{Arc, Mutex},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
@@ -15,6 +15,8 @@ use axum::{Json, extract::State, http::StatusCode, response::Response};
 use rusqlite::{Connection, ToSql, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+
+use common::retry::Retry;
 
 use crate::{respond::detail, state::AppState};
 
@@ -63,8 +65,8 @@ pub struct CardPush {
 
 #[derive(Default)]
 struct Inner {
-    db: OnceLock<Option<Mutex<Connection>>>,
-    apns: OnceLock<Option<Apns>>,
+    db: Retry<Mutex<Connection>>,
+    apns: Retry<Apns>,
 }
 
 impl fmt::Debug for CardPush {
@@ -116,7 +118,7 @@ impl CardPush {
 
     /// Runs `f` on the store (`PATRO_RS_CARD_DB`, default `cards.sqlite`); `None` when it cannot open.
     fn with_db<T>(&self, f: impl FnOnce(&Connection) -> rusqlite::Result<T>) -> Option<T> {
-        let db = self.inner.db.get_or_init(|| {
+        let db = self.inner.db.get_or_try(|| {
             let path = std::env::var("PATRO_RS_CARD_DB").unwrap_or_else(|_| "cards.sqlite".into());
             let open = || -> rusqlite::Result<Connection> {
                 let c = Connection::open(&path)?;
@@ -134,7 +136,7 @@ impl CardPush {
                 .ok()
                 .map(Mutex::new)
         });
-        let conn = db.as_ref()?.lock().ok()?;
+        let conn = db?.lock().ok()?;
         f(&conn)
             .inspect_err(|error| tracing::warn!(%error, "card store"))
             .ok()
@@ -142,32 +144,28 @@ impl CardPush {
 
     /// The APNs key (`PATRO_RS_APNS_KEY` = path of the .p8, `PATRO_RS_APNS_KEY_ID`, `PATRO_RS_APNS_TEAM`).
     fn apns(&self) -> Option<&Apns> {
-        self.inner
-            .apns
-            .get_or_init(|| {
-                let path = std::env::var("PATRO_RS_APNS_KEY").ok()?;
-                let key_id = std::env::var("PATRO_RS_APNS_KEY_ID").ok()?;
-                let team =
-                    std::env::var("PATRO_RS_APNS_TEAM").unwrap_or_else(|_| "H6AS5X74R2".into());
-                let pem = std::fs::read(&path)
-                    .inspect_err(|error| tracing::error!(%error, path, "APNs key unreadable"))
-                    .ok()?;
-                let key = jsonwebtoken::EncodingKey::from_ec_pem(&pem)
-                    .inspect_err(|error| tracing::error!(%error, "APNs key is not an EC key"))
-                    .ok()?;
-                let client = reqwest::Client::builder()
-                    .timeout(Duration::from_secs(15))
-                    .build()
-                    .ok()?;
-                Some(Apns {
-                    client,
-                    key,
-                    key_id,
-                    team,
-                    jwt: Mutex::new((0, String::new())),
-                })
+        self.inner.apns.get_or_try(|| {
+            let path = std::env::var("PATRO_RS_APNS_KEY").ok()?;
+            let key_id = std::env::var("PATRO_RS_APNS_KEY_ID").ok()?;
+            let team = std::env::var("PATRO_RS_APNS_TEAM").unwrap_or_else(|_| "H6AS5X74R2".into());
+            let pem = std::fs::read(&path)
+                .inspect_err(|error| tracing::error!(%error, path, "APNs key unreadable"))
+                .ok()?;
+            let key = jsonwebtoken::EncodingKey::from_ec_pem(&pem)
+                .inspect_err(|error| tracing::error!(%error, "APNs key is not an EC key"))
+                .ok()?;
+            let client = reqwest::Client::builder()
+                .timeout(Duration::from_secs(15))
+                .build()
+                .ok()?;
+            Some(Apns {
+                client,
+                key,
+                key_id,
+                team,
+                jwt: Mutex::new((0, String::new())),
             })
-            .as_ref()
+        })
     }
 
     /// Stores what the app sent. The entry it shows now counts as sent: the app just put it up.

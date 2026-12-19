@@ -99,7 +99,12 @@ struct Limits {
 fn limits() -> &'static Limits {
     static LIMITS: OnceLock<Limits> = OnceLock::new();
     LIMITS.get_or_init(|| Limits {
-        enabled: std::env::var("LOAD_SHED").map_or(true, |v| v.trim() != "0"),
+        enabled: std::env::var("LOAD_SHED").map_or(true, |v| {
+            !matches!(
+                v.trim().to_lowercase().as_str(),
+                "0" | "false" | "no" | "off"
+            )
+        }),
         queue: Duration::from_secs_f64(env_or("LOAD_SHED_QUEUE_S", 4.0_f64).max(0.0)),
         shared: Semaphore::new(env_or("LOAD_SHED_MAX_SHARED", 24_usize).max(1)),
         personal: Semaphore::new(env_or("LOAD_SHED_MAX_PERSONAL", 6_usize).max(1)),

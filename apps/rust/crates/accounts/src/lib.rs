@@ -27,7 +27,10 @@ pub mod watchlist;
 
 pub use config::AccountConfig;
 
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicBool, Ordering},
+};
 
 use deadpool_postgres::Pool;
 
@@ -130,6 +133,8 @@ pub struct Accounts {
     providers: Arc<providers::Providers>,
     outbox: Option<Outbox>,
     storage: Option<Arc<family::media::Storage>>,
+    /// The start-up DDL has run.
+    schema: Arc<AtomicBool>,
 }
 
 /// Captured emails (tests): each one as JSON instead of being sent.
@@ -168,6 +173,7 @@ impl Accounts {
             providers: Arc::new(providers::Providers::new()),
             outbox: None,
             storage: family::media::Storage::from_env().map(Arc::new),
+            schema: Arc::new(AtomicBool::new(false)),
         })
     }
 
@@ -177,7 +183,25 @@ impl Accounts {
     ///
     /// The database is unreachable or refuses the DDL.
     pub async fn init(&self) -> Result<(), AccountError> {
-        db::init(&self.pool).await
+        db::init(&self.pool).await?;
+        self.schema.store(true, Ordering::Relaxed);
+        Ok(())
+    }
+
+    /// Whether the tables are in place and the database answers within two seconds (`GET /ready`).
+    pub async fn ready(&self) -> bool {
+        if !self.schema.load(Ordering::Relaxed) {
+            return false;
+        }
+        let ping = async {
+            let c = self.client().await.ok()?;
+            c.simple_query("SELECT 1").await.ok()
+        };
+        tokio::time::timeout(std::time::Duration::from_secs(2), ping)
+            .await
+            .ok()
+            .flatten()
+            .is_some()
     }
 
     /// The settings.

@@ -3,9 +3,10 @@
 use panchanga::pyfloat::py_round;
 use std::{
     path::{Path, PathBuf},
-    sync::{Arc, OnceLock},
+    sync::Arc,
 };
 
+use common::retry::Retry;
 use rusqlite::{Connection, OpenFlags, Row, params_from_iter, types::Value as SqlValue};
 use serde_json::{Value, json};
 
@@ -94,7 +95,7 @@ pub struct Cities {
     /// Loaded on the first nearest-city search (about 5 MB for 120k cities): a search
     /// is then a binary search and a short scan, where the database built a full row
     /// for every city in the latitude band, worldwide.
-    points: Arc<OnceLock<Option<Points>>>,
+    points: Arc<Retry<Points>>,
 }
 
 fn haversine_km(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
@@ -137,12 +138,12 @@ impl Cities {
     pub fn new(path: impl AsRef<Path>) -> Self {
         Self {
             path: path.as_ref().to_path_buf(),
-            points: Arc::new(OnceLock::new()),
+            points: Arc::new(Retry::new()),
         }
     }
 
     fn points(&self) -> Option<&Points> {
-        self.points.get_or_init(|| self.load_points().ok()).as_ref()
+        self.points.get_or_try(|| self.load_points().ok())
     }
 
     fn load_points(&self) -> Result<Points, CitiesError> {

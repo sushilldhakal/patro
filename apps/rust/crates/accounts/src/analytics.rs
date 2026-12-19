@@ -10,9 +10,9 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use common::retry::RetryAsync;
 use jiff::{SignedDuration, Timestamp, civil::Date, tz::TimeZone};
 use serde_json::{Value, json};
-use tokio::sync::OnceCell;
 
 use crate::{
     AccountError, Accounts,
@@ -32,17 +32,17 @@ pub const PINGS_PER_ADDRESS_PER_HOUR: i64 = 600;
 /// One counted ping per install per this many seconds.
 pub const PING_EVERY_S: u64 = 30;
 
-static REDIS: OnceCell<Option<redis::aio::ConnectionManager>> = OnceCell::const_new();
+static REDIS: RetryAsync<redis::aio::ConnectionManager> = RetryAsync::new();
 
 async fn redis() -> Option<redis::aio::ConnectionManager> {
     REDIS
-        .get_or_init(|| async {
+        .get_or_try(|| async {
             let url = std::env::var("PATRO_RS_REDIS_URL").ok()?;
             let client = redis::Client::open(url.trim()).ok()?;
             redis::aio::ConnectionManager::new(client).await.ok()
         })
         .await
-        .clone()
+        .cloned()
 }
 
 /// `within_limit`: a fixed-window counter; open (true) without Redis.

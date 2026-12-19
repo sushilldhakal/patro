@@ -6,6 +6,7 @@ pub mod keyprobe;
 pub mod pyjson;
 pub mod pyser;
 pub mod r2_signing;
+pub mod retry;
 
 pub use config::AppConfig;
 pub use error::{AppError, AppResult};

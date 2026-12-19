@@ -9,10 +9,11 @@
 
 use std::{
     collections::HashMap,
-    sync::{Arc, Mutex, OnceLock},
+    sync::{Arc, Mutex},
     time::Duration,
 };
 
+use common::retry::Retry;
 use jiff::{Timestamp, civil, tz::Offset};
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
@@ -127,7 +128,7 @@ struct Inner {
     client: reqwest::Client,
     latest: RwLock<Arc<Live>>,
     names: RwLock<(i64, Arc<HashMap<String, String>>)>,
-    db: OnceLock<Option<Mutex<Connection>>>,
+    db: Retry<Mutex<Connection>>,
 }
 
 impl Default for NepseService {
@@ -150,7 +151,7 @@ impl NepseService {
                 client,
                 latest: RwLock::new(Arc::new(Live::default())),
                 names: RwLock::new((0, Arc::new(HashMap::new()))),
-                db: OnceLock::new(),
+                db: Retry::new(),
             }),
         }
     }
@@ -499,7 +500,7 @@ impl NepseService {
     /// Runs `f` on the store, opening it on first use (`PATRO_RS_NEPSE_DB`, default
     /// `nepse.sqlite` in the working directory).
     fn with_db<T>(&self, f: impl FnOnce(&Connection) -> rusqlite::Result<T>) -> Result<T, String> {
-        let db = self.inner.db.get_or_init(|| {
+        let db = self.inner.db.get_or_try(|| {
             let path = std::env::var("PATRO_RS_NEPSE_DB").unwrap_or_else(|_| "nepse.sqlite".into());
             match open(&path) {
                 Ok(conn) => Some(Mutex::new(conn)),
@@ -510,7 +511,6 @@ impl NepseService {
             }
         });
         let conn = db
-            .as_ref()
             .ok_or("NEPSE store unavailable")?
             .lock()
             .map_err(|_| "NEPSE store lock poisoned")?;

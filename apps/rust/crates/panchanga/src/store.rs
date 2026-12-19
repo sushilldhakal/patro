@@ -10,9 +10,10 @@
 
 use std::{
     io::{Read as _, Write as _},
-    sync::{Mutex, OnceLock, PoisonError},
+    sync::{Mutex, PoisonError},
 };
 
+use common::retry::Retry;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::Value;
 
@@ -24,29 +25,27 @@ struct Store {
 }
 
 fn store() -> Option<&'static Store> {
-    static STORE: OnceLock<Option<Store>> = OnceLock::new();
-    STORE
-        .get_or_init(|| {
-            let path = std::env::var("PATRO_RS_PANCHANGA_CACHE").ok()?;
-            let path = path.trim();
-            if path.is_empty() {
-                return None;
-            }
-            let conn = Connection::open(path).ok()?;
-            conn.execute_batch(
-                "PRAGMA journal_mode=WAL;
+    static STORE: Retry<Store> = Retry::new();
+    STORE.get_or_try(|| {
+        let path = std::env::var("PATRO_RS_PANCHANGA_CACHE").ok()?;
+        let path = path.trim();
+        if path.is_empty() {
+            return None;
+        }
+        let conn = Connection::open(path).ok()?;
+        conn.execute_batch(
+            "PRAGMA journal_mode=WAL;
                  CREATE TABLE IF NOT EXISTS days (
                      key TEXT PRIMARY KEY,
                      city_id INTEGER NOT NULL,
                      payload BLOB NOT NULL
                  );",
-            )
-            .ok()?;
-            Some(Store {
-                conn: Mutex::new(conn),
-            })
+        )
+        .ok()?;
+        Some(Store {
+            conn: Mutex::new(conn),
         })
-        .as_ref()
+    })
 }
 
 /// Whether the store is configured.

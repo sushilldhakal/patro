@@ -157,7 +157,14 @@ impl AccountConfig {
                 user,
                 from_name: env::var("SMTP_FROM_NAME").unwrap_or_else(|_| "Vedic Patro".to_owned()),
                 reply_to: var("SMTP_REPLY_TO"),
-                use_tls: env::var("SMTP_USE_TLS").map_or(true, |v| v.to_lowercase() == "true"),
+                // Only an explicit 0/false/no turns STARTTLS off: `=1` used to, sending the
+                // password in plain text.
+                use_tls: truthy("SMTP_USE_TLS").unwrap_or_else(|| {
+                    if var("SMTP_USE_TLS").is_some() {
+                        tracing::warn!("SMTP_USE_TLS is not true/false/yes/no/1/0: keeping TLS on");
+                    }
+                    true
+                }),
             }
         });
         let pool = int_var("DB_POOL_SIZE", 3).max(1) + int_var("DB_MAX_OVERFLOW", 2).max(0);
