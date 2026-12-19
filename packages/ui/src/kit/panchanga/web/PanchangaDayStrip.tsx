@@ -194,9 +194,9 @@ export function PanchangaDayStrip({ days, browsedAd, todayAd, nowMin, isDark = f
                   const runsOn = b.lane != null && b.w < (b.reach ?? 0);
                   return (
                     <Fragment key={b.key}>
-                      <div className="absolute cursor-pointer" onClick={() => setPicked(b)} style={{ borderRadius: 5 /* design-ok */, left: b.x + 1, top, width: Math.max(0, b.w - 2), height: h, backgroundColor: fill(b.tone, b.alt) }}>
+                      <button type="button" aria-label={[b.name, b.time ?? b.clock].filter(Boolean).join(" ")} className="absolute cursor-pointer border-0 p-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => setPicked(b)} style={{ borderRadius: 5 /* design-ok */, left: b.x + 1, top, width: Math.max(0, b.w - 2), height: h, backgroundColor: fill(b.tone, b.alt) }}>
                         {!runsOn && b.w > 16 ? <BandName band={b} height={h} lang={lang} /> : null}
-                      </div>
+                      </button>
                       {b.changeover ? (
                         <div className="pointer-events-none absolute rounded-sm bg-foreground/55" style={{ left: b.x - 1, top: top - 2, width: 2.5, height: h + 4 }} />
                       ) : null}

@@ -98,7 +98,7 @@ export function D1Chart({ houses, size, renderMarks }: D1ChartProps) {
               role={cell.hasData ? "button" : undefined}
               tabIndex={cell.hasData ? 0 : undefined}
               aria-label={cell.ariaLabel ?? undefined}
-              className={cell.hasData ? "cursor-pointer outline-none" : undefined}
+              className={cell.hasData ? "cursor-pointer outline-none [&:focus-visible>polygon:first-child]:stroke-primary [&:focus-visible>polygon:first-child]:stroke-[3]" : undefined}
             >
               <polygon points={cell.svgPoints} fill="transparent" style={{ pointerEvents: "all" }} />
               {cell.isLagna && (
@@ -140,7 +140,7 @@ export function D1Chart({ houses, size, renderMarks }: D1ChartProps) {
                     onKeyDown={planet.isClickable ? onActivate(toggle) : undefined}
                     role={planet.isClickable ? "button" : undefined}
                     tabIndex={planet.isClickable ? 0 : undefined}
-                    className={planet.isClickable ? "cursor-pointer outline-none" : undefined}
+                    className={planet.isClickable ? "cursor-pointer outline-none focus-visible:[&>text]:underline" : undefined}
                   >
                     {planet.isSelected && (
                       <circle
