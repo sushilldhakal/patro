@@ -183,7 +183,8 @@ async function gather(timezone: string, location: LocationParams | undefined): P
   const prev = bs.month === 1 ? { year: bs.year - 1, month: 12 } : { year: bs.year, month: bs.month - 1 };
   // A panchanga day runs sunrise to sunrise: its pre-dawn windows fall on the next date, so the day
   // before today is fetched too.
-  const dates = [shiftDate(today, -1), today, shiftDate(today, 1), shiftDate(today, 2)];
+  // Through the last timeline day, so the days iOS turns over to on its own carry their panchanga too.
+  const dates = Array.from({ length: TIMELINE_DAYS + 1 }, (_, i) => shiftDate(today, i - 1));
   const [p, m, n, hy, hy2, ...day] = await Promise.all([
     fetchPatroMonth(prev.year, prev.month).catch(() => null),
     fetchPatroMonth(bs.year, bs.month).catch(() => null),
@@ -519,6 +520,12 @@ export async function refreshTodayWidget(options: {
   const midnight = new Date(Date.parse(`${tomorrowIso}T00:00:00Z`) + offset);
   const now = propsFor(data.today, data, lang, timezone, events, Date.now());
   const tomorrow = propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime());
+  // iOS keeps turning the days over from these while the app stays closed (it showed tomorrow for good
+  // after two days). shortcut: 24 h steps drift an hour across a DST change; Nepal has none.
+  const ahead = Array.from({ length: TIMELINE_DAYS - 2 }, (_, k) => {
+    const at = midnight.getTime() + (k + 1) * 86_400_000;
+    return { date: new Date(at), props: propsFor(shiftDate(data.today, k + 2), data, lang, timezone, events, at) };
+  });
   const forecast = await forecastP;
   const sunOf = (iso: string) => {
     const r = data.panchanga[iso];
@@ -532,7 +539,7 @@ export async function refreshTodayWidget(options: {
   const [hNow = 0, mNow = 0] = isoToZoned(new Date().toISOString(), timezone).time.split(":").map(Number);
   now.clockFrom = Date.now() - (Date.now() % 60_000) - ((hNow % 12 || 12) * 60 + mNow) * 60_000;
   now.clockPart = dayPart(hNow, lang);
-  last = { now, tomorrow, midnight, today: data.today, lang };
+  last = { now, tomorrow, ahead, midnight, today: data.today, lang };
   previewListeners.forEach((fn) => fn());
   // The Lock Screen card: a week ahead, which the server sends at its times while the app is closed.
   // It goes up at once with the widgets' days; the days past them (only while the card is on) follow.
@@ -571,7 +578,17 @@ export async function refreshTodayWidget(options: {
   await push(style);
 }
 
-let last: { now: TodayWidgetProps; tomorrow: TodayWidgetProps; midnight: Date; today: string; lang: "ne" | "en" } | null = null;
+/** Days of iOS timeline entries from today: what the widget can show with the app unopened. */
+const TIMELINE_DAYS = 5;
+let last: {
+  now: TodayWidgetProps;
+  tomorrow: TodayWidgetProps;
+  /** The days after tomorrow, each from its local midnight. */
+  ahead: { date: Date; props: TodayWidgetProps }[];
+  midnight: Date;
+  today: string;
+  lang: "ne" | "en";
+} | null = null;
 let hourly: { forecast: Forecast | null; zone: string; sun: Map<string, { rise: number; set: number } | null> } | null = null;
 
 /** The part of the day beside the clock: AM/PM in English, the Nepali day parts (morning to night) otherwise. */
@@ -634,7 +651,7 @@ let lastVerses: { key: string; verses: WidgetVerse[] } | null = null;
 async function versesFor(style: WidgetStyle, today: string, lang: "ne" | "en"): Promise<WidgetVerse[]> {
   const key = [style.verseDoc, style.verseFrom, style.verseText, lang].join("|");
   try {
-    const verses = await dailyVerses(style.verseDoc!, style.verseFrom || today, today, style.verseText, lang);
+    const verses = await dailyVerses(style.verseDoc!, style.verseFrom || today, today, style.verseText, lang, TIMELINE_DAYS);
     lastVerses = { key, verses };
     return verses;
   } catch {
@@ -681,6 +698,7 @@ async function push(style: WidgetStyle): Promise<void> {
         w.updateTimeline([
           { date: new Date(), props: now },
           { date: midnight, props: tomorrow },
+          ...last.ahead.map((e, k) => ({ date: e.date, props: shapeFor(KIND_OF[name], { ...e.props, ...looks, verse: verses[k + 2] ?? verses.at(-1) }, style) })),
         ]);
       } catch {
         /* keep the snapshot */
