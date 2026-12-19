@@ -30,6 +30,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use common::retry::RetryAsync;
+use ephdata::ayanamsha::Ayanamsha;
 use regex::Regex;
 use sha2::{Digest, Sha256};
 use tokio::sync::watch;
@@ -370,6 +371,15 @@ fn cache_key(headers: &HeaderMap, path: &str, query: &str) -> String {
         EPOCH.to_owned()
     } else {
         format!("{EPOCH}.{}", extra.trim())
+    };
+    // Until the server honoured `ayanamsha=`, every mode was answered in Lahiri: a non-Lahiri
+    // key starts afresh instead of serving those (pinned entries live 400 days).
+    let ayanamsha = first(&pairs, "ayanamsha")
+        .and_then(Ayanamsha::parse)
+        .filter(|mode| *mode != Ayanamsha::Lahiri);
+    let epoch = match ayanamsha {
+        Some(_) => format!("{epoch}.ayanamsha"),
+        None => epoch,
     };
     let raw = [host.as_str(), path, &sorted.join("&"), epoch.as_str()].join("\n");
     let digest = Sha256::digest(raw.as_bytes());

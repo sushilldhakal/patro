@@ -63,14 +63,7 @@ pub(crate) async fn planetary_positions(
     };
     let mut payload = panchanga::at_time::planetary_snapshot(loc.system, instant, loc.lat, loc.lon);
     if let Value::Object(fields) = &mut payload {
-        fields.insert(
-            "ayanamsha".into(),
-            json!(if loc.system.is_drik() {
-                "lahiri"
-            } else {
-                "surya_siddhanta"
-            }),
-        );
+        fields.insert("ayanamsha".into(), json!(loc.system.ayanamsha_label()));
         fields.insert("location".into(), loc.as_json());
         fields.insert("query_instant".into(), json!(observer_iso(instant, &loc)));
     }
@@ -492,12 +485,9 @@ fn milan_partner(
     let int = |k: &str| get(k).and_then(|v| v.trim().parse::<i64>().ok());
     let tz = get("timezone").unwrap_or("Asia/Kathmandu");
     let (lat, lon) = (num("lat"), num("lon"));
-    let zone = if lat
-        .zip(lon)
-        .is_some_and(|(a, o)| astronomy::engine::is_nepal_observer(a, o))
-    {
-        timescale::Zone::kathmandu()
-    } else {
+    // The zone the birth place keeps, as the device reads it: Python forced Nepal's clock on
+    // any point in Nepal's box, which read a Gorakhpur birth (Asia/Kolkata) 15 minutes off.
+    let zone = {
         let name = if tz.is_empty() { "Asia/Kathmandu" } else { tz };
         timescale::Zone::get(name).map_err(|_| {
             detail(

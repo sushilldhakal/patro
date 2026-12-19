@@ -33,9 +33,14 @@ pub enum LocationError {
     Cities(#[from] CitiesError),
 }
 
+/// Whether a point keeps Nepal's clock: its city's country when that is known (Lucknow,
+/// Gorakhpur and Raxaul sit inside Nepal's box but keep India's), else Nepal's box. Outside
+/// Nepal the zone the caller named, or the city's, is then used as it is.
 fn is_nepal(lat: f64, lon: f64, country: Option<&str>) -> bool {
-    country.is_some_and(|c| c.eq_ignore_ascii_case("NP"))
-        || ((26.35..=30.45).contains(&lat) && (80.05..=88.20).contains(&lon))
+    country.filter(|c| !c.is_empty()).map_or_else(
+        || (26.35..=30.45).contains(&lat) && (80.05..=88.20).contains(&lon),
+        |c| c.eq_ignore_ascii_case("NP"),
+    )
 }
 
 fn snap_enabled() -> bool {
@@ -127,7 +132,9 @@ pub fn resolve_location(q: &LocationQuery, cities: &Cities) -> Result<Location, 
             } else {
                 snapped.ascii_name.clone()
             });
-            country = Some(snapped.country);
+            // The nearest town can sit across the border from the point (a Birgunj street
+            // snapped to Raxaul): its country counts only when the caller named a zone too.
+            country = q.timezone.is_some().then_some(snapped.country);
         }
     }
     finish(Observer {
@@ -222,4 +229,21 @@ fn finish(o: Observer) -> Result<Location, LocationError> {
         // The request's siddhanta is set by the server once it has read the query.
         system: panchanga::System::SuryaSiddhanta,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_nepal;
+
+    #[test]
+    fn a_known_country_decides_inside_the_box() {
+        // Lucknow and Raxaul are inside Nepal's box but keep India's clock.
+        assert!(!is_nepal(26.85, 80.95, Some("IN")));
+        assert!(!is_nepal(26.98, 84.85, Some("in")));
+        assert!(is_nepal(27.72, 85.32, Some("NP")));
+        // Bare coordinates still read the box; a Nepali city anywhere is Nepal.
+        assert!(is_nepal(26.85, 80.95, None));
+        assert!(is_nepal(26.85, 80.95, Some("")));
+        assert!(!is_nepal(40.71, -74.01, None));
+    }
 }

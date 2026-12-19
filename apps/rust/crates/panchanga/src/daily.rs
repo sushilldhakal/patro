@@ -758,14 +758,6 @@ pub(crate) fn nakshatra_pada_spans<I: PyInstant>(
     Value::Array(spans)
 }
 
-fn ayanamsha_name(system: System) -> &'static str {
-    if system.is_drik() {
-        "Lahiri"
-    } else {
-        "Surya Siddhanta"
-    }
-}
-
 /// The Sun's nakshatra from an already-computed Sun longitude, so the
 /// caller does not evaluate the Sun a second time.
 fn surya_nakshatra(sun_longitude: f64) -> Value {
@@ -1412,7 +1404,7 @@ fn assemble<I: DayInstant>(
     } else {
         Value::Null
     };
-    let ayanamsa = json!({"name": ayanamsha_name(location.system), "degrees": degrees});
+    let ayanamsa = json!({"name": location.system.ayanamsha_title(), "degrees": degrees});
     let display = tithi_info.display_number;
     let paksha = tithi_info.paksha;
     let vaara_english = VAARA_ENGLISH[vaara.number as usize];

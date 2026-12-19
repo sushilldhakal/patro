@@ -1737,7 +1737,7 @@ pub fn assemble(inputs: &DetailInputs<'_>, panchanga: &Value) -> Result<Value, D
         },
         "combustion": combustion,
         "lagnaRashi": lagna_rashi,
-        "ayanamsha": if siddhanta.is_drik() { "lahiri" } else { "surya_siddhanta" },
+        "ayanamsha": siddhanta.ayanamsha_label(),
         "location": location.as_json(),
         "birth_instant": local.to_string(),
     }))

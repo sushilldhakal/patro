@@ -141,7 +141,7 @@ pub(crate) fn solar_corrections<I: PyInstant>(
     out.insert("sunrise_includes_corrections".into(), json!(true));
     out.insert(
         "timezone_era".into(),
-        if is_nepal_observer(lat, lon) {
+        if is_nepal_observer(lat, lon) && zone.name() == "Asia/Kathmandu" {
             timezone_era(day)
         } else {
             Value::Null

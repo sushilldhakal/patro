@@ -3,6 +3,7 @@
 use std::sync::{Arc, OnceLock};
 
 use common::{AppConfig, retry::Retry};
+use ephdata::ayanamsha::Ayanamsha;
 use geography::Cities;
 use patro::catalog::{DocumentsService, documents_service};
 
@@ -41,10 +42,20 @@ pub struct AppState {
 /// The own-ephemeris files a server loaded, and the system built on them.
 #[derive(Debug, Clone, Copy)]
 pub struct DrikFiles {
-    /// The system requests with `siddhanta=drik` are answered by.
+    /// The system requests with `siddhanta=drik` are answered by (Lahiri).
     pub system: astronomy::System,
+    /// The same kernel in every ayanamsha, by [`Ayanamsha::index`].
+    pub modes: [astronomy::System; 5],
     /// Kernel file size, bytes.
     pub kernel_bytes: u64,
+}
+
+impl DrikFiles {
+    /// The system for `mode`.
+    #[must_use]
+    pub const fn system_in(&self, mode: Ayanamsha) -> astronomy::System {
+        self.modes[mode.index()]
+    }
 }
 
 /// Loads `kernel.veph` from the folder named by
@@ -66,9 +77,18 @@ fn load_drik_files() -> Option<DrikFiles> {
         }
     };
     let size = |p: &std::path::Path| std::fs::metadata(p).map_or(0, |m| m.len());
+    let lahiri: &'static astronomy::DrikSky = Box::leak(Box::new(astronomy::DrikSky::new(sky)));
+    let modes = Ayanamsha::ALL.map(|mode| {
+        astronomy::System::Drik(if mode == Ayanamsha::Lahiri {
+            lahiri
+        } else {
+            Box::leak(Box::new(lahiri.in_mode(mode)))
+        })
+    });
     let files = DrikFiles {
         kernel_bytes: size(&kernel_path),
-        system: astronomy::System::Drik(Box::leak(Box::new(astronomy::DrikSky::new(sky)))),
+        system: modes[Ayanamsha::Lahiri.index()],
+        modes,
     };
     tracing::info!(
         kernel_bytes = files.kernel_bytes,

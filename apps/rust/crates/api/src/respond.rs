@@ -16,6 +16,7 @@ use flate2::{Compression, write::GzEncoder};
 use serde_json::{Value, json};
 
 use astronomy::System;
+use ephdata::ayanamsha::Ayanamsha;
 
 use crate::state::AppState;
 
@@ -573,17 +574,35 @@ pub(crate) fn request_system(state: &AppState, q: &Query) -> Result<System, Resp
     let v = raw.trim().to_lowercase().replace('-', "_");
     match v.as_str() {
         "" | "surya_siddhanta" | "surya" | "ss" => Ok(System::SuryaSiddhanta),
-        "drik" => state.drik.map(|d| d.system).ok_or_else(|| {
-            detail(
-                StatusCode::NOT_IMPLEMENTED,
-                "siddhanta=drik needs the own-ephemeris files: set PATRO_RS_EPHDATA to the folder holding kernel.veph",
-            )
-        }),
+        "drik" => {
+            let files = state.drik.ok_or_else(|| {
+                detail(
+                    StatusCode::NOT_IMPLEMENTED,
+                    "siddhanta=drik needs the own-ephemeris files: set PATRO_RS_EPHDATA to the folder holding kernel.veph",
+                )
+            })?;
+            Ok(files.system_in(request_ayanamsha(q)?))
+        }
         _ => Err(python_json_400(&format!(
             "siddhanta must be one of drik, surya_siddhanta; got {}",
             py_repr_str(raw)
         ))),
     }
+}
+
+/// The drik ayanamsha a request asks for (`?ayanamsha=`), Lahiri without one.
+///
+/// # Errors
+///
+/// A 400 naming the modes for any other value.
+pub(crate) fn request_ayanamsha(q: &Query) -> Result<Ayanamsha, Response> {
+    let raw = q.get("ayanamsha").map_or("", String::as_str);
+    Ayanamsha::parse(raw).ok_or_else(|| {
+        python_json_400(&format!(
+            "ayanamsha must be one of lahiri, kp, raman, true_citra, true_pushya; got {}",
+            py_repr_str(raw)
+        ))
+    })
 }
 
 /// The siddhanta middleware's check, as an optional early response.

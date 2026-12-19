@@ -483,7 +483,8 @@ pub fn element_spans(
             lookback_hours: spec.lookback_hours,
         };
         let start = local_midnight_utc(start_day, location)?;
-        let end = local_midnight_utc(end_day, location)?.add_seconds(86_400);
+        // The next civil midnight, not 24 hours on: a DST day is 23 or 25 hours long.
+        let end = local_midnight_utc(end_day.add_days(1), location)?;
         span_rows(name, &fns, start, end, location)
     } else {
         // `local_wall_instant` of a `CivilDay`: midnight in the zone's modern offset.
