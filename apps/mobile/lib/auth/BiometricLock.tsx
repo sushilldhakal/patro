@@ -86,7 +86,7 @@ export function BiometricLockProvider({ children }: { children: ReactNode }) {
       if (!on) void revokeParkedSession(t("ui.auth.face_id_prompt"));
       return true;
     },
-    [info.available, label, pick],
+    [info.available, label, t],
   );
 
   // Offer the lock once, right after the user signs in during this session.

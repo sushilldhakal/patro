@@ -1072,6 +1072,7 @@ function WheelChartImpl({
       : [];
 
     return { markerNodes, innerRings, core, bsLabels };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fonts, colours and icons from the app's asset hook never change while it runs
   }, [markers, det, spin, tw, moonLon, sunLon, planetLons, lineTarget, pol, arcSeg, pick, zoom, place, unitPx]);
 
   // The degree scale on the outermost ring: every 10°, every 5° once zoomed in,

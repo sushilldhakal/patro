@@ -71,7 +71,7 @@ export function EclipticGridLayer({ sunLon }: Props) {
     }
 
     return { rashiArcs, nakArcs, rashiLines, nakLines };
-  }, []);
+  }, [sc]);
 
   const rashis = getWheelRashis();
   const rashiLabels = Array.from({ length: 12 }, (_, i) => {

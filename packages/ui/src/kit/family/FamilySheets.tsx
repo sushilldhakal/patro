@@ -604,7 +604,7 @@ export function SheetBody({ page, sheet, onShare, siteUrl }: { page: FamilyTreeP
     case "members":
       return <MembersSheet page={page} />;
     case "details":
-      return <DetailsSheet page={page} />;
+      return page.data ? <DetailsSheet page={page} /> : null;
     case "leave":
       return <LeaveSheet page={page} />;
     case "delete":
@@ -620,7 +620,7 @@ export function SheetBody({ page, sheet, onShare, siteUrl }: { page: FamilyTreeP
     case "private":
       return <PrivateForm key={`${sheet.id}-${page.privateDetails ? 1 : 0}`} page={page} id={sheet.id} />;
     case "sharing":
-      return <SharingSheet page={page} />;
+      return page.data ? <SharingSheet page={page} /> : null;
     case "connect":
       return <ConnectSheet page={page} onShare={onShare} />;
     case "report":

@@ -1257,6 +1257,7 @@ export function AakashGocharScene({
         loadState: "idle" as LoadState,
       };
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the sprites are made once; the platform's file list is fixed per app
   }, []);
 
   /**

@@ -246,6 +246,7 @@ export function AvakahadaWheel({ highlighted, ganaFill }: Props) {
     });
 
     return { segs, hits, labels };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fonts, colours and icons from the app's asset hook never change while it runs
   }, [activeFocus, allRows, attrRings, hasFilter, highlightSet, lang, selectFocus, setHover]);
 
   const padaSegs = useMemo(() => {

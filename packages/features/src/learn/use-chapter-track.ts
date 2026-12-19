@@ -351,7 +351,7 @@ export function useChapterTrack(track: ChapterTrack | null, platform: ChapterTra
       setShowWelcome(next === 0 && chapters[0]?.id === "welcome");
       setIndex(next);
     },
-    [count],
+    [count, chapters],
   );
 
   const next = useCallback(() => goTo(index + 1), [goTo, index]);

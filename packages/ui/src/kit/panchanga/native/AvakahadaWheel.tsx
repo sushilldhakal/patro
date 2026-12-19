@@ -324,6 +324,7 @@ function AvakahadaWheelView({ highlighted }: { highlighted?: Props["highlighted"
     });
 
     return { segs, labels };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fonts, colours and icons from the app's asset hook never change while it runs
   }, [allRows, hasFilter, highlightSet, lang, selected, selectFocus]);
 
   const padaSegs = useMemo(() => {
@@ -356,6 +357,7 @@ function AvakahadaWheelView({ highlighted }: { highlighted?: Props["highlighted"
         );
       }),
     );
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- isSameFocus is a module function
   }, [hasFilter, highlightSet, selected, selectFocus]);
 
   const hubBox = R.hub * 2 - 20;

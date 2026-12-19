@@ -370,7 +370,7 @@ function HomeScreen() {
       stepMonth(delta);
       selectDay(null);
     },
-    [stepMonth],
+    [stepMonth, selectDay],
   );
 
   const goToday = () => {

@@ -57,6 +57,7 @@ export function useWindowReminder() {
     async (next: ReminderTarget) => {
       if (await prep.prepare()) setTarget(next);
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the members it reads are listed; the object itself is new every render
     [prep.prepare],
   );
 

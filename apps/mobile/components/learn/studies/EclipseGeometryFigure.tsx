@@ -90,7 +90,7 @@ export function EclipseGeometry({ u, omega, omegaInertial, earthLon, onU }: Prop
       (isAbove ? above : below).push(seg);
     }
     return { below, above };
-  }, [omega, earthLon]);
+  }, [omega, earthLon, sc]);
 
   const asc = nodes.asc;
   const desc = nodes.desc;

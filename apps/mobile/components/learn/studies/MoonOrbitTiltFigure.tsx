@@ -70,7 +70,7 @@ function MoonOrbitDiagram({ omega, moonU, sunLon, status, season }: DiagramProps
       (isAbove ? above : below).push(seg);
     }
     return { below, above };
-  }, [omega]);
+  }, [omega, sc]);
 
   const asc = orbitPt(0, omega);
   const desc = orbitPt(180, omega);

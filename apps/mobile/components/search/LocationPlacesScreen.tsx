@@ -102,7 +102,7 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
     } else if (!listOpen) onClose(); // the back arrow / Android back
   }, [listOpen, setListOpen, onClose]);
 
-  const use = (p: WeatherPage["places"]["pages"][number] | undefined) => {
+  const choose = (p: WeatherPage["places"]["pages"][number] | undefined) => {
     if (!p) return;
     haptics.tick();
     setLocation({ label: p.location.label || p.name, params: p.location.params });
@@ -135,7 +135,7 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
         const saved = places.pages.find((p) => samePlace(p.location.params, next.params));
         if (saved) {
           places.setAddOpen(false);
-          return use(saved);
+          return choose(saved);
         }
         picked.current = next;
         places.pick(next);
@@ -149,5 +149,5 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
   };
 
   // The search and "make it primary?" sheets are drawn inside PlacesScreen, over the list.
-  return <PlacesScreen asPage page={pickerPage} title={t("location.label")} onChoose={(i) => use(listed[i])} />;
+  return <PlacesScreen asPage page={pickerPage} title={t("location.label")} onChoose={(i) => choose(listed[i])} />;
 }

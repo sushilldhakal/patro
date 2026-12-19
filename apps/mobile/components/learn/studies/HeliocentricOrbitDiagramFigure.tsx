@@ -135,7 +135,7 @@ export function HeliocentricOrbitDiagram({
           />
         );
       }),
-    [],
+    [sc],
   );
 
   const peri = orbitFromMeanAnomaly(meanFromTrue(0));

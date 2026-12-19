@@ -326,7 +326,7 @@ export function useDocumentAudio(
         verify(index + 1);
       })();
     },
-    [fullPlayer, suktaPlaylist, playlist, claimLockScreen, verify, arm],
+    [fullPlayer, suktaPlaylist, playlist, claimLockScreen, verify, arm, setModeNow],
   );
 
   const currentIndex = verseStatus.currentIndex;
@@ -402,7 +402,7 @@ export function useDocumentAudio(
       claimLockScreen("full");
       fullPlayer.play();
     })();
-  }, [playlist, suktaPlaylist, fullPlayer, claimLockScreen, arm]);
+  }, [playlist, suktaPlaylist, fullPlayer, claimLockScreen, arm, setModeNow]);
 
   const startSukta = useCallback(
     (wanted?: number) => {
@@ -455,7 +455,7 @@ export function useDocumentAudio(
       }
     });
     return () => sub.remove();
-  }, [suktaPlaylist, metadataFor]);
+  }, [suktaPlaylist, metadataFor, setModeNow]);
 
   const startPlayThrough = useCallback(() => {
     if (!fullAudioUrl && suktaTracks.length) {
@@ -511,7 +511,7 @@ export function useDocumentAudio(
         fullPlayer.play();
       })();
     },
-    [byId, mode, fullStatus.playing, fullStatus.currentTime, shlokas, playlist, suktaPlaylist, fullPlayer, claimLockScreen, arm],
+    [byId, mode, fullStatus.playing, fullStatus.currentTime, shlokas, playlist, suktaPlaylist, fullPlayer, claimLockScreen, arm, setModeNow],
   );
 
   const switchToFull = useCallback(() => {
@@ -532,7 +532,7 @@ export function useDocumentAudio(
       void fullPlayer.seekTo(start);
       fullPlayer.play();
     })();
-  }, [activeVerseId, byId, playlist, suktaPlaylist, fullPlayer, claimLockScreen, fullAudioUrl, suktaTracks, startSukta, arm]);
+  }, [activeVerseId, byId, playlist, suktaPlaylist, fullPlayer, claimLockScreen, fullAudioUrl, suktaTracks, startSukta, arm, setModeNow]);
 
   const toggleMeaning = useCallback((id: number) => {
     setOpenMeaningIds((prev) => {

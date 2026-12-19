@@ -49,6 +49,7 @@ export default function DocumentChapterScreen() {
     waitingForPage.current = at === page.shlokas.length - 1 && page.hasNextPage && !audio.hasNext;
     if (page.hasNextPage && at >= page.shlokas.length - 8) void page.fetchNextPage();
     if (page.hasPreviousPage && at <= 2) void page.fetchPreviousPage();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the members it reads are listed; the object itself is new every render
   }, [audio.activeId, audio.activePlaying, audio.hasNext, page.shlokas, page.hasNextPage, page.hasPreviousPage, page.fetchNextPage, page.fetchPreviousPage]);
   useEffect(() => {
     if (!waitingForPage.current || audio.activePlaying || audio.activeProgress > 0.02) return;
@@ -56,6 +57,7 @@ export default function DocumentChapterScreen() {
       waitingForPage.current = false;
       audio.nextVerse();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the members it reads are listed; the object itself is new every render
   }, [audio.activePlaying, audio.activeProgress, audio.hasNext, audio.nextVerse, page.shlokas]);
   const [jump, setJump] = useState<{ label: string; nonce: number } | null>(null);
   const phoneBar = useHeaderHasBack();
