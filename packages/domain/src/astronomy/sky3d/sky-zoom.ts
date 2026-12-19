@@ -153,6 +153,25 @@ export const ORBIT_PITCH_MAX = 1.52;
  */
 export const LABEL_SCALE_MAX = 1.3;
 
+/** Close-zoom cap on the belt text: room to grow as the lens tightens, short of a wall of type on a 1° crop. */
+export const CLOSE_LABEL_SCALE_MAX = 2.8;
+
+/**
+ * How much the belt names grow from their base size: a little as the camera pulls back past `home` (the view's
+ * opening zoom), capped so the ring is not smothered, and more as it pushes in (fixed type on a 1° crop reads as
+ * dust). Close in, क्षितिज and the globe go by field of view so a tight crop scales the same way in both.
+ */
+export function labelScaleFor(mode: SkyMode, distance: number, home: number): number {
+  if (mode === "space") {
+    if (distance >= home) return Math.min(LABEL_SCALE_MAX, Math.sqrt(distance / home));
+    return Math.min(CLOSE_LABEL_SCALE_MAX, Math.sqrt(home / Math.max(distance, 10)));
+  }
+  const homeFov = fovForZoom(mode, home);
+  const nowFov = fovForZoom(mode, distance);
+  if (nowFov >= homeFov - 0.05) return Math.min(LABEL_SCALE_MAX, Math.sqrt(Math.max(1, distance / home)));
+  return Math.min(CLOSE_LABEL_SCALE_MAX, Math.sqrt(homeFov / Math.max(nowFov, 1)));
+}
+
 /**
  * Points shaved off the belt text at the widest zoom, ramped in with the scale.
  *

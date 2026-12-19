@@ -55,14 +55,14 @@ import {
   BS_MONTH_NAMES,
   BS_MONTHS_NE,
 } from "@vedic-patro/domain/calendar/bs-calendar";
-import { dragScaleForZoom, fovForZoom, HORIZON_ZOOM_MAX, HORIZON_ZOOM_MIN, SPACE_FOV, LABEL_SCALE_MAX, clampPitch, beltFontSize } from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
+import { dragScaleForZoom, fovForZoom, HORIZON_ZOOM_MAX, HORIZON_ZOOM_MIN, SPACE_FOV, labelScaleFor, clampPitch, beltFontSize } from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
 import {
   DEFAULT_STEP_INDEX,
   nearestStepIndex,
   TIME_STEPS,
 } from "@vedic-patro/domain/astronomy/sky3d/time-steps";
 import { SkyTimeSheet } from "@/components/sky3d/SkyTimeSheet";
-import { RATE_NOTCHES, rateToSlider, sliderToRate, useSkyBookmarks, useSkyFocusTargets, useSkyPlanetInfo, useSkyStamp } from "@vedic-patro/features/sky3d";
+import { RATE_NOTCHES, rateToSlider, sliderToRate, useSkyBookmarks, useSkyFocusTargets, SKY_LABEL_COLOR, useSkyPlanetInfo, useSkyStamp } from "@vedic-patro/features/sky3d";
 import { SkySearch } from "@/components/sky3d/SkySearch";
 import { displayVedicStars, vedicStarTargets, type SkyTarget } from "@vedic-patro/read-models/astronomy/sky3d/sky-catalogue";
 import { skyBookmarkStorage } from "@/lib/sky3d/sky-bookmarks";
@@ -83,7 +83,7 @@ import {
   type SkyCalibration,
 } from "@vedic-patro/domain/astronomy/sky3d/orbital-model";
 import { RashiSkyGlyph } from "@/lib/sky3d/rashi-icons";
-import { getZonedTimeParts } from "@vedic-patro/domain/calendar/zoned-time";
+import { zoneOffsetMsAt } from "@vedic-patro/domain/calendar/zoned-time";
 import { SOLAR_STATIONS } from "@vedic-patro/domain/astronomy/sky3d/sky-geometry";
 import { POLE_STARS } from "@vedic-patro/domain/astronomy/sky3d/pole-stars";
 import {
@@ -105,7 +105,7 @@ import cameraGlyph from "@/assets/camera.svg?raw";
 import { useDeviceOrientation, type OrientationSample } from "@/lib/sky3d/device-orientation";
 import { formatPoleYear } from "@vedic-patro/domain/astronomy/sky3d/pole-year";
 
-import { effect, illustration, midnight, neutral, wheel, withAlpha } from "@vedic-patro/design-tokens";
+import { effect, illustration, neutral, wheel, withAlpha } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { isAppleTouch } from "@/lib/use-fullscreen";
 const Scene = memo(AakashGocharScene);
@@ -222,32 +222,6 @@ function HipsDebugHud() {
   );
 }
 
-/**
- * Overlay label colours, applied inline.
- *
- * These sit on the black canvas in both themes, so they must never inherit the
- * theme foreground — light mode would otherwise turn them near-black on it.
- */
-const LABEL_COLOR = {
-  rashi: illustration.amber61,
-  nakshatra: illustration.green66,
-  month: illustration.amber77b,
-  pada: illustration.green70b,
-  cardinal: midnight.vermilion,
-  azimuth: illustration.sky67,
-  station: illustration.amber70,
-  tilt: illustration.amber70,
-  axis: illustration.sky78,
-  poleStar: illustration.sky91,
-  vedicStar: illustration.amber77,
-  nebula: illustration.violet80b,
-  asterism: illustration.sky93,
-  tropic: illustration.amber64,
-  observer: illustration.red71,
-  hud: neutral.white,
-  hudDim: withAlpha(neutral.white, 0.72),
-  overlayDim: withAlpha(wheel.ink, 0.62),
-} as const;
 
 /** Learn year-mode framing — same wheel scale, same seat above it. */
 const SYSTEM_YAW = 0.2;
@@ -333,8 +307,6 @@ const SENSOR_RELEASE_SLOP = 40;
 
 const CONTROL_SELECTOR = "button, input, select, [role='button'], [data-sky-controls]";
 
-/** Close-up: names grow as the lens tightens, capped so a 1° crop is not a wall of type. */
-const CLOSE_LABEL_SCALE_MAX = 2.8;
 
 /** Look all the way up to the zenith, and almost to the nadir. */
 /**
@@ -1542,22 +1514,7 @@ export function AakashGocharSky({
      globe crop scale the same way. */
   const modeBaseline =
     mode === "space" ? SYSTEM_DISTANCE : mode === "globe" ? GLOBE_VIEW : HORIZON_WIDE;
-  const labelScale = (() => {
-    if (!sample) return 1;
-    const d = sample.zoomDistance;
-    if (mode === "space") {
-      if (d >= SYSTEM_DISTANCE) {
-        return Math.min(LABEL_SCALE_MAX, Math.sqrt(d / SYSTEM_DISTANCE));
-      }
-      return Math.min(CLOSE_LABEL_SCALE_MAX, Math.sqrt(SYSTEM_DISTANCE / Math.max(d, 10)));
-    }
-    const homeFov = fovForZoom(mode, modeBaseline);
-    const nowFov = fovForZoom(mode, d);
-    if (nowFov >= homeFov - 0.05) {
-      return Math.min(LABEL_SCALE_MAX, Math.sqrt(Math.max(1, d / modeBaseline)));
-    }
-    return Math.min(CLOSE_LABEL_SCALE_MAX, Math.sqrt(homeFov / Math.max(nowFov, 1)));
-  })();
+  const labelScale = sample ? labelScaleFor(mode, sample.zoomDistance, modeBaseline) : 1;
   /* Close enough for the belt to carry its detail — the same threshold the
      scene uses to decide whether to offer पद anchors at all, so the figures
      and the quarter numbers arrive together rather than one zoom apart. */
@@ -1571,14 +1528,7 @@ export function AakashGocharSky({
    * never had DST anyway. One offset, applied throughout, is both the honest
    * answer and the only one that survives the trip.
    */
-  const zoneOffsetMs = useMemo(() => {
-    const zoned = getZonedTimeParts(date, timeZone);
-    const utcMinutes = date.getUTCHours() * 60 + date.getUTCMinutes();
-    let delta = zoned.hour * 60 + zoned.minute - utcMinutes;
-    if (delta > 840) delta -= 1440;
-    if (delta <= -720) delta += 1440;
-    return delta * 60000;
-  }, [date, timeZone]);
+  const zoneOffsetMs = useMemo(() => zoneOffsetMsAt(date, timeZone), [date, timeZone]);
 
   const applyInstant = useCallback(
     (ms: number) => {
@@ -1933,13 +1883,13 @@ export function AakashGocharSky({
               {pick(tFor(undefined, "ui.sky3d.purnima_earth_between_sun_and_moon_2"), tFor("en", "ui.sky3d.purnima_earth_between_sun_and_moon_2"))}
             </p>
           ) : null}
-          <p className="m-0 mt-1 text-xs font-bold" style={{ color: LABEL_COLOR.hud }}>
+          <p className="m-0 mt-1 text-xs font-bold" style={{ color: SKY_LABEL_COLOR.hud }}>
             {simStamp.date}
           </p>
-          <p className="m-0 text-diagram-xs" style={{ color: LABEL_COLOR.hudDim }}>
+          <p className="m-0 text-diagram-xs" style={{ color: SKY_LABEL_COLOR.hudDim }}>
             {simStamp.time}
           </p>
-          <p className="m-0 text-diagram-xs" style={{ color: LABEL_COLOR.hudDim }}>
+          <p className="m-0 text-diagram-xs" style={{ color: SKY_LABEL_COLOR.hudDim }}>
             {mode === "horizon"
               ? `${pick(tFor(undefined, "ui.common.horizon"), tFor("en", "ui.common.horizon"))} · ${digits(observer.lat.toFixed(2))}°, ${digits(
                   observer.lon.toFixed(2),
@@ -1949,7 +1899,7 @@ export function AakashGocharSky({
                 : pick(tFor(undefined, "ui.sky3d.from_space"), tFor("en", "ui.sky3d.from_space"))}
           </p>
           {/* The rate, since the speed buttons no longer carry a caption. */}
-          <p className="m-0 text-diagram-xs" style={{ color: LABEL_COLOR.hudDim }}>
+          <p className="m-0 text-diagram-xs" style={{ color: SKY_LABEL_COLOR.hudDim }}>
             {playing
               ? `${reverse ? "◀◀" : "▶▶"} ${pick(speed.ne, speed.en)}`
               : pick(tFor(undefined, "ui.sky3d.paused_2"), tFor("en", "ui.sky3d.paused_2"))}
@@ -1967,7 +1917,7 @@ export function AakashGocharSky({
               <dl className="m-0 mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 gap-y-px">
                 {planetInfo.rows.map((row) => (
                   <Fragment key={row.label}>
-                    <dt className="text-diagram-xs" style={{ color: LABEL_COLOR.hudDim }}>{row.label}</dt>
+                    <dt className="text-diagram-xs" style={{ color: SKY_LABEL_COLOR.hudDim }}>{row.label}</dt>
                     <dd className="m-0 text-diagram-xs font-semibold tabular-nums text-white">{row.value}</dd>
                   </Fragment>
                 ))}
@@ -2427,7 +2377,7 @@ export function AakashGocharSky({
                   : "border-border text-muted-foreground hover:bg-muted",
               )}
             >
-              <MapPin className="size-3.5 shrink-0" style={{ color: LABEL_COLOR.observer }} />
+              <MapPin className="size-3.5 shrink-0" style={{ color: SKY_LABEL_COLOR.observer }} />
               <span className="truncate">{pick(tFor(undefined, "ui.sky3d.your_location_2"), tFor("en", "ui.sky3d.your_location_2"))}</span>
             </button>
             <div className="grid grid-cols-3 gap-2">
@@ -2601,9 +2551,9 @@ const SkyLabels = memo(function SkyLabels({
   onAimLabel?: (label: ScreenLabel) => void;
 }) {
   const { lang, digits } = useLocale();
-  const rashiColor = LABEL_COLOR.rashi;
-  const nakColor = flatBelts ? illustration.sky70 : LABEL_COLOR.nakshatra;
-  const monthColor = LABEL_COLOR.month;
+  const rashiColor = SKY_LABEL_COLOR.rashi;
+  const nakColor = flatBelts ? illustration.sky70 : SKY_LABEL_COLOR.nakshatra;
+  const monthColor = SKY_LABEL_COLOR.month;
 
   return (
     <div className="pointer-events-none absolute inset-0">
@@ -2717,7 +2667,7 @@ const SkyLabels = memo(function SkyLabels({
               style={{
                 ...labelBox(label.x, label.y, 16 * scale, -5 * scale),
                 fontSize: zoomFont(9, scale),
-                color: LABEL_COLOR.pada,
+                color: SKY_LABEL_COLOR.pada,
               }}
             >
               {digits(label.index)}
@@ -2746,7 +2696,7 @@ const SkyLabels = memo(function SkyLabels({
                 pointerEvents: "auto",
                 cursor: "pointer",
                 fontSize: zoomFont(10, scale),
-                color: selected ? illustration.amber89 : LABEL_COLOR.asterism,
+                color: selected ? illustration.amber89 : SKY_LABEL_COLOR.asterism,
                 textShadow: effect.labelShadow,
                 opacity: selected ? 1 : 0.85 * dim,
                 background: "transparent",
@@ -2774,7 +2724,7 @@ const SkyLabels = memo(function SkyLabels({
                 pointerEvents: "auto",
                 cursor: "pointer",
                 fontSize: zoomFont(10, scale),
-                color: selected ? illustration.amber89 : LABEL_COLOR.asterism,
+                color: selected ? illustration.amber89 : SKY_LABEL_COLOR.asterism,
                 textShadow: effect.labelShadow,
                 opacity: selected ? 1 : 0.85 * dim,
                 background: "transparent",
@@ -2801,7 +2751,7 @@ const SkyLabels = memo(function SkyLabels({
                 pointerEvents: "auto",
                 cursor: "pointer",
                 fontSize: zoomFont(selected ? 11 : 9, scale),
-                color: selected ? illustration.amber89 : LABEL_COLOR.asterism,
+                color: selected ? illustration.amber89 : SKY_LABEL_COLOR.asterism,
                 textShadow: effect.labelShadow,
                 background: "transparent",
                 border: 0,
@@ -2817,7 +2767,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-sm font-bold"
-              style={{ ...labelBox(label.x, label.y, 28, -10), color: LABEL_COLOR.cardinal }}
+              style={{ ...labelBox(label.x, label.y, 28, -10), color: SKY_LABEL_COLOR.cardinal }}
             >
               {label.text}
             </span>
@@ -2829,7 +2779,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-diagram-xs font-bold"
-              style={{ ...labelBox(label.x, label.y, 120, -7), color: LABEL_COLOR.station }}
+              style={{ ...labelBox(label.x, label.y, 120, -7), color: SKY_LABEL_COLOR.station }}
             >
               {st ? (lang === "en" ? st.en : st.ne) : ""}
             </span>
@@ -2840,7 +2790,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-diagram-xs font-bold"
-              style={{ ...labelBox(label.x, label.y, 120, -16), color: LABEL_COLOR.axis }}
+              style={{ ...labelBox(label.x, label.y, 120, -16), color: SKY_LABEL_COLOR.axis }}
             >
               {label.text === "earth"
                 ? tFor(lang, "ui.common.earth_s_axis")
@@ -2874,7 +2824,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-xs font-bold"
-              style={{ ...labelBox(label.x, label.y, 90, -7), color: LABEL_COLOR.tilt }}
+              style={{ ...labelBox(label.x, label.y, 90, -7), color: SKY_LABEL_COLOR.tilt }}
             >
               {`${digits((label.deg ?? 23.44).toFixed(2))}°`}
             </span>
@@ -2900,7 +2850,7 @@ const SkyLabels = memo(function SkyLabels({
                 className={cn("max-w-full truncate", reigning ? "font-bold" : "")}
                 style={{
                   fontSize: zoomFont(reigning ? 11 : 9, scale),
-                  color: reigning ? LABEL_COLOR.station : LABEL_COLOR.poleStar,
+                  color: reigning ? SKY_LABEL_COLOR.station : SKY_LABEL_COLOR.poleStar,
                   textShadow: effect.labelShadow,
                 }}
               >
@@ -2908,7 +2858,7 @@ const SkyLabels = memo(function SkyLabels({
               </span>
               <span
                 className="max-w-full truncate text-diagram-2xs"
-                style={{ color: LABEL_COLOR.overlayDim }}
+                style={{ color: SKY_LABEL_COLOR.overlayDim }}
               >
                 {formatPoleYear(label.year, lang, digits)}
               </span>
@@ -2928,7 +2878,7 @@ const SkyLabels = memo(function SkyLabels({
                 pointerEvents: "auto",
                 cursor: "pointer",
                 fontSize: zoomFont(selected ? 11 : 9, scale),
-                color: selected ? illustration.amber89 : LABEL_COLOR.vedicStar,
+                color: selected ? illustration.amber89 : SKY_LABEL_COLOR.vedicStar,
                 textShadow: effect.labelShadow,
                 background: "transparent",
                 border: 0,
@@ -2944,7 +2894,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-diagram-xs"
-              style={{ ...labelBox(label.x, label.y, 110, -7), color: LABEL_COLOR.tropic }}
+              style={{ ...labelBox(label.x, label.y, 110, -7), color: SKY_LABEL_COLOR.tropic }}
             >
               {label.text === "cancer"
                 ? tFor(lang, "ui.sky3d.tropic_of_cancer_23_44_n")
@@ -2957,7 +2907,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-diagram-xs tabular-nums"
-              style={{ ...gridDegreeBox(label.x, label.y, label.side), color: LABEL_COLOR.azimuth }}
+              style={{ ...gridDegreeBox(label.x, label.y, label.side), color: SKY_LABEL_COLOR.azimuth }}
             >
               {digits(label.text ?? "")}
             </span>
@@ -2993,7 +2943,7 @@ const SkyLabels = memo(function SkyLabels({
                 pointerEvents: "auto",
                 cursor: "pointer",
                 fontSize: zoomFont(selected ? 11 : 9, scale),
-                color: selected ? illustration.amber89 : LABEL_COLOR.nebula,
+                color: selected ? illustration.amber89 : SKY_LABEL_COLOR.nebula,
                 textShadow: effect.labelShadow,
                 background: "transparent",
                 border: 0,

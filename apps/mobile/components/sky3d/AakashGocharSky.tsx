@@ -35,7 +35,7 @@ import {
   BS_MONTHS_NE,
   BS_MONTH_NAMES,
 } from "@vedic-patro/domain/calendar/bs-calendar";
-import { useSkyBookmarks, useSkyFocusTargets, useSkyPlanetInfo, useSkyStamp } from "@vedic-patro/features/sky3d";
+import { useSkyBookmarks, useSkyFocusTargets, SKY_LABEL_COLOR, useSkyPlanetInfo, useSkyStamp } from "@vedic-patro/features/sky3d";
 import { NAKSHATRA_SHORT } from "@vedic-patro/domain/astronomy/sky3d/nakshatra-stars";
 import { NAKSHATRA_ICONS } from "@vedic-patro/domain/panchanga/nakshatra-icons";
 import { useLocale } from "@/lib/i18n";
@@ -67,7 +67,7 @@ import {
   type SkyCalibration,
 } from "@vedic-patro/domain/astronomy/sky3d/orbital-model";
 import { RASHI_ICONS } from "@/lib/sky3d/rashi-icons";
-import { getZonedTimeParts } from "@vedic-patro/domain/calendar/zoned-time";
+import { zoneOffsetMsAt } from "@vedic-patro/domain/calendar/zoned-time";
 import { SOLAR_STATIONS } from "@vedic-patro/domain/astronomy/sky3d/sky-geometry";
 import { POLE_STARS } from "@vedic-patro/domain/astronomy/sky3d/pole-stars";
 import {
@@ -102,7 +102,7 @@ import { formatPoleYear } from "@vedic-patro/domain/astronomy/sky3d/pole-year";
 
 import { illustration, midnight, neutral, radius, space, wheel, withAlpha } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
-import { LABEL_SCALE_MAX, clampPitch, beltFontSize } from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
+import { labelScaleFor, clampPitch, beltFontSize } from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
 
 /** Sensor mode: the camera closes 63% of the gap to the phone's direction in this many seconds. */
 const SENSOR_GLIDE_TAU_S = 0.12;
@@ -113,33 +113,6 @@ const CANVAS_BG = wheel.sky2;
 /** Degrees → radians, for the compass heading / device pitch → camera yaw / pitch. */
 const DEG_TO_RAD = Math.PI / 180;
 
-/**
- * Overlay label colours, applied inline.
- *
- * These sit on the black canvas in both themes, so they must never inherit the
- * theme foreground — which the shared Text component otherwise applies over any
- * arbitrary `text-[#…]` class, turning them black in light mode.
- */
-const LABEL_COLOR = {
-  rashi: illustration.amber61,
-  nakshatra: illustration.green66,
-  cardinal: midnight.vermilion,
-  azimuth: illustration.sky67,
-  station: illustration.amber70,
-  tilt: illustration.amber70,
-  axis: illustration.sky78,
-  poleStar: illustration.sky91,
-  pada: illustration.green70b,
-  asterism: illustration.sky93,
-  vedicStar: illustration.amber77,
-  nebula: illustration.violet80b,
-  tropic: illustration.amber64,
-  observer: illustration.red71,
-  hud: neutral.white,
-  hudDim: withAlpha(neutral.white, 0.72),
-  overlayText: withAlpha(wheel.ink, 0.88),
-  overlayDim: withAlpha(wheel.ink, 0.62),
-} as const;
 
 /**
  * How far the back camera must be off the ground before the gyro takes the sky.
@@ -186,8 +159,6 @@ const DOME_PITCH_MAX = Math.PI / 2;
 
 /** Wide-zoom cap on the belt text's own growth — a little bigger as the ring
     shrinks, never enough to start overlapping its neighbours. */
-/** Close-zoom cap — much more room to grow once the belt has room to spare. */
-const CLOSE_LABEL_SCALE_MAX = 2.8;
 /** Camera angles the horizon view opens on — behind you, low to the ground. */
 const HORIZON_YAW = Math.PI;
 const HORIZON_PITCH = 0.12;
@@ -1315,20 +1286,7 @@ export function AakashGocharSky({
      to a ring), and more as it pushes in (fixed type on a 1° crop reads as
      dust) — ported from the web's own two-branch formula so the belt sizes
      itself exactly the way it does there instead of growing without limit. */
-  const labelScale = (() => {
-    if (!sample) return 1;
-    const d = sample.zoomDistance;
-    if (mode === "space") {
-      if (d >= SYSTEM_DISTANCE) return Math.min(LABEL_SCALE_MAX, Math.sqrt(d / SYSTEM_DISTANCE));
-      return Math.min(CLOSE_LABEL_SCALE_MAX, Math.sqrt(SYSTEM_DISTANCE / Math.max(d, 10)));
-    }
-    const homeFov = fovForZoom(mode, modeBaseline);
-    const nowFov = fovForZoom(mode, d);
-    if (nowFov >= homeFov - 0.05) {
-      return Math.min(LABEL_SCALE_MAX, Math.sqrt(Math.max(1, d / modeBaseline)));
-    }
-    return Math.min(CLOSE_LABEL_SCALE_MAX, Math.sqrt(homeFov / Math.max(nowFov, 1)));
-  })();
+  const labelScale = sample ? labelScaleFor(mode, sample.zoomDistance, modeBaseline) : 1;
   /**
    * नक्षत्र belt names: the short form (पू.फा, उ.भा…) until the camera has
    * pulled in past {@link PADA_ZOOM} — the same threshold the scene itself
@@ -1345,14 +1303,7 @@ export function AakashGocharSky({
    * never had DST anyway. One offset, applied throughout, is both the honest
    * answer and the only one that survives the trip.
    */
-  const zoneOffsetMs = useMemo(() => {
-    const zoned = getZonedTimeParts(date, timeZone);
-    const utcMinutes = date.getUTCHours() * 60 + date.getUTCMinutes();
-    let delta = zoned.hour * 60 + zoned.minute - utcMinutes;
-    if (delta > 840) delta -= 1440;
-    if (delta <= -720) delta += 1440;
-    return delta * 60000;
-  }, [date, timeZone]);
+  const zoneOffsetMs = useMemo(() => zoneOffsetMsAt(date, timeZone), [date, timeZone]);
 
   /**
    * The clock reading, in the calendar the reader is using and on the wall of
@@ -2006,13 +1957,13 @@ export function AakashGocharSky({
           className="absolute left-3 rounded-lg bg-black/45 px-2.5 py-1.5"
           style={{ top: overlayTop }}
         >
-          <Text className="text-caption font-bold" style={[nepaliTextStyle(11, { dense: true }), { color: LABEL_COLOR.hud }]}>
+          <Text className="text-caption font-bold" style={[nepaliTextStyle(11, { dense: true }), { color: SKY_LABEL_COLOR.hud }]}>
             {simStamp.date}
           </Text>
-          <Text className="text-caption" style={[nepaliTextStyle(10, { dense: true }), { color: LABEL_COLOR.hudDim }]}>
+          <Text className="text-caption" style={[nepaliTextStyle(10, { dense: true }), { color: SKY_LABEL_COLOR.hudDim }]}>
             {simStamp.time}
           </Text>
-          <Text className="text-caption" style={[nepaliTextStyle(10, { dense: true }), { color: LABEL_COLOR.hudDim }]}>
+          <Text className="text-caption" style={[nepaliTextStyle(10, { dense: true }), { color: SKY_LABEL_COLOR.hudDim }]}>
             {mode === "horizon"
               ? `${t("ui.common.horizon")} · ${digits(observer.lat.toFixed(2))}°, ${digits(observer.lon.toFixed(2))}° · ${
                   isDay ? t("common.day") : t("ui.sky3d.night")
@@ -2022,7 +1973,7 @@ export function AakashGocharSky({
                 : t("ui.sky3d.from_space")}
           </Text>
           {/* The rate, since the speed buttons no longer carry a caption. */}
-          <Text className="text-caption" style={[nepaliTextStyle(10, { dense: true }), { color: LABEL_COLOR.hudDim }]}>
+          <Text className="text-caption" style={[nepaliTextStyle(10, { dense: true }), { color: SKY_LABEL_COLOR.hudDim }]}>
             {playing
               ? `${reverse ? "◀◀" : "▶▶"} ${pick(speed.ne, speed.en)}`
               : t("ui.sky3d.paused_2")}
@@ -2035,10 +1986,10 @@ export function AakashGocharSky({
               </Text>
               {planetInfo.rows.map((row) => (
                 <View key={row.label} className="flex-row gap-x-2">
-                  <Text className="text-caption" style={[nepaliTextStyle(10, { dense: true }), { color: LABEL_COLOR.hudDim }]}>
+                  <Text className="text-caption" style={[nepaliTextStyle(10, { dense: true }), { color: SKY_LABEL_COLOR.hudDim }]}>
                     {row.label}
                   </Text>
-                  <Text className="text-caption font-semibold" style={[nepaliTextStyle(10, { dense: true }), { color: LABEL_COLOR.hud }]}>
+                  <Text className="text-caption font-semibold" style={[nepaliTextStyle(10, { dense: true }), { color: SKY_LABEL_COLOR.hud }]}>
                     {row.value}
                   </Text>
                 </View>
@@ -2433,7 +2384,7 @@ const SkyLabels = memo(function SkyLabels({
               <Icon width={iconSize} height={iconSize} color={illustration.amber61} />
               <Text
                 className="font-bold"
-                style={[nepaliTextStyle(fontSize, { dense: true }), { color: LABEL_COLOR.rashi }]}
+                style={[nepaliTextStyle(fontSize, { dense: true }), { color: SKY_LABEL_COLOR.rashi }]}
                 numberOfLines={1}
               >
                 {formatRashiByNumber(label.index, lang)}
@@ -2458,7 +2409,7 @@ const SkyLabels = memo(function SkyLabels({
             <Text
               key={label.id}
               style={[
-                { position: "absolute", left: label.x - boxWidth / 2, top: label.y - 6 * scale, width: boxWidth, textAlign: "center", color: LABEL_COLOR.nakshatra },
+                { position: "absolute", left: label.x - boxWidth / 2, top: label.y - 6 * scale, width: boxWidth, textAlign: "center", color: SKY_LABEL_COLOR.nakshatra },
                 nepaliTextStyle(fontSize, { dense: true }),
               ]}
               numberOfLines={1}
@@ -2483,7 +2434,7 @@ const SkyLabels = memo(function SkyLabels({
                 top: label.y - 5 * scale,
                 width: 16 * scale,
                 textAlign: "center",
-                color: LABEL_COLOR.pada,
+                color: SKY_LABEL_COLOR.pada,
               }}
             >
               {digits(label.index)}
@@ -2498,7 +2449,7 @@ const SkyLabels = memo(function SkyLabels({
             <Text
               key={label.id}
               style={[
-                { position: "absolute", left: label.x - 30, top: label.y + 6, width: 60, textAlign: "center", color: LABEL_COLOR.asterism },
+                { position: "absolute", left: label.x - 30, top: label.y + 6, width: 60, textAlign: "center", color: SKY_LABEL_COLOR.asterism },
                 nepaliTextStyle(10, { dense: true }),
               ]}
               className="text-caption font-bold"
@@ -2513,7 +2464,7 @@ const SkyLabels = memo(function SkyLabels({
             <Text
               key={label.id}
               style={[
-                { position: "absolute", left: label.x - 65, top: label.y + (label.clear ?? 8), width: 130, textAlign: "center", color: LABEL_COLOR.vedicStar },
+                { position: "absolute", left: label.x - 65, top: label.y + (label.clear ?? 8), width: 130, textAlign: "center", color: SKY_LABEL_COLOR.vedicStar },
                 nepaliTextStyle(11, { dense: true }),
               ]}
               className="text-caption font-semibold"
@@ -2531,7 +2482,7 @@ const SkyLabels = memo(function SkyLabels({
             <Text
               key={label.id}
               style={[
-                { position: "absolute", left: label.x - 45, top: label.y + 6, width: 90, textAlign: "center", color: LABEL_COLOR.asterism },
+                { position: "absolute", left: label.x - 45, top: label.y + 6, width: 90, textAlign: "center", color: SKY_LABEL_COLOR.asterism },
                 nepaliTextStyle(10, { dense: true }),
               ]}
               className="text-caption font-bold"
@@ -2546,7 +2497,7 @@ const SkyLabels = memo(function SkyLabels({
             <Text
               key={label.id}
               style={[
-                { position: "absolute", left: label.x - 65, top: label.y + (label.clear ?? 8), width: 130, textAlign: "center", color: LABEL_COLOR.asterism },
+                { position: "absolute", left: label.x - 65, top: label.y + (label.clear ?? 8), width: 130, textAlign: "center", color: SKY_LABEL_COLOR.asterism },
                 nepaliTextStyle(9, { dense: true }),
               ]}
               className="text-caption font-semibold"
@@ -2561,7 +2512,7 @@ const SkyLabels = memo(function SkyLabels({
             <Text
               key={label.id}
               style={[
-                { position: "absolute", left: label.x - 75, top: label.y + (label.clear ?? 6), width: 150, textAlign: "center", color: LABEL_COLOR.nebula },
+                { position: "absolute", left: label.x - 75, top: label.y + (label.clear ?? 6), width: 150, textAlign: "center", color: SKY_LABEL_COLOR.nebula },
                 nepaliTextStyle(9, { dense: true }),
               ]}
               className="text-caption font-semibold"
@@ -2575,7 +2526,7 @@ const SkyLabels = memo(function SkyLabels({
           return (
             <Text
               key={label.id}
-              style={{ position: "absolute", left: label.x - 14, top: label.y - 10, width: 28, textAlign: "center", color: LABEL_COLOR.cardinal }}
+              style={{ position: "absolute", left: label.x - 14, top: label.y - 10, width: 28, textAlign: "center", color: SKY_LABEL_COLOR.cardinal }}
               className="text-body font-bold"
             >
               {label.text}
@@ -2588,7 +2539,7 @@ const SkyLabels = memo(function SkyLabels({
             <Text
               key={label.id}
               style={[
-                { position: "absolute", left: label.x - 60, top: label.y - 7, width: 120, textAlign: "center", color: LABEL_COLOR.station },
+                { position: "absolute", left: label.x - 60, top: label.y - 7, width: 120, textAlign: "center", color: SKY_LABEL_COLOR.station },
                 nepaliTextStyle(10, { dense: true }),
               ]}
               className="text-caption font-bold"
@@ -2603,7 +2554,7 @@ const SkyLabels = memo(function SkyLabels({
             <Text
               key={label.id}
               style={[
-                { position: "absolute", left: label.x - 60, top: label.y - 16, width: 120, textAlign: "center", color: LABEL_COLOR.axis },
+                { position: "absolute", left: label.x - 60, top: label.y - 16, width: 120, textAlign: "center", color: SKY_LABEL_COLOR.axis },
                 nepaliTextStyle(9, { dense: true }),
               ]}
               className="text-caption font-bold"
@@ -2655,7 +2606,7 @@ const SkyLabels = memo(function SkyLabels({
             <Text
               key={label.id}
               style={[
-                { position: "absolute", left: label.x - 45, top: label.y - 7, width: 90, textAlign: "center", color: LABEL_COLOR.tilt },
+                { position: "absolute", left: label.x - 45, top: label.y - 7, width: 90, textAlign: "center", color: SKY_LABEL_COLOR.tilt },
                 nepaliTextStyle(11, { dense: true }),
               ]}
               className="text-caption font-bold"
@@ -2678,7 +2629,7 @@ const SkyLabels = memo(function SkyLabels({
             >
               <Text
                 style={[
-                  { color: reigning ? LABEL_COLOR.station : LABEL_COLOR.poleStar },
+                  { color: reigning ? SKY_LABEL_COLOR.station : SKY_LABEL_COLOR.poleStar },
                   nepaliTextStyle(reigning ? 11 : 9, { dense: true }),
                 ]}
                 className={reigning ? "text-caption font-bold" : "text-caption"}
@@ -2687,7 +2638,7 @@ const SkyLabels = memo(function SkyLabels({
                 {lang === "en" ? star.en.replace(/\s*\(.*\)$/, "") : star.ne}
               </Text>
               <Text
-                style={[{ color: LABEL_COLOR.overlayDim }, nepaliTextStyle(8, { dense: true })]}
+                style={[{ color: SKY_LABEL_COLOR.overlayDim }, nepaliTextStyle(8, { dense: true })]}
                 className="text-caption"
                 numberOfLines={1}
               >
@@ -2701,7 +2652,7 @@ const SkyLabels = memo(function SkyLabels({
             <Text
               key={label.id}
               style={[
-                { position: "absolute", left: label.x - 55, top: label.y - 7, width: 110, textAlign: "center", color: LABEL_COLOR.tropic },
+                { position: "absolute", left: label.x - 55, top: label.y - 7, width: 110, textAlign: "center", color: SKY_LABEL_COLOR.tropic },
                 nepaliTextStyle(9, { dense: true }),
               ]}
               className="text-caption"
@@ -2721,7 +2672,7 @@ const SkyLabels = memo(function SkyLabels({
           return (
             <Text
               key={label.id}
-              style={{ position: "absolute", left: label.x - 16, top: label.y - 6, width: 32, textAlign: "center", color: LABEL_COLOR.azimuth }}
+              style={{ position: "absolute", left: label.x - 16, top: label.y - 6, width: 32, textAlign: "center", color: SKY_LABEL_COLOR.azimuth }}
               className="text-caption"
             >
               {label.text}
