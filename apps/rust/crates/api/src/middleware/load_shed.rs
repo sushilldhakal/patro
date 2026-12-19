@@ -65,6 +65,14 @@ impl Lane {
 
 /// `lane_for`: the lane a path computes in, or `None` when it is never shed.
 pub(crate) fn lane_for(path: &str) -> Option<Lane> {
+    // Account routes are never shed, except the one that computes a day of panchanga per profile.
+    if path.starts_with("/profiles/") && path.ends_with("/daily-guidance") {
+        return Some(Lane::Personal);
+    }
+    // The share page computes the day's panchanga for its preview, like any /v1 day route.
+    if path == "/share/panchanga" {
+        return Some(Lane::Shared);
+    }
     if NEVER_SHED.iter().any(|m| path.contains(m)) {
         return None;
     }
@@ -170,6 +178,12 @@ mod tests {
             Some(Lane::Personal)
         );
         assert_eq!(lane_for("/share/og-image"), Some(Lane::Shared));
-        assert_eq!(lane_for("/share/panchanga"), None);
+        assert_eq!(lane_for("/share/panchanga"), Some(Lane::Shared));
+        assert_eq!(
+            lane_for("/profiles/7f3a/daily-guidance"),
+            Some(Lane::Personal)
+        );
+        assert_eq!(lane_for("/profiles/7f3a"), None);
+        assert_eq!(lane_for("/profiles/sky-favourites"), None);
     }
 }
