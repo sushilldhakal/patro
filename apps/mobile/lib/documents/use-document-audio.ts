@@ -10,6 +10,7 @@ import {
 } from "expo-audio";
 import type { Shloka } from "@/lib/documents/api";
 import { armBackgroundPlayback, ensurePlaybackSession, playbackArtworkUrl } from "@/lib/audio-session";
+import { ensureNotificationPermission } from "@/lib/notifications/permissions";
 import { isExpoGo } from "@/lib/auth/google-oauth";
 import { isAudioAvailable } from "@vedic-patro/api-client";
 import { audioCoversAll, fullRecordingSteps, isNextSukta, isNextVerse, suktaTracksFrom, type FullStep } from "@vedic-patro/features/documents";
@@ -237,10 +238,12 @@ export function useDocumentAudio(
     [byId, documentTitle, chapterTitle],
   );
 
-  /** Session first, then the system player, then sound. The notification has to be claimed while the app is still open. */
+  /** Session first, then the system player, then sound. The notification has to be claimed while the app is still open:
+   *  the first play is where the Android media player's notification permission is asked, in context. */
   const arm = useCallback(async () => {
     await ensurePlaybackSession();
     armBackgroundPlayback();
+    void ensureNotificationPermission();
   }, []);
 
   /* A recording that was never uploaded would stop the queue dead (or play

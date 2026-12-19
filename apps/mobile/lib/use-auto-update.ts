@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import * as Updates from "expo-updates";
+import { documentAudioStarted } from "@/lib/documents/document-audio-session";
 import { markSplashReload } from "@/lib/splash-handoff";
 
 /**
@@ -20,6 +21,13 @@ const LAUNCH_BUDGET_MS = 4_000;
  * syncTransferSplashscreenViewTransaction), or froze the first frame (PATRO-W).
  */
 const FOREGROUND_SETTLE_MS = 2_500;
+/**
+ * How long the app must have been in the background before a return may reload it in place. A
+ * quick return (a permission dialog, a notification, a glance at another app) is often mid-task,
+ * and a half-typed event has no draft to come back to: that update opens on a later long return or
+ * the next launch instead.
+ */
+const AWAY_BEFORE_RELOAD_MS = 15 * 60_000;
 
 const isAutoUpdating = () => !__DEV__ && Updates.isEnabled && AUTO_UPDATE_CHANNELS.has(Updates.channel ?? "");
 
@@ -42,8 +50,9 @@ const canReloadInPlace = () => !RELOAD_UNSAFE_RUNTIMES.has(Updates.runtimeVersio
  *
  * At launch the check runs while the splash is still up (returns `false` until it settles, at most
  * LAUNCH_BUDGET_MS): a newer update downloaded in time is switched to right there, so the reload
- * reads as one longer splash. When the app comes back to the foreground it checks again, and a new
- * update is downloaded and opened at once — the reader has only just returned, so nothing is lost.
+ * reads as one longer splash. When the app comes back to the foreground it checks again and downloads
+ * a new update; it opens at once only after a long time away with no recording started, so a quick
+ * return never loses a half-filled form or the audio that was playing.
  */
 export function useAutoUpdate(): boolean {
   // Without an in-place reload there is nothing for the splash to wait for.
@@ -57,13 +66,15 @@ export function useAutoUpdate(): boolean {
     let launching = true;
     /** When the app last became active; a newer value means it left and came back meanwhile. */
     let activeSince = Date.now();
+    /** When the app last went to the background, until it is back. */
+    let backgroundSince: number | null = null;
     const settle = () => {
       launching = false;
       setSettled(true);
     };
     const budget = setTimeout(settle, canReloadInPlace() ? LAUNCH_BUDGET_MS : 0);
 
-    const check = async (onForeground: boolean) => {
+    const check = async (returnedAfterLongAway: boolean) => {
       const now = Date.now();
       if (busy || now - lastCheck < MIN_CHECK_GAP_MS) return;
       busy = true;
@@ -72,9 +83,10 @@ export function useAutoUpdate(): boolean {
         const result = await Updates.checkForUpdateAsync();
         if (!result.isAvailable) return;
         const fetched = await Updates.fetchUpdateAsync();
-        // While the splash is up, or right as the reader returns to the app: open it now.
-        // A launch download that ran past the splash budget opens on the next return or launch.
-        if (fetched.isNew && canReloadInPlace() && (launching || onForeground)) {
+        // While the splash is up, or as the reader returns after a long time away: open it now,
+        // unless a recording is playing or paused (reloading would cut it off). Otherwise it opens
+        // on a later return or the next launch.
+        if (fetched.isNew && canReloadInPlace() && (launching || returnedAfterLongAway) && !documentAudioStarted()) {
           if (launching) {
             // The reloaded app keeps the splash's logo in place instead of replaying its entrance.
             markSplashReload();
@@ -84,7 +96,7 @@ export function useAutoUpdate(): boolean {
             // only reload if the reader is still here; otherwise it opens on the next launch.
             const at = activeSince;
             await new Promise((resolve) => setTimeout(resolve, Math.max(0, at + FOREGROUND_SETTLE_MS - Date.now())));
-            if (AppState.currentState === "active" && activeSince === at) await Updates.reloadAsync();
+            if (AppState.currentState === "active" && activeSince === at && !documentAudioStarted()) await Updates.reloadAsync();
           }
         }
       } catch {
@@ -100,9 +112,12 @@ export function useAutoUpdate(): boolean {
 
     void check(false);
     const sub = AppState.addEventListener("change", (state) => {
+      if (state === "background") backgroundSince ??= Date.now();
       if (state === "active") {
         activeSince = Date.now();
-        void check(true);
+        const away = backgroundSince === null ? 0 : activeSince - backgroundSince;
+        backgroundSince = null;
+        void check(away >= AWAY_BEFORE_RELOAD_MS);
       }
     });
     return () => {

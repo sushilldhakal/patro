@@ -43,7 +43,7 @@ import { fetchMonthCalendarOffline } from "@/lib/offline/offline-month";
 import { OfflineUnavailableError } from "@/lib/offline/offline-store";
 import { applyPatroApiLimits } from "@/lib/patro-browse-years";
 import { resolveLocationTimezone } from "@vedic-patro/read-models/geography/panchanga-location";
-import { todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
+import { useTodayAd } from "@/lib/use-today-ad";
 import { useLocale } from "@/lib/i18n";
 import { homeClasses } from "@vedic-patro/design-tokens/classes/home-classes";
 import { useNavBottomPadding, HOME_CARD_INSET, homeContentInset, PAGE_HORIZONTAL_PADDING_WIDE, pageTopPadding } from "@/lib/mobile-nav";
@@ -193,7 +193,7 @@ function HomeScreen() {
   const scrollToAsideRef = useRef(false);
   // Shared with the header's view menu (lib/patro-view), which can switch it from any page.
   const [patroView, setPatroView] = useHomePatroView();
-  const todayAd = useMemo(() => todayAdStringInTimezone(new Date(), resolveLocationTimezone(location)), [location]);
+  const todayAd = useTodayAd(resolveLocationTimezone(location));
   const plannerKind: PlannerViewKind | null = isPlannerView(patroView) ? patroView : null;
   const [plannerDragging, setPlannerDragging] = useState(false);
   // The planner views (week, day, year, list) centre on this AD date; an event open for editing, or a slot for a new one.
@@ -378,6 +378,22 @@ function HomeScreen() {
     goTodayBrowse(todayAd);
     selectDay(null);
   };
+
+  // Midnight passed with the app open: the planner, the month and the highlight move on with
+  // today, unless the reader had browsed away from it.
+  const shownToday = useRef(todayAd);
+  useEffect(() => {
+    const was = shownToday.current;
+    shownToday.current = todayAd;
+    if (was === todayAd) return;
+    setAnchor((at) => (at === was ? todayAd : at));
+    if (plannerKind || (selectedDay && selectedDay.date_ad !== was)) return;
+    const inMonth = (ad: string) => gridDays.some((d) => d.date_ad === ad && !d.outsideMonth);
+    if (!inMonth(was)) return;
+    if (inMonth(todayAd)) selectDay(null);
+    else goToday();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [todayAd]);
 
   const monthLoading = homeMonth.loading;
   const monthError = Boolean(homeMonth.currentError);

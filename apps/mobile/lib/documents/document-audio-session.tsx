@@ -82,6 +82,9 @@ export function closeDocumentAudio() {
   setSession(null);
 }
 
+/** A recording was started (playing or paused) and not closed: reloading the app would cut it off. */
+export const documentAudioStarted = () => engine?.audio.mode != null;
+
 const isSounding = (audio: DocumentAudio | undefined) => Boolean(audio && (audio.activePlaying || audio.full.playing || audio.verse.playing));
 
 /** Mounted once at the root. A new session remounts the player, so nothing of the last document's state is carried over. */
