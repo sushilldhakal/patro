@@ -5,6 +5,9 @@
 import type { ResultStore } from "@vedic-patro/domain/festivals/local-calendar";
 
 const PREFIX = "results-";
+/** Entries kept per build; past it the oldest go (a month is ~60 KB, so a few tens of MB at most). */
+const MAX_ENTRIES = 400;
+const PRUNE_EVERY = 25;
 
 async function digest(text: string): Promise<string> {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -20,13 +23,22 @@ export function browserResultStore(bundleUrl: string): ResultStore | undefined {
     return caches.open(name);
   });
   const url = async (key: string) => `/__results/${await digest(key)}`;
+  let puts = 0;
+  // keys() lists entries in the order they were put (a re-put moves to the end), oldest first.
+  const prune = async (cache: Cache) => {
+    const keys = await cache.keys();
+    for (const old of keys.slice(0, Math.max(0, keys.length - MAX_ENTRIES))) await cache.delete(old);
+  };
   return {
     async get(key) {
       const hit = await (await ready).match(await url(key));
       return hit ? hit.text() : null;
     },
     async put(key, value) {
-      await (await ready).put(await url(key), new Response(value, { headers: { "content-type": "application/json" } }));
+      const cache = await ready;
+      await cache.put(await url(key), new Response(value, { headers: { "content-type": "application/json" } }));
+      puts += 1;
+      if (puts % PRUNE_EVERY === 0) await prune(cache);
     },
   };
 }

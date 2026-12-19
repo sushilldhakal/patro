@@ -34,9 +34,14 @@ let manifestReadAt = 0;
 /** Where the static data lives in production (an R2 bucket behind Cloudflare). */
 export const STATIC_DATA_BASE = "https://static.vedicpatro.com";
 
-/** Turn static reads on (a base URL) or off (null, "" or "off"). */
+/** Whether an on/off setting (an env var, a stored flag) says off: "off", "false", "0", "no", any case or spacing. */
+export function switchedOff(value: string | null | undefined): boolean {
+  return value != null && ["off", "false", "0", "no"].includes(value.trim().toLowerCase());
+}
+
+/** Turn static reads on (a base URL) or off (null, "" or a {@link switchedOff} value). */
 export function configureStaticData(url: string | null | undefined): void {
-  base = url && url !== "off" ? url.replace(/\/+$/, "") : null;
+  base = url?.trim() && !switchedOff(url) ? url.trim().replace(/\/+$/, "") : null;
   manifest = null;
   manifestFailedAt = 0;
 }

@@ -75,6 +75,8 @@ function applyEraBrowseFromSearch(
     setEra: (era: EraSelection["era"]) => void;
     setYear: (year: number) => void;
     setMonth?: (month: number) => void;
+    /** Era and year in one step, the year checked against the new era (month browse). */
+    commitEraYear?: (era: EraSelection["era"], year: number) => void;
   },
   language: Language,
 ): void {
@@ -83,15 +85,17 @@ function applyEraBrowseFromSearch(
   if (urlYearUnparseable(search, language)) return;
   if (urlMonthUnparseable(search, language)) return;
 
+  // Applied whatever language the URL names: Back to an entry made before a language switch still
+  // shows its month (the mirror effect then rewrites only the language).
   const parsed = parseEraFromUrl(raw, language);
-  // The URL still carries the previous UI language while i18n just flipped; the
-  // mirror effect rewrites it next. Applying a stale URL now would fight that
-  // rewrite, so wait for the URL to catch up with the UI language.
-  if (parsed.language !== language) return;
-
   const coerced = coerceMonthBrowseFromUrl(parsed.era, parsed.year, parsed.month);
-  if (parsed.era !== browse.era) browse.setEra(parsed.era);
-  if (coerced.year != null && coerced.year !== browse.year) browse.setYear(coerced.year);
+  if (parsed.era !== browse.era && browse.commitEraYear) {
+    // setEra then setYear would check the year against the old era's range.
+    browse.commitEraYear(parsed.era, coerced.year ?? browse.year);
+  } else {
+    if (parsed.era !== browse.era) browse.setEra(parsed.era);
+    if (coerced.year != null && coerced.year !== browse.year) browse.setYear(coerced.year);
+  }
   if (coerced.month != null && browse.setMonth != null && coerced.month !== browse.month) {
     browse.setMonth(coerced.month);
   }

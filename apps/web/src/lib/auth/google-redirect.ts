@@ -96,6 +96,14 @@ export function startGoogleRedirect(): void {
   window.location.assign(`${AUTH_ENDPOINT}?${params.toString()}`);
 }
 
+/**
+ * `path` when it stays on this site, else "/": a page address like `//evil.example/x` (or with a
+ * backslash, which browsers read as `/`) would send the signed-in reader off-site.
+ */
+export function sameSitePath(path: string | null | undefined): string {
+  return path && path.startsWith("/") && !/^\/[/\\]/.test(path) && !path.includes("\\") ? path : "/";
+}
+
 export interface GoogleRedirectResult {
   /** Present on success — the Google ID token to POST to /auth/google. */
   idToken?: string;
@@ -116,7 +124,7 @@ export function consumeGoogleRedirect(): GoogleRedirectResult | null {
   const store = session();
   const expectedState = store?.getItem(STATE_KEY) ?? null;
   const expectedNonce = store?.getItem(NONCE_KEY) ?? null;
-  const returnTo = store?.getItem(RETURN_KEY) || "/";
+  const returnTo = sameSitePath(store?.getItem(RETURN_KEY));
   store?.removeItem(STATE_KEY);
   store?.removeItem(NONCE_KEY);
   store?.removeItem(RETURN_KEY);
