@@ -8,6 +8,9 @@ import type { CalendarWorkerReply, CalendarWorkerRequest } from "./calendar-work
 
 type Call = Extract<CalendarWorkerRequest, { type: "call" }>;
 
+/** A call the worker has not answered by then (a hung sky download, a stuck loop) gives up on the worker. */
+const CALL_TIMEOUT_MS = 90_000;
+
 export function calendarInWorker(
   fallback: LocalCalendar,
   options: {
@@ -23,6 +26,14 @@ export function calendarInWorker(
   let broken = typeof Worker === "undefined" || /HeadlessChrome/.test(globalThis.navigator?.userAgent ?? "");
   let nextId = 0;
   const pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
+  // A worker that cannot load or stopped answering: every call in flight, and every later one, answers on this thread.
+  const fail = () => {
+    broken = true;
+    worker?.terminate();
+    worker = null;
+    for (const call of pending.values()) call.reject(new Error("calendar worker failed"));
+    pending.clear();
+  };
 
   const start = (): Worker | null => {
     if (worker || broken) return worker;
@@ -43,14 +54,7 @@ export function calendarInWorker(
         else call?.reject(new Error(reply.message));
       }
     };
-    // A worker that cannot load: every call in flight, and every later one, answers on this thread.
-    worker.onerror = () => {
-      broken = true;
-      worker?.terminate();
-      worker = null;
-      for (const call of pending.values()) call.reject(new Error("calendar worker failed"));
-      pending.clear();
-    };
+    worker.onerror = fail;
     const init: CalendarWorkerRequest = { type: "init", baseUrl: options.baseUrl, dataBaseUrl: options.dataBaseUrl };
     worker.postMessage(init);
     return worker;
@@ -73,6 +77,7 @@ export function calendarInWorker(
           const id = (nextId += 1);
           const answer = new Promise<unknown>((resolve, reject) => pending.set(id, { resolve, reject }));
           const call: Call = { type: "call", id, method: key, args, ...options.choice() };
+          const timer = setTimeout(fail, CALL_TIMEOUT_MS);
           try {
             w.postMessage(call);
             return await answer;
@@ -81,6 +86,8 @@ export function calendarInWorker(
             pending.delete(id);
             if (broken || error instanceof DOMException) return inPage(key, args);
             throw error;
+          } finally {
+            clearTimeout(timer);
           }
         };
         wrappers.set(key, wrapper);

@@ -12,9 +12,21 @@ import {
   staticFileUrl,
   staticFolder,
   staticResponseFor,
+  staticShapeOk,
   valueKey,
   verseLabelForms,
 } from "../src/static-data";
+
+test("a static file of the wrong shape is a miss, so the API answers", () => {
+  assert.equal(staticShapeOk("documents/index.json", { count: 0, documents: [] }), true);
+  assert.equal(staticShapeOk("documents/index.json", { detail: "Not Found" }), false);
+  assert.equal(staticShapeOk("documents/rigveda.json", { slug: "rigveda" }), true);
+  assert.equal(staticShapeOk("documents/rigveda/3.json", []), false);
+  assert.equal(staticShapeOk("festivals/bs/2082-ne.json", { festivals: [] }), true);
+  assert.equal(staticShapeOk("holidays/ad/2026-en.json", null), false);
+  assert.equal(staticShapeOk("news/feed-ne.json", { stories: [] }), true);
+  assert.equal(staticShapeOk("metals/history.json", { days: "x" }), false);
+});
 
 test("API paths map to their static files, and only static ones do", () => {
   assert.equal(staticFileFor("/nepal/cities/popular"), "cities/popular.json");

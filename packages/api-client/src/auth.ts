@@ -11,7 +11,7 @@
  * the `baseUrl` each app gives `configureApiClient`.
  */
 import { apiBaseUrl } from "./client";
-import { ApiError, errorDetail, fetchWithTimeout } from "./http";
+import { ApiError, errorDetail, fetchBuffered } from "./http";
 import type { AuthUser, Profile, ProfileInput, TokenPair } from "./types";
 
 /** Where the app keeps the session's tokens. `access`/`refresh` are read synchronously. */
@@ -53,8 +53,9 @@ async function authErrorFrom(res: Response, path: string): Promise<AuthError> {
   return new AuthError(res.status, await errorDetail(res), path);
 }
 
+/** Body read inside the timeout: a refresh that dripped its body held the cross-tab refresh lock forever. */
 function raw(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetchWithTimeout(`${apiBaseUrl()}${path}`, path, {
+  return fetchBuffered(`${apiBaseUrl()}${path}`, path, {
     ...init,
     headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
   });

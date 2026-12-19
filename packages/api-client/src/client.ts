@@ -81,7 +81,7 @@ import { calculationKey } from "@vedic-patro/domain/calendar/calculation-system"
 import { normalizeLang, type Lang } from "@vedic-patro/domain/locale";
 import type { InstantQuery } from "@vedic-patro/domain/calendar/instant";
 import { rememberCity, type LocalCalendar, type SharedMonthStore } from "@vedic-patro/domain/festivals/local-calendar";
-import { apiErrorFrom, fetchWithTimeout, requestJson } from "./http";
+import { apiErrorFrom, fetchBuffered, fetchWithTimeout, requestBytes, requestJson } from "./http";
 import { checkResponse } from "./response-shape";
 import { staticCitySearch, staticFestivalYear, staticLiveJson, staticNearestCity } from "./static-data";
 
@@ -773,10 +773,8 @@ export const fetchGocharIngress = (
  * ask for when a date is outside the years they carry (`/v1/siddhanta/index`, `/v1/drik/cheb`, ...).
  * Same errors and timeout as every other request.
  */
-export async function getBytes(path: string, signal?: AbortSignal): Promise<Uint8Array> {
-  const res = await fetchWithTimeout(`${current().baseUrl}${path}`, path, { signal, timeoutMs: 15_000 });
-  if (!res.ok) throw await apiErrorFrom(res, path);
-  return new Uint8Array(await res.arrayBuffer());
+export function getBytes(path: string, signal?: AbortSignal): Promise<Uint8Array> {
+  return requestBytes(`${current().baseUrl}${path}`, path, { signal, timeoutMs: 15_000 });
 }
 
 /** Host-owned year bounds and cache version — not mirrored in the client. */
@@ -946,7 +944,7 @@ export async function fetchVastuSketch(
   signal?: AbortSignal,
 ): Promise<VastuSketchResponse> {
   const path = "/vastu/sketch";
-  const res = await fetchWithTimeout(`${current().dataBaseUrl}${path}`, path, {
+  const res = await fetchBuffered(`${current().dataBaseUrl}${path}`, path, {
     method: "POST",
     signal,
     headers: { "Content-Type": "application/json", Accept: "application/json" },

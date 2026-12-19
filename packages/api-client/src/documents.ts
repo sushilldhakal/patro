@@ -5,7 +5,7 @@
  * them too.
  */
 import { get } from "./client";
-import { ApiError } from "./http";
+import { ApiError, fetchWithDeadline } from "./http";
 import { staticChapterPage, staticVedaDaily, staticVerseDetailPage } from "./static-data";
 import type { DocumentCategoryId } from "@vedic-patro/domain/learn/document-categories";
 
@@ -349,15 +349,19 @@ const audioAvailability = new Map<string, Promise<boolean>>();
 export function isAudioAvailable(url: string): Promise<boolean> {
   let known = audioAvailability.get(url);
   if (!known) {
-    known = fetch(url, { headers: { Range: "bytes=0-0" } })
-      .then((res) => {
+    // A check that hangs answers true after 10 s, like any other failed check.
+    known = fetchWithDeadline(
+      url,
+      10_000,
+      async (res) => {
         void res.body?.cancel().catch(() => undefined);
         // 403 is an expired or refused signature, not a missing file: the bucket is private, so a
         // file that is not there answers 404. Hiding the button on 403 would hide it for good
         // (the answer is kept per verse) after a reader opened a cached chapter hours later.
         return res.status !== 404 && res.status !== 410;
-      })
-      .catch(() => true);
+      },
+      { headers: { Range: "bytes=0-0" } },
+    ).catch(() => true);
     audioAvailability.set(url, known);
   }
   return known;

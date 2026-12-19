@@ -15,6 +15,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { fetchWithDeadline } from "@vedic-patro/api-client";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { compileChapter } from "@vedic-patro/domain/learn/chapter-player";
 import { chapterAudioSources, type Chapter, type ChapterSimState } from "@vedic-patro/domain/learn/chapter-kit";
@@ -94,11 +95,9 @@ export type DayChapterPlayer = {
  * alone would report every missing candidate as found — a `text/html`
  * content-type is that fallback page, not an audio file.
  */
-async function recordingExists(src: string): Promise<boolean> {
-  const res = await fetch(src, { method: "HEAD" });
-  if (!res.ok) return false;
-  const type = res.headers.get("content-type") ?? "";
-  return !type.startsWith("text/html");
+function recordingExists(src: string): Promise<boolean> {
+  // A candidate that never answers counts as a network error (the next one is tried).
+  return fetchWithDeadline(src, 8_000, async (res) => res.ok && !(res.headers.get("content-type") ?? "").startsWith("text/html"), { method: "HEAD" });
 }
 
 export function useChapterTrack(track: ChapterTrack | null, platform: ChapterTrackPlatform): DayChapterPlayer | null {

@@ -4,7 +4,7 @@
 // kept in Cache Storage (see `@vedic-patro/domain/astronomy/sky`).
 import { Sky, SKY_DATA_VERSION, type SkyIo, type SkySystem } from "@vedic-patro/domain/astronomy/sky";
 
-import { getBytes } from "@vedic-patro/api-client";
+import { fetchWithDeadline, getBytes } from "@vedic-patro/api-client";
 import drikUrl from "@vedic-patro/domain/sky-data/drik.cheb.bin?url";
 import suryaUrl from "@vedic-patro/domain/sky-data/surya.cheb.bin?url";
 
@@ -25,8 +25,8 @@ const io: SkyIo = {
     try {
       const url = BUNDLED[name];
       if (!url) return null;
-      const response = await fetch(url);
-      return response.ok ? await bytesOf(response) : null;
+      // 2.3 MB at most; a stalled download gives up and the built-in fallback answers.
+      return await fetchWithDeadline(url, 60_000, async (response) => (response.ok ? await bytesOf(response) : null));
     } catch {
       return null;
     }

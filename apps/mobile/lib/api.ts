@@ -24,7 +24,7 @@ import {
   SAIT_CACHE_VERSION,
   apiErrorFrom,
   DEFAULT_TIMEOUT_MS,
-  fetchWithTimeout,
+  fetchBuffered,
   configureStaticData,
   STATIC_DATA_BASE,
   staticResponseFor,
@@ -219,7 +219,7 @@ async function offlineAwareJson<T>(rawPath: string): Promise<T> {
     path,
     async () =>
       (await staticResponseFor(path)) ??
-      fetchWithTimeout(`${DATA_BASE}${networkPath(path)}`, path, {
+      fetchBuffered(`${DATA_BASE}${networkPath(path)}`, path, {
         timeoutMs: isCapturing() ? DEFAULT_TIMEOUT_MS : SCREEN_TIMEOUT_MS,
       }),
     (res) => apiErrorFrom(res, path),

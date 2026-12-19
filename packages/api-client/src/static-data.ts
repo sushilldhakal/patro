@@ -5,6 +5,7 @@
  * with a base URL; every miss (no manifest, 404, offline, timeout) falls back to the API.
  */
 import type { DocumentChapterPage, Shloka, VerseDetailKind, VerseDetailPage, VerseWithDocument } from "./documents";
+import { fetchWithDeadline } from "./http";
 import type { City, NearestCityResponse } from "./types";
 
 interface StaticManifest {
@@ -40,14 +41,27 @@ export function configureStaticData(url: string | null | undefined): void {
   manifestFailedAt = 0;
 }
 
-async function fetchQuick(url: string): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), STATIC_TIMEOUT_MS);
-  try {
-    return await fetch(url, { signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
+/** The file's status and text, body included, within the timeout: one that drips in must not hold the page (the API answers instead). */
+function fetchQuick(url: string): Promise<{ ok: boolean; status: number; text: string }> {
+  return fetchWithDeadline(url, STATIC_TIMEOUT_MS, async (res) => ({ ok: res.ok, status: res.status, text: res.ok ? await res.text() : "" }));
+}
+
+/**
+ * The least a file must look like to stand in for the API. A published file of the wrong shape (an
+ * error body, a half-written export) is a miss, so the API answers rather than the page breaking.
+ */
+export function staticShapeOk(file: string, v: unknown): boolean {
+  if (v == null || typeof v !== "object" || Array.isArray(v)) return false;
+  const o = v as Record<string, unknown>;
+  const list = (key: string) => Array.isArray(o[key]);
+  if (file === "documents/index.json") return list("documents");
+  if (file.startsWith("documents/")) return typeof o.slug === "string";
+  if (file === "cities/popular.json") return list("cities");
+  if (file.startsWith("festivals/")) return list("festivals");
+  if (file.startsWith("holidays/")) return list("holidays");
+  if (file.startsWith("news/")) return list("stories");
+  if (file.startsWith("metals/")) return list("days");
+  return true;
 }
 
 function loadManifest(): Promise<StaticManifest | null> {
@@ -56,8 +70,8 @@ function loadManifest(): Promise<StaticManifest | null> {
   if (manifest && Date.now() - manifestReadAt > MANIFEST_TTL_MS) manifest = null;
   if (!manifest) manifestReadAt = Date.now();
   manifest ??= fetchQuick(`${base}/manifest.json`)
-    .then(async (res) => {
-      const m = res.ok ? ((await res.json()) as StaticManifest) : null;
+    .then((res) => {
+      const m = res.ok ? (JSON.parse(res.text) as StaticManifest | null) : null;
       if (!m || typeof m.version !== "string" || !/^[A-Za-z0-9-]+$/.test(m.version)) throw new Error("bad manifest");
       return m;
     })
@@ -120,7 +134,8 @@ async function staticFile(file: string): Promise<Response | null> {
   if (!m) return null;
   try {
     const res = await fetchQuick(staticFileUrl(m, file));
-    return res.ok ? res : null;
+    if (!res.ok || !staticShapeOk(file, JSON.parse(res.text))) return null;
+    return new Response(res.text, { status: 200, headers: { "content-type": "application/json" } });
   } catch {
     return null;
   }
@@ -155,7 +170,8 @@ export async function staticLiveJson<T>(file: string): Promise<T | null> {
   if (!base) return null;
   try {
     const res = await fetchQuick(`${base}/${file}`);
-    return res.ok ? ((await res.json()) as T) : null;
+    const body: unknown = res.ok ? JSON.parse(res.text) : null;
+    return staticShapeOk(file, body) ? (body as T) : null;
   } catch {
     return null;
   }
@@ -265,7 +281,9 @@ export async function staticNearestCity(lat: number, lon: number, country?: stri
         const res = await fetchQuick(staticFileUrl(m, `cities/tile/${key}.json`));
         if (res.status === 404) return [] as TileRow[]; // no city in that cell
         if (!res.ok) throw new Error(`tile ${key}: ${res.status}`);
-        return (await res.json()) as TileRow[];
+        const rows: unknown = JSON.parse(res.text);
+        if (!Array.isArray(rows)) throw new Error(`tile ${key}: not a list`);
+        return rows as TileRow[];
       }),
     );
     const city = nearestInRows(tiles.flat(), lat, lon, country);
