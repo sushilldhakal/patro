@@ -73,9 +73,22 @@ function compare(what: string, got: Row[], want: Row[]) {
 for (const c of golden.bs_years) {
   test(`BS ${c.bs_year} ${c.location.name}: the year's festivals match the server`, async () => {
     const ctx = await ctxAt(c.location);
-    compare(`BS ${c.bs_year}`, withoutLost(c.bs_year, generateBsFestivals(ctx, c.bs_year) as unknown as Row[]), withoutLost(c.bs_year, c.festivals));
+    compare(`BS ${c.bs_year}`, firstOccurrences(withoutLost(c.bs_year, generateBsFestivals(ctx, c.bs_year) as unknown as Row[])), withoutLost(c.bs_year, c.festivals));
   });
 }
+
+/** Python (the golden) dropped a festival's second occurrence in one BS year; compared to it, repeats are left out. */
+function firstOccurrences(list: Row[]): Row[] {
+  const seen = new Set<unknown>();
+  return list.filter((f) => !seen.has(f.id) && seen.add(f.id));
+}
+
+test("a festival that comes round twice in one BS year is listed twice", async () => {
+  const all = generateBsFestivals(await ctxAt(KATHMANDU), 2084);
+  const starts = (id: string) => all.filter((f) => f.id === id).map((f) => f.start_date);
+  assert.deepEqual(starts("ram-navami"), ["2027-04-15", "2028-04-04"]);
+  assert.deepEqual(starts("navaratri-chaitra"), ["2027-04-07", "2028-03-27"]);
+});
 
 for (const c of golden.gregorian_years) {
   test(`AD ${c.year} ${c.location.name}: the year's festivals match the server`, async () => {

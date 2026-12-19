@@ -325,9 +325,16 @@ function filterYear(festivals: FestivalEntry[]): FestivalEntry[] {
     }
   }
   const kept = new Set<string>();
-  for (const list of byDay.values()) for (const f of filterDay(list)) kept.add(f.id);
-  return festivals.filter((f) => kept.has(f.id));
+  for (const list of byDay.values()) for (const f of filterDay(list)) kept.add(occurrenceKey(f));
+  return festivals.filter((f) => kept.has(occurrenceKey(f)));
 }
+
+/**
+ * One occurrence of a festival. A lunar festival can come round twice in one BS year (Ram Navami in
+ * early Baisakh and again late in Chaitra, 354 days on), so a BS year's list is keyed by id and date.
+ * The space sorts before every id character, so ties keep the order keying by id alone gave.
+ */
+const occurrenceKey = (f: FestivalEntry) => `${f.id} ${f.start_date}`;
 
 /** Stable sort by start date, as Rust's sort_by_key over insertion order. */
 function sortedByStart(map: Map<string, FestivalEntry>): FestivalEntry[] {
@@ -403,16 +410,25 @@ export function generateBsFestivals(ctx: FestivalContext, bsYear: number): Festi
       const s = jdnFromIso(f.start_date);
       const e = jdnFromIso(f.end_date);
       if (s === null || e === null || !(s <= yearEnd && e >= yearStart)) continue;
-      const old = merged.get(f.id);
-      const oldStart = old ? jdnFromIso(old.start_date) : null;
-      if (oldStart === null || s < oldStart) merged.set(f.id, f);
+      // Both Gregorian years give a festival that spans New Year: keep the first.
+      if (!merged.has(occurrenceKey(f))) merged.set(occurrenceKey(f), f);
     }
   }
-  const sorted = new Map<string, FestivalEntry>(sortedByStart(merged).map((f) => [f.id, f]));
+  let sorted = new Map<string, FestivalEntry>(sortedByStart(merged).map((f) => [occurrenceKey(f), f]));
   for (const [id, o] of Object.entries(OVERRIDES[String(bsYear)] ?? {})) {
     if (truthy(o.omit) || !overrideApplies(o)) continue;
     const f = overrideEntry(id, o);
-    if (f) sorted.set(id, f);
+    if (!f) continue;
+    // The published date replaces the computed occurrence nearest to it, in its place in the list.
+    const at = jdnFromIso(f.start_date) ?? 0;
+    let target: string | null = null;
+    for (const [key, g] of sorted) {
+      if (g.id !== id) continue;
+      const gap = Math.abs((jdnFromIso(g.start_date) ?? 0) - at);
+      if (target === null || gap < Math.abs((jdnFromIso(sorted.get(target)!.start_date) ?? 0) - at)) target = key;
+    }
+    if (target === null) sorted.set(occurrenceKey(f), f);
+    else sorted = new Map([...sorted].map(([key, g]): [string, FestivalEntry] => (key === target ? [occurrenceKey(f), f] : [key, g])));
   }
   return filterYear(sortedByStart(sorted));
 }
