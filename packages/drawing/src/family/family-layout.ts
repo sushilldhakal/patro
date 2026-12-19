@@ -135,13 +135,17 @@ export function layoutTree(
   if (ranks) {
     // Every line starts here: whoever has no father drawn above them. Linked families sit next to each other.
     const starts = [...index.people.values()].filter((p) => !isCarried(index, p) && rankOf(p.id) >= from && !(p.father && rankOf(p.father) >= from));
+    const roots = new Map<string, string>();
     const rootOf = (id: string): string => {
+      const known = roots.get(id);
+      if (known !== undefined) return known;
       const seen = new Set<string>();
       let at = id;
       for (let up = lineParent(index, at); up && !seen.has(at); up = lineParent(index, at)) {
         seen.add(at);
         at = up.id;
       }
+      roots.set(id, at);
       return at;
     };
     const links = new Map<string, number>();
@@ -157,15 +161,16 @@ export function layoutTree(
     }
     const joined = (a: string, b: string) => links.get(`${a}|${b}`) ?? 0;
     const left = new Map(starts.map((p) => [p.id, p]));
-    const total = (id: string) => [...left.keys()].reduce((n, o) => n + joined(id, o), 0);
+    // First pick: the line most joined to all the starts; after that, the one most joined to those
+    // already placed (kept as running sums instead of summed again for every candidate).
+    const score = new Map(starts.map((q) => [q.id, starts.reduce((n, o) => n + joined(rootOf(q.id), o.id), 0)]));
     const order: FamilyPerson[] = [];
     while (left.size) {
-      const next = [...left.values()].reduce((best, p) => {
-        const score = (q: FamilyPerson) => (order.length ? order.reduce((n, o) => n + joined(rootOf(q.id), rootOf(o.id)), 0) : total(rootOf(q.id)));
-        return score(p) > score(best) ? p : best;
-      });
+      const next = [...left.values()].reduce((best, p) => (score.get(p.id)! > score.get(best.id)! ? p : best));
+      if (!order.length) for (const q of starts) score.set(q.id, 0);
       order.push(next);
       left.delete(next.id);
+      for (const q of left.values()) score.set(q.id, score.get(q.id)! + joined(rootOf(q.id), rootOf(next.id)));
     }
     tops = order;
     from = Math.min(...tops.map((p) => rankOf(p.id)));

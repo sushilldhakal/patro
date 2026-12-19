@@ -403,12 +403,29 @@ export const isCarried = (index: FamilyIndex, p: FamilyPerson): boolean => p.fac
  * The row of every person in one merged tree of several families. A couple shares a row, a child sits
  * below both parents' rows, and each couple sits as low as its children allow, so every line runs down.
  */
+const ranksCache = new WeakMap<FamilyIndex, Map<string, number>>();
+/** Units moved in total while shortening lines, at most. */
+const SHORTEN_BUDGET = 400_000;
+
 export function familyRanks(index: FamilyIndex): Map<string, number> {
+  // The page and the layout both ask for the same index: work it out once.
+  let cached = ranksCache.get(index);
+  if (!cached) ranksCache.set(index, (cached = computeRanks(index)));
+  return cached;
+}
+
+function computeRanks(index: FamilyIndex): Map<string, number> {
   const unit = new Map<string, string>();
   for (const id of index.people.keys()) unit.set(id, id);
   const find = (id: string): string => {
     let at = id;
     while (unit.get(at) !== at) at = unit.get(at)!;
+    // Path compression: later finds on this chain are one step.
+    for (let next = id; next !== at; ) {
+      const up = unit.get(next)!;
+      unit.set(next, at);
+      next = up;
+    }
     return at;
   };
   for (const id of index.people.keys()) for (const s of index.spouses(id)) if (index.people.has(s)) unit.set(find(s), find(id));
@@ -438,28 +455,39 @@ export function familyRanks(index: FamilyIndex): Map<string, number> {
   const edges: [string, string][] = [];
   for (const id of index.people.keys()) for (const up of parentsOf(id)) if (up !== find(id)) edges.push([up, find(id)]);
   const units = [...rank.keys()];
-  for (let pass = 0, improved = true; improved && pass < cap * 4; pass += 1) {
+  // Each unit's lines, both ways (a line twice when father and mother are one unit, as in `edges`).
+  const childrenOf = new Map<string, string[]>();
+  const parentsOfUnit = new Map<string, string[]>();
+  for (const [up, down] of edges) {
+    childrenOf.set(up, [...(childrenOf.get(up) ?? []), down]);
+    parentsOfUnit.set(down, [...(parentsOfUnit.get(down) ?? []), up]);
+  }
+  // Every step keeps each child below its parents, so stopping early only leaves some lines longer.
+  // shortcut: a fixed work budget (a few hundred people finish well inside it; thousands stop
+  // polishing after ~1 s instead of freezing the page), upgrade to a proper layered layout if huge trees matter.
+  let work = 0;
+  for (let pass = 0, improved = true; improved && pass < cap * 4 && work < SHORTEN_BUDGET; pass += 1) {
     improved = false;
     for (const start of units) {
+      if (work >= SHORTEN_BUDGET) break;
       for (const dir of [1, -1]) {
         // Everything that must move too: a child exactly one row below (going down), a parent exactly one row above (going up).
         const moving = new Set([start]);
         for (const u of moving) {
-          for (const [up, down] of edges) {
-            const [from, to] = dir === 1 ? [up, down] : [down, up];
-            if (from === u && !moving.has(to) && Math.abs(rank.get(down)! - rank.get(up)!) === 1) moving.add(to);
+          work += 1;
+          for (const to of (dir === 1 ? childrenOf : parentsOfUnit).get(u) ?? []) {
+            if (!moving.has(to) && Math.abs(rank.get(to)! - rank.get(u)!) === 1) moving.add(to);
           }
         }
+        // Only lines with one end moving change length. Down: lines into the moving set lengthen,
+        // lines out of it shorten; going up it is the other way round.
         let change = 0;
-        for (const [up, down] of edges) {
-          const a = moving.has(up);
-          const b = moving.has(down);
-          if (a === b) continue;
-          // Down: lines into the moving set lengthen, lines out of it shorten; going up it is the other way round.
-          change += (dir === 1 ? 1 : -1) * ((b ? 1 : 0) - (a ? 1 : 0));
+        for (const u of moving) {
+          for (const down of childrenOf.get(u) ?? []) if (!moving.has(down)) change -= dir;
+          for (const up of parentsOfUnit.get(u) ?? []) if (!moving.has(up)) change += dir;
         }
         // A line's first ancestor sliding down at no cost brings it next to the family it marries into.
-        if (change < 0 || (change === 0 && dir === 1 && !edges.some(([, down]) => down === start))) {
+        if (change < 0 || (change === 0 && dir === 1 && !parentsOfUnit.has(start))) {
           for (const u of moving) rank.set(u, rank.get(u)! + dir);
           improved = true;
         }
