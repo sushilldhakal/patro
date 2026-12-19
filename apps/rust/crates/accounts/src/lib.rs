@@ -22,6 +22,7 @@ pub mod profiles;
 pub mod providers;
 pub mod pydt;
 pub mod reminders;
+pub mod sky_favourites;
 pub mod watchlist;
 
 pub use config::AccountConfig;

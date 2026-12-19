@@ -172,6 +172,10 @@ fn accounts() -> Router<AppState> {
         .route("/auth/reset-password", post(a::reset_password))
         .route("/profiles", get(a::list_profiles).post(a::create_profile))
         .route("/watchlist", get(a::get_watchlist).put(a::put_watchlist))
+        .route(
+            "/profiles/sky-favourites",
+            get(a::get_sky_favourites).put(a::put_sky_favourites),
+        )
         .route("/places", get(a::get_places).put(a::put_places))
         .route("/playlists", get(a::get_playlists).put(a::put_playlists))
         .route(
