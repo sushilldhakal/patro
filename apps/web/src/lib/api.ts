@@ -102,7 +102,8 @@ export type {
 // purge needed. Auth/profile calls stay on the unversioned API_BASE.
 const { baseUrl: BASE, dataBaseUrl: DATA_BASE } = apiBases(
   import.meta.env.VITE_API_BASE_URL ?? "/api",
-  import.meta.env.VITE_API_VERSION ?? DEFAULT_API_VERSION,
+  // The server serves /v1 only; the version moves with it, never from build config.
+  DEFAULT_API_VERSION,
 );
 
 // A 400 is usually a date the engine can't compute (out of era range, beyond

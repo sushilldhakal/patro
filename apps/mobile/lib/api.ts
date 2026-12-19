@@ -123,7 +123,8 @@ const CONFIGURED_API_BASE = (extra.apiBaseUrl as string) ?? PRODUCTION_API_BASE;
 // cross-origin browser fetch is blocked. Route through the same-origin `/api`
 // Metro dev proxy instead (see metro.config.js). Native and web-production hit
 // the real host directly.
-const API_VERSION = (extra.apiVersion as string) ?? DEFAULT_API_VERSION;
+// The server serves /v1 only; app.json's extra.apiVersion is not read (a wrong value 404'd every data call).
+const API_VERSION = DEFAULT_API_VERSION;
 const { baseUrl, dataBaseUrl: DATA_BASE } = apiBases(
   Platform.OS === "web" && __DEV__ ? "/api" : CONFIGURED_API_BASE,
   API_VERSION,
