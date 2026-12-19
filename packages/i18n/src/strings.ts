@@ -10444,6 +10444,7 @@ export const strings = {
     en: "Solar eclipse · Moon covers the Sun",
   },
   "ui.sky3d.space": { ne: "अन्तरिक्ष", en: "Space" },
+  "ui.sky3d.view_unavailable": { ne: "यो ब्राउजरमा आकाश दृश्य खुल्न सकेन।", en: "The sky view could not open in this browser." },
   "ui.sky3d.tilt_sensor_did_not_respond": { ne: "फोनको झुकाव सेन्सरले जवाफ दिएन", en: "The phone's tilt sensor did not respond" },
   "ui.sky3d.time_controls": { ne: "समय नियन्त्रण", en: "Time controls" },
   "ui.sky3d.tropic_of_cancer_23_44_n": { ne: "कर्कट रेखा · २३.४४°उ", en: "Tropic of Cancer · 23.44°N" },
