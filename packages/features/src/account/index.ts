@@ -5,3 +5,4 @@ export * from "./use-profile-form";
 export * from "./use-account-menu";
 export * from "./use-auth-session";
 export * from "./auth-context";
+export * from "./device-data";

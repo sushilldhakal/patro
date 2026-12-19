@@ -74,6 +74,8 @@ export type CalendarEventInput = Omit<CalendarEvent, "id">;
 export interface GuestEventStore {
   get(): Promise<CalendarEvent[] | null> | CalendarEvent[] | null;
   set(events: CalendarEvent[]): Promise<void> | void;
+  /** Resolves once it is settled whose events the device holds (a switch drops another account's leftovers). */
+  ready?(): Promise<void>;
 }
 
 let guestStore: GuestEventStore | null = null;
@@ -91,6 +93,7 @@ export const GUEST_EVENT_PREFIX = "local:";
 export const isGuestEvent = (event: Pick<CalendarEvent, "id">) => event.id.startsWith(GUEST_EVENT_PREFIX);
 
 async function readGuest(): Promise<CalendarEvent[]> {
+  await guestStore?.ready?.();
   return (await guestStore?.get()) ?? [];
 }
 

@@ -29,6 +29,7 @@ import {
   deserializeQueryCache,
   queryCacheRestoreStats,
   queryCacheStorage,
+  QUERY_CACHE_KEY,
   serializeQueryCache,
 } from "@/lib/query-cache-storage";
 import { Ionicons } from "@expo/vector-icons";
@@ -268,7 +269,7 @@ function logQueryCacheRestore() {
 const asyncStoragePersister = createAsyncStoragePersister({
   // A file on iOS/Android — AsyncStorage rows over ~2 MB are unreadable on Android.
   storage: queryCacheStorage,
-  key: "vedic-patro-query-cache",
+  key: QUERY_CACHE_KEY,
   serialize: serializeQueryCache,
   deserialize: deserializeQueryCache,
   // Serializing the whole cache runs on the JS thread; batch writes while browsing.

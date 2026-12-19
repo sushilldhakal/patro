@@ -1,6 +1,13 @@
 import { useCallback, useEffect, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { clearAccountQueries, createAuthContext, type AuthContextBase, useAuthSession } from "@vedic-patro/features/account";
+import {
+  clearAccountQueries,
+  createAuthContext,
+  settleDeviceData,
+  type AuthContextBase,
+  type DeviceOwnerStore,
+  useAuthSession,
+} from "@vedic-patro/features/account";
 import {
   apiApple,
   apiDeleteAccount,
@@ -15,6 +22,13 @@ import {
   type AuthUser,
 } from "./client";
 import { deviceStore } from "@/lib/device-store";
+import { QUERY_CACHE_KEY, queryCacheStorage } from "@/lib/query-cache-storage";
+// Every list kept on the device registers itself with settleDeviceData at import, so all are known
+// before the first account answer, whether or not their screen has been opened.
+import "@/lib/watchlist";
+import "@/lib/places-sync";
+import "@/lib/events/api";
+import "@/lib/sky3d/sky-bookmarks";
 import { unregisterThisDevice } from "@/lib/notifications/register-device";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import {
@@ -54,6 +68,13 @@ let resumeDeclined = false;
 
 const USER_CACHE_KEY = "device:auth_user";
 
+/** The account the device's lists belong to (features/account/device-data.ts). */
+const DATA_OWNER_KEY = "device:data_owner";
+const dataOwner: DeviceOwnerStore = {
+  get: async () => (await deviceStore.get<string>(DATA_OWNER_KEY)) ?? null,
+  set: (owner) => (owner === null ? deviceStore.remove(DATA_OWNER_KEY) : deviceStore.set(DATA_OWNER_KEY, owner)),
+};
+
 interface AuthContextValue extends AuthContextBase<AuthUser> {
   loginWithApple: (identityToken: string, email?: string | null) => Promise<void>;
   /** Sign back in with Face ID to the session parked at sign-out. False when cancelled or none is parked. */
@@ -66,7 +87,12 @@ export { useAuth };
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const session = useAuthSession<AuthUser>({
-    onAccountChange: () => clearAccountQueries(queryClient),
+    onAccountChange: () => {
+      clearAccountQueries(queryClient);
+      // The disk copy is rewritten only after a 3 s throttle: drop it now, so a kill in between
+      // cannot restore the last account's events and profiles on the next launch.
+      void queryCacheStorage.removeItem(QUERY_CACHE_KEY).catch(() => undefined);
+    },
     initialLoading: true,
     fetchMe: apiMe,
     hasSession: () => Boolean(tokenStore.access || tokenStore.refresh),
@@ -86,6 +112,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Remember the signed-in user on this device for offline launches.
     onUser: (me) => {
       void (me ? deviceStore.set(USER_CACHE_KEY, me) : deviceStore.remove(USER_CACHE_KEY));
+      // Runs before the list syncs see the new account: another account's device copies go first.
+      void settleDeviceData(me?.id ?? null, dataOwner);
     },
     // Signed out only when the server (or a failed refresh) says the session is
     // over. Offline / server errors keep the remembered user.

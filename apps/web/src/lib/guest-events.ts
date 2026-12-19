@@ -3,18 +3,35 @@
  * the account once they sign in — see `configureGuestEvents` in the shared client.
  */
 import { configureGuestEvents, type CalendarEvent } from "@vedic-patro/api-client";
+import { deviceDataSettled, registerDeviceList } from "@vedic-patro/features/account";
 
 const KEY = "vp:guest-events";
 
-configureGuestEvents({
-  get() {
+function read(): CalendarEvent[] | null {
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    return raw ? (JSON.parse(raw) as CalendarEvent[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Events left here when an account signs out never moved to it: they wait for that account, and
+// another account that signs in first drops them instead of taking them (features/account/device-data.ts).
+registerDeviceList({
+  clear: () => {
     try {
-      const raw = window.localStorage.getItem(KEY);
-      return raw ? (JSON.parse(raw) as CalendarEvent[]) : null;
+      window.localStorage.removeItem(KEY);
     } catch {
-      return null;
+      /* blocked storage: nothing kept to drop */
     }
   },
+  unsaved: () => (read() ?? []).length > 0,
+});
+
+configureGuestEvents({
+  ready: deviceDataSettled,
+  get: read,
   // Storage full or blocked throws, so the form says the save failed instead of losing the event.
   set(events) {
     if (events.length === 0) window.localStorage.removeItem(KEY);

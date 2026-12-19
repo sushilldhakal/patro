@@ -98,6 +98,9 @@ const fileStorage: PersistStorage = {
   },
 };
 
+/** The persisted query cache's key (app/_layout.tsx persister). */
+export const QUERY_CACHE_KEY = "vedic-patro-query-cache";
+
 export const queryCacheStorage: PersistStorage = Platform.OS === "web" ? AsyncStorage : fileStorage;
 
 /**

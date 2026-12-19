@@ -23,6 +23,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchSkyFavourites, putSkyFavourites } from "@vedic-patro/api-client";
+import { deviceDataSettled, registerDeviceList } from "../account/device-data";
 
 export const SKY_FAVOURITES_KEY = "vp.sky.favourites";
 export const SKY_RECENTS_KEY = "vp.sky.recents";
@@ -82,11 +83,12 @@ async function writeIds(storage: SkyBookmarkStorage, key: string, ids: string[])
  * The device copy, and the account's when `toAccount` (signed in, and the account's list has
  * been read, so this list already holds it).
  */
-async function putFavourites(storage: SkyBookmarkStorage, ids: string[], toAccount: boolean): Promise<void> {
+async function putFavourites(storage: SkyBookmarkStorage, ids: string[], account: string | null): Promise<void> {
   await writeIds(storage, SKY_FAVOURITES_KEY, ids);
-  if (!toAccount) return;
+  if (account === null) return;
   try {
-    await putSkyFavourites(ids);
+    // Bound to the account it was made in: after a switch it is refused, never sent with the new tokens.
+    await putSkyFavourites(ids, account);
   } catch {
     /* Offline. The device copy is written either way, so the star stays lit
        and the next sync will carry it up. */
@@ -99,6 +101,8 @@ async function putFavourites(storage: SkyBookmarkStorage, ids: string[], toAccou
  * those at the moment they log in is the one outcome nobody expects.
  */
 async function syncFavourites(storage: SkyBookmarkStorage, signedIn: boolean): Promise<{ ids: string[]; loaded: boolean }> {
+  // The device copy is read only once it is known to be this account's (or a guest's).
+  await deviceDataSettled();
   const local = await readIds(storage, SKY_FAVOURITES_KEY);
   if (!signedIn) return { ids: local, loaded: false };
   try {
@@ -115,6 +119,14 @@ function applyToggles(ids: string[], toggles: Map<string, boolean>): string[] {
   let next = ids;
   for (const [id, on] of toggles) next = on ? (next.includes(id) ? next : [...next, id]) : next.filter((v) => v !== id);
   return next;
+}
+
+/**
+ * Lets settleDeviceData drop the device's stars when they are another account's, even while the sky
+ * screen is not open. Each app calls it once with its store.
+ */
+export function registerSkyFavourites(storage: SkyBookmarkStorage): void {
+  registerDeviceList({ clear: () => writeIds(storage, SKY_FAVOURITES_KEY, []) });
 }
 
 export function useSkyBookmarks({ account, storage }: { account: string | null; storage: SkyBookmarkStorage }) {
@@ -149,7 +161,7 @@ export function useSkyBookmarks({ account, storage }: { account: string | null; 
       const next = applyToggles(ids, toggled.current).slice(0, SKY_FAVOURITES_MAX);
       accountLoaded.current = loaded;
       if (loaded) toggled.current.clear();
-      void putFavourites(storage, next, loaded && signedIn);
+      void putFavourites(storage, next, loaded ? account : null);
       setFavourites(next);
     });
     return () => {
@@ -164,11 +176,11 @@ export function useSkyBookmarks({ account, storage }: { account: string | null; 
         if (on && current.length >= SKY_FAVOURITES_MAX) return current;
         const next = on ? [...current, id] : current.filter((v) => v !== id);
         if (!accountLoaded.current) toggled.current.set(id, on);
-        void putFavourites(storage, next, signedIn && accountLoaded.current);
+        void putFavourites(storage, next, accountLoaded.current ? account : null);
         return next;
       });
     },
-    [signedIn, storage],
+    [account, storage],
   );
 
   const pushRecent = useCallback(

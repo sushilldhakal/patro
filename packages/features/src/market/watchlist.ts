@@ -8,6 +8,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { authFetch } from "@vedic-patro/api-client";
+import { deviceDataSettled, registerDeviceList } from "../account/device-data";
 
 export type WatchKind = "share" | "forex" | "metal";
 
@@ -25,14 +26,13 @@ const EMPTY: string[] = [];
 
 export function createWatchlist(platform: WatchlistPlatform) {
   let ids: string[] = [];
-  let signedIn = false;
+  /** The signed-in account (user id): saves go up bound to it, never with another account's tokens. */
+  let account: string | null = null;
   /** The account's list has come down: only then may this device's list replace it. */
   let accountLoaded = false;
   /** The last write to the account failed: signing out keeps the device copy instead of losing it. */
   let saveFailed = false;
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
-  /** The account the device copy was last synced with: another account never inherits it. */
-  let owner: string | null = null;
   const listeners = new Set<() => void>();
 
   const set = (next: string[]) => {
@@ -44,23 +44,41 @@ export function createWatchlist(platform: WatchlistPlatform) {
     listeners.add(l);
     return () => void listeners.delete(l);
   };
-  const saveToAccount = () => {
-    if (!signedIn || !accountLoaded) return;
+  const cancelSave = () => {
     if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = null;
+  };
+  const saveToAccount = () => {
+    if (account === null || !accountLoaded) return;
+    cancelSave();
+    const owner = account;
     saveTimer = setTimeout(() => {
+      saveTimer = null;
       // A failed write keeps the device copy; the next change or sign-in sends it again.
-      void authFetch("/watchlist", { method: "PUT", body: JSON.stringify({ items: ids }) }).then(
+      void authFetch("/watchlist", { method: "PUT", body: JSON.stringify({ items: ids }), account: owner }).then(
         () => void (saveFailed = false),
         () => void (saveFailed = true),
       );
     }, SAVE_DELAY_MS);
   };
-  void Promise.resolve(platform.read()).then((saved) => {
-    if (Array.isArray(saved) && saved.length && !ids.length) {
+  // Which account the device copy belongs to is settled centrally (account/device-data.ts).
+  let dropped = false;
+  registerDeviceList({
+    clear: () => {
+      dropped = true;
+      cancelSave();
+      saveFailed = false;
+      set([]);
+    },
+    unsaved: () => saveFailed || saveTimer !== null,
+  });
+  // A copy read before it was dropped (another account's) never comes back.
+  const restored = Promise.resolve(platform.read()).then((saved) => {
+    if (!dropped && Array.isArray(saved) && saved.length && !ids.length) {
       ids = saved.filter((x): x is string => typeof x === "string");
       listeners.forEach((l) => l());
     }
-  });
+  }, () => undefined);
 
   const useWatchlistAll = (): string[] => useSyncExternalStore(subscribe, () => ids, () => EMPTY);
   const removeWatched = (entry: string) => {
@@ -71,38 +89,27 @@ export function createWatchlist(platform: WatchlistPlatform) {
   return {
     /**
      * Keeps the list on the signed-in account: on sign-in the account's list comes down (items starred
-     * here beforehand are added after it), and every change goes back up. Signing out clears the device
-     * copy, so the next person starts with an empty list.
+     * here beforehand are added after it), and every change goes back up. Leaving an account drops the
+     * device copy (settleDeviceData), so the next person or account starts with their own list.
      */
-    useWatchlistSync(account: string | null) {
+    useWatchlistSync(next: string | null) {
       useEffect(() => {
         // A save still waiting belongs to the account it was made in; never send it with another's tokens.
         if (saveTimer) {
-          clearTimeout(saveTimer);
-          saveTimer = null;
-          if (signedIn) saveFailed = true;
+          cancelSave();
+          if (account !== null) saveFailed = true;
         }
-        if (account !== null && owner !== null && owner !== account) {
-          // Another account's list (kept after a failed save) is not this one's to merge.
-          set([]);
-          saveFailed = false;
-        }
-        // shortcut: owner lives in memory, so after a restart a kept copy merges as if starred signed out; persist it if that matters.
-        if (account === null) {
-          if (signedIn && !saveFailed) set([]);
-          signedIn = false;
-          accountLoaded = false;
-          return;
-        }
-        signedIn = true;
-        owner = account;
+        account = next;
+        // Until this account's list arrives nothing is written back, or this device's list would replace it.
+        accountLoaded = false;
+        if (next === null) return;
         let live = true;
         let attempt = 0;
         let retry: ReturnType<typeof setTimeout> | null = null;
-        // Until the account's list arrives nothing is written back, or this device's list would replace it.
         const load = () =>
-          void authFetch<{ items: string[] }>("/watchlist").then(
-            ({ items }) => {
+          // The device copy is merged only once it is known to be this account's (or a guest's).
+          void Promise.all([authFetch<{ items: string[] }>("/watchlist", { account: next }), deviceDataSettled(), restored]).then(
+            ([{ items }]) => {
               if (!live) return;
               accountLoaded = true;
               const merged = [...items, ...ids.filter((x) => !items.includes(x))].slice(0, WATCHLIST_MAX);
@@ -118,7 +125,7 @@ export function createWatchlist(platform: WatchlistPlatform) {
           live = false;
           if (retry) clearTimeout(retry);
         };
-      }, [account]);
+      }, [next]);
     },
     /** Starred items of one kind (scrips, currencies, metals), newest first. */
     useWatchlist(kind: WatchKind) {

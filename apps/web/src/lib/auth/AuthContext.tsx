@@ -1,6 +1,13 @@
 import { useEffect, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { clearAccountQueries, createAuthContext, type AuthContextBase, useAuthSession } from "@vedic-patro/features/account";
+import {
+  clearAccountQueries,
+  createAuthContext,
+  settleDeviceData,
+  type AuthContextBase,
+  type DeviceOwnerStore,
+  useAuthSession,
+} from "@vedic-patro/features/account";
 import {
   apiDeleteAccount,
   apiFacebook,
@@ -12,7 +19,19 @@ import {
   tokenStore,
   type AuthUser,
 } from "./client";
-import { isBrowser } from "@vedic-patro/ui/browser-storage";
+import { getLocalStorageItem, isBrowser, removeLocalStorageItem, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
+// Every list kept in this browser registers itself with settleDeviceData at import, so all are known
+// before the first account answer, whether or not their page has been opened.
+import "@/lib/watchlist";
+import "@/lib/guest-events";
+import "@/lib/sky3d/sky-bookmarks";
+
+/** The account this browser's lists belong to (features/account/device-data.ts). */
+const DATA_OWNER_KEY = "vp:data-owner";
+const dataOwner: DeviceOwnerStore = {
+  get: () => getLocalStorageItem(DATA_OWNER_KEY),
+  set: (owner) => (owner === null ? removeLocalStorageItem(DATA_OWNER_KEY) : setLocalStorageItem(DATA_OWNER_KEY, owner)),
+};
 import {
   clearFacebookAutoLoginSkip,
   facebookLogout,
@@ -43,6 +62,8 @@ export function AuthProvider({ children, ssr = false }: { children: ReactNode; s
       await Promise.all([apiLogout(), facebookLogout()]);
     },
     deleteAccount: apiDeleteAccount,
+    // Runs before the list syncs see the new account: another account's copies in this browser go first.
+    onUser: (me) => void settleDeviceData(me?.id ?? null, dataOwner),
     onSignedOut: skipFacebookAutoLogin,
     afterDelete: facebookLogout,
   });

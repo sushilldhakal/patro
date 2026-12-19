@@ -16,6 +16,8 @@ import type { LocateDevice } from "../panchanga/use-location-selector";
 export type WeatherPlacesStorage = {
   read: (key: string) => string | null | Promise<string | null>;
   write: (key: string, value: string) => void;
+  /** Calls back when the list was replaced from outside (the account's came down, or an account's was dropped). */
+  subscribe?: (onChange: () => void) => () => void;
 };
 
 export type WeatherPlace = {
@@ -150,8 +152,11 @@ export function useWeatherPlaces({
   useEffect(() => {
     if (!storage) return;
     let live = true;
-    void Promise.resolve(storage.read(STORAGE_KEY)).then((raw) => {
-      if (!live) return;
+    let reads = 0;
+    const read = () => {
+      const n = ++reads;
+      void Promise.resolve(storage.read(STORAGE_KEY)).then((raw) => {
+      if (!live || n !== reads) return;
       const next = parseSavedPlaces(raw);
       setSaved(next);
       setLoaded(true);
@@ -163,10 +168,15 @@ export function useWeatherPlaces({
             ? 0
             : next.places.findIndex((p) => p.id === next.primaryId) + 1;
         setIndex(Math.max(0, at));
-      }
-    });
+      } else setIndex((i) => Math.min(i, next.places.length));
+      });
+    };
+    read();
+    // An open screen shows the new list at once, and never writes the old one back over it.
+    const unsubscribe = storage.subscribe?.(read);
     return () => {
       live = false;
+      unsubscribe?.();
     };
   }, [storage]);
   const persist = (next: Saved) => {

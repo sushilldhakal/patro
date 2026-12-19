@@ -398,3 +398,45 @@ test("account errors carry the backend message and are ApiErrors", async () => {
   assert.ok(err instanceof ApiError);
   assert.equal(err.message, "Invalid email or password");
 });
+
+// ─── Account switch ───────────────────────────────────────────────────────────
+
+const jwtFor = (sub: string) => `h.${btoa(JSON.stringify({ sub }))}.s`;
+
+test("a request bound to account A is refused with B's token, before anything is sent", async () => {
+  const { storage } = signedIn();
+  storage.set("access", jwtFor("B"));
+  server.validAccess.add(jwtFor("B"));
+  await assert.rejects(authFetch("/watchlist", { method: "PUT", body: "{}", account: "A" }), (e) => e instanceof AuthError && e.status === 401);
+  assert.deepEqual(server.calls, [], "nothing went to the server");
+  assert.deepEqual(await authFetch("/watchlist", { account: "B" }), { ok: true, path: "/watchlist" });
+});
+
+test("a 401 retried after a switch to another account is not re-sent with the new token", async () => {
+  const { storage } = signedIn();
+  storage.set("access", jwtFor("A"));
+  // A's token is rejected; meanwhile B signs in, so the "refresh" finds B's token in the store.
+  const reply = server.fetch;
+  server.fetch = (async (url: string, init?: RequestInit) => {
+    if (String(url).endsWith("/watchlist")) {
+      storage.set("access", jwtFor("B"));
+      storage.set("refresh", "rB");
+      return json({ detail: "Not authenticated" }, 401);
+    }
+    return reply(url, init);
+  }) as unknown as typeof fetch;
+  globalThis.fetch = server.fetch;
+  await assert.rejects(authFetch("/watchlist", { method: "PUT", body: "{}" }), (e) => e instanceof AuthError && e.status === 401);
+});
+
+test("a Face ID resume (no access token yet) still retries with the refreshed token", async () => {
+  const { storage } = signedIn();
+  storage.set("access", "");
+  const issue = server.issue.bind(server);
+  server.issue = () => {
+    const pair = issue();
+    server.validAccess.add(jwtFor("A"));
+    return { ...pair, access_token: jwtFor("A") };
+  };
+  assert.deepEqual(await authFetch("/profiles"), { ok: true, path: "/profiles" });
+});
