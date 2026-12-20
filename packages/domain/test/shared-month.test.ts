@@ -34,7 +34,7 @@ test("a miss computes the month, offers it without the caller's location, and th
   const a = await local.month({ year: 2083, month: 8, era: "bs", language: "en" }, { city_id: 1283240 });
   assert.ok(a);
   assert.equal(puts.length, 1);
-  assert.match(puts[0].key, /^surya\.2083\.8\.n2770\.e8532\.x0\.Asia_Kathmandu\.m2$/);
+  assert.match(puts[0].key, /^surya\.2083\.8\.n2770\.e8532\.x0\.Asia_Kathmandu\.m3$/);
   const sent = JSON.parse(puts[0].body);
   assert.equal("location" in sent, false);
   assert.equal("language" in sent, false);
@@ -56,7 +56,7 @@ test("a stored month is used as it is", async () => {
   const local = makeLocalCalendar({ loadSky, system: () => ({ system: "surya", ayanamsha: "lahiri" }), enabled: () => true, shared });
   const got = await local.month({ year: 2083, month: 9, era: "bs" }, { lat: 40.71, lon: -74.01, timezone: "America/New_York" });
   assert.ok(got);
-  assert.match(asked, /^surya\.2083\.9\.n4071\.w7401\.x0\.America_New_York\.m2$/);
+  assert.match(asked, /^surya\.2083\.9\.n4071\.w7401\.x0\.America_New_York\.m3$/);
   assert.equal((got.calendar as unknown[]).length, 2);
 });
 

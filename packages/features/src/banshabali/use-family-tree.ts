@@ -147,7 +147,7 @@ export function useFamilyTree({ treeId, userId, startAt, onGone, onOpenTree }: {
   const fallback = data && index ? (data.my_person && index.people.has(data.my_person) ? data.my_person : (data.people[0]?.id ?? [...index.people.keys()][0] ?? null)) : null;
   const focus = focusId && index?.people.has(focusId) ? focusId : fallback;
 
-  const lastGeneration = useMemo(() => (index && focus ? Math.max(...familyRanks(index).values()) : 1), [index, focus]);
+  const lastGeneration = useMemo(() => (index && focus ? [...familyRanks(index).values()].reduce((m, r) => Math.max(m, r), 1) : 1), [index, focus]);
   const shown = useMemo(() => (index && focus ? (range ?? { from: 1, to: lastGeneration }) : { from: 1, to: 1 }), [index, focus, range, lastGeneration]);
 
   const layout = useMemo(() => {

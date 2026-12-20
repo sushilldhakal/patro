@@ -4,6 +4,7 @@
  */
 import { AuthError, authFetch, hasStoredSession, storedAccount } from "./auth";
 import { apiBaseUrl } from "./client";
+import { ApiError } from "./http";
 
 /**
  * How often an event comes back, in Apple Calendar's order. Weekdays are Monday–Friday and
@@ -61,9 +62,11 @@ export interface CalendarEvent {
   source_key: string | null;
   invitees: string[];
   profile_id: string | null;
+  /** A guest event the account refused to take, with the server's reason; editing it tries again. Device only. */
+  upload_error?: string;
 }
 
-export type CalendarEventInput = Omit<CalendarEvent, "id">;
+export type CalendarEventInput = Omit<CalendarEvent, "id" | "upload_error">;
 
 // ─── Guests ───────────────────────────────────────────────────────────────────
 // Signed out, events are kept on this device (the phone's database, the browser's storage) with
@@ -173,7 +176,7 @@ async function moveGuestEvents(): Promise<number> {
   // request binds the move.)
   let owner = storedAccount();
   for (const event of await readGuest()) {
-    const { id, ...input } = event;
+    const { id, upload_error: _refused, ...input } = event;
     try {
       await authFetch<CalendarEvent>("/events", {
         method: "POST",
@@ -182,6 +185,11 @@ async function moveGuestEvents(): Promise<number> {
       });
     } catch (e) {
       if (e instanceof AuthError && e.status === 401) break;
+      // Refused for good (not offline, busy or signed out): say why on the event, where the reader sees it.
+      if (e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) {
+        const why = e.detail ?? `HTTP ${e.status}`;
+        await guestStore.set((await readGuest()).map((g) => (g.id === id ? { ...g, upload_error: why } : g)));
+      }
       continue;
     }
     owner ??= storedAccount();

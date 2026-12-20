@@ -172,7 +172,7 @@ function fallbackLanguageFromUi(): "en" | "ne" {
 export function validateLocationSearch(search: Record<string, unknown>): LocationSearch {
   const out: LocationSearch = {};
   const city = toInt(search.city);
-  if (city != null) out.city = city;
+  if (city != null && city > 0) out.city = city;
   // A shared link is saved as the reader's place: keep only a point on Earth and a zone this browser knows.
   const lat = toNum(search.lat);
   const lon = toNum(search.lon);

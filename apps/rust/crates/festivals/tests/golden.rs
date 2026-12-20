@@ -86,6 +86,33 @@ fn first_occurrences(festivals: Vec<Value>) -> Vec<Value> {
         .collect()
 }
 
+/// Python asked each rule for one day a Gregorian year, so a lunar festival that came twice in a year
+/// (January and, 354 days on, December) lost the second, from both the Gregorian and the BS lists.
+/// Rust adds it; compared to Python those rows are left out, and
+/// `a_lunar_festival_is_kept_every_lunar_year` checks them.
+fn without_recovered(festivals: Vec<Value>, location: &Location) -> Vec<Value> {
+    let observer = festival_location(location).observer();
+    festivals
+        .into_iter()
+        .filter(|f| {
+            let rule = festivals::rule(f["id"].as_str().unwrap_or_default());
+            let Some(start) = f["start_date"].as_str().and_then(|s| {
+                let mut p = s.splitn(3, '-').map(|x| x.parse::<u32>().ok());
+                Some(CivilDay::new(
+                    i32::try_from(p.next()??).ok()?,
+                    p.next()??,
+                    p.next()??,
+                ))
+            }) else {
+                return true;
+            };
+            rule.get("type").and_then(Value::as_str) != Some("lunar")
+                || festivals::compute_festival_dates(rule, start.year, &observer)
+                    .is_some_and(|(s, _)| s == start)
+        })
+        .collect()
+}
+
 #[test]
 fn repeats_in_one_bs_year_are_kept() {
     let kathmandu = location(&GOLDEN["bs_years"][0]["location"]);
@@ -105,7 +132,10 @@ fn bs_years_match() {
     for case in GOLDEN["bs_years"].as_array().expect("list") {
         let y = year(&case["bs_year"]);
         let loc = location(&case["location"]);
-        let got = first_occurrences(without_lost_masa(y, &generate_bs_festivals(y, &loc)));
+        let got = first_occurrences(without_lost_masa(
+            y,
+            &without_recovered(generate_bs_festivals(y, &loc), &loc),
+        ));
         let want = without_lost_masa(y, case["festivals"].as_array().expect("list"));
         compare(&format!("BS {y} {}", loc.name), &got, &Value::Array(want));
     }
@@ -118,7 +148,7 @@ fn gregorian_years_match() {
         let loc = festival_location(&location(&case["location"]));
         compare(
             &format!("AD {y} {}", loc.name),
-            &generate_festivals(y, &loc),
+            &without_recovered(generate_festivals(y, &loc), &loc),
             &case["festivals"],
         );
     }
@@ -137,4 +167,39 @@ fn days_match() {
         );
         compare(s, &festivals_for_day(&all, day), &case["festivals"]);
     }
+}
+
+#[test]
+fn a_lunar_festival_is_kept_every_lunar_year() {
+    // Saphala Ekadashi fell on 2000-01-02 and again in late December 2000; the year's own answer gave
+    // only the first, so neither the Gregorian nor the BS list had the second.
+    let starts = |y: i32| -> Vec<String> {
+        generate_festivals(y, &Location::kathmandu())
+            .iter()
+            .filter(|f| f["id"] == "saphala-ekadashi")
+            .map(|f| f["start_date"].as_str().expect("date").to_owned())
+            .collect()
+    };
+    let mut all: Vec<String> = (2000..=2030).flat_map(starts).collect();
+    all.sort();
+    all.dedup();
+    let day = |s: &str| {
+        let mut p = s.splitn(3, '-').map(|x| x.parse::<u32>().expect("n"));
+        CivilDay::new(
+            i32::try_from(p.next().expect("y")).expect("y"),
+            p.next().expect("m"),
+            p.next().expect("d"),
+        )
+        .to_jd_ut()
+    };
+    // A lunar year is 354 or 384 days; a month lost to kshaya (BS 2085's Poush) moves it one on.
+    for w in all.windows(2) {
+        assert!(
+            day(&w[1]) - day(&w[0]) < 420.0,
+            "a year lost between {} and {}",
+            w[0],
+            w[1]
+        );
+    }
+    assert_eq!(starts(2000).len(), 2, "{:?}", starts(2000));
 }

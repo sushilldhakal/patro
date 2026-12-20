@@ -107,6 +107,18 @@ pub(crate) async fn current_session(
 }
 
 /// The validated body model, and the keys the client actually sent.
+/// bcrypt reads only a password's first 72 bytes: a longer one would match any password that shares
+/// them, so a new password must fit (128 characters still pass sign-in, for older accounts).
+fn password_fits(b: &Map<String, Value>) -> Result<(), Response> {
+    if text(b, "password").len() > 72 {
+        return Err(detail(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "Password must be at most 72 bytes",
+        ));
+    }
+    Ok(())
+}
+
 pub(crate) fn validated(
     headers: &HeaderMap,
     bytes: &[u8],
@@ -256,12 +268,28 @@ fn mail(acc: &Accounts, link: accounts::accounts::EmailLink, kind: Mail) {
         return;
     }
     let acc = acc.clone();
+    MAIL_IN_FLIGHT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     tokio::spawn(async move {
         match kind {
             Mail::Verify => acc.send_verification_email(&link).await,
             Mail::Reset => acc.send_password_reset_email(&link).await,
         }
+        MAIL_IN_FLIGHT.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
     });
+}
+
+/// Mails still being sent.
+static MAIL_IN_FLIGHT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Waits, up to `limit`, for the mails being sent: a restart (a deploy) must not drop a link someone
+/// just asked for. shortcut: no outbox, so a crash mid-send still loses the mail; the person asks again.
+pub async fn mail_sent(limit: std::time::Duration) {
+    let until = tokio::time::Instant::now() + limit;
+    while MAIL_IN_FLIGHT.load(std::sync::atomic::Ordering::SeqCst) > 0
+        && tokio::time::Instant::now() < until
+    {
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -281,6 +309,7 @@ pub async fn signup(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, SIGNUP)?;
+        password_fits(&b)?;
         check(
             "signup",
             &headers,
@@ -644,6 +673,7 @@ pub async fn reset_password(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, RESET)?;
+        password_fits(&b)?;
         check("reset", &headers, 20, None, TEN_MINUTES)?;
         acc.reset_password(&text(&b, "token"), &text(&b, "password"))
             .await

@@ -59,8 +59,8 @@ impl City {
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum CitiesError {
-    /// The database file is missing.
-    #[error("Cities database not found at {0}. Run: python scripts/import_cities.py")]
+    /// The database file is missing. The path stays out of the message: it reaches API answers.
+    #[error("Cities database is not available")]
     Missing(PathBuf),
     /// `SQLite` failed.
     #[error(transparent)]

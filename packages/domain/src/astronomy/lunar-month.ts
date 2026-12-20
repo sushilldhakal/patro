@@ -666,21 +666,7 @@ export function findFestivalInLunarMonth(
     if (day !== null && yearOf(day) === gregorianYear) return day;
   }
   const kshaya = kshayaDrops(observer.sky, name, gregorianYear);
-  const candidates: { day: number; exact: boolean }[] = [];
-  for (const searchYear of [gregorianYear - 1, gregorianYear]) {
-    for (const w of purnimantWindows(observedYear(observer, searchYear))) {
-      if (w.name !== name || w.isAdhik) continue;
-      const month: LunarMonth = {
-        startAausi: w.startDt,
-        endPurnima: w.startDt - DAY,
-        endAausi: w.endDt + DAY,
-        name: w.name,
-        isAdhik: w.isAdhik,
-      };
-      const found = resolveTithiDay(observer, month, display, paksha, selection);
-      if (found) candidates.push(found);
-    }
-  }
+  const candidates = lunarMonthCandidates(observer, name, display, paksha, gregorianYear, selection);
   let best: { day: number; exact: boolean } | null = null;
   const key = (c: { day: number; exact: boolean }) => {
     const y = yearOf(c.day);
@@ -708,6 +694,49 @@ export function findFestivalInLunarMonth(
   return best.day;
 }
 
+/** The festival's day in each non-adhik lunation named `name` of the observed years around the year. */
+function lunarMonthCandidates(
+  observer: PatroObserver,
+  name: string,
+  display: number,
+  paksha: Paksha,
+  gregorianYear: number,
+  selection: DateSelection,
+): { day: number; exact: boolean }[] {
+  const candidates: { day: number; exact: boolean }[] = [];
+  for (const searchYear of [gregorianYear - 1, gregorianYear]) {
+    for (const w of purnimantWindows(observedYear(observer, searchYear))) {
+      if (w.name !== name || w.isAdhik) continue;
+      const month: LunarMonth = {
+        startAausi: w.startDt,
+        endPurnima: w.startDt - DAY,
+        endAausi: w.endDt + DAY,
+        name: w.name,
+        isAdhik: w.isAdhik,
+      };
+      const found = resolveTithiDay(observer, month, display, paksha, selection);
+      if (found) candidates.push(found);
+    }
+  }
+  return candidates;
+}
+
+/** Every day (JDN) of the festival that falls in the year, earliest first: two when a 354-day lunar year puts it in January and December. */
+export function festivalDaysInLunarMonth(
+  observer: PatroObserver,
+  name: string,
+  display: number,
+  paksha: Paksha,
+  gregorianYear: number,
+  selection: DateSelection,
+): number[] {
+  const kshaya = kshayaDrops(observer.sky, name, gregorianYear);
+  const days = lunarMonthCandidates(observer, name, display, paksha, gregorianYear, selection)
+    .map((c) => c.day)
+    .filter((d) => yearOf(d) === gregorianYear && !kshaya.some(([s, e]) => s <= d && d <= e));
+  return [...new Set(days)].sort((a, b) => a - b);
+}
+
 export type KshayaTransfer = "follow" | "skip";
 
 /** The owner's rule for a lost month: the festival follows into the lunation after the kshaya. */
@@ -722,6 +751,18 @@ export function findFestivalWithKshayaRule(
 ): number | null {
   const found = findFestivalInLunarMonth(observer, name, display, paksha, gregorianYear, selection);
   if (found !== null || transfer === "skip") return found;
+  return kshayaFollowingDay(observer, name, display, paksha, gregorianYear, selection);
+}
+
+/** The day in the lunation after a kshaya lunation that swallowed `name`, when it falls in the year. */
+export function kshayaFollowingDay(
+  observer: PatroObserver,
+  name: string,
+  display: number,
+  paksha: Paksha,
+  gregorianYear: number,
+  selection: DateSelection,
+): number | null {
   const sky = observer.sky;
   if (!kshayaDrops(sky, name, gregorianYear).length) return null;
   for (const y of [gregorianYear - 1, gregorianYear]) {

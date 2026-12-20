@@ -20,6 +20,7 @@ use axum::{
 use rusqlite::{Connection, ToSql, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 
 use common::retry::Retry;
 
@@ -30,6 +31,9 @@ const RESTART_AFTER_MS: i64 = 7 * 3_600_000 + 1_800_000;
 /// Past the last entry by this much the content is too old to put up again.
 const GIVE_UP_AFTER_MS: i64 = 36 * 3_600_000;
 const TICK: Duration = Duration::from_secs(60);
+/// Pushes in flight at once, and how long one round may take before the rest wait for the next.
+const SENDS_AT_ONCE: usize = 16;
+const ROUND_DEADLINE: Duration = Duration::from_secs(50);
 const TOPIC: &str = "com.vedicpatro.mobile.push-type.liveactivity";
 /// expo-widgets' activity type and the name of our card in it.
 const ATTRIBUTES: &str = "LiveActivityAttributes";
@@ -60,6 +64,26 @@ pub struct CardSync {
     off: bool,
     #[serde(default)]
     entries: Vec<Entry>,
+    /// The phone's own secret for this card: the first one sent binds the card, and a sync without it
+    /// is refused after that, so knowing an install id is not enough to write on someone's Lock Screen.
+    key: Option<String>,
+}
+
+/// A card id as the store has it.
+enum Known {
+    New,
+    /// Synced by an app from before keys: the first key sent binds it.
+    Open,
+    Bound(String),
+}
+
+fn key_hash(key: &str) -> String {
+    format!("{:x}", Sha256::digest(key.as_bytes()))
+}
+
+/// Whether a sync's key is the one a card was bound to.
+fn key_opens(bound: &str, key: Option<&str>) -> bool {
+    key.is_some_and(|k| key_hash(k) == bound)
 }
 
 /// The card store and the APNs sender.
@@ -134,6 +158,8 @@ impl CardPush {
                        activity_token TEXT, started_at INTEGER, sent_at INTEGER,
                        off INTEGER NOT NULL, entries TEXT NOT NULL, updated INTEGER NOT NULL)",
                 )?;
+                // Added later; fails harmlessly once the column is there.
+                let _ = c.execute("ALTER TABLE cards ADD COLUMN key_hash TEXT", []);
                 Ok(c)
             };
             open()
@@ -173,20 +199,22 @@ impl CardPush {
         })
     }
 
-    /// Stores what the app sent. The entry it shows now counts as sent: the app just put it up.
-    /// Whether the card store already holds `id`.
-    fn knows(&self, id: &str) -> bool {
+    /// Whether the card store already holds `id`, and the key hash it is bound to.
+    fn known(&self, id: &str) -> Known {
         self.with_db(|db| {
-            db.query_row("SELECT 1 FROM cards WHERE id = ?1", [id], |_| Ok(()))
-                .map(|()| true)
-                .or_else(|e| match e {
-                    rusqlite::Error::QueryReturnedNoRows => Ok(false),
-                    other => Err(other),
-                })
+            db.query_row("SELECT key_hash FROM cards WHERE id = ?1", [id], |r| {
+                r.get::<_, Option<String>>(0)
+            })
+            .map(|hash| hash.map_or(Known::Open, Known::Bound))
+            .or_else(|e| match e {
+                rusqlite::Error::QueryReturnedNoRows => Ok(Known::New),
+                other => Err(other),
+            })
         })
-        .unwrap_or(false)
+        .unwrap_or(Known::New)
     }
 
+    /// Stores what the app sent. The entry it shows now counts as sent: the app just put it up.
     fn store(&self, s: &CardSync) -> bool {
         let now = now_ms();
         let entries: Vec<&Entry> = s.entries.iter().take(MAX_ENTRIES).collect();
@@ -196,17 +224,19 @@ impl CardPush {
         };
         let start = s.start_token.as_deref().filter(|t| is_hex(t));
         let activity = s.activity_token.as_deref().filter(|t| is_hex(t));
+        let key = s.key.as_deref().map(key_hash);
         self.with_db(|db| {
             db.execute(
-                "INSERT INTO cards (id, sandbox, start_token, activity_token, started_at, sent_at, off, entries, updated)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                "INSERT INTO cards (id, sandbox, start_token, activity_token, started_at, sent_at, off, entries, updated, key_hash)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
                  ON CONFLICT(id) DO UPDATE SET
+                   key_hash = COALESCE(key_hash, excluded.key_hash),
                    sandbox = excluded.sandbox,
                    start_token = COALESCE(excluded.start_token, start_token),
                    activity_token = CASE WHEN excluded.off THEN NULL ELSE COALESCE(excluded.activity_token, activity_token) END,
                    started_at = MAX(COALESCE(excluded.started_at, 0), COALESCE(started_at, 0)),
                    sent_at = excluded.sent_at, off = excluded.off, entries = excluded.entries, updated = excluded.updated",
-                params![s.installation_id, s.sandbox, start, activity, s.started_at, shown, s.off, json, now],
+                params![s.installation_id, s.sandbox, start, activity, s.started_at, shown, s.off, json, now, key],
             )
         })
         .is_some()
@@ -254,20 +284,50 @@ impl CardPush {
             })
             .unwrap_or_default();
         let now = now_ms();
-        for (id, sandbox, start, activity, started_at, sent_at, entries) in rows {
+        let mut running = tokio::task::JoinSet::new();
+        let round = async {
+            for row in rows {
+                if running.len() >= SENDS_AT_ONCE {
+                    running.join_next().await;
+                }
+                let card = self.clone();
+                running.spawn(async move { card.renew(row, now).await });
+            }
+            while running.join_next().await.is_some() {}
+        };
+        if tokio::time::timeout(ROUND_DEADLINE, round).await.is_err() {
+            tracing::warn!("card round ran past its deadline; the rest go next minute");
+        }
+    }
+
+    /// Sends what one card needs this minute.
+    async fn renew(
+        &self,
+        (id, sandbox, start, activity, started_at, sent_at, entries): (
+            String,
+            bool,
+            Option<String>,
+            Option<String>,
+            i64,
+            Option<i64>,
+            String,
+        ),
+        now: i64,
+    ) {
+        {
             let host = if sandbox {
                 "api.sandbox.push.apple.com"
             } else {
                 "api.push.apple.com"
             };
             let Ok(entries) = serde_json::from_str::<Vec<Entry>>(&entries) else {
-                continue;
+                return;
             };
             let Some((cur, next)) = current(&entries, now) else {
-                continue;
+                return;
             };
             if now - cur.at > GIVE_UP_AFTER_MS {
-                continue;
+                return;
             }
             // Empty props: no card now (weather mode with nothing coming). End the one that is up, once, with
             // the last content it showed; the next card is started fresh when the weather comes.
@@ -285,10 +345,10 @@ impl CardPush {
                         &[&id, &cur.at],
                     );
                 }
-                continue;
+                return;
             }
             if now - started_at >= RESTART_AFTER_MS {
-                let Some(token) = start else { continue };
+                let Some(token) = start else { return };
                 match self.send(host, &token, "start", cur, next).await {
                     Sent::Ok => {
                         if let Some(old) = &activity {
@@ -433,16 +493,26 @@ pub async fn sync(
     // without it a script could fill the store with ids. Installs are rare even behind a carrier NAT.
     let address = crate::limit::address(&headers, None);
     match tokio::task::spawn_blocking(move || {
-        let fresh = !card.knows(&body.installation_id);
-        if fresh && !crate::limit::allow(&format!("card-new:{address}"), 30, crate::limit::HOUR) {
-            return None;
+        match card.known(&body.installation_id) {
+            Known::New
+                if !crate::limit::allow(&format!("card-new:{address}"), 30, crate::limit::HOUR) =>
+            {
+                return Err(StatusCode::TOO_MANY_REQUESTS);
+            }
+            Known::Bound(bound) if !key_opens(&bound, body.key.as_deref()) => {
+                return Err(StatusCode::FORBIDDEN);
+            }
+            _ => {}
         }
-        Some(card.store(&body))
+        Ok(card.store(&body))
     })
     .await
     {
-        Ok(None) => detail(StatusCode::TOO_MANY_REQUESTS, "too many new cards"),
-        Ok(Some(true)) => detail(StatusCode::OK, "ok"),
+        Ok(Err(StatusCode::FORBIDDEN)) => {
+            detail(StatusCode::FORBIDDEN, "card belongs to another phone")
+        }
+        Ok(Err(_)) => detail(StatusCode::TOO_MANY_REQUESTS, "too many new cards"),
+        Ok(Ok(true)) => detail(StatusCode::OK, "ok"),
         _ => detail(StatusCode::SERVICE_UNAVAILABLE, "card store unavailable"),
     }
 }
@@ -450,6 +520,14 @@ pub async fn sync(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_bound_card_opens_only_to_its_key() {
+        let bound = key_hash("phone-secret");
+        assert!(key_opens(&bound, Some("phone-secret")));
+        assert!(!key_opens(&bound, Some("guess")));
+        assert!(!key_opens(&bound, None), "no key, no write");
+    }
 
     #[test]
     fn current_entry_and_next() {

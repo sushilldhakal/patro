@@ -148,9 +148,12 @@ export function layoutTree(
       roots.set(id, at);
       return at;
     };
-    const links = new Map<string, number>();
+    // Marriages between lines, as each line's neighbours: a sparse graph, walked by edge, never every pair.
+    const links = new Map<string, Map<string, number>>();
     const link = (a: string, b: string) => {
-      if (a !== b) links.set(`${a}|${b}`, (links.get(`${a}|${b}`) ?? 0) + 1);
+      if (a === b) return;
+      const near = links.get(a) ?? new Map<string, number>();
+      links.set(a, near.set(b, (near.get(b) ?? 0) + 1));
     };
     for (const p of index.people.values()) {
       const husband = index.spouses(p.id).find((s) => index.people.get(s)?.facts.sex === "m");
@@ -159,21 +162,33 @@ export function layoutTree(
         link(rootOf(husband), rootOf(p.father));
       }
     }
-    const joined = (a: string, b: string) => links.get(`${a}|${b}`) ?? 0;
     const left = new Map(starts.map((p) => [p.id, p]));
+    /** The starts still to place, by their line's root. */
+    const byRoot = new Map<string, FamilyPerson[]>();
+    for (const p of starts) byRoot.set(rootOf(p.id), [...(byRoot.get(rootOf(p.id)) ?? []), p]);
+    const isStart = new Set(starts.map((p) => p.id));
     // First pick: the line most joined to all the starts; after that, the one most joined to those
     // already placed (kept as running sums instead of summed again for every candidate).
-    const score = new Map(starts.map((q) => [q.id, starts.reduce((n, o) => n + joined(rootOf(q.id), o.id), 0)]));
+    const score = new Map(
+      starts.map((q) => {
+        let n = 0;
+        for (const [r, count] of links.get(rootOf(q.id)) ?? []) if (isStart.has(r)) n += count;
+        return [q.id, n];
+      }),
+    );
     const order: FamilyPerson[] = [];
     while (left.size) {
-      const next = [...left.values()].reduce((best, p) => (score.get(p.id)! > score.get(best.id)! ? p : best));
+      let next: FamilyPerson | undefined;
+      for (const p of left.values()) if (!next || score.get(p.id)! > score.get(next.id)!) next = p;
       if (!order.length) for (const q of starts) score.set(q.id, 0);
-      order.push(next);
-      left.delete(next.id);
-      for (const q of left.values()) score.set(q.id, score.get(q.id)! + joined(rootOf(q.id), rootOf(next.id)));
+      order.push(next!);
+      left.delete(next!.id);
+      for (const [r, count] of links.get(rootOf(next!.id)) ?? []) {
+        for (const q of byRoot.get(r) ?? []) if (left.has(q.id)) score.set(q.id, score.get(q.id)! + count);
+      }
     }
     tops = order;
-    from = Math.min(...tops.map((p) => rankOf(p.id)));
+    from = tops.reduce((m, p) => Math.min(m, rankOf(p.id)), Infinity);
   } else {
     for (let g = 1; g < from; g += 1) {
       tops = tops.flatMap((p) => index.children(p.id)).filter((p) => !reached.has(p.id) && reached.add(p.id));

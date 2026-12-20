@@ -2379,6 +2379,7 @@ export const strings = {
   "auth.back_to_sign_in": { ne: "लग-इनमा फर्कनुहोस्", en: "Back to sign in" },
   "auth.passwords_mismatch": { ne: "पासवर्ड मिलेन", en: "Passwords do not match" },
   "auth.password_min": { ne: "पासवर्ड कम्तीमा ८ अक्षर हुनुपर्छ", en: "Password must be at least 8 characters" },
+  "auth.password_max": { ne: "पासवर्ड धेरै लामो भयो (अङ्ग्रेजी अक्षरमा ७२ सम्म)", en: "Password is too long (up to 72 English letters)" },
   "auth.signup_notice": {
     ne: "खाता बनियो! इमेल प्रमाणीकरणको लागि इनबक्स हेर्नुहोस्।",
     en: "Account created! Check your email to verify your address.",
@@ -8835,6 +8836,10 @@ export const strings = {
   "events.add_to_day": { ne: "यो दिनमा कार्यक्रम, कार्य वा भेटघाट थप्नुहोस्", en: "Add an event, task or appointment on this day" },
   "events.on_this_day": { ne: "तपाईंका कार्यक्रम", en: "Your events" },
   "events.all_day_short": { ne: "दिनभरि", en: "All day" },
+  "events.not_saved_to_account": {
+    ne: "खातामा सारिएन, यो फोनमा मात्र छ। खोलेर मिलाउनुहोस्, फेरि सारिन्छ।",
+    en: "Not moved to your account; it is only on this device. Open it and fix it to try again.",
+  },
   "events.upcoming": { ne: "आउँदा", en: "Upcoming" },
   "events.upcoming_none": { ne: "अहिले केही छैन। माथिबाट बनाउनुहोस्।", en: "Nothing yet. Create one above." },
   "events.delete": { ne: "हटाउनुहोस्", en: "Delete" },

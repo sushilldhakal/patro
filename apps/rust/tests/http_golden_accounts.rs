@@ -441,7 +441,16 @@ async fn account_divergences() {
             )
         }
     };
-    let long = "p".repeat(100);
+    // bcrypt reads 72 bytes: a longer new password is refused, the longest allowed works end to end.
+    let (status, _) = send(
+        "POST",
+        "/auth/signup",
+        None,
+        json!({"email": "longer@example.com", "password": "p".repeat(73)}),
+    )
+    .await;
+    assert_eq!(status, 422, "#16: a 73-byte password is refused");
+    let long = "p".repeat(72);
     let (status, tokens) = send(
         "POST",
         "/auth/signup",
@@ -449,7 +458,7 @@ async fn account_divergences() {
         json!({"email": "long@example.com", "password": long}),
     )
     .await;
-    assert_eq!(status, 201, "#16: a 100-byte password signs up");
+    assert_eq!(status, 201, "#16: a 72-byte password signs up");
     let (status, _) = send(
         "POST",
         "/auth/login",

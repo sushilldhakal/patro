@@ -29,6 +29,7 @@ pub struct ForecastQuery {
 /// Bad coordinates, a city lookup failure, or Open-Meteo failing with nothing cached.
 pub async fn forecast(
     State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
     Query(query): Query<ForecastQuery>,
 ) -> AppResult<Json<Value>> {
     let requested_lat = query.lat.unwrap_or(27.7172);
@@ -75,6 +76,14 @@ pub async fn forecast(
         )
     };
 
+    // Places nobody has asked about go to Open-Meteo: rationed per address, so a script walking the
+    // map cannot spend the upstream quota. Places already fetched are answered from the cache freely.
+    let address = crate::limit::address(&headers, None);
+    if !state.weather.has(&key).await
+        && !crate::limit::allow(&format!("weather-new:{address}"), 120, crate::limit::HOUR)
+    {
+        return Err(AppError::Busy);
+    }
     let (forecast, fetched_at, cached) =
         state
             .weather

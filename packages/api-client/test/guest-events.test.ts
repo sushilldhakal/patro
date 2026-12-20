@@ -64,6 +64,7 @@ beforeEach(() => {
   globalThis.fetch = (async (_url: string, init?: RequestInit) => {
     const body = JSON.parse(String(init?.body ?? "{}"));
     if (body.title === failTitle) return json({ detail: "nope" }, 500);
+    if (body.title === "refused") return json({ detail: "title too long" }, 422);
     posted.push(body);
     return json({ ...body, id: `srv${posted.length}` }, 201);
   }) as typeof fetch;
@@ -118,6 +119,17 @@ test("on sign-in they move to the account once; a failed one stays for the next 
   assert.deepEqual(saved, []);
   assert.equal(await uploadGuestEvents(), 0);
   assert.equal(posted.length, 2);
+});
+
+test("an event the account refuses is marked on the device with why; an edit clears the mark", async () => {
+  const made = await createEvent({ ...EVENT, title: "refused" });
+  tokens.set({ access_token: "a", refresh_token: "r", token_type: "bearer" } as TokenPair);
+  assert.equal(await uploadGuestEvents(), 0);
+  assert.equal(saved![0]!.upload_error, "title too long");
+  const { id: _id, upload_error: _e, ...input } = saved![0]!;
+  await updateEvent(made.id, { ...input, title: "fine" });
+  assert.equal(saved![0]!.upload_error, undefined);
+  assert.equal(await uploadGuestEvents(), 1);
 });
 
 test("two moves at once send each event once", async () => {

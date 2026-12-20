@@ -18,6 +18,7 @@ import {
 } from "@vedic-patro/domain/calendar/patro-browse-params";
 import { useLiveCalendarSystem } from "@vedic-patro/i18n/react";
 import { rememberBrowse, rememberedYear } from "@vedic-patro/domain/calendar/remembered-browse";
+import { isValidBrowseYear } from "@vedic-patro/domain/calendar/patro-year-axis";
 import { convertBrowseMonth } from "./convert-browse-month";
 
 export function usePatroYearBrowse(initial?: { year?: number }, options?: { era?: Era | null }) {
@@ -49,8 +50,17 @@ export function usePatroYearBrowse(initial?: { year?: number }, options?: { era?
     rememberBrowse(era, year);
   }, [era, year]);
 
-  const setYear = (y: number) => setYearState(positiveInt(y));
+  // A year the era does not reach (AD 16995 is the last, BS 17052) is ignored, like the month browse.
+  const setYear = (y: number) => {
+    if (isValidBrowseYear(era, positiveInt(y))) setYearState(positiveInt(y));
+  };
   const setEra = (next: Era) => setEraState(next);
+  /** Era and year in one step, the year checked against the new era (a link naming both). */
+  const commitEraYear = (nextEra: Era, y: number) => {
+    if (!isValidBrowseYear(nextEra, positiveInt(y))) return;
+    setEraState(nextEra);
+    setYearState(positiveInt(y));
+  };
 
   const goToday = (todayAd?: string) => {
     const targetEra = patroBrowseTodayEra(era);
@@ -58,7 +68,7 @@ export function usePatroYearBrowse(initial?: { year?: number }, options?: { era?
     setYearState(positiveInt(patroBrowseTodayYear(era, todayAd)));
   };
 
-  return { era, year, setYear, setEra, goToday } as const;
+  return { era, year, setYear, setEra, commitEraYear, goToday } as const;
 }
 
 export type PatroYearBrowse = ReturnType<typeof usePatroYearBrowse>;

@@ -197,6 +197,17 @@ impl Accounts {
                 &[],
             )
             .await?;
+            // Spent or lapsed join links, and open events past the year and a bit the dashboard reads.
+            c.execute(
+                "DELETE FROM family_invites WHERE expires_at < now() - interval '7 days' OR uses_left <= 0",
+                &[],
+            )
+            .await?;
+            c.execute(
+                "DELETE FROM app_installation_events WHERE created_at < now() - interval '400 days'",
+                &[],
+            )
+            .await?;
             Ok::<_, AccountError>(())
         };
         if let Err(e) = run.await {
@@ -360,14 +371,12 @@ impl Accounts {
     ) -> Result<EmailLink, AccountError> {
         let raw = opaque_token();
         let c = self.client().await?;
-        if kind == "reset" {
-            // Only the newest reset link works: an older one, leaked or forwarded, can no longer take the account.
-            c.execute(
-                "UPDATE email_tokens SET used_at = now() WHERE user_id = $1 AND kind = 'reset' AND used_at IS NULL",
-                &[&user.id],
-            )
-            .await?;
-        }
+        // Only the newest link of a kind works: an older one, leaked or forwarded, can no longer act on the account.
+        c.execute(
+            "UPDATE email_tokens SET used_at = now() WHERE user_id = $1 AND kind = $2 AND used_at IS NULL",
+            &[&user.id, &kind],
+        )
+        .await?;
         c.execute(
             "INSERT INTO email_tokens (id, user_id, kind, token_hash, expires_at) VALUES ($1, $2, $3, $4, $5)",
             &[&new_id(), &user.id, &kind, &hash_token(&raw), &sys(now() + ttl)],

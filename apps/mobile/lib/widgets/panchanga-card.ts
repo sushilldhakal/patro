@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { AppState, Platform } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Crypto from "expo-crypto";
 import { requireOptionalNativeModule } from "expo";
 import { authFetch, type LocationParams } from "@vedic-patro/api-client";
 import { formatDigits } from "@vedic-patro/domain/calendar/bs-calendar";
@@ -395,12 +397,23 @@ async function buildEntries(
 const tokens: { start: string | null; activity: string | null } = { start: null, activity: null };
 let serverCard: { off: boolean; entries: Entry[] } | null = null;
 let sentBody = "";
+
+/** This phone's secret for its card: the server binds the card to it, so an install id alone cannot write on it. */
+async function cardKey(): Promise<string> {
+  const stored = await AsyncStorage.getItem("card:key");
+  if (stored) return stored;
+  const key = `${Crypto.randomUUID()}${Crypto.randomUUID()}`;
+  await AsyncStorage.setItem("card:key", key);
+  return key;
+}
+
 async function sync(): Promise<void> {
   if (!serverCard) return;
   try {
     const { id } = await installationId();
     const body = JSON.stringify({
       installation_id: id,
+      key: await cardKey(),
       sandbox: __DEV__,
       start_token: tokens.start,
       activity_token: tokens.activity,

@@ -352,11 +352,26 @@ export function bsToAD(year: number, month: number, day: number): Date {
   return localDateFromUtcMs(monthStart.adMs + (safeDay - 1) * 86_400_000)
 }
 
+/** The Surya Siddhanta's sidereal year, whole days of it shifting a date by BS years past the table. */
+const SS_YEAR_MS = 365.258_756 * 86_400_000
+
 export function adToBS(date: Date): BikramSambatDate {
   const adMs = normalizeToUtcDate(date)
-  const BS_MONTH_STARTS = activeTable().monthStarts
+  const { monthStarts: BS_MONTH_STARTS, lengths } = activeTable()
   const fallback = BS_MONTH_STARTS[0]
   if (!fallback) return { year: BS_SUPPORTED_START_YEAR, month: 1, day: 1, monthName: BS_MONTH_NAMES[0] }
+  // Past either end of the table the old answer was BS 1 Baisakh 1, or a day count that grew without end
+  // ("Chaitra 43800"). Shift the date by whole years into the table and the year back out again.
+  // shortcut: month edges out there may be a day off (the sankranti drifts within a year); the server's
+  // dates are exact, so screens that have them should show those.
+  const last = BS_MONTH_STARTS[BS_MONTH_STARTS.length - 1]!
+  const endMs = last.adMs + (lengths[last.year]?.[last.month - 1] ?? 30) * 86_400_000
+  if (adMs < fallback.adMs || adMs >= endMs) {
+    const years = adMs >= endMs ? Math.ceil((adMs - endMs) / SS_YEAR_MS) + 1 : -(Math.ceil((fallback.adMs - adMs) / SS_YEAR_MS) + 1)
+    const shiftMs = Math.round((years * SS_YEAR_MS) / 86_400_000) * 86_400_000
+    const inside = adToBS(new Date(adMs - shiftMs))
+    return { ...inside, year: inside.year + years }
+  }
   let match = fallback
   for (const start of BS_MONTH_STARTS) {
     if (start.adMs <= adMs) match = start
@@ -654,8 +669,8 @@ export function todayAdString(): string {
   return `${y}-${m}-${day}`;
 }
 
-/** Devanagari digits for Nepali UI. */
-export function toNepaliDigits(value: string | number): string {
+/** Devanagari digits, always (the BS labels below are Nepali text). */
+function devanagariDigits(value: string | number): string {
   const map: Record<string, string> = {
     "0": "०", "1": "१", "2": "२", "3": "३", "4": "४",
     "5": "५", "6": "६", "7": "७", "8": "८", "9": "९",
@@ -664,7 +679,7 @@ export function toNepaliDigits(value: string | number): string {
 }
 
 export function formatDigits(value: string | number, lang: "ne" | "en"): string {
-  return lang === "ne" ? toNepaliDigits(value) : String(value);
+  return lang === "ne" ? devanagariDigits(value) : String(value);
 }
 
 
@@ -684,10 +699,10 @@ export function formatDashaInstant(
   const bs = calendar === "bs" ? adToBsOrNull(civilDayOf(z)) : null;
   if (!bs) {
     if (lang === "en") return `${AD_MONTHS_SHORT[z.month - 1]} ${z.day}, ${z.year}`;
-    return `${AD_MONTH_NAMES_NE[z.month - 1]} ${toNepaliDigits(z.day)}, ${toNepaliDigits(z.year)}`;
+    return `${AD_MONTH_NAMES_NE[z.month - 1]} ${devanagariDigits(z.day)}, ${devanagariDigits(z.year)}`;
   }
   if (lang === "en") return `${BS_MONTH_NAMES[bs.month - 1]} ${bs.day}, ${bs.year}`;
-  return `${BS_MONTHS_NE[bs.month - 1]} ${toNepaliDigits(bs.day)}, ${toNepaliDigits(bs.year)}`;
+  return `${BS_MONTHS_NE[bs.month - 1]} ${devanagariDigits(bs.day)}, ${devanagariDigits(bs.year)}`;
 }
 
 

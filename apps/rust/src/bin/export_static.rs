@@ -87,10 +87,11 @@ async fn main() -> anyhow::Result<()> {
         bail!("usage: export_static <out_dir> <version> [first_year last_year]");
     };
     ensure!(
-        version
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '-'),
-        "version must be [A-Za-z0-9-]"
+        !version.is_empty()
+            && version
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-'),
+        "version must be [A-Za-z0-9-]+"
     );
     let this_year = i32::try_from(
         1970 + std::time::SystemTime::now()
@@ -100,6 +101,10 @@ async fn main() -> anyhow::Result<()> {
     )?;
     let first_year: i32 = args.get(2).map_or(Ok(this_year - 1), |s| s.parse())?;
     let last_year: i32 = args.get(3).map_or(Ok(this_year + 2), |s| s.parse())?;
+    ensure!(
+        first_year <= last_year,
+        "first_year {first_year} is after last_year {last_year}"
+    );
 
     let config = AppConfig::load("config").context("loading configuration")?;
     let cities = Cities::new(config.cities_db());
@@ -113,9 +118,14 @@ async fn main() -> anyhow::Result<()> {
     let documents = state.documents.clone();
     let mut ex = Export {
         app: api::router(state),
-        dir: root.join(format!("v{version}")),
+        // Written beside the live folder and swapped in at the end: a failed export leaves the last
+        // good one serving, and nothing from an older export of this version lingers in the new one.
+        dir: root.join(format!("v{version}.partial")),
         files: 0,
     };
+    if ex.dir.exists() {
+        std::fs::remove_dir_all(&ex.dir)?;
+    }
 
     // Not exported: /meta/capabilities and the kundali references follow the server code (the
     // client pins their versions), so a file left from an older export would answer wrongly.
@@ -134,8 +144,15 @@ async fn main() -> anyhow::Result<()> {
         "veda_daily_years": [first_year, last_year],
         "festival_years": { "ad": [first_year, last_year], "bs": [first_year + 56, last_year + 57] },
     });
-    std::fs::write(root.join("manifest.json"), manifest.to_string())?;
-    println!("exported {} files to {}", ex.files, ex.dir.display());
+    let live = root.join(format!("v{version}"));
+    if live.exists() {
+        std::fs::remove_dir_all(&live)?;
+    }
+    std::fs::rename(&ex.dir, &live)?;
+    let staged = root.join("manifest.json.partial");
+    std::fs::write(&staged, manifest.to_string())?;
+    std::fs::rename(&staged, root.join("manifest.json"))?;
+    println!("exported {} files to {}", ex.files, live.display());
     Ok(())
 }
 
@@ -182,8 +199,13 @@ async fn export_documents(ex: &mut Export, documents: &DocumentsService) -> anyh
         .as_array()
         .context("documents list")?
         .iter()
-        .filter_map(|d| d["slug"].as_str().map(str::to_owned))
-        .collect();
+        .map(|d| {
+            d["slug"]
+                .as_str()
+                .map(str::to_owned)
+                .context("a document without a slug")
+        })
+        .collect::<anyhow::Result<_>>()?;
     for slug in &slugs {
         ensure!(is_safe_segment(slug), "unexpected slug {slug:?}");
         let doc = ex

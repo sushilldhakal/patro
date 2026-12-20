@@ -93,6 +93,7 @@ async fn serve() -> anyhow::Result<()> {
     .with_graceful_shutdown(shutdown_signal())
     .await
     .context("serving")?;
+    api::handlers::account::mail_sent(std::time::Duration::from_secs(20)).await;
     Ok(())
 }
 

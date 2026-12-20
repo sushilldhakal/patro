@@ -363,7 +363,12 @@ fn cache_key(headers: &HeaderMap, path: &str, query: &str) -> String {
         .next()
         .unwrap_or_default()
         .to_lowercase();
+    // Handlers read the last value of a repeated key: key by that alone, so `a=1&a=2` and `a=2&a=1`
+    // (different answers) never share an entry, and `a=1&a=2` shares `a=2`'s (the same answer).
     let mut pairs = query_pairs(query);
+    let mut seen = std::collections::HashSet::new();
+    pairs.reverse();
+    pairs.retain(|(k, _)| seen.insert(k.clone()));
     pairs.sort();
     let sorted: Vec<String> = pairs.iter().map(|(k, v)| format!("{k}={v}")).collect();
     let extra = std::env::var("RESPONSE_CACHE_EPOCH").unwrap_or_default();
@@ -701,6 +706,15 @@ mod tests {
             plain,
             cache_key(&headers, "/v1/x", "b=2&a=1"),
             "order still ignored"
+        );
+        assert_ne!(
+            cache_key(&headers, "/v1/x", "a=1&a=2"),
+            cache_key(&headers, "/v1/x", "a=2&a=1"),
+            "a repeated key is read last-wins, as the handlers do"
+        );
+        assert_eq!(
+            cache_key(&headers, "/v1/x", "a=1&a=2"),
+            cache_key(&headers, "/v1/x", "a=2")
         );
     }
 

@@ -8,7 +8,7 @@
 import { useState } from "react";
 import { ApiError, apiForgotPassword } from "@vedic-patro/api-client";
 import { useLocale } from "@vedic-patro/i18n/react";
-import { MIN_PASSWORD_LENGTH } from "./use-account-email-pages";
+import { newPasswordProblem } from "./use-account-email-pages";
 
 export type AuthDialogMode = "login" | "signup" | "forgot";
 
@@ -83,8 +83,9 @@ export function useAuthDialog({
       setError(t("auth.passwords_mismatch"));
       return;
     }
-    if (mode === "signup" && password.length < MIN_PASSWORD_LENGTH) {
-      setError(t("auth.password_min"));
+    const problem = mode === "signup" ? newPasswordProblem(password) : null;
+    if (problem) {
+      setError(t(problem));
       return;
     }
 

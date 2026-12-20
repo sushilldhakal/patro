@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Pressable, Text, View } from "react-native";
 import * as Sentry from "@sentry/react-native";
-import type { ErrorBoundaryProps } from "expo-router";
+import { router, type ErrorBoundaryProps } from "expo-router";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { Observe } from "@/lib/observe";
@@ -25,6 +25,12 @@ export function ScreenErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       <Pressable accessibilityRole="button" onPress={() => void retry()} className="rounded-xl bg-secondary px-5 py-3">
         <Text className="text-base font-bold text-secondary-foreground" style={nepaliTextStyle()}>
           {t("common.reload")}
+        </Text>
+      </Pressable>
+      {/* A page that keeps failing must not trap the reader on it. */}
+      <Pressable accessibilityRole="button" onPress={() => router.replace("/")} className="px-5 py-3">
+        <Text className="text-base text-foreground underline" style={nepaliTextStyle()}>
+          {t("common.back_home")}
         </Text>
       </Pressable>
     </View>

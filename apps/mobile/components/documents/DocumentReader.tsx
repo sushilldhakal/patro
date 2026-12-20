@@ -95,8 +95,15 @@ export function DocumentReader({
     return map;
   }, [rows]);
 
-  const scrollToIndex = useCallback((index: number) => {
-    if (index < 0) return;
+  const rowCount = useRef(0);
+  useEffect(() => {
+    rowCount.current = rows.length;
+  }, [rows.length]);
+  /** Retries left for a row that is not measured yet: a few, never a loop. */
+  const retries = useRef(0);
+  const scrollToIndex = useCallback((index: number, retry = false) => {
+    if (index < 0 || index >= rowCount.current) return;
+    retries.current = retry ? retries.current - 1 : 3;
     listRef.current?.scrollToIndex({ index, viewPosition: 0.35, animated: true });
   }, []);
 
@@ -271,7 +278,7 @@ export function DocumentReader({
               offset: info.averageItemLength * info.index,
               animated: false,
             });
-            setTimeout(() => scrollToIndex(info.index), 120);
+            if (retries.current > 0) setTimeout(() => scrollToIndex(info.index, true), 120);
           }}
         />
       </PageScrollContext.Provider>

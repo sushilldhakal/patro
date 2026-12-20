@@ -204,7 +204,11 @@ fn finish(o: Observer) -> Result<Location, LocationError> {
         ));
     }
     let (rlat, rlon) = (py_round(raw_lat, 2), py_round(raw_lon, 2));
-    let zone_name = if is_nepal(rlat, rlon, country.as_deref()) {
+    // Bare coordinates in Nepal's box read Nepal's clock, unless the request names another zone
+    // (a point by the border on India's clock); a known country decides on its own.
+    let named_elsewhere = country.as_deref().is_none_or(str::is_empty)
+        && tz.as_deref().is_some_and(|t| t != "Asia/Kathmandu");
+    let zone_name = if is_nepal(rlat, rlon, country.as_deref()) && !named_elsewhere {
         "Asia/Kathmandu".to_owned()
     } else {
         tz.clone().unwrap_or_else(|| "Asia/Kathmandu".into())
@@ -245,5 +249,30 @@ mod tests {
         assert!(is_nepal(26.85, 80.95, None));
         assert!(is_nepal(26.85, 80.95, Some("")));
         assert!(!is_nepal(40.71, -74.01, None));
+    }
+
+    #[test]
+    fn a_named_zone_stands_inside_nepals_box() {
+        let at = |tz: Option<&str>, country: Option<&str>| {
+            super::finish(super::Observer {
+                lat: Some(26.85),
+                lon: Some(80.95),
+                tz: tz.map(str::to_owned),
+                name: None,
+                country: country.map(str::to_owned),
+                city_id: None,
+            })
+            .expect("location")
+            .zone
+            .name()
+            .to_owned()
+        };
+        assert_eq!(at(Some("Asia/Kolkata"), None), "Asia/Kolkata");
+        assert_eq!(
+            at(None, None),
+            "Asia/Kathmandu",
+            "bare coordinates read the box"
+        );
+        assert_eq!(at(Some("Asia/Kolkata"), Some("NP")), "Asia/Kathmandu");
     }
 }

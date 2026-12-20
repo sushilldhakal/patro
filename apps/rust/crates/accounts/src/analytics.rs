@@ -381,7 +381,8 @@ inst AS (SELECT installation_id AS id, platform, COALESCE(device_model, 'Unknown
 did AS (SELECT installation_id AS id, day, hour::int AS hour, screen, views, seconds FROM app_screen_usage \
   UNION ALL SELECT installation_id, to_char((created_at AT TIME ZONE 'UTC') + interval '345 minutes', 'YYYY-MM-DD'), \
   extract(hour FROM (created_at AT TIME ZONE 'UTC') + interval '345 minutes')::int, NULL, 0, 0 \
-  FROM app_installation_events WHERE event_type IN ('first_open', 'app_open')), \
+  FROM app_installation_events CROSS JOIN p WHERE event_type IN ('first_open', 'app_open') \
+  AND created_at >= p.from_day::date - interval '1 day' AND created_at < p.to_day::date + interval '2 days'), \
 every AS (SELECT did.id, did.day, did.hour, did.screen, did.views, did.seconds, i.platform, i.phone, i.system, \
   i.country, i.place, i.country || '|' || i.place AS location, i.version, i.signed_in, i.last_seen_at, \
   i.first_day, i.first_day BETWEEN p.from_day AND p.to_day AS is_new, p.today \

@@ -107,6 +107,11 @@ pub const POLAR_DAY_LATITUDE: f64 = 65.0;
 #[must_use]
 pub fn day_rise_set(day: CivilDay, observer: &Observer, crossing: Crossing) -> Option<Moment> {
     rise_set_on_day(Body::Sun, day, observer, crossing).or_else(|| {
+        // A day the clock skipped (Samoa, 30 December 2011) had no sunrise of its own: the next one
+        // the Sun made is the following day's, which is what a day ending "at tomorrow's sunrise" needs.
+        if !observer.zone.has_day(day) {
+            return day_rise_set(day.add_days(1), observer, crossing);
+        }
         if observer.latitude.abs() <= POLAR_DAY_LATITUDE {
             return None;
         }

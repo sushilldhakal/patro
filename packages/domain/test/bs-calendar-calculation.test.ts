@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { adToBS, adToBsOrNull, bsToAD, formatDashaInstant, formatZonedBsMoment, getBSMonthLength } from "../src/calendar/bs-calendar";
+import { adToBS, adToBsOrNull, bsToAD, BS_SUPPORTED_END_YEAR, BS_SUPPORTED_START_YEAR, formatDashaInstant, formatZonedBsMoment, getBSMonthLength } from "../src/calendar/bs-calendar";
 import { DEFAULT_AYANAMSHA, DEFAULT_CALCULATION_SYSTEM, setAyanamsha, setCalculationSystem } from "../src/calendar/calculation-system";
 
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -50,4 +50,18 @@ test("BS labels read years 0–99 as written and fall back to AD outside the tab
   assert.equal(formatDashaInstant(far, "en", "UTC"), "Jan 1, 2950");
   assert.match(formatZonedBsMoment(far, { lang: "en", timeZone: "UTC" }), /^January 1, 2950/);
   assert.deepEqual(adToBsOrNull(utc("2026-04-14")), adToBS(utc("2026-04-14")));
+});
+
+test("adToBS past the table's end or before its start stays a real date, a year on per year", () => {
+  const end = BS_SUPPORTED_END_YEAR;
+  const at = (iso: string) => adToBS(new Date(`${iso}T00:00:00Z`));
+  for (const iso of ["3100-05-01", "4000-01-15", "9999-12-31"]) {
+    const bs = at(iso);
+    assert.ok(bs.year > end, `${iso}: ${bs.year}`);
+    assert.ok(bs.month >= 1 && bs.month <= 12 && bs.day >= 1 && bs.day <= 32, `${iso}: ${JSON.stringify(bs)}`);
+  }
+  // A year on in AD is a year on in BS, give or take the year's edge.
+  assert.ok(Math.abs(at("4001-06-01").year - at("4000-06-01").year - 1) === 0);
+  const before = adToBS(new Date(Date.UTC(-200, 5, 1)));
+  assert.ok(before.year < BS_SUPPORTED_START_YEAR && before.day >= 1 && before.day <= 32, JSON.stringify(before));
 });

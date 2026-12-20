@@ -481,6 +481,8 @@ export function AakashGocharSky({
    * reports to, rather than leaving the canvas a flat, unexplained color for
    * as long as those assets take to fetch and decode. */
   const [texturesLoading, setTexturesLoading] = useState(true);
+  /** Bumped when the browser takes the GL context away (GPU reset, too many tabs): a new canvas gets a new one. */
+  const [glEpoch, setGlEpoch] = useState(0);
   useEffect(() => {
     const manager = DefaultLoadingManager;
     const prevOnStart = manager.onStart;
@@ -1694,6 +1696,7 @@ export function AakashGocharSky({
           />
         ) : null}
         <Canvas
+          key={glEpoch}
           camera={{ position: [0, 40, 26], fov: SPACE_FOV, near: 0.1, far: SKY_FAR }}
           gl={{ antialias: true, alpha: true }}
           resize={{ debounce: 0, offsetSize: true }}
@@ -1708,6 +1711,8 @@ export function AakashGocharSky({
                this is the element the finger actually lands on. Set it where it
                cannot be argued with. */
             gl.domElement.style.touchAction = "none";
+            // A lost context used to leave a frozen sky until reload: draw it again on a fresh canvas.
+            gl.domElement.addEventListener("webglcontextlost", () => setGlEpoch((n) => Math.min(n + 1, 3)), { once: true }); // at most 3 fresh canvases
             glRef.current = gl;
           }}
         >

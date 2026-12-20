@@ -82,13 +82,10 @@ export function parsePatroDayUrl(
   const rawMonth = toPositiveInt(search.month);
   const month = rawMonth != null && rawMonth <= 12 ? rawMonth : undefined;
   const day = toPositiveInt(search.day);
-  if (year != null && month != null && day != null) {
-    const inputEra = isEra(search.inputEra)
-      ? search.inputEra
-      : isEra(search.era)
-        ? search.era
-        : display.era;
-    return { kind: "input", inputEra, year, month, day: Math.min(day, monthLength(inputEra, year, month)), display };
+  const inputEra = isEra(search.inputEra) ? search.inputEra : isEra(search.era) ? search.era : display.era;
+  // A day the month does not have (40, 31 Feb) is ignored like a bad month, not moved to another date.
+  if (year != null && month != null && day != null && day <= monthLength(inputEra, year, month)) {
+    return { kind: "input", inputEra, year, month, day, display };
   }
 
   // `date=YYYY-MM-DD` (AD): the daily Facebook posts and their og-preview image link a day this way.

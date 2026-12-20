@@ -16490,6 +16490,492 @@
      "documents"
     ]
    }
+  },
+  "/v1/weather/forecast": {
+   "get": {
+    "description": "The forecast for the city nearest a point (or a picked city), shared across readers. Its shape follows the weather source and may change with it.",
+    "operationId": "weather_forecast",
+    "parameters": [
+     {
+      "description": "A picked city; wins over lat/lon when it exists.",
+      "in": "query",
+      "name": "city_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "A picked city; wins over lat/lon when it exists.",
+       "title": "City Id"
+      }
+     },
+     {
+      "description": "Latitude in decimal degrees. Defaults to Kathmandu.",
+      "in": "query",
+      "name": "lat",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Latitude in decimal degrees. Defaults to Kathmandu.",
+       "title": "Lat"
+      }
+     },
+     {
+      "description": "Longitude in decimal degrees. Defaults to Kathmandu.",
+      "in": "query",
+      "name": "lon",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Longitude in decimal degrees. Defaults to Kathmandu.",
+       "title": "Lon"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "The forecast for the city nearest a point (or a picked city), shared across readers",
+    "tags": [
+     "feeds"
+    ]
+   }
+  },
+  "/v1/news/feed": {
+   "get": {
+    "description": "Nepali news: top stories on the first page, then the latest. Shapes follow the news sources.",
+    "operationId": "news_feed",
+    "parameters": [
+     {
+      "description": "ne or en; both when absent.",
+      "in": "query",
+      "name": "lang",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "ne or en; both when absent.",
+       "title": "Lang"
+      }
+     },
+     {
+      "description": "One category slug; every category when absent.",
+      "in": "query",
+      "name": "category",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One category slug; every category when absent.",
+       "title": "Category"
+      }
+     },
+     {
+      "description": "next_cursor of the previous page.",
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "next_cursor of the previous page.",
+       "title": "Cursor"
+      }
+     },
+     {
+      "description": "Stories per page, 1-100 (default 30).",
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Stories per page, 1-100 (default 30).",
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Nepali news: top stories on the first page, then the latest",
+    "tags": [
+     "feeds"
+    ]
+   }
+  },
+  "/v1/news/stories/{id}": {
+   "get": {
+    "description": "One news story by id.",
+    "operationId": "news_story",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "title": "Id",
+       "type": "string",
+       "description": "Story id from the feed."
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "One news story by id",
+    "tags": [
+     "feeds"
+    ]
+   }
+  },
+  "/v1/nepse/live": {
+   "get": {
+    "description": "NEPSE live prices for every listed scrip during market hours; the last close otherwise.",
+    "operationId": "nepse_live",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "NEPSE live prices for every listed scrip during market hours; the last close otherwise",
+    "tags": [
+     "feeds"
+    ]
+   }
+  },
+  "/v1/nepse/period": {
+   "get": {
+    "description": "Every scrip's close before a window and what traded in it, for top movers and most traded.",
+    "operationId": "nepse_period",
+    "parameters": [
+     {
+      "description": "Calendar days back: 7, 31, 366 or 1827.",
+      "in": "query",
+      "name": "days",
+      "required": true,
+      "schema": {
+       "enum": [
+        7,
+        31,
+        366,
+        1827
+       ],
+       "type": "integer",
+       "description": "Calendar days back: 7, 31, 366 or 1827.",
+       "title": "Days"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Every scrip's close before a window and what traded in it, for top movers and most traded",
+    "tags": [
+     "feeds"
+    ]
+   }
+  },
+  "/v1/nepse/stocks/{symbol}/intraday": {
+   "get": {
+    "description": "One trading day's price points for a scrip.",
+    "operationId": "nepse_intraday",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "symbol",
+      "required": true,
+      "schema": {
+       "title": "Symbol",
+       "type": "string",
+       "description": "A listed scrip symbol."
+      }
+     },
+     {
+      "description": "Trading day YYYY-MM-DD (Nepal); today when absent.",
+      "in": "query",
+      "name": "date",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Trading day YYYY-MM-DD (Nepal); today when absent.",
+       "title": "Date"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "One trading day's price points for a scrip",
+    "tags": [
+     "feeds"
+    ]
+   }
+  },
+  "/v1/nepse/stocks/{symbol}/daily": {
+   "get": {
+    "description": "A scrip's daily history.",
+    "operationId": "nepse_daily",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "symbol",
+      "required": true,
+      "schema": {
+       "title": "Symbol",
+       "type": "string",
+       "description": "A listed scrip symbol."
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "A scrip's daily history",
+    "tags": [
+     "feeds"
+    ]
+   }
+  },
+  "/v1/nepal/month-kinds/{bs_year}": {
+   "get": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "bs_year",
+      "required": true,
+      "schema": {
+       "title": "Bs Year",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Observer latitude (−90 to 90)",
+      "in": "query",
+      "name": "lat",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Observer latitude (−90 to 90)",
+       "title": "Lat"
+      }
+     },
+     {
+      "description": "Observer longitude (−180 to 180)",
+      "in": "query",
+      "name": "lon",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Observer longitude (−180 to 180)",
+       "title": "Lon"
+      }
+     },
+     {
+      "description": "IANA timezone (e.g. Asia/Kathmandu)",
+      "in": "query",
+      "name": "timezone",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "IANA timezone (e.g. Asia/Kathmandu)",
+       "title": "Timezone"
+      }
+     },
+     {
+      "description": "City name — resolves lat/lon/timezone from GeoNames SQLite DB",
+      "in": "query",
+      "name": "city",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "City name — resolves lat/lon/timezone from GeoNames SQLite DB",
+       "title": "City"
+      }
+     },
+     {
+      "description": "GeoNames city id (overrides city name)",
+      "in": "query",
+      "name": "city_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "GeoNames city id (overrides city name)",
+       "title": "City Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "description": "The adhik and kshaya lunations of a BS year, with their treatment rules.",
+    "operationId": "nepal_month_kinds_v1_nepal_month_kinds__bs_year__get",
+    "summary": "Nepal Month Kinds"
+   }
   }
  }
 }

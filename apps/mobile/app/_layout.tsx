@@ -376,10 +376,14 @@ function RootLayout() {
       // A preference that fails to load keeps its default; the app still opens.
       .then(([done]) => done, () => isOnboardingComplete())
       .then((done) => {
-        if (active) setOnboarded(done);
+        if (active) setOnboarded((was) => was ?? done);
       });
+    // A keychain read can hang (an iPhone not yet unlocked since boot): open on the defaults rather
+    // than hold the splash for ever. Onboarding is skipped then; its choices all have defaults.
+    const stuck = setTimeout(() => active && setOnboarded((was) => was ?? true), 4000);
     return () => {
       active = false;
+      clearTimeout(stuck);
     };
   }, []);
 

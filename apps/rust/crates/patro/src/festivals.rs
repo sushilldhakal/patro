@@ -1277,6 +1277,11 @@ pub fn bs_year_summary_payload(bs_year: i32, location: &Location) -> Result<Valu
     let mut day = year_start;
     let mut rows = Vec::new();
     while day <= year_end {
+        // A day the zone's clock skipped (Samoa, 30 December 2011) has no row.
+        if !location.zone.has_day(day) {
+            day = day.add_days(1);
+            continue;
+        }
         let daily = build_daily(day, location).map_err(|e| e.to_string())?;
         let state = daily.tree();
         rows.push(json!({

@@ -58,11 +58,12 @@ sql_on() { node --no-warnings -e 'const db=new (require("node:sqlite").DatabaseS
 sql() { sql_on "${WORK}" "$@"; }
 
 backups="${DATA}/backups"
-mkdir -p "${backups}"
-backup="${backups}/documents-$(date -u +%Y%m%dT%H%M%S).db"
-echo "==> Backing up documents.db to ${backup}"
-sql_on "${DB}" "VACUUM INTO '${backup}'" >/dev/null
-ls -1t "${backups}"/documents-*.db | tail -n +4 | xargs -r rm -f
+if [[ -z "${PLAN:-}" ]]; then
+  mkdir -p "${backups}"
+  backup="${backups}/documents-$(date -u +%Y%m%dT%H%M%S).db"
+  echo "==> Backing up documents.db to ${backup}"
+  sql_on "${DB}" "VACUUM INTO '${backup}'" >/dev/null
+fi
 rm -f "${WORK}"
 sql_on "${DB}" "VACUUM INTO '${WORK}'" >/dev/null
 
@@ -121,4 +122,6 @@ if sudo test -s "${CF_TOKEN}"; then
 else
   echo "!!  ${CF_TOKEN} missing: Cloudflare not purged (API answers stay cached until they expire)" >&2
 fi
+# Pruned only now: failed retries never push the copy from before the change out of the last three.
+ls -1t "${backups}"/documents-*.db | tail -n +4 | xargs -r rm -f
 echo "==> Published ${slugs[*]}"

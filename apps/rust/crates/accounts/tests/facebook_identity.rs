@@ -54,11 +54,20 @@ async fn facebook_identity() {
         .await
         .expect("attacker");
     let user = acc.current_user(&att.access_token).await.expect("user");
+    let older = acc
+        .resend_verification(&user)
+        .await
+        .expect("db")
+        .expect("unverified");
     let link = acc
         .resend_verification(&user)
         .await
         .expect("db")
         .expect("unverified");
+    assert!(
+        acc.verify_email(&older.token).await.is_err(),
+        "a newer link ends the older one"
+    );
     acc.verify_email(&link.token).await.expect("verify");
     assert!(
         acc.refresh_session(&att.refresh_token).await.is_err(),

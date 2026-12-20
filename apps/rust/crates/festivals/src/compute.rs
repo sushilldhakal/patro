@@ -9,7 +9,8 @@ use calendar::{BsDate, bs_to_civil, find_sankranti_after_jd};
 use panchanga::{
     Paksha,
     lunar_month::{
-        DateSelection, adhik_month_first_day, adhik_month_tithi_day, find_festival_with_kshaya_rule,
+        DateSelection, KshayaTransfer, adhik_month_first_day, adhik_month_tithi_day,
+        festival_days_in_lunar_month, find_festival_with_kshaya_rule, kshaya_following_day,
     },
     tropical_sun_longitude,
 };
@@ -207,4 +208,63 @@ pub fn compute_festival_dates(
     };
     let extra = int(rule, "end_extra_days").unwrap_or(0);
     Some((start, end.add_days(i32::try_from(extra).ok()?)))
+}
+
+/// The second (start, end) of a plain lunar festival in a Gregorian year, besides `first`: a 354-day
+/// lunar year can hold one in January and one in December. Ranges to another tithi or festival, the
+/// adhik month's own days and the BS-civil Purnimas keep their one answer.
+#[must_use]
+pub(crate) fn second_lunar_occurrence(
+    rule: &Map<String, Value>,
+    gregorian_year: i32,
+    observer: &Observer,
+    first: CivilDay,
+) -> Option<(CivilDay, CivilDay)> {
+    let plain = text(rule, "type").unwrap_or("lunar") == "lunar"
+        && !is_adhik_only(id_of(rule))
+        && int(rule, "end_tithi").is_none_or(|t| t == 0)
+        && text(rule, "end_at").is_none_or(str::is_empty);
+    let name = text(rule, "lunar_month")?;
+    let display = u(int(rule, "tithi")?);
+    let paksha = if text(rule, "paksha") == Some("krishna") {
+        Paksha::Krishna
+    } else {
+        Paksha::Shukla
+    };
+    let civil_purnima = display == 15
+        && ((name == "Shrawan" && paksha == Paksha::Shukla)
+            || (name == "Baishakh" && paksha == Paksha::Krishna));
+    if !plain || civil_purnima {
+        return None;
+    }
+    let selection = DateSelection::from_rule(text(rule, "date_selection"));
+    let mut days =
+        festival_days_in_lunar_month(name, display, paksha, gregorian_year, selection, observer);
+    // A month a kshaya lunation swallowed: its festival follows into the next lunation (owner's rule),
+    // which can be this year's other occurrence.
+    if kshaya_transfer(id_of(rule)) == KshayaTransfer::Follow {
+        days.extend(kshaya_following_day(
+            name,
+            display,
+            paksha,
+            gregorian_year,
+            selection,
+            observer,
+        ));
+    }
+    // Only when the year's answer is one of them (not a kshaya transfer or a neighbour year's day).
+    if !days.contains(&first) {
+        return None;
+    }
+    // A real second occurrence is a lunar year away; nearer is one lunation named twice where two
+    // observed years meet, which is the same festival seen from both sides.
+    let start = days
+        .into_iter()
+        .find(|d| (d.to_jd_ut() - first.to_jd_ut()).abs() >= 320.0)?;
+    if first_observed(rule).is_some_and(|f| start < f) {
+        return None;
+    }
+    let span = int(rule, "duration_days").unwrap_or(1).max(1) - 1
+        + int(rule, "end_extra_days").unwrap_or(0);
+    Some((start, start.add_days(i32::try_from(span).ok()?)))
 }

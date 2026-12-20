@@ -115,12 +115,11 @@ After changing Google Console, wait a minute and try again. In dev, Metro logs
 
 ### Local API (optional)
 
-To point at your local FastAPI server instead of production, edit `app.json`:
+To point at your local Rust server (`apps/rust`, port 8000) instead of production, edit `app.json`:
 
 ```json
 "extra": {
-  "apiBaseUrl": "http://YOUR_LAN_IP:8080",
-  "apiVersion": "v1"
+  "apiBaseUrl": "http://YOUR_LAN_IP:8000"
 }
 ```
 

@@ -62,6 +62,16 @@ impl WeatherService {
         }
     }
 
+    /// Whether `key` can be answered without asking Open-Meteo.
+    pub async fn has(&self, key: &str) -> bool {
+        self.inner
+            .cache
+            .read()
+            .await
+            .get(key)
+            .is_some_and(|e| e.fetched_at.elapsed() < MAX_STALE)
+    }
+
     /// Returns one cached 16-day forecast for a canonicalized location key.
     /// Concurrent misses for the same key are coalesced to a single upstream fetch.
     ///

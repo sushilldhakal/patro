@@ -13,7 +13,9 @@ import {
   civilFromJdn,
   civilJdn,
   dateSelectionFromRule,
+  festivalDaysInLunarMonth,
   findFestivalWithKshayaRule,
+  kshayaFollowingDay,
   isoFromJdn,
   jdnFromIso,
   localJdn,
@@ -250,6 +252,43 @@ export function computeFestivalDates(
   return [start, end + extra];
 }
 
+/**
+ * The second (start, end) of a plain lunar festival in a Gregorian year, besides `first`: a 354-day
+ * lunar year can hold one in January and one in December. Ranges to another tithi or festival, the
+ * adhik month's own days and the BS-civil Purnimas keep their one answer.
+ */
+export function secondLunarOccurrence(
+  ctx: FestivalContext,
+  r: Rule,
+  id: string,
+  gregorianYear: number,
+  first: number,
+): [number, number] | null {
+  const name = text(r, "lunar_month");
+  const tithi = int(r, "tithi");
+  const plain = (text(r, "type") ?? "lunar") === "lunar" && !ADHIK_ONLY.has(id) && !int(r, "end_tithi") && !text(r, "end_at");
+  if (!plain || !name || tithi === null) return null;
+  const paksha: Paksha = text(r, "paksha") === "krishna" ? "krishna" : "shukla";
+  if (tithi === 15 && ((name === "Shrawan" && paksha === "shukla") || (name === "Baishakh" && paksha === "krishna"))) return null;
+  const selection = dateSelectionFromRule(r.date_selection);
+  const days = festivalDaysInLunarMonth(ctx.observer, name, tithi, paksha, gregorianYear, selection);
+  // A month a kshaya lunation swallowed: its festival follows into the next lunation (owner's rule).
+  if (kshayaTransfer(id) === "follow") {
+    const follow = kshayaFollowingDay(ctx.observer, name, tithi, paksha, gregorianYear, selection);
+    if (follow !== null) days.push(follow);
+  }
+  // Only when the year's answer is one of them (not a kshaya transfer or a neighbour year's day).
+  if (!days.includes(first)) return null;
+  // A real second occurrence is a lunar year away; nearer is one lunation named twice where two
+  // observed years meet, the same festival seen from both sides.
+  const start = days.find((d) => Math.abs(d - first) >= 320);
+  if (start === undefined) return null;
+  const from = firstObserved(r);
+  if (from !== null && start < from) return null;
+  const span = Math.max(int(r, "duration_days") ?? 1, 1) - 1 + (int(r, "end_extra_days") ?? 0);
+  return [start, start + span];
+}
+
 // ---------------------------------------------------------------- lists
 
 function entry(id: string, r: Rule, start: number, end: number): FestivalEntry {
@@ -341,6 +380,24 @@ function sortedByStart(map: Map<string, FestivalEntry>): FestivalEntry[] {
   return [...map.values()].map((f, i) => ({ f, i })).sort((a, b) => (a.f.start_date < b.f.start_date ? -1 : a.f.start_date > b.f.start_date ? 1 : a.i - b.i)).map((x) => x.f);
 }
 
+/** A published date replaces the computed occurrence of `id` nearest to it, in its place in the list. */
+function replaceNearest(map: Map<string, FestivalEntry>, id: string, f: FestivalEntry): void {
+  const at = jdnFromIso(f.start_date) ?? 0;
+  let target: string | null = null;
+  for (const [key, g] of map) {
+    if (g.id !== id) continue;
+    const gap = Math.abs((jdnFromIso(g.start_date) ?? 0) - at);
+    if (target === null || gap < Math.abs((jdnFromIso(map.get(target)!.start_date) ?? 0) - at)) target = key;
+  }
+  if (target === null) {
+    map.set(occurrenceKey(f), f);
+    return;
+  }
+  const entries = [...map].map(([key, g]): [string, FestivalEntry] => (key === target ? [occurrenceKey(f), f] : [key, g]));
+  map.clear();
+  for (const [key, g] of entries) map.set(key, g);
+}
+
 function overrideApplies(o: HolidayOverride): boolean {
   return o.type === "ad_fixed" || o.type === "announced";
 }
@@ -360,7 +417,15 @@ export function generateFestivals(ctx: FestivalContext, gregorianYear: number): 
     if (!dates) continue;
     const [start, end] = dates;
     if (civilFromJdn(start).year !== gregorianYear && civilFromJdn(end).year !== gregorianYear) continue;
-    merged.set(id, entry(id, r, start, end));
+    const f = entry(id, r, start, end);
+    merged.set(occurrenceKey(f), f);
+    // A lunar festival can come round twice in one year (a January Ekadashi and the December one
+    // 354 days on): the year's answer is the first, so the second is added here.
+    const second = secondLunarOccurrence(ctx, r, id, gregorianYear, start);
+    if (second) {
+      const g = entry(id, r, second[0], second[1]);
+      merged.set(occurrenceKey(g), g);
+    }
   }
   for (const bsYear of [gregorianYear + 56, gregorianYear + 57]) {
     for (const [id, o] of Object.entries(OVERRIDES[String(bsYear)] ?? {})) {
@@ -370,7 +435,7 @@ export function generateFestivals(ctx: FestivalContext, gregorianYear: number): 
       if (s === null || e === null) continue;
       if (civilFromJdn(s).year === gregorianYear || civilFromJdn(e).year === gregorianYear) {
         const f = overrideEntry(id, o);
-        if (f) merged.set(id, f);
+        if (f) replaceNearest(merged, id, f);
       }
     }
   }
@@ -414,21 +479,12 @@ export function generateBsFestivals(ctx: FestivalContext, bsYear: number): Festi
       if (!merged.has(occurrenceKey(f))) merged.set(occurrenceKey(f), f);
     }
   }
-  let sorted = new Map<string, FestivalEntry>(sortedByStart(merged).map((f) => [occurrenceKey(f), f]));
+  const sorted = new Map<string, FestivalEntry>(sortedByStart(merged).map((f) => [occurrenceKey(f), f]));
   for (const [id, o] of Object.entries(OVERRIDES[String(bsYear)] ?? {})) {
     if (truthy(o.omit) || !overrideApplies(o)) continue;
     const f = overrideEntry(id, o);
     if (!f) continue;
-    // The published date replaces the computed occurrence nearest to it, in its place in the list.
-    const at = jdnFromIso(f.start_date) ?? 0;
-    let target: string | null = null;
-    for (const [key, g] of sorted) {
-      if (g.id !== id) continue;
-      const gap = Math.abs((jdnFromIso(g.start_date) ?? 0) - at);
-      if (target === null || gap < Math.abs((jdnFromIso(sorted.get(target)!.start_date) ?? 0) - at)) target = key;
-    }
-    if (target === null) sorted.set(occurrenceKey(f), f);
-    else sorted = new Map([...sorted].map(([key, g]): [string, FestivalEntry] => (key === target ? [occurrenceKey(f), f] : [key, g])));
+    replaceNearest(sorted, id, f);
   }
   return filterYear(sortedByStart(sorted));
 }

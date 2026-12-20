@@ -487,7 +487,10 @@ mod screenshot {
         fs,
         path::{Path, PathBuf},
         process::{Command, Stdio},
-        sync::{Mutex, PoisonError},
+        sync::{
+            Mutex, PoisonError,
+            atomic::{AtomicUsize, Ordering},
+        },
         thread,
         time::{Duration, Instant, SystemTime},
     };
@@ -496,6 +499,10 @@ mod screenshot {
 
     /// One browser at a time: a render is ~115 MB and a few seconds.
     static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+    /// Renders waiting for the browser. Past a couple the drawn card answers instead: a queue of 40 s
+    /// renders would hold the shared lane's permits the day routes need.
+    static WAITING: AtomicUsize = AtomicUsize::new(0);
+    const MAX_WAITING: usize = 2;
     const TTL: Duration = Duration::from_secs(86_400);
     /// Cards kept at most (~200 KB each): unique queries can mint one per render.
     const MAX_FILES: usize = 2_000;
@@ -549,7 +556,12 @@ mod screenshot {
         if let Some(png) = cached(&path) {
             return Some(png);
         }
+        if WAITING.fetch_add(1, Ordering::SeqCst) >= MAX_WAITING {
+            WAITING.fetch_sub(1, Ordering::SeqCst);
+            return None;
+        }
         let _one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+        WAITING.fetch_sub(1, Ordering::SeqCst);
         if let Some(png) = cached(&path) {
             return Some(png); // drawn by the request this one waited for
         }
@@ -627,7 +639,17 @@ pub async fn og_image(
     };
     // The three daily cards (day chart, periods, D1) are the web page itself; the drawn
     // card below is the fallback when no browser is configured or the screenshot fails.
-    if !full && let Some(png) = screenshot::png(uri.query().unwrap_or("")) {
+    // The browser runs for seconds: off the async workers, so it never stalls other requests.
+    let query = uri.query().unwrap_or("").to_owned();
+    let shot = if full {
+        None
+    } else {
+        tokio::task::spawn_blocking(move || screenshot::png(&query))
+            .await
+            .ok()
+            .flatten()
+    };
+    if let Some(png) = shot {
         return crate::respond::raw_bytes_payload(
             png,
             "image/png",

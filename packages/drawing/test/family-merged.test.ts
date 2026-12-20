@@ -59,6 +59,7 @@ test("a big, tangled tree lays out in seconds with every child below its parents
   const started = performance.now();
   const r = familyRanks(big);
   layoutTree(big, { focus: "p0", from: 1, to: 99, canAdd: true, merged: true });
-  assert.ok(performance.now() - started < 15_000, "no freeze");
+  console.log("big tree ms", Math.round(performance.now() - started));
+  assert.ok(performance.now() - started < 5_000, "no freeze (about 0.2 s on a laptop)");
   for (const p of people) for (const up of [p.father, p.mother]) if (up) assert.ok(r.get(p.id)! > r.get(up)!, p.id);
 });

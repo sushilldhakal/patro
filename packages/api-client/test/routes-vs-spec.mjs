@@ -38,15 +38,10 @@ const UNDOCUMENTED = {
   ],
   // Admin-key routes stay out of the public docs.
   admin: ["GET /v1/admin/banshabali", "GET /v1/admin/banshabali/trees/{}", "POST /v1/admin/banshabali/{}/{}/{}", "GET /v1/admin/analytics/installs/explore"],
-  // Feeds the apps read whose shapes follow outside sources and change with them.
-  feeds: [
-    "GET /v1/weather/forecast", "GET /v1/news/feed", "GET /v1/news/stories/{}",
-    "GET /v1/nepse/live", "GET /v1/nepse/period", "GET /v1/nepse/stocks/{}/intraday", "GET /v1/nepse/stocks/{}/daily",
-  ],
   // Binary or engine-internal data the clients compute from, and the shared month cache.
   engine: [
     "GET /v1/siddhanta/cheb", "GET /v1/drik/cheb", "GET /v1/shared/month/{}", "PUT /v1/shared/month/{}",
-    "GET /v1/nepal/month-kinds/{}", "GET /v1/asset/{}",
+    "GET /v1/asset/{}",
   ],
   // Health, the docs themselves, and the share-card page.
   service: ["GET /ready", "GET /openapi.json", "GET /docs", "GET /docs/oauth2-redirect", "GET /redoc", "GET /share/panchanga"],
