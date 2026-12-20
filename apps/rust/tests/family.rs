@@ -41,7 +41,7 @@ async fn app() -> Option<Router> {
         .expect("wipe scratch schema");
     let layer = accounts::Accounts::new(cfg)
         .expect("pool")
-        .with_outbox(accounts::Outbox::default());
+        .with_outbox(std::sync::Arc::clone(&OUTBOX));
     layer.init().await.expect("schema");
     layer.init().await.expect("schema is safe to run again");
     let config = AppConfig {
@@ -53,6 +53,10 @@ async fn app() -> Option<Router> {
     };
     Some(api::router(AppState::new(config).with_accounts(layer)))
 }
+
+/// The mails the account layer would send: sign-up links are read from here.
+static OUTBOX: std::sync::LazyLock<accounts::Outbox> =
+    std::sync::LazyLock::new(accounts::Outbox::default);
 
 struct Client {
     app: Router,
@@ -72,7 +76,28 @@ impl Client {
                 json!({"email": email, "password": "correct-horse-9"}),
             )
             .await;
-        assert!(status.is_success(), "sign-up: {status} {body}");
+        assert_eq!(status, StatusCode::ACCEPTED, "sign-up: {body}");
+        // The account is made when the emailed link is opened.
+        let link = OUTBOX
+            .lock()
+            .expect("outbox")
+            .iter()
+            .rev()
+            .find(|m| m["kind"] == "verify" && m["to"] == email)
+            .and_then(|m| m["token"].as_str().map(str::to_owned))
+            .expect("a sign-up link");
+        let (status, body) = c
+            .call(Method::POST, "/auth/verify-email", json!({ "token": link }))
+            .await;
+        assert_eq!(status, StatusCode::OK, "verify: {body}");
+        let (status, body) = c
+            .call(
+                Method::POST,
+                "/auth/login",
+                json!({"email": email, "password": "correct-horse-9"}),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "login: {body}");
         c.token = body["access_token"].as_str().expect("token").to_owned();
         c
     }

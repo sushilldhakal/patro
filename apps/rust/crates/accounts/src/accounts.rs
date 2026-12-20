@@ -100,6 +100,17 @@ impl IssuedTokens {
     }
 }
 
+/// What a sign-up mails.
+#[derive(Debug)]
+pub enum SignUpMail {
+    /// A new address: the link that makes the account.
+    Verify(EmailLink),
+    /// The address already has an account: a reset link, so its owner can get in.
+    Reset(EmailLink),
+    /// A disabled account: no mail.
+    Nothing,
+}
+
 /// A link to mail: the recipient and the raw token.
 #[derive(Debug, Clone)]
 pub struct EmailLink {
@@ -197,6 +208,8 @@ impl Accounts {
                 &[],
             )
             .await?;
+            c.execute("DELETE FROM pending_signups WHERE expires_at < now()", &[])
+                .await?;
             // Spent or lapsed join links, and open events past the year and a bit the dashboard reads.
             c.execute(
                 "DELETE FROM family_invites WHERE expires_at < now() - interval '7 days' OR uses_left <= 0",
@@ -385,25 +398,60 @@ impl Accounts {
         })
     }
 
-    /// A new account, signed in, with the verification link to mail.
+    /// A sign-up: what to mail, and nothing that says whether the address already has an account.
+    ///
+    /// A new address gets a link that makes the account when opened (`verify_email`); an address with an active
+    /// account gets a reset link instead; a disabled one gets nothing. The password is hashed either way, so the
+    /// time taken does not tell them apart either.
     ///
     /// # Errors
     ///
-    /// The email is taken, or the database failed.
-    pub async fn sign_up(
-        &self,
-        email: &str,
-        password: &str,
-    ) -> Result<(IssuedTokens, EmailLink), AccountError> {
+    /// The database failed.
+    pub async fn sign_up(&self, email: &str, password: &str) -> Result<SignUpMail, AccountError> {
         let email = email.to_lowercase();
-        if self.by_email(&email).await?.is_some() {
-            return Err(AccountError::EmailAlreadyRegistered);
+        let hash = hashed(password).await?;
+        match self.by_email(&email).await? {
+            Some(user) if user.is_active => Ok(SignUpMail::Reset(
+                self.new_link(&user, "reset", RESET_TTL).await?,
+            )),
+            Some(_) => Ok(SignUpMail::Nothing),
+            None => {
+                let raw = opaque_token();
+                let c = self.client().await?;
+                // Only the newest sign-up link of an address works.
+                c.execute("DELETE FROM pending_signups WHERE email = $1", &[&email])
+                    .await?;
+                c.execute(
+                    "INSERT INTO pending_signups (token_hash, email, password_hash, expires_at) VALUES ($1, $2, $3, $4)",
+                    &[&hash_token(&raw), &email, &hash, &sys(now() + VERIFY_TTL)],
+                )
+                .await?;
+                Ok(SignUpMail::Verify(EmailLink {
+                    to: email,
+                    token: raw,
+                }))
+            }
         }
-        let user = self
-            .add_account(&email, &hashed(password).await?, Verified::No, None)
-            .await?;
-        let link = self.new_link(&user, "verify", VERIFY_TTL).await?;
-        Ok((self.start_session(&user, None).await?, link))
+    }
+
+    /// Makes the account of a pending sign-up whose link this is, verified. `false`: not a sign-up link.
+    async fn finish_sign_up(&self, raw: &str) -> Result<bool, AccountError> {
+        let c = self.client().await?;
+        let Some(row) = c
+            .query_opt(
+                "DELETE FROM pending_signups WHERE token_hash = $1 AND expires_at > now() RETURNING email, password_hash",
+                &[&hash_token(raw)],
+            )
+            .await?
+        else {
+            return Ok(false);
+        };
+        let (email, hash): (String, String) = (row.get(0), row.get(1));
+        match self.add_account(&email, &hash, Verified::Yes, None).await {
+            // Taken since (a Google sign-in, say): the link is spent, the account already there.
+            Ok(_) | Err(AccountError::EmailAlreadyRegistered) => Ok(true),
+            Err(e) => Err(e),
+        }
     }
 
     /// Email and password sign-in.
@@ -689,6 +737,9 @@ impl Accounts {
     ///
     /// An unknown, used or expired link (400).
     pub async fn verify_email(&self, raw: &str) -> Result<(), AccountError> {
+        if self.finish_sign_up(raw).await? {
+            return Ok(());
+        }
         let (link_id, user) = self.redeem(raw, "verify").await?;
         let at = sys(now());
         let mut c = self.client().await?;

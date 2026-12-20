@@ -143,6 +143,49 @@ fn limits() -> &'static Limits {
     })
 }
 
+/// Uncached requests one address may compute in ten minutes. Generous: carriers put many phones behind one address.
+fn budget(lane: Lane) -> u32 {
+    static BUDGETS: OnceLock<(u32, u32)> = OnceLock::new();
+    let (shared, personal) = *BUDGETS.get_or_init(|| {
+        (
+            env_or("COMPUTE_BUDGET_SHARED", 1200_u32).max(1),
+            env_or("COMPUTE_BUDGET_PERSONAL", 200_u32).max(1),
+        )
+    });
+    match lane {
+        Lane::Shared => shared,
+        Lane::Personal => personal,
+    }
+}
+
+/// Counts one uncached request of the caller's address in `lane`: false once over the budget.
+fn within_budget(lane: Lane, headers: &axum::http::HeaderMap) -> bool {
+    let ip = crate::limit::address(headers, None);
+    crate::limit::allow(
+        &format!("compute:{}:{ip}", lane.name()),
+        budget(lane),
+        crate::limit::TEN_MINUTES,
+    )
+}
+
+/// 429 once an address has spent its compute budget.
+fn over_budget() -> Response {
+    let mut response = (
+        StatusCode::TOO_MANY_REQUESTS,
+        Body::from(r#"{"detail": "Too many requests"}"#),
+    )
+        .into_response();
+    let headers = response.headers_mut();
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/json"),
+    );
+    headers.insert(header::RETRY_AFTER, HeaderValue::from_static("60"));
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    headers.insert("cdn-cache-control", HeaderValue::from_static("no-store"));
+    response
+}
+
 /// `_busy`: Python's `json.dumps` body and headers.
 fn busy(lane: Lane) -> Response {
     let body = format!(
@@ -172,6 +215,15 @@ pub(crate) async fn load_shed(mut request: Request, next: Next) -> Response {
     let Some(lane) = lane else {
         return next.run(request).await;
     };
+    // Only uncached work gets here (the response cache is outside): each address has a budget of it, so one
+    // client cannot keep a lane full with unique parameters.
+    if !within_budget(lane, request.headers()) {
+        tracing::warn!(
+            lane = lane.name(),
+            "compute budget spent for an address, 429"
+        );
+        return over_budget();
+    }
     let semaphore = match lane {
         Lane::Shared => &limits.shared,
         Lane::Personal => &limits.personal,
@@ -196,6 +248,18 @@ pub(crate) async fn load_shed(mut request: Request, next: Next) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_address_has_a_compute_budget() {
+        let mut h = axum::http::HeaderMap::new();
+        h.insert("cf-connecting-ip", "192.0.2.77".parse().expect("header"));
+        let n = budget(Lane::Personal);
+        assert!((0..n).all(|_| within_budget(Lane::Personal, &h)));
+        assert!(!within_budget(Lane::Personal, &h), "over the budget");
+        assert!(within_budget(Lane::Shared, &h), "lanes count apart");
+        h.insert("cf-connecting-ip", "192.0.2.78".parse().expect("header"));
+        assert!(within_budget(Lane::Personal, &h), "addresses count apart");
+    }
 
     #[test]
     fn lanes_follow_python() {

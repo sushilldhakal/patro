@@ -158,6 +158,10 @@ pub async fn room_detail(
 // ── Request models (services/vastu/vastu_schemas.py) ───────────────────────────
 
 const FACINGS: &[&str] = &["north", "east", "south", "west"];
+/// Extra rooms: one per kind, so a long list is only ever junk.
+const EXTRAS: Kind = Kind::ListStrMax {
+    max_items: Some(32),
+};
 const DEFAULT_EXTRAS: &str = r#"["living","kitchen","dining","puja"]"#;
 
 const fn int(ge: i64, le: i64) -> Kind {
@@ -175,16 +179,10 @@ const fn field(name: &'static str, kind: Kind, default: Option<&'static str>) ->
     }
 }
 
-const POSITIVE: Bounds = Bounds {
-    gt: Some((0.0, "0")),
-    ge: None,
-    lt: None,
-    le: None,
-};
-
 const SITE: &[Field] = &[
-    field("plot_width", Kind::Float(POSITIVE), None),
-    field("plot_depth", Kind::Float(POSITIVE), None),
+    // Bounded as the sketch is: an unbounded plot made the house-plan search unbounded too.
+    field("plot_width", Kind::Float(SKETCH_BOUNDS), None),
+    field("plot_depth", Kind::Float(SKETCH_BOUNDS), None),
     field("unit", Kind::Lit(&["m", "ft"]), Some(r#""ft""#)),
     field("facing", Kind::Lit(FACINGS), Some(r#""east""#)),
     field(
@@ -207,7 +205,7 @@ const REQUIREMENT: &[Field] = &[
     field("toilets", int(1, 5), Some("1")),
     field("bathrooms", int(0, 5), Some("0")),
     field("combined_toilet_bath", int(0, 5), Some("0")),
-    field("extras", Kind::ListStr, Some(DEFAULT_EXTRAS)),
+    field("extras", EXTRAS, Some(DEFAULT_EXTRAS)),
     field(
         "mode",
         Kind::Lit(&["strict", "balanced", "flexible"]),
@@ -232,7 +230,7 @@ const SKETCH_PLAN: &[Field] = &[
     field("bathrooms", int(0, 5), Some("0")),
     field("combined", int(0, 5), Some("0")),
     field("master_bedroom", int(1, 5), Some("1")),
-    field("extras", Kind::ListStr, Some(DEFAULT_EXTRAS)),
+    field("extras", EXTRAS, Some(DEFAULT_EXTRAS)),
     field(
         "mode",
         Kind::Lit(&["strict", "flexible"]),

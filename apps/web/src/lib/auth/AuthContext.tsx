@@ -57,7 +57,9 @@ export function AuthProvider({ children, ssr = false }: { children: ReactNode; s
     fetchMe: apiMe,
     hasSession: () => Boolean(tokenStore.access || tokenStore.refresh),
     login: async (email, password) => tokenStore.set(await apiLogin(email, password)),
-    signup: async (email, password) => tokenStore.set(await apiSignup(email, password)),
+    signup: async (email, password) => {
+      await apiSignup(email, password);
+    },
     google: async (idToken) => tokenStore.set(await apiGoogle(idToken)),
     facebook: async (accessToken) => {
       clearFacebookAutoLoginSkip();

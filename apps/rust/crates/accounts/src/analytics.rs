@@ -45,18 +45,18 @@ async fn redis() -> Option<redis::aio::ConnectionManager> {
         .cloned()
 }
 
-/// `within_limit`: a fixed-window counter; open (true) without Redis.
+/// `within_limit`: a fixed-window counter. Without Redis (or when it fails) the count is kept in this process.
 pub async fn within_limit(name: &str, limit: i64, window: u64) -> bool {
-    let Some(mut conn) = redis().await else {
-        return true;
-    };
     let key = format!("{PREFIX}limit:{name}");
+    let Some(mut conn) = redis().await else {
+        return local_count(&key, window) <= limit;
+    };
     let Ok(count) = redis::cmd("INCR")
         .arg(&key)
         .query_async::<i64>(&mut conn)
         .await
     else {
-        return true;
+        return local_count(&key, window) <= limit;
     };
     if count == 1 {
         let _: Result<(), _> = redis::cmd("EXPIRE")
@@ -68,20 +68,54 @@ pub async fn within_limit(name: &str, limit: i64, window: u64) -> bool {
     count <= limit
 }
 
-/// `claim_once`: true for one caller per `ttl` window; true without Redis.
+/// `claim_once`: true for one caller per `ttl` window. Without Redis the claim is kept in this process.
 pub async fn claim_once(name: &str, ttl: u64) -> bool {
+    let key = format!("{PREFIX}once:{name}");
     let Some(mut conn) = redis().await else {
-        return true;
+        return local_count(&key, ttl) == 1;
     };
-    redis::cmd("SET")
-        .arg(format!("{PREFIX}once:{name}"))
+    match redis::cmd("SET")
+        .arg(&key)
         .arg("1")
         .arg("NX")
         .arg("EX")
         .arg(ttl)
         .query_async::<Option<String>>(&mut conn)
         .await
-        .map_or(true, |set| set.is_some())
+    {
+        Ok(set) => set.is_some(),
+        Err(_) => local_count(&key, ttl) == 1,
+    }
+}
+
+/// Counts kept in this process when Redis is missing or fails: limits hold through an outage instead of
+/// letting every install write and every feedback mail through. One server process answers, so this is the
+/// whole server's count; a restart resets it.
+static LOCAL: std::sync::LazyLock<std::sync::Mutex<HashMap<String, (std::time::Instant, i64)>>> =
+    std::sync::LazyLock::new(Default::default);
+
+/// Adds one to `key` in its `window` (seconds) and returns the count so far.
+fn local_count(key: &str, window: u64) -> i64 {
+    let now = std::time::Instant::now();
+    let window = std::time::Duration::from_secs(window);
+    let mut map = LOCAL
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if map.len() >= 100_000 {
+        // Windows are at most a day: lapsed entries go, and if that is not enough the table starts over.
+        map.retain(|_, (start, _)| {
+            now.duration_since(*start) < std::time::Duration::from_secs(86_400)
+        });
+        if map.len() >= 100_000 {
+            map.clear();
+        }
+    }
+    let (start, n) = map.entry(key.to_owned()).or_insert((now, 0));
+    if now.duration_since(*start) >= window {
+        (*start, *n) = (now, 0);
+    }
+    *n = n.saturating_add(1);
+    *n
 }
 
 /// `record_presence`: the install has the app on screen now.
@@ -877,7 +911,24 @@ pub fn py_round(x: f64) -> f64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{ScreenUse, screens_of};
+    use super::{ScreenUse, claim_once, screens_of, within_limit};
+
+    #[tokio::test]
+    async fn without_redis_limits_still_hold() {
+        // No PATRO_RS_REDIS_URL in tests: the in-process count answers.
+        assert!(std::env::var_os("PATRO_RS_REDIS_URL").is_none());
+        assert!(within_limit("test-fallback", 2, 60).await);
+        assert!(within_limit("test-fallback", 2, 60).await);
+        assert!(
+            !within_limit("test-fallback", 2, 60).await,
+            "the third is refused, not let through"
+        );
+        assert!(claim_once("test-fallback-claim", 60).await);
+        assert!(
+            !claim_once("test-fallback-claim", 60).await,
+            "claimed once per window"
+        );
+    }
 
     #[test]
     fn screens_keep_routes_and_drop_the_rest() {

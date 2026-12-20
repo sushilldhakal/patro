@@ -10,7 +10,7 @@
 use std::{
     collections::HashMap,
     sync::{Arc, Mutex},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use common::retry::Retry;
@@ -133,6 +133,40 @@ struct Inner {
     latest: RwLock<Arc<Live>>,
     names: RwLock<(i64, Arc<HashMap<String, String>>)>,
     db: Retry<Mutex<Connection>>,
+    misses: Misses,
+}
+
+/// Upstream reads that came back empty or failed, not asked again until their time is up: without it a date
+/// with no trades (or a scrip whose history will not load) went to merolagani on every request.
+#[derive(Debug, Default)]
+struct Misses(Mutex<HashMap<String, Instant>>);
+
+impl Misses {
+    /// The most remembered at once; past it the lapsed ones go first.
+    const MAX: usize = 10_000;
+
+    fn held(&self, key: &str) -> bool {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(key)
+            .is_some_and(|until| Instant::now() < *until)
+    }
+
+    fn hold(&self, key: String, for_: Duration) {
+        let now = Instant::now();
+        let mut map = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if map.len() >= Self::MAX {
+            map.retain(|_, until| *until > now);
+            if map.len() >= Self::MAX {
+                map.clear();
+            }
+        }
+        map.insert(key, now + for_);
+    }
 }
 
 impl Default for NepseService {
@@ -156,6 +190,7 @@ impl NepseService {
                 latest: RwLock::new(Arc::new(Live::default())),
                 names: RwLock::new((0, Arc::new(HashMap::new()))),
                 db: Retry::new(),
+                misses: Misses::default(),
             }),
         }
     }
@@ -267,9 +302,21 @@ impl NepseService {
         if !stored.is_empty() {
             return Ok(stored);
         }
-        let chart = self.chart(symbol, "1", start, end).await?;
+        let today = npt_date(Timestamp::now().as_second());
+        let key = format!("intraday:{symbol}:{date}");
+        // A day not yet traded has nothing upstream; a day just found empty is not asked again for a while.
+        if date > today || self.inner.misses.held(&key) {
+            return Ok(Vec::new());
+        }
+        let chart = match self.chart(symbol, "1", start, end).await {
+            Ok(chart) => chart,
+            Err(e) => {
+                self.inner.misses.hold(key, Duration::from_secs(60));
+                return Err(e);
+            }
+        };
         let mut volume = 0.0;
-        Ok(chart
+        let rows: Vec<[f64; 3]> = chart
             .t
             .iter()
             .zip(&chart.c)
@@ -279,7 +326,13 @@ impl NepseService {
                 volume += v;
                 [*t as f64, *c, volume]
             })
-            .collect())
+            .collect();
+        if rows.is_empty() {
+            // A past day with no trades stays so (a holiday); today may still open.
+            let wait = if date < today { 6 * 3600 } else { 120 };
+            self.inner.misses.hold(key, Duration::from_secs(wait));
+        }
+        Ok(rows)
     }
 
     /// Every stored day `[date, open, high, low, close, volume]`, oldest first; the first
@@ -349,7 +402,11 @@ impl NepseService {
         })
         .await
         .map_err(|e| e.to_string())??;
-        if !backfilled {
+        let key = format!("backfill:{symbol}");
+        if !backfilled && !self.inner.misses.held(&key) {
+            // One attempt per scrip at a time and at most one every ten minutes: requests arriving together, or
+            // after a failure, serve the recorded days instead of each reading the whole history again.
+            self.inner.misses.hold(key, Duration::from_secs(600));
             match self
                 .chart(symbol, "1D", BACKFILL_FROM, Timestamp::now().as_second())
                 .await
@@ -825,6 +882,30 @@ fn round2(x: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn misses_are_held_until_their_time_is_up() {
+        let m = Misses::default();
+        assert!(!m.held("intraday:NABIL:2026-12-01"));
+        m.hold(
+            "intraday:NABIL:2026-12-01".to_owned(),
+            Duration::from_millis(40),
+        );
+        assert!(
+            m.held("intraday:NABIL:2026-12-01"),
+            "an empty day is not asked again"
+        );
+        assert!(!m.held("intraday:NABIL:2026-12-02"), "other days are");
+        std::thread::sleep(Duration::from_millis(50));
+        assert!(
+            !m.held("intraday:NABIL:2026-12-01"),
+            "and asked again later"
+        );
+        for n in 0..=Misses::MAX {
+            m.hold(format!("k{n}"), Duration::from_secs(60));
+        }
+        assert!(m.0.lock().expect("lock").len() <= Misses::MAX, "bounded");
+    }
 
     const BODY: &str = r#"{"mt":"ok","overall":{"d":"2026/11/26 03:00:00","t":"5489584101.96","q":"14710298","tn":"49806","st":"2"},
       "turnover":{"date":"x","detail":[

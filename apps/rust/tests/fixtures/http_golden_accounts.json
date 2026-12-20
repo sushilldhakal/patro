@@ -210,13 +210,9 @@
    "json": {
     "email": "Alice.Test@Example.COM",
     "password": "password123"
-   },
-   "capture": {
-    "alice": "access_token",
-    "alice_refresh": "refresh_token"
    }
   },
-  "status": 201,
+  "status": 202,
   "headers": {
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
@@ -226,10 +222,7 @@
    "cdn-cache-control": "private, no-store"
   },
   "body": {
-   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NDQyMzY3MC01YWFmLTRiY2YtYWNjYy04NTU3MTUwMjExMWUiLCJlbWFpbCI6ImFsaWNlLnRlc3RAZXhhbXBsZS5jb20iLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk1Mjg4MzM5LCJleHAiOjE3OTUyOTAxMzl9.oa9JnkJ_TKqfP81s20O3_-QvSSgRMuBBWbnWBnLR37M",
-   "refresh_token": "pmvWVgGWqWI3gsgs_ykApspqWBGiqi8M4kb1ga-ftuk",
-   "token_type": "bearer",
-   "expires_in": 1800
+   "message": "Check your email to finish signing up"
   },
   "outbox": [
    {
@@ -241,13 +234,65 @@
  {
   "step": {
    "m": "POST",
+   "p": "/auth/verify-email",
+   "json": {
+    "token": "${outbox:verify}"
+   }
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-siddhanta": "surya_siddhanta",
+   "x-ayanamsha": "surya_siddhanta",
+   "server-timing": "app;dur=4.0",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
+  },
+  "body": {
+   "message": "Email verified"
+  },
+  "outbox": []
+ },
+ {
+  "step": {
+   "m": "POST",
+   "p": "/auth/login",
+   "json": {
+    "email": "Alice.Test@Example.COM",
+    "password": "password123"
+   },
+   "capture": {
+    "alice": "access_token",
+    "alice_refresh": "refresh_token"
+   }
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-siddhanta": "surya_siddhanta",
+   "x-ayanamsha": "surya_siddhanta",
+   "server-timing": "app;dur=237.9",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
+  },
+  "body": {
+   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NDQyMzY3MC01YWFmLTRiY2YtYWNjYy04NTU3MTUwMjExMWUiLCJlbWFpbCI6ImFsaWNlLnRlc3RAZXhhbXBsZS5jb20iLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk1Mjg4MzM5LCJleHAiOjE3OTUyOTAxMzl9.oa9JnkJ_TKqfP81s20O3_-QvSSgRMuBBWbnWBnLR37M",
+   "refresh_token": "mHtKwEk4dfCnZQc6z984jKUJvxuhzUcVFwN4GWmH1ck",
+   "token_type": "bearer",
+   "expires_in": 1800
+  },
+  "outbox": []
+ },
+ {
+  "step": {
+   "m": "POST",
    "p": "/auth/signup",
    "json": {
     "email": "alice.test@example.com",
     "password": "password123"
    }
   },
-  "status": 409,
+  "status": 202,
   "headers": {
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
@@ -257,9 +302,14 @@
    "cdn-cache-control": "private, no-store"
   },
   "body": {
-   "detail": "Email already registered"
+   "message": "Check your email to finish signing up"
   },
-  "outbox": []
+  "outbox": [
+   {
+    "kind": "reset",
+    "to": "alice.test@example.com"
+   }
+  ]
  },
  {
   "step": {
@@ -481,7 +531,7 @@
   "body": {
    "id": "54423670-5aaf-4bcf-accc-85571502111e",
    "email": "alice.test@example.com",
-   "is_verified": false,
+   "is_verified": true,
    "created_at": "2026-11-21T19:12:19.237188Z"
   },
   "outbox": []
@@ -504,14 +554,9 @@
    "cdn-cache-control": "private, no-store"
   },
   "body": {
-   "message": "Verification email sent"
+   "message": "Already verified"
   },
-  "outbox": [
-   {
-    "kind": "verify",
-    "to": "alice.test@example.com"
-   }
-  ]
+  "outbox": []
  },
  {
   "step": {
@@ -543,7 +588,7 @@
     "token": "${outbox:verify}"
    }
   },
-  "status": 200,
+  "status": 400,
   "headers": {
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
@@ -553,7 +598,7 @@
    "cdn-cache-control": "private, no-store"
   },
   "body": {
-   "message": "Email verified"
+   "detail": "Invalid or expired link"
   },
   "outbox": []
  },
@@ -587,7 +632,7 @@
     "refresh_token": "${alice_refresh}"
    }
   },
-  "status": 401,
+  "status": 200,
   "headers": {
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
@@ -597,7 +642,10 @@
    "cdn-cache-control": "private, no-store"
   },
   "body": {
-   "detail": "Invalid or expired refresh token"
+   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NDQyMzY3MC01YWFmLTRiY2YtYWNjYy04NTU3MTUwMjExMWUiLCJlbWFpbCI6ImFsaWNlLnRlc3RAZXhhbXBsZS5jb20iLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk1Mjg4MzQwLCJleHAiOjE3OTUyOTAxNDB9.wOqn2uirSf4gQzFpXMJpawHnw__W7CcKyQPIL8W6RA8",
+   "refresh_token": "AbDpwLpssu0xfdej9RMk_wlWjoenBgHcLRTqO__wTkw",
+   "token_type": "bearer",
+   "expires_in": 1800
   },
   "outbox": []
  },
@@ -1209,12 +1257,9 @@
    "json": {
     "email": "bob@example.org",
     "password": "bobpassword"
-   },
-   "capture": {
-    "bob": "access_token"
    }
   },
-  "status": 201,
+  "status": 202,
   "headers": {
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
@@ -1224,10 +1269,7 @@
    "cdn-cache-control": "private, no-store"
   },
   "body": {
-   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMjE3NWI0My1mZWU2LTQ2NzMtYjBjNi0xZWE5NDg1NjRjZDEiLCJlbWFpbCI6ImJvYkBleGFtcGxlLm9yZyIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTUyODgzNDEsImV4cCI6MTc5NTI5MDE0MX0.66FMY2p-5irfGN4WCdvyZJps0yI4X6Yj7XTPhb_Wt5w",
-   "refresh_token": "SoM_TfXibhspDtD766Ae_qQZhN2edqaxXVDtLVI__jI",
-   "token_type": "bearer",
-   "expires_in": 1800
+   "message": "Check your email to finish signing up"
   },
   "outbox": [
    {
@@ -1235,6 +1277,57 @@
     "to": "bob@example.org"
    }
   ]
+ },
+ {
+  "step": {
+   "m": "POST",
+   "p": "/auth/verify-email",
+   "json": {
+    "token": "${outbox:verify}"
+   }
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-siddhanta": "surya_siddhanta",
+   "x-ayanamsha": "surya_siddhanta",
+   "server-timing": "app;dur=4.0",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
+  },
+  "body": {
+   "message": "Email verified"
+  },
+  "outbox": []
+ },
+ {
+  "step": {
+   "m": "POST",
+   "p": "/auth/login",
+   "json": {
+    "email": "bob@example.org",
+    "password": "bobpassword"
+   },
+   "capture": {
+    "bob": "access_token"
+   }
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-siddhanta": "surya_siddhanta",
+   "x-ayanamsha": "surya_siddhanta",
+   "server-timing": "app;dur=237.9",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
+  },
+  "body": {
+   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NDQyMzY3MC01YWFmLTRiY2YtYWNjYy04NTU3MTUwMjExMWUiLCJlbWFpbCI6ImFsaWNlLnRlc3RAZXhhbXBsZS5jb20iLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk1Mjg4MzM5LCJleHAiOjE3OTUyOTAxMzl9.oa9JnkJ_TKqfP81s20O3_-QvSSgRMuBBWbnWBnLR37M",
+   "refresh_token": "GQeen7dvu2Dy7jNAGJpnpUzmmIXTEK6cT4GB2VOSj5Y",
+   "token_type": "bearer",
+   "expires_in": 1800
+  },
+  "outbox": []
  },
  {
   "step": {
@@ -2076,7 +2169,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.5"
+   "server-timing": "app;dur=2.5",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": [
@@ -2129,7 +2224,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=6.0"
+   "server-timing": "app;dur=6.0",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "push_token": "ExponentPushToken[abc123]",
@@ -2158,7 +2255,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=3.5"
+   "server-timing": "app;dur=3.5",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "push_token": "ExponentPushToken[abc123]",
@@ -2186,7 +2285,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=3.4"
+   "server-timing": "app;dur=3.4",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "push_token": "ExponentPushToken[abc123]",
@@ -2210,7 +2311,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.7"
+   "server-timing": "app;dur=2.7",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Device not found"
@@ -2230,7 +2333,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.4"
+   "server-timing": "app;dur=2.4",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": "",
   "outbox": []
@@ -2248,7 +2353,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.8"
+   "server-timing": "app;dur=2.8",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": [],
   "outbox": []
@@ -2271,7 +2378,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.3"
+   "server-timing": "app;dur=2.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": [
@@ -2335,7 +2444,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=1.9"
+   "server-timing": "app;dur=1.9",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "weekdays must be 0 (Sunday) to 6"
@@ -2369,7 +2480,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=4.8"
+   "server-timing": "app;dur=4.8",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "id": "17e44038-4be0-4d4d-a830-827871900759",
@@ -2404,7 +2517,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.8"
+   "server-timing": "app;dur=2.8",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Profile not found"
@@ -2430,7 +2545,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=4.1"
+   "server-timing": "app;dur=4.1",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "id": "17e44038-4be0-4d4d-a830-827871900759",
@@ -2461,7 +2578,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.3"
+   "server-timing": "app;dur=2.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Reminder not found"
@@ -2481,7 +2600,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.5"
+   "server-timing": "app;dur=2.5",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": [
    {
@@ -2510,7 +2631,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=3.3"
+   "server-timing": "app;dur=3.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": "",
   "outbox": []
@@ -2528,7 +2651,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.2"
+   "server-timing": "app;dur=2.2",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Reminder not found"
@@ -2549,7 +2674,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.3"
+   "server-timing": "app;dur=2.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": [
@@ -2592,7 +2719,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.0"
+   "server-timing": "app;dur=2.0",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Times must carry a timezone"
@@ -2617,7 +2746,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.3"
+   "server-timing": "app;dur=2.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "An event cannot end before it starts"
@@ -2642,7 +2773,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.3"
+   "server-timing": "app;dur=2.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Unknown repeat: hourly"
@@ -2667,7 +2800,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.5"
+   "server-timing": "app;dur=2.5",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Unknown kind: meeting"
@@ -2691,7 +2826,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.2"
+   "server-timing": "app;dur=2.2",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "A title is needed"
@@ -2719,7 +2856,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.1"
+   "server-timing": "app;dur=2.1",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Not an email address: not an email"
@@ -2749,7 +2888,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.5"
+   "server-timing": "app;dur=2.5",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": [
@@ -2804,7 +2945,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.3"
+   "server-timing": "app;dur=2.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": [
@@ -2842,7 +2985,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=3.0"
+   "server-timing": "app;dur=3.0",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Profile not found"
@@ -2887,7 +3032,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=5.8"
+   "server-timing": "app;dur=5.8",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "kind": "appointment",
@@ -2955,7 +3102,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=4.0"
+   "server-timing": "app;dur=4.0",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "kind": "task",
@@ -2997,7 +3146,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=3.1"
+   "server-timing": "app;dur=3.1",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "kind": "event",
@@ -3039,7 +3190,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=3.1"
+   "server-timing": "app;dur=3.1",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "kind": "event",
@@ -3078,7 +3231,9 @@
    "content-encoding": "gzip",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=3.0"
+   "server-timing": "app;dur=3.0",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": [
    {
@@ -3184,7 +3339,9 @@
    "content-encoding": "gzip",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.9"
+   "server-timing": "app;dur=2.9",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": [
    {
@@ -3268,7 +3425,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=1.7"
+   "server-timing": "app;dur=1.7",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": [
@@ -3311,7 +3470,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=5.3"
+   "server-timing": "app;dur=5.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "kind": "event",
@@ -3380,7 +3541,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.4"
+   "server-timing": "app;dur=2.4",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Event not found"
@@ -3404,7 +3567,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.5"
+   "server-timing": "app;dur=2.5",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Times must carry a timezone"
@@ -3427,7 +3592,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=4.3"
+   "server-timing": "app;dur=4.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "token": "hq9shDVUQppzelMXbvfOfH3aImaBTi9jmUjxgn9x370",
@@ -3450,7 +3617,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.8"
+   "server-timing": "app;dur=2.8",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "token": "hq9shDVUQppzelMXbvfOfH3aImaBTi9jmUjxgn9x370",
@@ -3475,7 +3644,8 @@
    "content-type": "text/calendar; charset=utf-8",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=3.3"
+   "server-timing": "app;dur=3.3",
+   "cdn-cache-control": "private, no-store"
   },
   "body": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Vedic Patro//Events//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:Vedic Patro\r\nREFRESH-INTERVAL;VALUE=DURATION:PT1H\r\nX-PUBLISHED-TTL:PT1H\r\nBEGIN:VEVENT\r\nUID:63769ad5-87f4-4446-b30c-076195fa92cc@vedicpatro.com\r\nDTSTAMP:20261121T191221Z\r\nSEQUENCE:1795288341\r\nDTSTART;VALUE=DATE:20261021\r\nDTEND;VALUE=DATE:20261023\r\nSUMMARY:Dashain\r\nPRIORITY:9\r\nSTATUS:CONFIRMED\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:9be95529-149b-43ce-a305-77236e64bca5@vedicpatro.com\r\nDTSTAMP:20261121T191221Z\r\nSEQUENCE:1795288341\r\nDTSTART:20261201T043000Z\r\nDTEND:20261201T043000Z\r\nSUMMARY:Bratabandha\r\nSTATUS:CONFIRMED\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
   "outbox": []
@@ -3493,7 +3663,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.8"
+   "server-timing": "app;dur=2.8",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "token": "hq9shDVUQppzelMXbvfOfH3aImaBTi9jmUjxgn9x370",
@@ -3518,7 +3690,8 @@
    "content-type": "text/calendar; charset=utf-8",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=3.7"
+   "server-timing": "app;dur=3.7",
+   "cdn-cache-control": "private, no-store"
   },
   "body": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Vedic Patro//Events//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:Vedic Patro\r\nREFRESH-INTERVAL;VALUE=DURATION:PT1H\r\nX-PUBLISHED-TTL:PT1H\r\nBEGIN:VEVENT\r\nUID:63769ad5-87f4-4446-b30c-076195fa92cc@vedicpatro.com\r\nDTSTAMP:20261121T191221Z\r\nSEQUENCE:1795288341\r\nDTSTART;VALUE=DATE:20261021\r\nDTEND;VALUE=DATE:20261023\r\nSUMMARY:Dashain\r\nPRIORITY:9\r\nSTATUS:CONFIRMED\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:9be95529-149b-43ce-a305-77236e64bca5@vedicpatro.com\r\nDTSTAMP:20261121T191221Z\r\nSEQUENCE:1795288341\r\nDTSTART:20261201T043000Z\r\nDTEND:20261201T043000Z\r\nSUMMARY:Bratabandha\r\nSTATUS:CONFIRMED\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
   "outbox": []
@@ -3536,7 +3709,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.3"
+   "server-timing": "app;dur=2.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "token": "hq9shDVUQppzelMXbvfOfH3aImaBTi9jmUjxgn9x370",
@@ -3562,7 +3737,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=4.3"
+   "server-timing": "app;dur=4.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "token": "frvfYoW23_A3RmzVzZRg3mws7Rcjll62IRky9drIbJo",
@@ -3582,7 +3759,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=1.7"
+   "server-timing": "app;dur=1.7",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Calendar not found"
@@ -3604,7 +3783,8 @@
    "content-type": "text/calendar; charset=utf-8",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.8"
+   "server-timing": "app;dur=2.8",
+   "cdn-cache-control": "private, no-store"
   },
   "body": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Vedic Patro//Events//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:Vedic Patro\r\nREFRESH-INTERVAL;VALUE=DURATION:PT1H\r\nX-PUBLISHED-TTL:PT1H\r\nBEGIN:VEVENT\r\nUID:63769ad5-87f4-4446-b30c-076195fa92cc@vedicpatro.com\r\nDTSTAMP:20261121T191221Z\r\nSEQUENCE:1795288341\r\nDTSTART;VALUE=DATE:20261021\r\nDTEND;VALUE=DATE:20261023\r\nSUMMARY:Dashain\r\nPRIORITY:9\r\nSTATUS:CONFIRMED\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:9be95529-149b-43ce-a305-77236e64bca5@vedicpatro.com\r\nDTSTAMP:20261121T191221Z\r\nSEQUENCE:1795288341\r\nDTSTART:20261201T043000Z\r\nDTEND:20261201T043000Z\r\nSUMMARY:Bratabandha\r\nSTATUS:CONFIRMED\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
   "outbox": []
@@ -3619,7 +3799,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=0.4"
+   "server-timing": "app;dur=0.4",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Not Found"
@@ -3639,7 +3821,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=3.0"
+   "server-timing": "app;dur=3.0",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": "",
   "outbox": [
@@ -3674,7 +3858,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.1"
+   "server-timing": "app;dur=2.1",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Event not found"
@@ -3695,7 +3881,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=1.4"
+   "server-timing": "app;dur=1.4",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": [
@@ -3741,7 +3929,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=1.1"
+   "server-timing": "app;dur=1.1",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": [
@@ -3775,7 +3965,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=1.0"
+   "server-timing": "app;dur=1.0",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": [
@@ -3817,7 +4009,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=5.3"
+   "server-timing": "app;dur=5.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "ok": true,
@@ -3841,7 +4035,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=5.3"
+   "server-timing": "app;dur=5.3",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "ok": true,
@@ -3867,7 +4063,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.7"
+   "server-timing": "app;dur=2.7",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "ok": true,
@@ -3889,7 +4087,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=1.2"
+   "server-timing": "app;dur=1.2",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "ok": true,
@@ -3910,7 +4110,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=0.7"
+   "server-timing": "app;dur=0.7",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": [
@@ -3936,11 +4138,12 @@
   },
   "status": 401,
   "headers": {
-   "cache-control": "no-store",
+   "cache-control": "private, no-store",
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=1.1"
+   "server-timing": "app;dur=1.1",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Not authenticated"
@@ -3957,11 +4160,12 @@
   },
   "status": 401,
   "headers": {
-   "cache-control": "no-store",
+   "cache-control": "private, no-store",
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=1.1"
+   "server-timing": "app;dur=1.1",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Not authenticated"
@@ -3978,11 +4182,12 @@
   },
   "status": 403,
   "headers": {
-   "cache-control": "no-store",
+   "cache-control": "private, no-store",
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.4"
+   "server-timing": "app;dur=2.4",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": "Not an admin"
@@ -4000,10 +4205,11 @@
   "status": 200,
   "headers": {
    "content-type": "application/json",
-   "cache-control": "no-store",
+   "cache-control": "private, no-store",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=8.4"
+   "server-timing": "app;dur=8.4",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "total_installations": 2,
@@ -4054,7 +4260,9 @@
    "content-type": "application/json",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=1.6"
+   "server-timing": "app;dur=1.6",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "detail": [
@@ -4085,10 +4293,11 @@
   "status": 200,
   "headers": {
    "content-type": "application/json",
-   "cache-control": "no-store",
+   "cache-control": "private, no-store",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.6"
+   "server-timing": "app;dur=2.6",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "days": [
@@ -4103,7 +4312,7 @@
      "date": "2026-11-21",
      "new_installations": 2,
      "active_installations": 2,
-     "app_updates": 1,
+     "app_updates": 0,
      "sessions": 1
     }
    ]
@@ -4121,10 +4330,11 @@
   "status": 200,
   "headers": {
    "content-type": "application/json",
-   "cache-control": "no-store",
+   "cache-control": "private, no-store",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=2.6"
+   "server-timing": "app;dur=2.6",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "platforms": [
@@ -4141,14 +4351,9 @@
    ],
    "app_versions": [
     {
-     "value": "1.2.4",
-     "installations": 1,
-     "active_30d": 1
-    },
-    {
      "value": "1.2.3",
-     "installations": 1,
-     "active_30d": 1
+     "installations": 2,
+     "active_30d": 2
     }
    ],
    "countries": [
@@ -4177,10 +4382,11 @@
   "status": 200,
   "headers": {
    "content-type": "application/json",
-   "cache-control": "no-store",
+   "cache-control": "private, no-store",
    "x-siddhanta": "surya_siddhanta",
    "x-ayanamsha": "surya_siddhanta",
-   "server-timing": "app;dur=1.1"
+   "server-timing": "app;dur=1.1",
+   "cdn-cache-control": "private, no-store"
   },
   "body": {
    "online_now": null,

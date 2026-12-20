@@ -94,6 +94,16 @@ CREATE INDEX IF NOT EXISTS ix_email_tokens_user_id ON email_tokens (user_id);
 CREATE UNIQUE INDEX IF NOT EXISTS ix_email_tokens_token_hash ON email_tokens (token_hash);
 CREATE INDEX IF NOT EXISTS ix_email_tokens_user_kind ON email_tokens (user_id, kind);
 
+-- A sign-up waiting for its email link: the account is made only when the link is opened, so signing up never
+-- says whether an address already has an account.
+CREATE TABLE IF NOT EXISTS pending_signups (
+    token_hash VARCHAR(64) NOT NULL PRIMARY KEY,
+    email VARCHAR(320) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_pending_signups_email ON pending_signups (email);
+
 CREATE TABLE IF NOT EXISTS profiles (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     user_id VARCHAR(36) NOT NULL REFERENCES users (id) ON DELETE CASCADE,
@@ -334,6 +344,16 @@ CREATE UNIQUE INDEX IF NOT EXISTS ix_family_invites_token_hash ON family_invites
 CREATE INDEX IF NOT EXISTS ix_family_invites_tree_id ON family_invites (tree_id);
 ALTER TABLE family_trees ADD COLUMN IF NOT EXISTS visibility VARCHAR(12) NOT NULL DEFAULT 'private';
 ALTER TABLE family_trees ADD COLUMN IF NOT EXISTS discoverable BOOLEAN NOT NULL DEFAULT FALSE;
+-- The public tree search matches anywhere in these words: a trigram index answers it without reading every tree.
+-- `||` (not concat_ws, which is not immutable) so it can be indexed; the columns are NOT NULL, so it is the same text.
+-- Where pg_trgm cannot be installed the search still works, unindexed.
+DO $$ BEGIN CREATE EXTENSION IF NOT EXISTS pg_trgm; EXCEPTION WHEN OTHERS THEN RAISE NOTICE 'pg_trgm unavailable'; END $$;
+DO $$ BEGIN
+    IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm') THEN
+        CREATE INDEX IF NOT EXISTS ix_family_trees_public_search ON family_trees
+            USING gin ((name || ' ' || thar || ' ' || gotra || ' ' || multhalo) gin_trgm_ops) WHERE visibility = 'public';
+    END IF;
+END $$;
 ALTER TABLE family_members ADD COLUMN IF NOT EXISTS notices BOOLEAN NOT NULL DEFAULT TRUE;
 -- Who made each link and which link each member came in by: taking a member out cancels both.
 ALTER TABLE family_invites ADD COLUMN IF NOT EXISTS created_by VARCHAR(36);

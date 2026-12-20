@@ -3609,15 +3609,15 @@
      "required": true
     },
     "responses": {
-     "201": {
+     "202": {
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/TokenPair"
+         "$ref": "#/components/schemas/MessageResponse"
         }
        }
       },
-      "description": "Successful Response"
+      "description": "Check your email to finish signing up: the same answer whether or not the address has an account"
      },
      "422": {
       "content": {

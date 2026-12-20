@@ -1,5 +1,7 @@
 //! Family uploads cannot overrun a tree's file count or byte quota, even when sent at once.
 
+#[path = "support/signed_up.rs"]
+mod signed_up;
 mod support;
 
 use accounts::family::{TreeDetails, evidence::NewMedia, media::Storage};
@@ -22,10 +24,7 @@ async fn uploads_sent_together_stay_within_the_limits() {
     };
     let dir = std::env::temp_dir().join(format!("patro-media-{}", std::process::id()));
     let acc = acc.with_family_storage(Storage::Folder(dir.clone()));
-    let (tokens, _) = acc
-        .sign_up("owner@example.com", "a long password")
-        .await
-        .expect("sign up");
+    let tokens = signed_up::signed_up(&acc, "owner@example.com", "a long password").await;
     let user = acc
         .current_user(&tokens.access_token)
         .await

@@ -136,7 +136,7 @@ fn times(b: &Map<String, Value>) -> Result<(PyDateTime, Option<PyDateTime>), Res
     Ok((starts, ends))
 }
 
-/// Saves carrying invitees mail each of them: at most 20 such saves an hour per account (up to 400 emails).
+/// Saves carrying invitees: at most 20 an hour per account. The mails themselves are capped in `send`.
 fn invite_budget(user_id: &str, b: &Map<String, Value>) -> Result<(), Response> {
     let mails = b
         .get("invitees")
@@ -148,9 +148,35 @@ fn invite_budget(user_id: &str, b: &Map<String, Value>) -> Result<(), Response> 
     Ok(())
 }
 
-fn send(acc: &Accounts, invites: Vec<Invite>) {
+/// Invite mails an account may send an hour, whatever the saves.
+const MAILS_PER_ACCOUNT: u32 = 60;
+/// Invite mails one address may receive an hour, from every account together.
+const MAILS_PER_RECIPIENT: u32 = 6;
+
+/// Counts one invite mail: false once the recipient or the sending account is over its hourly cap.
+fn mail_allowed(user_id: &str, to: &str) -> bool {
+    crate::limit::allow(
+        &format!("invite-to:{}", to.trim().to_lowercase()),
+        MAILS_PER_RECIPIENT,
+        crate::limit::HOUR,
+    ) && crate::limit::allow(
+        &format!("invite-mails:{user_id}"),
+        MAILS_PER_ACCOUNT,
+        crate::limit::HOUR,
+    )
+}
+
+/// Mails the invites the caps allow; the event is saved either way, the rest go unmailed.
+fn send(acc: &Accounts, user_id: &str, invites: Vec<Invite>) {
     let invites: Vec<Invite> = invites
         .into_iter()
+        .filter(|i| {
+            let ok = mail_allowed(user_id, &i.to);
+            if !ok {
+                tracing::warn!("invite mail over the hourly cap, not sent");
+            }
+            ok
+        })
         .filter(|i| {
             !acc.capture(json!({
                 "kind": "invite", "to": i.to, "title": i.title, "ics": i.ics,
@@ -240,7 +266,7 @@ pub async fn create_event(
             .create_event(&user.id, &b, starts, ends)
             .await
             .map_err(|e| error(&e))?;
-        send(acc, invites);
+        send(acc, &user.id, invites);
         Ok(json_status(
             StatusCode::CREATED,
             &event.out(),
@@ -271,7 +297,7 @@ pub async fn update_event(
             .update_event(&user.id, &id, &b, starts, ends)
             .await
             .map_err(|e| error(&e))?;
-        send(acc, invites);
+        send(acc, &user.id, invites);
         Ok(json_status(
             StatusCode::OK,
             &event.out(),
@@ -297,7 +323,7 @@ pub async fn delete_event(
             .delete_event(&user.id, &id)
             .await
             .map_err(|e| error(&e))?;
-        send(acc, invites);
+        send(acc, &user.id, invites);
         Ok(no_content(started))
     };
     run.await.unwrap_or_else(|r: Response| r)
@@ -384,4 +410,27 @@ pub async fn calendar_feed(
         ))
     };
     run.await.unwrap_or_else(|r: Response| r)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn invite_mails_are_capped_per_recipient_and_per_account() {
+        for _ in 0..MAILS_PER_RECIPIENT {
+            assert!(mail_allowed("cap-a", "Target@Example.com"));
+        }
+        assert!(
+            !mail_allowed("cap-b", "target@example.com"),
+            "another account, same address: capped"
+        );
+        let sent = (0..100)
+            .filter(|n| mail_allowed("cap-c", &format!("p{n}@example.com")))
+            .count();
+        assert_eq!(
+            sent, MAILS_PER_ACCOUNT as usize,
+            "one account, many addresses: capped"
+        );
+    }
 }

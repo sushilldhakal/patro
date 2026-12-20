@@ -1,6 +1,8 @@
 //! Sign-out ends the whole sign-in: no token of it can refresh again, so it cannot come back once
 //! its signed-out mark is pruned.
 
+#[path = "support/signed_up.rs"]
+mod signed_up;
 mod support;
 
 #[tokio::test]
@@ -8,10 +10,7 @@ async fn sign_out_ends_every_token_of_the_sign_in() {
     let Some(acc) = support::scratch().await else {
         return;
     };
-    let (first, _) = acc
-        .sign_up("someone@example.com", "a long password")
-        .await
-        .expect("sign up");
+    let first = signed_up::signed_up(&acc, "someone@example.com", "a long password").await;
     let second = acc
         .refresh_session(&first.refresh_token)
         .await

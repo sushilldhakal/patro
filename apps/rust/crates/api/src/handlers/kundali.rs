@@ -338,7 +338,7 @@ pub(crate) async fn bhava_reference(
     }
     match patro::reference::bhava_reference(&state.config.data_dir) {
         Ok(payload) => crate::respond::json_compact(
-            &payload,
+            payload.as_ref(),
             &q,
             &headers,
             Some(crate::respond::DEFAULT),

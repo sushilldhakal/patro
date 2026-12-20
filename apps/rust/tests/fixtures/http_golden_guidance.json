@@ -8,12 +8,9 @@
     "json": {
      "email": "carol@example.com",
      "password": "carolpassword"
-    },
-    "capture": {
-     "carol": "access_token"
     }
    },
-   "status": 201,
+   "status": 202,
    "headers": {
     "content-type": "application/json",
     "x-siddhanta": "surya_siddhanta",
@@ -23,10 +20,7 @@
     "cdn-cache-control": "private, no-store"
    },
    "body": {
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3YzM2ODkxMS1iY2M2LTQ3ODktYjEyNS0yNmY0MGRlYjc4ZjQiLCJlbWFpbCI6ImNhcm9sQGV4YW1wbGUuY29tIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NTI4OTA2MywiZXhwIjoxNzk1MjkwODYzfQ.MbaEUGb3tNfKbQT2VWMJHaV5CBQMbVt0X7MG9e6RHeI",
-    "refresh_token": "cnSEAf82HMVeVasUpFQ9ag8ecN554n5bit0QLIO8jTI",
-    "token_type": "bearer",
-    "expires_in": 1800
+    "message": "Check your email to finish signing up"
    },
    "outbox": [
     {
@@ -38,16 +32,64 @@
   {
    "step": {
     "m": "POST",
+    "p": "/auth/verify-email",
+    "json": {
+     "token": "${outbox:verify}"
+    }
+   },
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-siddhanta": "surya_siddhanta",
+    "x-ayanamsha": "surya_siddhanta",
+    "server-timing": "app;dur=4.0",
+    "cache-control": "private, no-store",
+    "cdn-cache-control": "private, no-store"
+   },
+   "body": {
+    "message": "Email verified"
+   },
+   "outbox": []
+  },
+  {
+   "step": {
+    "m": "POST",
+    "p": "/auth/login",
+    "json": {
+     "email": "carol@example.com",
+     "password": "carolpassword"
+    },
+    "capture": {
+     "carol": "access_token"
+    }
+   },
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-siddhanta": "surya_siddhanta",
+    "x-ayanamsha": "surya_siddhanta",
+    "server-timing": "app;dur=237.9",
+    "cache-control": "private, no-store",
+    "cdn-cache-control": "private, no-store"
+   },
+   "body": {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NDQyMzY3MC01YWFmLTRiY2YtYWNjYy04NTU3MTUwMjExMWUiLCJlbWFpbCI6ImFsaWNlLnRlc3RAZXhhbXBsZS5jb20iLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk1Mjg4MzM5LCJleHAiOjE3OTUyOTAxMzl9.oa9JnkJ_TKqfP81s20O3_-QvSSgRMuBBWbnWBnLR37M",
+    "refresh_token": "U2KK4ivUkXd7SspQ6mOTZU2IhXNYXMFiEHPpJCCU_Cw",
+    "token_type": "bearer",
+    "expires_in": 1800
+   },
+   "outbox": []
+  },
+  {
+   "step": {
+    "m": "POST",
     "p": "/auth/signup",
     "json": {
      "email": "dave@example.com",
      "password": "davepassword"
-    },
-    "capture": {
-     "dave": "access_token"
     }
    },
-   "status": 201,
+   "status": 202,
    "headers": {
     "content-type": "application/json",
     "x-siddhanta": "surya_siddhanta",
@@ -57,10 +99,7 @@
     "cdn-cache-control": "private, no-store"
    },
    "body": {
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiZTQxMDFlNS1iMjdlLTQ2NzAtYjYzNy01MTMzZWFlYjhjNDQiLCJlbWFpbCI6ImRhdmVAZXhhbXBsZS5jb20iLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk1Mjg5MDYzLCJleHAiOjE3OTUyOTA4NjN9.dyMjMj07tWEGknxwD57RmYhxfEyjUa1H6gfWKUf4Uio",
-    "refresh_token": "CUsUYpaM2yFKDEOpXYEcDcL-K64OUCazAdSXMr22QJk",
-    "token_type": "bearer",
-    "expires_in": 1800
+    "message": "Check your email to finish signing up"
    },
    "outbox": [
     {
@@ -68,6 +107,57 @@
      "to": "dave@example.com"
     }
    ]
+  },
+  {
+   "step": {
+    "m": "POST",
+    "p": "/auth/verify-email",
+    "json": {
+     "token": "${outbox:verify}"
+    }
+   },
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-siddhanta": "surya_siddhanta",
+    "x-ayanamsha": "surya_siddhanta",
+    "server-timing": "app;dur=4.0",
+    "cache-control": "private, no-store",
+    "cdn-cache-control": "private, no-store"
+   },
+   "body": {
+    "message": "Email verified"
+   },
+   "outbox": []
+  },
+  {
+   "step": {
+    "m": "POST",
+    "p": "/auth/login",
+    "json": {
+     "email": "dave@example.com",
+     "password": "davepassword"
+    },
+    "capture": {
+     "dave": "access_token"
+    }
+   },
+   "status": 200,
+   "headers": {
+    "content-type": "application/json",
+    "x-siddhanta": "surya_siddhanta",
+    "x-ayanamsha": "surya_siddhanta",
+    "server-timing": "app;dur=237.9",
+    "cache-control": "private, no-store",
+    "cdn-cache-control": "private, no-store"
+   },
+   "body": {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NDQyMzY3MC01YWFmLTRiY2YtYWNjYy04NTU3MTUwMjExMWUiLCJlbWFpbCI6ImFsaWNlLnRlc3RAZXhhbXBsZS5jb20iLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk1Mjg4MzM5LCJleHAiOjE3OTUyOTAxMzl9.oa9JnkJ_TKqfP81s20O3_-QvSSgRMuBBWbnWBnLR37M",
+    "refresh_token": "SYUbHNuCOyFVIEvsJrUKkUDOIYd_J7mNogKOERzXdT4",
+    "token_type": "bearer",
+    "expires_in": 1800
+   },
+   "outbox": []
   },
   {
    "step": {

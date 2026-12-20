@@ -125,7 +125,7 @@ impl Accounts {
         let c = self.client().await?;
         Ok(c.query(
             "SELECT t.id, t.name, t.thar, t.gotra, t.multhalo, (SELECT count(*) FROM family_people p WHERE p.tree_id = t.id)
-             FROM family_trees t WHERE t.visibility = 'public' AND concat_ws(' ', t.name, t.thar, t.gotra, t.multhalo) ILIKE $1
+             FROM family_trees t WHERE t.visibility = 'public' AND (t.name || ' ' || t.thar || ' ' || t.gotra || ' ' || t.multhalo) ILIKE $1
              ORDER BY 6 DESC, t.name LIMIT $2",
             &[&like, &LISTED],
         )

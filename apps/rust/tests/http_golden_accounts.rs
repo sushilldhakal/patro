@@ -458,8 +458,19 @@ async fn account_divergences() {
         json!({"email": "long@example.com", "password": long}),
     )
     .await;
-    assert_eq!(status, 201, "#16: a 72-byte password signs up");
-    let (status, _) = send(
+    assert_eq!(status, 202, "#16: a 72-byte password signs up");
+    assert_eq!(tokens["message"], "Check your email to finish signing up");
+    let link = outbox
+        .lock()
+        .expect("outbox")
+        .iter()
+        .rev()
+        .find(|m| m["kind"] == "verify")
+        .and_then(|m| m["token"].as_str().map(str::to_owned))
+        .expect("a sign-up link");
+    let (status, _) = send("POST", "/auth/verify-email", None, json!({ "token": link })).await;
+    assert_eq!(status, 200, "the link makes the account");
+    let (status, tokens) = send(
         "POST",
         "/auth/login",
         None,

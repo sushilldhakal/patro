@@ -202,6 +202,20 @@ fn parse_i32(q: &Query, key: &str) -> Result<Option<i32>, Response> {
         .transpose()
 }
 
+/// Rule names to leave out: a few dozen exist, so more (or longer) is only ever junk to match against.
+const MAX_EXCLUDE: usize = 64;
+const MAX_EXCLUDE_LEN: usize = 64;
+
+fn exclude_fits(rules: &BTreeSet<String>) -> Result<(), Response> {
+    if rules.len() > MAX_EXCLUDE || rules.iter().any(|r| r.len() > MAX_EXCLUDE_LEN) {
+        return Err(detail_response(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "exclude takes at most 64 rule names of at most 64 characters",
+        ));
+    }
+    Ok(())
+}
+
 fn validate_bs_year(bs_year: i32) -> Result<(), Response> {
     if bs_year == 0 || !(-3_891_138..=17053).contains(&bs_year) {
         return Err(detail_response(
@@ -337,6 +351,9 @@ pub(crate) async fn detail(
             .map(ToOwned::to_owned)
             .collect()
     });
+    if let Err(err) = exclude_fits(&exclude_rules) {
+        return err;
+    }
     let nakshatra_mode = q.get("nakshatra_mode").map(String::as_str);
     let custom = !exclude_rules.is_empty()
         || nakshatra_mode
@@ -426,5 +443,20 @@ pub(crate) async fn personalize(
             RouteVary::AcceptEncoding,
         ),
         Err(err) => map_error(err),
+    }
+}
+
+#[cfg(test)]
+mod exclude_tests {
+    use super::*;
+
+    #[test]
+    fn exclude_is_bounded() {
+        let few: BTreeSet<String> = ["a".to_owned(), "b".to_owned()].into();
+        assert!(exclude_fits(&few).is_ok());
+        let many: BTreeSet<String> = (0..65).map(|n| format!("r{n}")).collect();
+        assert!(exclude_fits(&many).is_err());
+        let long: BTreeSet<String> = ["x".repeat(65)].into();
+        assert!(exclude_fits(&long).is_err());
     }
 }

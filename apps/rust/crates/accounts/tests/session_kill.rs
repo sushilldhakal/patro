@@ -4,6 +4,8 @@
 //! Needs a scratch Postgres: `PATRO_RS_TEST_DATABASE_URL` naming a database whose name ends in
 //! `_test` (it is wiped). Without it the test says so and passes.
 
+#[path = "support/signed_up.rs"]
+mod signed_up;
 mod support;
 
 use accounts::events::FeedToken;
@@ -20,10 +22,7 @@ fn now() -> i64 {
 #[tokio::test]
 async fn session_kill() {
     let Some(acc) = scratch().await else { return };
-    let (first, _) = acc
-        .sign_up("kill@example.com", "password-1")
-        .await
-        .expect("sign up");
+    let first = signed_up::signed_up(&acc, "kill@example.com", "password-1").await;
 
     // Two refreshes racing on one token: the loser is refused, or (the lost-reply grace) it gets the
     // session and the winner's successor is retired. Either way one sign-in chain stays alive.

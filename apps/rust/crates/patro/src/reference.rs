@@ -2,7 +2,10 @@
 //! (`services/jyotish/yoga_reference_db.py`) and the bhava reference blob
 //! (`engine/jyotish/bhava_reference.py`), both read from the data directory.
 
-use std::path::Path;
+use std::{
+    path::{Path, PathBuf},
+    sync::{Arc, Mutex, PoisonError},
+};
 
 use rusqlite::{Connection, params};
 use serde_json::{Value, json};
@@ -24,10 +27,21 @@ pub enum ReferenceError {
 /// # Errors
 ///
 /// [`ReferenceError`] when the file is missing or unreadable.
-pub fn bhava_reference(data_dir: &Path) -> Result<Value, ReferenceError> {
+pub fn bhava_reference(data_dir: &Path) -> Result<Arc<Value>, ReferenceError> {
+    // Read and parsed once (about 1 MB), not on every request; a failed load is tried again next time.
+    static LOADED: Mutex<Option<(PathBuf, Arc<Value>)>> = Mutex::new(None);
+    let mut loaded = LOADED.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some((dir, value)) = loaded.as_ref()
+        && dir == data_dir
+    {
+        return Ok(Arc::clone(value));
+    }
     let path = data_dir.join("bhava_reference.json");
     let text = std::fs::read_to_string(&path).map_err(|e| ReferenceError::Load(e.to_string()))?;
-    serde_json::from_str(&text).map_err(|e| ReferenceError::Load(e.to_string()))
+    let value: Arc<Value> =
+        Arc::new(serde_json::from_str(&text).map_err(|e| ReferenceError::Load(e.to_string()))?);
+    *loaded = Some((data_dir.to_path_buf(), Arc::clone(&value)));
+    Ok(value)
 }
 
 /// Which combinations to list.
@@ -104,7 +118,15 @@ pub fn yoga_reference(
     data_dir: &Path,
     query: YogaQuery<'_>,
 ) -> Result<Option<Vec<Value>>, ReferenceError> {
-    let conn = seed(data_dir)?;
+    // Seeded once (300 rows), not on every request; a failed seed is tried again next time.
+    static SEEDED: Mutex<Option<(PathBuf, Connection)>> = Mutex::new(None);
+    let mut seeded = SEEDED.lock().unwrap_or_else(PoisonError::into_inner);
+    if seeded.as_ref().is_none_or(|(dir, _)| dir != data_dir) {
+        *seeded = Some((data_dir.to_path_buf(), seed(data_dir)?));
+    }
+    let Some((_, conn)) = seeded.as_ref() else {
+        return Err(ReferenceError::Load("not seeded".to_owned()));
+    };
     let load = |e: rusqlite::Error| ReferenceError::Load(e.to_string());
     let (sql, args): (&str, Vec<String>) = match query {
         YogaQuery::All => (
@@ -147,4 +169,30 @@ pub fn yoga_reference(
         return Ok(None);
     }
     Ok(Some(rows))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn references_load_once() {
+        let dir = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../api/data"));
+        if !dir.join("bhava_reference.json").is_file() {
+            return;
+        }
+        let a = bhava_reference(dir).expect("bhava");
+        let b = bhava_reference(dir).expect("bhava again");
+        assert!(
+            Arc::ptr_eq(&a, &b),
+            "the second request reuses the parsed file"
+        );
+        let all = yoga_reference(dir, YogaQuery::All)
+            .expect("yoga")
+            .expect("rows");
+        let again = yoga_reference(dir, YogaQuery::Search("raja"))
+            .expect("yoga")
+            .expect("rows");
+        assert!(!all.is_empty() && again.len() <= all.len());
+    }
 }

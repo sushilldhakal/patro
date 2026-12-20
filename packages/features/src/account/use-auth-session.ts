@@ -136,10 +136,8 @@ export function useAuthSession<TUser extends { id: string }>(platform: AuthSessi
     (email: string, password: string) => signInWith(() => platformRef.current.login(email, password)),
     [signInWith],
   );
-  const signup = useCallback(
-    (email: string, password: string) => signInWith(() => platformRef.current.signup(email, password)),
-    [signInWith],
-  );
+  // Signing up only mails a link: the person signs in once the link has made the account.
+  const signup = useCallback((email: string, password: string) => platformRef.current.signup(email, password), []);
   const loginWithGoogle = useCallback(
     (idToken: string) => signInWith(() => platformRef.current.google(idToken)),
     [signInWith],

@@ -2381,8 +2381,8 @@ export const strings = {
   "auth.password_min": { ne: "पासवर्ड कम्तीमा ८ अक्षर हुनुपर्छ", en: "Password must be at least 8 characters" },
   "auth.password_max": { ne: "पासवर्ड धेरै लामो भयो (अङ्ग्रेजी अक्षरमा ७२ सम्म)", en: "Password is too long (up to 72 English letters)" },
   "auth.signup_notice": {
-    ne: "खाता बनियो! इमेल प्रमाणीकरणको लागि इनबक्स हेर्नुहोस्।",
-    en: "Account created! Check your email to verify your address.",
+    ne: "इमेल हेर्नुहोस्: त्यहाँको लिङ्क खोलेपछि खाता बन्छ, अनि साइन इन गर्नुहोस्।",
+    en: "Check your email: open the link there to finish your account, then sign in.",
   },
   "auth.forgot_notice": {
     ne: "यदि त्यो इमेल छ भने, रिसेट लिङ्क पठाइएको छ",
@@ -2435,7 +2435,7 @@ export const strings = {
   },
   "auth.verify_failed": { ne: "प्रमाणीकरण असफल भयो।", en: "Verification failed." },
   "auth.verify_ok_title": { ne: "इमेल प्रमाणित भयो", en: "Email verified" },
-  "auth.verify_ok_body": { ne: "तपाईंको खाता अब पूर्ण सक्रिय छ।", en: "Your account is now fully active." },
+  "auth.verify_ok_body": { ne: "तपाईंको खाता तयार छ। इमेल र पासवर्डले साइन इन गर्नुहोस्।", en: "Your account is ready. Sign in with your email and password." },
   "auth.verify_fail_title": { ne: "प्रमाणीकरण असफल", en: "Verification failed" },
   "auth.go_to_account": { ne: "मेरो खातामा जानुहोस्", en: "Go to my account" },
   "auth.back_to_account": { ne: "खातामा फर्कनुहोस्", en: "Back to account" },

@@ -298,7 +298,10 @@ enum Mail {
     Reset,
 }
 
-/// `POST /auth/signup`.
+/// What every sign-up answers: the account is made when the emailed link is opened.
+pub(crate) const SIGNUP_SENT: &str = "Check your email to finish signing up";
+
+/// `POST /auth/signup`: the same 202 whether or not the email already has an account.
 pub async fn signup(
     State(state): State<AppState>,
     AxumQuery(q): Q,
@@ -317,14 +320,19 @@ pub async fn signup(
             Some((&text(&b, "email"), 5)),
             TEN_MINUTES,
         )?;
-        let (tokens, link) = acc
+        // The same answer whether or not the address has an account: the mail says which.
+        match acc
             .sign_up(&text(&b, "email"), &text(&b, "password"))
             .await
-            .map_err(|e| error(&e))?;
-        mail(acc, link, Mail::Verify);
+            .map_err(|e| error(&e))?
+        {
+            accounts::accounts::SignUpMail::Verify(link) => mail(acc, link, Mail::Verify),
+            accounts::accounts::SignUpMail::Reset(link) => mail(acc, link, Mail::Reset),
+            accounts::accounts::SignUpMail::Nothing => {}
+        }
         Ok(json_status(
-            StatusCode::CREATED,
-            &tokens.out(),
+            StatusCode::ACCEPTED,
+            &message(SIGNUP_SENT),
             &q,
             &headers,
             started,

@@ -21,9 +21,6 @@ export type AuthDialogActions = {
   loginWithApple?: (identityToken: string, email?: string | null) => Promise<unknown>;
 };
 
-/** How long the "check your inbox" notice stays up after signing up. */
-const SIGNUP_CLOSE_DELAY_MS = 1200;
-
 export function useAuthDialog({
   open,
   onOpenChange,
@@ -96,9 +93,11 @@ export function useAuthDialog({
         close();
       } else if (mode === "signup") {
         await auth.signup(email.trim(), password);
+        // No session yet: the emailed link makes the account. Stay open on sign-in with the notice showing.
+        setMode("login");
+        setPassword("");
+        setConfirm("");
         setNotice(t("auth.signup_notice"));
-        // Close shortly after so the notice is seen.
-        setTimeout(close, SIGNUP_CLOSE_DELAY_MS);
       } else {
         await apiForgotPassword(email.trim());
         setNotice(t("auth.forgot_notice"));

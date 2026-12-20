@@ -17,8 +17,6 @@ pub(crate) enum Kind {
     OptStr,
     /// `Literal[...]`.
     Lit(&'static [&'static str]),
-    /// `list[str]`.
-    ListStr,
     /// `dict[str, Literal[...]]`.
     DictLit(&'static [&'static str]),
     /// A nested model.
@@ -675,6 +673,9 @@ fn validate_email(v: &Value, loc: &[Value], errors: &mut Vec<Value>) -> Option<V
     }
 }
 
+/// The most keys a `DictLit` field takes.
+const MAX_DICT_ITEMS: usize = 32;
+
 fn too_long(
     v: &Value,
     items: usize,
@@ -826,25 +827,6 @@ pub(crate) fn validate(
         }
         Kind::OptStr => string_type(v, loc, errors),
         Kind::Lit(options) => validate_lit(v, options, loc, errors),
-        Kind::ListStr => {
-            let Value::Array(items) = v else {
-                errors.push(error(
-                    "list_type",
-                    loc,
-                    "Input should be a valid list",
-                    v,
-                    None,
-                ));
-                return None;
-            };
-            let before = errors.len();
-            let out: Vec<Value> = items
-                .iter()
-                .enumerate()
-                .filter_map(|(i, item)| string_type(item, &with(loc, json!(i)), errors))
-                .collect();
-            (errors.len() == before).then_some(Value::Array(out))
-        }
         Kind::DictLit(options) => {
             let Value::Object(map) = v else {
                 errors.push(error(
@@ -856,6 +838,20 @@ pub(crate) fn validate(
                 ));
                 return None;
             };
+            // A choice per known name: more keys than this is only ever junk to loop over.
+            if map.len() > MAX_DICT_ITEMS {
+                errors.push(error(
+                    "too_long",
+                    loc,
+                    &format!(
+                        "Dictionary should have at most {MAX_DICT_ITEMS} items after validation, not {}",
+                        map.len()
+                    ),
+                    v,
+                    Some(json!({"field_type": "Dictionary", "max_length": MAX_DICT_ITEMS, "actual_length": map.len()})),
+                ));
+                return None;
+            }
             let before = errors.len();
             let mut out = Map::new();
             for (k, item) in map {
