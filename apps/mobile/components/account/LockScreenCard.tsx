@@ -197,9 +197,9 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
 function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" }) {
   const { lang } = useLocale();
   const colors = useThemeColors();
-  useCardBuilt();
+  const build = useCardBuilt();
   const now = useMinute();
-  const card = previewCard(look);
+  const card = previewCard(look, build);
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const clock = isoToZoned(new Date(now).toISOString(), zone).time;
   const digits = (s: string) => formatDigits(s, lang === "en" ? "en" : "ne");
@@ -223,9 +223,14 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
     );
   };
   const picks = [...(card?.islandLeft ?? []), ...(card?.islandRight ?? [])];
-  const solo = picks.length === 1 && picks[0]!.text ? picks[0] : undefined;
+  // One pick in words, split across the camera as the card does: the date as its month and its day, a symbol and its
+  // value, or the name and the value (a rashi, a bare clock).
+  const solo = picks.length === 1 && (picks[0]!.text || picks[0]!.from) ? picks[0] : undefined;
+  const cut = solo?.k === "date" && solo.text ? solo.text.lastIndexOf(" ") : -1;
   const lead = solo ? (
-    solo.sym ? (
+    cut > 0 ? (
+      one({ k: "date", text: solo.text!.slice(0, cut) })
+    ) : solo.sym ? (
       one({ k: solo.k, sym: solo.sym })
     ) : (
       <SystemText style={[IOS.islandText, { color: PHONE.soft }]} numberOfLines={1}>
@@ -240,7 +245,7 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
   ) : (
     one(picks[0])
   );
-  const trail = solo ? one({ k: solo.k, text: solo.text }) : one(picks[picks.length === 3 ? 2 : 1]);
+  const trail = solo ? one(cut > 0 ? { k: "date", text: solo.text!.slice(cut + 1) } : { k: solo.k, text: solo.text, from: solo.from }) : one(picks[picks.length === 3 ? 2 : 1]);
   const shift = useSharedValue<number>(SHIFT[mode]);
   useEffect(() => {
     shift.value = withTiming(SHIFT[mode], { duration: 420 });
@@ -358,7 +363,7 @@ export function LockScreenCardSettings() {
   const { t, lang } = useLocale();
   // Opened before the app's first widget refresh (a deep link at launch, or Expo Go): build the card now for the preview.
   useEffect(() => {
-    if (!previewCard("night")) void refreshWidgets(lang === "en" ? "en" : "ne", { preview: true }).catch(() => {});
+    if (!previewCard("night", 0)) void refreshWidgets(lang === "en" ? "en" : "ne", { preview: true }).catch(() => {});
   }, [lang]);
   const { style, pick, problem } = useWidgetStylePick();
   const [look, setLook] = useState<CardLook>(style.card === "off" ? "night" : style.card);

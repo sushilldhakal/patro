@@ -176,7 +176,10 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
     ) : null;
     return <HStack spacing={4}>{edge === "leading" ? [...pics, text] : [text, ...pics]}</HStack>;
   };
-  const solo = picks.length === 1 && picks[0]!.text ? picks[0] : undefined;
+  // One pick in words, split across the camera: the date as its month and its day (it names itself), a symbol and
+  // its value, or the name and the value where the value alone is unclear (a rashi, a bare clock).
+  const solo = picks.length === 1 && (picks[0]!.text || picks[0]!.from) ? picks[0] : undefined;
+  const cut = solo?.k === "date" && solo.text ? solo.text.lastIndexOf(" ") : -1;
   const split = picks.length === 3 ? 2 : 1;
   // Held: each pick but the date (already beside the camera) over its name, in equal columns.
   const row = picks.filter((b) => b.k !== "date");
@@ -189,8 +192,20 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
 
   return {
     banner,
-    compactLeading: solo ? (solo.sym ? side([{ k: solo.k, sym: solo.sym }], "leading") : <T s={solo.label ?? ""} size={12} weight="medium" color={soft} />) : side(picks.slice(0, split), "leading"),
-    compactTrailing: solo ? side([{ k: solo.k, text: solo.text }], "trailing") : side(picks.slice(split), "trailing"),
+    compactLeading: !solo ? (
+      side(picks.slice(0, split), "leading")
+    ) : cut > 0 ? (
+      word({ k: "date", text: solo.text!.slice(0, cut) }, 14)
+    ) : solo.sym ? (
+      side([{ k: solo.k, sym: solo.sym }], "leading")
+    ) : (
+      <T s={solo.label ?? ""} size={12} weight="medium" color={soft} />
+    ),
+    compactTrailing: !solo
+      ? side(picks.slice(split), "trailing")
+      : cut > 0
+        ? word({ k: "date", text: solo.text!.slice(cut + 1) }, 14)
+        : side([{ k: solo.k, text: solo.text, from: solo.from, wide: solo.wide }], "trailing"),
     minimal: picks[0]?.sym && !picks[0].from ? symbol(picks[0], 15) : picks[0] ? word(picks[0], 11) : symbol({ k: "moon", sym: picture }, 16),
     expandedLeading: (
       <VStack alignment="leading" spacing={0} modifiers={[padding({ leading: 8, top: 4 })]}>
