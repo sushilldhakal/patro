@@ -83,3 +83,15 @@ else
   sudo journalctl -u "${SERVICE}" -n 30 --no-pager >&2 || true
   exit 1
 fi
+
+# nginx keeps public responses keyed by URL; a bump of the Redis epoch, cv or festival engine
+# means its copies are pre-fix, so empty it whenever those constants change.
+NGINX_CACHE=/var/cache/nginx/patro
+SRC="${REPO_DIR}/apps/rust/crates"
+stamp="$(grep -h -E 'const (EPOCH|CACHE_PAYLOAD_VERSION|ENGINE_VERSION)\b' \
+  "${SRC}/api/src/middleware/response_cache.rs" "${SRC}/patro/src/catalog.rs" "${SRC}/patro/src/festivals.rs" | sha256sum | cut -c1-16)"
+if [[ -d "${NGINX_CACHE}" && "$(cat "${RUST_HOME}/nginx-cache.stamp" 2>/dev/null)" != "${stamp}" ]]; then
+  echo "==> Cache keys changed: emptying the nginx cache"
+  sudo find "${NGINX_CACHE}" -mindepth 1 -delete
+  echo "${stamp}" > "${RUST_HOME}/nginx-cache.stamp"
+fi
