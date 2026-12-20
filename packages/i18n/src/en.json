@@ -710,7 +710,6 @@
       "in_n_days": "in {{n}} days"
     },
     "settings": {
-      "about": "About",
       "units": "Units",
       "units_caption": "How weather, distance and time are shown",
       "clock": "Time",
@@ -870,7 +869,6 @@
       "group_appearance_home": "Appearance & home",
       "appearance_home_body": "Theme, time and units, home screen sections",
       "group_widgets": "Widgets & lock screen",
-      "group_my_data": "My data",
       "language_display": "Language & dates",
       "language_display_caption": "The app's language and which calendar dates are shown in",
       "theme_caption": "Pick how the app looks. System follows your phone.",

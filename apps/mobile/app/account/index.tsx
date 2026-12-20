@@ -126,7 +126,7 @@ export default function AccountScreen() {
 
         {/* The side menu holds BS | AD, the language, Drik | Surya Siddhanta and the place: never repeated here. */}
         {system === "drik" ? (
-          <ListGroup title={t("ui.settings.group_calculation")}>
+          <ListGroup>
             <ListRow icon="sparkles" tint="violet" title={ayanamsha.heading} value={ayanamshaName} onPress={go("/account/preferences?tab=calculation")} />
           </ListGroup>
         ) : null}
@@ -157,8 +157,11 @@ export default function AccountScreen() {
           </ListGroup>
         )}
 
-        <ListGroup title={t("ui.settings.group_my_data")}>
-          <ListRow icon="calendar" tint="green" title={t("ui.account.events_and_sync")} subtitle={t("ui.account.events_body")} onPress={go("/account/events")} />
+        <ListGroup>
+          {/* Signed in, the header's calendar link opens this. */}
+          {signedIn ? null : (
+            <ListRow icon="calendar" tint="green" title={t("ui.account.events_and_sync")} subtitle={t("ui.account.events_body")} onPress={go("/account/events")} />
+          )}
           <ListRow
             icon="download"
             tint="orange"
@@ -169,7 +172,7 @@ export default function AccountScreen() {
         </ListGroup>
 
 
-        <ListGroup title={t("ui.settings.about")}>
+        <ListGroup>
           <ListRow icon="info" tint="gray" title={t("ui.settings.about_legal")} subtitle={t("ui.settings.about_body")} onPress={() => setAboutOpen(true)} />
         </ListGroup>
 
