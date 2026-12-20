@@ -1,6 +1,6 @@
 [
  {
-  "path": "/v1/nepal/sait/categories?era=bs&language=ne&cv=6509",
+  "path": "/v1/nepal/sait/categories?era=bs&language=ne&cv=6510",
   "status": 200,
   "headers": {
    "content-type": "application/json",
@@ -10,7 +10,7 @@
   "body": "{\"categories\": [{\"id\": \"vivah\", \"label_ne\": \"विवाह\"}, {\"id\": \"bratabandha\", \"label_ne\": \"ब्रतबन्ध\"}, {\"id\": \"griha-aarambha\", \"label_ne\": \"गृह आराम्भ\"}, {\"id\": \"griha-pravesh\", \"label_ne\": \"गृह प्रवेश\"}, {\"id\": \"byaparik-pratisthan\", \"label_ne\": \"व्यापारिक प्रतिष्ठान\"}, {\"id\": \"rudri-jurne\", \"label_ne\": \"रुद्री जुर्ने\"}, {\"id\": \"agni-jurne\", \"label_ne\": \"अग्नि जुर्ने\"}, {\"id\": \"annaprasan\", \"label_ne\": \"अन्नप्रासन\", \"requires_birth_date\": true}], \"era\": \"bs\", \"language\": \"ne\"}"
  },
  {
-  "path": "/v1/nepal/sait/years?era=ad&language=en&cv=6509",
+  "path": "/v1/nepal/sait/years?era=ad&language=en&cv=6510",
   "status": 200,
   "headers": {
    "vary": "Accept-Encoding",
@@ -64,7 +64,7 @@
   "body": "{\"detail\":\"Unknown sait category 'unknown'.\"}"
  },
  {
-  "path": "/v1/nepal/sait/2083/month/7?era=bs&language=ne&cv=6509&city_id=1283240",
+  "path": "/v1/nepal/sait/2083/month/7?era=bs&language=ne&cv=6510&city_id=1283240",
   "status": 200,
   "headers": {
    "content-type": "application/json",
@@ -134,7 +134,7 @@
   "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"city_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
  },
  {
-  "path": "/v1/nepal/sait/2083/vivah?era=bs&language=ne&cv=6509&city_id=1283240",
+  "path": "/v1/nepal/sait/2083/vivah?era=bs&language=ne&cv=6510&city_id=1283240",
   "status": 200,
   "headers": {
    "content-type": "application/json",

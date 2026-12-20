@@ -3,6 +3,8 @@ import { BackHandler, Linking, Platform, Pressable, Share, View } from "react-na
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView as RNWebView } from "react-native-webview";
+import * as WebBrowser from "expo-web-browser";
+import { readerAllows } from "@vedic-patro/domain/links/reader-hosts";
 
 /** The package declares `WebView<P = undefined>`, which leaves its props `never`; `object` adds nothing to them. */
 const WebView = RNWebView<object>;
@@ -30,11 +32,15 @@ import { useThemeColors } from "@/lib/theme-context";
  * An outside page (a news article, or any link later) inside the app, the way Facebook opens
  * links: close on the left, lock + the site's address with the page title under it in the middle,
  * a menu on the right, a thin loading bar, and back / forward / share / reload along the bottom.
- * Only http(s) pages load here; anything else goes to the system.
+ * Only the listed https sites (READER_SITES) load here, so a link to /reader cannot dress another
+ * page up as the app: another https page opens in the system browser, which shows its real
+ * address, and only when the reader taps it. Other schemes (tel:, mailto:, app links) open only on
+ * a tap on iOS; Android cannot tell a tap from a redirect, so it never opens them from here.
  */
 export default function ReaderScreen() {
   const params = useLocalSearchParams<{ url?: string; source?: string }>();
   const start = String(params.url ?? "");
+  const allowed = readerAllows(start);
   const { t } = useLocale();
   const router = useRouter();
   const colors = useThemeColors();
@@ -43,7 +49,7 @@ export default function ReaderScreen() {
   const [page, setPage] = useState({
     url: start,
     title: "",
-    secure: start.startsWith("https:"),
+    secure: allowed,
     back: false,
     forward: false,
   });
@@ -52,6 +58,14 @@ export default function ReaderScreen() {
   const host = hostOf(page.url);
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const share = () => void Share.share(Platform.OS === "ios" ? { url: page.url } : { message: page.url });
+
+  // A link here to any other site: the system browser (https only), never our chrome.
+  useEffect(() => {
+    if (allowed) return;
+    if (/^https:/i.test(start)) void WebBrowser.openBrowserAsync(start).catch(() => {});
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  }, [allowed, start, router]);
 
   // Android's back key walks the page's own history first, then closes the reader.
   useEffect(() => {
@@ -94,7 +108,7 @@ export default function ReaderScreen() {
           <View className="h-0.5" />
         )}
       </View>
-      {start.startsWith("http") ? (
+      {allowed ? (
         <WebView
           ref={web}
           source={{ uri: start }}
@@ -113,13 +127,23 @@ export default function ReaderScreen() {
               forward: s.canGoForward,
             })
           }
+          // Every address goes to the check below: the default list hands any non-http scheme to the
+          // system before onShouldStartLoadWithRequest runs, from frames and redirects as well.
+          originWhitelist={["*"]}
+          allowFileAccess={false}
+          mixedContentMode="never"
+          javaScriptCanOpenWindowsAutomatically={false}
           onShouldStartLoadWithRequest={(r) => {
-            if (/^(https?|about|blob):/i.test(r.url)) return true;
+            if (/^(about|blob):/i.test(r.url)) return true;
             // data: only inside a frame: a whole page from one has no site to show, so it could pose as any.
             if (/^data:/i.test(r.url)) return r.isTopFrame === false;
-            // tel:, mailto:, app links and the like belong to the system, but only from the page
-            // itself: iOS also asks for ad iframes, which would otherwise open the App Store unasked.
-            if (r.isTopFrame !== false) void Linking.openURL(r.url).catch(() => {});
+            // Ads and embeds in frames load as before; a frame never opens anything outside.
+            if (r.isTopFrame === false) return /^https?:/i.test(r.url);
+            if (readerAllows(r.url)) return true;
+            // Leaving the listed sites, or the web: only on the reader's own tap (iOS tells taps apart).
+            const tapped = Platform.OS === "ios" && r.navigationType === "click";
+            if (tapped && /^https:/i.test(r.url)) void WebBrowser.openBrowserAsync(r.url).catch(() => {});
+            else if (tapped && /^(tel|mailto|sms):/i.test(r.url)) void Linking.openURL(r.url).catch(() => {});
             return false;
           }}
         />

@@ -37,7 +37,7 @@ const UNDOCUMENTED = {
     "GET /banshabali/{}/invites", "POST /banshabali/{}/invites", "DELETE /banshabali/{}/invites/{}",
   ],
   // Admin-key routes stay out of the public docs.
-  admin: ["GET /v1/admin/banshabali", "GET /v1/admin/banshabali/trees/{}", "POST /v1/admin/banshabali/{}/{}/{}", "GET /v1/admin/analytics/installs/explore"],
+  admin: ["GET /v1/admin/banshabali", "GET /v1/admin/banshabali/trees/{}", "POST /v1/admin/banshabali/{}/{}/{}", "GET /v1/admin/analytics/installs/explore", "DELETE /v1/admin/shared/month/{}"],
   // Binary or engine-internal data the clients compute from, and the shared month cache.
   engine: [
     "GET /v1/siddhanta/cheb", "GET /v1/drik/cheb", "GET /v1/shared/month/{}", "PUT /v1/shared/month/{}",

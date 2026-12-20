@@ -13,8 +13,11 @@ import { discardDeviceData, flushDeviceData } from "./device-data";
 /** `endSession`: end the session for good; the app's Face ID lock must not park it to resume later. */
 export type SignOutOptions = { endSession?: boolean };
 
-/** Query roots that hold one account's data (events and the private calendar feed, profiles, family trees, admin). */
-const ACCOUNT_QUERY_ROOTS = new Set([
+/**
+ * Query roots that hold one account's data (events and the private calendar feed, profiles, family
+ * trees, admin). Cleared on account change, and never written to the app's disk cache.
+ */
+export const ACCOUNT_QUERY_ROOTS: ReadonlySet<string> = new Set([
   "events",
   "profiles",
   "milan-profiles",

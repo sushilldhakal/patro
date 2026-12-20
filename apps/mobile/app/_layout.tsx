@@ -14,6 +14,7 @@ import { OFFLINE_SETUP_PENDING_KEY } from "@/lib/offline/offline-setup";
 import { StatusBar } from "expo-status-bar";
 import { AppState, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useCalculationQueryReset } from "@vedic-patro/features/common";
+import { ACCOUNT_QUERY_ROOTS } from "@vedic-patro/features/account";
 import { setLanguage, tFor } from "@vedic-patro/i18n/runtime";
 import { useLanguage } from "@vedic-patro/i18n/react";
 import { getStoredLanguage } from "@/lib/language-storage";
@@ -223,9 +224,10 @@ function isWorthRetrying(error: Error): boolean {
  * calendar system became independent of the language, so the same era is cached
  * in both languages (month / day keys carry the language); a Nepali payload
  * saved before must not be shown under English. 3: the उ/द ayana mark moved to the
- * real solstices, so days saved before carry the Makar Sankranti mark.
+ * real solstices, so days saved before carry the Makar Sankranti mark. account-off-disk: account
+ * data and birth charts are no longer written, so files that still hold them are dropped whole.
  */
-const QUERY_CACHE_BUSTER = "ritu-sun-path-1";
+const QUERY_CACHE_BUSTER = "account-off-disk-1";
 
 /**
  * The shared month query's key names the era but not the language, so on a language
@@ -281,6 +283,9 @@ const asyncStoragePersister = createAsyncStoragePersister({
 // SQLite) — keep them out of this general-purpose persister so it stays small
 // and fast for everything else the user has recently viewed (a day's
 // panchanga, gochar, rashifal, festivals, holidays…).
+/** Answers worked out from someone's birth moment and place (they carry it in their key and body). */
+const BIRTH_CHART_ROOTS: ReadonlySet<string> = new Set(["kundali", "dasha", "shadbala"]);
+
 function shouldPersistQuery(query: { queryKey: QueryKey; state: { status: string } }): boolean {
   // Only settled data: a pending query is dehydrated with a promise that cannot be saved,
   // and restoring it fails with "promise.then is not a function" (the whole cache is then discarded).
@@ -289,8 +294,9 @@ function shouldPersistQuery(query: { queryKey: QueryKey; state: { status: string
   // Months: the browse page keys them ["month", …], the home grid and abhijit ["panchanga", "month", …].
   // Both come back from the device's result store (or the offline store) without this cache.
   if (scope === "month" || (scope === "panchanga" && sub === "month")) return false;
-  // A family tree is private: it is never written to the disk cache.
-  if (scope === "banshabali" || scope === "banshabali-invite") return false;
+  // An account's data (events and the secret calendar-feed link, birth profiles, personal rashifal,
+  // family trees) and birth charts are private: never written to the plain disk cache.
+  if (typeof scope === "string" && (ACCOUNT_QUERY_ROOTS.has(scope) || BIRTH_CHART_ROOTS.has(scope))) return false;
   if (scope === "panchanga" && sub === "year-wheel") return false;
   // The kundali bhava reference is 1.6 MB of fixed text and each at-time panchanga
   // ~120 KB for one instant: together they were 80% of a 2 MB cache that is read

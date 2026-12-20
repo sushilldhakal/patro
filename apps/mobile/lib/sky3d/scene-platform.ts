@@ -12,6 +12,7 @@
 
 import "./hips-config";
 import { Platform } from "react-native";
+import { IS_LOW_MEMORY_DEVICE } from "@/lib/device-memory";
 import { Asset } from "expo-asset";
 import { SKY_TEXTURE_KEYS, type AakashGocharPlatform, type SkyTextureKey } from "@vedic-patro/ui/sky3d/AakashGocharScene";
 import { liveGrahaLabels } from "./graha-label-live";
@@ -45,8 +46,9 @@ export const SCENE_PLATFORM: AakashGocharPlatform = {
   /*
    * expo-gl decodes each 512² tile to RGBA8 with mipmaps, ~1.33 MiB apiece:
    * 160 idle tiles ≈ 213 MiB of texture memory, against ~530 MiB at the web's 400.
+   * Low-memory Androids (under 4.5 GB, the ANR cohort) keep 48 ≈ 64 MiB.
    */
-  hipsMaxResident: 160,
+  hipsMaxResident: IS_LOW_MEMORY_DEVICE && Platform.OS === "android" ? 48 : 160,
   hipsDebugAtStart: false,
   cloneMoonMap: false,
   liveGrahaLabels,

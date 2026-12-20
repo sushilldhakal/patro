@@ -353,6 +353,7 @@ CREATE TABLE IF NOT EXISTS family_media (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_family_media_tree_id ON family_media (tree_id, person_id);
+CREATE INDEX IF NOT EXISTS ix_family_media_user_id ON family_media (user_id);
 -- Files whose rows are gone and whose objects are still to be deleted.
 CREATE TABLE IF NOT EXISTS family_media_gone (object_key VARCHAR(200) NOT NULL PRIMARY KEY);
 CREATE OR REPLACE FUNCTION family_media_forget() RETURNS trigger LANGUAGE plpgsql AS $$
