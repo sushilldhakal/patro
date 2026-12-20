@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Linking, Platform, Pressable, Switch, View } from "react-native";
+import { Linking, Platform, Pressable, View } from "react-native";
 import { useSiteFooter } from "@vedic-patro/features/common";
 import { Sheet } from "@vedic-patro/ui";
 import { runningBuildLine } from "@/lib/build-info";
@@ -17,7 +17,6 @@ import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useCalculationSystem, useLocale } from "@/lib/i18n";
 import { useAyanamshaMode, useAyanamshaSelector } from "@vedic-patro/features/kundali";
-import { screenSharing, setScreenSharing } from "@/lib/screen-usage";
 import { requestSignIn } from "@/lib/menu-request";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { afterProfileDeleted } from "@/lib/notifications/triggers";
@@ -28,7 +27,7 @@ import { appPath } from "@/lib/routes";
 /**
  * Settings: who you are (opens My profile, which holds Face ID and the account data) with calendar sync and sign-in
  * methods under it, or the way in; then Calculation (the ayanamsha, with Drik only), Appearance & home,
- * Notifications, Widgets & lock screen (its own page), My data, Account, About. The side menu holds BS | AD, the
+ * Notifications, Widgets & lock screen (its own page), My data, About, then sign out. The side menu holds BS | AD, the
  * language, Drik | Surya Siddhanta, the place, birth profiles, rate, feedback and share: never repeated here.
  */
 export default function AccountScreen() {
@@ -46,7 +45,6 @@ export default function AccountScreen() {
   const signedIn = status !== "signed-out" && Boolean(user);
   const go = (href: string) => () => router.push(appPath(href));
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [sharing, setSharing] = useState(screenSharing);
   const { system } = useCalculationSystem();
   const [mode, setMode] = useAyanamshaMode();
   const ayanamsha = useAyanamshaSelector({ mode, onModeChange: setMode });
@@ -170,30 +168,16 @@ export default function AccountScreen() {
           />
         </ListGroup>
 
-        <ListGroup title={t("ui.account.group_account")}>
-          <ListRow
-            icon="shield"
-            tint="teal"
-            title={t("ui.settings.usage_share")}
-            subtitle={t("ui.settings.usage_share_body")}
-            trailing={
-              <Switch
-                value={sharing}
-                onValueChange={(on) => {
-                  setScreenSharing(on);
-                  setSharing(on);
-                }}
-                trackColor={{ true: colors.secondary }}
-                accessibilityLabel={t("ui.settings.usage_share")}
-              />
-            }
-          />
-          {signedIn ? <ListRow icon="logout" title={t("account_page.sign_out")} tone="danger" onPress={() => void auth.logout()} /> : null}
-        </ListGroup>
 
         <ListGroup title={t("ui.settings.about")}>
           <ListRow icon="info" tint="gray" title={t("ui.settings.about_legal")} subtitle={t("ui.settings.about_body")} onPress={() => setAboutOpen(true)} />
         </ListGroup>
+
+        {signedIn ? (
+          <ListGroup>
+            <ListRow icon="logout" title={t("account_page.sign_out")} tone="danger" onPress={() => void auth.logout()} />
+          </ListGroup>
+        ) : null}
       </View>
       <AboutSheet open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </AppShell>

@@ -4,6 +4,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { FloatingNavBar } from "@/components/FloatingNavBar";
 import { useRailPageAnimation } from "@/components/panchanga/PanchangaSplitShell";
 import { useTheme } from "@/lib/theme-context";
+import { screenStatusBar } from "@/lib/status-bar";
 
 /**
  * Account routes sit outside the (tabs) group, so they do not inherit the
@@ -22,7 +23,7 @@ export default function AccountLayout() {
           screenOptions={{
             headerShown: false,
             contentStyle: { flex: 1, backgroundColor: colors.background },
-            statusBarStyle: isDark ? "light" : "dark",
+            ...screenStatusBar(isDark ? "light" : "dark"),
             // The profile page's inner pages (profiles, notifications, language, appearance, offline data)
             // slide in and swipe back like any sub-page; a wide layout and Reduce Motion fade instead.
             animation: "default",

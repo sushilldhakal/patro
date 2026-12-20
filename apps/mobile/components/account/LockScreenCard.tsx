@@ -223,13 +223,13 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
     );
   };
   const picks = [...(card?.islandLeft ?? []), ...(card?.islandRight ?? [])];
-  // One pick in words, split across the camera as the card does: the date as its month and its day, a symbol and its
-  // value, or the name and the value (a rashi, a bare clock).
+  // One pick in words, as the card does: the date whole left of the camera, else a symbol and its value, or the
+  // name and the value (a rashi, a bare clock).
   const solo = picks.length === 1 && (picks[0]!.text || picks[0]!.from) ? picks[0] : undefined;
-  const cut = solo?.k === "date" && solo.text ? solo.text.lastIndexOf(" ") : -1;
+  const whole = solo?.k === "date";
   const lead = solo ? (
-    cut > 0 ? (
-      one({ k: "date", text: solo.text!.slice(0, cut) })
+    whole ? (
+      one({ k: "date", text: solo.text })
     ) : solo.sym ? (
       one({ k: solo.k, sym: solo.sym })
     ) : (
@@ -245,7 +245,7 @@ function PhonePreview({ look, mode }: { look: CardLook; mode: "lock" | "island" 
   ) : (
     one(picks[0])
   );
-  const trail = solo ? one(cut > 0 ? { k: "date", text: solo.text!.slice(cut + 1) } : { k: solo.k, text: solo.text, from: solo.from }) : one(picks[picks.length === 3 ? 2 : 1]);
+  const trail = solo ? (whole ? null : one({ k: solo.k, text: solo.text, from: solo.from })) : one(picks[picks.length === 3 ? 2 : 1]);
   const shift = useSharedValue<number>(SHIFT[mode]);
   useEffect(() => {
     shift.value = withTiming(SHIFT[mode], { duration: 420 });
