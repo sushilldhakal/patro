@@ -430,7 +430,6 @@ export function LockScreenCardSettings() {
               options={[
                 { id: "off" as const, label: t("ui.settings.widgets_card_off") },
                 { id: "on" as const, label: t("ui.settings.card_state_on") },
-                { id: "weather" as const, label: t("ui.settings.card_state_weather") },
               ]}
               onChange={(s) => {
                 setMode("lock");

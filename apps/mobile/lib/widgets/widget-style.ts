@@ -8,7 +8,6 @@ import {
   CARD_LOOKS,
   CARD_PARTS,
   CARD_SIZES,
-  CARD_WHEN,
   ISLAND_ITEMS,
   ISLAND_MAX,
   WATCH_WEATHER,
@@ -127,7 +126,8 @@ export function loadWidgetStyle(): Promise<WidgetStyle> {
         size: oneOf(CARD_SIZES, v.size, "medium"),
         layout: oneOf(CARD_LAYOUTS, v.layout, "panchanga"),
         parts: someOf(CARD_PARTS, v.parts, DEFAULT_PARTS),
-        when: oneOf(CARD_WHEN, v.when, "always"),
+        // 1.2.4 builds have no Live Activity push, so the server could never start a weather-only card: always shown here.
+        when: "always" as CardWhen,
         watch: someOf(WATCH_WEATHER, v.watch, ["rain"]),
         left: picks.slice(0, 1),
         right: picks.slice(1),

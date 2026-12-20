@@ -27,7 +27,7 @@ export const CARD_PARTS = ["tithi", "limbs", "daylight", "festival", "calendar",
 export type CardPart = (typeof CARD_PARTS)[number];
 
 /** When the card is up: always, or only while the chosen weather is here or due within three hours. */
-export const CARD_WHEN = ["always", "weather"] as const;
+const CARD_WHEN = ["always", "weather"] as const;
 export type CardWhen = (typeof CARD_WHEN)[number];
 export const WATCH_WEATHER = ["rain", "snow", "storm", "fog"] as const;
 export type WatchWeather = (typeof WATCH_WEATHER)[number];
