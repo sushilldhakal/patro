@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vedic Patro",
     "slug": "vedic-patro-mobile",
-    "version": "1.2.4",
+    "version": "1.2.5",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": [
@@ -597,10 +597,6 @@
     },
     "extra": {
       "apiBaseUrl": "https://www.vedicpatro.com/api",
-      "apiVersion": "v1",
-      "privacyPolicyUrl": "https://www.vedicpatro.com/privacy",
-      "termsOfUseUrl": "https://www.vedicpatro.com/terms",
-      "supportUrl": "https://www.vedicpatro.com",
       "supportEmail": "vedicnepalpatro@gmail.com",
       "googleWebClientId": "87401467000-03kdni0kl72e0fh45mitv6jcb1qbv3q6.apps.googleusercontent.com",
       "googleNativeServerClientId": "87401467000-03kdni0kl72e0fh45mitv6jcb1qbv3q6.apps.googleusercontent.com",
