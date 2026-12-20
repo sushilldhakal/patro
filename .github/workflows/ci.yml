@@ -34,6 +34,7 @@ jobs:
       - run: npm run check:no-any
       - run: npm run check:dead-code
       - run: npm run check:hooks
+      - run: npm run check:widgets
 
   rust:
     # The Rust server (apps/rust): formatting, clippy with warnings denied, and every crate's
