@@ -16,9 +16,25 @@ function read(): CalendarEvent[] | null {
   }
 }
 
-// Events still here at sign-out are sent to the account first, then dropped; another account that
-// signs in drops a previous account's instead of taking them (features/account/device-data.ts).
+// Events still here at sign-out are sent to the account first; what could not go up is parked for that
+// account (out of sight) and comes back, to be sent, when it signs in again. Another account that signs
+// in never sees them (features/account/device-data.ts).
 registerDeviceList({
+  name: "guest-events",
+  unsent: () => {
+    const left = read();
+    return left?.length ? left : null;
+  },
+  restore: (parked) => {
+    if (!Array.isArray(parked)) return;
+    const here = read() ?? [];
+    const back = (parked as CalendarEvent[]).filter((e) => !here.some((h) => h.id === e.id));
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify([...here, ...back]));
+    } catch {
+      /* storage full or blocked: they stay parked no longer, as the server never had them either */
+    }
+  },
   clear: () => {
     try {
       window.localStorage.removeItem(KEY);

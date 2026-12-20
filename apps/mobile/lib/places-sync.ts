@@ -16,6 +16,8 @@ let accountLoaded = false;
 /** The last write to the account failed: the next change, sign-in or sign-out sends it again. */
 let saveFailed = false;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+/** The signed-in account lacks changes on this device; parked at sign-out if still so. */
+let pending = false;
 const listeners = new Set<() => void>();
 const changed = () => listeners.forEach((l) => l());
 
@@ -27,11 +29,12 @@ function cancelSave() {
 // Bound to the account it was made in: after a switch it is refused, never sent with the new tokens.
 const put = (raw: string, owner: string) =>
   authFetch("/places", { method: "PUT", body: raw, account: owner }).then(
-    () => void (saveFailed = false),
+    () => void ((saveFailed = false), (pending = false)),
     () => void (saveFailed = true),
   );
 
 function saveToAccount(raw: string) {
+  if (account !== null) pending = true;
   if (account === null || !accountLoaded) return;
   cancelSave();
   const owner = account;
@@ -43,10 +46,22 @@ function saveToAccount(raw: string) {
 
 // Which account the device copy belongs to is settled centrally (features/account/device-data.ts).
 registerDeviceList({
+  name: "places",
   clear: async () => {
     cancelSave();
     saveFailed = false;
+    pending = false;
     await AsyncStorage.removeItem(PLACES_STORAGE_KEY);
+    changed();
+  },
+  unsent: async () => (pending ? parse(await AsyncStorage.getItem(PLACES_STORAGE_KEY)) : null),
+  // Folded into the device list; the account's load adds what it lacks and saves.
+  restore: async (parked) => {
+    const back = parse(JSON.stringify(parked ?? null));
+    if (!back) return;
+    const merged = mergePlaces(parse(await AsyncStorage.getItem(PLACES_STORAGE_KEY)), back);
+    if (merged) await AsyncStorage.setItem(PLACES_STORAGE_KEY, JSON.stringify(merged));
+    pending = true;
     changed();
   },
   flush: async () => {
@@ -119,6 +134,7 @@ export function usePlacesSync(next: string | null) {
           const raw = JSON.stringify(merged);
           void AsyncStorage.setItem(PLACES_STORAGE_KEY, raw).then(changed);
           if (!remote || merged.places.length !== remote.places.length) saveToAccount(raw);
+          else pending = false;
         },
         () => {
           if (live) retry = setTimeout(load, Math.min(60_000, 3_000 * 2 ** attempt++));

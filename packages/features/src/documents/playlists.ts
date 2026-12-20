@@ -5,7 +5,7 @@
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { authFetch } from "@vedic-patro/api-client";
-import { registerDeviceList } from "../account/device-data";
+import { deviceDataSettled, registerDeviceList } from "../account/device-data";
 
 /** A chapter's recording, or one verse of it (`verse` is its label, "2.47"). */
 export type PlaylistItem = { slug: string; chapter?: number; verse?: string; title: string };
@@ -25,6 +25,8 @@ let status: PlaylistSync = "ok";
 /** The signed-in account (user id) the lists are; saves go up bound to it, never with another's tokens. */
 let account: string | null = null;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+/** Lists this account could not send before it last signed out, folded in once its lists load. */
+let parkedLists: Playlist[] | null = null;
 const listeners = new Set<() => void>();
 
 function set(next: Playlist[] | null) {
@@ -72,10 +74,16 @@ function change(next: Playlist[]) {
 // Kept in memory only, but settled with the device's other lists: dropped when the account changes,
 // and a change still waiting goes up before sign-out (features/account/device-data.ts).
 registerDeviceList({
+  name: "playlists",
   clear: () => {
     cancelSave();
     set(null);
     setStatus("ok");
+    parkedLists = null;
+  },
+  unsent: () => (lists !== null && (saveTimer || status === "save-failed") ? lists : parkedLists),
+  restore: (parked) => {
+    if (Array.isArray(parked)) parkedLists = parked as Playlist[];
   },
   flush: async () => {
     if (account === null || lists === null || !(saveTimer || status === "save-failed")) return;
@@ -138,12 +146,19 @@ export function usePlaylistsSync(next: string | null) {
     let attempt = 0;
     let retry: ReturnType<typeof setTimeout> | null = null;
     // A failed load is not an empty account: the lists stay unknown (and uneditable) and it tries again.
+    // After the device's lists are settled, so lists parked at this account's last sign-out are back.
     const load = () =>
-      void authFetch<{ playlists: Playlist[] }>("/playlists", { account: next }).then(
-        ({ playlists }) => {
+      void Promise.all([authFetch<{ playlists: Playlist[] }>("/playlists", { account: next }), deviceDataSettled()]).then(
+        ([{ playlists }]) => {
           if (!live) return;
           set(playlists);
           setStatus("ok");
+          if (parkedLists) {
+            // The parked copy is this account's newest: its playlists replace the same ids, others stay.
+            const back = parkedLists;
+            parkedLists = null;
+            change([...back, ...playlists.filter((p) => !back.some((b) => b.id === p.id))].slice(0, PLAYLIST_LIMITS.lists));
+          }
         },
         () => {
           if (!live) return;

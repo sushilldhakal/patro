@@ -9,7 +9,7 @@ import { configureApiClient, configureAuth, type TokenPair } from "@vedic-patro/
 import { registerDeviceList, settleDeviceData, deviceDataSettled, flushDeviceData, type DeviceOwnerStore } from "../src/account/device-data";
 import { usePlaylists, usePlaylistsSync, type Playlist } from "../src/documents/playlists";
 import { createWatchlist } from "../src/market/watchlist";
-import { registerSkyFavourites, SKY_FAVOURITES_KEY } from "../src/sky3d/use-sky-bookmarks";
+import { registerSkyFavourites, SKY_FAVOURITES_KEY, putFavourites } from "../src/sky3d/use-sky-bookmarks";
 
 const jwt = (sub: string) => `h.${btoa(JSON.stringify({ sub }))}.s`;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -67,7 +67,12 @@ configureAuth({
 });
 
 let ownerValue: string | null = null;
-const owner: DeviceOwnerStore = { get: () => ownerValue, set: (v) => void (ownerValue = v) };
+const parked = new Map<string, string>();
+const owner: DeviceOwnerStore = {
+  get: () => ownerValue,
+  set: (v) => void (ownerValue = v),
+  parked: { get: (a) => parked.get(a) ?? null, set: (a, v) => void (v === null ? parked.delete(a) : parked.set(a, v)) },
+};
 
 /** Runs a hook's effects the way React does: the old cleanup, then the new effect, when deps change. */
 function effectsOf(hook: (arg: string | null) => void) {
@@ -138,6 +143,7 @@ beforeEach(async () => {
   getDelayMs = 0;
   ownerValue = null;
   access = null;
+  parked.clear();
 });
 
 test("a straight switch A → B: an edit during B's load is not saved over B's list, and A's list is gone", async () => {
@@ -180,6 +186,15 @@ async function signOut(sync: (a: string | null) => void) {
   await signIn(null, sync);
 }
 
+/** Every request fails, as with no network, until the returned call puts the network back. */
+function offline(): () => void {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    throw new TypeError("offline");
+  }) as unknown as typeof fetch;
+  return () => void (globalThis.fetch = realFetch);
+}
+
 test("sign-out sends a waiting save with the account's tokens, then drops the device copy even offline", async () => {
   const { wl, sync, disk } = newWatchlist();
   lists.A = ["share:NABIL"];
@@ -216,6 +231,39 @@ test("sign-out sends a waiting save with the account's tokens, then drops the de
   await signIn(null, sync);
 });
 
+test("an unsent change at sign-out is parked for its account: hidden from the next one, sent when it is back", async () => {
+  const { wl, sync, disk } = newWatchlist();
+  lists.A = ["share:NABIL"];
+  lists.B = ["share:HBL"];
+  await signIn("A", sync);
+  await wait(10);
+  const online = offline();
+  star(wl, "ADBL");
+  await wait(900);
+  await signOut(sync);
+  online();
+  assert.deepEqual(current(wl), [], "off the screen");
+  assert.deepEqual(disk(), [], "not in the device list either");
+  assert.ok(parked.get("A")?.includes("share:ADBL"), "parked under A");
+
+  // B on the same device never sees it, and it never reaches B's account.
+  await signIn("B", sync);
+  await wait(10);
+  assert.deepEqual(current(wl), ["share:HBL"]);
+  await wait(900);
+  assert.deepEqual(lists.B, ["share:HBL"]);
+  await signOut(sync);
+
+  // A is back: the star comes back and goes up to A.
+  await signIn("A", sync);
+  await wait(10);
+  assert.deepEqual(current(wl), ["share:NABIL", "share:ADBL"]);
+  await wait(900);
+  assert.deepEqual(lists.A, ["share:NABIL", "share:ADBL"]);
+  assert.equal(parked.has("A"), false, "handed back once");
+  await signOut(sync);
+});
+
 test("sky stars are dropped on sign-out even with the sky screen closed, and on a restart as another account", async () => {
   const disk = new Map<string, string>();
   registerSkyFavourites({ get: (k) => disk.get(k) ?? null, set: (k, v) => void disk.set(k, v) });
@@ -230,6 +278,50 @@ test("sky stars are dropped on sign-out even with the sky screen closed, and on 
   await settleDeviceData("B", owner);
   assert.equal(disk.get(SKY_FAVOURITES_KEY), "[]");
   assert.equal(ownerValue, "B");
+});
+
+test("sky stars: an unsent star goes up at sign-out, or is parked for that account and restored", async () => {
+  const disk = new Map<string, string>();
+  const skyStore = { get: (k: string) => disk.get(k) ?? null, set: (k: string, v: string) => void disk.set(k, v) };
+  registerSkyFavourites(skyStore);
+  const skyPuts: { account: string; ids: string[] }[] = [];
+  const realFetch = globalThis.fetch;
+  let up = false;
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    if (!String(url).includes("sky")) return realFetch(url, init);
+    if (!up) throw new TypeError("offline");
+    const bearer = ((init?.headers as Record<string, string>) ?? {}).Authorization?.replace("Bearer ", "") ?? "";
+    const who = (JSON.parse(atob(bearer.split(".")[1]!)) as { sub: string }).sub;
+    if (init?.method === "PUT") skyPuts.push({ account: who, ids: (JSON.parse(String(init.body)) as { ids: string[] }).ids });
+    return new Response(JSON.stringify({ ids: [] }));
+  }) as unknown as typeof fetch;
+  try {
+    access = jwt("A");
+    await settleDeviceData("A", owner);
+    await putFavourites(skyStore, ["star:sirius"], "A"); // offline: fails
+    up = true;
+    await flushDeviceData(200); // back online at sign-out: it goes up to A
+    assert.deepEqual(skyPuts, [{ account: "A", ids: ["star:sirius"] }]);
+    await settleDeviceData(null, owner);
+    assert.equal(disk.get(SKY_FAVOURITES_KEY), "[]");
+
+    await settleDeviceData("A", owner);
+    up = false;
+    await putFavourites(skyStore, ["star:vega"], "A");
+    await flushDeviceData(200);
+    access = null;
+    await settleDeviceData(null, owner);
+    assert.equal(disk.get(SKY_FAVOURITES_KEY), "[]", "hidden from the next reader");
+    assert.ok(parked.get("A")?.includes("star:vega"));
+    await settleDeviceData("B", owner);
+    assert.equal(disk.get(SKY_FAVOURITES_KEY), "[]", "B never gets it");
+    await settleDeviceData(null, owner);
+    await settleDeviceData("A", owner);
+    assert.deepEqual(JSON.parse(disk.get(SKY_FAVOURITES_KEY) ?? "[]"), ["star:vega"], "back for A's sync to send");
+  } finally {
+    globalThis.fetch = realFetch;
+    access = null;
+  }
 });
 
 test("stars made signed out fold into the account that signs in next", async () => {
@@ -313,4 +405,27 @@ test("playlists: an unsaved list goes up to its account at sign-out and is not s
   await signOut(playlistSync);
   assert.deepEqual(playlistPuts, [{ account: "A", names: ["Evening"] }]);
   assert.equal(playlists().lists, null, "nothing left for the next signed-out reader");
+});
+
+test("playlists: a list that cannot go up at sign-out is parked for its account and sent when it is back", async () => {
+  playlistsOf.A = [{ id: "a1", name: "Old", items: [] }];
+  playlistsOf.B = [];
+  await signIn("A", playlistSync);
+  await wait(10);
+  const online = offline();
+  playlists().create("Offline");
+  await wait(800);
+  await signOut(playlistSync);
+  online();
+  assert.equal(playlists().lists, null);
+  await signIn("B", playlistSync);
+  await wait(10);
+  assert.deepEqual(playlists().lists, [], "B sees none of A's");
+  await signOut(playlistSync);
+  await signIn("A", playlistSync);
+  await wait(800);
+  assert.deepEqual(playlists().lists?.map((p) => p.name).sort(), ["Offline", "Old"]);
+  assert.deepEqual(playlistsOf.A?.map((p) => p.name).sort(), ["Offline", "Old"], "sent to A");
+  assert.equal(playlistPuts.some((p) => p.account === "B"), false);
+  await signOut(playlistSync);
 });

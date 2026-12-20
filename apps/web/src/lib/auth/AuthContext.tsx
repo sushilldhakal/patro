@@ -31,6 +31,10 @@ const DATA_OWNER_KEY = "vp:data-owner";
 const dataOwner: DeviceOwnerStore = {
   get: () => getLocalStorageItem(DATA_OWNER_KEY),
   set: (owner) => (owner === null ? removeLocalStorageItem(DATA_OWNER_KEY) : setLocalStorageItem(DATA_OWNER_KEY, owner)),
+  parked: {
+    get: (id) => getLocalStorageItem(`vp:parked:${id}`),
+    set: (id, value) => (value === null ? removeLocalStorageItem(`vp:parked:${id}`) : setLocalStorageItem(`vp:parked:${id}`, value)),
+  },
 };
 import {
   clearFacebookAutoLoginSkip,

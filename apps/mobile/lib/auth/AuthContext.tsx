@@ -73,6 +73,10 @@ const DATA_OWNER_KEY = "device:data_owner";
 const dataOwner: DeviceOwnerStore = {
   get: async () => (await deviceStore.get<string>(DATA_OWNER_KEY)) ?? null,
   set: (owner) => (owner === null ? deviceStore.remove(DATA_OWNER_KEY) : deviceStore.set(DATA_OWNER_KEY, owner)),
+  parked: {
+    get: async (id) => (await deviceStore.get<string>(`device:parked:${id}`)) ?? null,
+    set: (id, value) => (value === null ? deviceStore.remove(`device:parked:${id}`) : deviceStore.set(`device:parked:${id}`, value)),
+  },
 };
 
 interface AuthContextValue extends AuthContextBase<AuthUser> {

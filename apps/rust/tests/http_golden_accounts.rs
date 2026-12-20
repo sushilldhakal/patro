@@ -240,6 +240,24 @@ async fn account_layer_matches_python() {
         eprintln!("PATRO_RS_TEST_DATABASE_URL not set: account goldens skipped");
         return;
     }
+    // Daily guidance resolves places through the GeoNames city database, which is not in git (CI has
+    // none): there only the account steps above run.
+    if !std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../api/data/cities.db"
+    ))
+    .exists()
+    {
+        eprintln!("cities.db missing: daily-guidance goldens skipped");
+        account_divergences().await;
+        assert!(
+            failures.is_empty(),
+            "{} mismatches:\n{}",
+            failures.len(),
+            failures.join("\n")
+        );
+        return;
+    }
     let now: timescale::UtcInstant = guidance["now"]
         .as_str()
         .expect("recorded now")

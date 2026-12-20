@@ -33,6 +33,8 @@ export function createWatchlist(platform: WatchlistPlatform) {
   /** The last write to the account failed: the next change, sign-in or sign-out sends it again. */
   let saveFailed = false;
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The signed-in account lacks changes on this device; parked at sign-out if still so. */
+  let pending = false;
   const listeners = new Set<() => void>();
 
   const set = (next: string[]) => {
@@ -51,10 +53,11 @@ export function createWatchlist(platform: WatchlistPlatform) {
   // Bound to the account it was made in: after a switch it is refused, never sent with the new tokens.
   const put = (owner: string) =>
     authFetch("/watchlist", { method: "PUT", body: JSON.stringify({ items: ids }), account: owner }).then(
-      () => void (saveFailed = false),
+      () => void ((saveFailed = false), (pending = false)),
       () => void (saveFailed = true),
     );
   const saveToAccount = () => {
+    if (account !== null) pending = true;
     if (account === null || !accountLoaded) return;
     cancelSave();
     const owner = account;
@@ -66,11 +69,21 @@ export function createWatchlist(platform: WatchlistPlatform) {
   // Which account the device copy belongs to is settled centrally (account/device-data.ts).
   let dropped = false;
   registerDeviceList({
+    name: "watchlist",
     clear: () => {
       dropped = true;
       cancelSave();
       saveFailed = false;
+      pending = false;
       set([]);
+    },
+    unsent: () => (pending ? ids : null),
+    // Folded into the device list; the account's load adds what it lacks and saves. shortcut: a removal
+    // made offline comes back with the account's copy (a union), until lists carry per-item change times.
+    restore: (parked) => {
+      if (!Array.isArray(parked)) return;
+      set([...ids, ...parked.filter((x): x is string => typeof x === "string" && !ids.includes(x))].slice(0, WATCHLIST_MAX));
+      pending = true;
     },
     flush: async () => {
       if (account === null || !accountLoaded || !(saveFailed || saveTimer)) return;
@@ -119,6 +132,7 @@ export function createWatchlist(platform: WatchlistPlatform) {
               const merged = [...items, ...ids.filter((x) => !items.includes(x))].slice(0, WATCHLIST_MAX);
               set(merged);
               if (merged.length !== items.length) saveToAccount();
+              else pending = false;
             },
             () => {
               if (live) retry = setTimeout(load, Math.min(60_000, 3_000 * 2 ** attempt++));
