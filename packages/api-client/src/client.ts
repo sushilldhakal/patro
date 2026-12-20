@@ -487,9 +487,12 @@ export const fetchDashaChildren = (
   start: string,
   end: string,
   system: DashaSystem = "vimshottari",
+  /** The period's full length in years when birth cut it short (see `dashaFullYears`). */
+  fullYears?: number,
 ) => {
   const params = new URLSearchParams({ lord, start, end, system });
-  return fromLocal<DashaExpandResponse>((l) => l.kundali({ route: "expand", lord, start, end, system })).then(
+  if (fullYears !== undefined) params.set("full_years", String(fullYears));
+  return fromLocal<DashaExpandResponse>((l) => l.kundali({ route: "expand", lord, start, end, system, fullYears })).then(
     (local) => local ?? get<DashaExpandResponse>(`/kundali/dasha/expand?${params.toString()}`),
   );
 };

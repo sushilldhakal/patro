@@ -174,7 +174,8 @@ fn spashta_grahas(system: System, jd: f64) -> Vec<Graha> {
     let ketu = Graha {
         key: "ketu",
         longitude: stable_round(py_mod(rahu.longitude + 180.0, 360.0)),
-        speed: stable_round(-rahu.speed),
+        // d/dt (Rahu + 180°) is Rahu's own speed: Ketu moves with Rahu, not against it.
+        speed: stable_round(rahu.speed),
         raw_longitude: py_mod(rahu.raw_longitude + 180.0, 360.0),
         latitude: -rahu.latitude,
     };

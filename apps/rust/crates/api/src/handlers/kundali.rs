@@ -420,7 +420,7 @@ pub(crate) async fn kundali_day(
     json_plain_payload(&payload, &q, &headers, started)
 }
 
-/// `GET /v1/kundali/dasha/expand?lord=&start=&end=&system=`.
+/// `GET /v1/kundali/dasha/expand?lord=&start=&end=&system=&full_years=`.
 pub(crate) async fn dasha_expand(
     State(state): State<AppState>,
     AxumQuery(q): AxumQuery<Query>,
@@ -454,7 +454,13 @@ pub(crate) async fn dasha_expand(
         (Err(e), _) | (_, Err(e)) => return day_error(e),
     };
     let lord = &q["lord"];
-    let Some(children) = sub_periods_aware(system, lord, start, end, None) else {
+    // The period's full length when birth cut it short: its children continue where birth found
+    // them rather than restarting at its own lord. Absent (or unreadable), the visible span is it.
+    let full_years = q
+        .get("full_years")
+        .and_then(|v| v.trim().parse::<f64>().ok())
+        .filter(|v| v.is_finite() && *v > 0.0);
+    let Some(children) = sub_periods_aware(system, lord, start, end, full_years) else {
         return detail(StatusCode::BAD_REQUEST, "tuple.index(x): x not in tuple");
     };
     let children: Vec<Value> = children

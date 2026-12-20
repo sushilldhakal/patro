@@ -381,3 +381,56 @@ pub fn sub_periods_aware(
     }
     Some(children)
 }
+
+#[cfg(test)]
+mod hand_vectors {
+    //! Hand-computed vectors (BPHS ch. 46/51), birth 2000-01-01 00:00 UTC.
+    use super::*;
+    use timescale::CivilDay;
+
+    fn birth() -> UtcInstant {
+        UtcInstant::from_utc(CivilDay::new(2000, 1, 1), 0, 0, 0, 0).expect("valid date")
+    }
+
+    /// The running antardasha at birth, laid over the mahadasha's full length.
+    fn running_antar(moon: f64) -> (Graha, f64, &'static str, String) {
+        let t = vimshottari_timeline(moon, birth(), 1);
+        let first = &t.periods[0];
+        let at = |utc| Aware { utc, offset: 0 };
+        let lord = VIMSHOTTARI.keys[sequence_index(first.lord)];
+        let full = f64::from(years(first.lord));
+        let kids = sub_periods_aware(
+            &VIMSHOTTARI,
+            lord,
+            at(first.start),
+            at(first.end),
+            Some(full),
+        )
+        .expect("known lord");
+        let (i, _, end) = kids[0];
+        (
+            first.lord,
+            t.balance_years,
+            VIMSHOTTARI.keys[i],
+            end.iso()[..10].to_owned(),
+        )
+    }
+
+    #[test]
+    fn moon_3_20_is_ketu_5_25_years_running_ketu_sun() {
+        let (lord, balance, antar, ends) = running_antar(3.0 + 20.0 / 60.0);
+        assert_eq!(lord, Graha::Ketu);
+        assert!((balance - 5.25).abs() < 1e-9, "{balance}");
+        assert_eq!(antar, "sun");
+        assert_eq!(ends, "2000-03-04");
+    }
+
+    #[test]
+    fn moon_103_20_is_shani_4_75_years_running_shani_rahu() {
+        let (lord, balance, antar, ends) = running_antar(103.0 + 20.0 / 60.0);
+        assert_eq!(lord, Graha::Saturn);
+        assert!((balance - 4.75).abs() < 1e-9, "{balance}");
+        assert_eq!(antar, "rahu");
+        assert_eq!(ends, "2002-03-20");
+    }
+}

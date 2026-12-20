@@ -636,6 +636,10 @@ export interface BhavaBalaData {
   rulershipPercent: Record<string, number>;
   referenceVirupas: number;
   /** Where each graha stands from its bhava's madhya: the house, the signed offset (degrees) and the strength %. */
+  /**
+   * Each graha's bhava % (madhya 100%, sandhi 0%). `house` here is the equal-house (chalit) bhava the
+   * graha falls in, measured from the lagna degree: it can differ from its whole-sign D1 house.
+   */
   planetBhavaPercent?: Record<string, { house: number; offsetFromMadhya: number; percent: number }>;
 }
 
@@ -1136,8 +1140,8 @@ export interface GrahaShantiRecommendation {
 }
 
 export const dashaExpandKeys = {
-  span: (lord: string, start: string, end: string, system = "vimshottari") =>
-    ["dasha", "expand", lord, start, end, system] as const,
+  span: (lord: string, start: string, end: string, system = "vimshottari", fullYears?: number) =>
+    ["dasha", "expand", lord, start, end, system, fullYears ?? null] as const,
 };
 
 export type DashaSystem = "vimshottari" | "tribhagi" | "yogini";

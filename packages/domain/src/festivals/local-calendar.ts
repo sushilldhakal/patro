@@ -85,7 +85,7 @@ export interface LocalJanmaQuery {
 /** A kundali route (`/kundali/vimshottari`, `/kundali/dasha/expand`, `/shadbala`, `/kundali/detail`): the moment, read at the request's place. */
 export type LocalKundaliQuery =
   | { route: "vimshottari" | "shadbala" | "detail" | "report"; moment: import("../jyotish/kundali/engine").KundaliMoment; cycles?: number; ayanamsha?: string; era?: string; language?: string }
-  | { route: "expand"; lord: string; start: string; end: string; system?: string }
+  | { route: "expand"; lord: string; start: string; end: string; system?: string; fullYears?: number }
   | { route: "day"; date: string; era: string }
   | { route: "milan"; boy: import("../jyotish/kundali/engine").MilanPerson; girl: import("../jyotish/kundali/engine").MilanPerson; lang?: string; ayanamsha?: string };
 
@@ -367,11 +367,14 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
    */
   const surya = async (location?: LocalPlaceQuery, ayanamsha?: string) => {
     if (!options.enabled()) return null;
-    // A request that names an ayanamsha is read in it, from the Drik sky (the Surya Siddhanta has none).
-    const named = ayanamsha ? drikAyanamshaOf(ayanamsha) : null;
-    if (ayanamsha && !named) return null;
-    const calc = named ? { system: "drik" as const, ayanamsha: named } : options.system();
-    if (calc === null) return null;
+    const chosen = options.system();
+    if (chosen === null) return null;
+    // As on the server, a named ayanamsha only picks the Drik reading: under the Surya Siddhanta it is
+    // ignored (the text has its own), so the kundali page naming one never swaps in the Drik sky.
+    const drik = chosen.system !== "surya";
+    const named = ayanamsha && drik ? drikAyanamshaOf(ayanamsha) : null;
+    if (ayanamsha && drik && !named) return null;
+    const calc = named ? { system: "drik" as const, ayanamsha: named } : chosen;
     // A known city, or any coordinate pair with its time zone: the device computes it (the server is
     // only a lookup). Without a time zone placeOf gives null and the server answers.
     const m = await import("./festival-payloads");

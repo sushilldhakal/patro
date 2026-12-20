@@ -50,7 +50,7 @@ export function spashtaGrahas(sky: Sky, jd: number): Graha[] {
     return { key, longitude: stableRound(pyMod(at.longitude[i]!, 360)), speed: stableRound(diff) };
   });
   const rahu = grahas[7]!;
-  grahas.push({ key: "ketu", longitude: stableRound(pyMod(rahu.longitude + 180, 360)), speed: stableRound(-rahu.speed) });
+  grahas.push({ key: "ketu", longitude: stableRound(pyMod(rahu.longitude + 180, 360)), speed: stableRound(rahu.speed) }); // d/dt (Rahu + 180°) is Rahu's speed
   return grahas;
 }
 

@@ -603,7 +603,8 @@ fn bhava_bala(lagna_lon: f64, lons: &[f64; 9], shadbala_payload: &Value) -> Valu
         }
         for g in qualifiers {
             let lon = lons[g.index()];
-            if usize_of(py_int(py_floordiv(norm(lon), 30.0))) == sign {
+            // In the bhava: between its two sandhis (madhya ± 15°), not merely in the madhya's sign.
+            if norm(lon - madhya + 15.0) < 30.0 {
                 special += 60.0;
             } else {
                 special += drishti(g, norm(madhya - lon));

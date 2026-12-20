@@ -143,7 +143,7 @@ function speedFor(sky: Sky, g: GrahaKey, jd: number): number {
   let diff = ahead.longitude[i]! - behind.longitude[i]!;
   diff -= 360 * Math.round(diff / 360);
   const speed = stableRound(diff);
-  return g === "ketu" ? -speed : speed;
+  return speed; // Ketu = Rahu + 180°, so it moves at Rahu's speed
 }
 const isRetrogradeAt = (g: GrahaKey, speed: number) => (g === "rahu" || g === "ketu" ? true : g === "sun" || g === "moon" ? false : speed < 0);
 const retroAt = (sky: Sky, g: GrahaKey, jd: number) => isRetrogradeAt(g, speedFor(sky, g, jd));

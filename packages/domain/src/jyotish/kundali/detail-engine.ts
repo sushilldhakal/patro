@@ -117,7 +117,7 @@ function digBala(house: number, madhya: number): number {
 }
 const sbBenefic = (g: GrahaKey) => g === "moon" || g === "mercury" || g === "jupiter" || g === "venus";
 
-function bhavaBala(lagnaLon: number, lons: number[], sb: ShadbalaResponse): BhavaBalaData {
+export function bhavaBala(lagnaLon: number, lons: number[], sb: ShadbalaResponse): BhavaBalaData {
   const virupas = (g: GrahaKey) => sb.planets.find((r) => r.key === g)?.total_virupas ?? 0;
   const norm = (x: number) => pyMod(x, 360);
   const houses: BhavaBalaHouse[] = [];
@@ -137,7 +137,8 @@ function bhavaBala(lagnaLon: number, lons: number[], sb: ShadbalaResponse): Bhav
     for (const g of ["jupiter", "venus", "mercury"] as GrahaKey[]) if (!qualifiers.includes(g)) qualifiers.push(g);
     for (const g of qualifiers) {
       const lon = lons[ALL.indexOf(g)]!;
-      special += pyInt(pyFloorDiv(norm(lon), 30)) === sign ? 60 : drishti(g, norm(madhya - lon));
+      // In the bhava: between its two sandhis (madhya ± 15°), not merely in the madhya's sign.
+      special += norm(lon - madhya + 15) < 30 ? 60 : drishti(g, norm(madhya - lon));
     }
     const drishtiTotal = drishtiBase + special;
     const total = bhavadhipati + disha + drishtiTotal;

@@ -131,33 +131,38 @@ export function vimshottariPayload(moonLongitude: number, birthUs: number, cycle
 }
 
 /**
+ * A period's full length in years, before birth cut it short: a mahadasha's own years, or its share
+ * of the parent's full length. Undefined for a system the device does not lay out (tribhagi).
+ */
+export function dashaFullYears(systemName: string, lord: string, parentFull?: number): number | undefined {
+  const system = systemName === "yogini" ? YOGINI : systemName === "vimshottari" ? VIMSHOTTARI : null;
+  const i = system ? system.keys.indexOf(lord) : -1;
+  if (!system || i < 0) return undefined;
+  return parentFull === undefined ? system.years[i]! : (parentFull * system.years[i]!) / system.cycleYears;
+}
+
+/**
  * `/kundali/dasha/expand`: a period's sub-periods laid over its full length ending at `end`
  * (`sub_periods_aware`), or null for a lord the system does not have or a date it cannot read.
+ * `fullYears` is that full length when birth cut the period short (its visible span otherwise), so
+ * the sub-periods continue where birth found them instead of restarting at the period's own lord.
  * Children print at `end`'s offset, as the server prints them.
  */
-export function dashaExpand(q: { lord: string; start: string; end: string; system?: string }): DashaExpandResponse | null {
+export function dashaExpand(q: { lord: string; start: string; end: string; system?: string; fullYears?: number }): DashaExpandResponse | null {
   const system = q.system === "yogini" ? YOGINI : q.system === undefined || q.system === "vimshottari" ? VIMSHOTTARI : null;
   if (!system) return null;
   const first = system.keys.indexOf(q.lord);
   const start = parseIso(q.start);
   const end = parseIso(q.end);
   if (first < 0 || !start || !end) return null;
-  const full = (end.us - start.us) / (YEAR_DAYS * US_PER_DAY);
-  if (!(full > 0)) return null;
-  let cursor = addDays(end.us, -full * YEAR_DAYS);
-  const count = system.keys.length;
-  const children: DashaTreeNode[] = [];
-  for (let step = 0; step < count; step += 1) {
-    const i = (first + step) % count;
-    const childEnd = step === count - 1 ? end.us : addDays(cursor, (system.years[i]! * full) / system.cycleYears * YEAR_DAYS);
-    if (childEnd <= start.us) {
-      cursor = childEnd;
-      continue;
-    }
-    children.push({ lord: system.keys[i]!, lord_ne: system.namesNe[i]!, start: isoAt(Math.max(cursor, start.us), end.offset), end: isoAt(childEnd, end.offset) });
-    cursor = childEnd;
-  }
-  if (children.length) children[children.length - 1]!.end = isoAt(end.us, end.offset);
+  if (!(end.us > start.us)) return null;
+  const parentFull = q.fullYears !== undefined && Number.isFinite(q.fullYears) && q.fullYears > 0 ? q.fullYears : null;
+  const children: DashaTreeNode[] = subPeriods(system, first, start.us, end.us, parentFull).map(([i, s, e]) => ({
+    lord: system.keys[i]!,
+    lord_ne: system.namesNe[i]!,
+    start: isoAt(s, end.offset),
+    end: isoAt(e, end.offset),
+  }));
   return { lord: q.lord, system: q.system ?? "vimshottari", children };
 }
 
