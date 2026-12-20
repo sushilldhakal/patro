@@ -337,7 +337,7 @@ const RowsLabel = ({ children }: { children: string }) => (
   </Text>
 );
 
-/** Settings → Widgets & lock screen: the Lock Screen card (iOS) and the widgets, each a row that opens its own page. */
+/** Settings → Widgets & lock screen: the Lock Screen card (iOS) and Widget Studio (which links to how to add one). */
 export function WidgetStyleSettings() {
   const { t, lang } = useLocale();
   const router = useRouter();
@@ -370,7 +370,6 @@ export function WidgetStyleSettings() {
         subtitle={looks}
         onPress={() => router.push("/account/widget-studio")}
       />
-      <ThumbRow thumb={<PhoneThumb show="apps" />} title={t("ui.settings.widget_help")} subtitle={t("ui.settings.widget_help_body")} onPress={() => router.push("/account/widget-help")} />
     </View>
   );
 }

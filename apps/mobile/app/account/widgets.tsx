@@ -3,7 +3,7 @@ import { InnerPage } from "@/components/account/AccountList";
 import { WidgetStyleSettings } from "@/components/account/SettingsPanel";
 import { useLocale } from "@/lib/i18n";
 
-/** Settings → Widgets & lock screen: the Lock Screen card (iOS), Widget Studio and how to add a widget. */
+/** Settings → Widgets & lock screen: the Lock Screen card (iOS) and Widget Studio. */
 export default function WidgetsSettingsScreen() {
   const { t } = useLocale();
   return (
