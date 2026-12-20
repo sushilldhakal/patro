@@ -25,6 +25,7 @@ import { getLocalStorageItem, isBrowser, removeLocalStorageItem, setLocalStorage
 import "@/lib/watchlist";
 import "@/lib/guest-events";
 import "@/lib/sky3d/sky-bookmarks";
+import "@/lib/places-device";
 
 /** The account this browser's lists belong to (features/account/device-data.ts). */
 const DATA_OWNER_KEY = "vp:data-owner";

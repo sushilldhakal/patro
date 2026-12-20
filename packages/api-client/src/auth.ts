@@ -297,7 +297,7 @@ export const PROFILES_QUERY_KEY = ["profiles"] as const;
 const SKY_FAVOURITES = "/profiles/sky-favourites";
 
 /** The signed-in account's starred sky objects. */
-export const fetchSkyFavourites = () => authFetch<{ ids?: string[] }>(SKY_FAVOURITES);
+export const fetchSkyFavourites = (account?: string) => authFetch<{ ids?: string[] }>(SKY_FAVOURITES, { account });
 
 /** Replace the signed-in account's starred sky objects. */
 export const putSkyFavourites = (ids: string[], account?: string) =>

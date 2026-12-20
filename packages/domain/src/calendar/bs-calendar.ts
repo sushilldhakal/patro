@@ -353,7 +353,8 @@ export function bsToAD(year: number, month: number, day: number): Date {
 }
 
 /** The Surya Siddhanta's sidereal year, whole days of it shifting a date by BS years past the table. */
-const SS_YEAR_MS = 365.258_756 * 86_400_000
+/** Whole table years shifted at a time past either end of the table (its years run Baisakh to Chaitra). */
+const CYCLE_YEARS = 100
 
 export function adToBS(date: Date): BikramSambatDate {
   const adMs = normalizeToUtcDate(date)
@@ -367,10 +368,18 @@ export function adToBS(date: Date): BikramSambatDate {
   const last = BS_MONTH_STARTS[BS_MONTH_STARTS.length - 1]!
   const endMs = last.adMs + (lengths[last.year]?.[last.month - 1] ?? 30) * 86_400_000
   if (adMs < fallback.adMs || adMs >= endMs) {
-    const years = adMs >= endMs ? Math.ceil((adMs - endMs) / SS_YEAR_MS) + 1 : -(Math.ceil((fallback.adMs - adMs) / SS_YEAR_MS) + 1)
-    const shiftMs = Math.round((years * SS_YEAR_MS) / 86_400_000) * 86_400_000
-    const inside = adToBS(new Date(adMs - shiftMs))
-    return { ...inside, year: inside.year + years }
+    // Shifted by a block of CYCLE_YEARS whole table years, whose exact day count makes the last day of
+    // one block run into the first of the next: consecutive days stay consecutive BS days.
+    const past = adMs >= endMs
+    const edgeYear = past ? last.year - CYCLE_YEARS + 1 : fallback.year + CYCLE_YEARS
+    const edge = BS_MONTH_STARTS.find((m) => m.year === edgeYear && m.month === 1)
+    if (edge) {
+      const span = past ? endMs - edge.adMs : edge.adMs - fallback.adMs
+      const blocks = past ? Math.ceil((adMs - endMs + 1) / span) : -Math.ceil((fallback.adMs - adMs) / span)
+      const inside = adToBS(new Date(adMs - blocks * span))
+      return { ...inside, year: inside.year + blocks * CYCLE_YEARS }
+    }
+    return { year: past ? last.year : fallback.year, month: past ? last.month : 1, day: 1, monthName: BS_MONTH_NAMES[(past ? last.month : 1) - 1] ?? BS_MONTH_NAMES[0] }
   }
   let match = fallback
   for (const start of BS_MONTH_STARTS) {

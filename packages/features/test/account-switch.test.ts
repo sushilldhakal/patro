@@ -6,7 +6,9 @@ import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import * as React from "react";
 import { configureApiClient, configureAuth, type TokenPair } from "@vedic-patro/api-client";
-import { registerDeviceList, settleDeviceData, deviceDataSettled, flushDeviceData, type DeviceOwnerStore } from "../src/account/device-data";
+import { registerDeviceList, settleDeviceData, deviceDataSettled, flushDeviceData, discardDeviceData, PARKED_TTL_MS, type DeviceOwnerStore } from "../src/account/device-data";
+import { registerDevicePlaces } from "../src/weather/device-places";
+import { PLACES_STORAGE_KEY } from "../src/weather/use-weather-places";
 import { usePlaylists, usePlaylistsSync, type Playlist } from "../src/documents/playlists";
 import { createWatchlist } from "../src/market/watchlist";
 import { registerSkyFavourites, SKY_FAVOURITES_KEY, putFavourites } from "../src/sky3d/use-sky-bookmarks";
@@ -182,7 +184,7 @@ test("a save waiting when the tokens change to B is never sent with B's tokens",
 
 /** What the auth provider's sign-out does: waiting changes go up with the account's tokens, then it ends. */
 async function signOut(sync: (a: string | null) => void) {
-  await flushDeviceData(200);
+  await flushDeviceData(ownerValue, 200);
   await signIn(null, sync);
 }
 
@@ -300,7 +302,7 @@ test("sky stars: an unsent star goes up at sign-out, or is parked for that accou
     await settleDeviceData("A", owner);
     await putFavourites(skyStore, ["star:sirius"], "A"); // offline: fails
     up = true;
-    await flushDeviceData(200); // back online at sign-out: it goes up to A
+    await flushDeviceData(ownerValue, 200); // back online at sign-out: it goes up to A
     assert.deepEqual(skyPuts, [{ account: "A", ids: ["star:sirius"] }]);
     await settleDeviceData(null, owner);
     assert.equal(disk.get(SKY_FAVOURITES_KEY), "[]");
@@ -308,7 +310,7 @@ test("sky stars: an unsent star goes up at sign-out, or is parked for that accou
     await settleDeviceData("A", owner);
     up = false;
     await putFavourites(skyStore, ["star:vega"], "A");
-    await flushDeviceData(200);
+    await flushDeviceData(ownerValue, 200);
     access = null;
     await settleDeviceData(null, owner);
     assert.equal(disk.get(SKY_FAVOURITES_KEY), "[]", "hidden from the next reader");
@@ -341,7 +343,7 @@ test("guest events still waiting at sign-out are sent to that account, then drop
     flush: async () => void sent.push(...events),
   });
   await settleDeviceData("A", owner);
-  await flushDeviceData(200);
+  await flushDeviceData(ownerValue, 200);
   await settleDeviceData(null, owner);
   assert.deepEqual(sent, ["local:1"]);
   assert.deepEqual(events, [], "not left for the next person");
@@ -351,7 +353,7 @@ test("guest events still waiting at sign-out are sent to that account, then drop
 test("sign-out never waits on a stuck flush longer than its bound", async () => {
   const unregister = registerDeviceList({ clear: () => undefined, flush: () => new Promise(() => undefined) });
   const started = Date.now();
-  await flushDeviceData(50);
+  await flushDeviceData(null, 50);
   assert.ok(Date.now() - started < 500);
   unregister();
 });
@@ -428,4 +430,152 @@ test("playlists: a list that cannot go up at sign-out is parked for its account 
   assert.deepEqual(playlistsOf.A?.map((p) => p.name).sort(), ["Offline", "Old"], "sent to A");
   assert.equal(playlistPuts.some((p) => p.account === "B"), false);
   await signOut(playlistSync);
+});
+
+test("playlists: a write still on its way when sign-out stops waiting is parked, not lost", async () => {
+  playlistsOf.A = [];
+  await signIn("A", playlistSync);
+  await wait(10);
+  const realFetch = globalThis.fetch;
+  // The PUT hangs past the flush bound, then fails.
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    if (String(url).endsWith("/playlists") && init?.method === "PUT") {
+      await wait(400);
+      throw new TypeError("offline");
+    }
+    return realFetch(url, init);
+  }) as unknown as typeof fetch;
+  try {
+    playlists().create("Slow");
+    await signOut(playlistSync);
+    assert.ok(parked.get("A")?.includes("Slow"), "parked for A while its write was in flight");
+  } finally {
+    await wait(450);
+    globalThis.fetch = realFetch;
+  }
+  await signIn("A", playlistSync);
+  await wait(800);
+  assert.deepEqual(playlistsOf.A?.map((p) => p.name), ["Slow"], "sent when A is back");
+  await signOut(playlistSync);
+});
+
+test("sky stars: handed back, then signed out again before the sky screen opened, they are parked again", async () => {
+  const disk = new Map<string, string>();
+  const skyStore = { get: (k: string) => disk.get(k) ?? null, set: (k: string, v: string) => void disk.set(k, v) };
+  registerSkyFavourites(skyStore);
+  const server: Record<string, string[]> = { A: ["star:rigel"] };
+  const realFetch = globalThis.fetch;
+  let up = false;
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    if (!String(url).includes("sky")) return realFetch(url, init);
+    if (!up) throw new TypeError("offline");
+    const bearer = ((init?.headers as Record<string, string>) ?? {}).Authorization?.replace("Bearer ", "") ?? "";
+    const who = (JSON.parse(atob(bearer.split(".")[1]!)) as { sub: string }).sub;
+    if (init?.method === "PUT") server[who] = (JSON.parse(String(init.body)) as { ids: string[] }).ids;
+    return new Response(JSON.stringify({ ids: server[who] ?? [] }));
+  }) as unknown as typeof fetch;
+  try {
+    access = jwt("A");
+    await settleDeviceData("A", owner);
+    await putFavourites(skyStore, ["star:vega"], "A"); // offline
+    await flushDeviceData("A", 200);
+    await settleDeviceData(null, owner);
+    assert.ok(parked.get("A")?.includes("star:vega"));
+
+    // A is back but the sky screen never opens; still offline at the second sign-out.
+    await settleDeviceData("A", owner);
+    await flushDeviceData("A", 200);
+    await settleDeviceData(null, owner);
+    assert.ok(parked.get("A")?.includes("star:vega"), "parked again, not lost");
+    assert.equal(disk.get(SKY_FAVOURITES_KEY), "[]");
+
+    // Third time online: the sign-out flush folds it into A's list (rigel kept), never puts over it.
+    await settleDeviceData("A", owner);
+    up = true;
+    await flushDeviceData("A", 200);
+    await settleDeviceData(null, owner);
+    assert.deepEqual(server.A?.sort(), ["star:rigel", "star:vega"]);
+    assert.equal(parked.has("A"), false);
+  } finally {
+    globalThis.fetch = realFetch;
+    access = null;
+  }
+});
+
+test("device places: parked under the leaving account, hidden from the next, back for it; a guest's stay", async () => {
+  const disk = new Map<string, string>();
+  const storage = registerDevicePlaces({ get: (k) => disk.get(k) ?? null, set: (k, v) => void disk.set(k, v), remove: (k) => void disk.delete(k) });
+  let redraws = 0;
+  const unsubscribe = storage.subscribe!(() => (redraws += 1));
+  const saved = (...ids: string[]) => JSON.stringify({ places: ids.map((id) => ({ id })), primaryId: ids[0] ?? "" });
+  const ids = () => (JSON.parse(disk.get(PLACES_STORAGE_KEY) ?? "null") as { places: { id: string }[] } | null)?.places.map((p) => p.id);
+
+  disk.set(PLACES_STORAGE_KEY, saved("guest-pokhara"));
+  await settleDeviceData("A", owner);
+  assert.deepEqual(ids(), ["guest-pokhara"], "a guest's places fold into A");
+  storage.write(PLACES_STORAGE_KEY, saved("guest-pokhara", "a-sydney"));
+  await flushDeviceData("A", 200);
+  await settleDeviceData(null, owner);
+  assert.equal(ids(), undefined, "nothing left for the next reader");
+  assert.ok(redraws > 0, "an open page redraws");
+  await settleDeviceData("B", owner);
+  assert.equal(ids(), undefined, "B never sees A's places");
+  storage.write(PLACES_STORAGE_KEY, saved("b-delhi"));
+  await flushDeviceData("B", 200);
+  await settleDeviceData(null, owner);
+  await settleDeviceData("A", owner);
+  assert.deepEqual(ids(), ["guest-pokhara", "a-sydney"], "A's places are back");
+  await flushDeviceData("A", 200);
+  await settleDeviceData(null, owner);
+  unsubscribe();
+  parked.clear();
+});
+
+test("guest parking: a guest's list folds into A; A's unsent part parks, expires, and goes when A is deleted", async () => {
+  let items: string[] = ["guest:1"];
+  const restored: string[][] = [];
+  const unregister = registerDeviceList({
+    name: "guest-list",
+    clear: () => void (items = []),
+    unsent: () => (items.length ? items : null),
+    restore: (back) => void restored.push(back as string[]),
+  });
+  await settleDeviceData(null, owner);
+  await settleDeviceData("A", owner);
+  assert.deepEqual(items, ["guest:1"], "kept for the account that signs in");
+  await flushDeviceData("A", 200);
+  await settleDeviceData(null, owner);
+  assert.deepEqual(items, []);
+  assert.ok(parked.get("A")?.includes("guest:1"));
+
+  // Expired: older than the TTL, it is not handed back and goes.
+  const entry = JSON.parse(parked.get("A")!) as { at: number };
+  parked.set("A", JSON.stringify({ ...entry, at: Date.now() - PARKED_TTL_MS - 1 }));
+  parked.set("_index", JSON.stringify({ A: Date.now() - PARKED_TTL_MS - 1 }));
+  await settleDeviceData("B", owner);
+  assert.equal(parked.has("A"), false, "swept");
+  await settleDeviceData("A", owner);
+  assert.deepEqual(restored, [], "an expired park is never handed back");
+
+  // Deleted: what it has is neither parked nor kept.
+  items = ["a:2"];
+  discardDeviceData("A");
+  await settleDeviceData(null, owner);
+  assert.equal(parked.has("A"), false, "nothing parked for a deleted account");
+  assert.deepEqual(items, []);
+  unregister();
+  parked.clear();
+});
+
+test("the sign-out snapshot parks only for the account it was taken for", async () => {
+  let state = "a-data";
+  const unregister = registerDeviceList({ name: "tagged", clear: () => undefined, unsent: () => state });
+  ownerValue = "C"; // the device's lists are C's (a restart restored C) while sign-out was started as A
+  await flushDeviceData("A", 200);
+  state = "c-data";
+  await settleDeviceData(null, owner);
+  assert.ok(parked.get("C")?.includes("c-data"));
+  assert.equal(parked.get("C")?.includes("a-data"), false);
+  unregister();
+  parked.clear();
 });

@@ -23,7 +23,7 @@ type Row = FestivalEntry & { bs_start_date?: string; bs_end_date?: string; days_
 const OVERRIDES = (overridesBook as { bs_years: Record<string, Record<string, HolidayOverride>> }).bs_years;
 
 const RULE_VERSION = "v3";
-const ENGINE_VERSION = "1.0.13+a6";
+const ENGINE_VERSION = "1.0.14+a6";
 const RULES_HASH = "97a63657ed87";
 const FESTIVAL_STACK_MIN_YEAR = 60;
 

@@ -8,7 +8,7 @@
  */
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { QueryClient } from "@tanstack/react-query";
-import { flushDeviceData } from "./device-data";
+import { discardDeviceData, flushDeviceData } from "./device-data";
 
 /** `endSession`: end the session for good; the app's Face ID lock must not park it to resume later. */
 export type SignOutOptions = { endSession?: boolean };
@@ -155,7 +155,7 @@ export function useAuthSession<TUser extends { id: string }>(platform: AuthSessi
 
   const logout = useCallback(async (options?: SignOutOptions) => {
     // Changes still waiting go up with this account's tokens first: sign-out drops every device copy.
-    await flushDeviceData();
+    await flushDeviceData(accountId.current ?? null);
     authEpoch.current += 1;
     platformRef.current.onSignedOut?.();
     applyUser(null);
@@ -174,6 +174,8 @@ export function useAuthSession<TUser extends { id: string }>(platform: AuthSessi
       await platformRef.current.afterDelete?.();
       throw err;
     }
+    // Deleted: nothing of the account is parked on this device for a sign-in that cannot come.
+    if (accountId.current) discardDeviceData(accountId.current);
     applyUser(null);
     await platformRef.current.afterDelete?.();
   }, [applyUser]);
