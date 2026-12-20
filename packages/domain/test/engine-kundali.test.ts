@@ -38,7 +38,7 @@ test("planetary positions, vimshottari and dasha expansion made on the device ma
     const q = new URLSearchParams(query);
     let got: unknown = undefined;
     if (route === "/v1/kundali/dasha/expand") {
-      got = dashaExpand({ lord: q.get("lord") ?? "", start: q.get("start") ?? "", end: q.get("end") ?? "", system: q.get("system") ?? undefined });
+      got = dashaExpand({ lord: q.get("lord") ?? "", start: q.get("start") ?? "", end: q.get("end") ?? "", system: q.get("system") ?? undefined, fullYears: q.has("full_years") ? Number(q.get("full_years")) : undefined });
     } else if (route === "/v1/planetary/positions" || route === "/v1/kundali/vimshottari" || route === "/v1/shadbala") {
       const r = requestOf(q);
       if (!r) continue;

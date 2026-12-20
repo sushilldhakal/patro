@@ -1892,8 +1892,8 @@ export const strings = {
     en: "Translator & Editor V. Subrahmanya Sastri BS 1994. Sri Maruti Press, Bangalore.",
   },
   "kundali.sources.bhavabala.sripatipaddhati.used": {
-    ne: "भाव % (Residential Strength / आवासीय बल) गणना गर्न भाव मध्य (Bhava Madhya) मा १००% र भाव सन्धि (Bhava Sandhi) मा ०% मान्दै भाव चापको दुरी (Linear Arc Ratio) अनुसार फल सामर्थ्य निकाल्ने गणितीय सूत्र।",
-    en: "The mathematical formula for Bhava % (residential strength) — deriving result-capacity from the linear arc-distance ratio, treating the Bhava Madhya as 100% and the Bhava Sandhi as 0%.",
+    ne: "भाव % (Residential Strength / आवासीय बल) गणना गर्न भाव मध्य (Bhava Madhya) मा १००% र भाव सन्धि (Bhava Sandhi) मा ०% मान्दै भाव चापको दुरी (Linear Arc Ratio) अनुसार फल सामर्थ्य निकाल्ने गणितीय सूत्र। यहाँ भाव मध्य र सन्धि समान भाव (लग्न अंश + प्रति भाव ३०°, सन्धि ±१५°) बाट लिइएका छन्, श्रीपतिको आफ्नै केन्द्र-विभाजनबाट होइनन्।",
+    en: "The mathematical formula for Bhava % (residential strength) — deriving result-capacity from the linear arc-distance ratio, treating the Bhava Madhya as 100% and the Bhava Sandhi as 0%. Here the madhya and sandhi are equal-house points (lagna degree + 30° per house, sandhi ±15°), not Sripati's own division of the quadrants.",
   },
   "kundali.sources.bhavabala.jatakparijat.credit": {
     ne: "जातक पारिजात - वैद्यनाथ दीक्षित वि.सं. १४८२",

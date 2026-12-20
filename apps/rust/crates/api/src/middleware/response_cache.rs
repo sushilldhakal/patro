@@ -42,7 +42,7 @@ const SHORT: u64 = 15 * 60;
 const LOCK_WAIT: Duration = Duration::from_secs(8);
 /// Bump when a code change alters responses without changing a version the URL
 /// carries; `RESPONSE_CACHE_EPOCH` adds to it for an emergency flush.
-const EPOCH: &str = "rs2";
+const EPOCH: &str = "rs3";
 const VERSION_PARAMS: [&str; 5] = ["cv", "sv", "gv", "ev", "v"];
 const FIXED_DAY_QUERY: [&str; 5] = ["date", "jd", "year", "from", "bs_year"];
 /// `_CDN_ONLY`.
@@ -742,7 +742,7 @@ mod tests {
             Some(300)
         );
         assert_eq!(
-            ttl_for("/v1/panchanga/2026-03-12", &pairs("cv=6508"), Some(day)),
+            ttl_for("/v1/panchanga/2026-03-12", &pairs("cv=6509"), Some(day)),
             Some(400 * 24 * 3600)
         );
         assert_eq!(

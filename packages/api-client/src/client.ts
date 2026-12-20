@@ -90,7 +90,7 @@ import { staticCitySearch, staticFestivalYear, staticLiveJson, staticNearestCity
 // instead of serving stale ones. Bump here — one place for both apps.
 
 /** Keep in step with CACHE_PAYLOAD_VERSION in apps/api/services/panchanga/panchanga_cache.py. */
-export const PANCHANGA_CACHE_VERSION = "6508";
+export const PANCHANGA_CACHE_VERSION = "6509";
 /** Sait listings (`sv=`). Bump when the sait engine changes. */
 export const SAIT_CACHE_VERSION = "21";
 /** Graha sthiti / asta / vakri / eclipse (`gv=`). */
@@ -487,9 +487,12 @@ export const fetchDashaChildren = (
   start: string,
   end: string,
   system: DashaSystem = "vimshottari",
+  /** The period's full length in years when birth cut it short (see `dashaFullYears`). */
+  fullYears?: number,
 ) => {
   const params = new URLSearchParams({ lord, start, end, system });
-  return fromLocal<DashaExpandResponse>((l) => l.kundali({ route: "expand", lord, start, end, system })).then(
+  if (fullYears !== undefined) params.set("full_years", String(fullYears));
+  return fromLocal<DashaExpandResponse>((l) => l.kundali({ route: "expand", lord, start, end, system, fullYears })).then(
     (local) => local ?? get<DashaExpandResponse>(`/kundali/dasha/expand?${params.toString()}`),
   );
 };
