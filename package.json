@@ -22,7 +22,8 @@
     "check:duplicates": "node scripts/check-duplicate-components.mjs",
     "check:no-any": "node scripts/check-no-any.mjs",
     "check:dead-code": "knip --include files,exports,types,unresolved",
-    "check:hooks": "eslint -c eslint.hooks.config.mjs --no-warn-ignored apps/mobile packages"
+    "check:hooks": "eslint -c eslint.hooks.config.mjs --no-warn-ignored apps/mobile packages",
+    "check:widgets": "node scripts/check-widget-globals.cjs"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",

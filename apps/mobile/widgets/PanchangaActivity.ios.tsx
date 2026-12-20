@@ -19,7 +19,7 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 import type { ComponentProps } from "react";
 import { createLiveActivity, type LiveActivityEnvironment } from "expo-widgets";
-import { CHOGHA_COLOR, type IslandBit, type PanchangaCardProps } from "./panchanga-card-props";
+import type { IslandBit, PanchangaCardProps } from "./panchanga-card-props";
 
 type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
 
@@ -102,8 +102,9 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
         {props.chogha ? (
           // The span's eight choghadiya under the bar: shubh green, ashubh red, chara muted.
           <HStack spacing={2}>
-            {[...props.chogha].map((t, i) => (
-              <Text key={i} modifiers={[frame({ maxWidth: 1000, minHeight: 3, maxHeight: 3 }), background(t === "g" ? CHOGHA_COLOR.g : t === "b" ? CHOGHA_COLOR.b : ink), clipShape("roundedRectangle", 1.5)]}>
+            {props.chogha.split("").map((t, i) => (
+              // Colours written here: the layout runs on its own in the widget runtime, imports do not reach it.
+              <Text key={i} modifiers={[frame({ maxWidth: 1000, minHeight: 3, maxHeight: 3 }), background(t === "g" ? "#34C759" : t === "b" ? "#FF453A" : ink), clipShape("roundedRectangle", 1.5)]}>
                 {""}
               </Text>
             ))}
