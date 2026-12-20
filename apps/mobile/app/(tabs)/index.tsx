@@ -677,23 +677,24 @@ function HomeScreen() {
             the home page, OUTSIDE the aside's bordered card — not inside it.
             Three cards in a row, swipe left and right for more. */}
         {/* Each optional section can be hidden in Profile → Home screen (lib/home-sections). */}
-        {shown("festivals") ? (
+        {/* Below the fold, so all of them mount (and fetch) once the first screen is drawn. */}
+        {belowFoldReady && shown("festivals") ? (
           <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
             <UpcomingFestivalsSlider location={location.params} horizontalInset={cardInset} />
           </View>
         ) : null}
-        {shown("news") ? (
+        {belowFoldReady && shown("news") ? (
           <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
             <NewsSlider horizontalInset={cardInset} />
           </View>
         ) : null}
         {/* A card, not a slider: the panchanga card's edges (the card inset, no slider padding). */}
-        {shown("weather") ? (
+        {belowFoldReady && shown("weather") ? (
           <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
             <WeatherCard location={location.params} label={location.label} />
           </View>
         ) : null}
-        {shown("gold") || shown("forex") ? (
+        {belowFoldReady && (shown("gold") || shown("forex")) ? (
           <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
             <MarketSlider horizontalInset={cardInset} metals={shown("gold")} forex={shown("forex")} />
           </View>

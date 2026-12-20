@@ -214,6 +214,12 @@ const KEPT_METHODS = new Set<PropertyKey>(["month", "liteMonth", "festivals", "h
 export interface LocalCalendarOptions {
   /** Shared results: asked before working a month out, offered one after. Optional. */
   shared?: SharedMonthStore;
+  /**
+   * Read on every call: the device carries the ephemeris, so a month is worked out here first and the
+   * shared store is asked only when that gives nothing (then checked for a miss in the background, to
+   * offer the result). Without it the store is asked first.
+   */
+  localFirst?: () => boolean;
   /** This device's own answers from earlier sessions: asked first, written after working one out. Optional. */
   results?: ResultStore;
   /** The app's sky of one system, opened once. */
@@ -326,14 +332,16 @@ function looksLikeMonth(v: Record<string, unknown>, q: LocalMonthQuery): v is Re
 
 export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar {
   /**
-   * The sky, after one macrotask. The work after it is synchronous and can run for seconds; started
-   * from a promise chain it would run before React Native puts the page's first frame on screen
-   * (views mount only once the current task and its microtasks finish), so a page opened on the
-   * device stayed blank until the numbers were done. Yielding first lets the page frame paint.
+   * The reader's sky and the Surya sky, opened together, after one macrotask. The work after it is
+   * synchronous and can run for seconds; started from a promise chain it would run before React Native
+   * puts the page's first frame on screen (views mount only once the current task and its microtasks
+   * finish), so a page opened on the device stayed blank until the numbers were done. A zero-delay
+   * yield is that one task; a fixed delay only added wait on every call.
    */
-  const loadSky = async (system: SkySystem) => {
-    await new Promise<void>((resolve) => setTimeout(resolve, 120));
-    return options.loadSky(system);
+  const skiesFor = async (calc: { system: SkySystem; ayanamsha: DrikAyanamsha }): Promise<FestivalSkies> => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    const [surya, drik] = await Promise.all([options.loadSky("surya"), calc.system === "surya" ? null : options.loadSky("drik")]);
+    return { surya, sky: drik ? drik.withAyanamsha(calc.ayanamsha) : surya };
   };
   const run = async <T extends object>(
     location: LocalPlaceQuery | undefined,
@@ -346,9 +354,7 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
       if (!place) return null;
       const calc = options.system();
       if (calc === null) return null;
-      const surya = await loadSky("surya");
-      const sky = calc.system === "surya" ? surya : (await loadSky("drik")).withAyanamsha(calc.ayanamsha);
-      return await make(m, { sky, surya }, place);
+      return await make(m, await skiesFor(calc), place);
     } catch (error) {
       options.onError?.(error);
       return null;
@@ -372,8 +378,7 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
     const found = placeOf(location, m.KATHMANDU_PLACE);
     if (!found) return null;
     const snap = (v: number) => (location ? Math.round(v * 100) / 100 : v);
-    const suryaSky = await loadSky("surya");
-    const sky = calc.system === "surya" ? suryaSky : (await loadSky("drik")).withAyanamsha(calc.ayanamsha);
+    const { sky, surya: suryaSky } = await skiesFor(calc);
     return {
       sky,
       surya: suryaSky,
@@ -420,8 +425,7 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
         const key = `${monthKey(calc, q, lat ?? 0, lon ?? 0, lite.location.timezone ?? "")}.${q.slim ? "slim" : "full"}.${q.era}.${q.language ?? ""}.${lite.location.city_id ?? ""}`;
         const memo = FULL_MONTHS.get(key);
         if (memo) return memo;
-        const suryaSky = await loadSky("surya");
-        const sky = calc.system === "surya" ? suryaSky : (await loadSky("drik")).withAyanamsha(calc.ayanamsha);
+        const { sky, surya: suryaSky } = await skiesFor(calc);
         const { fullMonth } = await import("../panchanga/engine/month-full");
         const made: FullMonthPayload | null = fullMonth(sky, suryaSky, lite, { slim: q.slim, era: q.era });
         if (!made) return null;
@@ -485,34 +489,53 @@ export function makeLocalCalendar(options: LocalCalendarOptions): LocalCalendar 
         });
         const memo = MONTHS.get(key);
         if (memo) return finish(memo);
-        let missed = false;
-        if (options.shared) {
-          const hit = await options.shared.get(key).catch(() => "error" as const);
-          if (hit !== "miss" && hit !== "error" && looksLikeMonth(hit, q)) {
-            remember(MONTHS, key, hit);
-            return finish(hit);
-          }
-          missed = hit === "miss";
-        }
-        const { skyMonth } = await import("../astronomy/sky-month");
-        const made = skyMonth(skies, {
-          bsYear: q.year,
-          bsMonth: q.month,
-          excludeInternational: q.excludeInternational,
-          language: q.language,
-          place: { latitude: lat, longitude: lon, timeZone: place.timeZone },
-        });
-        if (!made) return null;
-        const { location: _l, language: _g, ...shareable } = made;
-        remember(MONTHS, key, shareable);
-        if (missed && options.shared) {
+        const store = options.shared;
+        const ask = () => (store ? store.get(key).catch(() => "error" as const) : Promise.resolve("error" as const));
+        const stored = (hit: Awaited<ReturnType<typeof ask>>) => (hit !== "miss" && hit !== "error" && looksLikeMonth(hit, q) ? hit : null);
+        const compute = async () => {
+          const { skyMonth } = await import("../astronomy/sky-month");
+          const made = skyMonth(skies, {
+            bsYear: q.year,
+            bsMonth: q.month,
+            excludeInternational: q.excludeInternational,
+            language: q.language,
+            place: { latitude: lat, longitude: lon, timeZone: place.timeZone },
+          });
+          if (!made) return null;
+          const { location: _l, language: _g, ...shareable } = made;
+          return shareable;
+        };
+        const offer = (shareable: SharedMonth) => {
           try {
-            options.shared.put(key, JSON.stringify(shareable));
+            store?.put(key, JSON.stringify(shareable));
           } catch {
             // Offering a result is best effort.
           }
+        };
+        // The grid never waits on the network when the device can work the month out itself.
+        if (options.localFirst?.()) {
+          const made = await compute().catch((error: unknown) => (options.onError?.(error), null));
+          if (made) {
+            remember(MONTHS, key, made);
+            if (store) void ask().then((hit) => hit === "miss" && offer(made));
+            return finish(made);
+          }
+          const hit = stored(await ask());
+          if (!hit) return null;
+          remember(MONTHS, key, hit);
+          return finish(hit);
         }
-        return finish(shareable);
+        const hit = await ask();
+        const found = stored(hit);
+        if (found) {
+          remember(MONTHS, key, found);
+          return finish(found);
+        }
+        const made = await compute();
+        if (!made) return null;
+        remember(MONTHS, key, made);
+        if (hit === "miss") offer(made);
+        return finish(made);
       });
     },
     festivals: (q, location) => run(location, (m, skies, place) => m.festivalListingPayload(skies, place, q)),
