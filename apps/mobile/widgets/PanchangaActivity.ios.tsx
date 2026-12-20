@@ -176,10 +176,10 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
     ) : null;
     return <HStack spacing={4}>{edge === "leading" ? [...pics, text] : [text, ...pics]}</HStack>;
   };
-  // One pick in words, split across the camera: the date as its month and its day (it names itself), a symbol and
-  // its value, or the name and the value where the value alone is unclear (a rashi, a bare clock).
+  // One pick in words: the date whole on the left of the camera (it names itself), else a symbol and its value, or
+  // the name and the value where the value alone is unclear (a rashi, a bare clock), either side.
   const solo = picks.length === 1 && (picks[0]!.text || picks[0]!.from) ? picks[0] : undefined;
-  const cut = solo?.k === "date" && solo.text ? solo.text.lastIndexOf(" ") : -1;
+  const whole = solo?.k === "date";
   const split = picks.length === 3 ? 2 : 1;
   // Held: each pick but the date (already beside the camera) over its name, in equal columns.
   const row = picks.filter((b) => b.k !== "date");
@@ -194,8 +194,8 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
     banner,
     compactLeading: !solo ? (
       side(picks.slice(0, split), "leading")
-    ) : cut > 0 ? (
-      word({ k: "date", text: solo.text!.slice(0, cut) }, 14)
+    ) : whole ? (
+      word(solo, 14)
     ) : solo.sym ? (
       side([{ k: solo.k, sym: solo.sym }], "leading")
     ) : (
@@ -203,8 +203,8 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
     ),
     compactTrailing: !solo
       ? side(picks.slice(split), "trailing")
-      : cut > 0
-        ? word({ k: "date", text: solo.text!.slice(cut + 1) }, 14)
+      : whole
+        ? <T s="" size={14} />
         : side([{ k: solo.k, text: solo.text, from: solo.from, wide: solo.wide }], "trailing"),
     minimal: picks[0]?.sym && !picks[0].from ? symbol(picks[0], 15) : picks[0] ? word(picks[0], 11) : symbol({ k: "moon", sym: picture }, 16),
     expandedLeading: (

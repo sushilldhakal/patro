@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { useRailPageAnimation } from "@/components/panchanga/PanchangaSplitShell";
 import { useTheme } from "@/lib/theme-context";
+import { screenStatusBar } from "@/lib/status-bar";
 
 export default function DocumentsLayout() {
   const { colors, isDark } = useTheme();
@@ -10,7 +11,7 @@ export default function DocumentsLayout() {
       screenOptions={{
         headerShown: false,
         contentStyle: { flex: 1, backgroundColor: colors.background },
-        statusBarStyle: isDark ? "light" : "dark",
+        ...screenStatusBar(isDark ? "light" : "dark"),
         ...(fade ?? {}),
       }}
     />
