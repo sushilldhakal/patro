@@ -80,3 +80,44 @@ test("one place under two clocks keeps two months", async () => {
   assert.equal(keys.length, 2);
   assert.notEqual(keys[0], keys[1]);
 });
+
+test("local-first: the device's month is the shared-month payload for the same key, and the store is not waited on", async () => {
+  const q = { year: 2083, month: 10, era: "bs", language: "en" } as const;
+  const where = { city_id: 1282898 };
+  // Device A has no local-first: on a miss it computes and offers the shareable month.
+  const puts: { key: string; body: string }[] = [];
+  const offering = makeLocalCalendar({ loadSky, system: calc("lahiri"), enabled: () => true, shared: { get: async () => "miss", put: (key, body) => void puts.push({ key, body }) } });
+  const fromA = await offering.month(q, where);
+  assert.ok(fromA);
+  assert.equal(puts.length, 1);
+  const { location: _l, language: _g, ...sharedPart } = fromA;
+  assert.deepEqual(JSON.parse(puts[0].body), JSON.parse(JSON.stringify(sharedPart)), "what is offered is the month minus the caller echo");
+
+  // Device B, local-first, with a store that never answers: it still returns, from its own sky.
+  let asked = 0;
+  const never: SharedMonthStore = { get: () => ((asked += 1), new Promise(() => {})), put: () => assert.fail("no miss was seen") };
+  const q2 = { ...q, month: 11 } as const;
+  const fromB = await makeLocalCalendar({ loadSky, system: calc("lahiri"), enabled: () => true, shared: never, localFirst: () => true }).month(q2, where);
+  assert.ok(fromB);
+  // The same month from a store that holds it (as a non-local-first device would get it) is byte-identical.
+  const { location: _l2, language: _g2, ...bShared } = fromB;
+  const body = JSON.stringify(bShared);
+  const viaStore = await makeLocalCalendar({ loadSky, system: calc("kp"), enabled: () => true, shared: { get: async () => JSON.parse(body), put: () => {} } }).month(q2, where);
+  assert.ok(viaStore);
+  assert.equal(JSON.stringify(viaStore), JSON.stringify(fromB));
+  assert.equal(asked, 1, "asked once, in the background, to offer on a miss");
+});
+
+test("local-first falls back to the store when the device gives nothing", async () => {
+  const stored = { year_bs: 2083, month_bs: 12, month_length: 1, calendar: [{ day: 1 }], grid_mode: "full_panchanga" };
+  const local = makeLocalCalendar({
+    loadSky: async () => ({ withAyanamsha() { return this; } }) as never,
+    system: () => ({ system: "surya", ayanamsha: "lahiri" }),
+    enabled: () => true,
+    shared: { get: async () => stored, put: () => assert.fail("nothing to offer") },
+    localFirst: () => true,
+  });
+  const got = await local.month({ year: 2083, month: 12, era: "bs" }, { lat: 51.5, lon: -0.12, timezone: "Europe/London" });
+  assert.ok(got);
+  assert.equal((got.calendar as unknown[]).length, 1);
+});

@@ -37,6 +37,7 @@ const stubs = {
   "@sentry/react": `export const withScope = () => {}; export const captureException = () => {}; export const captureMessage = () => {};`,
   // The saved-results store reads native files; the URL test keeps nothing between requests.
   "@/lib/result-store": `export const phoneResultStore = undefined;`,
+  "@/lib/device-memory": `export const IS_LOW_MEMORY_DEVICE = false;`,
   "@/lib/offline/offline-http": `export const isCapturing = () => false; export async function offlineAwareGet(path, doFetch, errorFor) { const res = await doFetch(); if (!res.ok) throw await errorFor(res); return res.json(); }`,
 };
 

@@ -52,7 +52,12 @@ export function FestivalSearchSheet({ open, onClose }: { open: boolean; onClose:
   const colors = useThemeColors();
   const router = useRouter();
   const { location } = usePanchangaLocation();
-  const page = useHolidaysPage({ year: getCurrentBs().year, era: "bs", location: location.params });
+  // The sheet is always mounted: its year of festivals is asked for on the first open, not at launch.
+  const [opened, setOpened] = useState(open);
+  useEffect(() => {
+    if (open) setOpened(true);
+  }, [open]);
+  const page = useHolidaysPage({ year: getCurrentBs().year, era: "bs", location: location.params, enabled: opened });
   const [query, setQuery] = useState("");
   const pages = useNavPages();
   const learn = useLearnHub();

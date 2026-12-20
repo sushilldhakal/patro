@@ -75,6 +75,7 @@ import type {
 } from "@vedic-patro/api-client";
 import { phoneResultStore } from "@/lib/result-store";
 import { makeLocalCalendar, skyChoiceOf } from "@vedic-patro/domain/festivals/local-calendar";
+import { IS_LOW_MEMORY_DEVICE } from "@/lib/device-memory";
 export type {
   LocationParams,
   RashifalPersonal,
@@ -299,6 +300,9 @@ configureApiClient({
   // An update can turn it off with EXPO_PUBLIC_SKY_LOCAL=off.
   local: withPlaceZone(afterIdle(makeLocalCalendar({
     shared: sharedMonthStore,
+    // Phones that carry the sky files work a month out before asking the shared store; low-memory
+    // phones (no bundled sky) still ask it first.
+    localFirst: () => !IS_LOW_MEMORY_DEVICE,
     results: phoneResultStore,
     loadSky: async (system) => (await import("@/lib/sky")).getSky(system),
     system: () => skyChoiceOf(getCalculation()),

@@ -200,7 +200,7 @@ onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((state) =
  * minutes (sooner on low-memory phones), and come back from the edge cache or the offline store.
  */
 const UNPERSISTED_GC_TIME = IS_LOW_MEMORY_DEVICE ? 2 * 60_000 : 15 * 60_000;
-for (const key of [["month"], ["panchanga", "year-wheel"], ["panchanga", "at-time"], ["bhava-reference"]]) {
+for (const key of [["month"], ["panchanga", "month"], ["panchanga", "year-wheel"], ["panchanga", "at-time"], ["bhava-reference"]]) {
   queryClient.setQueryDefaults(key, { gcTime: UNPERSISTED_GC_TIME });
 }
 
@@ -286,7 +286,9 @@ function shouldPersistQuery(query: { queryKey: QueryKey; state: { status: string
   // and restoring it fails with "promise.then is not a function" (the whole cache is then discarded).
   if (query.state.status !== "success") return false;
   const [scope, sub] = query.queryKey;
-  if (scope === "month") return false;
+  // Months: the browse page keys them ["month", …], the home grid and abhijit ["panchanga", "month", …].
+  // Both come back from the device's result store (or the offline store) without this cache.
+  if (scope === "month" || (scope === "panchanga" && sub === "month")) return false;
   // A family tree is private: it is never written to the disk cache.
   if (scope === "banshabali" || scope === "banshabali-invite") return false;
   if (scope === "panchanga" && sub === "year-wheel") return false;
@@ -322,9 +324,9 @@ const FONT_WAIT_MS = 5_000;
 const NOTO_LOADS_AT_RUNTIME = Platform.OS === "web" || Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 function RootLayout() {
-  // Store and TestFlight builds: the splash stays up while a newer update is checked for, and a
-  // return to the foreground opens one at once (lib/use-auto-update.ts).
-  const updateSettled = useAutoUpdate();
+  // Store and TestFlight builds: updates are checked in the background (never holding the splash) and
+  // open on the next launch or a long return to the foreground (lib/use-auto-update.ts).
+  useAutoUpdate();
   // A build older than the store's current release is asked to update (lib/use-store-update-prompt.ts).
   useStoreUpdatePrompt();
   const navigationRef = useNavigationContainerRef();
@@ -338,10 +340,14 @@ function RootLayout() {
        does Expo Go, which has none of the build's fonts: there every Noto name was unknown and iOS drew
        the system font at one weight, so no text looked bold. */
     ...(NOTO_LOADS_AT_RUNTIME ? RUNTIME_NOTO_FONTS : {}),
+    ...Ionicons.font,
+  });
+  // Mantra text (below the grid) and the kundali's mono figures: loaded beside, never holding the
+  // splash. Text drawn before they land uses the system face for those first frames.
+  useFonts({
     [ADISHILA_VEDIC]: require("../assets/fonts/AdishilaVedic-Regular.ttf"),
     FiraCode_400Regular,
     FiraCode_700Bold,
-    ...Ionicons.font,
   });
   const [fontWaitOver, setFontWaitOver] = useState(false);
   useEffect(() => {
@@ -413,7 +419,7 @@ function RootLayout() {
   // Android's SVG font aliases (lib/svg-fonts.ts) load in the background: the splash no longer
   // waits for them (up to 2.5 s). SVG labels read the alias at render time, so a chart drawn before
   // they land uses the real font names for those first draws and the aliases from the next one.
-  const ready = loaded && onboarded !== null && webFontReady && updateSettled;
+  const ready = loaded && onboarded !== null && webFontReady;
 
   useEffect(() => {
     if (!ready) return;
