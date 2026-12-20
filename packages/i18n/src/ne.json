@@ -999,6 +999,7 @@
       "signin": "साइन इन",
       "signin_caption": "यो फोनमा एप कसरी खुल्ने",
       "face_id": "{{label}} ले साइन इन",
+      "calendar_sync": "Google / Apple क्यालेन्डर",
       "signin_methods": "साइन इन तरिका",
       "signin_methods_body": "इमेल र पासवर्ड, Google, Apple वा Facebook: {{email}} भएको जुनसुकैले यही खाता खुल्छ।",
       "account": "खाता",
