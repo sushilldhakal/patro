@@ -12,6 +12,6 @@
     "not_found_handling": "single-page-application",
     // nginx answers /x/ with a 301 to /x; this does the same.
     "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/panchanga", "/download"]
+    "run_worker_first": ["/panchanga", "/download", "/learn/audio/*"]
   }
 }

@@ -1,5 +1,5 @@
 // www.vedicpatro.com on Cloudflare Workers static assets (wrangler.jsonc). Every file is served from
-// Cloudflare for free; this code runs only for /panchanga and /download (`run_worker_first`).
+// Cloudflare for free; this code runs only for /panchanga, /download and /learn/audio/* (`run_worker_first`).
 // /api/* and /og-image have routes with no Worker, so they still go straight to the Oracle server.
 
 // Social crawlers get the server's share card for a shared day (the $og_crawler map in nginx).
@@ -25,6 +25,19 @@ export default {
       for (const [k, v] of Object.entries(noCache)) response.headers.set(k, v);
       response.headers.set("X-Robots-Tag", "noindex");
       return response;
+    }
+
+    if (url.pathname.startsWith("/learn/audio/")) {
+      // Narration lives in R2 (vedicpatro-static, kept out of git), served here same-origin so the
+      // web player's HEAD probes need no CORS and phones keep their www.vedicpatro.com/learn/audio links.
+      if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405 });
+      const range = request.headers.get("range");
+      const upstream = await fetch(`https://static.vedicpatro.com${url.pathname}`, {
+        method: request.method,
+        headers: range ? { range } : {},
+      });
+      // A missing file must stay a 404 (the player then runs the chapter silently), never the SPA page.
+      return new Response(upstream.body, upstream);
     }
 
     if (url.pathname === "/panchanga" && OG_CRAWLER.test(ua)) {

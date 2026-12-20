@@ -1,7 +1,19 @@
 # Chapter voiceovers
 
-Drop an audio file here and the guided tour narrates itself. Nothing else to
-change — no code, no config, no rebuild of the chapter data. The player probes
+**The recordings live in R2, not git** (bucket `vedicpatro-static`, prefix
+`learn/audio/`; audio files here are gitignored). The website's Worker serves
+`www.vedicpatro.com/learn/audio/*` from `static.vedicpatro.com/learn/audio/*`, so
+the web player and the app keep the same links. Drop the file here (local
+`vite dev` reads it from this folder), then upload it:
+
+```
+rclone copy apps/web/public/learn/audio r2:vedicpatro-static/learn/audio \
+  --include "*.{m4a,mp3,ogg}" --s3-no-check-bucket \
+  --header-upload "Cache-Control: public, max-age=86400"
+```
+
+It is live as soon as the upload ends (a replaced file shows within a day, the
+cache time). The player probes
 for the file on load; if it is there the recording owns the clock (the keyframes
 are sampled off `audio.currentTime`), and if it is not the chapter runs the same
 animation on its own timer.

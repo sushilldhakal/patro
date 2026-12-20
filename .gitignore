@@ -30,3 +30,8 @@ __pycache__/
 # graphify knowledge graph (local, rebuilt with /graphify --update)
 graphify-out/
 .ignore
+
+# Learn narration lives in R2 (vedicpatro-static/learn/audio), not git: see apps/web/public/learn/audio/README.md
+apps/web/public/learn/audio/**/*.m4a
+apps/web/public/learn/audio/**/*.mp3
+apps/web/public/learn/audio/**/*.ogg
