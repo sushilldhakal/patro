@@ -434,6 +434,13 @@ CREATE TABLE IF NOT EXISTS family_pairs (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_family_pairs_link_id ON family_pairs (link_id);
+-- Accounts verified before Facebook stopped vouching for emails may carry a Facebook link made on the
+-- strength of that email alone: end their sessions and drop the link. No account can reach this state
+-- since (Facebook makes unverified accounts; verifying drops the link), so on later starts it matches nothing.
+UPDATE refresh_tokens SET revoked_at = now() WHERE revoked_at IS NULL
+    AND user_id IN (SELECT id FROM users WHERE is_verified AND facebook_user_id IS NOT NULL);
+UPDATE users SET facebook_user_id = NULL, sessions_valid_after = now()
+    WHERE is_verified AND facebook_user_id IS NOT NULL;
 ";
 
 /// Creates the tables if they are missing; safe on every start.

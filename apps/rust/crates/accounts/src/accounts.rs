@@ -676,21 +676,28 @@ impl Accounts {
     }
 
     /// Marks the email verified. Proving the address outranks a Facebook link made before it was proven
-    /// (anyone can type someone else's email into a Facebook sign-up), so that link is dropped.
+    /// (anyone can type someone else's email into a Facebook sign-up), so that link is dropped and every
+    /// session ends, as on a claim or a reset: a stranger's Facebook sign-in must not outlive the proof.
     ///
     /// # Errors
     ///
     /// An unknown, used or expired link (400).
     pub async fn verify_email(&self, raw: &str) -> Result<(), AccountError> {
         let (link_id, user) = self.redeem(raw, "verify").await?;
+        let at = sys(now());
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         tx.execute(
-            "UPDATE users SET is_verified = true, facebook_user_id = NULL WHERE id = $1",
+            "UPDATE users SET is_verified = true, facebook_user_id = NULL, sessions_valid_after = now() WHERE id = $1",
             &[&user.id],
         )
         .await?;
         use_link(&tx, &link_id, &user.id, "verify").await?;
+        tx.execute(
+            "UPDATE refresh_tokens SET revoked_at = $2 WHERE user_id = $1 AND revoked_at IS NULL",
+            &[&user.id, &at],
+        )
+        .await?;
         tx.commit().await?;
         Ok(())
     }

@@ -6,6 +6,11 @@ use accounts::Accounts;
 /// The wiped scratch database, or `None` (skipped) when none is configured.
 pub(crate) async fn scratch() -> Option<Accounts> {
     let Ok(url) = std::env::var("PATRO_RS_TEST_DATABASE_URL") else {
+        // CI sets PATRO_RS_REQUIRE_TEST_DATABASE: there a missing database fails instead of skipping.
+        assert!(
+            std::env::var_os("PATRO_RS_REQUIRE_TEST_DATABASE").is_none(),
+            "PATRO_RS_TEST_DATABASE_URL is required here"
+        );
         eprintln!("PATRO_RS_TEST_DATABASE_URL unset: account test skipped");
         return None;
     };

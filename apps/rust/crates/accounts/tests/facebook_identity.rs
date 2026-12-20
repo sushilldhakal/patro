@@ -60,13 +60,18 @@ async fn facebook_identity() {
         .expect("db")
         .expect("unverified");
     acc.verify_email(&link.token).await.expect("verify");
+    assert!(
+        acc.refresh_session(&att.refresh_token).await.is_err(),
+        "verifying ends the attacker's Facebook session"
+    );
     assert!(taken(
         acc.sign_in_facebook("fb-attacker-2", "victim2@example.com")
             .await
     ));
 
     // The same, claimed by a password reset from the inbox.
-    acc.sign_in_facebook("fb-attacker-3", "victim3@example.com")
+    let att = acc
+        .sign_in_facebook("fb-attacker-3", "victim3@example.com")
         .await
         .expect("attacker");
     let link = acc
@@ -77,6 +82,10 @@ async fn facebook_identity() {
     acc.reset_password(&link.token, "victim's own password")
         .await
         .expect("reset");
+    assert!(
+        acc.refresh_session(&att.refresh_token).await.is_err(),
+        "a reset ends the attacker's session"
+    );
     assert!(taken(
         acc.sign_in_facebook("fb-attacker-3", "victim3@example.com")
             .await
@@ -84,6 +93,8 @@ async fn facebook_identity() {
     acc.sign_in("victim3@example.com", "victim's own password")
         .await
         .expect("victim signs in");
+
+    old_links_are_dropped(&acc).await;
 
     // A legacy Facebook-only account (no Facebook id stored) is refused, and its way back in is
     // the set-password link the route mails to its address.
@@ -105,4 +116,33 @@ async fn facebook_identity() {
     acc.sign_in("legacy@example.com", "a new password")
         .await
         .expect("legacy back in");
+}
+
+/// A Facebook link left on a verified account from before the fix: the start-up migration drops it
+/// and ends that account's sessions.
+async fn old_links_are_dropped(acc: &accounts::Accounts) {
+    let old = acc
+        .sign_in_facebook("fb-old", "old@example.com")
+        .await
+        .expect("old");
+    let url = std::env::var("PATRO_RS_TEST_DATABASE_URL").expect("scratch url");
+    let (sql, conn) = tokio_postgres::connect(&url, tokio_postgres::NoTls)
+        .await
+        .expect("scratch database reachable");
+    tokio::spawn(conn);
+    sql.execute(
+        "UPDATE users SET is_verified = true WHERE email = 'old@example.com'",
+        &[],
+    )
+    .await
+    .expect("mark verified, as before the fix");
+    acc.init().await.expect("migration");
+    assert!(
+        acc.refresh_session(&old.refresh_token).await.is_err(),
+        "migration ends the session"
+    );
+    assert!(
+        taken(acc.sign_in_facebook("fb-old", "old@example.com").await),
+        "the old link no longer signs in"
+    );
 }

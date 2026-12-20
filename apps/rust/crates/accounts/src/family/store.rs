@@ -1194,17 +1194,26 @@ impl Accounts {
         keep_an_owner(&tx, tree, member_id).await?;
         let gone = tx
             .query_opt(
-                "DELETE FROM family_members WHERE id = $1 AND tree_id = $2 RETURNING user_id, invite_id",
+                "DELETE FROM family_members WHERE id = $1 AND tree_id = $2 RETURNING user_id, name",
                 &[&member_id, &tree],
             )
             .await?;
         if let Some(gone) = gone {
-            let (gone_user, came_by): (String, Option<String>) = (gone.get(0), gone.get(1));
+            let gone_user: String = gone.get(0);
             let removed = me.id != member_id;
+            if removed {
+                // Taken out, not leaving: blocked, so no other member's open link lets them back in. The
+                // family's blocked list (unblock) is the way back.
+                tx.execute(
+                    "INSERT INTO family_blocks (tree_id, user_id, user_name) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+                    &[&tree, &gone_user, &gone.get::<_, String>(1)],
+                )
+                .await?;
+            }
+            // The links they made go with them; links others made stay for the rest of the family.
             tx.execute(
-                "DELETE FROM family_invites WHERE tree_id = $1 AND (created_by = $2
-                 OR ($3 AND (id = $4 OR ($4 IS NULL AND created_by IS NULL))))",
-                &[&tree, &gone_user, &removed, &came_by],
+                "DELETE FROM family_invites WHERE tree_id = $1 AND created_by = $2",
+                &[&tree, &gone_user],
             )
             .await?;
         }

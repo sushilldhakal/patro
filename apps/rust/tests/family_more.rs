@@ -14,7 +14,14 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 
 async fn app(outbox: accounts::Outbox) -> Option<Router> {
-    let url = std::env::var("PATRO_RS_TEST_DATABASE_URL").ok()?;
+    let Ok(url) = std::env::var("PATRO_RS_TEST_DATABASE_URL") else {
+        // CI sets PATRO_RS_REQUIRE_TEST_DATABASE: there a missing database fails instead of skipping.
+        assert!(
+            std::env::var_os("PATRO_RS_REQUIRE_TEST_DATABASE").is_none(),
+            "PATRO_RS_TEST_DATABASE_URL is required here"
+        );
+        return None;
+    };
     assert!(
         url.rsplit('/')
             .next()
