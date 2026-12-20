@@ -16,7 +16,7 @@ import { SettingsCard } from "@/components/account/AccountList";
 import { Icon } from "@vedic-patro/ui";
 import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { useCalculationSystem, useCalendarSystem, useLocale } from "@/lib/i18n";
+import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { notifStore, type CachedProfile } from "@/lib/notifications/store";
 import { syncNotifications } from "@/lib/notifications/sync";
@@ -209,35 +209,6 @@ function NotifRow({
   );
 }
 
-/** Preferences → General: the app's language and which calendar dates are shown in. */
-export function GeneralPreferences() {
-  const { t, lang, setLang } = useLocale();
-  const l = lang === "en" ? "en" : "ne";
-  const { calendar, setCalendar } = useCalendarSystem();
-  return (
-    <PrefGroup title={t("ui.settings.language_display")} note={t("ui.settings.language_display_caption")}>
-      <SegmentRow
-        icon="language-outline"
-        tint="indigo"
-        label={t("ui.settings.language")}
-        options={[
-          { key: "ne", label: t("switch_to_nepali"), active: l === "ne", onPress: () => void setLang("ne") },
-          { key: "en", label: t("switch_to_english"), active: l === "en", onPress: () => void setLang("en") },
-        ]}
-      />
-      <SegmentRow
-        icon="calendar-outline"
-        tint="green"
-        label={t("calendar_system.label")}
-        options={[
-          { key: "bs", label: t("calendar_system.bs"), active: calendar === "bs", onPress: () => setCalendar("bs") },
-          { key: "ad", label: t("calendar_system.ad"), active: calendar === "ad", onPress: () => setCalendar("ad") },
-        ]}
-      />
-    </PrefGroup>
-  );
-}
-
 /** Preferences → General: temperature, time, distance, wind, rain and pressure units (the weather page's own). */
 export function UnitsSettings() {
   const { t } = useLocale();
@@ -289,30 +260,16 @@ export function UnitsSettings() {
 }
 
 /** Preferences → Astrology: the calculation system and (with Drik) the ayanamsha, each a list to pick one from. */
-export function AstrologyPreferences() {
-  const { t } = useLocale();
-  const { system, setSystem } = useCalculationSystem();
+/** Settings → Calculation: the ayanamsha, with Drik only (the side menu picks Drik or Surya Siddhanta). */
+export function AyanamshaSettings() {
   const [mode, setMode] = useAyanamshaMode();
   const ayanamsha = useAyanamshaSelector({ mode, onModeChange: setMode });
   return (
-    <View className="gap-6">
-      <PrefGroup title={t("calculation_system.label")} note={t("calculation_system.note")}>
-        <ChoiceRow label={t("calculation_system.drik")} hint={t("calculation_system.drik_hint")} on={system === "drik"} onPress={() => setSystem("drik")} />
-        <ChoiceRow
-          label={t("calculation_system.surya_siddhanta")}
-          hint={t("calculation_system.surya_siddhanta_hint")}
-          on={system === "surya_siddhanta"}
-          onPress={() => setSystem("surya_siddhanta")}
-        />
-      </PrefGroup>
-      {system === "drik" ? (
-        <PrefGroup title={ayanamsha.heading} note={ayanamsha.note}>
-          {ayanamsha.chips.map((c) => (
-            <ChoiceRow key={c.id} label={c.label} hint={c.title} on={c.active} onPress={c.select} />
-          ))}
-        </PrefGroup>
-      ) : null}
-    </View>
+    <PrefGroup title={ayanamsha.heading} note={ayanamsha.note}>
+      {ayanamsha.chips.map((c) => (
+        <ChoiceRow key={c.id} label={c.label} hint={c.title} on={c.active} onPress={c.select} />
+      ))}
+    </PrefGroup>
   );
 }
 
@@ -380,8 +337,9 @@ const RowsLabel = ({ children }: { children: string }) => (
   </Text>
 );
 
-/** Preferences → Appearance: the Lock Screen card (iOS) and the widgets, each a row that opens its own page. */
-export function WidgetStyleSettings() {
+/** Settings → Widgets & lock screen: the Lock Screen card (iOS) and the widgets, each a row that opens its own page;
+ *  under one `title` when given, else under "Lock Screen" and "Widgets". */
+export function WidgetStyleSettings({ title }: { title?: string }) {
   const { t, lang } = useLocale();
   const router = useRouter();
   const style = useWidgetStyle();
@@ -396,13 +354,14 @@ export function WidgetStyleSettings() {
   const looks = [t(`ui.settings.widgets_home_${style.home}`), ios ? t(`ui.settings.widgets_lock_${style.lock}`) : ""].filter(Boolean).join(" · ");
   return (
     <View className="gap-2">
+      {title ? <RowsLabel>{title}</RowsLabel> : null}
       {ios ? (
         <>
-          <RowsLabel>{t("ui.settings.card_preview_lock")}</RowsLabel>
+          {title ? null : <RowsLabel>{t("ui.settings.card_preview_lock")}</RowsLabel>}
           <ThumbRow thumb={<PhoneThumb show="card" />} title={t("ui.settings.card_page")} subtitle={card} onPress={() => router.push("/account/lock-screen-card")} />
         </>
       ) : null}
-      <RowsLabel>{t("ui.settings.widgets")}</RowsLabel>
+      {title ? null : <RowsLabel>{t("ui.settings.widgets")}</RowsLabel>}
       <ThumbRow
         thumb={
           <Scaled w={SMALL} h={SMALL} s={0.44}>

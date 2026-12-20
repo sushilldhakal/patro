@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { usePathname, useSegments } from "expo-router";
 
 /**
@@ -16,6 +17,21 @@ const MAX_SCREENS = 40;
 let used = new Map<string, ScreenUse>();
 let current: { screen: string; since: number } | null = null;
 
+/** Settings → Account → "Share the pages I open"; off: no page names are kept, so the ping carries none. */
+const SHARE_KEY = "usage:share_screens";
+let sharing = true;
+void AsyncStorage.getItem(SHARE_KEY)
+  .then((v) => {
+    if (v === "0") setScreenSharing(false);
+  })
+  .catch(() => {});
+export const screenSharing = (): boolean => sharing;
+export function setScreenSharing(on: boolean): void {
+  sharing = on;
+  if (!on) used = new Map();
+  void AsyncStorage.setItem(SHARE_KEY, on ? "1" : "0").catch(() => {});
+}
+
 /** `/panchanga/element/tithi` from its segments; `/kundali/[profileId]` keeps its placeholder. */
 function screenName(segments: readonly string[], pathname: string): string {
   const parts = segments.filter((s) => !/^\(.*\)$/.test(s) && s !== "index");
@@ -25,6 +41,7 @@ function screenName(segments: readonly string[], pathname: string): string {
 }
 
 function add(screen: string, views: number, seconds: number): void {
+  if (!sharing) return;
   const row = used.get(screen);
   if (row) {
     row.views += views;
