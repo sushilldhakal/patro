@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { AppState, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
+import * as SecureStore from "expo-secure-store";
 import { requireOptionalNativeModule } from "expo";
 import { authFetch, type LocationParams } from "@vedic-patro/api-client";
 import { formatDigits } from "@vedic-patro/domain/calendar/bs-calendar";
@@ -398,12 +399,22 @@ const tokens: { start: string | null; activity: string | null } = { start: null,
 let serverCard: { off: boolean; entries: Entry[] } | null = null;
 let sentBody = "";
 
-/** This phone's secret for its card: the server binds the card to it, so an install id alone cannot write on it. */
+const CARD_KEY = "card.key";
+// Readable after the first unlock since boot: the background refresh also signs its sync with it.
+const CARD_KEY_ACCESS = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK };
+
+/**
+ * This phone's secret for its card: the server binds the card to it, so an install id alone cannot
+ * write on it. Kept in the Keychain / Keystore like the sign-in tokens; builds before 2026-12-20 kept
+ * it in plain AsyncStorage, so a key found there moves over (the server's card is bound to it).
+ */
 async function cardKey(): Promise<string> {
-  const stored = await AsyncStorage.getItem("card:key");
+  const stored = await SecureStore.getItemAsync(CARD_KEY, CARD_KEY_ACCESS);
   if (stored) return stored;
-  const key = `${Crypto.randomUUID()}${Crypto.randomUUID()}`;
-  await AsyncStorage.setItem("card:key", key);
+  const old = await AsyncStorage.getItem("card:key");
+  const key = old ?? `${Crypto.randomUUID()}${Crypto.randomUUID()}`;
+  await SecureStore.setItemAsync(CARD_KEY, key, CARD_KEY_ACCESS);
+  if (old) await AsyncStorage.removeItem("card:key");
   return key;
 }
 

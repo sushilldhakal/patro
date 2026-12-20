@@ -447,6 +447,28 @@ pub async fn list_evidence(
     run.await.unwrap_or_else(|r: Response| r)
 }
 
+/// Media uploads buffered at once: each holds up to 12 MiB a few times over while it is checked
+/// and sent to storage, so a crowd of them cannot fill the box's memory.
+static UPLOADS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(4);
+
+/// Admits a media upload before its body is read: four at once, the rest wait up to 10 s, then 503.
+pub async fn upload_gate(
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    let wait = std::time::Duration::from_secs(10);
+    let Ok(Ok(_slot)) = tokio::time::timeout(wait, UPLOADS.acquire()).await else {
+        let mut busy = detail(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "Server busy, please retry shortly.",
+        );
+        busy.headers_mut()
+            .insert(header::RETRY_AFTER, header::HeaderValue::from_static("5"));
+        return busy;
+    };
+    next.run(request).await
+}
+
 /// `POST /banshabali/{tree}/media?person=&kind=&title=`: the file is the body.
 pub async fn add_media(
     State(state): State<AppState>,

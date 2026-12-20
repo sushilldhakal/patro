@@ -38,11 +38,15 @@ installed by the same deploy whenever they differ from the box's copies.
 ## Shared month results
 
 `PATRO_RS_SHARED_DIR=/var/lib/patro-shared` (in `rust.env`) turns on `/v1/shared/month/{key}`: a
-client that computed a month grid PUTs it, and once 3 different callers send the same bytes Rust
-writes `month/{key}.json`. nginx serves the GETs straight from that folder
-(`nginx-shared-month.conf`, placed before `location /api/` in the `vedicpatro` site), so a stored
+client that computed a month grid PUTs it. Once 5 different callers (IPv4 address or IPv6 /64)
+send the same bytes Rust writes `pending/{key}.json` (never served); once it is 24 h old and 10
+callers agree, with no two callers sending other bytes, it moves to `checked/{key}.json`. Two
+rival callers drop a pending month. nginx serves the GETs straight from `checked/`
+(`nginx-shared-month.conf`, placed before `location /api/` in the `vedicpatro` site), so a served
 month costs no Rust work and no proxy-cache memory, and Cloudflare keeps it (immutable). Only PUTs
-reach Rust. The folder is outside `/home/ubuntu` because nginx (www-data) cannot read there.
+reach Rust. The old `month/` folder is renamed `pending/` on the first vote after the update.
+Files are capped at 100,000 / 4 GiB. `DELETE /api/v1/admin/shared/month/{key}` with `x-admin-key`
+drops a month; purge the URL it returns from Cloudflare too. The folder is outside `/home/ubuntu` because nginx (www-data) cannot read there.
 
 ## Real visitor address, sign-in limits, backups (2026-11-25)
 

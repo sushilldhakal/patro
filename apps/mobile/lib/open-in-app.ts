@@ -1,6 +1,7 @@
 import { Linking, NativeModules, Platform, TurboModuleRegistry } from "react-native";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
+import { readerAllows } from "@vedic-patro/domain/links/reader-hosts";
 
 /**
  * The installed build has react-native-webview. OTA updates also reach older builds without
@@ -12,10 +13,11 @@ export const HAS_WEBVIEW =
 
 /**
  * Opens a link inside the app (app/reader.tsx, our own header like Facebook's link view);
- * `source` (the outlet's name) shows under the address until the page's title loads.
+ * `source` (the outlet's name) shows under the address until the page's title loads. Only the
+ * listed https sites open there; any other link opens in the system browser sheet.
  */
 export function openInApp(url: string, source?: string): void {
-  if (HAS_WEBVIEW && /^https?:/i.test(url)) {
+  if (HAS_WEBVIEW && readerAllows(url)) {
     router.push({ pathname: "/reader", params: { url, ...(source ? { source } : {}) } });
     return;
   }

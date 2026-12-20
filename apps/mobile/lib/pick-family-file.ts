@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
 import { File } from "expo-file-system";
-import type { PickedFile } from "@vedic-patro/features/banshabali";
+import { FAMILY_FILE_MAX_BYTES, type PickedFile } from "@vedic-patro/features/banshabali";
 
 type Picked = { canceled: boolean; assets: { uri: string; fileName?: string | null }[] | null };
 type PhotoLibrary = { launchImageLibraryAsync: (options: { mediaTypes: string[]; quality: number; exif: boolean }) => Promise<Picked> };
@@ -13,8 +13,11 @@ type PhotoLibrary = { launchImageLibraryAsync: (options: { mediaTypes: string[];
  */
 const photos = Platform.OS === "web" ? null : requireOptionalNativeModule<PhotoLibrary>("ExponentImagePicker");
 
+/** The file's bytes, unless it is over the server's limit: then it is never read into memory. */
 async function read(uri: string, name: string): Promise<PickedFile> {
-  return { body: await new File(uri).bytes(), name };
+  const file = new File(uri);
+  if (file.size > FAMILY_FILE_MAX_BYTES) return { body: "", name, tooBig: true };
+  return { body: await file.bytes(), name };
 }
 
 /** A photo or a document for a family tree; null when nothing was chosen. */

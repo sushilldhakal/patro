@@ -2541,7 +2541,7 @@
       "source_needed": "Add a source before marking it verified.",
       "file_too_big": "The file is larger than 12 MB.",
       "file_type": "Only JPEG, PNG or PDF files can be added.",
-      "too_many_files": "Too many files.",
+      "too_many_files": "Too many files, or this family's file space is full.",
       "storage_off": "Files cannot be added right now.",
       "not_living": "Only a living person’s place can be claimed.",
       "too_young": "Someone under 18 cannot claim a place.",

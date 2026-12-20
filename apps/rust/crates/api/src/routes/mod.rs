@@ -95,7 +95,9 @@ fn family() -> Router<AppState> {
         .route("/banshabali/{tree}/evidence", get(f::list_evidence))
         .route(
             "/banshabali/{tree}/media",
-            post(f::add_media).layer(DefaultBodyLimit::max(MEDIA_BODY)),
+            post(f::add_media)
+                .layer(DefaultBodyLimit::max(MEDIA_BODY))
+                .layer(axum::middleware::from_fn(f::upload_gate)),
         )
         .route("/banshabali/{tree}/sources", post(f::add_source))
         .route(
@@ -225,6 +227,10 @@ fn siddhanta() -> Router<AppState> {
         .route(
             "/v1/shared/month/{key}",
             get(handlers::shared_results::get_month).put(handlers::shared_results::put_month),
+        )
+        .route(
+            "/v1/admin/shared/month/{key}",
+            axum::routing::delete(handlers::shared_results::purge_month),
         )
 }
 

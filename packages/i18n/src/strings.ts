@@ -4415,7 +4415,7 @@ export const strings = {
   "banshabali.errors.source_needed": { ne: "“पक्का” राख्न पहिले स्रोत थप्नुहोस्।", en: "Add a source before marking it verified." },
   "banshabali.errors.file_too_big": { ne: "फाइल १२ MB भन्दा ठूलो छ।", en: "The file is larger than 12 MB." },
   "banshabali.errors.file_type": { ne: "JPEG, PNG वा PDF मात्र राख्न मिल्छ।", en: "Only JPEG, PNG or PDF files can be added." },
-  "banshabali.errors.too_many_files": { ne: "धेरै फाइल भए।", en: "Too many files." },
+  "banshabali.errors.too_many_files": { ne: "धेरै फाइल भए, वा यो परिवारको फाइल राख्ने ठाउँ भरियो।", en: "Too many files, or this family's file space is full." },
   "banshabali.errors.storage_off": { ne: "अहिले फाइल राख्न मिल्दैन।", en: "Files cannot be added right now." },
   "banshabali.errors.not_living": { ne: "जीवित व्यक्तिको ठाउँ मात्र आफ्नो भन्न मिल्छ।", en: "Only a living person’s place can be claimed." },
   "banshabali.errors.too_young": { ne: "१८ वर्ष नपुगेकाले आफ्नो भन्न मिल्दैन।", en: "Someone under 18 cannot claim a place." },
