@@ -999,6 +999,7 @@
       "signin": "Sign-in",
       "signin_caption": "How the app opens on this phone",
       "face_id": "Sign in with {{label}}",
+      "calendar_sync": "Google / Apple Calendar",
       "signin_methods": "Sign-in methods",
       "signin_methods_body": "Email and password, Google, Apple or Facebook: any of them with {{email}} opens this same account.",
       "account": "Account",

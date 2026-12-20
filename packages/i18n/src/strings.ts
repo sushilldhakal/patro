@@ -9306,6 +9306,7 @@ export const strings = {
   "ui.me.signin": { ne: "साइन इन", en: "Sign-in" },
   "ui.me.signin_caption": { ne: "यो फोनमा एप कसरी खुल्ने", en: "How the app opens on this phone" },
   "ui.me.face_id": { ne: "{{label}} ले साइन इन", en: "Sign in with {{label}}" },
+  "ui.me.calendar_sync": { ne: "Google / Apple क्यालेन्डर", en: "Google / Apple Calendar" },
   "ui.me.signin_methods": { ne: "साइन इन तरिका", en: "Sign-in methods" },
   "ui.me.signin_methods_body": {
     ne: "इमेल र पासवर्ड, Google, Apple वा Facebook: {{email}} भएको जुनसुकैले यही खाता खुल्छ।",

@@ -17,10 +17,7 @@ import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useCalculationSystem, useLocale } from "@/lib/i18n";
 import { useAyanamshaMode, useAyanamshaSelector } from "@vedic-patro/features/kundali";
-import { useBiometricLock } from "@/lib/auth/BiometricLock";
 import { screenSharing, setScreenSharing } from "@/lib/screen-usage";
-import { SupportGroup } from "@/components/account/SupportGroup";
-import { WidgetStyleSettings } from "@/components/account/SettingsPanel";
 import { requestSignIn } from "@/lib/menu-request";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { afterProfileDeleted } from "@/lib/notifications/triggers";
@@ -29,9 +26,10 @@ import { useTheme, useThemeColors } from "@/lib/theme-context";
 import { appPath } from "@/lib/routes";
 
 /**
- * Settings: who you are (opens My profile) or the way in, then seven groups — Calculation (the ayanamsha, with
- * Drik only), Appearance & home, Notifications, Widgets & lock screen, My data, Account, About (with rate, feedback
- * and share). BS | AD, the language, Drik | Surya Siddhanta and the place stay in the side menu, never here.
+ * Settings: who you are (opens My profile, which holds Face ID and the account data) with calendar sync and sign-in
+ * methods under it, or the way in; then Calculation (the ayanamsha, with Drik only), Appearance & home,
+ * Notifications, Widgets & lock screen (its own page), My data, Account, About. The side menu holds BS | AD, the
+ * language, Drik | Surya Siddhanta, the place, birth profiles, rate, feedback and share: never repeated here.
  */
 export default function AccountScreen() {
   const { t, lang, digits } = useLocale();
@@ -48,7 +46,6 @@ export default function AccountScreen() {
   const signedIn = status !== "signed-out" && Boolean(user);
   const go = (href: string) => () => router.push(appPath(href));
   const [aboutOpen, setAboutOpen] = useState(false);
-  const biometric = useBiometricLock();
   const [sharing, setSharing] = useState(screenSharing);
   const { system } = useCalculationSystem();
   const [mode, setMode] = useAyanamshaMode();
@@ -74,7 +71,8 @@ export default function AccountScreen() {
       <View className={cn("w-full gap-5", accountClasses.column)}>
         <PageBackBar title={t("ui.settings.title")} fallback="/" />
 
-        {/* Who you are (opens My profile), or the way in. */}
+        {/* Who you are (opens My profile: the details, Face ID and deleting the account), with calendar sync and
+            sign-in methods under it. Signed out: the way in. */}
         <View className="overflow-hidden rounded-3xl border border-border bg-card">
           <Pressable
             onPress={signedIn ? go("/account/me") : requestSignIn}
@@ -97,6 +95,13 @@ export default function AccountScreen() {
               </Text>
             </View>
           </Pressable>
+          {signedIn ? (
+            <View className="flex-row border-t border-border">
+              <QuickLink icon="calendar-outline" label={t("ui.me.calendar_sync")} onPress={go("/account/events")} />
+              <View className="w-px bg-border" />
+              <QuickLink icon="key-outline" label={t("ui.me.signin_methods")} onPress={go("/account/me")} />
+            </View>
+          ) : null}
         </View>
 
         {signedIn && verification.needed ? (
@@ -148,13 +153,14 @@ export default function AccountScreen() {
           />
         </ListGroup>
 
-        {Platform.OS === "web" ? null : <WidgetStyleSettings title={t(Platform.OS === "ios" ? "ui.settings.group_widgets" : "ui.settings.widgets")} />}
+        {Platform.OS === "web" ? null : (
+          <ListGroup>
+            <ListRow icon="layout" tint="blue" title={t(Platform.OS === "ios" ? "ui.settings.group_widgets" : "ui.settings.widgets")} onPress={go("/account/widgets")} />
+          </ListGroup>
+        )}
 
         <ListGroup title={t("ui.settings.group_my_data")}>
           <ListRow icon="calendar" tint="green" title={t("ui.account.events_and_sync")} subtitle={t("ui.account.events_body")} onPress={go("/account/events")} />
-          {signedIn ? (
-            <ListRow icon="people" tint="indigo" title={t("account_page.profiles_title")} subtitle={t("ui.account.profiles_body")} onPress={go("/account/profiles")} />
-          ) : null}
           <ListRow
             icon="download"
             tint="orange"
@@ -165,21 +171,6 @@ export default function AccountScreen() {
         </ListGroup>
 
         <ListGroup title={t("ui.account.group_account")}>
-          {signedIn && biometric.available ? (
-            <ListRow
-              icon="fingerprint"
-              tint="pink"
-              title={t("ui.me.face_id", { label: biometric.label })}
-              trailing={
-                <Switch
-                  value={biometric.enabled}
-                  onValueChange={(on) => void biometric.setEnabled(on)}
-                  trackColor={{ true: colors.secondary }}
-                  accessibilityLabel={t("ui.me.face_id", { label: biometric.label })}
-                />
-              }
-            />
-          ) : null}
           <ListRow
             icon="shield"
             tint="teal"
@@ -197,18 +188,28 @@ export default function AccountScreen() {
               />
             }
           />
-          {signedIn ? (
-            <ListRow icon="user" tint="blue" title={t("ui.account.account_data")} subtitle={t("ui.account.account_data_body")} onPress={go("/account/me")} />
-          ) : null}
           {signedIn ? <ListRow icon="logout" title={t("account_page.sign_out")} tone="danger" onPress={() => void auth.logout()} /> : null}
         </ListGroup>
 
-        <SupportGroup title={t("ui.settings.about")}>
+        <ListGroup title={t("ui.settings.about")}>
           <ListRow icon="info" tint="gray" title={t("ui.settings.about_legal")} subtitle={t("ui.settings.about_body")} onPress={() => setAboutOpen(true)} />
-        </SupportGroup>
+        </ListGroup>
       </View>
       <AboutSheet open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </AppShell>
+  );
+}
+
+/** One of the two links under the profile card. */
+function QuickLink({ icon, label, onPress }: { icon: "calendar-outline" | "key-outline"; label: string; onPress: () => void }) {
+  const colors = useThemeColors();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" className="flex-1 flex-row items-center justify-center gap-2 py-2.5 active:bg-muted">
+      <Ionicons name={icon} size={18} color={colors.secondary} />
+      <Text className="text-sm font-semibold text-foreground" numberOfLines={1} style={nepaliTextStyle(13)}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 

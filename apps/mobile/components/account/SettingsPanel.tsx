@@ -337,9 +337,8 @@ const RowsLabel = ({ children }: { children: string }) => (
   </Text>
 );
 
-/** Settings → Widgets & lock screen: the Lock Screen card (iOS) and the widgets, each a row that opens its own page;
- *  under one `title` when given, else under "Lock Screen" and "Widgets". */
-export function WidgetStyleSettings({ title }: { title?: string }) {
+/** Settings → Widgets & lock screen: the Lock Screen card (iOS) and the widgets, each a row that opens its own page. */
+export function WidgetStyleSettings() {
   const { t, lang } = useLocale();
   const router = useRouter();
   const style = useWidgetStyle();
@@ -354,14 +353,13 @@ export function WidgetStyleSettings({ title }: { title?: string }) {
   const looks = [t(`ui.settings.widgets_home_${style.home}`), ios ? t(`ui.settings.widgets_lock_${style.lock}`) : ""].filter(Boolean).join(" · ");
   return (
     <View className="gap-2">
-      {title ? <RowsLabel>{title}</RowsLabel> : null}
       {ios ? (
         <>
-          {title ? null : <RowsLabel>{t("ui.settings.card_preview_lock")}</RowsLabel>}
+          <RowsLabel>{t("ui.settings.card_preview_lock")}</RowsLabel>
           <ThumbRow thumb={<PhoneThumb show="card" />} title={t("ui.settings.card_page")} subtitle={card} onPress={() => router.push("/account/lock-screen-card")} />
         </>
       ) : null}
-      {title ? null : <RowsLabel>{t("ui.settings.widgets")}</RowsLabel>}
+      <RowsLabel>{t("ui.settings.widgets")}</RowsLabel>
       <ThumbRow
         thumb={
           <Scaled w={SMALL} h={SMALL} s={0.44}>
