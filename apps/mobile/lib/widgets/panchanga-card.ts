@@ -479,8 +479,10 @@ export function useCardBuilt(): number {
     () => built,
   );
 }
-/** The card as it stands now, for the preview in Preferences; null before the first refresh. */
-export function previewCard(look: CardLook): PanchangaCardProps | null {
+/** The card as it stands now, for the preview in Preferences; null before the first refresh. Pass `useCardBuilt()`'s
+ *  count as `build`: the React Compiler caches this call on its arguments, so without it the preview never redraws. */
+export function previewCard(look: CardLook, build: number): PanchangaCardProps | null {
+  void build;
   // In weather mode with no weather now, the card as it will look when it comes.
   const shown = lastEntries.filter((x) => x.card);
   const e = shown.filter((x) => x.at <= Date.now()).at(-1) ?? shown[0];
