@@ -35,6 +35,14 @@ pub(crate) async fn identity_vary(request: Request, next: Next) -> Response {
     if big {
         let headers = response.headers_mut();
         let value = match headers.get(header::VARY).and_then(|v| v.to_str().ok()) {
+            // Already named (the route sets it itself): once is enough.
+            Some(existing)
+                if existing
+                    .split(',')
+                    .any(|v| v.trim().eq_ignore_ascii_case("accept-encoding")) =>
+            {
+                return response;
+            }
             Some(existing) => format!("{existing}, Accept-Encoding"),
             None => "Accept-Encoding".to_owned(),
         };

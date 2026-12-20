@@ -1394,7 +1394,8 @@ impl Accounts {
             .await?
             .is_some()
         {
-            return Err(bad_invite());
+            // Said plainly: they were taken out, and only the family (its blocked list) lets them back.
+            return Err(AccountError::Forbidden("removed_from_tree".to_owned()));
         }
         let out = json!({ "tree": tree, "person": person });
         let already = tx

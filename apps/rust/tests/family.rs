@@ -423,22 +423,24 @@ async fn families_share_a_tree_safely() {
         )
         .await;
     assert!(status.is_success(), "taken out: {status}");
-    let (status, _) = cousin
+    let (status, body) = cousin
         .call(Method::POST, &join, json!({"my_name": "Cousin"}))
         .await;
     assert_eq!(
         status,
-        StatusCode::BAD_REQUEST,
+        StatusCode::FORBIDDEN,
         "blocked from the link they came by"
     );
-    let (status, _) = cousin
+    assert_eq!(body["detail"], "removed_from_tree", "told why");
+    let (status, body) = cousin
         .call(Method::POST, &other_join, json!({"my_name": "Cousin"}))
         .await;
     assert_eq!(
         status,
-        StatusCode::BAD_REQUEST,
+        StatusCode::FORBIDDEN,
         "blocked from another member's link"
     );
+    assert_eq!(body["detail"], "removed_from_tree", "told why");
     let (status, _) = nobody.call(Method::GET, &join, Value::Null).await;
     assert_eq!(status, StatusCode::OK, "others' links stay for the family");
     let (status, _) = nobody.call(Method::GET, &their_join, Value::Null).await;

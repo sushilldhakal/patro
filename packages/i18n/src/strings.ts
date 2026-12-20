@@ -4246,6 +4246,11 @@ export const strings = {
   "banshabali.member_is_none": { ne: "वृक्षमा कुन व्यक्ति हो छानिएको छैन", en: "Not linked to a person in the tree" },
   "banshabali.member_link": { ne: "{{name}} लाई यही व्यक्तिसँग जोड्नुहोस्", en: "Link {{name}} to this person" },
   "banshabali.member_remove": { ne: "हटाउनुहोस्", en: "Remove" },
+  "banshabali.member_remove_confirm": {
+    ne: "{{name}}लाई हटाउने? हटाएपछि उहाँ कुनै पनि निम्तो लिङ्कबाट फेरि जोडिन सक्नुहुन्न, तपाईंले ब्लक सूचीबाट अनब्लक नगरेसम्म।",
+    en: "Remove {{name}}? They will not be able to rejoin through any invite link until you unblock them from the blocked list.",
+  },
+  "banshabali.member_remove_yes": { ne: "हो, हटाउनुहोस्", en: "Yes, remove" },
   "banshabali.second_owner": { ne: "अर्को धनी वा स्वीकृत गर्ने सदस्य राख्नुहोस्, ताकि एउटा खाता नरहे पनि वंशावली रहोस्।", en: "Add a second owner or reviewer so the family tree outlives one account." },
   "banshabali.details_title": { ne: "वंशावलीको विवरण", en: "Family tree details" },
   "banshabali.leave": { ne: "वंशावली छोड्नुहोस्", en: "Leave this family tree" },
@@ -4274,6 +4279,10 @@ export const strings = {
   "banshabali.errors.changed_since": { ne: "यसबीच अरूले बदले। नयाँ विवरण हेरेर फेरि प्रयास गर्नुहोस्।", en: "Someone changed this meanwhile. Look at the new details and try again." },
   "banshabali.errors.last_owner": { ne: "वंशावलीमा एक जना धनी चाहिन्छ। पहिले अर्को धनी राख्नुहोस्।", en: "A family tree needs an owner. Make someone else an owner first." },
   "banshabali.errors.not_allowed": { ne: "तपाईंलाई यो गर्ने अधिकार छैन।", en: "You are not allowed to do that." },
+  "banshabali.errors.removed_from_tree": {
+    ne: "तपाईंलाई यो वंशावलीबाट हटाइएको छ। फेरि जोडिन वंशावलीका धनीलाई तपाईंलाई अनब्लक गर्न भन्नुहोस्।",
+    en: "You were removed from this family tree. Ask one of its owners to unblock you to join again.",
+  },
   "banshabali.errors.invite_invalid": { ne: "यो लिङ्क चल्दैन। नयाँ लिङ्क माग्नुहोस्।", en: "This link does not work any more. Ask for a new one." },
   "banshabali.errors.offline": { ne: "इन्टरनेट छैन। जोडिएपछि फेरि प्रयास गर्नुहोस्।", en: "No connection. Try again when you are online." },
   "banshabali.errors.other": { ne: "केही मिलेन। फेरि प्रयास गर्नुहोस्।", en: "Something went wrong. Try again." },

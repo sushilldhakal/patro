@@ -306,16 +306,13 @@ impl Accounts {
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         tx.execute(
-            "UPDATE users SET is_verified = true, password_hash = $2, apple_user_id = COALESCE($3, apple_user_id), facebook_user_id = NULL, sessions_valid_after = now() WHERE id = $1",
+            "UPDATE users SET is_verified = true, password_hash = $2, apple_user_id = COALESCE($3, apple_user_id), facebook_user_id = NULL WHERE id = $1",
             &[&id, &hash, &apple_user_id],
         )
         .await?;
-        tx.execute(
-            "UPDATE refresh_tokens SET revoked_at = $2 WHERE user_id = $1 AND revoked_at IS NULL",
-            &[&id, &at],
-        )
-        .await?;
+        let after = end_every_session(&tx, id, at).await?;
         tx.commit().await?;
+        wait_past(after).await;
         Ok(())
     }
 
@@ -697,17 +694,14 @@ impl Accounts {
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         tx.execute(
-            "UPDATE users SET is_verified = true, facebook_user_id = NULL, sessions_valid_after = now() WHERE id = $1",
+            "UPDATE users SET is_verified = true, facebook_user_id = NULL WHERE id = $1",
             &[&user.id],
         )
         .await?;
         use_link(&tx, &link_id, &user.id, "verify").await?;
-        tx.execute(
-            "UPDATE refresh_tokens SET revoked_at = $2 WHERE user_id = $1 AND revoked_at IS NULL",
-            &[&user.id, &at],
-        )
-        .await?;
+        let after = end_every_session(&tx, &user.id, at).await?;
         tx.commit().await?;
+        wait_past(after).await;
         Ok(())
     }
 
@@ -755,17 +749,14 @@ impl Accounts {
         let mut c = self.client().await?;
         let tx = c.transaction().await?;
         tx.execute(
-            "UPDATE users SET password_hash = $2, facebook_user_id = NULL, sessions_valid_after = now() WHERE id = $1",
+            "UPDATE users SET password_hash = $2, facebook_user_id = NULL WHERE id = $1",
             &[&user.id, &hash],
         )
         .await?;
         use_link(&tx, &link_id, &user.id, "reset").await?;
-        tx.execute(
-            "UPDATE refresh_tokens SET revoked_at = $2 WHERE user_id = $1 AND revoked_at IS NULL",
-            &[&user.id, &at],
-        )
-        .await?;
+        let after = end_every_session(&tx, &user.id, at).await?;
         tx.commit().await?;
+        wait_past(after).await;
         Ok(())
     }
 
@@ -839,6 +830,42 @@ impl Accounts {
 
 /// Spends an email link inside the transaction that acts on it: a second use racing this one finds it spent and the
 /// whole transaction fails. Every other open link of the kind ends with it.
+/// Ends every session of `user` (claim, verified email, password reset): every refresh token is revoked,
+/// the calendar feed's secret URL stops working (a new one is made when asked for), and access tokens
+/// stop counting. Access tokens carry whole seconds (`iat`), so the cut-off is the next whole second:
+/// a token from the same second as this call is dead too. Returns that cut-off for [`wait_past`].
+async fn end_every_session(
+    tx: &tokio_postgres::Transaction<'_>,
+    user: &str,
+    at: std::time::SystemTime,
+) -> Result<std::time::SystemTime, AccountError> {
+    let row = tx
+        .query_one(
+            "UPDATE users SET sessions_valid_after = date_trunc('second', now()) + interval '1 second' WHERE id = $1 RETURNING sessions_valid_after",
+            &[&user],
+        )
+        .await?;
+    tx.execute(
+        "UPDATE refresh_tokens SET revoked_at = $2 WHERE user_id = $1 AND revoked_at IS NULL",
+        &[&user, &at],
+    )
+    .await?;
+    tx.execute("DELETE FROM calendar_feeds WHERE user_id = $1", &[&user])
+        .await?;
+    Ok(row.get(0))
+}
+
+/// Waits until the cut-off has passed, so a session started right after (a provider sign-in that just
+/// claimed the account) is issued after it and counts. At most a second.
+async fn wait_past(after: std::time::SystemTime) {
+    if let Ok(left) = after.duration_since(std::time::SystemTime::now()) {
+        tokio::time::sleep(
+            left.min(std::time::Duration::from_secs(1)) + std::time::Duration::from_millis(5),
+        )
+        .await;
+    }
+}
+
 async fn use_link(
     tx: &tokio_postgres::Transaction<'_>,
     link_id: &str,

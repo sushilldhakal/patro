@@ -21,7 +21,7 @@ use serde_json::{Map, Value, json};
 use timescale::{CivilDay, Moment, UtcInstant, Zone};
 
 const RULE_VERSION: &str = "v3";
-const ENGINE_VERSION: &str = "1.0.13+a6";
+const ENGINE_VERSION: &str = "1.0.14+a6";
 const RULES_HASH: &str = "97a63657ed87";
 const FESTIVAL_STACK_MIN_YEAR: i32 = 60;
 const SIGNED_YEAR_MIN: i32 = -3_891_138;

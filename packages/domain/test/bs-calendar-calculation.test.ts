@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { adToBS, adToBsOrNull, bsToAD, BS_SUPPORTED_END_YEAR, BS_SUPPORTED_START_YEAR, formatDashaInstant, formatZonedBsMoment, getBSMonthLength } from "../src/calendar/bs-calendar";
+import { adToBS, adToBsOrNull, bsToAD, BS_OFFLINE_TABLE_START_YEAR, BS_SUPPORTED_END_YEAR, BS_SUPPORTED_START_YEAR, formatDashaInstant, formatZonedBsMoment, getBSMonthLength } from "../src/calendar/bs-calendar";
 import { DEFAULT_AYANAMSHA, DEFAULT_CALCULATION_SYSTEM, setAyanamsha, setCalculationSystem } from "../src/calendar/calculation-system";
 
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -64,4 +64,25 @@ test("adToBS past the table's end or before its start stays a real date, a year 
   assert.ok(Math.abs(at("4001-06-01").year - at("4000-06-01").year - 1) === 0);
   const before = adToBS(new Date(Date.UTC(-200, 5, 1)));
   assert.ok(before.year < BS_SUPPORTED_START_YEAR && before.day >= 1 && before.day <= 32, JSON.stringify(before));
+});
+
+test("adToBS steps one BS day per AD day across both ends of the table and every block seam past them", () => {
+  const DAY = 86_400_000;
+  const step = (a: { year: number; month: number; day: number }, b: typeof a) =>
+    (b.year === a.year && b.month === a.month && b.day === a.day + 1) ||
+    (b.day === 1 && ((b.year === a.year && b.month === a.month + 1) || (b.year === a.year + 1 && b.month === 1 && a.month === 12)));
+  const scan = (fromMs: number, days: number) => {
+    let prev = adToBS(new Date(fromMs));
+    for (let i = 1; i < days; i += 1) {
+      const next = adToBS(new Date(fromMs + i * DAY));
+      assert.ok(step(prev, next), `${new Date(fromMs + i * DAY).toISOString().slice(0, 10)}: ${prev.year}-${prev.month}-${prev.day} → ${next.year}-${next.month}-${next.day}`);
+      prev = next;
+    }
+  };
+  const end = bsToAD(BS_SUPPORTED_END_YEAR, 12, 1).getTime();
+  scan(end - 400 * DAY, 800); // out of the table's end
+  scan(end + 99 * 365 * DAY, 800); // the first block seam past it
+  const start = bsToAD(BS_OFFLINE_TABLE_START_YEAR, 1, 1).getTime();
+  scan(start - 400 * DAY, 800); // into the table's start
+  scan(start - 101 * 365 * DAY, 800); // a block seam before it
 });

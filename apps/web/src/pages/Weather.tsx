@@ -27,7 +27,6 @@ import {
   type WeatherHourView,
   type WeatherHourlyRow,
   type WeatherPage,
-  type WeatherPlacesStorage,
 } from "@vedic-patro/features/weather";
 import { weatherInk, weatherSkyAt } from "@vedic-patro/design-tokens";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -47,7 +46,7 @@ import {
 } from "@vedic-patro/ui/kit/weather";
 import { usePatroLocationUrlBrowse } from "@/hooks/use-patro-url-browse";
 import { useRouteLoading } from "@/lib/route-loading";
-import { getLocalStorageItem, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
+import { PLACES_STORAGE } from "@/lib/places-device";
 import { LocationSearchPanel } from "@/components/panchanga/LocationSearchPanel";
 import { locateDevice } from "@/components/panchanga/locate-device";
 
@@ -451,11 +450,6 @@ function Daily({ page }: { page: WeatherPage }) {
   );
 }
 
-/** Saved weather places (localStorage). */
-const PLACES_STORAGE: WeatherPlacesStorage = {
-  read: getLocalStorageItem,
-  write: setLocalStorageItem,
-};
 
 /** Which place is showing; each dot is a button. Under the sky, centred. */
 function PlaceDots({ page }: { page: WeatherPage }) {

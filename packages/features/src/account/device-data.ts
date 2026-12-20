@@ -21,8 +21,8 @@ export type DeviceList = {
   name?: string;
   /** After `flush`: what the leaving account does not have yet (JSON-able), or null when nothing. */
   unsent?: () => unknown | Promise<unknown>;
-  /** That account is back: fold what was parked into the device copy, for the list's sync to send. */
-  restore?: (parked: unknown) => void | Promise<void>;
+  /** `account` is back: fold what was parked into the device copy, and mark it as that account's unsent. */
+  restore?: (parked: unknown, account: string) => void | Promise<void>;
 };
 
 /** Where the owner (a user id) is kept: the device store in the app, localStorage on the website. */
@@ -69,26 +69,69 @@ async function collectUnsent(): Promise<Record<string, unknown>> {
   return out;
 }
 
-/** Taken right after the sign-out flush, while the lists still hold the leaving account's state. */
-let leaving: Record<string, unknown> | null = null;
+/** Taken right after the sign-out flush, while the lists still hold the leaving account's state; only that account's. */
+let leaving: { account: string | null; unsent: Record<string, unknown> } | null = null;
+
+/** Parked changes older than this are dropped: an account that never signs in here again leaves nothing behind for good. */
+export const PARKED_TTL_MS = 30 * 24 * 3600 * 1000;
+/** The parked store's own entry listing which accounts have parked changes, and when (`{account: ms}`). */
+const INDEX = "_index";
+
+/** `{at, lists}`; a bare list map (written before `at` existed) counts as parked now. */
+function readParked(raw: string | null): { at: number; lists: Record<string, unknown> } {
+  const v = parse(raw);
+  if (typeof v.at === "number" && v.lists && typeof v.lists === "object") return { at: v.at, lists: v.lists as Record<string, unknown> };
+  return { at: Date.now(), lists: v };
+}
+
+async function setIndex(owner: DeviceOwnerStore, account: string, at: number | null): Promise<void> {
+  const index = parse(await owner.parked.get(INDEX)) as Record<string, number>;
+  if (at === null) delete index[account];
+  else index[account] = at;
+  await owner.parked.set(INDEX, Object.keys(index).length ? JSON.stringify(index) : null);
+}
+
+async function forget(account: string, owner: DeviceOwnerStore): Promise<void> {
+  await owner.parked.set(account, null);
+  await setIndex(owner, account, null);
+}
+
+/** Drops parked changes past `PARKED_TTL_MS`. */
+async function sweep(owner: DeviceOwnerStore, now = Date.now()): Promise<void> {
+  const index = parse(await owner.parked.get(INDEX)) as Record<string, number>;
+  for (const [account, at] of Object.entries(index)) if (!(now - at < PARKED_TTL_MS)) await forget(account, owner);
+}
 
 /** Keeps what each list could not send for `account`, before the copies are dropped. A list's newer state wins. */
 async function park(account: string, owner: DeviceOwnerStore): Promise<void> {
-  const out = leaving ?? (await collectUnsent());
+  // The sign-out snapshot is used only for the account it was taken for; any other leaves by its lists' state now.
+  const out = leaving?.account === account ? leaving.unsent : await collectUnsent();
   leaving = null;
   if (Object.keys(out).length === 0) return;
-  const kept = parse(await owner.parked.get(account));
-  await owner.parked.set(account, JSON.stringify({ ...kept, ...out }));
+  const kept = readParked(await owner.parked.get(account)).lists;
+  const at = Date.now();
+  await owner.parked.set(account, JSON.stringify({ at, lists: { ...kept, ...out } }));
+  await setIndex(owner, account, at);
 }
 
 /** `account` signed in: hands its parked changes back to the lists, then forgets them. */
 async function unpark(account: string, owner: DeviceOwnerStore): Promise<void> {
-  const kept = parse(await owner.parked.get(account));
-  if (Object.keys(kept).length === 0) return;
-  for (const l of lists) {
-    if (l.name && l.restore && kept[l.name] != null) await Promise.resolve(l.restore(kept[l.name])).catch(() => undefined);
+  const kept = readParked(await owner.parked.get(account));
+  if (Object.keys(kept.lists).length === 0) return;
+  if (Date.now() - kept.at < PARKED_TTL_MS) {
+    for (const l of lists) {
+      if (l.name && l.restore && kept.lists[l.name] != null) await Promise.resolve(l.restore(kept.lists[l.name], account)).catch(() => undefined);
+    }
   }
-  await owner.parked.set(account, null);
+  await forget(account, owner);
+}
+
+/** Accounts deleted here: nothing of theirs is parked, and what was parked goes. */
+const discarded = new Set<string>();
+
+/** `account` was deleted: its device copies are dropped at the next settle and nothing is parked for it. */
+export function discardDeviceData(account: string): void {
+  discarded.add(account);
 }
 
 /** How long sign-out waits for waiting changes to go up; a slow network never holds it longer. */
@@ -98,13 +141,13 @@ export const FLUSH_TIMEOUT_MS = 5_000;
  * Before sign-out: every list sends what its account does not have yet, while the tokens still work.
  * Whatever has not gone up within `FLUSH_TIMEOUT_MS` (offline) is parked for that account at sign-out.
  */
-export async function flushDeviceData(timeoutMs = FLUSH_TIMEOUT_MS): Promise<void> {
+export async function flushDeviceData(account: string | null, timeoutMs = FLUSH_TIMEOUT_MS): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const sent = Promise.all([...lists].map((l) => l.flush?.().catch(() => undefined)));
   await Promise.race([sent, new Promise((resolve) => (timer = setTimeout(resolve, timeoutMs)))]);
   clearTimeout(timer);
   // Read now: once the app shows the signed-out state, a list's own sync may already have reset itself.
-  leaving = await collectUnsent();
+  leaving = { account, unsent: await collectUnsent() };
 }
 
 /**
@@ -116,10 +159,14 @@ export async function flushDeviceData(timeoutMs = FLUSH_TIMEOUT_MS): Promise<voi
 export function settleDeviceData(account: string | null, owner: DeviceOwnerStore): Promise<void> {
   chain = chain.then(async () => {
     const was = await owner.get();
+    for (const gone of discarded) await forget(gone, owner).catch(() => undefined);
     if (was !== null && was !== account) {
-      await park(was, owner).catch(() => undefined);
+      if (discarded.has(was)) leaving = null;
+      else await park(was, owner).catch(() => undefined);
       await clearAll();
     }
+    discarded.clear();
+    await sweep(owner).catch(() => undefined);
     if (account !== null) {
       if (was !== account) {
         await owner.set(account);

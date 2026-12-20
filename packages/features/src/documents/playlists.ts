@@ -52,12 +52,19 @@ function cancelSave() {
   saveTimer = null;
 }
 
+/** Writes on their way up: until one lands its lists count as unsent, so a slow sign-out flush parks them. */
+let sending = 0;
+
 // A failed write keeps the copy on screen and says so; the next change sends it all again.
-const put = (owner: string, body: Playlist[]) =>
-  authFetch("/playlists", { method: "PUT", body: JSON.stringify({ playlists: body }), account: owner }).then(
-    () => setStatus("ok"),
-    () => setStatus("save-failed"),
-  );
+const put = (owner: string, body: Playlist[]) => {
+  sending += 1;
+  return authFetch("/playlists", { method: "PUT", body: JSON.stringify({ playlists: body }), account: owner })
+    .then(
+      () => setStatus("ok"),
+      () => setStatus("save-failed"),
+    )
+    .finally(() => (sending -= 1));
+};
 
 function change(next: Playlist[]) {
   // Before the account's lists arrive there is nothing to edit: saving now would replace them all.
@@ -81,7 +88,7 @@ registerDeviceList({
     setStatus("ok");
     parkedLists = null;
   },
-  unsent: () => (lists !== null && (saveTimer || status === "save-failed") ? lists : parkedLists),
+  unsent: () => (lists !== null && (saveTimer || sending > 0 || status === "save-failed") ? lists : parkedLists),
   restore: (parked) => {
     if (Array.isArray(parked)) parkedLists = parked as Playlist[];
   },

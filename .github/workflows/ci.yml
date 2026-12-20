@@ -70,5 +70,5 @@ jobs:
       - run: cargo clippy --workspace --exclude ephemeris --all-targets -- -D warnings
       - run: cargo test --workspace --exclude ephemeris --exclude vedic-patro --no-fail-fast
       # The root package's database tests need no data files outside git: run them by name.
-      - run: cargo test -p vedic-patro --test family --test family_more --test http_golden_accounts --no-fail-fast -- --nocapture
+      - run: cargo test -p vedic-patro --bin export_static --test family --test family_more --test http_golden_accounts --no-fail-fast -- --nocapture
 

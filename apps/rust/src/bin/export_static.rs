@@ -8,7 +8,10 @@
 //! Usage: `cargo run --bin export_static -- <out_dir> <version> [first_year last_year]`
 //! (run from apps/rust, with the data DBs in config's `data_dir`). See scripts/export-static.sh.
 
-use std::{collections::BTreeMap, path::PathBuf};
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+};
 
 use anyhow::{Context, bail, ensure};
 use api::AppState;
@@ -145,14 +148,38 @@ async fn main() -> anyhow::Result<()> {
         "festival_years": { "ad": [first_year, last_year], "bs": [first_year + 56, last_year + 57] },
     });
     let live = root.join(format!("v{version}"));
-    if live.exists() {
-        std::fs::remove_dir_all(&live)?;
-    }
-    std::fs::rename(&ex.dir, &live)?;
+    swap_in(&ex.dir, &live)?;
     let staged = root.join("manifest.json.partial");
     std::fs::write(&staged, manifest.to_string())?;
     std::fs::rename(&staged, root.join("manifest.json"))?;
     println!("exported {} files to {}", ex.files, live.display());
+    Ok(())
+}
+
+/// Puts `staged` where `live` is. The old folder is moved aside first and deleted only once the new one
+/// is in place, so a failure at any step leaves a whole export at `live` or beside it (`.old`), never none.
+/// (Nothing reads the folder while this runs: the upload starts after the export exits.)
+fn swap_in(staged: &Path, live: &Path) -> std::io::Result<()> {
+    // Not `with_extension`: a version with a dot in it would lose its tail.
+    let mut name = live.as_os_str().to_owned();
+    name.push(".old");
+    let aside = PathBuf::from(name);
+    if aside.exists() {
+        std::fs::remove_dir_all(&aside)?;
+    }
+    let had = live.exists();
+    if had {
+        std::fs::rename(live, &aside)?;
+    }
+    if let Err(e) = std::fs::rename(staged, live) {
+        if had {
+            std::fs::rename(&aside, live)?;
+        }
+        return Err(e);
+    }
+    if had {
+        std::fs::remove_dir_all(&aside)?;
+    }
     Ok(())
 }
 
@@ -472,5 +499,31 @@ mod tests {
         assert_eq!(value_key(""), "cbf29ce484222325");
         assert_eq!(value_key("a"), "af63dc4c8601ec8c");
         assert_eq!(percent_encode("अ b"), "%E0%A4%85%20b");
+    }
+}
+
+#[cfg(test)]
+mod swap_tests {
+    use super::swap_in;
+
+    #[test]
+    fn swap_in_replaces_whole_and_keeps_the_old_on_failure() {
+        let root = std::env::temp_dir().join(format!("export-swap-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let (live, staged) = (root.join("v1"), root.join("v1.partial"));
+        std::fs::create_dir_all(&live).expect("live");
+        std::fs::write(live.join("old.json"), "old").expect("old");
+        std::fs::create_dir_all(&staged).expect("staged");
+        std::fs::write(staged.join("new.json"), "new").expect("new");
+        swap_in(&staged, &live).expect("swap");
+        assert!(live.join("new.json").exists() && !live.join("old.json").exists());
+        assert!(!staged.exists() && !root.join("v1.old").exists());
+        // A staged folder that is not there: the swap fails and the live export is untouched.
+        assert!(swap_in(&staged, &live).is_err());
+        assert!(
+            live.join("new.json").exists(),
+            "still serving the last good export"
+        );
+        std::fs::remove_dir_all(&root).expect("clean");
     }
 }

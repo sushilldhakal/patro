@@ -57,6 +57,7 @@ const KNOWN = new Set([
   "last_owner",
   "not_allowed",
   "invite_invalid",
+  "removed_from_tree",
   "source_needed",
   "file_too_big",
   "file_type",

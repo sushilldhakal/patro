@@ -424,6 +424,8 @@ function MembersSheet({ page }: { page: FamilyTreePage }) {
   const { t } = useLocale();
   const members = page.data?.members ?? [];
   const alone = !members.some((m) => !m.me && (m.role === "owner" || m.role === "reviewer"));
+  /** The member whose removal is being confirmed: taking someone out also blocks them from every link. */
+  const [removing, setRemoving] = useState<string | null>(null);
   return (
     <Box className="flex-col gap-3 pb-2">
       {page.isOwner && alone ? <Note>{t("banshabali.second_owner")}</Note> : null}
@@ -437,9 +439,19 @@ function MembersSheet({ page }: { page: FamilyTreePage }) {
           {page.isOwner && !m.me ? (
             <>
               <Choices label={t("banshabali.invite_role")} value={m.role} onChange={(role) => void page.setMember(m.id, { role })} options={ROLES.map((id) => ({ id, label: t(`banshabali.role.${id}`) }))} />
-              <Box className="flex-row">
-                <PlainButton tone="destructive" label={t("banshabali.member_remove")} onPress={() => void page.removeMember(m.id)} />
-              </Box>
+              {removing === m.id ? (
+                <Box className="flex-col gap-2">
+                  <Note>{t("banshabali.member_remove_confirm", { name: m.name })}</Note>
+                  <Box className="flex-row gap-3">
+                    <PlainButton tone="destructive" label={t("banshabali.member_remove_yes")} onPress={() => void page.removeMember(m.id).then(() => setRemoving(null))} />
+                    <PlainButton label={t("banshabali.cancel")} onPress={() => setRemoving(null)} />
+                  </Box>
+                </Box>
+              ) : (
+                <Box className="flex-row">
+                  <PlainButton tone="destructive" label={t("banshabali.member_remove")} onPress={() => setRemoving(m.id)} />
+                </Box>
+              )}
             </>
           ) : null}
         </Box>

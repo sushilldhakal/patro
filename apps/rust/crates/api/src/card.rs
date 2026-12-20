@@ -67,23 +67,66 @@ pub struct CardSync {
     /// The phone's own secret for this card: the first one sent binds the card, and a sync without it
     /// is refused after that, so knowing an install id is not enough to write on someone's Lock Screen.
     key: Option<String>,
-}
-
-/// A card id as the store has it.
-enum Known {
-    New,
-    /// Synced by an app from before keys: the first key sent binds it.
-    Open,
-    Bound(String),
+    /// With a key that opens the card: the key it is bound to from now on (rotation).
+    new_key: Option<String>,
 }
 
 fn key_hash(key: &str) -> String {
     format!("{:x}", Sha256::digest(key.as_bytes()))
 }
 
-/// Whether a sync's key is the one a card was bound to.
-fn key_opens(bound: &str, key: Option<&str>) -> bool {
-    key.is_some_and(|k| key_hash(k) == bound)
+/// What a sync came to.
+#[derive(Debug, PartialEq, Eq)]
+enum Stored {
+    Ok,
+    /// The card is bound to another key, and the sync did not prove it is that phone.
+    Refused,
+}
+
+fn schema(c: &Connection) -> rusqlite::Result<()> {
+    c.execute_batch(
+        "CREATE TABLE IF NOT EXISTS cards (
+           id TEXT PRIMARY KEY, sandbox INTEGER NOT NULL, start_token TEXT,
+           activity_token TEXT, started_at INTEGER, sent_at INTEGER,
+           off INTEGER NOT NULL, entries TEXT NOT NULL, updated INTEGER NOT NULL)",
+    )?;
+    // Added later; fails harmlessly once the column is there.
+    let _ = c.execute("ALTER TABLE cards ADD COLUMN key_hash TEXT", []);
+    Ok(())
+}
+
+/// Writes a sync in one statement, so the bind check and the write cannot be split by another sync.
+/// An existing card is written only when it is unbound (an app from before keys), the key opens it,
+/// or the sync carries the push-to-start token stored for it: a secret Apple gives only that phone,
+/// which lets a phone that lost its key (app storage wiped) bind a new one. The key bound afterwards
+/// is `new_key` (rotation) or the key sent; a keyless sync leaves an unbound card unbound.
+fn upsert(db: &Connection, s: &CardSync, now: i64) -> rusqlite::Result<Stored> {
+    let entries: Vec<&Entry> = s.entries.iter().take(MAX_ENTRIES).collect();
+    let shown = current(&s.entries, now).map(|(e, _)| e.at);
+    let json = serde_json::to_string(&entries)
+        .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
+    let start = s.start_token.as_deref().filter(|t| is_hex(t));
+    let activity = s.activity_token.as_deref().filter(|t| is_hex(t));
+    let key = s.key.as_deref().map(key_hash);
+    let next = s.new_key.as_deref().map(key_hash).or_else(|| key.clone());
+    let changed = db.execute(
+        "INSERT INTO cards (id, sandbox, start_token, activity_token, started_at, sent_at, off, entries, updated, key_hash)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?11)
+         ON CONFLICT(id) DO UPDATE SET
+           key_hash = COALESCE(?11, key_hash),
+           sandbox = excluded.sandbox,
+           start_token = COALESCE(excluded.start_token, start_token),
+           activity_token = CASE WHEN excluded.off THEN NULL ELSE COALESCE(excluded.activity_token, activity_token) END,
+           started_at = MAX(COALESCE(excluded.started_at, 0), COALESCE(started_at, 0)),
+           sent_at = excluded.sent_at, off = excluded.off, entries = excluded.entries, updated = excluded.updated
+         WHERE key_hash IS NULL OR key_hash = ?10 OR (?3 IS NOT NULL AND start_token = ?3)",
+        params![s.installation_id, s.sandbox, start, activity, s.started_at, shown, s.off, json, now, key, next],
+    )?;
+    Ok(if changed == 0 {
+        Stored::Refused
+    } else {
+        Stored::Ok
+    })
 }
 
 /// The card store and the APNs sender.
@@ -151,15 +194,8 @@ impl CardPush {
             let path = std::env::var("PATRO_RS_CARD_DB").unwrap_or_else(|_| "cards.sqlite".into());
             let open = || -> rusqlite::Result<Connection> {
                 let c = Connection::open(&path)?;
-                c.execute_batch(
-                    "PRAGMA journal_mode=WAL;
-                     CREATE TABLE IF NOT EXISTS cards (
-                       id TEXT PRIMARY KEY, sandbox INTEGER NOT NULL, start_token TEXT,
-                       activity_token TEXT, started_at INTEGER, sent_at INTEGER,
-                       off INTEGER NOT NULL, entries TEXT NOT NULL, updated INTEGER NOT NULL)",
-                )?;
-                // Added later; fails harmlessly once the column is there.
-                let _ = c.execute("ALTER TABLE cards ADD COLUMN key_hash TEXT", []);
+                c.execute_batch("PRAGMA journal_mode=WAL;")?;
+                schema(&c)?;
                 Ok(c)
             };
             open()
@@ -199,47 +235,22 @@ impl CardPush {
         })
     }
 
-    /// Whether the card store already holds `id`, and the key hash it is bound to.
-    fn known(&self, id: &str) -> Known {
+    /// Whether the card store already holds `id`; `None` when the store cannot be read.
+    fn exists(&self, id: &str) -> Option<bool> {
         self.with_db(|db| {
-            db.query_row("SELECT key_hash FROM cards WHERE id = ?1", [id], |r| {
-                r.get::<_, Option<String>>(0)
-            })
-            .map(|hash| hash.map_or(Known::Open, Known::Bound))
-            .or_else(|e| match e {
-                rusqlite::Error::QueryReturnedNoRows => Ok(Known::New),
-                other => Err(other),
-            })
+            db.query_row("SELECT 1 FROM cards WHERE id = ?1", [id], |_| Ok(()))
+                .map(|()| true)
+                .or_else(|e| match e {
+                    rusqlite::Error::QueryReturnedNoRows => Ok(false),
+                    other => Err(other),
+                })
         })
-        .unwrap_or(Known::New)
     }
 
-    /// Stores what the app sent. The entry it shows now counts as sent: the app just put it up.
-    fn store(&self, s: &CardSync) -> bool {
-        let now = now_ms();
-        let entries: Vec<&Entry> = s.entries.iter().take(MAX_ENTRIES).collect();
-        let shown = current(&s.entries, now).map(|(e, _)| e.at);
-        let Ok(json) = serde_json::to_string(&entries) else {
-            return false;
-        };
-        let start = s.start_token.as_deref().filter(|t| is_hex(t));
-        let activity = s.activity_token.as_deref().filter(|t| is_hex(t));
-        let key = s.key.as_deref().map(key_hash);
-        self.with_db(|db| {
-            db.execute(
-                "INSERT INTO cards (id, sandbox, start_token, activity_token, started_at, sent_at, off, entries, updated, key_hash)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
-                 ON CONFLICT(id) DO UPDATE SET
-                   key_hash = COALESCE(key_hash, excluded.key_hash),
-                   sandbox = excluded.sandbox,
-                   start_token = COALESCE(excluded.start_token, start_token),
-                   activity_token = CASE WHEN excluded.off THEN NULL ELSE COALESCE(excluded.activity_token, activity_token) END,
-                   started_at = MAX(COALESCE(excluded.started_at, 0), COALESCE(started_at, 0)),
-                   sent_at = excluded.sent_at, off = excluded.off, entries = excluded.entries, updated = excluded.updated",
-                params![s.installation_id, s.sandbox, start, activity, s.started_at, shown, s.off, json, now, key],
-            )
-        })
-        .is_some()
+    /// Stores what the app sent (the entry it shows now counts as sent: the app just put it up).
+    /// `None` when the store failed: the caller refuses rather than guessing.
+    fn store(&self, s: &CardSync) -> Option<Stored> {
+        self.with_db(|db| upsert(db, s, now_ms()))
     }
 
     /// Starts the minute loop that sends the pushes; idle until an APNs key is configured.
@@ -492,27 +503,21 @@ pub async fn sync(
     // Anonymous, so new install ids are rationed per address (updates to known ones are not):
     // without it a script could fill the store with ids. Installs are rare even behind a carrier NAT.
     let address = crate::limit::address(&headers, None);
+    // Fails closed: a store that cannot be read or written answers 503, never an unchecked write.
     match tokio::task::spawn_blocking(move || {
-        match card.known(&body.installation_id) {
-            Known::New
-                if !crate::limit::allow(&format!("card-new:{address}"), 30, crate::limit::HOUR) =>
-            {
-                return Err(StatusCode::TOO_MANY_REQUESTS);
-            }
-            Known::Bound(bound) if !key_opens(&bound, body.key.as_deref()) => {
-                return Err(StatusCode::FORBIDDEN);
-            }
-            _ => {}
+        let exists = card.exists(&body.installation_id)?;
+        if !exists && !crate::limit::allow(&format!("card-new:{address}"), 30, crate::limit::HOUR) {
+            return Some(Err(()));
         }
-        Ok(card.store(&body))
+        card.store(&body).map(Ok)
     })
     .await
     {
-        Ok(Err(StatusCode::FORBIDDEN)) => {
+        Ok(Some(Ok(Stored::Ok))) => detail(StatusCode::OK, "ok"),
+        Ok(Some(Ok(Stored::Refused))) => {
             detail(StatusCode::FORBIDDEN, "card belongs to another phone")
         }
-        Ok(Err(_)) => detail(StatusCode::TOO_MANY_REQUESTS, "too many new cards"),
-        Ok(Ok(true)) => detail(StatusCode::OK, "ok"),
+        Ok(Some(Err(()))) => detail(StatusCode::TOO_MANY_REQUESTS, "too many new cards"),
         _ => detail(StatusCode::SERVICE_UNAVAILABLE, "card store unavailable"),
     }
 }
@@ -521,12 +526,75 @@ pub async fn sync(
 mod tests {
     use super::*;
 
+    fn sync(key: Option<&str>, new_key: Option<&str>, start: Option<&str>) -> CardSync {
+        serde_json::from_value(serde_json::json!({
+            "installation_id": "install-0001", "sandbox": false, "start_token": start,
+            "key": key, "new_key": new_key, "entries": [],
+        }))
+        .expect("sync")
+    }
+
     #[test]
-    fn a_bound_card_opens_only_to_its_key() {
-        let bound = key_hash("phone-secret");
-        assert!(key_opens(&bound, Some("phone-secret")));
-        assert!(!key_opens(&bound, Some("guess")));
-        assert!(!key_opens(&bound, None), "no key, no write");
+    fn a_bound_card_opens_only_to_its_key_or_its_phone() {
+        let db = Connection::open_in_memory().expect("db");
+        schema(&db).expect("schema");
+        let token = "ab".repeat(32);
+        // An app from before keys, then the first key binds it.
+        assert_eq!(upsert(&db, &sync(None, None, None), 1), Ok(Stored::Ok));
+        assert_eq!(
+            upsert(&db, &sync(None, None, None), 2),
+            Ok(Stored::Ok),
+            "unbound stays open"
+        );
+        assert_eq!(
+            upsert(&db, &sync(Some("phone"), None, Some(&token)), 3),
+            Ok(Stored::Ok)
+        );
+        assert_eq!(
+            upsert(&db, &sync(Some("guess"), None, None), 4),
+            Ok(Stored::Refused)
+        );
+        assert_eq!(
+            upsert(&db, &sync(None, None, None), 5),
+            Ok(Stored::Refused),
+            "no key, no write"
+        );
+        assert_eq!(
+            upsert(&db, &sync(Some("phone"), None, None), 6),
+            Ok(Stored::Ok)
+        );
+        // Rotation: the old key opens it once more and binds the new one.
+        assert_eq!(
+            upsert(&db, &sync(Some("phone"), Some("phone-2"), None), 7),
+            Ok(Stored::Ok)
+        );
+        assert_eq!(
+            upsert(&db, &sync(Some("phone"), None, None), 8),
+            Ok(Stored::Refused)
+        );
+        assert_eq!(
+            upsert(&db, &sync(Some("phone-2"), None, None), 9),
+            Ok(Stored::Ok)
+        );
+        // Lost key: the phone's own push-to-start token proves it and binds the new key.
+        assert_eq!(
+            upsert(&db, &sync(Some("fresh"), None, Some(&token)), 10),
+            Ok(Stored::Ok)
+        );
+        assert_eq!(
+            upsert(&db, &sync(Some("fresh"), None, None), 11),
+            Ok(Stored::Ok)
+        );
+        assert_eq!(
+            upsert(&db, &sync(Some("other"), None, Some(&"cd".repeat(32))), 12),
+            Ok(Stored::Refused),
+            "another phone's token"
+        );
+        // A refused sync wrote nothing.
+        let updated: i64 = db
+            .query_row("SELECT updated FROM cards", [], |r| r.get(0))
+            .expect("row");
+        assert_eq!(updated, 11);
     }
 
     #[test]

@@ -79,8 +79,12 @@ async function writeIds(storage: SkyBookmarkStorage, key: string, ids: string[])
   }
 }
 
-/** Stars the signed-in account does not have yet (a failed write, or starred before its list came down). */
-let pending: { account: string; ids: string[] } | null = null;
+/**
+ * Stars the signed-in account does not have yet. `loaded`: made on top of the account's own list (a
+ * failed write), so it may replace it; otherwise (starred before the list came down, or parked and
+ * handed back) it is folded into the account's list before going up, never put over it.
+ */
+let pending: { account: string; ids: string[]; loaded: boolean } | null = null;
 
 /**
  * The device copy, and the account's when `toAccount` (signed in, and the account's list has
@@ -96,8 +100,17 @@ export async function putFavourites(storage: SkyBookmarkStorage, ids: string[], 
   } catch {
     /* Offline. The device copy is written either way, so the star stays lit; sign-out sends it again
        (or parks it for this account) and the next sync carries it up. */
-    pending = { account, ids };
+    pending = { account, ids, loaded: true };
   }
+}
+
+/** Sends `pending` to its account: whole when made on the account's list, else folded into it first. */
+async function sendPending(storage: SkyBookmarkStorage): Promise<void> {
+  const p = pending;
+  if (!p) return;
+  // The account's list unread: putting this one would drop its other stars. If it cannot be read, it stays pending (and parks).
+  const ids = p.loaded ? p.ids : [...new Set([...((await fetchSkyFavourites(p.account)).ids ?? []), ...p.ids])].slice(0, SKY_FAVOURITES_MAX);
+  await putFavourites(storage, ids, p.account);
 }
 
 /**
@@ -141,15 +154,16 @@ export function registerSkyFavourites(storage: SkyBookmarkStorage): void {
       await writeIds(storage, SKY_FAVOURITES_KEY, []);
       pending = null;
     },
-    flush: async () => {
-      if (pending) await putFavourites(storage, pending.ids, pending.account);
-    },
+    flush: () => sendPending(storage),
     unsent: () => pending?.ids ?? null,
     // Into the device copy: the account's next sync folds it in (a union) and sends it.
-    restore: async (parked) => {
+    // Pending as well: if the account leaves again before the sky screen syncs, they are parked again.
+    restore: async (parked, account) => {
       const back = parseSkyIds(JSON.stringify(parked ?? null));
       const here = await readIds(storage, SKY_FAVOURITES_KEY);
-      await writeIds(storage, SKY_FAVOURITES_KEY, [...new Set([...here, ...back])].slice(0, SKY_FAVOURITES_MAX));
+      const ids = [...new Set([...here, ...back])].slice(0, SKY_FAVOURITES_MAX);
+      await writeIds(storage, SKY_FAVOURITES_KEY, ids);
+      pending = { account, ids, loaded: false };
     },
   });
 }
@@ -202,7 +216,7 @@ export function useSkyBookmarks({ account, storage }: { account: string | null; 
         const next = on ? [...current, id] : current.filter((v) => v !== id);
         if (!accountLoaded.current) {
           toggled.current.set(id, on);
-          if (account !== null) pending = { account, ids: next };
+          if (account !== null) pending = { account, ids: next, loaded: false };
         }
         void putFavourites(storage, next, accountLoaded.current ? account : null);
         return next;
