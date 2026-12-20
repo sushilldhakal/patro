@@ -710,7 +710,6 @@
       "in_n_days": "{{n}} दिनमा"
     },
     "settings": {
-      "about": "बारेमा",
       "units": "एकाइ",
       "units_caption": "मौसम, दूरी र समय कसरी देखाउने",
       "clock": "समय",
@@ -870,7 +869,6 @@
       "group_appearance_home": "रूप र गृह पृष्ठ",
       "appearance_home_body": "थिम, समय र एकाइ, गृह पृष्ठका खण्ड",
       "group_widgets": "विजेट र लक स्क्रिन",
-      "group_my_data": "मेरो डेटा",
       "language_display": "भाषा र मिति",
       "language_display_caption": "एपको भाषा र मितिहरू कुन पात्रोमा देखाउने",
       "theme_caption": "एप कस्तो देखिने। सिस्टमले फोनको सेटिङ पछ्याउँछ।",

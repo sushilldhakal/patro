@@ -5734,7 +5734,6 @@ export const strings = {
   "footer.privacy": { ne: "गोपनीयता", en: "Privacy" },
   "footer.terms": { ne: "सर्त", en: "Terms" },
   "footer.support": { ne: "सहायता", en: "Support" },
-  "ui.settings.about": { ne: "बारेमा", en: "About" },
 
   /* ── ritu ────────────────────────────────────────────────────────────── */
   "ritu.from_date": { ne: "{{date}} देखि", en: "from {{date}}" },
@@ -9263,7 +9262,6 @@ export const strings = {
   "ui.settings.group_appearance_home": { ne: "रूप र गृह पृष्ठ", en: "Appearance & home" },
   "ui.settings.appearance_home_body": { ne: "थिम, समय र एकाइ, गृह पृष्ठका खण्ड", en: "Theme, time and units, home screen sections" },
   "ui.settings.group_widgets": { ne: "विजेट र लक स्क्रिन", en: "Widgets & lock screen" },
-  "ui.settings.group_my_data": { ne: "मेरो डेटा", en: "My data" },
   "ui.settings.language_display": { ne: "भाषा र मिति", en: "Language & dates" },
   "ui.settings.language_display_caption": { ne: "एपको भाषा र मितिहरू कुन पात्रोमा देखाउने", en: "The app's language and which calendar dates are shown in" },
   "ui.settings.theme_caption": { ne: "एप कस्तो देखिने। सिस्टमले फोनको सेटिङ पछ्याउँछ।", en: "Pick how the app looks. System follows your phone." },
