@@ -766,6 +766,7 @@
       "widgets_card_night": "Night",
       "widgets_card_day": "Day",
       "widgets_lock": "Lock Screen widget",
+      "lock_widgets": "Lock Screen widgets",
       "widgets_home": "Home Screen",
       "studio": "Widget Studio",
       "studio_body": "Tap a widget to choose what it shows and how it looks.",

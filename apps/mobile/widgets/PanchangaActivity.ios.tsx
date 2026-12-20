@@ -19,7 +19,7 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 import type { ComponentProps } from "react";
 import { createLiveActivity, type LiveActivityEnvironment } from "expo-widgets";
-import type { IslandBit, PanchangaCardProps } from "./panchanga-card-props";
+import { CHOGHA_COLOR, type IslandBit, type PanchangaCardProps } from "./panchanga-card-props";
 
 type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
 
@@ -97,7 +97,19 @@ const PanchangaActivity = (props: PanchangaCardProps, environment: LiveActivityE
     <HStack spacing={8}>
       <Image systemName={props.dayNight ? "moon.fill" : "sun.max.fill"} size={12} color={accent} />
       <Text modifiers={[font({ size: 12, weight: "medium" }), monospacedDigit(), foregroundStyle(ink), lineLimit(1)]}>{props.dayStart}</Text>
-      <ProgressView timerInterval={{ lower: new Date(props.dayFrom), upper: new Date(props.dayTo) }} countsDown={false} modifiers={[tint(accent), labelsHidden()]} />
+      <VStack spacing={3}>
+        <ProgressView timerInterval={{ lower: new Date(props.dayFrom), upper: new Date(props.dayTo) }} countsDown={false} modifiers={[tint(accent), labelsHidden()]} />
+        {props.chogha ? (
+          // The span's eight choghadiya under the bar: shubh green, ashubh red, chara muted.
+          <HStack spacing={2}>
+            {[...props.chogha].map((t, i) => (
+              <Text key={i} modifiers={[frame({ maxWidth: 1000, minHeight: 3, maxHeight: 3 }), background(t === "g" ? CHOGHA_COLOR.g : t === "b" ? CHOGHA_COLOR.b : ink), clipShape("roundedRectangle", 1.5)]}>
+                {""}
+              </Text>
+            ))}
+          </HStack>
+        ) : null}
+      </VStack>
       <Text modifiers={[font({ size: 12, weight: "medium" }), monospacedDigit(), foregroundStyle(ink), lineLimit(1)]}>{props.dayEnd}</Text>
     </HStack>
   );

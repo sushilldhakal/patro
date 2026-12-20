@@ -357,6 +357,8 @@ export function WidgetStyleSettings() {
         <>
           <RowsLabel>{t("ui.settings.card_preview_lock")}</RowsLabel>
           <ThumbRow thumb={<PhoneThumb show="card" />} title={t("ui.settings.card_page")} subtitle={card} onPress={() => router.push("/account/lock-screen-card")} />
+          {/* Widget Studio holds the Lock Screen widgets (Today and Daily verse) too. */}
+          <ThumbRow thumb={<PhoneThumb show="lock" />} title={t("ui.settings.lock_widgets")} subtitle={t(`ui.settings.widgets_lock_${style.lock}`)} onPress={() => router.push("/account/widget-studio")} />
         </>
       ) : null}
       <RowsLabel>{t("ui.settings.widgets")}</RowsLabel>

@@ -1,6 +1,8 @@
 /** What the Lock Screen Panchanga card (a Live Activity, iOS) shows, already in the reader's language. */
 export const CARD_LOOKS = ["night", "day"] as const;
 export type CardLook = (typeof CARD_LOOKS)[number];
+/** The choghadiya strip under the bar: shubh green, ashubh red; chara takes the card's muted ink. */
+export const CHOGHA_COLOR = { g: "#34C759", b: "#FF453A" } as const;
 
 /** What the Dynamic Island can show on each side of the camera: the Moon in its phase, the sky (the Sun by day, the
  *  Moon by night), the BS date, another city's clock, the weather, the Moon's lit share or the rising lagna. */
@@ -93,4 +95,6 @@ export type PanchangaCardProps = {
   limbsOn?: boolean;
   festivalOn?: boolean;
   daylightOn?: boolean;
+  /** The bar's eight choghadiya, in order: "g" shubh, "b" ashubh, "n" chara (neither); missing = no strip. */
+  chogha?: string;
 };

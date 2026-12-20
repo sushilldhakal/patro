@@ -9123,6 +9123,7 @@ export const strings = {
   "ui.settings.widgets_card_night": { ne: "रात्रि", en: "Night" },
   "ui.settings.widgets_card_day": { ne: "दिन", en: "Day" },
   "ui.settings.widgets_lock": { ne: "लक स्क्रिन विजेट", en: "Lock Screen widget" },
+  "ui.settings.lock_widgets": { ne: "लक स्क्रिन विजेटहरू", en: "Lock Screen widgets" },
   "ui.settings.widgets_home": { ne: "होम स्क्रिन", en: "Home Screen" },
   "ui.settings.studio": { ne: "विजेट स्टुडियो", en: "Widget Studio" },
   "ui.settings.studio_body": { ne: "विजेट छुनुहोस्: के देखाउने र कस्तो देखिने, त्यहीँ मिलाउनुहोस्।", en: "Tap a widget to choose what it shows and how it looks." },

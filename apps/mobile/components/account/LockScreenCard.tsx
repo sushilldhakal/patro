@@ -26,6 +26,7 @@ import { previewCard, useCardBuilt } from "@/lib/widgets/panchanga-card";
 import {
   CARD_LAYOUTS,
   CARD_LOOKS,
+  CHOGHA_COLOR,
   CARD_PARTS,
   CARD_SIZES,
   ISLAND_ITEMS,
@@ -177,8 +178,17 @@ function CardFace({ card, look, now }: { card: PanchangaCardProps | null; look: 
         <View className="flex-row items-center gap-2">
           <Ionicons name={card.dayNight ? "moon" : "sunny"} size={12} color={c.accent} />
           <T s={card.dayStart} size={12} medium color={c.muted} />
-          <View className="h-1 flex-1 overflow-hidden rounded-full" style={{ backgroundColor: withAlpha(c.muted, 0.25) }}>
-            <View className="h-full" style={{ width: `${Math.round(dayShare * 100)}%`, backgroundColor: c.accent }} />
+          <View className="flex-1 gap-1">
+            <View className="h-1 overflow-hidden rounded-full" style={{ backgroundColor: withAlpha(c.muted, 0.25) }}>
+              <View className="h-full" style={{ width: `${Math.round(dayShare * 100)}%`, backgroundColor: c.accent }} />
+            </View>
+            {card.chogha ? (
+              <View className="flex-row gap-0.5">
+                {[...card.chogha].map((t, i) => (
+                  <View key={i} className="h-0.5 flex-1 rounded-full" style={{ backgroundColor: t === "g" ? CHOGHA_COLOR.g : t === "b" ? CHOGHA_COLOR.b : c.muted }} />
+                ))}
+              </View>
+            ) : null}
           </View>
           <T s={card.dayEnd} size={12} medium color={c.muted} />
         </View>
