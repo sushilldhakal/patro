@@ -6,6 +6,8 @@ import * as SecureStore from "expo-secure-store";
 import { requireOptionalNativeModule } from "expo";
 import { authFetch, type LocationParams } from "@vedic-patro/api-client";
 import { formatDigits } from "@vedic-patro/domain/calendar/bs-calendar";
+import { choghadiya } from "@vedic-patro/domain/panchanga/engine/blocks";
+import { choghadiyaTone } from "@vedic-patro/domain/panchanga/choghadiya-display";
 import { isoToZoned, shiftDate, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
 import { moonLitAt, type WeatherKind } from "@vedic-patro/features/weather";
 import { forecastFor, WEATHER_SYMBOL } from "@/lib/widgets/forecast";
@@ -221,17 +223,19 @@ async function buildEntries(
   const island = new Set<IslandItem>([...style.left, ...style.right]);
 
   // Sunrise and sunset: the daylight bar, and the island's Sun by day.
+  // Each carries its day's weekday (0 = Sunday): the night after a sunset keeps that day's choghadiya.
+  const weekday = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
   const sun = days
     .flatMap((d) => [
-      { at: d.rise ? localMs(`${d.iso} ${d.rise}`, zone) : NaN, up: true },
-      { at: d.set ? localMs(`${d.iso} ${d.set}`, zone) : NaN, up: false },
+      { at: d.rise ? localMs(`${d.iso} ${d.rise}`, zone) : NaN, up: true, vaara: weekday(d.iso) },
+      { at: d.set ? localMs(`${d.iso} ${d.set}`, zone) : NaN, up: false, vaara: weekday(d.iso) },
     ])
     .filter((x) => Number.isFinite(x.at))
     .sort((a, b) => a.at - b.at);
   // Between midnight and the first sunrise the night bar starts at the evening before, a day before the first sunset
   // (a minute or two off), which the days from today do not hold.
   const firstSet = sun.find((x) => !x.up);
-  if (firstSet) sun.unshift({ at: firstSet.at - 86_400_000, up: false });
+  if (firstSet) sun.unshift({ at: firstSet.at - 86_400_000, up: false, vaara: (firstSet.vaara + 6) % 7 });
   const isDay = (t: number) => lastAt(sun, t)?.up ?? true;
 
   // The weather: the row, the island and the weather mode share one forecast.
@@ -320,7 +324,14 @@ async function buildEntries(
     const day = isDay(t);
     const a = lastAt(sun, t);
     const b = sun.find((x) => x.at > t);
-    if (a && b) Object.assign(c, { dayFrom: a.at, dayTo: b.at, dayStart: clockAt(a.at), dayEnd: clockAt(b.at), dayNight: !a.up });
+    if (a && b) {
+      // The span's eight choghadiya are equal parts of it, so only their order and tones matter (any day length).
+      const chogha = choghadiya(30, a.vaara)
+        .filter((s) => s.phase === (a.up ? "day" : "night"))
+        .map((s) => ({ good: "g", bad: "b", neutral: "n" })[choghadiyaTone(s.name_ne, s.bad)])
+        .join("");
+      Object.assign(c, { dayFrom: a.at, dayTo: b.at, dayStart: clockAt(a.at), dayEnd: clockAt(b.at), dayNight: !a.up, chogha });
+    }
     if (parts.has("calendar")) c.event = nextOf(["event", "appointment"], t);
     if (parts.has("tasks")) c.task = nextOf(["task"], t);
     const hour = lastAt(hours, t);

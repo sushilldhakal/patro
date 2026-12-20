@@ -12,6 +12,8 @@ const IOS = {
   notch: { width: 14, height: 4, borderRadius: 2, backgroundColor: "#000000" }, // design-ok
   thumbCard: { width: 34, height: 16, borderRadius: 4, backgroundColor: INK.disc }, // design-ok
   thumbApp: { width: 6, height: 6, borderRadius: 2, backgroundColor: INK.faint }, // design-ok
+  lockRound: { width: 8, height: 8, borderRadius: 4, backgroundColor: INK.disc }, // design-ok
+  lockWide: { width: 20, height: 8, borderRadius: 2, backgroundColor: INK.disc }, // design-ok
 } as const;
 const MARKS = {
   home: [
@@ -55,11 +57,20 @@ export function SizeMarks({ kind, on }: { kind: keyof typeof MARKS; on?: number 
 }
 
 /** A phone drawn small: with the card under the clock, or with a widget among the apps. */
-export function PhoneThumb({ show }: { show: "card" | "apps" }) {
+export function PhoneThumb({ show }: { show: "card" | "apps" | "lock" }) {
   return (
     <View className={CLS.phone} style={IOS.phone}>
       <View style={IOS.notch} />
-      {show === "card" ? (
+      {show === "lock" ? (
+        // Lock Screen widgets: a round and a wide one under the clock.
+        <>
+          <T s="1:48" size={10} weight="bold" color={INK.full} />
+          <View className="mt-1 flex-row gap-0.5">
+            <View style={IOS.lockRound} />
+            <View style={IOS.lockWide} />
+          </View>
+        </>
+      ) : show === "card" ? (
         <>
           <T s="1:48" size={10} weight="bold" color={INK.full} />
           <View className="mb-2 mt-auto" style={IOS.thumbCard} />
