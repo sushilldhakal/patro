@@ -288,7 +288,9 @@ async function buildEntries(
     const [h = 0, m = 0] = isoToZoned(new Date(t).toISOString(), tz).time.split(":").map(Number);
     const h12 = h % 12 || 12;
     // Zone offsets are whole minutes, so the local seconds are the UTC ones.
-    return { from: t - (t % 60_000) - (h12 * 60 + m) * 60_000, wide: h12 >= 10 };
+    // Room for "HH:MM" also when no server push will move the card to its 10:00 entry (no push token, as on
+    // 1.2.4): the timer runs on by itself and "10:38" was cut to "10:3".
+    return { from: t - (t % 60_000) - (h12 * 60 + m) * 60_000, wide: h12 >= 10 || tokens.start === null };
   };
   const clockMarks = (tz: string) => {
     const out: number[] = [];
@@ -505,8 +507,20 @@ export function previewCard(look: CardLook, build: number): PanchangaCardProps |
 /** When this app session last started the card; 0 = not yet, so an open app renews it once. */
 let cardStartedAt = 0;
 
-/** Show the card for now, and give the server the days ahead. */
-export async function pushCard(
+/** The refresh in progress; the next waits for it. */
+let pushing: Promise<void> = Promise.resolve();
+
+/**
+ * Show the card for now, and give the server the days ahead. One refresh at a time: two at once (one before the
+ * location is known, one after) each found no card, each started one, and the phone showed two cards for two places.
+ */
+export function pushCard(...args: Parameters<typeof pushCardNow>): Promise<void> {
+  const run = pushing.then(() => pushCardNow(...args));
+  pushing = run.catch(() => {});
+  return run;
+}
+
+async function pushCardNow(
   days: CardDay[],
   agenda: CardAgendaItem[],
   style: WidgetStyle,
@@ -526,7 +540,7 @@ export async function pushCard(
     setEntries(days.length ? await buildEntries(days, agenda, style, look === "off" ? "night" : look, lang, zone, location) : []);
     return;
   }
-  const old = factory.getInstances();
+  let old = factory.getInstances();
   if (look === "off" || days.length === 0) {
     // Built anyway, so the preview shows the picked rows before the card is turned on.
     setEntries(days.length ? await buildEntries(days, agenda, style, "night", lang, zone, location) : []);
@@ -564,13 +578,20 @@ export async function pushCard(
       started = true;
       tokens.activity = null;
       if (fresh) watchToken(fresh);
-      await Promise.all(old.map((a) => a.end("immediate").catch(() => {})));
+      // Every other card ends, not only the ones up before: one card on the Lock Screen, whatever started the rest.
+      const keep = fresh?.getId();
+      const others = factory.getInstances().filter((a) => a.getId() !== keep);
+      await Promise.all(others.map((a) => a.end("immediate").catch(() => {})));
     } catch (e) {
       // With a card still up the update below keeps it; only a missing card is a problem to show.
       if (old.length === 0) cardError = e instanceof Error ? e.message : String(e);
     }
   }
   if (!started) {
+    // Two or more up (an earlier build started them): keep one, end the rest; the update below sets its content.
+    const extra = old.slice(0, -1);
+    if (extra.length) await Promise.all(extra.map((a) => a.end("immediate").catch(() => {})));
+    old = old.slice(-1);
     old.forEach(watchToken);
     await Promise.all(old.map((a) => a.update(card, staleDate).catch(() => {})));
   }

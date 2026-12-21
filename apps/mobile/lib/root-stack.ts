@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { useNavigationContainerRef, useRootNavigationState } from "expo-router";
+import { BackHandler, Platform } from "react-native";
+import { useNavigationContainerRef, useRootNavigationState, useRouter } from "expo-router";
 
 /**
  * The tabs screen has a fixed id (app/_layout.tsx), so a link to a tab page from a pushed page
@@ -23,6 +24,31 @@ export function useDropPagesBehindTabs() {
       target: state.key,
     });
   }, [navigation, container]);
+}
+
+/**
+ * Android's back (the button and the edge swipe) goes back a page. With predictive back on (app.json, and always
+ * for apps targeting SDK 36 on Android 16) the press reached the app but the navigator let it through, so the
+ * system closed the app from any pushed page. Back goes to the router first (tab history included), then to the
+ * root stack; only with nothing behind the page does the system get it (leaving the app).
+ */
+export function useAndroidBack() {
+  const router = useRouter();
+  const navigation = useNavigationContainerRef();
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (router.canGoBack()) {
+        router.back();
+        return true;
+      }
+      const state = rootStackState(navigation.getRootState() as NavState | undefined);
+      if (!state || state.index === 0) return false;
+      navigation.dispatch({ type: "POP", payload: { count: 1 }, target: state.key });
+      return true;
+    });
+    return () => sub.remove();
+  }, [router, navigation]);
 }
 
 type NavState = { type?: string; key?: string; index?: number; routes: { name: string; key?: string; state?: NavState }[] };

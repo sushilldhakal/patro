@@ -76,7 +76,7 @@ import * as Updates from "expo-updates";
 import { Observe, ObserveRoot } from "@/lib/observe";
 import { BAR_ONLY_ROUTES, BarOnlyChrome, PAGE_CHROME_ROUTES, PageChrome } from "@/components/navigation/PageChrome";
 import { useRailPageAnimation } from "@/components/panchanga/PanchangaSplitShell";
-import { useDropPagesBehindTabs } from "@/lib/root-stack";
+import { useAndroidBack, useDropPagesBehindTabs } from "@/lib/root-stack";
 // Starts registering Android's SVG font aliases at launch (not waited for).
 import "@/lib/svg-fonts";
 // Loads the reader's 12 / 24-hour clock before the first times are drawn.
@@ -275,8 +275,9 @@ const asyncStoragePersister = createAsyncStoragePersister({
   key: QUERY_CACHE_KEY,
   serialize: serializeQueryCache,
   deserialize: deserializeQueryCache,
-  // Serializing the whole cache runs on the JS thread; batch writes while browsing.
-  throttleTime: 3000,
+  // Serializing the whole cache runs on the JS thread; batch writes while browsing (every 3 s showed up as a
+  // hitch in a scroll on Android).
+  throttleTime: 10_000,
 });
 
 // The bulk BS-year/month calendar payloads have their own dedicated, much more
@@ -511,6 +512,7 @@ function RootShell({
   const router = useRouter();
   const navState = useRootNavigationState();
   useDropPagesBehindTabs();
+  useAndroidBack();
 
   // Someone who chose "offline" at onboarding lands on the Offline Data screen
   // once, to pick their years and see the size before anything downloads.
