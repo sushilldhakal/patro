@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { Platform } from "react-native";
 import { Easing, ReduceMotion, makeMutable, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { DURATION } from "@vedic-patro/ui/motion";
@@ -19,8 +20,16 @@ const listeners = new Set<() => void>();
 export const navFold = makeMutable(0);
 const FOLD_MS = DURATION.standard;
 
+/** Android folds in one step: the fold changes the bar's height and margins, and animating layout every frame
+ *  over a scrolling page made the scroll lag. iOS keeps the slide. */
+const FOLD_STEPS = Platform.OS === "android";
+
 function animateFold(folded: boolean) {
   "worklet";
+  if (FOLD_STEPS) {
+    navFold.value = folded ? 1 : 0;
+    return;
+  }
   navFold.value = withTiming(folded ? 1 : 0, {
     duration: FOLD_MS,
     easing: Easing.out(Easing.cubic),
