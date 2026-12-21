@@ -1,24 +1,27 @@
+import { digitsIn } from "@vedic-patro/domain/locale";
 import { SuryaSiddhantaHistory } from "@/components/learn/SuryaSiddhantaHistory";
 import { ArticleBody } from "./article-render";
-import { MERGED_BY_SLUG, type MergedPage } from "./merged-pages";
+import { CelestialSphereBody } from "@/components/learn/celestial-sphere/CelestialSphereBody";
+import { SkyRotationBody } from "@/components/learn/sky-rotation/SkyRotationBody";
+import { SeasonsBody } from "@/components/learn/seasons/SeasonsBody";
+import { SolarYearBody } from "@/components/learn/solar-year/SolarYearBody";
+import { RashiBody } from "@/components/learn/rashi/RashiBody";
+import { AyanamshaBody } from "@/components/learn/ayanamsha/AyanamshaBody";
+import { SankrantiYearBody } from "@/components/learn/sankranti/BaisakhBody";
+import { LunarMonthBody } from "@/components/learn/lunar/LunarMonthBody";
+import { ScenePage } from "@/components/learn/lunar/ScenePage";
+import { PanchangaBody } from "@/components/learn/lunar/PanchangaBody";
+import { SCENE_PAGES } from "@vedic-patro/ui/sphere3d/sim/scene-pages";
+import { MERGED_BY_SLUG, type MergedPage } from "@vedic-patro/domain/learn/merged-pages";
 import { useLocale } from "@/i18n/locale";
 import { tmChapter, tmChapterNav, tmChapterNavLabel, tmChapterTitle } from "@/lib/learn-classes";
 import { DATA_ARTICLES } from "@vedic-patro/domain/learn/articles/index";
 import {
-  adjacentTopicMetas,
-  LEARN_CATEGORIES,
   LEARN_TOPIC_METAS,
-  type LearnCategory,
   type LearnTopicMeta,
 } from "./learn-topics-meta";
 
-import { tFor, lazyList } from "@vedic-patro/i18n/runtime";
-export type { LearnCategory, LearnTopicMeta };
-export { LEARN_CATEGORIES, LEARN_TOPIC_METAS };
-
-export function topicsInCategory(categoryId: string): LearnTopic[] {
-  return LEARN_TOPICS.filter((t) => t.category === categoryId);
-}
+import { tFor } from "@vedic-patro/i18n/runtime";
 
 export interface LearnTopic extends LearnTopicMeta {
   Content: () => React.ReactNode;
@@ -90,7 +93,7 @@ function MergedBody({ page }: { page: MergedPage }) {
           {chapters.map(({ part }, i) => (
             <li key={part.slug}>
               <a href={`#${part.slug}`}>
-                <span>{toNepaliIndex(lang, i + 1)}</span>
+                <span>{digitsIn(lang, i + 1)}</span>
                 {lang === "en" ? part.title.en : part.title.ne}
               </a>
             </li>
@@ -107,12 +110,21 @@ function MergedBody({ page }: { page: MergedPage }) {
   );
 }
 
-const NE_DIGITS = lazyList("ne", "ui.learn.x_d8148326");
-const toNepaliIndex = (lang: string, n: number) =>
-  lang === "en" ? String(n) : String(n).replace(/\d/g, (d) => NE_DIGITS[Number(d)]!);
-
 function contentForSlug(slug: string): () => React.ReactNode {
   const merged = MERGED_BY_SLUG[slug];
+  // The celestial-sphere chapters are taught beside one interactive 3D sphere.
+  if (merged && slug === "celestial-sphere") return () => <CelestialSphereBody page={merged} />;
+  // Under the narrated day tour, the turning sky gets its own 3D sphere; the day articles read under its lessons.
+  if (merged && slug === "earth-rotation-day") return () => <SkyRotationBody page={merged} />;
+  if (merged && slug === "why-seasons") return () => <SeasonsBody page={merged} />;
+  if (merged && slug === "sayana-nirayana-year") return () => <SolarYearBody page={merged} />;
+  if (slug === "rashi") return () => <RashiBody />;
+  if (merged && slug === "sidereal-vs-tropical") return () => <AyanamshaBody page={merged} />;
+  if (merged && slug === "sankranti") return () => <SankrantiYearBody page={merged} />;
+  if (merged && slug === "lunar-month") return () => <LunarMonthBody page={merged} />;
+  if (merged && slug === "what-is-panchang") return () => <PanchangaBody page={merged} />;
+  const kind = SCENE_PAGES[slug];
+  if (kind) return () => <ScenePage slug={slug} merged={merged} kind={kind} />;
   if (merged) return () => <MergedBody page={merged} />;
 
   const component = COMPONENT_CONTENT_BY_SLUG[slug];
@@ -124,7 +136,7 @@ function contentForSlug(slug: string): () => React.ReactNode {
   return () => null;
 }
 
-export const LEARN_TOPICS: LearnTopic[] = LEARN_TOPIC_METAS.map((meta) => ({
+const LEARN_TOPICS: LearnTopic[] = LEARN_TOPIC_METAS.map((meta) => ({
   ...meta,
   Content: contentForSlug(meta.slug),
 }));
@@ -132,14 +144,3 @@ export const LEARN_TOPICS: LearnTopic[] = LEARN_TOPIC_METAS.map((meta) => ({
 export const LEARN_TOPICS_BY_SLUG: Record<string, LearnTopic> = Object.fromEntries(
   LEARN_TOPICS.map((t) => [t.slug, t]),
 );
-
-export function adjacentTopics(slug: string): {
-  prev: LearnTopic | null;
-  next: LearnTopic | null;
-} {
-  const { prev, next } = adjacentTopicMetas(slug);
-  return {
-    prev: prev ? LEARN_TOPICS_BY_SLUG[prev.slug] ?? null : null,
-    next: next ? LEARN_TOPICS_BY_SLUG[next.slug] ?? null : null,
-  };
-}

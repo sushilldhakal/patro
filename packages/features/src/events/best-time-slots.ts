@@ -7,9 +7,10 @@
  * Nothing here draws, and nothing here is React.
  */
 import type { CalendarEvent } from "@vedic-patro/api-client";
-import { isoToZoned, shiftDate } from "@vedic-patro/domain/calendar/event-time";
+import { isoToZoned, shiftDate, clockMinutes } from "@vedic-patro/domain/calendar/event-time";
 import type { DayTimePick } from "./day-time-picks";
 import { eventOccursOn } from "./use-day-events";
+import { dayNumber } from "@vedic-patro/domain/calendar/event-time";
 
 export type SlotIntent = "material" | "spiritual";
 
@@ -124,21 +125,13 @@ export function bestTimeSlots(windows: SlotWindow[]): BestSlot[] {
   );
 }
 
-const dayNumber = (iso: string) => {
-  const [y, m, d] = iso.split("-").map(Number);
-  return Date.UTC(y!, m! - 1, d!) / 86_400_000;
-};
 
-const minutesOf = (time: string) => {
-  const [h, m] = time.split(":").map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
-};
 
 /** Picks onto the panchanga day's own clock, so a time after midnight is past 1440. */
 export function slotWindowsFromPicks(picks: DayTimePick[], anchor: string): SlotWindow[] {
   return picks.map((pick) => {
-    const startMin = (dayNumber(pick.startDate) - dayNumber(anchor)) * 1440 + minutesOf(pick.startTime);
-    let endMin = (dayNumber(pick.endDate) - dayNumber(anchor)) * 1440 + minutesOf(pick.endTime);
+    const startMin = (dayNumber(pick.startDate) - dayNumber(anchor)) * 1440 + clockMinutes(pick.startTime);
+    let endMin = (dayNumber(pick.endDate) - dayNumber(anchor)) * 1440 + clockMinutes(pick.endTime);
     if (endMin <= startMin) endMin += 1440;
     return { key: pick.key, nameNe: pick.nameNe, nameEn: pick.nameEn, startMin, endMin };
   });
@@ -208,7 +201,7 @@ function coveringSpans(event: CalendarEvent, date: string): Span[] {
   if (kind !== "event" && kind !== "task" && kind !== "appointment") return [];
   const start = isoToZoned(event.starts_at, event.timezone);
   const end = isoToZoned(event.ends_at, event.timezone);
-  const startMin = minutesOf(start.time);
+  const startMin = clockMinutes(start.time);
   const openTask = kind === "task" && start.date === end.date && start.time === end.time;
   if (openTask) {
     const spans: Span[] = [];
@@ -220,8 +213,8 @@ function coveringSpans(event: CalendarEvent, date: string): Span[] {
     return spans.filter((s) => s.end > s.start);
   }
   if (!eventOccursOn(event, date)) return [];
-  const length = Math.max(0, (dayNumber(end.date) - dayNumber(start.date)) * 1440 + minutesOf(end.time) - startMin);
+  const length = Math.max(0, (dayNumber(end.date) - dayNumber(start.date)) * 1440 + clockMinutes(end.time) - startMin);
   const from = event.repeat === "never" && start.date < date ? 0 : startMin;
-  const to = event.repeat === "never" ? (end.date > date ? 1440 : minutesOf(end.time)) : Math.min(1440, startMin + length);
+  const to = event.repeat === "never" ? (end.date > date ? 1440 : clockMinutes(end.time)) : Math.min(1440, startMin + length);
   return to > from ? [{ start: from, end: to }] : [];
 }

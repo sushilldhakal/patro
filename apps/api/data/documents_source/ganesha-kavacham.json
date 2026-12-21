@@ -1,0 +1,269 @@
+{
+  "slug": "ganesha-kavacham",
+  "order_index": 126,
+  "category": "stotram",
+  "subcategory": "kavacha",
+  "title_sa": "श्रीगणेशकवचम्",
+  "title_ne": "गणेश कवच",
+  "title_en": "Ganesha Kavacham",
+  "subtitle_ne": "गणेश पुराण",
+  "subtitle_en": "Ganesha Purana",
+  "description_ne": "बालक गणेशको रक्षाका लागि माता गौरीको अनुरोधमा मुनिले दिएको कवच।",
+  "description_en": "The protective armour a sage gave at Mother Gauri's request to guard the child Ganesha.",
+  "source_ne": "गणेश पुराण",
+  "source_en": "Ganesha Purana",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "गौर्युवाच ।\nएषोऽतिचपलो दैत्यान्बाल्येऽपि नाशयत्यहो ।\nअग्रे किं कर्म कर्तेति न जाने मुनिसत्तम ॥",
+          "transliteration": "gauryuvāca\neṣo'ticapalo daityānbālye'pi nāśayatyaho\nagre kiṃ karma karteti na jāne munisattama",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "दैत्या नानाविधा दुष्टाः साधुदेवद्रुहः खलाः ।\nअतोऽस्य कण्ठे किंचित्त्वं रक्षार्थं बद्धुमर्हसि ॥",
+          "transliteration": "daityā nānāvidhā duṣṭāḥ sādhudevadruhaḥ khalāḥ\nato'sya kaṇṭhe kiṃcittvaṃ rakṣārthaṃ baddhumarhasi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "मुनिरुवाच ।\nध्यायेत्सिंहहतं विनायकममुं दिग्बाहुमाद्ये युगे\nत्रेतायां तु मयूरवाहनममुं पङ्बाहुकं सिद्धिदम् ।\nद्वापारे तु गजाननं युगभुजं रक्ताङ्गरागं विभुम्\nतुर्ये तु द्विभुजं सिताङ्गरुचिरं सर्वार्थदं सर्वदा ॥",
+          "transliteration": "muniruvāca\ndhyāyetsiṃhahataṃ vināyakamamuṃ digbāhumādye yuge\ntretāyāṃ tu mayūravāhanamamuṃ paṅbāhukaṃ siddhidam\ndvāpāre tu gajānanaṃ yugabhujaṃ raktāṅgarāgaṃ vibhum\nturye tu dvibhujaṃ sitāṅgaruciraṃ sarvārthadaṃ sarvadā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "विनायकः शिखां पातु परमात्मा परात्परः ।\nअतिसुन्दरकायस्तु मस्तकं सुमहोत्कटः ॥",
+          "transliteration": "vināyakaḥ śikhāṃ pātu paramātmā parātparaḥ\natisundarakāyastu mastakaṃ sumahotkaṭaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "ललाटं कश्यपः पातु भृयुगं तु महोदर ।\nनयने भालचन्द्रस्तु गजास्यस्त्वोष्ठपल्लवौ ॥",
+          "transliteration": "lalāṭaṃ kaśyapaḥ pātu bhṛyugaṃ tu mahodara\nnayane bhālacandrastu gajāsyastvoṣṭhapallavau",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "जिह्वां पातु गणक्रीडश्चिबुकं गिरिजासुतः ।\nवाचं विनायकः पातु दन्तान् रक्षतु विघ्नहा ॥",
+          "transliteration": "jihvāṃ pātu gaṇakrīḍaścibukaṃ girijāsutaḥ\nvācaṃ vināyakaḥ pātu dantān rakṣatu vighnahā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "श्रवणौ पाशपाणिस्तु नासिकां चिन्तितार्थदः ।\nगणेशस्तु मुखं कण्ठं पातु देवो गणञ्जजयः ॥",
+          "transliteration": "śravaṇau pāśapāṇistu nāsikāṃ cintitārthadaḥ\ngaṇeśastu mukhaṃ kaṇṭhaṃ pātu devo gaṇañjajayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "स्कन्धौ पातु गजस्कन्धः स्तनौ विघ्नविनाशनः ।\nहृदयं गणनाथस्तु हेरंबो जठरं महान् ॥",
+          "transliteration": "skandhau pātu gajaskandhaḥ stanau vighnavināśanaḥ\nhṛdayaṃ gaṇanāthastu heraṃbo jaṭharaṃ mahān",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "धराधरः पातु पार्श्वौ पृष्ठं विघ्नहरः शुभः ।\nलिङ्गं गुह्यं सदा पातु वक्रतुण्डो महाबलः ॥",
+          "transliteration": "dharādharaḥ pātu pārśvau pṛṣṭhaṃ vighnaharaḥ śubhaḥ\nliṅgaṃ guhyaṃ sadā pātu vakratuṇḍo mahābalaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "गणक्रीडो जानुसङ्घे उरू मङ्गलमूर्तिमान् ।\nएकदन्तो महाबुद्धिः पादौ गुल्फौ सदाऽवतु ॥",
+          "transliteration": "gaṇakrīḍo jānusaṅghe urū maṅgalamūrtimān\nekadanto mahābuddhiḥ pādau gulphau sadā'vatu",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "11",
+          "sanskrit": "क्षिप्रप्रसादनो बाहू पाणी आशाप्रपूरकः ।\nअङ्गुलीश्च नखान्पातु पद्महसोऽरिनाशनः ॥",
+          "transliteration": "kṣipraprasādano bāhū pāṇī āśāprapūrakaḥ\naṅgulīśca nakhānpātu padmahaso'rināśanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "12",
+          "sanskrit": "सर्वाङ्गानि मयूरेशो विश्वव्यापी सदाऽवतु ।\nअनुक्तमपि यत्स्थानं धूम्रकेतुः सदाऽवतु ॥",
+          "transliteration": "sarvāṅgāni mayūreśo viśvavyāpī sadā'vatu\nanuktamapi yatsthānaṃ dhūmraketuḥ sadā'vatu",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "13",
+          "sanskrit": "आमोदस्त्वग्रतः पातु प्रमोदः पृष्ठतोऽवतु ।\nप्राच्यां रक्षतु बुद्धीश आग्नेयां सिद्धिदायकः ॥",
+          "transliteration": "āmodastvagrataḥ pātu pramodaḥ pṛṣṭhato'vatu\nprācyāṃ rakṣatu buddhīśa āgneyāṃ siddhidāyakaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 14,
+          "verse_label": "14",
+          "sanskrit": "दक्षिणास्यामुमापुत्रो नैरृत्यां तु गणेश्वरः ।\nप्रतीच्यां विघ्नहर्ताऽव्याद्वायव्यां गजकर्णकः ॥",
+          "transliteration": "dakṣiṇāsyāmumāputro nairṛtyāṃ tu gaṇeśvaraḥ\npratīcyāṃ vighnahartā'vyādvāyavyāṃ gajakarṇakaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 15,
+          "verse_label": "15",
+          "sanskrit": "कौबेर्यां निधिपः पायादीशान्यामीशनन्दनः ।\nदिवाऽव्यादेकदन्तस्तु रात्रौ सन्ध्यासु विघ्नहृत् ॥",
+          "transliteration": "kauberyāṃ nidhipaḥ pāyādīśānyāmīśanandanaḥ\ndivā'vyādekadantastu rātrau sandhyāsu vighnahṛt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 16,
+          "verse_label": "16",
+          "sanskrit": "राक्षसासुरवेतालग्रहभूतपिशाचतः ।\nपाशाङ्कुशधरः पातु रजःसत्त्वतमः स्मृतिः ॥",
+          "transliteration": "rākṣasāsuravetālagrahabhūtapiśācataḥ\npāśāṅkuśadharaḥ pātu rajaḥsattvatamaḥ smṛtiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 17,
+          "verse_label": "17",
+          "sanskrit": "ज्ञानं धर्मं च लक्ष्मीं च लज्जां कीर्ति तथा कुलम् ।\nवपुर्धनं च धान्यं च गृहान्दारान्सुतान्सखीन् ॥",
+          "transliteration": "jñānaṃ dharmaṃ ca lakṣmīṃ ca lajjāṃ kīrti tathā kulam\nvapurdhanaṃ ca dhānyaṃ ca gṛhāndārānsutānsakhīn",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 18,
+          "verse_label": "18",
+          "sanskrit": "सर्वायुधधरः पौत्रान् मयूरेशोऽवतात्सदा ।\nकपिलोऽजादिकं पातु गजाश्वान्विकटोऽवतु ॥",
+          "transliteration": "sarvāyudhadharaḥ pautrān mayūreśo'vatātsadā\nkapilo'jādikaṃ pātu gajāśvānvikaṭo'vatu",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 19,
+          "verse_label": "18 (2)",
+          "sanskrit": "भूर्जपत्रे लिखित्वेदं यः कण्ठे धारयेत्सुधीः ।\nन भयं जायते तस्य यक्षरक्षःपिशाचतः ॥",
+          "transliteration": "bhūrjapatre likhitvedaṃ yaḥ kaṇṭhe dhārayetsudhīḥ\nna bhayaṃ jāyate tasya yakṣarakṣaḥpiśācataḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 20,
+          "verse_label": "20",
+          "sanskrit": "त्रिसन्ध्यं जपते यस्तु वज्रसारतनुर्भवेत् ।\nयात्राकाले पठेद्यस्तु निर्विघ्नेन फलं लभेत् ॥",
+          "transliteration": "trisandhyaṃ japate yastu vajrasāratanurbhavet\nyātrākāle paṭhedyastu nirvighnena phalaṃ labhet",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 21,
+          "verse_label": "21",
+          "sanskrit": "युद्धकाले पठेद्यस्तु विजयं चाप्नुयाद्द्रुतम् ।\nमारणोच्चाटकर्षस्तम्भमोहनकर्मणि ॥",
+          "transliteration": "yuddhakāle paṭhedyastu vijayaṃ cāpnuyāddrutam\nmāraṇoccāṭakarṣastambhamohanakarmaṇi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 22,
+          "verse_label": "22",
+          "sanskrit": "सप्तवारं जपेदेतद्दिनानामेकविंशतिम् ।\nतत्तत्फलवाप्नोति साधको नात्रसंशयः ॥",
+          "transliteration": "saptavāraṃ japedetaddinānāmekaviṃśatim\ntattatphalavāpnoti sādhako nātrasaṃśayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 23,
+          "verse_label": "23",
+          "sanskrit": "एकविंशतिवारं च पठेत्तावद्दिनानि यः ।\nकारागृहगतं सद्योराज्ञा वध्यं च मोचयेत् ॥",
+          "transliteration": "ekaviṃśativāraṃ ca paṭhettāvaddināni yaḥ\nkārāgṛhagataṃ sadyorājñā vadhyaṃ ca mocayet",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 24,
+          "verse_label": "24",
+          "sanskrit": "राजदर्शनवेलायां पठेदेतत्त्रिवारतः ।\nस राजसं वशं नीत्वा प्रकृतीश्च सभां जयेत् ॥",
+          "transliteration": "rājadarśanavelāyāṃ paṭhedetattrivārataḥ\nsa rājasaṃ vaśaṃ nītvā prakṛtīśca sabhāṃ jayet",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 25,
+          "verse_label": "25",
+          "sanskrit": "इदं गणेशकवचं कश्यपेन समीरितम् ।\nमुद्गलाय च तेनाथ माण्डव्याय महर्षये ॥",
+          "transliteration": "idaṃ gaṇeśakavacaṃ kaśyapena samīritam\nmudgalāya ca tenātha māṇḍavyāya maharṣaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 26,
+          "verse_label": "26",
+          "sanskrit": "मह्यं स प्राह कृपया कवचं सर्वसिद्धिदम् ।\nन देयं भक्तिहीनाय देयं श्रद्धावते शुभम् ॥",
+          "transliteration": "mahyaṃ sa prāha kṛpayā kavacaṃ sarvasiddhidam\nna deyaṃ bhaktihīnāya deyaṃ śraddhāvate śubham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 27,
+          "verse_label": "27",
+          "sanskrit": "यस्यानेन कृता रक्षा न बाधास्य भवेत्क्वचित् ।\nराक्षसासुरवेतालदैत्यदानवसम्भवा ॥",
+          "transliteration": "yasyānena kṛtā rakṣā na bādhāsya bhavetkvacit\nrākṣasāsuravetāladaityadānavasambhavā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

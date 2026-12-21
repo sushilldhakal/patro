@@ -53,7 +53,7 @@ export type LanguageButtonProps = {
   className?: string;
 };
 
-export type TodayHighlightMoon = { tithiIndex: number; title: string };
+type TodayHighlightMoon = { tithiIndex: number; title: string };
 
 export type TodayHighlightCardProps = {
   selectedDay: CalendarDay | null;
@@ -88,6 +88,8 @@ export type PatroHeaderLocationProps = {
   /** Show the place's detail line under its name, the way the picker sheet shows
       a city (name over region, country). Home uses it; other headers stay one line. */
   showSub?: boolean;
+  /** Page headers: the place's first word only, in full, never "…" (forms show the whole name). */
+  firstWord?: boolean;
 };
 
 export type PatroCalendarHeaderProps = {
@@ -520,9 +522,14 @@ export type AdhikMaasNoticeProps = {
   className?: string;
 };
 
+export type SkyApproximateNoticeProps = {
+  className?: string;
+};
+
 export type ShellKit = {
   StatCard: ComponentType<StatCardProps>;
   AdhikMaasNotice: ComponentType<AdhikMaasNoticeProps>;
+  SkyApproximateNotice: ComponentType<SkyApproximateNoticeProps>;
   SeoContentSection: ComponentType<SeoContentSectionProps>;
   PatroHeaderTabs: ComponentType<PatroHeaderTabsProps>;
   PatroHeaderSwap: ComponentType<PatroHeaderSwapProps>;

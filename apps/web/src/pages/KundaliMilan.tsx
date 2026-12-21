@@ -1,13 +1,12 @@
 import { useRef } from "react";
 import { Heart, LogIn, Plus, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AyanamshaSelector } from "@/components/kundali/AyanamshaSelector";
+import { AyanamshaSelector, KundaliMilanResult } from "@vedic-patro/ui/kit/jyotish";
 import { CalculationSystemSelector } from "@/components/kundali/CalculationSystemSelector";
 import {
   MilanProfilePicker,
   type MilanProfilePickerHandle,
 } from "@/components/kundali/MilanProfilePicker";
-import { KundaliMilanResult } from "@/components/kundali/KundaliMilanResult";
 import { PageShell } from "@/components/PageShell";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { AuthDialog } from "@/components/auth/AuthDialog";

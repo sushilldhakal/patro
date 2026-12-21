@@ -16,17 +16,10 @@ import { space, spaceUnit } from "@vedic-patro/design-tokens";
  * 1.62 clears Noto Sans Devanagari's ascender and descender together with
  * room to spare, so nothing has to be nudged and nothing lands on an edge.
  */
-export const NEPALI_LINE_HEIGHT_RATIO = 1.62;
-
-/** Slightly taller headers — matras + rounded `overflow-hidden` table shells. */
-export const TABLE_HEADER_LINE_HEIGHT_RATIO = 1.72;
+const NEPALI_LINE_HEIGHT_RATIO = 1.62;
 
 export function nepaliLineHeight(fontSize: number): number {
   return Math.round(fontSize * NEPALI_LINE_HEIGHT_RATIO);
-}
-
-export function tableHeaderLineHeight(fontSize: number): number {
-  return Math.round(fontSize * TABLE_HEADER_LINE_HEIGHT_RATIO);
 }
 
 /**
@@ -43,7 +36,7 @@ export function tableHeaderLineHeight(fontSize: number): number {
  * Opt out with `{ dense: true }` — for map labels over the sky, where the
  * constraint is how many names fit around a star, not comfortable reading.
  */
-export const MIN_NEPALI_FONT_SIZE = 13;
+const MIN_NEPALI_FONT_SIZE = 13;
 
 export type NepaliTextOptions = {
   /** Skip {@link MIN_NEPALI_FONT_SIZE}. Overlay labels only. */
@@ -86,10 +79,6 @@ export function tableHeaderCellPadding(compact?: boolean): {
   return { horizontal: 10, top: 12, bottom: 10 };
 }
 
-export function tableHeaderFontSize(compact?: boolean): number {
-  return compact ? 11 : 12;
-}
-
 /** Large day numbers in Nepali — Noto Sans Devanagari (matches web). */
 export function nepaliDayNumberStyle(_fontSize?: number): TextStyle {
   return {
@@ -97,8 +86,3 @@ export function nepaliDayNumberStyle(_fontSize?: number): TextStyle {
     fontFamily: NOTO_DEVANAGARI_BOLD,
   };
 }
-
-/** Vertical centering for react-native-svg Text (default y is baseline, which clips matras). */
-export const nepaliSvgTextCenter = {
-  alignmentBaseline: "central" as const,
-};

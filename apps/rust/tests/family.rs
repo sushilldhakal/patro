@@ -14,7 +14,14 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 
 async fn app() -> Option<Router> {
-    let url = std::env::var("PATRO_RS_TEST_DATABASE_URL").ok()?;
+    let Ok(url) = std::env::var("PATRO_RS_TEST_DATABASE_URL") else {
+        // CI sets PATRO_RS_REQUIRE_TEST_DATABASE: there a missing database fails instead of skipping.
+        assert!(
+            std::env::var_os("PATRO_RS_REQUIRE_TEST_DATABASE").is_none(),
+            "PATRO_RS_TEST_DATABASE_URL is required here"
+        );
+        return None;
+    };
     assert!(
         url.rsplit('/')
             .next()
@@ -378,6 +385,111 @@ async fn families_share_a_tree_safely() {
     assert!(
         !after.contains("Maya"),
         "gone from the tree and its history"
+    );
+
+    // A member taken out cannot come back through any link: the one they joined by, one they made,
+    // or another member's. The family's blocked list lets them back.
+    let cousin = Client::signed_up(&app, "cousin@example.com").await;
+    cousin.post(&join, json!({"my_name": "Cousin"})).await;
+    let other = owner
+        .post(&format!("{base}/invites"), json!({"role": "viewer"}))
+        .await;
+    let other_join = format!(
+        "/banshabali/join/{}",
+        other["token"].as_str().expect("token")
+    );
+    let theirs = cousin
+        .post(&format!("{base}/invites"), json!({"role": "viewer"}))
+        .await;
+    let their_join = format!(
+        "/banshabali/join/{}",
+        theirs["token"].as_str().expect("token")
+    );
+    let members = owner.get(&base).await;
+    let cousin_id = members["members"]
+        .as_array()
+        .expect("members")
+        .iter()
+        .find(|m| m["name"] == "Cousin")
+        .expect("cousin")["id"]
+        .as_str()
+        .expect("id")
+        .to_owned();
+    let (status, _) = owner
+        .call(
+            Method::DELETE,
+            &format!("{base}/members/{cousin_id}"),
+            Value::Null,
+        )
+        .await;
+    assert!(status.is_success(), "taken out: {status}");
+    let (status, _) = cousin
+        .call(Method::POST, &join, json!({"my_name": "Cousin"}))
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "blocked from the link they came by"
+    );
+    let (status, _) = cousin
+        .call(Method::POST, &other_join, json!({"my_name": "Cousin"}))
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "blocked from another member's link"
+    );
+    let (status, _) = nobody.call(Method::GET, &join, Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "others' links stay for the family");
+    let (status, _) = nobody.call(Method::GET, &their_join, Value::Null).await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "the links they made are gone"
+    );
+    let (status, _) = cousin.call(Method::GET, &base, Value::Null).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "out of the tree");
+    let blocked = owner.get(&format!("{base}/blocks")).await;
+    let blocked_id = blocked
+        .as_array()
+        .and_then(|b| b.iter().find(|p| p["name"] == "Cousin"))
+        .expect("on the blocked list")["id"]
+        .as_str()
+        .expect("id")
+        .to_owned();
+    let (status, _) = owner
+        .call(
+            Method::DELETE,
+            &format!("{base}/blocks/{blocked_id}"),
+            Value::Null,
+        )
+        .await;
+    assert!(status.is_success(), "unblocked: {status}");
+    let (status, _) = cousin
+        .call(Method::POST, &other_join, json!({"my_name": "Cousin"}))
+        .await;
+    assert!(status.is_success(), "back in once unblocked: {status}");
+    // Leaving of their own accord blocks nobody.
+    let seat = cousin.get(&base).await["members"]
+        .as_array()
+        .and_then(|m| m.iter().find(|m| m["me"] == true))
+        .expect("me")["id"]
+        .as_str()
+        .expect("id")
+        .to_owned();
+    let (status, _) = cousin
+        .call(
+            Method::DELETE,
+            &format!("{base}/members/{seat}"),
+            Value::Null,
+        )
+        .await;
+    assert!(status.is_success(), "left: {status}");
+    let blocked = owner.get(&format!("{base}/blocks")).await;
+    assert_eq!(
+        blocked.as_array().map(Vec::len),
+        Some(0),
+        "leaving is no block"
     );
 
     // The last owner cannot leave; deleting the account hands the tree on.

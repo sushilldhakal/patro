@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import type { CalendarDay, PanchangaDay } from "@/lib/api";
-import { GrahaStatusBadges } from "@/components/graha/GrahaStatusBadges";
+import { GrahaStatusBadges } from "@vedic-patro/ui/kit/panchanga";
 import { PanchangaVivaranPanel as View } from "@vedic-patro/ui/kit/shell";
 
 type Props = {

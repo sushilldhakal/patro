@@ -17,5 +17,3 @@ export function Hub() {
     </PageShell>
   );
 }
-
-export default Hub;

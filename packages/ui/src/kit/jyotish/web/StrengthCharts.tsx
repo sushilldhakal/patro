@@ -283,7 +283,7 @@ function BhavaDiamond({ chart }: { chart: BhavaView }) {
             tabIndex={0}
             aria-pressed={cell.selected}
             aria-label={cell.label}
-            className="cursor-pointer outline-none"
+            className="cursor-pointer outline-none [&:focus-visible>polygon:first-child]:stroke-primary [&:focus-visible>polygon:first-child]:stroke-[3]"
             onClick={cell.select}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {

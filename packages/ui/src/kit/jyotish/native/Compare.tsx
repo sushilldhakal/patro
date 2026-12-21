@@ -14,7 +14,7 @@ function SlotView({ compare, slot, props }: { compare: ReturnType<typeof useDivi
   return (
     <Box className={cn(c.root, "flex-1")}>
       <Box className={c.controls}>
-        {props.renderSelect?.({ id: "anchor", label: compare.anchorLabel, value: panel.anchor, onChange: (value) => slot.setAnchor(value as never), options: compare.anchorSelect.map((o) => ({ id: o.value, label: o.label })) })}
+        {props.renderSelect?.({ id: "anchor", label: compare.anchorLabel, value: panel.anchor, onChange: (value) => { const picked = compare.anchorSelect.find((o) => o.value === value); if (picked) slot.setAnchor(picked.value); }, options: compare.anchorSelect.map((o) => ({ id: o.value, label: o.label })) })}
         {props.renderSelect?.({ id: "division", label: compare.divisionLabel, value: String(panel.division), onChange: (value) => slot.setDivision(Number(value)), options: compare.divisionSelect.map((o) => ({ id: String(o.value), label: o.label })) })}
       </Box>
       <Box className={c.chartCard}>

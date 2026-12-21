@@ -71,8 +71,9 @@ export type BikramSambatDate = {
 type BsMonthLengths = readonly [number, number, number, number, number, number, number, number, number, number, number, number]
 
 function asMonthLengths(lengths: number[]): BsMonthLengths {
-  if (lengths.length !== 12) throw new Error(`BS month length row must have 12 entries, got ${lengths.length}`)
-  return lengths as unknown as BsMonthLengths
+  const [a, b, c, d, e, f, g, h, i, j, k, l] = lengths
+  if (lengths.length !== 12 || l === undefined) throw new Error(`BS month length row must have 12 entries, got ${lengths.length}`)
+  return [a!, b!, c!, d!, e!, f!, g!, h!, i!, j!, k!, l]
 }
 
 /** Days since 1970-01-01 of a proleptic Gregorian date (astronomical years: 0 = 1 BCE). */
@@ -277,13 +278,13 @@ export function bsDateInTable(key: string, days: number): { year: number; month:
   const ms = days * 86_400_000
   let lo = 0
   let hi = starts.length - 1
-  if (hi < 0 || ms < starts[0].adMs) return null
+  if (hi < 0 || ms < starts[0]!.adMs) return null
   while (lo < hi) {
     const mid = (lo + hi + 1) >>> 1
-    if (starts[mid].adMs <= ms) lo = mid
+    if (starts[mid]!.adMs <= ms) lo = mid
     else hi = mid - 1
   }
-  const start = starts[lo]
+  const start = starts[lo]!
   const day = Math.floor((ms - start.adMs) / 86_400_000) + 1
   const length = table.lengths[start.year]?.[start.month - 1] ?? 32
   if (day > length) return null
@@ -325,6 +326,10 @@ export function bsToAdOrNull(year: number, month: number, day: number): Date | n
   }
 }
 
+/**
+ * The AD day of a BS date as a Date at **UTC midnight**. Read it with `getUTC*`, `toAdStr` or `civilIsoFromDate`,
+ * never `getFullYear`/`getMonth`/`getDate`/`getDay`: west of UTC those give the day before.
+ */
 export function bsToAD(year: number, month: number, day: number): Date {
   const { lengths: BS_YEAR_MONTH_LENGTHS, baisakh1: BAISAKH_1_AD } = activeTable()
   const monthStart = monthStartFor(year, month)
@@ -347,11 +352,35 @@ export function bsToAD(year: number, month: number, day: number): Date {
   return localDateFromUtcMs(monthStart.adMs + (safeDay - 1) * 86_400_000)
 }
 
+/** The Surya Siddhanta's sidereal year, whole days of it shifting a date by BS years past the table. */
+/** Whole table years shifted at a time past either end of the table (its years run Baisakh to Chaitra). */
+const CYCLE_YEARS = 100
+
 export function adToBS(date: Date): BikramSambatDate {
   const adMs = normalizeToUtcDate(date)
-  const BS_MONTH_STARTS = activeTable().monthStarts
+  const { monthStarts: BS_MONTH_STARTS, lengths } = activeTable()
   const fallback = BS_MONTH_STARTS[0]
   if (!fallback) return { year: BS_SUPPORTED_START_YEAR, month: 1, day: 1, monthName: BS_MONTH_NAMES[0] }
+  // Past either end of the table the old answer was BS 1 Baisakh 1, or a day count that grew without end
+  // ("Chaitra 43800"). Shift the date by whole years into the table and the year back out again.
+  // shortcut: month edges out there may be a day off (the sankranti drifts within a year); the server's
+  // dates are exact, so screens that have them should show those.
+  const last = BS_MONTH_STARTS[BS_MONTH_STARTS.length - 1]!
+  const endMs = last.adMs + (lengths[last.year]?.[last.month - 1] ?? 30) * 86_400_000
+  if (adMs < fallback.adMs || adMs >= endMs) {
+    // Shifted by a block of CYCLE_YEARS whole table years, whose exact day count makes the last day of
+    // one block run into the first of the next: consecutive days stay consecutive BS days.
+    const past = adMs >= endMs
+    const edgeYear = past ? last.year - CYCLE_YEARS + 1 : fallback.year + CYCLE_YEARS
+    const edge = BS_MONTH_STARTS.find((m) => m.year === edgeYear && m.month === 1)
+    if (edge) {
+      const span = past ? endMs - edge.adMs : edge.adMs - fallback.adMs
+      const blocks = past ? Math.ceil((adMs - endMs + 1) / span) : -Math.ceil((fallback.adMs - adMs) / span)
+      const inside = adToBS(new Date(adMs - blocks * span))
+      return { ...inside, year: inside.year + blocks * CYCLE_YEARS }
+    }
+    return { year: past ? last.year : fallback.year, month: past ? last.month : 1, day: 1, monthName: BS_MONTH_NAMES[(past ? last.month : 1) - 1] ?? BS_MONTH_NAMES[0] }
+  }
   let match = fallback
   for (const start of BS_MONTH_STARTS) {
     if (start.adMs <= adMs) match = start
@@ -361,6 +390,20 @@ export function adToBS(date: Date): BikramSambatDate {
   const monthName = BS_MONTH_NAMES[match.month - 1] ?? BS_MONTH_NAMES[0]
   return { year: match.year, month: match.month, day, monthName }
 }
+
+/** The BS date of an AD day, or null outside the BS table (adToBS would clamp or overrun there). */
+export function adToBsOrNull(date: Date): BikramSambatDate | null {
+  const adMs = normalizeToUtcDate(date)
+  const { monthStarts, lengths } = activeTable()
+  const first = monthStarts[0]
+  const last = monthStarts[monthStarts.length - 1]
+  if (!first || !last || adMs < first.adMs) return null
+  const lastLength = lengths[last.year]?.[last.month - 1] ?? 30
+  return adMs < last.adMs + lastLength * 86_400_000 ? adToBS(date) : null
+}
+
+/** A zoned day's civil date as a Date at UTC midnight (years 0–99 too, which `new Date(y, m, d)` puts in the 1900s). */
+const civilDayOf = (z: ZonedParts): Date => new Date(civilGregorianToUtcMs(z.year, z.month, z.day))
 
 export function formatBSDate(date: Date): string {
   const bs = adToBS(date)
@@ -434,13 +477,13 @@ export function shortWeekdayNe(name?: string | null): string | undefined {
 
 export function bsMonthLabel(month: number, lang?: string): string {
   const isEn = (lang ?? "ne").slice(0, 2) === "en";
-  return isEn ? BS_MONTH_NAMES[month - 1] : BS_MONTHS_NE[month - 1];
+  return isEn ? BS_MONTH_NAMES[month - 1]! : BS_MONTHS_NE[month - 1]!;
 }
 
 /** Gregorian month name, mirroring {@link bsMonthLabel}. */
 export function adMonthLabel(month: number, lang?: string): string {
   const isEn = (lang ?? "ne").slice(0, 2) === "en";
-  return isEn ? AD_MONTH_NAMES[month - 1] : AD_MONTH_NAMES_NE[month - 1];
+  return isEn ? AD_MONTH_NAMES[month - 1]! : AD_MONTH_NAMES_NE[month - 1]!;
 }
 
 const WEEKDAY_FULL_NE = [
@@ -515,6 +558,17 @@ export function bsFromCivilIso(iso: string): BikramSambatDate {
   return adToBS(new Date(parseAdDateOnly(iso)))
 }
 
+/** The AD day (`YYYY-MM-DD`) of a BS date: the inverse of {@link bsFromCivilIso}. */
+export function bsToCivilIso(year: number, month: number, day: number): string {
+  return toAdStr(bsToAD(year, month, day))
+}
+
+/** Index (0-11) of a BS month by its English name, either spelling of Baisakh; -1 when unknown. */
+export function bsMonthIndexOf(name: string): number {
+  const key = name.trim().toLowerCase().replace("baishakh", "baisakh")
+  return BS_MONTH_NAMES.findIndex((m) => m.toLowerCase() === key)
+}
+
 function bsMonthName(month: number, isEn: boolean): string {
   return (isEn ? BS_MONTH_NAMES[month - 1] : BS_MONTHS_NE[month - 1]) ?? ""
 }
@@ -559,36 +613,6 @@ export function formatBsCivilIsoRange(
 }
 
 /**
- * Compact weekday + BS month/day + AD short for element span cards.
- * e.g. सोम असार ३१ · Jun १४ / Mon Ashadh 31 · Jun 14
- */
-export function formatBsAdStamp(
-  iso: string,
-  options?: {
-    lang?: string
-    timeZone?: string
-    digits?: (v: string | number) => string
-  },
-): { weekday: string; bsMonthDay: string; adShort: string; label: string } {
-  const { lang = "ne", timeZone, digits = String } = options ?? {}
-  const z = getZonedParts(new Date(iso), timeZone)
-  const bs = adToBS(new Date(z.year, z.month - 1, z.day))
-  const isEn = lang.slice(0, 2) === "en"
-  const weekday = isEn
-    ? (WEEKDAYS_SHORT[z.weekday] ?? "")
-    : (WEEKDAYS_SHORT_NE[z.weekday] ?? "")
-  const month = isEn ? BS_MONTH_NAMES[bs.month - 1] : BS_MONTHS_NE[bs.month - 1]
-  const bsMonthDay = `${month} ${digits(bs.day)}`
-  const adShort = `${AD_MONTHS_SHORT[z.month - 1]} ${digits(z.day)}`
-  return {
-    weekday,
-    bsMonthDay,
-    adShort,
-    label: `${weekday} ${bsMonthDay} · ${adShort}`,
-  }
-}
-
-/**
  * Zoned instant as BS calendar date + weekday + clock.
  * e.g. असार ४, २०७६, सोमबार ०६:३७
  */
@@ -602,7 +626,8 @@ export function formatZonedBsMoment(
 ): string {
   const { lang = "ne", timeZone, digits = String } = options ?? {}
   const z = getZonedParts(date, timeZone)
-  const bs = adToBS(new Date(z.year, z.month - 1, z.day))
+  const bs = adToBsOrNull(civilDayOf(z))
+  if (!bs) return formatZonedAdMoment(date, options)
   const time = `${z.hour}:${z.minute}`
   const isEn = lang.slice(0, 2) === "en"
 
@@ -653,8 +678,8 @@ export function todayAdString(): string {
   return `${y}-${m}-${day}`;
 }
 
-/** Devanagari digits for Nepali UI. */
-export function toNepaliDigits(value: string | number): string {
+/** Devanagari digits, always (the BS labels below are Nepali text). */
+function devanagariDigits(value: string | number): string {
   const map: Record<string, string> = {
     "0": "०", "1": "१", "2": "२", "3": "३", "4": "४",
     "5": "५", "6": "६", "7": "७", "8": "८", "9": "९",
@@ -663,7 +688,7 @@ export function toNepaliDigits(value: string | number): string {
 }
 
 export function formatDigits(value: string | number, lang: "ne" | "en"): string {
-  return lang === "ne" ? toNepaliDigits(value) : String(value);
+  return lang === "ne" ? devanagariDigits(value) : String(value);
 }
 
 
@@ -680,13 +705,13 @@ export function formatDashaInstant(
 ): string {
   if (Number.isNaN(date.getTime())) return "";
   const z = getZonedParts(date, timeZone);
-  if (calendar === "ad") {
+  const bs = calendar === "bs" ? adToBsOrNull(civilDayOf(z)) : null;
+  if (!bs) {
     if (lang === "en") return `${AD_MONTHS_SHORT[z.month - 1]} ${z.day}, ${z.year}`;
-    return `${AD_MONTH_NAMES_NE[z.month - 1]} ${toNepaliDigits(z.day)}, ${toNepaliDigits(z.year)}`;
+    return `${AD_MONTH_NAMES_NE[z.month - 1]} ${devanagariDigits(z.day)}, ${devanagariDigits(z.year)}`;
   }
-  const bs = adToBS(new Date(z.year, z.month - 1, z.day));
   if (lang === "en") return `${BS_MONTH_NAMES[bs.month - 1]} ${bs.day}, ${bs.year}`;
-  return `${BS_MONTHS_NE[bs.month - 1]} ${toNepaliDigits(bs.day)}, ${toNepaliDigits(bs.year)}`;
+  return `${BS_MONTHS_NE[bs.month - 1]} ${devanagariDigits(bs.day)}, ${devanagariDigits(bs.year)}`;
 }
 
 

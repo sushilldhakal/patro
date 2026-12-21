@@ -217,5 +217,3 @@ export function Vastu() {
     </PageShell>
   );
 }
-
-export default Vastu;

@@ -39,9 +39,9 @@ const MODULES = {
 export type PlaygroundTextureKey = keyof typeof MODULES;
 
 /** Stable key order — `useLoader` needs the same array shape on every render. */
-export const PLAYGROUND_TEXTURE_KEYS = Object.keys(MODULES) as PlaygroundTextureKey[];
+const PLAYGROUND_TEXTURE_KEYS = Object.keys(MODULES) as PlaygroundTextureKey[];
 
-const SOURCES: unknown[] = PLAYGROUND_TEXTURE_KEYS.map((key) =>
+const SOURCES: (string | number)[] = PLAYGROUND_TEXTURE_KEYS.map((key) =>
   Platform.OS === "web" ? Asset.fromModule(MODULES[key]).uri : MODULES[key],
 );
 

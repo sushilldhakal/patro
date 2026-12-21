@@ -14,6 +14,8 @@
   "source_en": "Goswami Tulsidas",
   "cover_image": "",
   "has_chapters": false,
+  "audio_prefix": "documents/hanuman-chalisa",
+  "full_audio_file": "hanuman-chalisa.m4a",
   "chapters": [
     {
       "number": null,

@@ -9,10 +9,7 @@ import {
   type LearnIconKey,
   type LibrarySection as DomainSection,
   type LibraryTopic as DomainTopic,
-  type TopicStatus,
 } from "@vedic-patro/domain/learn/learn-library";
-
-export type { TopicStatus };
 
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -46,15 +43,15 @@ export const LEARN_ICONS: Record<LearnIconKey, IoniconName> = {
   Workflow: "layers-outline",
 };
 
-export type LibraryTopic = DomainTopic<IoniconName>;
-export type LibrarySection = DomainSection<IoniconName>;
+type LibraryTopic = DomainTopic<IoniconName>;
+type LibrarySection = DomainSection<IoniconName>;
 
-export const LEARN_SECTIONS: LibrarySection[] = DOMAIN_SECTIONS.map((s) => ({
+const LEARN_SECTIONS: LibrarySection[] = DOMAIN_SECTIONS.map((s) => ({
   ...s,
   icon: LEARN_ICONS[s.icon],
 }));
 
-export const LEARN_LIBRARY: LibraryTopic[] = DOMAIN_LIBRARY.map((t) => ({
+const LEARN_LIBRARY: LibraryTopic[] = DOMAIN_LIBRARY.map((t) => ({
   ...t,
   icon: LEARN_ICONS[t.icon],
 }));
@@ -62,14 +59,5 @@ export const LEARN_LIBRARY: LibraryTopic[] = DOMAIN_LIBRARY.map((t) => ({
 const views = buildLearnViews(LEARN_SECTIONS, LEARN_LIBRARY);
 
 export const LEARN_LIBRARY_BY_SLUG = views.bySlug;
-export const PUBLISHED_TOPICS = views.published;
-export const LEARN_SECTIONS_BY_ID = views.sectionsById;
-export const publishedInSection = views.publishedInSection;
-export const adjacentPublishedTopics = views.adjacentPublished;
-
-/** Drafts and outlined-but-unwritten articles per section, for the hub's "N more being written" line. */
-export function plannedCountInSection(sectionId: string): number {
-  return views.upcomingInSection(sectionId).length;
-}
 
 if (__DEV__) assertLearnLibrary(LEARN_SECTIONS, LEARN_LIBRARY);

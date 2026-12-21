@@ -1,0 +1,125 @@
+{
+  "slug": "mahalakshmyashtakam",
+  "order_index": 128,
+  "category": "stotram",
+  "subcategory": "lakshmi",
+  "title_sa": "श्रीमहालक्ष्म्यष्टकम्",
+  "title_ne": "महालक्ष्मी अष्टक",
+  "title_en": "Mahalakshmi Ashtakam",
+  "subtitle_ne": "इन्द्रद्वारा गाइएको",
+  "subtitle_en": "As sung by Indra",
+  "description_ne": "‘नमस्तेऽस्तु महामाये’ बाट सुरु हुने, इन्द्रले गाएको महालक्ष्मीको आठ श्लोक।",
+  "description_en": "Indra's eight verses to Mahalakshmi, beginning ‘namaste'stu mahāmāye’.",
+  "source_ne": "पद्म पुराण परम्परा",
+  "source_en": "Padma Purana tradition",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "श्रीगणेशाय नम: ॥ इंद्र उवाच ॥\nनमस्तेऽस्तु महामाये श्रीपीठे सुरपूजिते । शंखचक्र गदाहस्ते महालक्ष्मि नमोऽस्तुते ॥",
+          "transliteration": "śrīgaṇeśāya nama: iṃdra uvāca\nnamaste'stu mahāmāye śrīpīṭhe surapūjite śaṃkhacakra gadāhaste mahālakṣmi namo'stute",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "नमस्ते गरुडारुढे कोलासुर भयंकरी । सर्वपापहरे देवी महालक्ष्मि नमोऽस्तुते ॥",
+          "transliteration": "namaste garuḍāruḍhe kolāsura bhayaṃkarī sarvapāpahare devī mahālakṣmi namo'stute",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "सर्वज्ञे सर्ववरदे सर्वसुष्टभयंकरी । सर्वदु:खहरे देवी महालक्ष्मि नमोऽस्तुते ॥",
+          "transliteration": "sarvajñe sarvavarade sarvasuṣṭabhayaṃkarī sarvadu:khahare devī mahālakṣmi namo'stute",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "सिद्धिबुद्धिप्रदे देवी भुक्तिमुक्तिप्रदायिनि । मंत्रमूर्ते सदा देवी महालक्ष्मि नमोऽस्तुते ॥",
+          "transliteration": "siddhibuddhiprade devī bhuktimuktipradāyini maṃtramūrte sadā devī mahālakṣmi namo'stute",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "आद्यंतरहिते देवी आद्यशक्ति महेश्वरि । योगजे योगसंभूते महालक्ष्मि नमोऽस्तुते ॥",
+          "transliteration": "ādyaṃtarahite devī ādyaśakti maheśvari yogaje yogasaṃbhūte mahālakṣmi namo'stute",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "शूल सूक्ष्ममहारौद्रे महाशक्ति महोदरे । महापापहरे देवी महालक्ष्मि नमोऽस्तुते ॥",
+          "transliteration": "śūla sūkṣmamahāraudre mahāśakti mahodare mahāpāpahare devī mahālakṣmi namo'stute",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "पद्मासनस्थिते देवी परब्रह्मस्वरुपिणि । परमेशि जगन्मातार्महालक्ष्मि नमोऽस्तुते ॥",
+          "transliteration": "padmāsanasthite devī parabrahmasvarupiṇi parameśi jaganmātārmahālakṣmi namo'stute",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "श्वेतांबरधरे देवी नानालंकार भूषिते । जगत्स्थिते जगन्मातार्महालक्ष्मि नमोऽस्तुते ॥",
+          "transliteration": "śvetāṃbaradhare devī nānālaṃkāra bhūṣite jagatsthite jaganmātārmahālakṣmi namo'stute",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "महालक्ष्म्यष्टकं स्तोत्रं य: पठेद्भक्तिमान्नर: । सर्वसिद्धिमवाप्नोति राज्य प्राप्तेति सर्वदा ॥",
+          "transliteration": "mahālakṣmyaṣṭakaṃ stotraṃ ya: paṭhedbhaktimānnara: sarvasiddhimavāpnoti rājya prāpteti sarvadā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "एककाले पठेन्नित्यं महापापविनाशनम् । द्विकालं य: पठेन्नित्यं धनधान्यसमन्वित: ॥",
+          "transliteration": "ekakāle paṭhennityaṃ mahāpāpavināśanam dvikālaṃ ya: paṭhennityaṃ dhanadhānyasamanvita:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "11",
+          "sanskrit": "त्रिकालं य: पठेन्नित्यं महाशत्रुंविनाशनम् । महालक्ष्मिर्भवेन्नित्यं प्रसन्ना वरदा शुभा ॥",
+          "transliteration": "trikālaṃ ya: paṭhennityaṃ mahāśatruṃvināśanam mahālakṣmirbhavennityaṃ prasannā varadā śubhā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

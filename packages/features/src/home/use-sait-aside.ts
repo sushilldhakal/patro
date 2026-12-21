@@ -8,7 +8,7 @@
 import { useMemo } from "react";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
 import { fetchSaitMonthAll, saitMonthAllKey, type LocationParams } from "@vedic-patro/api-client";
-import { AD_MONTH_NAMES, AD_MONTH_NAMES_NE, BS_MONTH_NAMES, BS_MONTHS_NE, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
+import { AD_MONTH_NAMES, AD_MONTH_NAMES_NE, BS_MONTH_NAMES, BS_MONTHS_NE, bsToAdOrNull } from "@vedic-patro/domain/calendar/bs-calendar";
 import { getBsMonthsOverlappingAdMonth } from "@vedic-patro/domain/calendar/local-calendar";
 import { bilingualText } from "@vedic-patro/domain/locale";
 import { SAIT_CATEGORIES } from "@vedic-patro/domain/festivals/sait-data";
@@ -82,8 +82,8 @@ export function useSaitAside({
           continue;
         }
         // Keep only the BS days that actually land inside the Gregorian month.
-        const ad = bsToAD(bs.year, bs.month, day);
-        if (ad.getFullYear() === adYear && ad.getMonth() + 1 === adMonth) (cats[id] ??= []).push(ad.getDate());
+        const ad = bsToAdOrNull(bs.year, bs.month, day);
+        if (ad && ad.getUTCFullYear() === adYear && ad.getUTCMonth() + 1 === adMonth) (cats[id] ??= []).push(ad.getUTCDate());
       }
     }
   });

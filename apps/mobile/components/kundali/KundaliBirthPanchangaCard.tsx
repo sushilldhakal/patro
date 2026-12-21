@@ -17,7 +17,7 @@ import { useLocale } from "@/lib/i18n";
 import { NAKSHATRA_ICONS } from "@vedic-patro/domain/panchanga/nakshatra-icons";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import {
-  formatTithiWithPaksha,
+  formatInstantTithiWithPaksha,
   formatAayanLabel,
   getAayan,
   getLagnaDisplay,
@@ -71,8 +71,8 @@ export function KundaliBirthPanchangaCard({ detail, ayanamshaMode }: Props) {
   const choghadiya = meta.choghadiyaAtBirth;
   const avakahada = detail.avakahada;
 
-  const tithiNe = formatTithiWithPaksha(data, "ne");
-  const tithiEn = formatTithiWithPaksha(data, "en");
+  const tithiNe = formatInstantTithiWithPaksha(data, "ne");
+  const tithiEn = formatInstantTithiWithPaksha(data, "en");
 
   const janmaNakshatra = useMemo(() => {
     const index = meta.moonNakshatra?.index ?? moonRow?.nakshatraIndex;
@@ -90,10 +90,11 @@ export function KundaliBirthPanchangaCard({ detail, ayanamshaMode }: Props) {
     return idx != null ? WHEEL_YOGAS[idx] : undefined;
   }, [meta.yoga?.index]);
 
+  // Birth-moment karana (top level), the sunrise day's only as a fallback.
   const karanaNe =
-    (pDetail?.karana as { name_ne?: string } | undefined)?.name_ne ?? data.karana?.name_ne;
+    data.karana?.name_ne ?? (pDetail?.karana as { name_ne?: string } | undefined)?.name_ne;
   const karanaEn =
-    (pDetail?.karana as { name?: string } | undefined)?.name ?? data.karana?.name;
+    data.karana?.name ?? (pDetail?.karana as { name?: string } | undefined)?.name;
 
   const lagnaDisplay = getLagnaDisplay(data);
   const lagnaValue = useMemo(() => {

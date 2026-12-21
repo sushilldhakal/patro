@@ -50,8 +50,8 @@ export const spec = {
   statValue: "text-base font-semibold leading-snug text-foreground",
 
   // ── Page layout ───────────────────────────────────────────────────────────
-  /** Page content column. */
-  pageShell: "mx-auto max-w-page space-y-8 px-4 py-8 sm:px-6",
+  /** Page content column. Phones: 12px above and 24px between sections, as in the app (pageTopPadding). */
+  pageShell: "mx-auto max-w-page space-y-6 px-4 pt-3 pb-8 sm:px-6 md:space-y-8 md:pt-8",
   pageHeaderRow: "flex flex-row items-start gap-3",
   /** Space between a page's sections. */
   sectionStack: "space-y-8",

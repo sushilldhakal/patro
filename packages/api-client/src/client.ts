@@ -19,7 +19,7 @@ import type {
   ConvertAdToBs,
   ConvertBsToAd,
   DashaSystem,
-  DashaTreeNode,
+  DashaExpandResponse,
   EclipseYearResponse,
   ElementDayResponse,
   ElementInfo,
@@ -81,7 +81,8 @@ import { calculationKey } from "@vedic-patro/domain/calendar/calculation-system"
 import { normalizeLang, type Lang } from "@vedic-patro/domain/locale";
 import type { InstantQuery } from "@vedic-patro/domain/calendar/instant";
 import { rememberCity, type LocalCalendar, type SharedMonthStore } from "@vedic-patro/domain/festivals/local-calendar";
-import { apiErrorFrom, fetchWithTimeout, requestJson } from "./http";
+import { apiErrorFrom, fetchBuffered, fetchWithTimeout, NetworkError, requestBytes, requestJson, TimeoutError } from "./http";
+import { checkResponse } from "./response-shape";
 import { staticCitySearch, staticFestivalYear, staticLiveJson, staticNearestCity } from "./static-data";
 
 // ─── Cache versions ───────────────────────────────────────────────────────────
@@ -89,7 +90,7 @@ import { staticCitySearch, staticFestivalYear, staticLiveJson, staticNearestCity
 // instead of serving stale ones. Bump here — one place for both apps.
 
 /** Keep in step with CACHE_PAYLOAD_VERSION in apps/api/services/panchanga/panchanga_cache.py. */
-export const PANCHANGA_CACHE_VERSION = "6507";
+export const PANCHANGA_CACHE_VERSION = "6510";
 /** Sait listings (`sv=`). Bump when the sait engine changes. */
 export const SAIT_CACHE_VERSION = "21";
 /** Graha sthiti / asta / vakri / eclipse (`gv=`). */
@@ -161,7 +162,7 @@ export function apiDataBaseUrl(): string {
 }
 
 export function get<T>(path: string): Promise<T> {
-  return current().get<T>(path);
+  return current().get<unknown>(path).then((body) => checkResponse<T>(path, body));
 }
 
 /**
@@ -194,7 +195,8 @@ export const sharedMonthStore: SharedMonthStore = {
 };
 
 /** The app's own answer, or null (no local calendar, switched off, outside its years, or any failure). */
-async function fromLocal<T>(ask: (local: LocalCalendar) => Promise<Record<string, unknown> | null>): Promise<T | null> {
+// `T` is the route's reply type; the engine method answers that route's shape (a union where one method serves several routes).
+async function fromLocal<T>(ask: (local: LocalCalendar) => Promise<object | null>): Promise<T | null> {
   const local = transport?.local;
   if (!local) return null;
   let method = "?";
@@ -291,7 +293,7 @@ export const fetchPanchangaAtTime = (
   const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)$/.exec(datetime.trim());
   if (!m || Number(m[1]) < 1583) return server();
   const jd = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86_400_000 + 2_440_587.5;
-  return fromLocal<PanchangaDay>((l) => l.atTime({ jd, clock: m[4], ayanamsha: options?.ayanamsha }, location)).then(
+  return fromLocal<PanchangaDay>((l) => l.atTime({ jd, clock: m[4]!, ayanamsha: options?.ayanamsha }, location)).then(
     (local) => local ?? server(),
   );
 };
@@ -485,11 +487,13 @@ export const fetchDashaChildren = (
   start: string,
   end: string,
   system: DashaSystem = "vimshottari",
+  /** The period's full length in years when birth cut it short (see `dashaFullYears`). */
+  fullYears?: number,
 ) => {
   const params = new URLSearchParams({ lord, start, end, system });
-  type Expanded = { lord: string; system: string; children: DashaTreeNode[] };
-  return fromLocal<Expanded>((l) => l.kundali({ route: "expand", lord, start, end, system })).then(
-    (local) => local ?? get<Expanded>(`/kundali/dasha/expand?${params.toString()}`),
+  if (fullYears !== undefined) params.set("full_years", String(fullYears));
+  return fromLocal<DashaExpandResponse>((l) => l.kundali({ route: "expand", lord, start, end, system, fullYears })).then(
+    (local) => local ?? get<DashaExpandResponse>(`/kundali/dasha/expand?${params.toString()}`),
   );
 };
 
@@ -772,10 +776,8 @@ export const fetchGocharIngress = (
  * ask for when a date is outside the years they carry (`/v1/siddhanta/index`, `/v1/drik/cheb`, ...).
  * Same errors and timeout as every other request.
  */
-export async function getBytes(path: string, signal?: AbortSignal): Promise<Uint8Array> {
-  const res = await fetchWithTimeout(`${current().baseUrl}${path}`, path, { signal, timeoutMs: 15_000 });
-  if (!res.ok) throw await apiErrorFrom(res, path);
-  return new Uint8Array(await res.arrayBuffer());
+export function getBytes(path: string, signal?: AbortSignal): Promise<Uint8Array> {
+  return requestBytes(`${current().baseUrl}${path}`, path, { signal, timeoutMs: 15_000 });
 }
 
 /** Host-owned year bounds and cache version — not mirrored in the client. */
@@ -945,7 +947,7 @@ export async function fetchVastuSketch(
   signal?: AbortSignal,
 ): Promise<VastuSketchResponse> {
   const path = "/vastu/sketch";
-  const res = await fetchWithTimeout(`${current().dataBaseUrl}${path}`, path, {
+  const res = await fetchBuffered(`${current().dataBaseUrl}${path}`, path, {
     method: "POST",
     signal,
     headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -964,15 +966,29 @@ function parseNdjsonLines(text: string, onRecord: (record: ReportRecord) => void
   }
 }
 
+/** A whole report is ~200 KB; past 4 MiB the stream is wrong, not long. */
+const REPORT_MAX_BYTES = 4 * 1024 * 1024;
+/** The body must finish this long after the headers arrived (fetchWithTimeout stops timing at the headers). */
+const REPORT_BODY_TIMEOUT_MS = 60_000;
+
 /**
- * Hands each NDJSON record to `onRecord` as it arrives. React Native's fetch
- * has no readable body stream, so there the whole response is read and split.
+ * Hands each NDJSON record to `onRecord` as it arrives, counting the bytes as they come. Every runtime the
+ * apps run on streams the body (browsers, and the app's fetch, which Expo installs from expo/fetch). A
+ * body without a stream cannot be measured while it is read, so it is read only when it declares a size
+ * under the cap (fetch stops at the declared length).
  */
-async function consumeNdjsonResponse(res: Response, onRecord: (record: ReportRecord) => void) {
+async function consumeNdjsonResponse(res: Response, onRecord: (record: ReportRecord) => void, path: string) {
   if (res.body && typeof res.body.getReader === "function") {
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
+    let total = 0;
+    let timedOut = false;
+    // A server that stalls or drips the body would otherwise hold the page (and the buffer) forever.
+    const timer = setTimeout(() => {
+      timedOut = true;
+      void reader.cancel().catch(() => undefined);
+    }, REPORT_BODY_TIMEOUT_MS);
     const flush = (chunk: string, final = false) => {
       buffer += chunk;
       let nl: number;
@@ -986,15 +1002,34 @@ async function consumeNdjsonResponse(res: Response, onRecord: (record: ReportRec
         buffer = "";
       }
     };
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      flush(decoder.decode(value, { stream: true }));
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (timedOut) throw new TimeoutError(path, REPORT_BODY_TIMEOUT_MS);
+        if (done) break;
+        total += value.byteLength;
+        if (total > REPORT_MAX_BYTES) {
+          void reader.cancel().catch(() => undefined);
+          throw new NetworkError(path, undefined, `Report too large: ${path}`);
+        }
+        flush(decoder.decode(value, { stream: true }));
+      }
+      flush(decoder.decode(), true);
+    } finally {
+      clearTimeout(timer);
     }
-    flush(decoder.decode(), true);
     return;
   }
-  parseNdjsonLines(await res.text(), onRecord);
+  const declared = Number(res.headers.get("content-length"));
+  if (!(declared > 0 && declared <= REPORT_MAX_BYTES)) throw new NetworkError(path, undefined, `Report too large: ${path}`);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const text = await Promise.race([
+    res.text(),
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new TimeoutError(path, REPORT_BODY_TIMEOUT_MS)), REPORT_BODY_TIMEOUT_MS);
+    }),
+  ]).finally(() => clearTimeout(timer));
+  parseNdjsonLines(text, onRecord);
 }
 
 export async function streamKundaliReport(
@@ -1025,7 +1060,7 @@ export async function streamKundaliReport(
   if (!res.ok) throw await apiErrorFrom(res, path);
 
   const fromCache = res.headers.get("X-Report-Cache") === "hit";
-  await consumeNdjsonResponse(res, onRecord);
+  await consumeNdjsonResponse(res, onRecord, path);
   return { fromCache };
 }
 
@@ -1402,9 +1437,9 @@ export function grahaSthitiRequestForDisplay(
 export function relinkDayDetail<T extends PanchangaDay>(day: T): T {
   const shared = sharedDetailKeys(day);
   if (!shared || !day.detail) return day;
-  const source = day as unknown as Record<string, unknown>;
-  const detail = day.detail as Record<string, unknown>;
-  for (const key of shared) if (key in source) detail[key] = source[key];
+  const detail = day.detail;
+  // Copies by name: the server's `detail_shared` list says which top-level blocks the slim detail left out.
+  for (const key of shared) if (key in day) Reflect.set(detail, key, Reflect.get(day, key));
   return day;
 }
 
@@ -1415,17 +1450,20 @@ export function relinkDayDetail<T extends PanchangaDay>(day: T): T {
  */
 export function unlinkDayDetail<T>(day: T): T {
   const shared = sharedDetailKeys(day);
-  const d = day as unknown as { detail?: Record<string, unknown> };
-  if (!shared || !d.detail || typeof d.detail !== "object") return day;
+  if (!shared || !isObject(day) || !isObject(day.detail)) return day;
   const drop = new Set(shared);
   const detail: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(d.detail)) if (!drop.has(k)) detail[k] = v;
+  for (const [k, v] of Object.entries(day.detail)) if (!drop.has(k)) detail[k] = v;
   return { ...day, detail };
 }
 
+function isObject(value: unknown): value is { [key: string]: unknown } {
+  return typeof value === "object" && value !== null;
+}
+
 function sharedDetailKeys(day: unknown): string[] | null {
-  if (!day || typeof day !== "object") return null;
-  const shared = (day as { detail_shared?: unknown }).detail_shared;
+  if (!isObject(day)) return null;
+  const shared = day.detail_shared;
   return Array.isArray(shared) ? shared.filter((k): k is string => typeof k === "string") : null;
 }
 
@@ -1476,12 +1514,6 @@ export const fetchPanchangaAtMidnight = (date: string, era: "bs" | "ad" = "ad", 
           ),
         ).then(relinkDayDetail),
   );
-
-export function timeShort(v: PanchangaDay["sunrise"]): string {
-  if (!v) return "—";
-  if (typeof v === "string") return v.slice(0, 5);
-  return v.local_time_short?.slice(0, 5) ?? "—";
-}
 
 // ─── Rashifal ────────────────────────────────────────────────────────────────
 

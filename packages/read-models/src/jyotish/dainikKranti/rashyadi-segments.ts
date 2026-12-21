@@ -1,45 +1,9 @@
 import type { CalendarDay, GocharIngressEvent, PlanetInfo } from "@vedic-patro/api-client";
-import { ingressEventBsDayForMonth, ingressEventRowDateAd, type IngressBrowseMonth } from "./ingress-day-match";
-import { rashiNumberFromName } from "@vedic-patro/domain/panchanga/rashi-i18n";
+import { ingressDayInRange, isMoonIngress, rashiNoFromIngress, type IngressBrowseMonth } from "./ingress-day-match";
 import { RASHYADI_PLANET_KEYS, type RashyadiPlanetKey, type RashyadiPlanetRow, type RashyadiSegment, rashyadiFromPlanetInfo } from "./rashyadi";
 import { LUNAR_MONTH_INITIAL, type PakshaSegmentInfo, type RashyadiRangeTables, formatGapashaCode } from "@vedic-patro/domain/jyotish/dainikKranti/rashyadi-segments";
 
 export * from "@vedic-patro/domain/jyotish/dainikKranti/rashyadi-segments";
-
-function isMoonIngress(ev: GocharIngressEvent): boolean {
-  const g = (ev.graha ?? "").toLowerCase();
-  if (g === "moon" || g === "chandra") return true;
-  const ne = ev.graha_ne ?? "";
-  return ne.includes("चन्द्र") || ne.includes("चंद्र");
-}
-
-function ingressDayInRange(
-  ev: GocharIngressEvent,
-  rangeDays: CalendarDay[],
-  allDays: CalendarDay[],
-  browse?: IngressBrowseMonth,
-): CalendarDay | undefined {
-  if (browse) {
-    const bsDay = ingressEventBsDayForMonth(
-      ev,
-      browse.year,
-      browse.month,
-      allDays,
-    );
-    if (bsDay == null) return undefined;
-    return rangeDays.find((d) => d.day === bsDay);
-  }
-  const dateAd = ingressEventRowDateAd(ev, allDays);
-  if (!dateAd) return undefined;
-  return rangeDays.find((d) => d.date_ad === dateAd);
-}
-
-function rashiNoFromIngress(ev: GocharIngressEvent): number | undefined {
-  return (
-    rashiNumberFromName(ev.to_rashi) ??
-    rashiNumberFromName(ev.to_rashi_ne)
-  );
-}
 
 function moonRashiAtDay(day: CalendarDay): string | undefined {
   const det = day.panchanga;

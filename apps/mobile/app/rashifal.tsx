@@ -1,4 +1,4 @@
-import { useLayoutMode } from "@/lib/responsive";
+import { toAdStr } from "@vedic-patro/domain/calendar/patro-day";
 import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
@@ -7,15 +7,12 @@ import { RASHIFAL_PERIODS, type RashifalPeriod } from "@vedic-patro/api-client";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { resolveTimeZone, todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
 import { rashifalClasses } from "@vedic-patro/design-tokens/classes/rashifal-classes";
-import { AppNavIcon } from "@/components/icons/AppNavIcon";
 import { Ionicons } from "@/components/icons/Ionicons";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { Text } from "@/components/ui/Text";
 import { AppShell } from "@/components/AppShell";
-import { RashifalSignChooser, useRashifalSignChoice } from "@/components/rashifal/RashifalSignChooser";
+import { useRashifalSignChoice } from "@/components/rashifal/RashifalSignChooser";
 import { RashifalSignCard } from "@/components/rashifal/RashifalSignCard";
-import { RashiWheel } from "@/components/rashifal/RashiWheel";
-import { useTabletUi } from "@/lib/tablet-ui";
+import { RashiWheel } from "@vedic-patro/ui/kit/jyotish";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
 import { RashifalPersonalCard } from "@/components/rashifal/RashifalPersonalCard";
 import { RashifalProfileSelect } from "@/components/navigation/ProfileSelect";
@@ -27,13 +24,6 @@ import { useThemeColors } from "@/lib/theme-context";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useBrowsedDay } from "@vedic-patro/features/patro-date";
-
-function toAdStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
 
 /** Rashifal — the app's drawing of `useRashifalPage` (@vedic-patro/features). */
 export default function RashifalScreen() {
@@ -51,11 +41,9 @@ export default function RashifalScreen() {
   const day = useMemo(() => ({ key: [dateAd], query: new URLSearchParams({ date: dateAd, era: "ad" }) }), [dateAd]);
   const page = useRashifalPage({ day, location: location.params, initialPeriod });
 
-  // Phone: the twelve as a wheel under the period tabs, the chosen sign's reading below it.
-  const tablet = useTabletUi();
-  const { isLargeScreen } = useLayoutMode();
+  // Every device (phone, iPad, Duo, Android): the twelve as a wheel under the period tabs, the chosen sign's reading below it.
   const choice = useRashifalSignChoice(page.general.status === "ready" ? page.general.signs : []);
-  const showWheel = !tablet && !isLargeScreen && !page.profile && page.general.status === "ready" && choice.ready;
+  const showWheel = !page.profile && page.general.status === "ready" && choice.ready;
   const WHEEL_VISIBLE = 112;
 
   const loading = page.profile ? page.personal.status === "loading" : page.general.status === "loading";
@@ -136,7 +124,7 @@ export default function RashifalScreen() {
           </View>
         ) : page.general.status === "ready" ? (
           <View className={rashifalClasses.panel}>
-            {/* Phone: the twelve as a downward arc just below the period tabs; the chosen sign sits at its foot. */}
+            {/* The twelve as a downward arc just below the period tabs; the chosen sign sits at its foot. */}
             {showWheel ? (
               <RashiWheel items={choice.wheelItems} selectedIndex={choice.picker.selectedIndex} onSelect={choice.select} height={WHEEL_VISIBLE} ratio={1.1} />
             ) : null}
@@ -145,13 +133,8 @@ export default function RashifalScreen() {
                 {page.copy.moon}
               </Text>
             ) : null}
-            {/* Phone: the chosen sign's reading (the wheel above picks it).
-                Wider screens: the grid and the reading side by side. */}
-            {showWheel ? (
-              choice.selected ? <RashifalSignCard sign={choice.selected.sign} period={page.period} taraLine={choice.selected.taraLine} /> : null
-            ) : (
-              <RashifalSignChooser signs={page.general.signs} period={page.period} />
-            )}
+            {/* The chosen sign's reading (the wheel above picks it). */}
+            {showWheel && choice.selected ? <RashifalSignCard sign={choice.selected.sign} period={page.period} taraLine={choice.selected.taraLine} /> : null}
             {method}
           </View>
         ) : (
@@ -164,3 +147,5 @@ export default function RashifalScreen() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

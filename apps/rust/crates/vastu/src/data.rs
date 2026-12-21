@@ -5,6 +5,7 @@
 //! small, so this reads both files once and answers the same questions in memory,
 //! in the same order SQLite returns them.
 
+use common::pyjson::truthy;
 use std::{collections::HashMap, path::Path};
 
 use serde_json::{Map, Value, json};
@@ -97,17 +98,6 @@ fn bilingual(z: &Map<String, Value>, key: &str) -> Value {
         return Value::Null;
     }
     json!({"ne": ne, "en": v.get("en").cloned().unwrap_or(Value::Null)})
-}
-
-fn truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::String(s) => !s.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
-    }
 }
 
 fn opt_str(v: Option<&Value>) -> Option<String> {

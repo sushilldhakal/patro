@@ -89,8 +89,8 @@ export const ayanamsha: ArticleData = {
                 en: "Raman",
               },
               p: {
-                ne: "बी.वी. रमनद्वारा प्रचलित — लाहिरीभन्दा झन्डै १.३° कम।",
-                en: "Popularised by B. V. Raman — about 1.3° less than Lahiri.",
+                ne: "बी.वी. रमनद्वारा प्रचलित — लाहिरीभन्दा झन्डै १°२७′ (१.४५°) कम।",
+                en: "Popularised by B. V. Raman — about 1°27′ (1.45°) less than Lahiri.",
               },
             },
             {

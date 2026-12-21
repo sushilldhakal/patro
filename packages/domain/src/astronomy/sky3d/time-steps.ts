@@ -72,7 +72,7 @@ export function nearestStepIndex(seconds: number): number {
     /* Compared in log space, because the rungs span nine orders of magnitude
        and a linear distance would put everything below a year on the bottom
        rung. */
-    const gap = Math.abs(Math.log(TIME_STEPS[i].seconds) - Math.log(target));
+    const gap = Math.abs(Math.log(TIME_STEPS[i]!.seconds) - Math.log(target));
     if (gap < bestGap) {
       bestGap = gap;
       best = i;

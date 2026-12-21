@@ -1,9 +1,6 @@
 import { type Era } from "@vedic-patro/domain/calendar/era";
 
-/** The only three date chrome variants — used across phone and tablet. */
-export type PatroDateNavMode = "year" | "year-month" | "year-month-time";
-
-export type PatroDateNavModeProps =
+type PatroDateNavModeProps =
   | { mode: "year" }
   | {
       mode: "year-month";
@@ -26,7 +23,7 @@ export type PatroDateNavModeProps =
       weekday?: number;
     };
 
-export type PatroDateNavBaseProps = {
+type PatroDateNavBaseProps = {
   era: Era;
   onEraChange: (era: Era) => void;
   year: number;
@@ -40,7 +37,7 @@ export type PatroDateNavBaseProps = {
   nextDisabled?: boolean;
   crossEraSubtitle?: string;
   /** Toggle beside the date picker (BS | panchanga, day-night | calendar day, paksha …); one phone button when it has two options. */
-  tabs?: import("./PatroHeaderTabs").PatroHeaderTab[];
+  tabs?: import("@vedic-patro/ui/kit/shell").PatroHeaderTab[];
   tabsLabel?: string;
   className?: string;
 };

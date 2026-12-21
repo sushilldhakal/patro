@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import type { MuhurtaBoard as Board, MuhurtaSlot, MuhurtaTone } from "@vedic-patro/features/panchanga-element";
 import { Text } from "@vedic-patro/ui";
+import { startPhase } from "../muhurta-board";
 
 export type MuhurtaBoardProps = {
   board: Board;
@@ -134,11 +135,6 @@ function SlotRow({ slot, index, nowLabel, leading }: { slot: MuhurtaSlot; index:
 }
 
 type Phase = Board["phases"][number];
-
-/** The phase to open on: the one the clock is in (night after sunset), else the day. */
-function startPhase(board: Board): Phase["id"] {
-  return board.phases.find((p) => p.slots.some((s) => s.state === "now"))?.id ?? board.phases[0]?.id ?? "day";
-}
 
 /** Day | night as a small two-button switch; nothing when the table has one phase only. */
 export function PhaseSwitch({ board, icons, value, onChange, labels }: { board: Board; icons: MuhurtaBoardProps["icons"]; value: Phase["id"]; onChange: (id: Phase["id"]) => void; labels?: boolean }) {

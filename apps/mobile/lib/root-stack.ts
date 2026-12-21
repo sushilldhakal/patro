@@ -25,10 +25,10 @@ export function useDropPagesBehindTabs() {
   }, [navigation, container]);
 }
 
-type NavState = { type?: string; key?: string; index?: number; routes: { name: string; key: string; state?: NavState }[] };
+type NavState = { type?: string; key?: string; index?: number; routes: { name: string; key?: string; state?: NavState }[] };
 
-function rootStackState(container: unknown): (NavState & { key: string; index: number }) | null {
-  let state = container as NavState | undefined;
+function rootStackState(container: NavState | undefined): (NavState & { key: string; index: number }) | null {
+  let state = container;
   while (state && state.routes.length === 1 && state.routes[0]?.name === "__root") state = state.routes[0].state;
   if (!state || state.type !== "stack" || !state.key || state.index == null) return null;
   return state as NavState & { key: string; index: number };

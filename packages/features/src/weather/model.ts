@@ -1,3 +1,4 @@
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import { formatClock12, getClockStyle } from "@vedic-patro/domain/calendar/clock-style";
 /**
  * Weather page rows, built from the server's Open-Meteo forecast. Pure: no React,
@@ -146,7 +147,7 @@ export function hourlyRows(
 }
 
 type Text = {
-  t: (key: string, vars?: Record<string, unknown>) => string;
+  t: (key: string, vars?: InterpolationValues) => string;
   digits: (s: string | number) => string;
   lang: string;
 };

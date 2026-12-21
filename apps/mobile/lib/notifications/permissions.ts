@@ -15,8 +15,9 @@ export async function getNotificationPermission(): Promise<NotifPermission> {
 }
 
 /**
- * Asks once, in context (first profile saved / first reminder created) — never
- * on launch. Returns whether notifications can be shown afterwards.
+ * Asks once, in context (first profile saved / first reminder created / first
+ * recitation played) — never on launch. Returns whether notifications can be
+ * shown afterwards.
  */
 export async function ensureNotificationPermission(): Promise<boolean> {
   if (Platform.OS === "web") return false;

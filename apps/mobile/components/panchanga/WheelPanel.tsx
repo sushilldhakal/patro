@@ -3,16 +3,12 @@ import { Text } from "@/components/ui/Text"
 import { BottomSheetModal } from "@/components/ui/BottomSheetModal"
 import { NAKSHATRA_ICONS } from "@vedic-patro/domain/panchanga/nakshatra-icons";
 import { bsMonthsForWheel, PADA_AKSHAR, RASHI_ELEM, RASHI_LORDS, getWheelRashis } from "@vedic-patro/domain/panchanga/wheel-data";
-import type { WheelPick } from "./WheelChart";
+import type { WheelPick } from "@vedic-patro/ui/kit/panchanga";
 import { useLocale } from "@/lib/i18n";
 import { NAK_LORD_EN as LORD_EN, TATTVA_EN } from "@vedic-patro/domain/panchanga/wheel-locale";
-import { BS_MONTHS_NE, BS_MONTH_NAMES } from "@vedic-patro/domain/calendar/bs-calendar";
 
 import { midnight, neutral, withAlpha } from "@vedic-patro/design-tokens";
-function bsMonthEnOf(ne: string): string {
-  const i = BS_MONTHS_NE.indexOf(ne);
-  return i >= 0 ? BS_MONTH_NAMES[i]! : ne;
-}
+import { bsMonthEnOf } from "@vedic-patro/domain/panchanga/panchanga-wheel";
 
 interface WheelPanelProps {
   sel: WheelPick | null;

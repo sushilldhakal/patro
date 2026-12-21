@@ -132,11 +132,15 @@ impl DocumentsService {
                 self.db_path.display()
             )));
         }
-        Connection::open_with_flags(
+        let conn = Connection::open_with_flags(
             &self.db_path,
             OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
         )
-        .map_err(|e| CatalogError::ServiceUnavailable(e.to_string()))
+        .map_err(|e| CatalogError::ServiceUnavailable(e.to_string()))?;
+        // A publish copies the new library in under a write lock for a moment: wait, not 503.
+        conn.busy_timeout(std::time::Duration::from_secs(5))
+            .map_err(|e| CatalogError::ServiceUnavailable(e.to_string()))?;
+        Ok(conn)
     }
 
     /// Cache headers for `/documents`.

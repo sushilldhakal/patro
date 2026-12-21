@@ -36,5 +36,3 @@ export function YantraGroup() {
     </PageShell>
   );
 }
-
-export default YantraGroup;

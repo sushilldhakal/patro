@@ -2,15 +2,15 @@ import { NowHero } from "@vedic-patro/ui/kit/panchanga";
 import { useMemo, useState } from "react";
 import { TextInput } from "react-native";
 import { useRouter } from "expo-router";
-import { __iconNode as chevronDown } from "lucide-react/dist/esm/icons/chevron-down";
-import { __iconNode as chevronUp } from "lucide-react/dist/esm/icons/chevron-up";
+import { __iconNode as chevronDown } from "lucide-react/dist/esm/icons/chevron-down.mjs";
+import { __iconNode as chevronUp } from "lucide-react/dist/esm/icons/chevron-up.mjs";
 import { AD_MONTH_NAMES, AD_MONTH_NAMES_NE, WEEKDAYS_SHORT, WEEKDAYS_SHORT_NE } from "@vedic-patro/domain/calendar/bs-calendar";
 import { todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
 import { useLocale } from "@/lib/i18n";
-import { __iconNode as flag } from "lucide-react/dist/esm/icons/flag";
-import { __iconNode as partyPopper } from "lucide-react/dist/esm/icons/party-popper";
-import { __iconNode as searchIcon } from "lucide-react/dist/esm/icons/search";
-import { __iconNode as circleX } from "lucide-react/dist/esm/icons/circle-x";
+import { __iconNode as flag } from "lucide-react/dist/esm/icons/flag.mjs";
+import { __iconNode as partyPopper } from "lucide-react/dist/esm/icons/party-popper.mjs";
+import { __iconNode as searchIcon } from "lucide-react/dist/esm/icons/search.mjs";
+import { __iconNode as circleX } from "lucide-react/dist/esm/icons/circle-x.mjs";
 import { useHolidaysPage, type HolidayRow } from "@vedic-patro/features/holidays";
 import { Box, Icon, Pressable, Text } from "@vedic-patro/ui";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -24,6 +24,7 @@ import { usePatroYearBrowse } from "@/lib/use-patro-year-browse";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { LoadingState } from "@/components/ui/States";
 import { PageTabs } from "@/components/navigation/PageTabs";
+import { useGrowingCount } from "@/lib/use-deferred-mount";
 
 /**
  * Holidays — the app's drawing of `useHolidaysPage` (@vedic-patro/features).
@@ -50,7 +51,8 @@ export default function HolidaysScreen() {
     };
     const past = page.rows.filter((row) => endOf(row) !== "" && endOf(row) < today);
     if (past.length === 0 || past.length === page.rows.length) return null;
-    return { upcoming: page.rows.filter((row) => !past.includes(row)), past };
+    const pastSet = new Set(past);
+    return { upcoming: page.rows.filter((row) => !pastSet.has(row)), past };
   }, [page.rows, page.search, location.params.timezone]);
   const renderList = (rows: HolidayRow[]) => <HolidayList rows={rows} adFirst={era === "ad"} showHoliday={page.tab === "festivals"} empty={page.copy.empty} />;
 
@@ -126,10 +128,11 @@ export default function HolidaysScreen() {
 function HolidayList({ rows, adFirst, showHoliday, empty }: { rows: HolidayRow[]; adFirst: boolean; showHoliday: boolean; empty: string }) {
   const { t, lang, digits } = useLocale();
   const router = useRouter();
+  const shown = useGrowingCount(rows.length, rows);
   if (rows.length === 0) return <Text className={cn("mb-8", holidaysClasses.emptyText)}>{empty}</Text>;
   const en = lang === "en";
   const groups: { title: string; rows: (HolidayRow & { day: string; weekday: string; other: string })[] }[] = [];
-  for (const row of rows) {
+  for (const row of rows.slice(0, shown)) {
     const iso = String(row.sortValues.adDate);
     const at = new Date(`${iso}T12:00:00Z`);
     const dated = !Number.isNaN(at.getTime());
@@ -162,7 +165,7 @@ function HolidayList({ rows, adFirst, showHoliday, empty }: { rows: HolidayRow[]
               <Pressable
                 key={row.key}
                 label={row.name}
-                onPress={() => router.push(`/day/${String(row.sortValues.adDate)}` as never)}
+                onPress={() => router.push(`/day/${String(row.sortValues.adDate)}`)}
                 className={cn(holidaysClasses.listRow, i > 0 && "border-t border-border/60", "active:opacity-70")}
               >
                 <Box className={holidaysClasses.dateBox}>
@@ -192,3 +195,5 @@ function HolidayList({ rows, adFirst, showHoliday, empty }: { rows: HolidayRow[]
     </Box>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

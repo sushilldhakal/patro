@@ -36,7 +36,7 @@ export function GocharPlanetDeepDive({
 
       <Box className={cn("flex-row flex-wrap", gocharClasses.pickerGrid)}>
         {picker.map(({ key, name, active }) => (
-          <View key={key} style={{ width: pickerWidth as never }}>
+          <View key={key} style={{ width: pickerWidth }}>
             <Pressable
               onPress={() => onSelect(key)}
               className={cn(
@@ -91,7 +91,7 @@ export function GocharPlanetDeepDive({
 
 function Detail({ width, label, value }: { width: string; label: string; value: string }) {
   return (
-    <View style={{ width: width as never }} className={gocharClasses.fact}>
+    <View style={{ width: width }} className={gocharClasses.fact}>
       <Text className={gocharClasses.factLabel}>{label}</Text>
       <Text className={gocharClasses.factValue}>{value}</Text>
     </View>

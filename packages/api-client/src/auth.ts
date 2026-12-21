@@ -11,7 +11,7 @@
  * the `baseUrl` each app gives `configureApiClient`.
  */
 import { apiBaseUrl } from "./client";
-import { ApiError, errorDetail, fetchWithTimeout } from "./http";
+import { ApiError, errorDetail, fetchBuffered } from "./http";
 import type { AuthUser, Profile, ProfileInput, TokenPair } from "./types";
 
 /** Where the app keeps the session's tokens. `access`/`refresh` are read synchronously. */
@@ -53,20 +53,21 @@ async function authErrorFrom(res: Response, path: string): Promise<AuthError> {
   return new AuthError(res.status, await errorDetail(res), path);
 }
 
+/** Body read inside the timeout: a refresh that dripped its body held the cross-tab refresh lock forever. */
 function raw(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetchWithTimeout(`${apiBaseUrl()}${path}`, path, {
+  return fetchBuffered(`${apiBaseUrl()}${path}`, path, {
     ...init,
     headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
   });
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+async function postJson<T>(path: string, body: object): Promise<T> {
   const res = await raw(path, { method: "POST", body: JSON.stringify(body) });
   if (!res.ok) throw await authErrorFrom(res, path);
   return res.json() as Promise<T>;
 }
 
-async function postNoContent(path: string, body: unknown): Promise<void> {
+async function postNoContent(path: string, body: object): Promise<void> {
   const res = await raw(path, { method: "POST", body: JSON.stringify(body) });
   if (!res.ok) throw await authErrorFrom(res, path);
 }
@@ -141,19 +142,42 @@ async function doRefresh(t: TokenStore, staleAccess: string | null): Promise<Ref
 /** Set once a fresh token reads as expired: from then on only the server decides. */
 let clockWrong = false;
 
-/** Whether a JWT's own `exp` has passed; a token that cannot be read is left to the server. */
-function expired(jwt: string): boolean {
+function claims(jwt: string): { exp?: unknown; sub?: unknown } {
   try {
     const payload = jwt.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/");
-    const exp = (JSON.parse(atob(payload)) as { exp?: unknown }).exp;
-    return typeof exp === "number" && exp * 1000 <= Date.now();
+    return JSON.parse(atob(payload)) as { exp?: unknown; sub?: unknown };
   } catch {
-    return false;
+    return {};
   }
 }
 
-/** Authenticated request with one refresh-and-retry on a 401. Returns the parsed JSON. */
-export async function authFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+/** Whether a JWT's own `exp` has passed; a token that cannot be read is left to the server. */
+function expired(jwt: string): boolean {
+  const exp = claims(jwt).exp;
+  return typeof exp === "number" && exp * 1000 <= Date.now();
+}
+
+/** The account a token belongs to (`sub`); null for no token or one that cannot be read. */
+export function tokenAccount(jwt: string | null): string | null {
+  const sub = jwt ? claims(jwt).sub : undefined;
+  return typeof sub === "string" ? sub : null;
+}
+
+/**
+ * A request made for one account is never re-sent with another's token (sign-out or a switch mid-flight).
+ * No token sent (a Face ID resume starts with none) binds nothing; `account` binds the request to that user id.
+ */
+function sameAccount(sent: string | null, now: string | null, account: string | undefined): boolean {
+  if (account !== undefined) return tokenAccount(now) === account;
+  return !sent || tokenAccount(sent) === tokenAccount(now);
+}
+
+/**
+ * Authenticated request with one refresh-and-retry on a 401. Returns the parsed JSON. With `account`
+ * (a user id), the request goes only with that account's token: a list saved for account A is refused
+ * rather than sent with B's tokens after a switch.
+ */
+export async function authFetch<T>(path: string, { account, ...init }: RequestInit & { account?: string } = {}): Promise<T> {
   const send = (access: string | null) =>
     raw(path, {
       ...init,
@@ -170,19 +194,26 @@ export async function authFetch<T>(path: string, init: RequestInit = {}): Promis
     const outcome = await refreshSession(sentAccess).catch(() => null);
     const fresh = store().access;
     if (outcome === "refreshed" && fresh) {
+      if (!sameAccount(sentAccess, fresh, account)) throw new AuthError(401, "Signed out", path);
       sentAccess = fresh;
       // A brand-new token that reads as over means this device's clock is ahead, not the token old.
       clockWrong = expired(fresh);
     }
   }
+  if (account !== undefined && sentAccess && tokenAccount(sentAccess) !== account) throw new AuthError(401, "Signed out", path);
   let res = await send(sentAccess);
   if (res.status === 401 && (await refreshSession(sentAccess)) === "refreshed") {
-    res = await send(store().access);
+    const now = store().access;
+    if (!sameAccount(sentAccess, now, account)) throw new AuthError(401, "Signed out", path);
+    res = await send(now);
   }
   if (!res.ok) throw await authErrorFrom(res, path);
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
+
+/** The account (user id) the stored access token belongs to; null with none, or one that cannot be read. */
+export const storedAccount = (): string | null => tokenAccount(store().access);
 
 /** True as soon as a token is stored, before `apiMe()` has confirmed it is still valid. */
 export function hasStoredSession(): boolean {
@@ -192,8 +223,9 @@ export function hasStoredSession(): boolean {
 
 // ─── Account ──────────────────────────────────────────────────────────────────
 
+/** Starts a sign-up: the server mails a link that makes the account (or, for a taken address, a reset link). No session. */
 export const apiSignup = (email: string, password: string) =>
-  postJson<TokenPair>("/auth/signup", { email, password });
+  postJson<{ message: string }>("/auth/signup", { email, password });
 
 export const apiLogin = (email: string, password: string) =>
   postJson<TokenPair>("/auth/login", { email, password });
@@ -266,8 +298,8 @@ export const PROFILES_QUERY_KEY = ["profiles"] as const;
 const SKY_FAVOURITES = "/profiles/sky-favourites";
 
 /** The signed-in account's starred sky objects. */
-export const fetchSkyFavourites = () => authFetch<{ ids?: string[] }>(SKY_FAVOURITES);
+export const fetchSkyFavourites = (account?: string) => authFetch<{ ids?: string[] }>(SKY_FAVOURITES, { account });
 
 /** Replace the signed-in account's starred sky objects. */
-export const putSkyFavourites = (ids: string[]) =>
-  authFetch<unknown>(SKY_FAVOURITES, { method: "PUT", body: JSON.stringify({ ids }) });
+export const putSkyFavourites = (ids: string[], account?: string) =>
+  authFetch<{ ids?: string[] }>(SKY_FAVOURITES, { method: "PUT", body: JSON.stringify({ ids }), account });

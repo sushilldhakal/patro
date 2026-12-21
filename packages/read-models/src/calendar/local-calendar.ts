@@ -24,7 +24,7 @@ export function buildLocalMonthDays(
     days.push({
       day,
       date_ad: dateAd,
-      weekday: WEEKDAYS_NE[weekdayIdx],
+      weekday: WEEKDAYS_NE[weekdayIdx]!,
       weekday_en: WEEKDAYS_EN[weekdayIdx],
       weekday_ne: WEEKDAYS_NE[weekdayIdx],
       tithi: "",
@@ -47,7 +47,7 @@ export function buildLocalAdMonthDays(adYear: number, adMonth: number): Calendar
     days.push({
       day: bs.day,
       date_ad: formatAdIso(adDate),
-      weekday: WEEKDAYS_NE[weekdayIdx],
+      weekday: WEEKDAYS_NE[weekdayIdx]!,
       weekday_en: WEEKDAYS_EN[weekdayIdx],
       weekday_ne: WEEKDAYS_NE[weekdayIdx],
       tithi: "",

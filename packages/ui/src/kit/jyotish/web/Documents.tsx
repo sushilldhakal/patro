@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
-import { usePlaybackBar, useShlokaCard } from "@vedic-patro/features/documents";
+import { useExampleChart, usePlaybackBar, useShlokaCard, type ExampleChart } from "@vedic-patro/features/documents";
 import { Box, Icon, Text } from "@vedic-patro/ui";
 import { useLocale } from "@vedic-patro/i18n/react";
 import type { DocumentGroupHeadingProps, PlaybackBarProps, ShlokaCardProps } from "../contract";
+import { D1Chart } from "./D1Chart";
 import { iconChevronDown, iconChevronUp, iconHeadphones, iconListMusic, iconPause, iconPlay, iconSkipBack, iconSkipForward, iconX } from "../icons";
 
 /**
@@ -95,6 +96,7 @@ export function ShlokaCard({ shloka, isActive, isPlaying, progress, meaningOpen,
           <Box className={documentsClasses.verseProgressFill} webClassName="transition-[width]" widthPercent={card.progressPct} />
         </Box>
       ) : null}
+      {card.example ? <VerseExample {...card.example} /> : null}
       {meaning || card.sections.length ? (
         <Box className={documentsClasses.verseMeaningWrap}>
           <button type="button" onClick={onToggleMeaning} aria-expanded={meaningOpen} className={cn(documentsClasses.verseMeaningToggle, documentsClasses.verseMeaningToggleText, "inline-flex items-center")}>
@@ -121,6 +123,38 @@ export function ShlokaCard({ shloka, isActive, isPlaying, progress, meaningOpen,
  * seeking on every input event fired a new range request per pixel on an hours-long file,
  * and the next timeupdate pulled the thumb back to the old position mid-drag.
  */
+/** A verse's worked example: always open, its birth chart built step by step on Play. */
+function VerseExample({ title, body, chart }: { title: string; body: string; chart: ExampleChart | null }) {
+  return (
+    <Box className={documentsClasses.example}>
+      <Text as="p" className={documentsClasses.exampleTitle}>{title}</Text>
+      {chart ? <ExampleChartView chart={chart} /> : null}
+      <Text as="p" className={cn(documentsClasses.exampleBody, "whitespace-pre-line")}>{body}</Text>
+    </Box>
+  );
+}
+
+function ExampleChartView({ chart }: { chart: ExampleChart }) {
+  const view = useExampleChart(chart);
+  return (
+    <>
+      <Box className={documentsClasses.exampleChart}>
+        <D1Chart houses={view.houses} size={300} renderMarks={() => null} />
+      </Box>
+      <Box className={documentsClasses.exampleLines} aria-live="polite">
+        {view.lines.map((line, i) => (
+          <Text as="p" key={i} className={i === view.activeLine ? documentsClasses.exampleLineActive : documentsClasses.exampleLine}>{line}</Text>
+        ))}
+      </Box>
+      {view.canPlay ? (
+        <button type="button" onClick={view.onPlayToggle} aria-pressed={view.playing} className={cn(documentsClasses.examplePlay, documentsClasses.examplePlayText, "hover:bg-muted")}>
+          {view.playLabel}
+        </button>
+      ) : null}
+    </>
+  );
+}
+
 function useScrubDrag(onSeek: (time: number) => void) {
   const [drag, setDrag] = useState<number | null>(null);
   const dragRef = useRef<number | null>(null);

@@ -53,8 +53,8 @@ export function buildSaitRows(
     const times = `${clock(w.start_local)} – ${clock(w.end_local)}`;
     if (!w.date_local || w.date_local === selectedAdDate) return times;
     const [, m, d] = w.date_local.split("-").map(Number);
-    const monthLabel = bilingualText(lang, AD_MONTH_NAMES_NE[m - 1], AD_MONTH_NAMES[m - 1]);
-    return `${monthLabel} ${digits(d)}, ${times}`;
+    const monthLabel = bilingualText(lang, AD_MONTH_NAMES_NE[m! - 1], AD_MONTH_NAMES[m! - 1]);
+    return `${monthLabel} ${digits(d!)}, ${times}`;
   };
   const label = (keys: Record<string, string>, id: string | null | undefined) => {
     const key = id ? keys[id] : undefined;

@@ -3,6 +3,7 @@
  * as the mobile app so window slicing and indexing stay in sync.
  */
 
+import { toAdStr } from "../calendar/patro-day";
 import { adToBS, bsToAD, BS_SUPPORTED_END_YEAR, BS_SUPPORTED_START_YEAR, getBSMonthLength, shiftBsMonth } from "../calendar/bs-calendar";
 
 export function parseBsDate(value?: string): { year: number; month: number; day: number } | null {
@@ -12,12 +13,7 @@ export function parseBsDate(value?: string): { year: number; month: number; day:
   return { year: y, month: m, day: d };
 }
 
-function adDateStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
+const adDateStr = toAdStr;
 
 export interface WheelWindowBounds {
   startAd: string;

@@ -391,7 +391,7 @@ function SuryaFigureRow({ figure }: { figure: FigureKey }) {
   const [playing, setPlaying] = useState(false);
   const [node, setNode] = useState<HTMLElement | null>(null);
   const [onScreen, setOnScreen] = useState(false);
-  const register = useCallback((el: unknown) => setNode(el as HTMLElement | null), []);
+  const register = useCallback((el: HTMLElement | null) => setNode(el), []);
 
   useEffect(() => {
     if (!node) return;

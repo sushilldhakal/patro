@@ -57,7 +57,9 @@ pub fn midnight_overlay(
     let system = location.system;
     let midnight =
         ZonedInstant::local_midnight(day, zone).ok_or(DailyError::BeforeGregorian(day))?;
-    let next_midnight = midnight.add_hours(24);
+    // The next civil midnight, not 24 hours on (Python): a DST day is 23 or 25 hours long.
+    let next_midnight = ZonedInstant::local_midnight(day.add_days(1), zone)
+        .unwrap_or_else(|| midnight.add_hours(24));
     let jd = midnight.to_jd();
 
     let tithi_info = tithi(system, jd);

@@ -5,3 +5,5 @@ function PanchangaHub() {
 }
 
 export default PanchangaHub;
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

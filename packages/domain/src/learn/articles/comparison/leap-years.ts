@@ -96,7 +96,7 @@ export const leapYears: ArticleData = {
             [
               { ne: "ग्रेगोरियन", en: "Gregorian" },
               { ne: "वर्षमा ०.२४२२ दिनको अंश", en: "0.2422 of a day left over each year" },
-              { ne: "लीप दिन (फेब्रुअरी २९)", en: "A leap day (29 February)" },
+              { ne: "लीप दिन (दोस्रो महिनाको २९ गते)", en: "A leap day (29 February)" },
             ],
             [
               { ne: "वि.सं. — सौर पक्ष", en: "BS — solar side" },

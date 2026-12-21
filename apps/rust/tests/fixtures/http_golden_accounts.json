@@ -581,6 +581,58 @@
  },
  {
   "step": {
+   "m": "POST",
+   "p": "/auth/refresh",
+   "json": {
+    "refresh_token": "${alice_refresh}"
+   }
+  },
+  "status": 401,
+  "headers": {
+   "content-type": "application/json",
+   "x-siddhanta": "surya_siddhanta",
+   "x-ayanamsha": "surya_siddhanta",
+   "server-timing": "app;dur=1.9",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
+  },
+  "body": {
+   "detail": "Invalid or expired refresh token"
+  },
+  "outbox": []
+ },
+ {
+  "step": {
+   "m": "POST",
+   "p": "/auth/login",
+   "json": {
+    "email": "alice.test@example.com",
+    "password": "password123"
+   },
+   "capture": {
+    "alice": "access_token",
+    "alice_refresh": "refresh_token"
+   }
+  },
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-siddhanta": "surya_siddhanta",
+   "x-ayanamsha": "surya_siddhanta",
+   "server-timing": "app;dur=237.9",
+   "cache-control": "private, no-store",
+   "cdn-cache-control": "private, no-store"
+  },
+  "body": {
+   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NDQyMzY3MC01YWFmLTRiY2YtYWNjYy04NTU3MTUwMjExMWUiLCJlbWFpbCI6ImFsaWNlLnRlc3RAZXhhbXBsZS5jb20iLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk1Mjg4MzM5LCJleHAiOjE3OTUyOTAxMzl9.oa9JnkJ_TKqfP81s20O3_-QvSSgRMuBBWbnWBnLR37M",
+   "refresh_token": "ReLoginAfterVerifyxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "token_type": "bearer",
+   "expires_in": 1800
+  },
+  "outbox": []
+ },
+ {
+  "step": {
    "m": "GET",
    "p": "/auth/me",
    "headers": {

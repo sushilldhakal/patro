@@ -212,26 +212,6 @@ export function StudyCaption({ children }: { children: ReactNode }) {
   );
 }
 
-/** A small legend row: a swatch and a name per item. */
-export function StudyLegend({ items }: { items: { color: string; label: string; ring?: boolean }[] }) {
-  const ink = useStudyInk();
-  return (
-    <View className="flex-row flex-wrap justify-center gap-x-4 gap-y-1.5 px-1">
-      {items.map((item) => (
-        <View key={item.label} className="flex-row items-center gap-1.5">
-          <View
-            className="h-3 w-3 rounded-full"
-            style={item.ring ? { borderWidth: 1.6, borderColor: item.color } : { backgroundColor: item.color }}
-          />
-          <Text className="text-xs" style={[nepaliTextStyle(12), { color: ink.dim }]}>
-            {item.label}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 /* ── The website's control markup, piece for piece ─────────────────────────
    The ported studies keep the website's layout tree; each of these is the app
    drawing of one class there (`edReadout`, `edRo`, `motSliderRow` …). */

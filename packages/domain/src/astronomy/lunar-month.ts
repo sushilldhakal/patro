@@ -23,7 +23,7 @@ export type Paksha = "shukla" | "krishna";
 /** How a festival rule picks the civil day out of the tithi it names. */
 export type DateSelection = "udaya" | "boundary" | "madhyahna" | "aparahna" | "pradosh" | "para_yuta";
 
-export function dateSelectionFromRule(value: unknown): DateSelection {
+export function dateSelectionFromRule(value: string | undefined): DateSelection {
   switch (value) {
     case "boundary":
     case "madhyahna":
@@ -48,11 +48,14 @@ export interface PatroObserver {
 
 const CUTOVER_JD = 2299160.5; // 1582-10-15 00:00 UT
 const CUTOVER_JDN = 2299161;
+/** 1582-10-15, the first Gregorian day: before it days are labelled in the Julian calendar. */
+export const GREGORIAN_CUTOVER_JDN = CUTOVER_JDN;
 /**
- * The first day this device answers: the Gregorian cutover. Before it the server reads days on the
- * Julian calendar with another builder, so those requests stay with the server.
+ * The first day this device answers: every day the sky can give (the Surya formulas for any date, the
+ * Drik series back to 3000 BCE). Before the cutover a day takes the server's Julian-path shape (basic
+ * muhurta, lagna spans without pushkara navamsha).
  */
-export const FIRST_DEVICE_JDN = CUTOVER_JDN;
+export const FIRST_DEVICE_JDN = -1e12;
 const DAY = 1;
 
 /** Julian Day Number of a civil date: Gregorian from 1582-10-15, Julian before. */
@@ -108,7 +111,8 @@ const UNIX_DAY_JDN = 2440588;
 // ---------------------------------------------------------------- the place's clock
 
 const offsetCache = new Map<string, [number, number]>();
-let referenceYearMs = Date.UTC(2026, 0, 15);
+// The server reads a zone's modern offset at 2000-06-15 noon (`Zone::reference_offset_seconds`).
+let referenceYearMs = Date.UTC(2000, 5, 15, 12);
 
 /**
  * The zone's UTC offset in minutes at an instant (its modern offset before 1582, as the server), exact
@@ -174,10 +178,32 @@ export function localJdn(jd: number, timeZone: string): number {
   return Math.floor(jd + 0.5 + utcOffsetMinutes(timeZone, jd) / 1440);
 }
 
+/**
+ * Whether civil day `jdn` happens on the zone's clock: false for a day the clock skipped whole (Samoa's
+ * 2011-12-30), whose midnight lands on the day before's. Read at the day's middle, clear of any DST hour.
+ */
+export function civilDayExists(jdn: number, timeZone: string): boolean {
+  return localJdn(localMidnightJd(jdn, timeZone) + 0.5, timeZone) === jdn;
+}
+
 /** The instant the civil day `jdn` starts on the zone's clock. */
 export function localMidnightJd(jdn: number, timeZone: string): number {
-  const guess = jdn - 0.5;
-  return guess - utcOffsetMinutes(timeZone, guess - utcOffsetMinutes(timeZone, guess) / 1440) / 1440;
+  return wallClockJd(jdn - 0.5, timeZone);
+}
+
+/**
+ * The UT instant of a wall-clock reading (`wall`, a JD read as if UT) on the zone's clock. A reading the clock
+ * skipped (spring forward, a skipped day) or showed twice (fall back) takes the offset from before the change,
+ * as the server does, so both name the same moment. Offsets change at most once in two days.
+ */
+export function wallClockJd(wall: number, timeZone: string): number {
+  const before = utcOffsetMinutes(timeZone, wall - 1);
+  const after = utcOffsetMinutes(timeZone, wall + 1);
+  const onBefore = wall - before / 1440;
+  if (before === after) return onBefore;
+  const onAfter = wall - after / 1440;
+  // Past the change only the new offset reads back as this wall time.
+  return utcOffsetMinutes(timeZone, onBefore) !== before && utcOffsetMinutes(timeZone, onAfter) === after ? onAfter : onBefore;
 }
 
 // ---------------------------------------------------------------- sunrise
@@ -215,7 +241,7 @@ export function tithiNumber(sky: Sky, jd: number): number {
   const span = sky.spanAt("tithi", jd);
   if (span !== null) return span + 1;
   const p = sky.positionsAt(jd);
-  return p ? tithiAt(p.longitude[0], p.longitude[1]).number : 1;
+  return p ? tithiAt(p.longitude[0]!, p.longitude[1]!).number : 1;
 }
 
 /** When the tithi in force at `jd` began. */
@@ -292,7 +318,7 @@ export function sunRashi(sky: Sky, jd: number): number {
   const span = sky.spanAt("sankranti", jd);
   if (span !== null) return span;
   const p = sky.positionsAt(jd);
-  return p ? Math.floor((((p.longitude[0] % 360) + 360) % 360) / 30) % 12 : 0;
+  return p ? Math.floor((((p.longitude[0]! % 360) + 360) % 360) / 30) % 12 : 0;
 }
 
 // ---------------------------------------------------------------- lunar months
@@ -338,7 +364,7 @@ function computeLunarMonth(sky: Sky, start: number): LunarMonth | null {
     startAausi: start,
     endPurnima: purnima,
     endAausi: next,
-    name: MASA_NAMES[rashi],
+    name: MASA_NAMES[rashi]!,
     isAdhik: rashi === sunRashi(sky, next),
   };
 }
@@ -413,7 +439,7 @@ export interface PurnimantWindow {
 export function purnimantWindows(year: ObservedYear): PurnimantWindow[] {
   let prev: { instant: number; day: number } | null = null;
   return year.year.months.map((m, i) => {
-    const d = year.days[i];
+    const d = year.days[i]!;
     const window: PurnimantWindow = {
       start: prev ? prev.day + 1 : d.first,
       endPurnima: d.purnima,
@@ -610,7 +636,7 @@ function kshayaDrops(sky: Sky, name: string, gregorianYear: number): [number, nu
         civilFromJdn(utcJdn(m.startAausi)).year === gregorianYear || civilFromJdn(utcJdn(m.endAausi)).year === gregorianYear;
       if (!inYear) continue;
       const s = sankrantisInPeriod(sky, m.startAausi, m.endAausi);
-      if (s.length >= 2 && MASA_NAMES[s[0]] === name) out.push([utcJdn(m.startAausi), utcJdn(m.endAausi)]);
+      if (s.length >= 2 && MASA_NAMES[s[0]!] === name) out.push([utcJdn(m.startAausi), utcJdn(m.endAausi)]);
     }
   }
   return out;
@@ -640,6 +666,43 @@ export function findFestivalInLunarMonth(
     if (day !== null && yearOf(day) === gregorianYear) return day;
   }
   const kshaya = kshayaDrops(observer.sky, name, gregorianYear);
+  const candidates = lunarMonthCandidates(observer, name, display, paksha, gregorianYear, selection);
+  let best: { day: number; exact: boolean } | null = null;
+  const key = (c: { day: number; exact: boolean }) => {
+    const y = yearOf(c.day);
+    return [Number(y !== gregorianYear), Math.abs(y - gregorianYear), Number(y < gregorianYear), Number(!c.exact), c.day];
+  };
+  for (const c of candidates) {
+    if (!best) {
+      best = c;
+      continue;
+    }
+    const a = key(c);
+    const b = key(best);
+    for (let i = 0; i < a.length; i += 1) {
+      if (a[i]! < b[i]!) {
+        best = c;
+        break;
+      }
+      if (a[i]! > b[i]!) break;
+    }
+  }
+  if (!best) return null;
+  if (kshaya.length && (yearOf(best.day) !== gregorianYear || kshaya.some(([s, e]) => s <= best!.day && best!.day <= e))) {
+    return null;
+  }
+  return best.day;
+}
+
+/** The festival's day in each non-adhik lunation named `name` of the observed years around the year. */
+function lunarMonthCandidates(
+  observer: PatroObserver,
+  name: string,
+  display: number,
+  paksha: Paksha,
+  gregorianYear: number,
+  selection: DateSelection,
+): { day: number; exact: boolean }[] {
   const candidates: { day: number; exact: boolean }[] = [];
   for (const searchYear of [gregorianYear - 1, gregorianYear]) {
     for (const w of purnimantWindows(observedYear(observer, searchYear))) {
@@ -655,31 +718,23 @@ export function findFestivalInLunarMonth(
       if (found) candidates.push(found);
     }
   }
-  let best: { day: number; exact: boolean } | null = null;
-  const key = (c: { day: number; exact: boolean }) => {
-    const y = yearOf(c.day);
-    return [Number(y !== gregorianYear), Math.abs(y - gregorianYear), Number(y < gregorianYear), Number(!c.exact), c.day];
-  };
-  for (const c of candidates) {
-    if (!best) {
-      best = c;
-      continue;
-    }
-    const a = key(c);
-    const b = key(best);
-    for (let i = 0; i < a.length; i += 1) {
-      if (a[i] < b[i]) {
-        best = c;
-        break;
-      }
-      if (a[i] > b[i]) break;
-    }
-  }
-  if (!best) return null;
-  if (kshaya.length && (yearOf(best.day) !== gregorianYear || kshaya.some(([s, e]) => s <= best!.day && best!.day <= e))) {
-    return null;
-  }
-  return best.day;
+  return candidates;
+}
+
+/** Every day (JDN) of the festival that falls in the year, earliest first: two when a 354-day lunar year puts it in January and December. */
+export function festivalDaysInLunarMonth(
+  observer: PatroObserver,
+  name: string,
+  display: number,
+  paksha: Paksha,
+  gregorianYear: number,
+  selection: DateSelection,
+): number[] {
+  const kshaya = kshayaDrops(observer.sky, name, gregorianYear);
+  const days = lunarMonthCandidates(observer, name, display, paksha, gregorianYear, selection)
+    .map((c) => c.day)
+    .filter((d) => yearOf(d) === gregorianYear && !kshaya.some(([s, e]) => s <= d && d <= e));
+  return [...new Set(days)].sort((a, b) => a - b);
 }
 
 export type KshayaTransfer = "follow" | "skip";
@@ -696,15 +751,27 @@ export function findFestivalWithKshayaRule(
 ): number | null {
   const found = findFestivalInLunarMonth(observer, name, display, paksha, gregorianYear, selection);
   if (found !== null || transfer === "skip") return found;
+  return kshayaFollowingDay(observer, name, display, paksha, gregorianYear, selection);
+}
+
+/** The day in the lunation after a kshaya lunation that swallowed `name`, when it falls in the year. */
+export function kshayaFollowingDay(
+  observer: PatroObserver,
+  name: string,
+  display: number,
+  paksha: Paksha,
+  gregorianYear: number,
+  selection: DateSelection,
+): number | null {
   const sky = observer.sky;
   if (!kshayaDrops(sky, name, gregorianYear).length) return null;
   for (const y of [gregorianYear - 1, gregorianYear]) {
     if (!kshayaPossible(sky, y)) continue;
     const months = lunarYear(sky, y).months;
     for (let i = 0; i < months.length; i += 1) {
-      const m = months[i];
+      const m = months[i]!;
       const s = sankrantisInPeriod(sky, m.startAausi, m.endAausi);
-      if (s.length < 2 || MASA_NAMES[s[0]] !== name) continue;
+      if (s.length < 2 || MASA_NAMES[s[0]!] !== name) continue;
       const next = months[i + 1] ?? lunarYear(sky, y + 1).months[0];
       if (!next) continue;
       const day = resolveTithiDay(observer, next, display, paksha, selection);
@@ -733,6 +800,6 @@ export function adhikMonthFirstDay(observer: PatroObserver, gregorianYear: numbe
   const year = observedYear(observer, gregorianYear);
   const i = year.year.months.findIndex((m) => m.isAdhik);
   if (i < 0) return null;
-  if (name && name !== year.year.months[i].name) return null;
-  return year.days[i].first;
+  if (name && name !== year.year.months[i]!.name) return null;
+  return year.days[i]!.first;
 }

@@ -1,9 +1,10 @@
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { WeatherForecastResponse } from "@vedic-patro/api-client";
 import { buildWeatherView, compassPoint, daylightAt, hourlyRows, placeHourKey, uvLevel, weatherKind } from "../src/weather/model";
 
-const text = { t: (k: string, v?: Record<string, unknown>) => (v ? `${k}:${JSON.stringify(v)}` : k), digits: (s: string | number) => String(s), lang: "en" };
+const text = { t: (k: string, v?: InterpolationValues) => (v ? `${k}:${JSON.stringify(v)}` : k), digits: (s: string | number) => String(s), lang: "en" };
 
 const data = {
   location: { name: "Kathmandu", latitude: 27.7, longitude: 85.3 },
@@ -83,6 +84,13 @@ test("moon phase from our own sky: full on 25 Nov 2026, last quarter next on 1 D
   assert.ok(Math.abs(next.ms - Date.UTC(2026, 11, 1, 6, 8)) < 90 * 60_000);
 });
 
+test("the Moon's lit share: full near 1, new near 0, quarter near a half", async () => {
+  const { moonLitAt } = await import("../src/weather/moon");
+  assert.ok(moonLitAt(Date.UTC(2026, 10, 24, 14)) > 0.99); // full, 24 Nov 2026 14:53 UTC
+  assert.ok(moonLitAt(Date.UTC(2026, 11, 9, 0, 52)) < 0.01); // new, 9 Dec 2026
+  assert.ok(Math.abs(moonLitAt(Date.UTC(2026, 11, 1, 6, 8)) - 0.5) < 0.03); // last quarter
+});
+
 test("rain never shows a dash", () => {
   const view = buildWeatherView(data, Date.UTC(2026, 10, 25, 8, 20), text);
   assert.equal(view.days[0]?.rainAmount, 'weather.mm:{"amount":"0"}');
@@ -134,4 +142,46 @@ test("daylightAt: dark outside sunrise-sunset, brightest at midday", () => {
   assert.ok(Math.abs(daylightAt(at("12:00"), rise, set) - 1) < 1e-9);
   assert.ok(Math.abs(daylightAt(at("09:00"), rise, set) - Math.SQRT1_2) < 1e-9);
   assert.equal(daylightAt(at("12:00"), undefined, null), 0);
+});
+
+test("saved places: Kathmandu is pinned first on old and empty lists, once", async () => {
+  const { parseSavedPlaces, KATHMANDU_ID } = await import("../src/weather/use-weather-places");
+  assert.deepEqual(parseSavedPlaces(null).places.map((p) => p.id), [KATHMANDU_ID]);
+  const old = JSON.stringify({ places: [{ id: "city:1", label: "Pokhara, NP", params: { city_id: 1 } }], primaryId: "city:1" });
+  const migrated = parseSavedPlaces(old);
+  assert.deepEqual(migrated.places.map((p) => p.id), [KATHMANDU_ID, "city:1"]);
+  assert.equal(migrated.primaryId, "city:1");
+  assert.equal(parseSavedPlaces(JSON.stringify(migrated)).places.length, 2);
+  // A Kathmandu saved earlier under its own id (coordinates) is the pinned one; the copy an earlier
+  // version added is dropped, and the user's primary stays.
+  const own = { id: "geo:27.71,85.32", label: "Kathmandu, NP", params: { lat: 27.71, lon: 85.32 } };
+  const doubled = parseSavedPlaces(JSON.stringify({ places: [migrated.places[0], own], primaryId: own.id }));
+  assert.deepEqual(doubled.places.map((p) => p.id), [own.id]);
+  assert.equal(doubled.primaryId, own.id);
+  assert.deepEqual(parseSavedPlaces(JSON.stringify({ places: [own], primaryId: "here" })).places.map((p) => p.id), [own.id]);
+});
+
+test("saved places: one place saved under two ids shows once (the primary kept)", async () => {
+  const { parseSavedPlaces, samePlace } = await import("../src/weather/use-weather-places");
+  const local = { id: "geo:27.43,85.03", label: "Hetauda, NP", params: { lat: 27.4333, lon: 85.0333 } };
+  const geonames = { id: "city:1283582", label: "Hetauda, NP", params: { city_id: 1283582, lat: 27.4284, lon: 85.0322 } };
+  assert.ok(samePlace(local.params, geonames.params));
+  const both = parseSavedPlaces(JSON.stringify({ places: [local, geonames], primaryId: geonames.id }));
+  assert.deepEqual(both.places.filter((p) => p.label.startsWith("Hetauda")).map((p) => p.id), [geonames.id]);
+  assert.equal(both.primaryId, geonames.id);
+  assert.ok(!samePlace({ lat: 27.43, lon: 85.03 }, { lat: 28.21, lon: 83.99 }));
+  assert.ok(samePlace({ city_id: 1283240 }, { lat: 27.7172, lon: 85.324 })); // Kathmandu by id vs by coordinates
+});
+
+test("saved places: Lalitpur next to Kathmandu is its own place (kept, removable, not merged)", async () => {
+  const { parseSavedPlaces, samePlace, isKathmandu } = await import("../src/weather/use-weather-places");
+  const lalitpur = { id: "geo:27.68,85.33", label: "Lalitpur, NP", params: { lat: 27.6833, lon: 85.3333 } };
+  const nepalListKathmandu = { lat: 27.7, lon: 85.3167 };
+  const saved = parseSavedPlaces(JSON.stringify({ places: [{ id: "city:1283240", label: "Kathmandu, NP", params: { city_id: 1283240 } }, lalitpur] }));
+  assert.deepEqual(saved.places.map((p) => p.label), ["Kathmandu, NP", "Lalitpur, NP"]);
+  assert.ok(!isKathmandu(lalitpur)); // so it can be deleted
+  assert.ok(!samePlace(lalitpur.params, nepalListKathmandu));
+  assert.ok(!samePlace(lalitpur.params, { city_id: 1283240 }));
+  assert.ok(samePlace({ city_id: 1283240 }, nepalListKathmandu));
+  assert.ok(!samePlace({ city_id: 1, lat: 27.7, lon: 85.3 }, { city_id: 2, lat: 27.7, lon: 85.3 }));
 });

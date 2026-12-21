@@ -3,7 +3,8 @@
 use panchanga::daily::Location;
 use timescale::Zone;
 
-use crate::cities::{Cities, CitiesError, py_round};
+use crate::cities::{Cities, CitiesError};
+use panchanga::pyfloat::py_round;
 
 /// The location query parameters every panchanga route accepts.
 #[derive(Debug, Clone, Default)]
@@ -32,14 +33,22 @@ pub enum LocationError {
     Cities(#[from] CitiesError),
 }
 
+/// Whether a point keeps Nepal's clock: its city's country when that is known (Lucknow,
+/// Gorakhpur and Raxaul sit inside Nepal's box but keep India's), else Nepal's box. Outside
+/// Nepal the zone the caller named, or the city's, is then used as it is.
 fn is_nepal(lat: f64, lon: f64, country: Option<&str>) -> bool {
-    country.is_some_and(|c| c.eq_ignore_ascii_case("NP"))
-        || ((26.35..=30.45).contains(&lat) && (80.05..=88.20).contains(&lon))
+    country.filter(|c| !c.is_empty()).map_or_else(
+        || (26.35..=30.45).contains(&lat) && (80.05..=88.20).contains(&lon),
+        |c| c.eq_ignore_ascii_case("NP"),
+    )
 }
 
 fn snap_enabled() -> bool {
     std::env::var("SNAP_TO_NEAREST_CITY").map_or(true, |v| {
-        !matches!(v.to_lowercase().as_str(), "0" | "false" | "no")
+        !matches!(
+            v.trim().to_lowercase().as_str(),
+            "0" | "false" | "no" | "off"
+        )
     })
 }
 
@@ -123,7 +132,9 @@ pub fn resolve_location(q: &LocationQuery, cities: &Cities) -> Result<Location, 
             } else {
                 snapped.ascii_name.clone()
             });
-            country = Some(snapped.country);
+            // The nearest town can sit across the border from the point (a Birgunj street
+            // snapped to Raxaul): its country counts only when the caller named a zone too.
+            country = q.timezone.is_some().then_some(snapped.country);
         }
     }
     finish(Observer {
@@ -193,7 +204,11 @@ fn finish(o: Observer) -> Result<Location, LocationError> {
         ));
     }
     let (rlat, rlon) = (py_round(raw_lat, 2), py_round(raw_lon, 2));
-    let zone_name = if is_nepal(rlat, rlon, country.as_deref()) {
+    // Bare coordinates in Nepal's box read Nepal's clock, unless the request names another zone
+    // (a point by the border on India's clock); a known country decides on its own.
+    let named_elsewhere = country.as_deref().is_none_or(str::is_empty)
+        && tz.as_deref().is_some_and(|t| t != "Asia/Kathmandu");
+    let zone_name = if is_nepal(rlat, rlon, country.as_deref()) && !named_elsewhere {
         "Asia/Kathmandu".to_owned()
     } else {
         tz.clone().unwrap_or_else(|| "Asia/Kathmandu".into())
@@ -218,4 +233,46 @@ fn finish(o: Observer) -> Result<Location, LocationError> {
         // The request's siddhanta is set by the server once it has read the query.
         system: panchanga::System::SuryaSiddhanta,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_nepal;
+
+    #[test]
+    fn a_known_country_decides_inside_the_box() {
+        // Lucknow and Raxaul are inside Nepal's box but keep India's clock.
+        assert!(!is_nepal(26.85, 80.95, Some("IN")));
+        assert!(!is_nepal(26.98, 84.85, Some("in")));
+        assert!(is_nepal(27.72, 85.32, Some("NP")));
+        // Bare coordinates still read the box; a Nepali city anywhere is Nepal.
+        assert!(is_nepal(26.85, 80.95, None));
+        assert!(is_nepal(26.85, 80.95, Some("")));
+        assert!(!is_nepal(40.71, -74.01, None));
+    }
+
+    #[test]
+    fn a_named_zone_stands_inside_nepals_box() {
+        let at = |tz: Option<&str>, country: Option<&str>| {
+            super::finish(super::Observer {
+                lat: Some(26.85),
+                lon: Some(80.95),
+                tz: tz.map(str::to_owned),
+                name: None,
+                country: country.map(str::to_owned),
+                city_id: None,
+            })
+            .expect("location")
+            .zone
+            .name()
+            .to_owned()
+        };
+        assert_eq!(at(Some("Asia/Kolkata"), None), "Asia/Kolkata");
+        assert_eq!(
+            at(None, None),
+            "Asia/Kathmandu",
+            "bare coordinates read the box"
+        );
+        assert_eq!(at(Some("Asia/Kolkata"), Some("NP")), "Asia/Kathmandu");
+    }
 }

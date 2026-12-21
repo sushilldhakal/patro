@@ -14,7 +14,7 @@
     "@vedic-patro/domain": "*"
   },
   "scripts": {
-    "test": "node test/url-golden.mjs && node test/openapi-contract.mjs && node --import tsx --test test/*.test.ts",
+    "test": "node test/url-golden.mjs && node test/openapi-contract.mjs && node test/routes-vs-spec.mjs && node --import tsx --test test/*.test.ts",
     "test:urls": "node test/url-golden.mjs",
     "test:openapi": "node test/openapi-contract.mjs"
   },

@@ -20,6 +20,7 @@
 
 pub mod analytic;
 pub mod analytic_data;
+pub mod ayanamsha;
 pub mod daf;
 pub mod deltat;
 pub mod frames;

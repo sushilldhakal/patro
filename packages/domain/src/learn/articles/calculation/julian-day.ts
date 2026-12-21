@@ -18,7 +18,7 @@ export const julianDay: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "महिना, वर्ष, लीप दिन र पात्रो सुधार — मितिमा यी सबै झन्झट छन्। खगोलशास्त्रले त्यसैले मिति होइन, दिनको एउटै लामो गन्ती प्रयोग गर्छ: *जुलियन डे* (JD)। ईसापूर्व `४७१३` जनवरी १ को मध्याह्न (जुलियन पात्रो) देखि बितेका दिन — दिनको अंश दशमलवमा।",
+            ne: "महिना, वर्ष, लीप दिन र पात्रो सुधार — मितिमा यी सबै झन्झट छन्। खगोलशास्त्रले त्यसैले मिति होइन, दिनको एउटै लामो गन्ती प्रयोग गर्छ: *जुलियन डे* (JD)। ईसापूर्व `४७१३` को पहिलो महिनाको १ गते मध्याह्न (जुलियन पात्रो) देखि बितेका दिन — दिनको अंश दशमलवमा।",
             en: "Months, years, leap days and calendar reforms — a date carries all of that. So astronomy uses not a date but one long count of days: the *Julian Day* (JD). The days since noon on 1 January `4713` BCE (Julian calendar) — with the part of a day as a decimal.",
           },
         },
@@ -28,17 +28,17 @@ export const julianDay: ArticleData = {
             {
               big: "2451545.0",
               label: { ne: "J2000.0", en: "J2000.0" },
-              desc: { ne: "सन् २००० जनवरी १, मध्याह्न (TT) — आधुनिक तालिकाको सन्दर्भ बिन्दु।", en: "1 January 2000 at noon (TT) — the reference point of modern tables." },
+              desc: { ne: "सन् २००० को पहिलो महिनाको १ गते, मध्याह्न (TT) — आधुनिक तालिकाको सन्दर्भ बिन्दु।", en: "1 January 2000 at noon (TT) — the reference point of modern tables." },
             },
             {
               big: "2440587.5",
               label: { ne: "युनिक्स शून्य", en: "Unix epoch" },
-              desc: { ne: "सन् १९७० जनवरी १, मध्यरात (UTC) — कम्प्युटरको घडी यहीँबाट गन्छ।", en: "1 January 1970 at midnight (UTC) — where computer clocks count from." },
+              desc: { ne: "सन् १९७० को पहिलो महिनाको १ गते, मध्यरात (UTC) — कम्प्युटरको घडी यहीँबाट गन्छ।", en: "1 January 1970 at midnight (UTC) — where computer clocks count from." },
             },
             {
               big: "2299160.5",
               label: { ne: "ग्रेगोरियनको पहिलो दिन", en: "First Gregorian day" },
-              desc: { ne: "सन् १५८२ अक्टोबर १५ — यसअघिका मिति जुलियन पात्रोमा पढिन्छन्।", en: "15 October 1582 — dates before it are read in the Julian calendar." },
+              desc: { ne: "सन् १५८२ को दसौँ महिनाको १५ गते — यसअघिका मिति जुलियन पात्रोमा पढिन्छन्।", en: "15 October 1582 — dates before it are read in the Julian calendar." },
             },
           ],
         },
@@ -52,7 +52,7 @@ export const julianDay: ArticleData = {
         {
           kind: "note",
           text: {
-            ne: "सावधानी: १५८२ अघिका मितिलाई ग्रेगोरियन मानेर JD निकाल्दा मिति सर्छ — सन् १५८१ मा १० दिन, अझ पहिले झन् बढी। त्यति फरकले चन्द्रमा तिथि नै बदल्ने गरी सर्छ। वेदिक पात्रोले १५८२ अक्टोबर १५ अघि जुलियन र त्यसपछि ग्रेगोरियन मान्छ — ऐतिहासिक प्रचलन जस्तै।",
+            ne: "सावधानी: १५८२ अघिका मितिलाई ग्रेगोरियन मानेर JD निकाल्दा मिति सर्छ — सन् १५८१ मा १० दिन, अझ पहिले झन् बढी। त्यति फरकले चन्द्रमा तिथि नै बदल्ने गरी सर्छ। वेदिक पात्रोले सन् १५८२ को दसौँ महिनाको १५ गते अघि जुलियन र त्यसपछि ग्रेगोरियन मान्छ — ऐतिहासिक प्रचलन जस्तै।",
             en: "A caution: labelling a pre-1582 date as Gregorian before converting it shifts the day — by 10 days in 1581, more the further back you go. That moves the Moon far enough to change the tithi. Vedic Patro reads dates as Julian before 15 October 1582 and Gregorian from it on — the historical convention.",
           },
         },

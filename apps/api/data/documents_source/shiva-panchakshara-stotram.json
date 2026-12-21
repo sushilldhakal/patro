@@ -1,0 +1,80 @@
+{
+  "slug": "shiva-panchakshara-stotram",
+  "order_index": 143,
+  "category": "stotram",
+  "subcategory": "shiva",
+  "title_sa": "श्रीशिवपञ्चाक्षरस्तोत्रम्",
+  "title_ne": "शिव पञ्चाक्षर स्तोत्र",
+  "title_en": "Shiva Panchakshara Stotram",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "न, म, शि, वा, य — ‘नमः शिवाय’ का पाँच अक्षरमा एक-एक श्लोक।",
+  "description_en": "One verse for each syllable of ‘namaḥ śivāya’: na, ma, śi, vā, ya.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "नागेन्द्रहाराय त्रिलोचनाय\nभस्माङरागाय महेश्वराय ।\nनित्याय शुद्धाय दिगम्बराय\nतस्मै नकाराय नमःशिवाय ॥",
+          "transliteration": "nāgendrahārāya trilocanāya\nbhasmāṅarāgāya maheśvarāya\nnityāya śuddhāya digambarāya\ntasmai nakārāya namaḥśivāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "मन्दाकिनीसलिलचन्दनचर्चिताय\nनन्दीश्वरप्रमथनाथमहेश्वराय ।\nमन्दारपुष्प्बहुपुष्पसुपूजिताय\nतस्मै मकाराय नमःशिवाय ॥",
+          "transliteration": "mandākinīsalilacandanacarcitāya\nnandīśvarapramathanāthamaheśvarāya\nmandārapuṣpbahupuṣpasupūjitāya\ntasmai makārāya namaḥśivāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "शिवाय गौरीवदनाब्जवृन्द\nसूर्याय दक्षाध्वरनाशकाय ।\nश्रीनीलकण्ठाय वृषध्वजाय\nतस्मै शिकाराय नमःशिवाय ॥",
+          "transliteration": "śivāya gaurīvadanābjavṛnda\nsūryāya dakṣādhvaranāśakāya\nśrīnīlakaṇṭhāya vṛṣadhvajāya\ntasmai śikārāya namaḥśivāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "वसिष्ठकुम्भोद्भवगौतमार्य\nमुनीन्द्रदेवार्चितशेखराय ।\nचन्द्रार्कवैश्वानरलोचनाय\nतस्मै वकाराय नमःशिवाय ॥",
+          "transliteration": "vasiṣṭhakumbhodbhavagautamārya\nmunīndradevārcitaśekharāya\ncandrārkavaiśvānaralocanāya\ntasmai vakārāya namaḥśivāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "यक्षस्वरुपाय जटाधराय\nपिनाकहस्ताय सनातनाय ।\nदिव्याय देवाय दिगम्बराय\nतस्मै यकाराय नमःशिवाय ॥",
+          "transliteration": "yakṣasvarupāya jaṭādharāya\npinākahastāya sanātanāya\ndivyāya devāya digambarāya\ntasmai yakārāya namaḥśivāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "पञ्चाक्षरमिदं पुण्यं यः पठेत् शिवसन्निधौ ।\nशिवलोकमवाप्नोति शिवेन सह मोदते ॥",
+          "transliteration": "pañcākṣaramidaṃ puṇyaṃ yaḥ paṭhet śivasannidhau\nśivalokamavāpnoti śivena saha modate",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

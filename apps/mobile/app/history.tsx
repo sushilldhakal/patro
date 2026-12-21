@@ -4,3 +4,5 @@ import { RouteAlias } from "@/components/navigation/RouteAlias";
 export default function HistoryAlias() {
   return <RouteAlias to="/learn/surya-siddhanta" />;
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

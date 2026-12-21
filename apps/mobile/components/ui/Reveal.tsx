@@ -33,9 +33,10 @@ const VIEW_EDGE = 56;
  * layout inside is untouched. Reduce Motion keeps the fade and drops the rise.
  */
 export function Reveal({ children, index = 0 }: { children: ReactNode; index?: number }) {
-  // Low-memory phones show the content at once: no animated view, and no reaction that re-runs
-  // on every scroll frame for each block. Same single wrapper view, so layout doesn't change.
-  if (IS_LOW_MEMORY_DEVICE) return <View>{children}</View>;
+  // Low-memory phones and Android show the content at once: no animated view, and no reaction (with a
+  // measure) that re-runs on every scroll frame for each block — on Android that work made scrolling
+  // and opening a page lag even on fast phones. Same single wrapper view, so layout doesn't change.
+  if (IS_LOW_MEMORY_DEVICE || Platform.OS === "android") return <View>{children}</View>;
   return <AnimatedReveal index={index}>{children}</AnimatedReveal>;
 }
 

@@ -77,6 +77,12 @@ fn current_bs_year() -> i32 {
 
 /// `_signed_bs_year_from_browse` + `_validate_bs_year`: the signed patro year a
 /// browse URL names (`era=bbs` maps url year N to −N).
+/// The `era` query (`bs` when absent), lowercased: `bbs` years count back from the BS epoch.
+pub(crate) fn query_era(q: &Query) -> String {
+    q.get("era")
+        .map_or_else(|| "bs".to_owned(), |e| e.trim().to_lowercase())
+}
+
 pub(crate) fn signed_browse_year(era: &str, url_year: i64) -> Result<i32, Response> {
     let invalid = || {
         detail(
@@ -161,9 +167,7 @@ pub(crate) async fn year(
         (Ok(f), Ok(w)) => (f, w),
         (Err(r), _) | (_, Err(r)) => return r,
     };
-    let era = q
-        .get("era")
-        .map_or_else(|| "bs".to_owned(), |e| e.trim().to_lowercase());
+    let era = query_era(&q);
     let signed = match signed_browse_year(&era, bs_year) {
         Ok(y) => y,
         Err(r) => return r,
@@ -207,7 +211,7 @@ pub(crate) async fn year_sun(
         Ok(l) => l,
         Err(r) => return r,
     };
-    let signed = match signed_browse_year("bs", bs_year) {
+    let signed = match signed_browse_year(&query_era(&q), bs_year) {
         Ok(y) => y,
         Err(r) => return r,
     };
@@ -517,7 +521,7 @@ pub(crate) async fn nepal_patro(
             &serde_json::Value::Array(errors),
         );
     }
-    let signed = match signed_browse_year("bs", year) {
+    let signed = match signed_browse_year(&query_era(&q), year) {
         Ok(y) => y,
         Err(r) => return r,
     };

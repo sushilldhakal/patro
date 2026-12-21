@@ -19,7 +19,7 @@ export type ReminderTarget = {
  * What every "set a reminder" entry point needs before the form: a signed-in user (reminders
  * live on the server) and whether we are online.
  */
-export function useReminderPrep() {
+function useReminderPrep() {
   const { isAuthenticated } = useAuth();
   const { lang } = useLocale();
   const l = lang === "en" ? "en" : "ne";
@@ -57,6 +57,7 @@ export function useWindowReminder() {
     async (next: ReminderTarget) => {
       if (await prep.prepare()) setTarget(next);
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the members it reads are listed; the object itself is new every render
     [prep.prepare],
   );
 
@@ -68,6 +69,7 @@ export function useWindowReminder() {
           online={prep.online}
           initialKey={target?.windowKey}
           subtitle={target?.subtitle}
+          onClose={() => setTarget(null)}
           onCreated={async () => {
             const id = armed.current;
             armed.current = undefined;

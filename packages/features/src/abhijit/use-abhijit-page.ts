@@ -11,7 +11,7 @@ import type { LocationParams, MonthCalendar } from "@vedic-patro/api-client";
 import type { Era } from "@vedic-patro/domain/calendar/era";
 import { bilingualText } from "@vedic-patro/domain/locale";
 import { todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
-import { useLocale } from "@vedic-patro/i18n/react";
+import { useCalculationSystem, useLocale } from "@vedic-patro/i18n/react";
 import { statusOf, type PageStatus } from "../_shared";
 import { clockMinutes, clockWindow, spanText, useNowMs, type NowHeroView } from "../common/now-hero";
 import { abhijitClock, abhijitDays, type AbhijitDayView } from "./model";
@@ -58,8 +58,9 @@ export function useAbhijitPage(
   const timeZone = scope.location?.timezone ?? "Asia/Kathmandu";
   const nowMs = useNowMs();
   const todayAd = todayAdStringInTimezone(new Date(nowMs), timeZone);
+  const { key: calculation } = useCalculationSystem();
   const query = useQuery({
-    queryKey: ["panchanga", "month", scope.era, lang, scope.year, scope.month, scope.location, "lite"] as const,
+    queryKey: ["panchanga", "month", calculation, scope.era, lang, scope.year, scope.month, scope.location, "lite"] as const,
     queryFn: () => fetchMonth(scope.year, scope.month, scope.location, { era: scope.era, full: false }),
     staleTime: 1000 * 60 * 60,
   });

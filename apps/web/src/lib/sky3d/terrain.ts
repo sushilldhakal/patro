@@ -26,7 +26,6 @@
 
 import * as THREE from "three";
 import { smoothstep, skyLikeness } from "@vedic-patro/domain/astronomy/sky3d/terrain";
-export { type HorizonTerrainOptions, type HorizonTerrain, buildHorizonTerrain, terrainSeed, buildHorizonLandscapeTexture, KATHMANDU_THETA_MAX, applyNadirStereographicUVs } from "@vedic-patro/domain/astronomy/sky3d/terrain";
 
 /**
  * Copy the little-planet JPEG onto a canvas and punch out the sky / corners so
@@ -57,7 +56,7 @@ export function prepareKathmanduGround(source: THREE.Texture): THREE.CanvasTextu
         continue;
       }
       const ring = smoothstep(0.66, 0.88, rr);
-      const sky = skyLikeness(d[i], d[i + 1], d[i + 2]) * smoothstep(0.5, 0.72, rr);
+      const sky = skyLikeness(d[i]!, d[i + 1]!, d[i + 2]!) * smoothstep(0.5, 0.72, rr);
       d[i + 3] = Math.round(255 * (1 - Math.max(ring, sky)));
     }
   }

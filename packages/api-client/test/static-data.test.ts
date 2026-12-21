@@ -1,16 +1,41 @@
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildCityTable,
+  configureStaticData,
   chapterPageRange,
   haversineKm,
   nearestInRows,
   searchCityRows,
-  sqlLike,
   staticFileFor,
+  staticFileUrl,
+  staticFolder,
+  staticChapterPage,
+  staticResponseFor,
+  staticShapeOk,
   valueKey,
   verseLabelForms,
 } from "../src/static-data";
+
+test("a static file of the wrong shape is a miss, so the API answers", () => {
+  assert.equal(staticShapeOk("documents/index.json", { count: 0, documents: [] }), true);
+  assert.equal(staticShapeOk("documents/index.json", { detail: "Not Found" }), false);
+  assert.equal(staticShapeOk("documents/rigveda.json", { slug: "rigveda" }), true);
+  assert.equal(staticShapeOk("documents/rigveda/3.json", []), false);
+  assert.equal(staticShapeOk("festivals/bs/2082-ne.json", { festivals: [] }), true);
+  assert.equal(staticShapeOk("holidays/ad/2026-en.json", null), false);
+  assert.equal(staticShapeOk("news/feed-ne.json", { stories: [] }), true);
+  assert.equal(staticShapeOk("metals/history.json", { days: "x" }), false);
+  // The reader's chapter files, the verse-detail files and the city table, shaped as published.
+  assert.equal(staticShapeOk("documents/rigveda/1/index.json", { header: {}, total: 191, orders: [], labels: [], chunk: 200 }), true);
+  assert.equal(staticShapeOk("documents/rigveda/1/index.json", { detail: "Not Found" }), false);
+  assert.equal(staticShapeOk("documents/rigveda/1/c0.json", [{ id: 1 }]), true);
+  assert.equal(staticShapeOk("documents/rigveda/1/c0.json", { slug: "rigveda" }), false);
+  assert.equal(staticShapeOk("veda/details/devata/agni/index.json", { slugs: [], chunk: 200 }), true);
+  assert.equal(staticShapeOk("veda/details/devata/agni/c1.json", []), true);
+  assert.equal(staticShapeOk("cities/all.json", [[362, "Shahrak-e Qods"]]), true);
+  assert.equal(staticShapeOk("cities/all.json", { detail: "x" }), false);
+});
 
 test("API paths map to their static files, and only static ones do", () => {
   assert.equal(staticFileFor("/nepal/cities/popular"), "cities/popular.json");
@@ -57,12 +82,18 @@ test("chapter pages pick the route's verses", () => {
   assert.deepEqual(verseLabelForms(" १.२ "), ["१.२", "1.2"]);
 });
 
-test("detail values hash like the exporter, LIKE folds ASCII only", () => {
+test("detail values hash like the exporter", () => {
   assert.equal(valueKey(""), "cbf29ce484222325");
   assert.equal(valueKey("a"), "af63dc4c8601ec8c");
-  assert.ok(sqlLike("Kathmandu", "%MAN%"));
-  assert.ok(sqlLike("Kathmandu", "k_th%"));
-  assert.ok(!sqlLike("Ñepal", "ñ%"));
+});
+
+test("city search matches the reader's text literally, folding ASCII only, as the server does", () => {
+  const r = (id: number, name: string, population: number) => [id, name, name, 0, 0, "NP", population, "UTC", "3", null] as never;
+  const table = buildCityTable([r(1, "Kathmandu", 100), r(2, "Ñepal", 10)]);
+  assert.deepEqual(searchCityRows(table, "MAN", 5).map((c) => c.id), [1]);
+  assert.deepEqual(searchCityRows(table, "k_th", 5), [], "_ is not a wildcard");
+  assert.deepEqual(searchCityRows(table, "%", 5), [], "% is not a wildcard");
+  assert.deepEqual(searchCityRows(table, "ñ", 5), [], "non-ASCII case is not folded");
 });
 
 test("city search groups duplicates and ranks exact, prefix, then population", () => {
@@ -73,4 +104,70 @@ test("city search groups duplicates and ranks exact, prefix, then population", (
     searchCityRows(table, "pokhara", 10).map((c) => c.id),
     [2, 4, 3],
   );
+});
+
+test("a republished folder overrides the base version, nothing else does", () => {
+  assert.equal(staticFolder("documents/rigveda/3/c0.json"), "documents/rigveda");
+  assert.equal(staticFolder("documents/rigveda.json"), "documents");
+  assert.equal(staticFolder("veda/details/rishi/values.json"), "veda/details");
+  const m = { version: "1", dirs: { "documents/rigveda": "2", documents: "3", bad: "../x" } };
+  assert.match(staticFileUrl(m, "documents/rigveda/3.json"), /\/v2\/documents\/rigveda\/3\.json$/);
+  assert.match(staticFileUrl(m, "documents/rigveda.json"), /\/v3\/documents\/rigveda\.json$/);
+  assert.match(staticFileUrl(m, "documents/samaveda/1.json"), /\/v1\//);
+  assert.match(staticFileUrl(m, "bad/x/y.json"), /\/v1\//);
+  assert.match(staticFileUrl({ version: "1" }, "cities/popular.json"), /\/v1\/cities\/popular\.json$/);
+});
+
+test("a republished file beats its folder, which beats the base version", () => {
+  const m = {
+    version: "1",
+    dirs: { "documents/rigveda": "2" },
+    files: { "documents/index.json": "4", "documents/rigveda/3.json": "5", "documents/x.json": "../y" },
+  };
+  assert.match(staticFileUrl(m, "documents/index.json"), /\/v4\/documents\/index\.json$/);
+  assert.match(staticFileUrl(m, "documents/rigveda/3.json"), /\/v5\//);
+  assert.match(staticFileUrl(m, "documents/rigveda/4.json"), /\/v2\//);
+  assert.match(staticFileUrl(m, "documents/samaveda.json"), /\/v1\//);
+  // a bad file version falls through to the folder, then the base
+  assert.match(staticFileUrl(m, "documents/x.json"), /\/v1\//);
+  assert.match(staticFileUrl({ ...m, dirs: { documents: "3" } }, "documents/x.json"), /\/v3\//);
+});
+
+test("a manifest older than 10 minutes is read again, so newly published documents show up", async () => {
+  const urls: string[] = [];
+  let version = "v1";
+  mock.method(globalThis, "fetch", async (url: string) => {
+    urls.push(url);
+    return new Response(JSON.stringify(url.endsWith("manifest.json") ? { version } : []), { status: 200 });
+  });
+  let now = 1_000_000;
+  mock.method(Date, "now", () => now);
+  configureStaticData("https://static.test");
+  await staticResponseFor("/documents");
+  version = "v2";
+  now += 5 * 60_000;
+  await staticResponseFor("/documents");
+  now += 6 * 60_000;
+  await staticResponseFor("/documents");
+  mock.restoreAll();
+  configureStaticData(null);
+  assert.deepEqual(urls.filter((u) => u.includes("/documents/")), [
+    "https://static.test/vv1/documents/index.json",
+    "https://static.test/vv1/documents/index.json",
+    "https://static.test/vv2/documents/index.json",
+  ]);
+});
+
+test("a chapter index malformed below its top level is a miss, not a thrown error", async () => {
+  // Passes staticShapeOk (chunk > 0) but has no orders/labels lists.
+  mock.method(globalThis, "fetch", async (url: string) =>
+    new Response(JSON.stringify(url.endsWith("manifest.json") ? { version: "m1" } : { chunk: 50, orders: null }), { status: 200 }),
+  );
+  configureStaticData("https://static.test");
+  try {
+    assert.equal(await staticChapterPage("gita", 1, {}), null);
+  } finally {
+    mock.restoreAll();
+    configureStaticData(null);
+  }
 });

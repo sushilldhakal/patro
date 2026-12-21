@@ -3,6 +3,7 @@
 //! (`services/panchanga/presentation/registry.py`: canonical, toyanath, dayblock,
 //! the patro grid, and `apply_variant`).
 
+use common::pyjson::truthy_or_none as truthy;
 use panchanga::{daily::Location, payload::Fields};
 use serde_json::{Map, Value, json};
 use timescale::CivilDay;
@@ -114,17 +115,6 @@ pub fn day_state_with_holidays(civil: CivilDay, location: &Location) -> Result<F
     state.insert_tree("is_public_holiday", json!(any));
     state.remove("detail");
     Ok(state)
-}
-
-fn truthy(v: Option<&Value>) -> Option<&Value> {
-    v.filter(|v| match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
-    })
 }
 
 fn get<'a>(v: &'a Value, k: &str) -> &'a Value {

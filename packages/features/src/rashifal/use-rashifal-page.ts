@@ -7,7 +7,7 @@
  * key; the API client's `…ForDay` requests take exactly that.
  */
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryKey } from "@tanstack/react-query";
 import {
   RASHIFAL_PERIODS,
   fetchPersonalRashifalForDay,
@@ -28,7 +28,7 @@ import { useLocale } from "@vedic-patro/i18n/react";
 /** Readings are keyed by day + period (+ profile), so a stored one stays right for hours. */
 const RASHIFAL_STALE_TIME = 6 * 60 * 60_000;
 
-export type RashifalDay = { key: readonly unknown[]; query: URLSearchParams };
+export type RashifalDay = { key: QueryKey; query: URLSearchParams };
 
 /** A profile can only be read personally when it has a birth date and place. */
 function chartOf(profile: Profile | null) {

@@ -1,10 +1,28 @@
-# Vedic Patro API in Rust: a rewrite in progress, NOT production.
-# The Python FastAPI app in apps/api is the live server. Read README.md first.
+# Vedic Patro API in Rust: the production API server (live since 2026-11-25). Read README.md first.
 
 [workspace]
 resolver = "3"
 members = [".", "crates/*"]
-default-members = [".", "crates/*"]
+# Every crate but `ephemeris` (the Swiss Ephemeris, kept only as a comparison oracle):
+# a plain `cargo build` or `cargo test` does not compile its C. `-p ephemeris` still does.
+default-members = [
+    ".",
+    "crates/accounts",
+    "crates/api",
+    "crates/astronomy",
+    "crates/calendar",
+    "crates/common",
+    "crates/ephdata",
+    "crates/festivals",
+    "crates/geography",
+    "crates/jyotish",
+    "crates/og",
+    "crates/panchanga",
+    "crates/patro",
+    "crates/siddhanta-table",
+    "crates/timescale",
+    "crates/vastu",
+]
 
 [workspace.package]
 version = "0.1.0"
@@ -53,8 +71,8 @@ swiss-eph = "=0.2.1"
 tokio-postgres = "0.7"
 deadpool-postgres = "0.14"
 bcrypt = "0.17"
-jsonwebtoken = "9"
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+jsonwebtoken = { version = "10", features = ["rust_crypto"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "http2"] }
 lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls-tls", "hostname"] }
 getrandom = "0.3"
 base64 = "0.22"
@@ -96,6 +114,7 @@ todo = "warn"
 # The server binary (src/main.rs): wires config, logging and the api crate.
 [package]
 name = "vedic-patro"
+default-run = "vedic-patro"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -25,6 +25,12 @@ impl OwnDrik {
     pub fn sky(&self) -> &Sky {
         &self.sky
     }
+
+    /// The underlying sky, shared.
+    #[must_use]
+    pub const fn sky_arc(&self) -> &Arc<Sky> {
+        &self.sky
+    }
 }
 
 impl Ephemeris for OwnDrik {

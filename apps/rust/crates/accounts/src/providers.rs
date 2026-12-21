@@ -2,6 +2,7 @@
 //! published keys) and Facebook access tokens (the Graph API's `debug_token` and `me`),
 //! as `services/identity/{google,apple,facebook}_auth.py` check them.
 
+use common::pyjson::truthy;
 use std::{
     collections::HashMap,
     sync::Mutex,
@@ -73,7 +74,9 @@ impl Providers {
         {
             return Some(set.clone());
         }
-        let set: JwkSet = self.http.get(url).send().await.ok()?.json().await.ok()?;
+        let set: JwkSet = common::capped::json(self.http.get(url).send().await.ok()?, 1 << 20)
+            .await
+            .ok()?;
         self.keys
             .lock()
             .ok()?
@@ -107,6 +110,25 @@ impl Providers {
     }
 }
 
+/// Whether the provider marks the token's email verified: `true` or `"true"`; a missing claim is not.
+fn email_verified(claims: &serde_json::Map<String, Value>) -> bool {
+    match claims.get("email_verified") {
+        Some(Value::Bool(b)) => *b,
+        Some(Value::String(s)) => s == "true",
+        _ => false,
+    }
+}
+
+/// The token's email when Apple marks it verified (`email_verified` is a boolean or the string "true"). An unverified
+/// email must never pick which existing account an Apple ID signs in to.
+fn apple_verified_email(claims: &serde_json::Map<String, Value>) -> Option<String> {
+    let verified = email_verified(claims);
+    match claims.get("email") {
+        Some(Value::String(e)) if verified && !e.is_empty() => Some(e.clone()),
+        _ => None,
+    }
+}
+
 impl Accounts {
     /// `verify_google_id_token`: the verified email.
     ///
@@ -137,13 +159,14 @@ impl Accounts {
             Some(Value::String(e)) if !e.is_empty() => e.clone(),
             _ => return Err(provider("Google token did not include an email")),
         };
-        if claims.get("email_verified") == Some(&Value::Bool(false)) {
+        // Only a verified email may pick the account: a missing claim or "false" never links by email.
+        if !email_verified(&claims) {
             return Err(provider("Google account email is not verified"));
         }
         Ok(email)
     }
 
-    /// `verify_apple_identity_token`: the subject and the email claim.
+    /// `verify_apple_identity_token`: the subject, and the email claim only when Apple marks it verified.
     ///
     /// # Errors
     ///
@@ -168,11 +191,7 @@ impl Accounts {
             Some(Value::String(s)) if !s.is_empty() => s.clone(),
             _ => return Err(provider("Apple token did not include a user identifier")),
         };
-        let email = match claims.get("email") {
-            Some(Value::String(e)) => Some(e.clone()),
-            _ => None,
-        };
-        Ok((sub, email))
+        Ok((sub, apple_verified_email(&claims)))
     }
 
     async fn graph_get(&self, path: &str, params: &[(&str, &str)]) -> Result<Value, AccountError> {
@@ -185,7 +204,7 @@ impl Accounts {
             .await
             .map_err(|_| provider("Could not reach Facebook"))?;
         let status = resp.status();
-        let body: Option<Value> = resp.json().await.ok();
+        let body: Option<Value> = common::capped::json(resp, 1 << 20).await.ok();
         if !status.is_success() {
             let message = body
                 .as_ref()
@@ -198,12 +217,13 @@ impl Accounts {
         body.ok_or_else(|| provider("Could not reach Facebook"))
     }
 
-    /// `verify_facebook_access_token`: the shared email.
+    /// `verify_facebook_access_token`: the Facebook user id and the email shared with the app.
+    /// Facebook does not say whether that email was verified, so it never vouches for one.
     ///
     /// # Errors
     ///
     /// Not configured (503) or an untrusted token (401).
-    pub async fn verify_facebook(&self, token: &str) -> Result<String, AccountError> {
+    pub async fn verify_facebook(&self, token: &str) -> Result<(String, String), AccountError> {
         let Some((app_id, secret)) = self.config.facebook.clone() else {
             return Err(provider("Facebook sign-in is not configured"));
         };
@@ -232,8 +252,14 @@ impl Accounts {
                 &[("fields", "id,name,email"), ("access_token", token)],
             )
             .await?;
+        let id = match profile.get("id") {
+            Some(Value::String(s)) if !s.is_empty() => s.clone(),
+            _ => return Err(provider("Invalid or expired Facebook token")),
+        };
         match profile.get("email") {
-            Some(v) if truthy(v) => Ok(v.as_str().map_or_else(|| v.to_string(), str::to_owned)),
+            Some(v) if truthy(v) => {
+                Ok((id, v.as_str().map_or_else(|| v.to_string(), str::to_owned)))
+            }
             _ => Err(provider(
                 "Facebook account did not share an email. Grant email permission or use another sign-in method.",
             )),
@@ -241,14 +267,60 @@ impl Accounts {
     }
 }
 
-/// Python truthiness of a JSON value.
-fn truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
+#[cfg(test)]
+mod tests {
+    use super::{apple_verified_email, email_verified};
+    use crate::accounts::apple_account_email;
+    use serde_json::{Value, json};
+
+    fn claims(v: Value) -> serde_json::Map<String, Value> {
+        match v {
+            Value::Object(map) => map,
+            _ => serde_json::Map::new(),
+        }
+    }
+
+    #[test]
+    fn apple_email_counts_only_when_verified() {
+        let e = "a@b.com";
+        assert_eq!(
+            apple_verified_email(&claims(json!({"email": e, "email_verified": true}))).as_deref(),
+            Some(e)
+        );
+        assert_eq!(
+            apple_verified_email(&claims(json!({"email": e, "email_verified": "true"}))).as_deref(),
+            Some(e)
+        );
+        assert_eq!(
+            apple_verified_email(&claims(json!({"email": e, "email_verified": "false"}))),
+            None
+        );
+        assert_eq!(apple_verified_email(&claims(json!({"email": e}))), None);
+        assert_eq!(
+            apple_verified_email(&claims(json!({"email_verified": true}))),
+            None
+        );
+    }
+
+    #[test]
+    fn only_true_marks_an_email_verified() {
+        assert!(email_verified(&claims(json!({"email_verified": true}))));
+        assert!(email_verified(&claims(json!({"email_verified": "true"}))));
+        assert!(!email_verified(&claims(json!({"email_verified": "false"}))));
+        assert!(!email_verified(&claims(json!({"email_verified": false}))));
+        assert!(!email_verified(&claims(json!({}))));
+    }
+
+    #[test]
+    fn no_verified_claim_means_the_private_address() {
+        assert_eq!(apple_account_email(Some(" A@B.com "), "sub1"), "a@b.com");
+        assert_eq!(
+            apple_account_email(None, "sub1"),
+            "apple.sub1@users.vedicpatro.com"
+        );
+        assert_eq!(
+            apple_account_email(Some(""), "sub1"),
+            "apple.sub1@users.vedicpatro.com"
+        );
     }
 }

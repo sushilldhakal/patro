@@ -1,6 +1,6 @@
 import type { HoraPlanetKey } from "@vedic-patro/features/_learn-math/hora-data";
 import { HORA_TO_GRAHA } from "@/lib/graha-planet-icons";
-import { GrahaPlanetIcon } from "@/components/graha/GrahaPlanetIcon";
+import { GrahaPlanetIcon } from "@vedic-patro/ui/kit/panchanga";
 
 interface PlanetIconProps {
   planet: HoraPlanetKey;

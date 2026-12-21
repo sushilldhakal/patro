@@ -4,7 +4,7 @@ import { panchangaPageClasses as pg } from "@vedic-patro/design-tokens/classes/p
 import { chevronDownIcon } from "../icons";
 import type { PanchangaSidebarSectionView } from "../sidebar-types";
 
-export type { PanchangaSidebarItemView, PanchangaSidebarLinkArgs, PanchangaSidebarSectionView } from "../sidebar-types";
+export type { PanchangaSidebarSectionView } from "../sidebar-types";
 
 const s = pg.sidebar;
 

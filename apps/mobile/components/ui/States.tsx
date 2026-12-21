@@ -19,7 +19,7 @@ const FADE_IN = FadeIn.duration(DURATION.standard).easing(EASE_OUT);
 const LOADING_MIN_HEIGHT = 200;
 /** A section's loader: big enough to read as "loading" at a glance, larger again on a tablet. */
 export const INLINE_LOADER_SIZE = 88;
-export const INLINE_LOADER_SIZE_TABLET = 112;
+const INLINE_LOADER_SIZE_TABLET = 112;
 
 /**
  * The page-level "loading" block: the animated Vedic Patro mark, centred. It

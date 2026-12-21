@@ -88,8 +88,9 @@ export function getZonedTimeParts(
  *
  * Read off the formatter rather than a table: it is the only thing that knows
  * what the offset actually was on that date, DST and historic shifts included.
+ * It compares whole dates, not just clocks, so UTC+13/+14 come out right.
  */
-function zoneOffsetMs(date: Date, timeZone: string): number {
+export function zoneOffsetMsAt(date: Date, timeZone: string): number {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: validTimeZone(timeZone),
     era: "short",
@@ -142,8 +143,8 @@ export function zonedWallTimeToInstant(
   second = 0
 ): Date {
   const wallAsUtc = utcMsFromParts(year, month, day, hour, minute, second);
-  const first = wallAsUtc - zoneOffsetMs(new Date(wallAsUtc), timeZone);
-  return new Date(wallAsUtc - zoneOffsetMs(new Date(first), timeZone));
+  const first = wallAsUtc - zoneOffsetMsAt(new Date(wallAsUtc), timeZone);
+  return new Date(wallAsUtc - zoneOffsetMsAt(new Date(first), timeZone));
 }
 
 export function getZonedDateTimeParts(

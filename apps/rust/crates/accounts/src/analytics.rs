@@ -10,9 +10,9 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use common::retry::RetryAsync;
 use jiff::{SignedDuration, Timestamp, civil::Date, tz::TimeZone};
 use serde_json::{Value, json};
-use tokio::sync::OnceCell;
 
 use crate::{
     AccountError, Accounts,
@@ -32,17 +32,17 @@ pub const PINGS_PER_ADDRESS_PER_HOUR: i64 = 600;
 /// One counted ping per install per this many seconds.
 pub const PING_EVERY_S: u64 = 30;
 
-static REDIS: OnceCell<Option<redis::aio::ConnectionManager>> = OnceCell::const_new();
+static REDIS: RetryAsync<redis::aio::ConnectionManager> = RetryAsync::new();
 
 async fn redis() -> Option<redis::aio::ConnectionManager> {
     REDIS
-        .get_or_init(|| async {
+        .get_or_try(|| async {
             let url = std::env::var("PATRO_RS_REDIS_URL").ok()?;
             let client = redis::Client::open(url.trim()).ok()?;
             redis::aio::ConnectionManager::new(client).await.ok()
         })
         .await
-        .clone()
+        .cloned()
 }
 
 /// `within_limit`: a fixed-window counter; open (true) without Redis.
@@ -381,7 +381,8 @@ inst AS (SELECT installation_id AS id, platform, COALESCE(device_model, 'Unknown
 did AS (SELECT installation_id AS id, day, hour::int AS hour, screen, views, seconds FROM app_screen_usage \
   UNION ALL SELECT installation_id, to_char((created_at AT TIME ZONE 'UTC') + interval '345 minutes', 'YYYY-MM-DD'), \
   extract(hour FROM (created_at AT TIME ZONE 'UTC') + interval '345 minutes')::int, NULL, 0, 0 \
-  FROM app_installation_events WHERE event_type IN ('first_open', 'app_open')), \
+  FROM app_installation_events CROSS JOIN p WHERE event_type IN ('first_open', 'app_open') \
+  AND created_at >= p.from_day::date - interval '1 day' AND created_at < p.to_day::date + interval '2 days'), \
 every AS (SELECT did.id, did.day, did.hour, did.screen, did.views, did.seconds, i.platform, i.phone, i.system, \
   i.country, i.place, i.country || '|' || i.place AS location, i.version, i.signed_in, i.last_seen_at, \
   i.first_day, i.first_day BETWEEN p.from_day AND p.to_day AS is_new, p.today \
@@ -871,13 +872,7 @@ impl Accounts {
 /// Python's `round(x)` to the nearest integer, ties to even (applied to scaled values).
 #[must_use]
 pub fn py_round(x: f64) -> f64 {
-    let r = x.round();
-    let tie = ((x - x.trunc()).abs() - 0.5).abs() < f64::EPSILON;
-    if tie && (r / 2.0).fract().abs() > f64::EPSILON {
-        r - x.signum()
-    } else {
-        r
-    }
+    x.round_ties_even()
 }
 
 #[cfg(test)]

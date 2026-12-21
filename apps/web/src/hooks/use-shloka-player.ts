@@ -65,6 +65,17 @@ export interface ShlokaPlayerState {
  * starts audio — {@link toggleMeaning} is independent of play state, and
  * several verses' meanings may be open at once.
  */
+/** Missing recordings in a row that are skipped before the player stops instead. */
+const MAX_SKIPS = 3;
+
+/** The file is not there or not audio: the element's MEDIA_ERR_SRC_NOT_SUPPORTED, or play()'s NotSupportedError. */
+function isMissingSource(error: unknown): boolean {
+  // Chrome reports a fetch that failed offline as an unsupported source too.
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+  if (typeof MediaError !== "undefined" && error instanceof MediaError) return error.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED;
+  return error instanceof DOMException && error.name === "NotSupportedError";
+}
+
 export function useShlokaPlayer(
   shlokas: Shloka[],
   /** Return true when a missing verse clip was handled another way (Rigveda plays that sukta). */
@@ -119,6 +130,8 @@ export function useShlokaPlayer(
     onClipMissingRef.current = onClipMissing;
   });
 
+  /** Missing clips skipped in a row since something last played (a run of them stops the player). */
+  const skippedRef = useRef(0);
   const [engine] = useState(() => verseEngine({
     onActiveChange: () => {},
     onPlayingChange: () => {},
@@ -129,7 +142,10 @@ export function useShlokaPlayer(
   useEffect(() => {
     engine.setCallbacks({
       onActiveChange: setEngineActiveId,
-      onPlayingChange: setEnginePlaying,
+      onPlayingChange: (playing) => {
+        if (playing) skippedRef.current = 0;
+        setEnginePlaying(playing);
+      },
       onTime: (t, d) => {
         setCurrentTime(t);
         setDuration(d);
@@ -143,7 +159,14 @@ export function useShlokaPlayer(
         const next = n >= 0 ? shlokas[n] : undefined;
         return !next?.audio_url || missingIds.has(next.id);
       },
-      onError: (id) => {
+      onError: (id, error) => {
+        /* Only a file that is not there (the element cannot use the source) counts as missing.
+           Offline, a blocked autoplay or a load cut short by the next one just stops: treating
+           those as missing marked every verse of the chapter and dropped all their buttons. */
+        if (!isMissingSource(error)) return;
+        // The element's error event and play()'s rejection report the same miss once each.
+        if (missingIds.has(id) || skippedRef.current >= MAX_SKIPS) return;
+        skippedRef.current += 1;
         /* A recording that was never uploaded: mark it, drop its button, and go on to the
            next verse that has one rather than stopping dead on a silent play button.
            Rigveda hands the miss to the sukta file instead of skipping ahead. */

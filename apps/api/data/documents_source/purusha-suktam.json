@@ -1,0 +1,179 @@
+{
+  "slug": "purusha-suktam",
+  "order_index": 161,
+  "category": "stotram",
+  "subcategory": "vishnu",
+  "title_sa": "पुरुषसूक्तम्",
+  "title_ne": "पुरुषसूक्त",
+  "title_en": "Purusha Suktam",
+  "subtitle_ne": "ऋग्वेद, मण्डल १०",
+  "subtitle_en": "Rigveda, Mandala 10",
+  "description_ne": "‘सहस्रशीर्षा पुरुषः’ — विराट् पुरुषबाट सृष्टि भएको वर्णन गर्ने वैदिक सूक्त।",
+  "description_en": "‘sahasraśīrṣā puruṣaḥ’ — the Vedic hymn of creation from the cosmic Purusha.",
+  "source_ne": "ऋग्वेद",
+  "source_en": "Rigveda",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "आरम्भ",
+          "sanskrit": "ॐ तच्छं योरावृणीमहे । गातुं यज्ञाय ।\nगातुं यज्ञपतये ।\nदैवी स्वस्तिरस्तु नः । स्वस्तिर्मानुषेभ्यः ।\nऊर्ध्वं जिगातु भेषजम् ।\nशं नो अस्तु द्विपदे । शं चतुष्पदे",
+          "transliteration": "oṃ tacchaṃ yorāvṛṇīmahe gātuṃ yajñāya\ngātuṃ yajñapataye\ndaivī svastirastu naḥ svastirmānuṣebhyaḥ\nūrdhvaṃ jigātu bheṣajam\nśaṃ no astu dvipade śaṃ catuṣpade",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "1",
+          "sanskrit": "ॐ सहस्रशीर्षा पुरुषः सहस्राक्षः सहस्रपात् ।\nस भूमिं विश्वतो वृत्वाऽत्यतिष्ठद्दशाङ्गुलम् ॥",
+          "transliteration": "oṃ sahasraśīrṣā puruṣaḥ sahasrākṣaḥ sahasrapāt\nsa bhūmiṃ viśvato vṛtvā'tyatiṣṭhaddaśāṅgulam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "2",
+          "sanskrit": "पुरुष एवेदं सर्वं यद्भूतं यच्च भव्यम् ।\nउतामृतत्वस्येशानो यदन्नेनातिरोहति ॥",
+          "transliteration": "puruṣa evedaṃ sarvaṃ yadbhūtaṃ yacca bhavyam\nutāmṛtatvasyeśāno yadannenātirohati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "3",
+          "sanskrit": "एतावानस्य महिमाऽतो ज्यायांश्च पूरुषः ।\nपादोऽस्य विश्वा भूतानि त्रिपादस्यामृतं दिवि ॥",
+          "transliteration": "etāvānasya mahimā'to jyāyāṃśca pūruṣaḥ\npādo'sya viśvā bhūtāni tripādasyāmṛtaṃ divi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "4",
+          "sanskrit": "त्रिपादूर्ध्व उदैत्पुरुषः पादोऽस्येहाभवत्पुनः ।\nततो विष्वड्व्यक्रामत्साशनानशने अभि ॥",
+          "transliteration": "tripādūrdhva udaitpuruṣaḥ pādo'syehābhavatpunaḥ\ntato viṣvaḍvyakrāmatsāśanānaśane abhi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "5",
+          "sanskrit": "तस्माद्विराळजायत विराजो अधिपूरुषः ।\nस जातो अत्यरिच्यत पश्चाद्भूमिमथो पुरः ॥",
+          "transliteration": "tasmādvirāḻajāyata virājo adhipūruṣaḥ\nsa jāto atyaricyata paścādbhūmimatho puraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "6",
+          "sanskrit": "यत्पुरुषेण हविषा देवा यज्ञमतन्वत ।\nवसन्तो अस्यासीदाज्यं ग्रीष्म इध्मः शरद्धवि: ॥",
+          "transliteration": "yatpuruṣeṇa haviṣā devā yajñamatanvata\nvasanto asyāsīdājyaṃ grīṣma idhmaḥ śaraddhavi:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "7",
+          "sanskrit": "तं यज्ञं बर्हिषि प्रौक्षन्पुरुषं जातमग्रतः ।\nतेन देवा अयजन्त साध्या ऋषयश्च ये ॥",
+          "transliteration": "taṃ yajñaṃ barhiṣi praukṣanpuruṣaṃ jātamagrataḥ\ntena devā ayajanta sādhyā ṛṣayaśca ye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "8",
+          "sanskrit": "तस्माद्यज्ञात्सर्वहुतः संभृतं पृषदाज्यम् ।\nपशून्तांश्चक्रे वायव्यानारण्यान् ग्राम्याश्च ये ॥",
+          "transliteration": "tasmādyajñātsarvahutaḥ saṃbhṛtaṃ pṛṣadājyam\npaśūntāṃścakre vāyavyānāraṇyān grāmyāśca ye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "9",
+          "sanskrit": "तस्माद्यज्ञात्सर्वहुत ऋचः सामानि जज्ञिरे ।\nछन्दांसि जज्ञिरे तस्माद्यजुस्तस्मादजायत ॥",
+          "transliteration": "tasmādyajñātsarvahuta ṛcaḥ sāmāni jajñire\nchandāṃsi jajñire tasmādyajustasmādajāyata",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "10",
+          "sanskrit": "तस्मादश्वा अजायन्त ये के चोभयादतः ।\nगावो ह जज्ञिरे तस्मात्तस्माज्जाता अजावयः ॥",
+          "transliteration": "tasmādaśvā ajāyanta ye ke cobhayādataḥ\ngāvo ha jajñire tasmāttasmājjātā ajāvayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "11",
+          "sanskrit": "यत्पुरुषं व्यदधु: कतिधा व्यकल्पयन् ।\nमुखं किमस्य कौ बाहू का ऊरु पादा उच्येते ॥",
+          "transliteration": "yatpuruṣaṃ vyadadhu: katidhā vyakalpayan\nmukhaṃ kimasya kau bāhū kā ūru pādā ucyete",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "12",
+          "sanskrit": "ब्राह्मणोऽस्य मुखमासीद् बाहू राजन्यः कृतः ।\nऊरू तदस्य यद्वैश्यः पद्भ्यां शूद्रो अजायत ॥",
+          "transliteration": "brāhmaṇo'sya mukhamāsīd bāhū rājanyaḥ kṛtaḥ\nūrū tadasya yadvaiśyaḥ padbhyāṃ śūdro ajāyata",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 14,
+          "verse_label": "13",
+          "sanskrit": "चन्द्रमा मनसो जातश्चक्षो: सूर्यो अजायत ।\nमुखादिन्द्रश्चाग्निश्च प्राणाद्वायुरजायत ॥",
+          "transliteration": "candramā manaso jātaścakṣo: sūryo ajāyata\nmukhādindraścāgniśca prāṇādvāyurajāyata",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 15,
+          "verse_label": "14",
+          "sanskrit": "नाभ्या आसीदन्तरिक्षं शीर्ष्णो द्यौ: समवर्तत ।\nपद्भ्यां भूमिर्दिशः श्रोत्रात्तथा लोकाँअकल्पयन् ॥",
+          "transliteration": "nābhyā āsīdantarikṣaṃ śīrṣṇo dyau: samavartata\npadbhyāṃ bhūmirdiśaḥ śrotrāttathā lokā~akalpayan",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 16,
+          "verse_label": "15",
+          "sanskrit": "सप्तास्यासन्परिधयस्त्रि: सप्त समिधः कृता: ।\nदेवा यद्यज्ञं तन्वाना अबध्नन्पुरुषं पशुम् ॥",
+          "transliteration": "saptāsyāsanparidhayastri: sapta samidhaḥ kṛtā:\ndevā yadyajñaṃ tanvānā abadhnanpuruṣaṃ paśum",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 17,
+          "verse_label": "16",
+          "sanskrit": "यज्ञेन यज्ञमयजन्त देवास्तानि धर्माणि प्रथमान्यासन् ।\nते ह नाकं महिमानः सचन्त यत्र पूर्वे साध्या: सन्ति देवा: ॥",
+          "transliteration": "yajñena yajñamayajanta devāstāni dharmāṇi prathamānyāsan\nte ha nākaṃ mahimānaḥ sacanta yatra pūrve sādhyā: santi devā:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

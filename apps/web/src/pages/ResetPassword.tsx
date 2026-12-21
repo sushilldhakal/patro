@@ -6,6 +6,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useRouteLoading } from "@/lib/route-loading";
+import { clearLinkToken } from "@/lib/email-link-token";
 import { useSearchToken } from "@/lib/use-search-token";
 
 /** Set a new password — the website's drawing of `useResetPasswordPage` (@vedic-patro/features). */
@@ -13,7 +14,10 @@ export function ResetPassword() {
   useRouteLoading(false);
   const navigate = useNavigate();
   const token = useSearchToken();
-  const page = useResetPasswordPage(token, () => void navigate({ to: "/" }));
+  const page = useResetPasswordPage(token, () => {
+    clearLinkToken();
+    void navigate({ to: "/" });
+  });
 
   if (page.done) {
     return (

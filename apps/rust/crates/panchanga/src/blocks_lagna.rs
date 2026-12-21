@@ -10,13 +10,8 @@ use crate::{
     angas::{nakshatra_number, tithi_number},
     daily::{RASHI_NAMES, RASHI_NAMES_NE, from_sunrise, idx},
     payload::to_value,
-    pyfloat::{py_int, py_mod, py_round, py_round_int},
+    pyfloat::{py_int, py_mod, py_round, py_round_int, stable_round},
 };
-
-/// `stable_round(value, 6)`: round to 9 places, then to 6.
-fn stable_round(value: f64) -> f64 {
-    py_round(py_round(value, 9), 6)
-}
 
 #[expect(
     clippy::cast_precision_loss,
@@ -179,7 +174,8 @@ fn spashta_grahas(system: System, jd: f64) -> Vec<Graha> {
     let ketu = Graha {
         key: "ketu",
         longitude: stable_round(py_mod(rahu.longitude + 180.0, 360.0)),
-        speed: stable_round(-rahu.speed),
+        // d/dt (Rahu + 180°) is Rahu's own speed: Ketu moves with Rahu, not against it.
+        speed: stable_round(rahu.speed),
         raw_longitude: py_mod(rahu.raw_longitude + 180.0, 360.0),
         latitude: -rahu.latitude,
     };

@@ -4,10 +4,9 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-na
 import { homeClasses as cls } from "@vedic-patro/design-tokens/classes/home-classes";
 import { useTodayHighlight } from "@vedic-patro/features/home";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { Box, Icon, Text } from "@vedic-patro/ui";
+import { Box, Text } from "@vedic-patro/ui";
 import { EASE_OUT, SHIFT, useReducedMotionPref } from "@vedic-patro/ui/motion";
 import type { TodayHighlightCardProps } from "../contract";
-import { shellIcons } from "../icon-nodes";
 import { FactIcon } from "../../weather/native/WeatherGlyph";
 
 const FESTIVAL_ENTER_MS = 240;

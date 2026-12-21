@@ -2,24 +2,12 @@ import { Pressable, ScrollView, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@/components/icons/Ionicons";
-import { DayTimeline, EphemerisModeBanner } from "@vedic-patro/ui/kit/panchanga";
-import { GrahaStatusBadges } from "@/components/graha/GrahaStatusBadges";
+import { DayTimeline, EphemerisModeBanner, GrahaStatusBadges, DinVisheshSection, MuhurtaTimingsSection, NivasShoolSection, PanchangCoreSection, BalamSection, PanchakaLagnaSection, RashiSection, RituSection, SunMoonSamvatSection } from "@vedic-patro/ui/kit/panchanga";
 import { PanchangaWheel } from "@/components/panchanga/PanchangaWheel";
 import { PanchangaAsidePanels } from "@/components/panchanga/PanchangaAsidePanels";
 import { useDayCycleTabs } from "@/components/panchanga/use-day-cycle-tabs";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
 import { useAppPanchangaPage } from "@/components/panchanga/use-app-panchanga-page";
-import {
-  DinVisheshSection,
-  MuhurtaTimingsSection,
-  NivasShoolSection,
-  PanchangCoreSection,
-  BalamSection,
-  PanchakaLagnaSection,
-  RashiSection,
-  RituSection,
-  SunMoonSamvatSection,
-} from "@vedic-patro/ui/kit/panchanga";
 import { useThemeColors } from "@/lib/theme-context";
 import { floatingNavBottomPadding, PAGE_HORIZONTAL_PADDING, PANCHANGA_SIDEBAR_SPLIT, PANCHANGA_SIDEBAR_WIDTH } from "@/lib/mobile-nav";
 import { useBreakpoint } from "@/lib/responsive";
@@ -30,7 +18,7 @@ import { panchangaPageClasses } from "@vedic-patro/design-tokens/classes/panchan
 export default function PanchangaScreen() {
   const colors = useThemeColors();
   const router = useRouter();
-  const { width, isTablet, isCompact } = useBreakpoint();
+  const { width, isTablet } = useBreakpoint();
   const splitSidebar = width >= PANCHANGA_SIDEBAR_SPLIT;
   const { page, location, setLocation, date, setDate, clock, adDateStr, commitCalendar } = useAppPanchangaPage();
   const { wheelData, data, angaData, bs, showWheelSkeleton, dayCycleMode, setDayCycleMode } = page;
@@ -170,3 +158,5 @@ export default function PanchangaScreen() {
     </ScrollView>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

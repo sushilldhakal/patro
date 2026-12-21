@@ -68,9 +68,27 @@ pub struct AccessClaims {
     pub iat: i64,
     /// Expires at (Unix seconds).
     pub exp: i64,
+    /// The sign-in this token belongs to (its refresh-token family): signing out ends it.
+    pub sid: String,
+    /// When the credential behind it was last presented (Unix seconds); carried across refreshes.
+    pub auth_time: i64,
 }
 
-/// An HS256 access token for `user_id` / `email`, valid `ttl_minutes`.
+/// What a valid access token says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccessToken {
+    /// The user id.
+    pub sub: String,
+    /// Issued at, when present.
+    pub iat: Option<i64>,
+    /// The sign-in it belongs to; tokens issued before sessions had ids carry none.
+    pub sid: Option<String>,
+    /// When the credential was presented; none on older tokens.
+    pub auth_time: Option<i64>,
+}
+
+/// An HS256 access token for `user_id` / `email`, valid `ttl_minutes`, for the sign-in `sid`
+/// whose credential was presented at `auth_time`.
 ///
 /// # Panics
 ///
@@ -82,6 +100,8 @@ pub fn create_access_token(
     email: &str,
     now: i64,
     ttl_minutes: i64,
+    sid: &str,
+    auth_time: i64,
 ) -> String {
     let claims = AccessClaims {
         sub: user_id.to_owned(),
@@ -89,6 +109,8 @@ pub fn create_access_token(
         kind: "access".to_owned(),
         iat: now,
         exp: now + ttl_minutes * 60,
+        sid: sid.to_owned(),
+        auth_time,
     };
     jsonwebtoken::encode(
         &Header::new(Algorithm::HS256),
@@ -103,6 +125,12 @@ pub fn create_access_token(
 /// `exp <= now`), `iat` not in the future, `type == "access"` and a `sub`.
 #[must_use]
 pub fn access_subject(secret: &str, token: &str, now: i64) -> Option<String> {
+    access_claims(secret, token, now).map(|t| t.sub)
+}
+
+/// [`access_subject`] with the token's `iat`, `sid` and `auth_time`.
+#[must_use]
+pub fn access_claims(secret: &str, token: &str, now: i64) -> Option<AccessToken> {
     let mut validation = Validation::new(Algorithm::HS256);
     validation.leeway = 0;
     validation.validate_exp = false;
@@ -128,10 +156,19 @@ pub fn access_subject(secret: &str, token: &str, now: i64) -> Option<String> {
     if claims.get("type").and_then(serde_json::Value::as_str) != Some("access") {
         return None;
     }
-    match claims.get("sub")? {
-        serde_json::Value::String(s) => Some(s.clone()),
-        other => Some(other.to_string()),
-    }
+    let sub = match claims.get("sub")? {
+        serde_json::Value::String(s) => s.clone(),
+        other => other.to_string(),
+    };
+    Some(AccessToken {
+        sub,
+        iat: claims.get("iat").and_then(serde_json::Value::as_i64),
+        sid: claims
+            .get("sid")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_owned),
+        auth_time: claims.get("auth_time").and_then(serde_json::Value::as_i64),
+    })
 }
 
 #[cfg(test)]
@@ -140,8 +177,19 @@ mod tests {
 
     #[test]
     fn tokens_round_trip() {
-        let token = create_access_token("s3cret", "u1", "a@b.com", 2_000_000_000, 30);
+        let token = create_access_token(
+            "s3cret",
+            "u1",
+            "a@b.com",
+            2_000_000_000,
+            30,
+            "f1",
+            1_999_000_000,
+        );
         let now = 2_000_000_100;
+        let claims = access_claims("s3cret", &token, now).expect("valid");
+        assert_eq!(claims.sid.as_deref(), Some("f1"));
+        assert_eq!(claims.auth_time, Some(1_999_000_000));
         assert_eq!(access_subject("s3cret", &token, now).as_deref(), Some("u1"));
         assert_eq!(access_subject("other", &token, now), None);
         assert_eq!(access_subject("s3cret", &token, 2_000_001_800), None);

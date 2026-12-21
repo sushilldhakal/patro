@@ -11,7 +11,10 @@
 //! Python's limits are per worker process; the Rust server is one process, so set
 //! `LOAD_SHED_MAX_SHARED` / `LOAD_SHED_MAX_PERSONAL` to the whole server's budget.
 
-use std::{sync::OnceLock, time::Duration};
+use std::{
+    sync::{Arc, Mutex, OnceLock},
+    time::Duration,
+};
 
 use axum::{
     body::Body,
@@ -20,7 +23,7 @@ use axum::{
     middleware::Next,
     response::{IntoResponse, Response},
 };
-use tokio::sync::Semaphore;
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
 /// `PERSONAL_MARKERS`.
 const PERSONAL_MARKERS: [&str; 10] = [
@@ -65,6 +68,14 @@ impl Lane {
 
 /// `lane_for`: the lane a path computes in, or `None` when it is never shed.
 pub(crate) fn lane_for(path: &str) -> Option<Lane> {
+    // Account routes are never shed, except the one that computes a day of panchanga per profile.
+    if path.starts_with("/profiles/") && path.ends_with("/daily-guidance") {
+        return Some(Lane::Personal);
+    }
+    // The share page computes the day's panchanga for its preview, like any /v1 day route.
+    if path == "/share/panchanga" {
+        return Some(Lane::Shared);
+    }
     if NEVER_SHED.iter().any(|m| path.contains(m)) {
         return None;
     }
@@ -92,17 +103,43 @@ fn env_or<T: std::str::FromStr>(name: &str, default: T) -> T {
 struct Limits {
     enabled: bool,
     queue: Duration,
-    shared: Semaphore,
-    personal: Semaphore,
+    shared: Arc<Semaphore>,
+    personal: Arc<Semaphore>,
+}
+
+/// The lane slot a request holds, carried in its extensions so the CPU-pool layer can move it into
+/// the blocking task: the slot is then freed when the work ends, not when the client goes away.
+#[derive(Clone)]
+pub(crate) struct LanePermit(Arc<Mutex<Option<OwnedSemaphorePermit>>>);
+
+impl LanePermit {
+    /// Takes the slot out (once); dropping what is returned frees it.
+    pub(crate) fn take(&self) -> Option<OwnedSemaphorePermit> {
+        self.0.lock().ok().and_then(|mut p| p.take())
+    }
+
+    #[cfg(test)]
+    pub(crate) fn for_test(permit: OwnedSemaphorePermit) -> Self {
+        Self(Arc::new(Mutex::new(Some(permit))))
+    }
 }
 
 fn limits() -> &'static Limits {
     static LIMITS: OnceLock<Limits> = OnceLock::new();
     LIMITS.get_or_init(|| Limits {
-        enabled: std::env::var("LOAD_SHED").map_or(true, |v| v.trim() != "0"),
+        enabled: std::env::var("LOAD_SHED").map_or(true, |v| {
+            !matches!(
+                v.trim().to_lowercase().as_str(),
+                "0" | "false" | "no" | "off"
+            )
+        }),
         queue: Duration::from_secs_f64(env_or("LOAD_SHED_QUEUE_S", 4.0_f64).max(0.0)),
-        shared: Semaphore::new(env_or("LOAD_SHED_MAX_SHARED", 24_usize).max(1)),
-        personal: Semaphore::new(env_or("LOAD_SHED_MAX_PERSONAL", 6_usize).max(1)),
+        shared: Arc::new(Semaphore::new(
+            env_or("LOAD_SHED_MAX_SHARED", 24_usize).max(1),
+        )),
+        personal: Arc::new(Semaphore::new(
+            env_or("LOAD_SHED_MAX_PERSONAL", 6_usize).max(1),
+        )),
     })
 }
 
@@ -125,7 +162,7 @@ fn busy(lane: Lane) -> Response {
 }
 
 /// The load-shedding layer.
-pub(crate) async fn load_shed(request: Request, next: Next) -> Response {
+pub(crate) async fn load_shed(mut request: Request, next: Next) -> Response {
     let limits = limits();
     let lane = if limits.enabled {
         lane_for(request.uri().path())
@@ -139,7 +176,9 @@ pub(crate) async fn load_shed(request: Request, next: Next) -> Response {
         Lane::Shared => &limits.shared,
         Lane::Personal => &limits.personal,
     };
-    let Ok(Ok(_permit)) = tokio::time::timeout(limits.queue, semaphore.acquire()).await else {
+    let Ok(Ok(permit)) =
+        tokio::time::timeout(limits.queue, Arc::clone(semaphore).acquire_owned()).await
+    else {
         tracing::warn!(
             lane = lane.name(),
             path = request.uri().path(),
@@ -147,6 +186,10 @@ pub(crate) async fn load_shed(request: Request, next: Next) -> Response {
         );
         return busy(lane);
     };
+    // The CPU-pool layer takes it into the blocking task; if nothing does, it drops with the request.
+    request
+        .extensions_mut()
+        .insert(LanePermit(Arc::new(Mutex::new(Some(permit)))));
     next.run(request).await
 }
 
@@ -165,6 +208,12 @@ mod tests {
             Some(Lane::Personal)
         );
         assert_eq!(lane_for("/share/og-image"), Some(Lane::Shared));
-        assert_eq!(lane_for("/share/panchanga"), None);
+        assert_eq!(lane_for("/share/panchanga"), Some(Lane::Shared));
+        assert_eq!(
+            lane_for("/profiles/7f3a/daily-guidance"),
+            Some(Lane::Personal)
+        );
+        assert_eq!(lane_for("/profiles/7f3a"), None);
+        assert_eq!(lane_for("/profiles/sky-favourites"), None);
     }
 }

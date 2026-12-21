@@ -54,9 +54,35 @@ So the Nepali welcome track is:
 public/learn/audio/ne/calendar/welcome.mp3
 ```
 
-`day` — the faithful port of the Minute Labs lab on its own, ending at its
-`/playground`. Same first six filenames, under `day/` instead of `calendar/`.
-This is what `/learn/earth-rotation-day` and `/learn/what-is-a-day` both run.
+`day` — the faithful port of the Minute Labs lab on its own. Same first six
+filenames, under `day/` instead of `calendar/`. This is what
+`/learn/earth-rotation-day` and `/learn/what-is-a-day` both run. There is no
+playground chapter on the page.
+
+`solar` — `/learn/solar-system`. Placeholder beats; drop a recording and the
+player locks to it. Files live under `solar/`:
+
+| # | file | chapter |
+|---|------|---------|
+| 1 | `one-lap.mp3` | One Lap, One Year |
+| 2 | `two-months.mp3` | The Moon's Two Months |
+| 3 | `phases.mp3` | Phases of the Moon |
+| 4 | `two-views.mp3` | Two Standpoints |
+
+`sphere` — `/learn/celestial-sphere`. Files under `sphere/`: `two-circles`,
+`a-direction`.
+
+`rotation` — `/learn/sky-rotation`. Files under `rotation/`: `earth-turns`,
+`the-belt`.
+
+`seasons` — `/learn/why-seasons`. Files under `seasons/`: `not-distance`,
+`sun-north-south`.
+
+`sankranti` — `/learn/sankranti`. Files under `sankranti/`: `one-crossing`,
+`mesha`, `every-month`.
+
+`lunar` — `/learn/lunar-month`. Files under `lunar/`: `star-circuit`,
+`back-to-sun`.
 
 ## Names from the original lab
 

@@ -6,7 +6,12 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import type { PressableProps } from "../contract";
 import { CSS_EASE_OUT, DURATION, PRESS_SCALE, useReducedMotionPref } from "./motion";
 
-const ScalePressable = cssInterop(Animated.createAnimatedComponent(RNPressable), { className: "style" });
+/*
+ * Plain (not Animated) on purpose: on an Animated component NativeWind's className half of the
+ * style gets dropped on some re-renders, and the picker's day buttons collapsed to nothing.
+ * So the press scale is a plain transform, without an eased transition.
+ */
+const ScalePressable = cssInterop(RNPressable, { className: "style" });
 const FadeView = cssInterop(Animated.View, { className: "style" });
 
 /**
@@ -65,12 +70,7 @@ export function Pressable({
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
       className={cn("active:opacity-70", disabled && "opacity-50", className, nativeClassName)}
-      style={{
-        transform: [{ scale: scale ? PRESS_SCALE : 1 }],
-        transitionProperty: "transform",
-        transitionDuration: reduced || suppressPressScale ? 0 : DURATION.fast,
-        transitionTimingFunction: CSS_EASE_OUT,
-      }}
+      style={{ transform: [{ scale: scale ? PRESS_SCALE : 1 }] }}
     >
       <FadeView
         pointerEvents="none"

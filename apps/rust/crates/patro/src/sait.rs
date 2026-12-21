@@ -62,7 +62,7 @@ use std::{
 
 use astronomy::{
     System,
-    engine::{Observer, moon_longitude, rise_set_on_day, sun_longitude},
+    engine::{Observer, day_rise_set, moon_longitude, sun_longitude},
     surya_siddhanta::{Body, Crossing, Direction, EclipseKind, next_eclipse},
 };
 use calendar::{BsDate, bs_to_civil, month_length, month_start};
@@ -839,12 +839,6 @@ fn lunar_masa_name_ne(name: &str) -> &str {
         .unwrap_or(name)
 }
 
-/// `stable_round(value, 6)` as in `engine.astronomy.position`.
-fn stable_round(value: f64) -> f64 {
-    let to_9 = (value * 1e9).round() / 1e9;
-    (to_9 * 1e6).round() / 1e6
-}
-
 fn angular_separation(lon_a: f64, lon_b: f64) -> f64 {
     let diff = ((lon_a - lon_b) % 360.0 + 360.0) % 360.0;
     diff.min(360.0 - diff)
@@ -882,7 +876,7 @@ fn day_times(
         longitude: location.lon,
         zone: location.zone.clone(),
     };
-    let sunrise = match rise_set_on_day(Body::Sun, day, &observer, Crossing::Rise) {
+    let sunrise = match day_rise_set(day, &observer, Crossing::Rise) {
         Some(timescale::Moment::Utc(i)) => i,
         _ => {
             return Err(SaitError::NotImplemented(
@@ -890,7 +884,7 @@ fn day_times(
             ));
         }
     };
-    let sunset = match rise_set_on_day(Body::Sun, day, &observer, Crossing::Set) {
+    let sunset = match day_rise_set(day, &observer, Crossing::Set) {
         Some(timescale::Moment::Utc(i)) => i,
         _ => {
             return Err(SaitError::NotImplemented(
@@ -899,7 +893,7 @@ fn day_times(
         }
     };
     let next_day = day.add_days(1);
-    let next_sunrise = match rise_set_on_day(Body::Sun, next_day, &observer, Crossing::Rise) {
+    let next_sunrise = match day_rise_set(next_day, &observer, Crossing::Rise) {
         Some(timescale::Moment::Utc(i)) => i,
         _ => {
             return Err(SaitError::NotImplemented(
@@ -917,19 +911,19 @@ fn build_day_panchanga(day: CivilDay, location: &Location) -> Result<DayPanchang
     let tithi_info = tithi(system, sunrise_jd);
     let nak = nakshatra(system, sunrise_jd);
     let vaara_num = vara(sunrise_jd, &location.zone).number + 1;
-    let sun_lon = stable_round({
+    let sun_lon = panchanga::pyfloat::stable_round({
         let (lon, _) = system.true_longitude_and_speed(Body::Sun, sunrise_jd);
         ((lon % 360.0) + 360.0) % 360.0
     });
-    let jupiter = stable_round({
+    let jupiter = panchanga::pyfloat::stable_round({
         let (lon, _) = system.true_longitude_and_speed(Body::Jupiter, sunrise_jd);
         ((lon % 360.0) + 360.0) % 360.0
     });
-    let venus = stable_round({
+    let venus = panchanga::pyfloat::stable_round({
         let (lon, _) = system.true_longitude_and_speed(Body::Venus, sunrise_jd);
         ((lon % 360.0) + 360.0) % 360.0
     });
-    let mercury = stable_round({
+    let mercury = panchanga::pyfloat::stable_round({
         let (lon, _) = system.true_longitude_and_speed(Body::Mercury, sunrise_jd);
         ((lon % 360.0) + 360.0) % 360.0
     });
@@ -1179,6 +1173,17 @@ fn month_is_ce(bs_year: i32, bs_month: u32) -> Result<bool, SaitError> {
     Ok(start.is_datetime_range())
 }
 
+/// Why a month outside the sait range has no days: before the Gregorian reform (`pre_ce`, the
+/// name the clients already read) or after AD 9999 (`out_of_range`).
+fn unavailable_reason(bs_year: i32, bs_month: u32) -> Result<&'static str, SaitError> {
+    let start = month_start(bs_year, bs_month).map_err(|e| SaitError::BadRequest(e.to_string()))?;
+    Ok(if start.year > 9999 {
+        "out_of_range"
+    } else {
+        "pre_ce"
+    })
+}
+
 fn month_days(bs_year: i32, bs_month: u32) -> Result<Vec<(u32, CivilDay)>, SaitError> {
     let length =
         month_length(bs_year, bs_month).map_err(|e| SaitError::BadRequest(e.to_string()))?;
@@ -1361,7 +1366,7 @@ fn udaya_number_paksha(
         longitude: location.lon,
         zone: location.zone.clone(),
     };
-    let sunrise = match rise_set_on_day(Body::Sun, day, &observer, Crossing::Rise) {
+    let sunrise = match day_rise_set(day, &observer, Crossing::Rise) {
         Some(timescale::Moment::Utc(i)) => i,
         _ => {
             return Err(SaitError::NotImplemented(
@@ -2262,7 +2267,7 @@ pub fn get_sait_month_all(
             "bs_month": bs_month,
             "month_name_ne": BS_MONTHS_NE[usize::try_from(bs_month - 1).unwrap_or(0)],
             "categories": Value::Object(empty),
-            "unavailable_reason": "pre_ce",
+            "unavailable_reason": unavailable_reason(bs_year, bs_month)?,
         }));
     }
     let mut by_category = Map::new();

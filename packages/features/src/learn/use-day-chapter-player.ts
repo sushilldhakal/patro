@@ -9,11 +9,22 @@ import { useMemo, useState } from "react";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { formatChapterClock } from "@vedic-patro/domain/learn/chapter-player";
 import { chapterParts } from "@vedic-patro/domain/learn/chapter-tracks";
+import { CHAPTER_CAPTIONS } from "@vedic-patro/domain/learn/chapter-captions";
 import type { DayChapterPlayer } from "./use-chapter-track";
+
+/** A tour's own words (titles, parts) live beside its captions; anything else is an i18n key. */
+function useTourText() {
+  const { t, lang } = useLocale();
+  return (key: string) => {
+    const own = CHAPTER_CAPTIONS[key];
+    return own ? (lang === "en" ? own.en : own.ne) : t(key);
+  };
+}
 
 /** The opening card over the scene, before the first chapter plays. */
 export function useDayChapterWelcome(player: DayChapterPlayer) {
   const { t } = useLocale();
+  const say = useTourText();
   const lastIndex = player.chapters.length - 1;
   /* The original's second way in: "or … go to playground" — only when this
      track actually ends on a free chapter to jump to. */
@@ -21,8 +32,8 @@ export function useDayChapterWelcome(player: DayChapterPlayer) {
   return {
     visible: player.showWelcome,
     eyebrow: t("learn.chapters.eyebrow"),
-    title: t(player.track.titleKey),
-    subtitle: t(player.track.subtitleKey),
+    title: say(player.track.titleKey),
+    subtitle: say(player.track.subtitleKey),
     begin: t("learn.chapters.begin"),
     play: player.play,
     playground: hasPlayground
@@ -36,6 +47,7 @@ export type ChapterVolumeLevel = "mute" | "low" | "high";
 /** Scrubber, chapter title, contents list, transport and volume for the tour bar. */
 export function useDayChapterBar(player: DayChapterPlayer) {
   const { t, digits } = useLocale();
+  const say = useTourText();
   const [tocOpen, setTocOpen] = useState(false);
   const [volumeOpen, setVolumeOpen] = useState(false);
 
@@ -47,12 +59,12 @@ export function useDayChapterBar(player: DayChapterPlayer) {
 
   const contents = parts.map((part, pi) => ({
     key: part.partKey ?? `p-${pi}`,
-    label: part.partKey ? t(part.partKey) : null,
+    label: part.partKey ? say(part.partKey) : null,
     items: part.items.map(({ chapter, index }) => ({
       id: chapter.id,
       index,
       number: digits(index + 1),
-      title: t(chapter.titleKey),
+      title: say(chapter.titleKey),
       active: index === player.index,
       select: () => {
         player.goTo(index);
@@ -75,7 +87,7 @@ export function useDayChapterBar(player: DayChapterPlayer) {
       seek: player.seek,
     },
     /** "Chapter 3: …" — the button that opens the contents. */
-    heading: `${t("learn.chapters.chapter")} ${digits(player.index + 1)}: ${t(player.chapter.titleKey)}`,
+    heading: `${t("learn.chapters.chapter")} ${digits(player.index + 1)}: ${say(player.chapter.titleKey)}`,
     toc: {
       open: tocOpen,
       setOpen: setTocOpen,

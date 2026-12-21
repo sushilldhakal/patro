@@ -2,9 +2,14 @@
 // `engine/jyotish/panchak_calendar.py`), and the year routes' shared front half (`handlers::graha`).
 import { bsDateOf, bsMonth, civilFromJdn, civilJdn, FIRST_DEVICE_JDN } from "../../astronomy/lunar-month";
 import type { Sky } from "../../astronomy/sky";
-import { nepaliDigits, sunMoon, type Json } from "./blocks";
+import { nepaliDigits, sunMoon } from "./blocks";
+import type { PanchakMomentResponse, PanchakPeriodResponse, ResponseLocation } from "../../api-types";
+
+/** A Panchak moment as the engine prints it: no BS date outside the BS tables. */
+type PanchakMoment = Omit<PanchakMomentResponse, "bs_year" | "bs_month" | "bs_day"> & { bs_year: number | null; bs_month: number | null; bs_day: number | null };
+type PanchakPeriod = Omit<PanchakPeriodResponse, "start" | "end"> & { start: PanchakMoment; end: PanchakMoment };
 import { locationBlock, type DayInput } from "./day";
-import { eraLanguage, renderForEra } from "./era-render";
+import { eraLanguage, renderForEra, type EraRendered } from "./era-render";
 import { wallIn } from "./instant";
 import { pyInt, pyMod } from "./py";
 
@@ -17,8 +22,24 @@ const DAY = 86_400;
 
 type Place = Omit<DayInput, "year" | "month" | "day">;
 
+export interface PanchakSpanPayload {
+  range_start_jd: number;
+  range_end_jd: number;
+  location: ResponseLocation;
+  count: number;
+  periods: PanchakPeriod[];
+}
+
+/** What `stampYear` adds to a year route's payload. */
+export interface YearStamp {
+  ad_year?: number;
+  bs_year?: number;
+  era: "ad" | "bs";
+  gregorian_range: { start: string; end: string };
+}
+
 /** `_moment_stamp`. */
-function stamp(jd: number, zone: string): Json {
+function stamp(jd: number, zone: string): PanchakMoment {
   const w = wallIn(jd, zone);
   const day = civilFromJdn(w.jdn);
   const hour = Number(w.hm.slice(0, 2));
@@ -48,7 +69,7 @@ function duration(start: number, end: number): [string, string] {
 }
 
 /** `build_panchak_span(jd_start, jd_end, location)`. */
-export function panchakSpan(sky: Sky, jdStart: number, jdEnd: number, place: Place): Json | null {
+export function panchakSpan(sky: Sky, jdStart: number, jdEnd: number, place: Place): PanchakSpanPayload | null {
   const start = Math.floor(jdStart + 0.5);
   const end = Math.floor(jdEnd + 0.5);
   if (start < FIRST_DEVICE_JDN) return null;
@@ -80,10 +101,10 @@ export function panchakSpan(sky: Sky, jdStart: number, jdEnd: number, place: Pla
     }
   }
   const zone = place.timeZone;
-  const periods: Json[] = [];
+  const periods: PanchakPeriod[] = [];
   for (let i = 0; i < events.length - 1; i += 1) {
-    if (events[i].kind !== "start" || events[i + 1].kind !== "end") continue;
-    const [s, e] = [events[i].jd, events[i + 1].jd];
+    if (events[i]!.kind !== "start" || events[i + 1]!.kind !== "end") continue;
+    const [s, e] = [events[i]!.jd, events[i + 1]!.jd];
     if (wallIn(s, zone).jdn > end || wallIn(e, zone).jdn < start) continue;
     const [en, ne] = duration(s, e);
     periods.push({ start: stamp(s, zone), end: stamp(e, zone), duration_en: en, duration_ne: ne });
@@ -103,25 +124,21 @@ export function yearSpanJd(era: string, year: number): [number, number] | null {
 }
 
 /** `stamp_year_era` and the era layer: the year, era and `gregorian_range` of a year route's payload. */
-export function stampYear(payload: Json, era: string, year: number, span: [number, number], language: string | undefined): Json {
-  const out = { ...payload };
-  if (era === "ad") {
-    out.ad_year = year;
-    out.era = "ad";
-  } else {
-    out.bs_year = year;
-    out.era = "bs";
-  }
+export function stampYear<T extends object>(payload: T, era: string, year: number, span: [number, number], language: string | undefined): T & YearStamp & EraRendered {
   const iso = (jd: number) => {
     const c = civilFromJdn(Math.floor(jd + 0.5));
     return `${String(c.year).padStart(4, "0")}-${String(c.month).padStart(2, "0")}-${String(c.day).padStart(2, "0")}`;
   };
-  out.gregorian_range = { start: iso(span[0]), end: iso(span[1]) };
+  const out: T & YearStamp = {
+    ...payload,
+    ...(era === "ad" ? { ad_year: year, era: "ad" as const } : { bs_year: year, era: "bs" as const }),
+    gregorian_range: { start: iso(span[0]), end: iso(span[1]) },
+  };
   return renderForEra(out, era, language ?? eraLanguage(era));
 }
 
 /** `GET /nepal/panchak/year/{year}`. */
-export function panchakYear(sky: Sky, era: string, year: number, place: Place, language?: string): Json | null {
+export function panchakYear(sky: Sky, era: string, year: number, place: Place, language?: string): (PanchakSpanPayload & YearStamp & EraRendered) | null {
   const span = yearSpanJd(era, year);
   const payload = span && panchakSpan(sky, span[0], span[1], place);
   return span && payload ? stampYear(payload, era, year, span, language) : null;

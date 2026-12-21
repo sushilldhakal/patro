@@ -62,7 +62,7 @@ function ayanaOf(d: SunYearDay, lang: Lang): SunAyana | undefined {
   if (!d.ayana_mark) return undefined;
   const north = isAyanaNorthMark(d.ayana_mark);
   const fallback = tFor(lang, north ? "learn.study.declination.uttarayana" : "learn.study.declination.dakshinayana");
-  const label = lang === "en" ? (d.aayan ?? d.aayan_ne ?? fallback) : (d.aayan_ne ?? d.aayan);
+  const label = lang === "en" ? (d.aayan ?? d.aayan_ne ?? fallback) : (d.aayan_ne ?? d.aayan ?? undefined);
   return { short: formatAyanaMarkShort(d.ayana_mark, lang) ?? "", north, label };
 }
 
@@ -76,7 +76,8 @@ export function sunCell(d: SunYearDay, lang: Lang, day = d.day): SunCell {
   return { day, dayLabel: digitsFor(lang, day), sunrise: clock(d.sunrise, lang), sunset: clock(d.sunset, lang), ayana: ayanaOf(d, lang) };
 }
 
-function parseDateAd(dateAd: string): Date {
+/** A calendar day (`YYYY-MM-DD`) as local midnight. */
+export function parseDateAd(dateAd: string): Date {
   const [y, m, day] = dateAd.split("-").map(Number);
   return new Date(y!, m! - 1, day!);
 }

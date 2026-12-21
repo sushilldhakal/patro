@@ -1,3 +1,4 @@
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { kshayaViewOf } from "../src/adhik-maas/kshaya-view.ts";
@@ -7,7 +8,7 @@ const strings: Record<string, string> = {
   "adhik_page.kshaya_name": "{{months}} Kshaya",
   "adhik_page.adhik_name": "Adhik {{month}}",
 };
-const t = (key: string, values: Record<string, unknown> = {}) =>
+const t = (key: string, values: InterpolationValues = {}) =>
   (strings[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k) => String(values[k]));
 const ctx = { lang: "en", digits, t };
 

@@ -173,4 +173,3 @@ export function SolarMonthLengths() {
   );
 }
 
-export default SolarMonthLengths;

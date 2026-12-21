@@ -112,7 +112,8 @@ pub(crate) fn ns_date(input: &NsInput<'_>, observer: &Observer) -> Option<Value>
         paksha_ne(input.paksha).to_owned()
     };
     Some(json!({
-        "year": input.bs_year - BS_TO_NS_OFFSET,
+        // The NS year turns over at its own new year (Kartik shukla 1), inside the BS year.
+        "year": input.bs_year - BS_TO_NS_OFFSET + i32::from(input.day >= new_year),
         "month": input.lunar_month_name.unwrap_or("Unknown"),
         "month_index": month_index,
         "month_name_ne": input.lunar_month_name.and_then(ns_month_of_amanta).map(|i| NS_MONTH_NAMES_NE[i]),

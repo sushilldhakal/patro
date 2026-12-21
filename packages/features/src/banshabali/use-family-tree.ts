@@ -96,7 +96,11 @@ export type FamilySheet =
   | { kind: "blocks" };
 
 /** A file the platform's picker gave. */
-export type PickedFile = { body: BodyInit; name: string };
+/** A chosen file; `tooBig` when it is over the server's 12 MB and was never read (its body is empty). */
+export type PickedFile = { body: BodyInit; name: string; tooBig?: boolean };
+
+/** The largest file the server keeps (`MAX_BYTES` in apps/rust/crates/accounts/src/family/media.rs). */
+export const FAMILY_FILE_MAX_BYTES = 12 * 1024 * 1024;
 
 export type AddInput = { facts: FamilyFacts; existing: string | null; otherParent: string | null; shares: "father" | "mother" | null; order: number | null; note: string; parentOf?: string[] };
 
@@ -147,7 +151,7 @@ export function useFamilyTree({ treeId, userId, startAt, onGone, onOpenTree }: {
   const fallback = data && index ? (data.my_person && index.people.has(data.my_person) ? data.my_person : (data.people[0]?.id ?? [...index.people.keys()][0] ?? null)) : null;
   const focus = focusId && index?.people.has(focusId) ? focusId : fallback;
 
-  const lastGeneration = useMemo(() => (index && focus ? Math.max(...familyRanks(index).values()) : 1), [index, focus]);
+  const lastGeneration = useMemo(() => (index && focus ? [...familyRanks(index).values()].reduce((m, r) => Math.max(m, r), 1) : 1), [index, focus]);
   const shown = useMemo(() => (index && focus ? (range ?? { from: 1, to: lastGeneration }) : { from: 1, to: 1 }), [index, focus, range, lastGeneration]);
 
   const layout = useMemo(() => {
@@ -391,7 +395,11 @@ export function useFamilyTree({ treeId, userId, startAt, onGone, onOpenTree }: {
     setGuestName,
     evidence: { loading: evidence.isPending, media: evidence.data?.media ?? [], sources: evidence.data?.sources ?? [] },
     addMedia: (person: string, kind: FamilyMediaKind, file: PickedFile) =>
-      run(() => addFamilyMedia(treeId, { body: file.body, person, kind, title: file.name.replace(/\.[a-z0-9]{2,5}$/i, "").slice(0, 200), myName: guestName })).then((done) => {
+      run(() =>
+        file.tooBig
+          ? Promise.reject(new ApiError(422, "file_too_big", `/banshabali/${treeId}/media`))
+          : addFamilyMedia(treeId, { body: file.body, person, kind, title: file.name.replace(/\.[a-z0-9]{2,5}$/i, "").slice(0, 200), myName: guestName }),
+      ).then((done) => {
         if (done) setToast({ text: t(done.status === "approved" ? "banshabali.saved" : "banshabali.sent"), undo: null });
         return done;
       }),

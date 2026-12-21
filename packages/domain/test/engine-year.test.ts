@@ -7,7 +7,7 @@ import { yearSunTimes, yearWheel } from "../src/panchanga/engine/year";
 import { diff } from "./golden-diff";
 
 const root = new URL("../../../", import.meta.url);
-const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`apps/web/public/sky/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
+const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`packages/domain/sky-data/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
 type Case = { path: string; status: number; body: string };
 const cases = JSON.parse(readFileSync(new URL("apps/rust/tests/fixtures/http_golden_year.json", root), "utf8")) as Case[];
 const PLACES: Record<string, { latitude: number; longitude: number; timeZone: string; name: string; cityId?: number }> = {

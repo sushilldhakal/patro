@@ -2,7 +2,7 @@ import { Alert, Pressable, Switch, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAccountPage } from "@vedic-patro/features/account";
 import { InnerPage, ListGroup, ListRow, SettingsCard } from "@/components/account/AccountList";
-import { ProfileForm, profileToInput } from "@/components/auth/ProfileForm";
+import { EMPTY_PROFILE, ProfileForm, profileToInput } from "@/components/auth/ProfileForm";
 import { VedicPatroLoader } from "@/components/branding/VedicPatroLoader";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Button } from "@/components/ui/Button";
@@ -55,10 +55,17 @@ export default function MyProfileScreen() {
   const name = mine?.name || user.email.split("@")[0] || "";
   const birth = [p?.birth_date, p?.birth_time].filter(Boolean).join(" · ");
 
-  if (editing !== null && editing !== "new") {
+  // With no birth profile yet, Edit starts one (the account's first, so its default).
+  const edit = () => (p ? page.startEdit(p) : page.startNew());
+  if (editing !== null) {
     return (
       <InnerPage title={t("ui.me.edit")}>
-        <ProfileForm initial={profileToInput(editing)} existing={editing} onCancel={page.cancelEdit} onSaved={page.onProfileSaved} />
+        <ProfileForm
+          initial={editing === "new" ? EMPTY_PROFILE : profileToInput(editing)}
+          existing={editing === "new" ? undefined : editing}
+          onCancel={page.cancelEdit}
+          onSaved={page.onProfileSaved}
+        />
       </InnerPage>
     );
   }
@@ -67,15 +74,13 @@ export default function MyProfileScreen() {
     <InnerPage title={t("ui.me.title")}>
       {/* The avatar is the edit button too: its pencil badge, and the pill under the e-mail. */}
       <View className="items-center gap-1.5">
-        <Pressable onPress={p ? () => page.startEdit(p) : undefined} accessibilityRole="button" accessibilityLabel={t("ui.me.edit")}>
+        <Pressable onPress={edit} accessibilityRole="button" accessibilityLabel={t("ui.me.edit")}>
           <View className="size-24 items-center justify-center rounded-full border-2 border-secondary/40 bg-secondary/15">
             <Text className="text-4xl font-bold text-secondary">{name.charAt(0).toUpperCase()}</Text>
           </View>
-          {p ? (
-            <View className="absolute -bottom-0.5 -right-0.5 size-8 items-center justify-center rounded-full border-2 border-background bg-secondary">
-              <Ionicons name="pencil" size={14} color={inkOn(colors.secondary)} />
-            </View>
-          ) : null}
+          <View className="absolute -bottom-0.5 -right-0.5 size-8 items-center justify-center rounded-full border-2 border-background bg-secondary">
+            <Ionicons name="pencil" size={14} color={inkOn(colors.secondary)} />
+          </View>
         </Pressable>
         <Text className="mt-2 text-2xl font-bold text-foreground" numberOfLines={1} style={nepaliTextStyle()}>
           {name}
@@ -85,18 +90,12 @@ export default function MyProfileScreen() {
         </Text>
         <View className="mt-1 flex-row items-center gap-2">
           {user.is_verified ? <Badge label={t("account_page.verified")} /> : null}
-          {p ? (
-            <Pressable
-              onPress={() => page.startEdit(p)}
-              accessibilityRole="button"
-              className="flex-row items-center gap-1.5 rounded-full bg-muted px-3.5 py-1.5 active:opacity-70"
-            >
-              <Ionicons name="create-outline" size={15} color={colors.foreground} />
-              <Text className="text-sm font-semibold text-foreground" style={nepaliTextStyle(13)}>
-                {t("ui.me.edit")}
-              </Text>
-            </Pressable>
-          ) : null}
+          <Pressable onPress={edit} accessibilityRole="button" className="flex-row items-center gap-1.5 rounded-full bg-muted px-3.5 py-1.5 active:opacity-70">
+            <Ionicons name="create-outline" size={15} color={colors.foreground} />
+            <Text className="text-sm font-semibold text-foreground" style={nepaliTextStyle(13)}>
+              {t("ui.me.edit")}
+            </Text>
+          </Pressable>
         </View>
       </View>
 
@@ -160,8 +159,9 @@ export default function MyProfileScreen() {
                 text: copy.delete,
                 style: "destructive",
                 onPress: async () => {
-                  if (await page.deleteAccount()) router.replace("/" as never);
-                  else Alert.alert(copy.deleteAccountError);
+                  const failed = await page.deleteAccount();
+                  if (failed === null) router.replace("/");
+                  else Alert.alert(failed);
                 },
               },
             ])
@@ -196,3 +196,5 @@ function Badge({ label }: { label: string }) {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

@@ -15,4 +15,3 @@ export function ChapterOverlay({ id, onClose }: { id: string; onClose: () => voi
   );
 }
 
-export default ChapterOverlay;

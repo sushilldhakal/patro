@@ -1,8 +1,5 @@
 // Python's number behaviour where JavaScript differs (the server was Python first): `%`, `//`, `round`.
-export const pyMod = (x: number, m: number) => {
-  const r = x % m;
-  return r === 0 ? 0 : (m < 0) !== (r < 0) ? r + m : r;
-};
+export { pyMod } from "../../astronomy/siddhanta-offline";
 export const pyFloorDiv = (x: number, m: number) => Math.floor(x / m);
 /** `round(x, n)`: the binary value rounded half to even (a tie is only exact for few-bit values). */
 export function pyRound(x: number, n: number): number {

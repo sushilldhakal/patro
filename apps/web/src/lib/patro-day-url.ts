@@ -23,10 +23,9 @@ import { adToBS, bsToAdOrNull, getBSMonthLength } from "@vedic-patro/domain/cale
 import { rememberedMonth } from "@vedic-patro/domain/calendar/remembered-browse";
 import { civilIsoFromDate, parseCivilIso } from "@vedic-patro/domain/calendar/patro-day";
 
-export type PatroDisplayContext = {
-  era: Era;
-  language: Language;
-};
+import type { PatroDayFetchState, PatroDisplayContext } from "@vedic-patro/domain/calendar/patro-day-state";
+
+export type { PatroDayFetchState, PatroDisplayContext };
 
 /**
  * Display context for a day that is presented as a Gregorian date, in the given UI language.
@@ -38,18 +37,6 @@ export type PatroDisplayContext = {
 export function adDisplayContext(language: Language): PatroDisplayContext {
   return { era: "ad", language };
 }
-
-export type PatroDayFetchState =
-  | { kind: "jd"; jd: number; display: PatroDisplayContext }
-  | { kind: "today"; display: PatroDisplayContext }
-  | {
-      kind: "input";
-      inputEra: Era;
-      year: number;
-      month: number;
-      day: number;
-      display: PatroDisplayContext;
-    };
 
 function toPositiveInt(raw: unknown): number | undefined {
   if (raw == null || raw === "") return undefined;
@@ -73,6 +60,13 @@ function parseDisplay(search: Record<string, unknown>, fallbackLanguage: Languag
   };
 }
 
+/** Days in a month of `era` (BC/BBS years count backwards, so only the 32-day cap applies there). */
+function monthLength(era: string, year: number, month: number): number {
+  if (era === "ad") return new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (era === "bs") return getBSMonthLength(year, month);
+  return 32;
+}
+
 /** Read day identity + display context from router search (panchanga, graha day, …). */
 export function parsePatroDayUrl(
   search: Record<string, unknown>,
@@ -84,21 +78,20 @@ export function parsePatroDayUrl(
   // Julian day is resolved server-side only — never read `jd` from the router URL.
 
   const year = toPositiveInt(search.year);
-  const month = toPositiveInt(search.month);
+  // Month 13 or day 40 used to roll over into another month; a month that does not exist is ignored.
+  const rawMonth = toPositiveInt(search.month);
+  const month = rawMonth != null && rawMonth <= 12 ? rawMonth : undefined;
   const day = toPositiveInt(search.day);
-  if (year != null && month != null && day != null) {
-    const inputEra = isEra(search.inputEra)
-      ? search.inputEra
-      : isEra(search.era)
-        ? search.era
-        : display.era;
+  const inputEra = isEra(search.inputEra) ? search.inputEra : isEra(search.era) ? search.era : display.era;
+  // A day the month does not have (40, 31 Feb) is ignored like a bad month, not moved to another date.
+  if (year != null && month != null && day != null && day <= monthLength(inputEra, year, month)) {
     return { kind: "input", inputEra, year, month, day, display };
   }
 
   // `date=YYYY-MM-DD` (AD): the daily Facebook posts and their og-preview image link a day this way.
   const iso = typeof search.date === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(search.date) : null;
   const [isoYear, isoMonth, isoDay] = iso ? [Number(iso[1]), Number(iso[2]), Number(iso[3])] : [0, 0, 0];
-  if (year == null && iso && isoMonth >= 1 && isoMonth <= 12 && isoDay >= 1 && isoDay <= 31) {
+  if (year == null && iso && isoMonth >= 1 && isoMonth <= 12 && isoDay >= 1 && isoDay <= monthLength("ad", isoYear, isoMonth)) {
     return { kind: "input", inputEra: "ad", year: isoYear, month: isoMonth, day: isoDay, display };
   }
 
@@ -139,13 +132,6 @@ function rememberedDayState(display: PatroDisplayContext): PatroDayFetchState | 
   if (today.year === last.year && today.month === last.month) return null;
   const length = era === "bs" ? getBSMonthLength(last.year, last.month) : new Date(Date.UTC(last.year, last.month, 0)).getUTCDate();
   return { kind: "input", inputEra: era, year: last.year, month: last.month, day: Math.min(today.day, length), display };
-}
-
-export function patroDayFetchFromApiJd(
-  jdUt: number,
-  display: PatroDisplayContext,
-): PatroDayFetchState {
-  return { kind: "jd", jd: jdUt, display };
 }
 
 /** Civil `date_ad` from the backend — parse with inputEra=ad/bc, never as a BS path key. */

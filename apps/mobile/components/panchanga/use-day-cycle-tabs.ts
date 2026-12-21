@@ -1,5 +1,5 @@
 import { useDayCycleToggle } from "@vedic-patro/features/panchanga-drawing";
-import type { PatroHeaderTab } from "@/components/patro-date/PatroHeaderTabs";
+import type { PatroHeaderTab } from "@vedic-patro/ui/kit/shell";
 import type { DayCycleMode } from "./DayCycleToggle";
 
 /** The day-night | calendar-day toggle as tabs for the date header. */

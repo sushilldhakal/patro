@@ -110,7 +110,7 @@ export const nepaliCalendarBasics: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "आधुनिक पात्रोको मिति सोच्नुहोस् — जस्तै `१५ अगस्ट`। यहाँ “१५” आफैँले कुनै खगोलीय घटना बताउँदैन; यो केवल गणना हो।",
+            ne: "आधुनिक पात्रोको मिति सोच्नुहोस् — जस्तै ई.सं.को `आठौँ महिनाको १५ गते`। यहाँ “१५” आफैँले कुनै खगोलीय घटना बताउँदैन; यो केवल गणना हो।",
             en: "Consider a modern calendar date such as `15 August`. The number \"15\" does not itself describe an astronomical event; it is only a count.",
           },
         },

@@ -25,7 +25,7 @@ import {
   getSunsetDisplay,
   getSuryaRashi,
   getVaaraNe,
-  formatTithiWithPaksha,
+  formatInstantTithiWithPaksha,
 } from "@vedic-patro/read-models/panchanga/panchanga-format";
 import { getAyanamshaModeInfo, type AyanamshaMode } from "@vedic-patro/domain/astronomy/ayanamsha";
 import { resolveTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
@@ -38,7 +38,7 @@ import { DivisionalChartCompare } from "@/components/kundali/DivisionalChartComp
 import type { GrahaAstroPoint } from "@/components/kundali/GrahaAstroTable";
 import { d1AllJanmaPhalaBhavas } from "@vedic-patro/domain/jyotish/bhava";
 import { buildPresentYogaRefIds } from "@vedic-patro/read-models/jyotish/kundali/yoga-reference-map";
-import { PanchangaSection } from "@/components/panchanga/PanchangaLayout";
+import { PanchangaSection } from "@vedic-patro/ui/kit/panchanga";
 import { formatGhadiPalaVipala } from "@vedic-patro/read-models/jyotish/birth-panchanga-meta";
 import { formatRashiByNumber } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { generateAvakahadaShloka } from "@vedic-patro/domain/jyotish/avakahada-data";
@@ -66,7 +66,7 @@ const YogaList = lazy(() =>
   importWithRetry(() => import("@/components/kundali/YogaList")).then((m) => ({ default: m.YogaList })),
 );
 const YogaReferenceCatalog = lazy(() =>
-  importWithRetry(() => import("@/components/kundali/YogaReferenceCatalog")).then((m) => ({
+  importWithRetry(() => import("@vedic-patro/ui/kit/jyotish")).then((m) => ({
     default: m.YogaReferenceCatalog,
   })),
 );
@@ -164,7 +164,6 @@ export interface KundaliViewProps {
   /** Profile page: show only this section (tab-style). Omit to show all sections. */
   section?: KundaliSectionId;
 }
-
 
 /**
  * Full birth-chart view for a single applied birth moment. Everything is
@@ -287,14 +286,15 @@ export function KundaliView({
   const panchangSummary = useMemo(() => {
     if (!data) return undefined;
     const pDetail = getPanchangaDetail(data);
-    const tithiNe = formatTithiWithPaksha(data, "ne");
-    const tithiEn = formatTithiWithPaksha(data, "en");
+    const tithiNe = formatInstantTithiWithPaksha(data, "ne");
+    const tithiEn = formatInstantTithiWithPaksha(data, "en");
     const vaaraNe = getVaaraNe(data, data.weekday);
+    // Birth-moment karana (top level), the sunrise day's only as a fallback.
     const karanaNe =
-      (pDetail?.karana as { name_ne?: string; name?: string } | undefined)?.name_ne ??
       data.karana?.name_ne ??
-      (pDetail?.karana as { name?: string } | undefined)?.name ??
-      data.karana?.name;
+      (pDetail?.karana as { name_ne?: string; name?: string } | undefined)?.name_ne ??
+      data.karana?.name ??
+      (pDetail?.karana as { name?: string } | undefined)?.name;
     const yogaIndex = detail?.birthMeta.yoga?.index;
     const yoga = yogaIndex != null ? { index: yogaIndex, ne: WHEEL_YOGAS[yogaIndex] ?? "—" } : undefined;
     return { tithiNe, tithiEn, vaaraNe, karanaNe, nakshatra: janmaNakshatra, yoga };
@@ -334,15 +334,9 @@ export function KundaliView({
   const aayanLabel = useMemo(() => {
     if (!data) return undefined;
     const pDetail = getPanchangaDetail(data);
-    const aayan = pDetail?.aayan as { name_ne?: string; name?: string } | undefined;
-    const topAayan = data.aayan;
-    const ne =
-      aayan?.name_ne ??
-      (typeof topAayan === "object" && topAayan ? topAayan.name_ne : undefined);
-    const en =
-      aayan?.name ??
-      (typeof topAayan === "object" && topAayan ? topAayan.name : undefined) ??
-      ne;
+    const aayan = pDetail?.aayan;
+    const ne = aayan?.name_ne ?? data.aayan_ne;
+    const en = aayan?.name ?? data.aayan ?? ne;
     return ne ? { ne, en: en ?? ne } : undefined;
   }, [data]);
 
@@ -596,7 +590,6 @@ export function KundaliView({
           <StatTile label={t("kundali.yoga")} value={panchangSummary.yoga?.ne ?? "—"} />
         </div>
       )}
-
 
       {showSection("kundali-overview") && d1Rows.length > 0 && (
         <div id="kundali-charts" className="scroll-mt-24">
@@ -991,4 +984,3 @@ function VimshopakaSources() {
   );
 }
 
-export default KundaliView;

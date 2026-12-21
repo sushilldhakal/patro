@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useRouterState, useSearch } from "@tanstack/react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
-import { shlokaAnchor, useDocumentChapter, useDocumentLibraryOptions } from "@vedic-patro/features/documents";
+import { openFullPlayer, shlokaAnchor, useDocumentChapter, useDocumentLibraryOptions, usePlayOnArrival } from "@vedic-patro/features/documents";
 import { PageShell } from "@/components/PageShell";
-import { DocumentGroupHeading, DocumentJumpForm } from "@vedic-patro/ui/kit/jyotish";
-import { PlaybackBar } from "@/components/documents/PlaybackBar";
+import { DocumentGroupHeading, DocumentJumpForm, PlaybackBar } from "@vedic-patro/ui/kit/jyotish";
 import { ReaderRows } from "@/components/documents/ReaderRows";
-import { useDocumentPlaybackSession } from "@/lib/document-audio-session";
+import { playFromPlaylist, useDocumentPlaybackSession } from "@/lib/document-audio-session";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { documentsListSearch, type DocumentDetailSearch } from "@/lib/documents-api";
 import { useRouteLoading } from "@/lib/route-loading";
@@ -89,6 +88,8 @@ export function DocumentChapterDetail() {
     chapterTitle: page.displayTitle || undefined,
   });
   const { player, versePlayer, fullAudio, mode, startFull, switchToFull, activeShloka, hasSuktaAudio, suktaNumber, suktaLabel, suktaControls, verseClipConfirmed } = playback;
+  // A playlist row opened this page: play what it asked for once the verses are here.
+  usePlayOnArrival(`/documents/${slug ?? ""}/${chapterNumber}`, shlokas.length > 0, (verse) => playFromPlaylist(playback, shlokas, verse));
 
   const { hasNext: verseHasNext, hasPrev: verseHasPrev, next: playNext, prev: playPrev } = versePlayer;
   // Keep play-through moving into the next (or previous) page before the loaded window runs out.
@@ -144,7 +145,11 @@ export function DocumentChapterDetail() {
   const rememberVerse = useCallback(
     (label: string) => {
       if (!slug || !Number.isFinite(chapterNumber)) return;
-      sessionStorage.setItem(scrollKey(slug, chapterNumber), JSON.stringify({ verse: label }));
+      try {
+        sessionStorage.setItem(scrollKey(slug, chapterNumber), JSON.stringify({ verse: label }));
+      } catch {
+        /* storage blocked or full: the place is not remembered */
+      }
     },
     [slug, chapterNumber],
   );
@@ -161,7 +166,7 @@ export function DocumentChapterDetail() {
       className={cn(documentsClasses.readerBarBack, "transition-colors hover:text-foreground")}
     >
       <ArrowLeft className="size-4 shrink-0" />
-      <span className="truncate">{copy.backToChapters}</span>
+      <span className={documentsClasses.readerBarBackLabelWeb}>{copy.backToChapters}</span>
     </Link>
   ) : (
     <Link
@@ -170,7 +175,7 @@ export function DocumentChapterDetail() {
       className={cn(documentsClasses.readerBarBack, "transition-colors hover:text-foreground")}
     >
       <ArrowLeft className="size-4 shrink-0" />
-      <span className="truncate">{copy.backToList}</span>
+      <span className={documentsClasses.readerBarBackLabelWeb}>{copy.backToList}</span>
     </Link>
   );
 
@@ -197,13 +202,13 @@ export function DocumentChapterDetail() {
 
   return (
     <PageShell showRelatedLinks={false} className={`${SHELL} pb-28`}>
-      <header className={documentsClasses.readerBar}>
-        <div className={documentsClasses.readerBarSlot}>{backLink}</div>
-        <div className={documentsClasses.readerBarHeading}>
+      <header className={cn(documentsClasses.readerBar, documentsClasses.readerBarWebPhone)}>
+        <div className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarBackSlotWebPhone)}>{backLink}</div>
+        <div className={cn(documentsClasses.readerBarHeading, documentsClasses.readerBarTitleWebPhone)}>
           <h1 className={documentsClasses.readerBarName}>{page.docTitle}</h1>
           {page.displayTitle ? <p className={documentsClasses.readerBarChapter}>{page.displayTitle}</p> : null}
         </div>
-        <p className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarSide)}>{page.progress}</p>
+        <p className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarSide, documentsClasses.readerBarSideWebPhone)}>{page.progress}</p>
       </header>
 
       <DocumentJumpForm
@@ -309,9 +314,8 @@ export function DocumentChapterDetail() {
         onPrevFull={playback.prevFull}
         onNextFull={playback.nextFull}
         close={{ label: t("documents.close_player"), onPress: playback.close }}
+        open={{ hint: t("documents.player_expand"), onPress: openFullPlayer }}
       />}
     </PageShell>
   );
 }
-
-export default DocumentChapterDetail;

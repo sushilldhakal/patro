@@ -6,8 +6,8 @@ import { AppShell } from "@/components/AppShell";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
 import { PanchangaWheel } from "@/components/panchanga/PanchangaWheel";
 import { Text } from "@/components/ui/Text";
-import { usePanchangaClock } from "@/components/panchanga/use-panchanga-mode";
-import { bsToAD, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
+import { usePanchangaClock } from "@vedic-patro/features/panchanga";
+import { bsToAdOrNull, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
 import { civilIsoFromDate } from "@vedic-patro/domain/calendar/patro-day";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useBreakpoint } from "@/lib/responsive";
@@ -23,7 +23,7 @@ import { useBrowsedDay } from "@vedic-patro/features/patro-date";
  * screen state here.
  */
 export default function PanchangaYearScreen() {
-  const { isCompact, isTablet, height: screenH } = useBreakpoint();
+  const { isTablet, height: screenH } = useBreakpoint();
   const insets = useSafeAreaInsets();
   const [dateNavHeight, setDateNavHeight] = useState(88);
   const { location, setLocation, ready } = usePanchangaLocation();
@@ -71,8 +71,8 @@ export default function PanchangaYearScreen() {
             clock,
             todayAd: page.todayAd,
             onCommit: (year, month, day, nextClock) => {
-              const land = page.startCalendarCommit(nextClock);
-              land(bsToAD(year, month, Math.min(day, getBSMonthLength(year, month))));
+              const at = bsToAdOrNull(year, month, Math.min(day, getBSMonthLength(year, month)));
+              if (at) page.startCalendarCommit(nextClock)(at);
             },
           }}
           yearScrub={page.scrub}
@@ -93,3 +93,5 @@ export default function PanchangaYearScreen() {
     </AppShell>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

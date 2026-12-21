@@ -31,7 +31,7 @@ const BETWEEN: MoonPhaseKey[] = [
 const NEAR = 12.2;
 
 const dtOf = (ms: number) => ms / 86_400_000 + 2440587.5 - 2451545;
-export function elongationAt(ms: number): number {
+function elongationAt(ms: number): number {
   const dt = dtOf(ms);
   return (
     (((geocentricPointAt("moon", dt).longitude -
@@ -40,6 +40,11 @@ export function elongationAt(ms: number): number {
       360) %
     360
   );
+}
+
+/** The Moon's lit share at `ms`, 0 to 1, from the Sun–Moon elongation. */
+export function moonLitAt(ms: number): number {
+  return (1 - Math.cos((elongationAt(ms) * Math.PI) / 180)) / 2;
 }
 
 export function moonPhaseAt(ms: number): MoonPhaseKey {

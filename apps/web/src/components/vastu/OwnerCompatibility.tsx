@@ -19,4 +19,3 @@ export function OwnerCompatibility() {
   );
 }
 
-export default OwnerCompatibility;

@@ -4,7 +4,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { calendarHeaderClasses as cls } from "@vedic-patro/design-tokens/classes/calendar-header-classes";
 import { calendarPickerClasses as pick } from "@vedic-patro/design-tokens/classes/calendar-picker-classes";
 import { usePatroDayTimeHeader } from "@vedic-patro/features/patro-date";
-import { Box, Icon, Pressable, Sheet, Text } from "@vedic-patro/ui";
+import { Icon, Pressable, Sheet, Text } from "@vedic-patro/ui";
 import { haptics } from "@vedic-patro/ui/motion";
 import type { PatroDayTimeHeaderProps } from "../contract";
 import { shellIcons } from "../icon-nodes";

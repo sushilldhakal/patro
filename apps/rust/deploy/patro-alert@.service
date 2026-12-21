@@ -1,0 +1,8 @@
+[Unit]
+Description=Mail the admins about %i
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/home/ubuntu/patro/.env
+EnvironmentFile=-/home/ubuntu/patro-rust/rust.env
+ExecStart=/home/ubuntu/patro/scripts/patro-alert.sh %i

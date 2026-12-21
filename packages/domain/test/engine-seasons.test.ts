@@ -7,7 +7,7 @@ import { tropicalSeasons } from "../src/panchanga/engine/seasons";
 import { diff } from "./golden-diff";
 
 const root = new URL("../../../", import.meta.url);
-const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`apps/web/public/sky/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
+const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`packages/domain/sky-data/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
 type Case = { path: string; status: number; body: string | Record<string, unknown> };
 const cases = JSON.parse(readFileSync(new URL("apps/rust/tests/fixtures/http_golden_seasons.json", root), "utf8")) as Case[];
 const NOW = Date.UTC(2026, 10, 15, 6, 30, 0, 123.456) / 86_400_000 + 2_440_587.5;

@@ -13,9 +13,10 @@ import { getRashiName } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { IS_LOW_MEMORY_DEVICE } from "@/lib/device-memory";
 import { notifStore } from "./store";
 import type { RashifalCache, RashifalDayEntry, RashifalSettings } from "./types";
+import { shiftDate } from "@vedic-patro/domain/calendar/event-time";
 
 /** Days of daily rashifal fetched ahead, so notifications keep arriving offline. */
-export const RASHIFAL_DAYS = 7;
+const RASHIFAL_DAYS = 7;
 /** Re-fetch once fewer than this many future days remain cached. */
 const REFRESH_BELOW_DAYS = 4;
 /**
@@ -33,11 +34,6 @@ async function mapLimited<T, R>(items: readonly T[], limit: number, fn: (item: T
   };
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
   return out;
-}
-
-function addDays(dateAd: string, delta: number): string {
-  const [y, m, d] = dateAd.split("-").map(Number);
-  return new Date(Date.UTC(y!, m! - 1, d! + delta)).toISOString().slice(0, 10);
 }
 
 function personalEntry(p: RashifalPersonal): RashifalDayEntry {
@@ -98,7 +94,7 @@ export async function syncRashifalCache(options: {
   const futureCount = usableCache ? Object.keys(usableCache.days).filter((d) => d >= today).length : 0;
   if (!online || (!force && futureCount >= REFRESH_BELOW_DAYS)) return usableCache;
 
-  const dates = Array.from({ length: RASHIFAL_DAYS }, (_, i) => addDays(today, i));
+  const dates = Array.from({ length: RASHIFAL_DAYS }, (_, i) => shiftDate(today, i));
   const results = await mapLimited(
     dates,
     FETCH_AT_ONCE,

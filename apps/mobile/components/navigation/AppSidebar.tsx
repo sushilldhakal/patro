@@ -16,6 +16,7 @@ import { useThemeColors } from "@/lib/theme-context";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { withAlpha } from "@vedic-patro/design-tokens";
 import { haptics } from "@vedic-patro/ui/motion";
+import { ioniconName } from "@/lib/routes";
 
 /**
  * The fixed main menu on a big screen, in place of the floating bottom bar: a sidebar with the icon
@@ -105,7 +106,7 @@ export function AppSidebar({ mode }: { mode: Extract<NavMode, "sidebar" | "rail"
                   l.icon ? (
                     <AppNavIcon name={l.icon} size={iconSize - 7} color={current === l.href ? colors.foreground : colors.mutedForeground} />
                   ) : (
-                    <Ionicons name={l.ion as never} size={iconSize - 7} color={current === l.href ? colors.foreground : colors.mutedForeground} />
+                    <Ionicons name={ioniconName(l.ion)} size={iconSize - 7} color={current === l.href ? colors.foreground : colors.mutedForeground} />
                   ),
                   current === l.href,
                   () => navPress(l.href),

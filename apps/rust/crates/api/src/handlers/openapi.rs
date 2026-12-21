@@ -1,7 +1,8 @@
 //! `/openapi.json`, `/docs`, `/redoc` and `/docs/oauth2-redirect`: `FastAPI`'s schema
 //! and docs pages, recorded from the Python app (`scripts/gen_openapi_assets.py`).
 //! The Rust server keeps Python's routes, parameters and shapes, so the same schema
-//! describes it. `API_PUBLIC_PREFIX` (nginx serving under `/api`) rewrites the URLs
+//! describes its public routes; the rest (accounts, banshabali, admin, feeds) are named in
+//! packages/api-client/test/routes-vs-spec.mjs, which fails on a route that is in neither. `API_PUBLIC_PREFIX` (nginx serving under `/api`) rewrites the URLs
 //! the way `FastAPI`'s `root_path` does.
 
 use std::{sync::OnceLock, time::Instant};
@@ -10,7 +11,8 @@ use axum::{http::HeaderMap, response::Response};
 
 use crate::respond::raw_payload;
 
-const OPENAPI: &str = include_str!("../../assets/openapi/openapi.json");
+// One copy: the client contract the request checks read (packages/api-client).
+const OPENAPI: &str = include_str!("../../../../../../packages/api-client/contracts/openapi.json");
 const DOCS: &str = include_str!("../../assets/openapi/docs.html");
 const REDOC: &str = include_str!("../../assets/openapi/redoc.html");
 const OAUTH2_REDIRECT: &str = include_str!("../../assets/openapi/oauth2-redirect.html");

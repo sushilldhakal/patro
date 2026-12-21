@@ -22,6 +22,7 @@ use serde_json::{Map, Value};
 
 use crate::{
     body::{self, BodyError, Bounds, Field, Kind},
+    limit::{HOUR, TEN_MINUTES, check},
     respond::{Query, detail, detail_json_gzip, json_plain_payload},
     state::AppState,
 };
@@ -76,16 +77,27 @@ pub(crate) fn bearer(headers: &HeaderMap) -> Option<String> {
     Some(param.to_owned())
 }
 
+/// How recent a sign-in must be to delete the account.
+const DELETE_REAUTH_SECONDS: i64 = 10 * 60;
+
 /// `get_current_user`.
 pub(crate) async fn current_user(acc: &Accounts, headers: &HeaderMap) -> Result<User, Response> {
+    current_session(acc, headers).await.map(|(user, _)| user)
+}
+
+/// [`current_user`] and the token's claims.
+pub(crate) async fn current_session(
+    acc: &Accounts,
+    headers: &HeaderMap,
+) -> Result<(User, accounts::credentials::AccessToken), Response> {
     let Some(token) = bearer(headers) else {
         return Err(with_bearer_challenge(detail(
             StatusCode::UNAUTHORIZED,
             "Not authenticated",
         )));
     };
-    match acc.current_user(&token).await {
-        Ok(user) => Ok(user),
+    match acc.current_session(&token).await {
+        Ok(found) => Ok(found),
         Err(None) => Err(with_bearer_challenge(detail(
             StatusCode::UNAUTHORIZED,
             "Invalid or expired token",
@@ -95,6 +107,18 @@ pub(crate) async fn current_user(acc: &Accounts, headers: &HeaderMap) -> Result<
 }
 
 /// The validated body model, and the keys the client actually sent.
+/// bcrypt reads only a password's first 72 bytes: a longer one would match any password that shares
+/// them, so a new password must fit (128 characters still pass sign-in, for older accounts).
+fn password_fits(b: &Map<String, Value>) -> Result<(), Response> {
+    if text(b, "password").len() > 72 {
+        return Err(detail(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "Password must be at most 72 bytes",
+        ));
+    }
+    Ok(())
+}
+
 pub(crate) fn validated(
     headers: &HeaderMap,
     bytes: &[u8],
@@ -244,12 +268,28 @@ fn mail(acc: &Accounts, link: accounts::accounts::EmailLink, kind: Mail) {
         return;
     }
     let acc = acc.clone();
+    MAIL_IN_FLIGHT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     tokio::spawn(async move {
         match kind {
             Mail::Verify => acc.send_verification_email(&link).await,
             Mail::Reset => acc.send_password_reset_email(&link).await,
         }
+        MAIL_IN_FLIGHT.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
     });
+}
+
+/// Mails still being sent.
+static MAIL_IN_FLIGHT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Waits, up to `limit`, for the mails being sent: a restart (a deploy) must not drop a link someone
+/// just asked for. shortcut: no outbox, so a crash mid-send still loses the mail; the person asks again.
+pub async fn mail_sent(limit: std::time::Duration) {
+    let until = tokio::time::Instant::now() + limit;
+    while MAIL_IN_FLIGHT.load(std::sync::atomic::Ordering::SeqCst) > 0
+        && tokio::time::Instant::now() < until
+    {
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -269,6 +309,14 @@ pub async fn signup(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, SIGNUP)?;
+        password_fits(&b)?;
+        check(
+            "signup",
+            &headers,
+            20,
+            Some((&text(&b, "email"), 5)),
+            TEN_MINUTES,
+        )?;
         let (tokens, link) = acc
             .sign_up(&text(&b, "email"), &text(&b, "password"))
             .await
@@ -296,6 +344,13 @@ pub async fn login(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, LOGIN)?;
+        check(
+            "login",
+            &headers,
+            60,
+            Some((&text(&b, "email"), 10)),
+            TEN_MINUTES,
+        )?;
         let tokens = acc
             .sign_in(&text(&b, "email"), &text(&b, "password"))
             .await
@@ -322,6 +377,7 @@ pub async fn google(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, GOOGLE)?;
+        check("social", &headers, 60, None, TEN_MINUTES)?;
         let email = acc
             .verify_google(&text(&b, "id_token"))
             .await
@@ -352,14 +408,27 @@ pub async fn facebook(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, FACEBOOK)?;
-        let email = acc
+        check("social", &headers, 60, None, TEN_MINUTES)?;
+        let (facebook_id, email) = acc
             .verify_facebook(&text(&b, "access_token"))
             .await
             .map_err(|e| error(&e))?;
-        let tokens = acc
-            .sign_in_verified_email(&email)
-            .await
-            .map_err(|e| error(&e))?;
+        let tokens = match acc.sign_in_facebook(&facebook_id, &email).await {
+            Err(AccountError::Conflict(why)) => {
+                // The address already has an account Facebook may not own: a set-password link to that
+                // address is the owner's way back in (accounts made before Facebook ids were stored).
+                if check("forgot", &headers, 20, Some((&email, 3)), HOUR).is_ok()
+                    && let Some(link) = acc
+                        .request_password_reset(&email)
+                        .await
+                        .map_err(|e| error(&e))?
+                {
+                    mail(acc, link, Mail::Reset);
+                }
+                return Err(error(&AccountError::Conflict(why)));
+            }
+            other => other.map_err(|e| error(&e))?,
+        };
         Ok(json_status(
             StatusCode::OK,
             &tokens.out(),
@@ -382,15 +451,13 @@ pub async fn apple(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, APPLE)?;
+        check("social", &headers, 60, None, TEN_MINUTES)?;
         let (subject, claim) = acc
             .verify_apple(&text(&b, "identity_token"))
             .await
             .map_err(|e| error(&e))?;
-        let email = accounts::accounts::apple_account_email(
-            claim.as_deref(),
-            b.get("email").and_then(Value::as_str),
-            &subject,
-        );
+        // The body's `email` is accepted but never used: only Apple's verified claim may link an account.
+        let email = accounts::accounts::apple_account_email(claim.as_deref(), &subject);
         let tokens = acc
             .sign_in_with_apple(&subject, &email)
             .await
@@ -483,7 +550,18 @@ pub async fn delete_me(
     let started = Instant::now();
     let run = async {
         let acc = layer(&state)?;
-        let user = current_user(acc, &headers).await?;
+        let (user, claims) = current_session(acc, &headers).await?;
+        // A phone left unlocked must not be enough to erase an account: the credential has to have
+        // been presented (a sign-in, not a token refresh) in the last few minutes.
+        let fresh = claims
+            .auth_time
+            .is_some_and(|t| t >= jiff::Timestamp::now().as_second() - DELETE_REAUTH_SECONDS);
+        if !fresh {
+            return Err(detail(
+                StatusCode::FORBIDDEN,
+                "For your safety, sign out and sign in again, then delete your account within 10 minutes.",
+            ));
+        }
         acc.delete_account(&user).await.map_err(|e| error(&e))?;
         Ok(json_status(
             StatusCode::OK,
@@ -531,6 +609,7 @@ pub async fn resend_verification(
     let run = async {
         let acc = layer(&state)?;
         let user = current_user(acc, &headers).await?;
+        check("resend", &headers, 20, Some((&user.email, 3)), HOUR)?;
         let text = match acc
             .resend_verification(&user)
             .await
@@ -564,6 +643,7 @@ pub async fn forgot_password(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, FORGOT)?;
+        check("forgot", &headers, 20, Some((&text(&b, "email"), 3)), HOUR)?;
         if let Some(link) = acc
             .request_password_reset(&text(&b, "email"))
             .await
@@ -593,6 +673,8 @@ pub async fn reset_password(
     let run = async {
         let acc = layer(&state)?;
         let (b, _) = validated(&headers, &bytes, RESET)?;
+        password_fits(&b)?;
+        check("reset", &headers, 20, None, TEN_MINUTES)?;
         acc.reset_password(&text(&b, "token"), &text(&b, "password"))
             .await
             .map_err(|e| error(&e))?;
@@ -918,6 +1000,115 @@ pub async fn put_watchlist(
         Ok(json_status(
             StatusCode::OK,
             &serde_json::json!({ "items": body.items }),
+            &q,
+            &headers,
+            started,
+        ))
+    };
+    run.await.unwrap_or_else(|r: Response| r)
+}
+
+/// `GET /profiles/sky-favourites` — `{"ids": ["planet:mars", …]}`, the user's starred sky objects.
+pub async fn get_sky_favourites(
+    State(state): State<AppState>,
+    AxumQuery(q): Q,
+    headers: HeaderMap,
+) -> Response {
+    let started = Instant::now();
+    let run = async {
+        let acc = layer(&state)?;
+        let user = current_user(acc, &headers).await?;
+        let ids = acc
+            .get_sky_favourites(&user.id)
+            .await
+            .map_err(|e| error(&e))?;
+        Ok(json_status(
+            StatusCode::OK,
+            &serde_json::json!({ "ids": ids }),
+            &q,
+            &headers,
+            started,
+        ))
+    };
+    run.await.unwrap_or_else(|r: Response| r)
+}
+
+/// `PUT /profiles/sky-favourites` with `{"ids": [...]}` — replaces the whole list.
+pub async fn put_sky_favourites(
+    State(state): State<AppState>,
+    AxumQuery(q): Q,
+    headers: HeaderMap,
+    bytes: Bytes,
+) -> Response {
+    #[derive(serde::Deserialize)]
+    struct Body {
+        ids: Vec<String>,
+    }
+    let started = Instant::now();
+    let run = async {
+        let acc = layer(&state)?;
+        let user = current_user(acc, &headers).await?;
+        let body: Body = serde_json::from_slice(&bytes)
+            .map_err(|e| error(&accounts::AccountError::Unprocessable(e.to_string())))?;
+        acc.set_sky_favourites(&user.id, &body.ids)
+            .await
+            .map_err(|e| error(&e))?;
+        Ok(json_status(
+            StatusCode::OK,
+            &serde_json::json!({ "ids": body.ids }),
+            &q,
+            &headers,
+            started,
+        ))
+    };
+    run.await.unwrap_or_else(|r: Response| r)
+}
+
+/// `GET /playlists` — `{"playlists": [{id, name, items: [...]}, …]}`, the user's recitation playlists.
+pub async fn get_playlists(
+    State(state): State<AppState>,
+    AxumQuery(q): Q,
+    headers: HeaderMap,
+) -> Response {
+    let started = Instant::now();
+    let run = async {
+        let acc = layer(&state)?;
+        let user = current_user(acc, &headers).await?;
+        let lists = acc.get_playlists(&user.id).await.map_err(|e| error(&e))?;
+        Ok(json_status(
+            StatusCode::OK,
+            &serde_json::json!({ "playlists": lists }),
+            &q,
+            &headers,
+            started,
+        ))
+    };
+    run.await.unwrap_or_else(|r: Response| r)
+}
+
+/// `PUT /playlists` with `{"playlists": [...]}` — replaces them all (the app owns names and order).
+pub async fn put_playlists(
+    State(state): State<AppState>,
+    AxumQuery(q): Q,
+    headers: HeaderMap,
+    bytes: Bytes,
+) -> Response {
+    #[derive(serde::Deserialize)]
+    struct Body {
+        playlists: Vec<accounts::playlists::Playlist>,
+    }
+    let started = Instant::now();
+    let run = async {
+        let acc = layer(&state)?;
+        let user = current_user(acc, &headers).await?;
+        let body: Body = serde_json::from_slice(&bytes)
+            .map_err(|e| error(&accounts::AccountError::Unprocessable(e.to_string())))?;
+        acc.set_playlists(&user.id, &body.playlists)
+            .await
+            .map_err(|e| error(&e))?;
+        Ok(json_status(
+            StatusCode::OK,
+            &serde_json::json!({ "playlists": body.playlists }),
             &q,
             &headers,
             started,

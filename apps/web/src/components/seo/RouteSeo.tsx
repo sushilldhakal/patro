@@ -8,7 +8,7 @@ import {
   resolvePageSeo,
   SITE_NAME,
 } from "@/lib/seo";
-import { isBrowser } from "@/lib/browser";
+import { isBrowser } from "@vedic-patro/ui/browser-storage";
 
 function RouteSeoInner() {
   const { t, i18n } = useTranslation();

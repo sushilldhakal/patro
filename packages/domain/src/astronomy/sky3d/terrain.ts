@@ -39,8 +39,8 @@ export function periodicNoise(waves: number, rand: () => number): (turn: number)
     const x = (((turn % 1) + 1) % 1) * waves;
     const i = Math.floor(x);
     const f = x - i;
-    const a = control[i % waves];
-    const b = control[(i + 1) % waves];
+    const a = control[i % waves]!;
+    const b = control[(i + 1) % waves]!;
     return a + (b - a) * f * f * (3 - 2 * f);
   };
 }
@@ -137,7 +137,7 @@ export function placeHills(rand: () => number, count: number, t0: number, t1: nu
 export function hillLift(hills: readonly Hill[], turn: number, t: number): number {
   let sum = 0;
   for (let i = 0; i < hills.length; i += 1) {
-    const hill = hills[i];
+    const hill = hills[i]!;
     const dTurn = turnDelta(turn, hill.turn) / hill.sigTurn;
     const dT = (t - hill.t) / hill.sigT;
     sum += hill.h * Math.exp(-0.5 * (dTurn * dTurn + dT * dT));

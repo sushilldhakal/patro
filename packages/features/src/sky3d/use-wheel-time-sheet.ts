@@ -11,17 +11,7 @@ import type { Era } from "@vedic-patro/domain/calendar/era";
 import { civilGregorianToUtcMs } from "@vedic-patro/domain/calendar/patro-day";
 import { signedPatroYearFromBrowse } from "@vedic-patro/domain/calendar/patro-year-axis";
 import { wallCivilUtc, wallPartsFromMs } from "@vedic-patro/domain/astronomy/sky3d/sky-time";
-import { getZonedTimeParts } from "@vedic-patro/domain/calendar/zoned-time";
-
-/** The place's offset from UT at the given instant (one offset, applied throughout the edit). */
-function zoneOffsetMsAt(date: Date, timeZone: string | undefined): number {
-  const zoned = getZonedTimeParts(date, timeZone ?? "Asia/Kathmandu");
-  const utcMinutes = date.getUTCHours() * 60 + date.getUTCMinutes();
-  let delta = zoned.hour * 60 + zoned.minute - utcMinutes;
-  if (delta > 840) delta -= 1440;
-  if (delta <= -720) delta += 1440;
-  return delta * 60000;
-}
+import { zoneOffsetMsAt } from "@vedic-patro/domain/calendar/zoned-time";
 
 function clockMs(clock: string): number {
   const [h, m, s] = clock.split(":").map((v) => Number(v));
@@ -51,7 +41,7 @@ export function useWheelTimeSheet({
   const ad = gregorian ? new Date(Date.UTC(year, month - 1, day, 12)) : bsToAdOrNull(signedPatroYearFromBrowse(era, year), month, day);
   const civil = ad ?? new Date();
   const civilMs = civilGregorianToUtcMs(civil.getUTCFullYear(), civil.getUTCMonth() + 1, civil.getUTCDate());
-  const zoneOffsetMs = zoneOffsetMsAt(new Date(civilMs + 12 * 3_600_000), timeZone);
+  const zoneOffsetMs = zoneOffsetMsAt(new Date(civilMs + 12 * 3_600_000), timeZone ?? "Asia/Kathmandu");
   const committedMs = civilMs + clockMs(clock) - zoneOffsetMs;
 
   const [draftMs, setDraftMs] = useState<number | null>(null);

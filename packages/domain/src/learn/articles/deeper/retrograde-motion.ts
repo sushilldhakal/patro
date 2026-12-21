@@ -69,8 +69,8 @@ export const retrogradeMotion: ArticleData = {
         {
           kind: "para",
           text: {
-            ne: "किनभने शीघ्र फल वास्तवमा पृथ्वीको कक्षीय गतिको छाप हो, र वक्री गति पनि त्यही गतिको परिणाम हो। दुई फरक ढाँचा, तर उही ज्यामिति — त्यसैले भविष्यवाणी मिल्थ्यो।",
-            en: "Because the shighra term is in effect the imprint of Earth's orbital motion, and retrogression is a consequence of that same motion. Different frames, identical geometry — so the predictions matched.",
+            ne: "शीघ्र फल के हो भन्ने माथि [[ancient-planetary-motion|मन्द र शीघ्र]] मा आइसक्यो; वक्री गति त्यही संस्कारको एउटा परिणाम मात्र हो, त्यसैले भविष्यवाणी मिल्थ्यो।",
+            en: "What the shighra term is was set out just above in [[ancient-planetary-motion|manda and shighra]]; retrogression is simply one consequence of that correction, so the predictions matched.",
           },
         },
         {

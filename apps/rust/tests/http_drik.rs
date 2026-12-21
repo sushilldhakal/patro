@@ -172,17 +172,33 @@ async fn drik_values_are_drik_values() {
 #[tokio::test]
 async fn outside_the_kernel_is_a_clear_error() {
     let Some(app) = app() else { return };
+    // The years the loaded kernel answers for (the wide data runs far past the bundled range).
+    let (_, _, meta) = get(&app, "/meta/provenance").await;
+    let years = &meta["provenance"]["ephemeris"]["answers_for_years"];
+    let (first, last) = (
+        years[0].as_i64().expect("first year"),
+        years[1].as_i64().expect("last year"),
+    );
     for path in [
-        "/v1/panchanga/3200-01-01?era=ad&siddhanta=drik",
-        "/v1/panchanga/-100-01-01?era=ad&siddhanta=drik",
-        "/v1/panchanga/year/5000?siddhanta=drik",
-        "/v1/panchanga/at-time?datetime=3500-01-01T10:00:00%2B05:45&siddhanta=drik",
+        format!("/v1/panchanga/{}-01-01?era=ad&siddhanta=drik", last + 1),
+        format!("/v1/panchanga/{}-01-01?era=ad&siddhanta=drik", first - 1),
+        format!(
+            "/v1/panchanga/at-time?datetime={}-06-01T10:00:00%2B05:45&siddhanta=drik",
+            last + 1
+        ),
     ] {
-        let (status, _, body) = get(&app, path).await;
-        assert_eq!(status, 400, "{path}");
+        let (status, _, body) = get(&app, &path).await;
+        assert_eq!(status, 400, "{path}: {body}");
         let detail = body["detail"].as_str().expect("detail");
+        // The wide kernel reaches past the patro's own last year, which then refuses first.
         assert!(
-            detail.contains("outside the own ephemeris"),
+            [
+                "outside the own ephemeris",
+                "outside patro axis",
+                "after AD 9999"
+            ]
+            .iter()
+            .any(|why| detail.contains(why)),
             "{path}: {detail}"
         );
     }
@@ -199,7 +215,8 @@ async fn provenance_describes_our_files() {
     let p = &body["provenance"];
     assert_eq!(p["engine"], "own_drik");
     assert!(p["ephemeris"]["kernel_bytes"].as_u64().unwrap_or(0) > 1_000_000);
-    assert_eq!(p["ephemeris"]["answers_for_years"][0], 1);
+    let years = &p["ephemeris"]["answers_for_years"];
+    assert!(years[0].as_i64() < years[1].as_i64(), "{years}");
     assert_eq!(p["provenance_hash"].as_str().map(str::len), Some(64));
     assert!(body.get("cache").is_some());
 }

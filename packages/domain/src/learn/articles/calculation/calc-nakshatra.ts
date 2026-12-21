@@ -20,7 +20,7 @@ export const calcNakshatra: ArticleData = {
           rule: [
             { ne: "नक्षत्रको चौडाइ = `३६०° ÷ २७` = `१३°२०′`", en: "nakshatra span = `360° ÷ 27` = `13°20′`" },
             { ne: "नक्षत्र = (चन्द्रको देशान्तर ÷ `१३°२०′`) को पूर्णांक भाग + `१`", en: "nakshatra = integer part of (Moon's longitude ÷ `13°20′`) + `1`" },
-            { ne: "पाद = (बाँकी ÷ `३°२०′`) को पूर्णांक भाग + `१` — प्रत्येक नक्षत्रका चार पाद", en: "pada = integer part of (remainder ÷ `3°20′`) + `1` — four padas to each nakshatra" },
+            { ne: "पद = (बाँकी ÷ `३°२०′`) को पूर्णांक भाग + `१` — प्रत्येक नक्षत्रका चार पद", en: "pada = integer part of (remainder ÷ `3°20′`) + `1` — four padas to each nakshatra" },
           ],
           example: [
             { k: { ne: "चन्द्रको देशान्तर", en: "Moon's longitude" }, v: "100.5°" },
@@ -28,7 +28,7 @@ export const calcNakshatra: ArticleData = {
             { k: { ne: "बाँकी", en: "remainder" }, v: "0.5375" },
           ],
           result: {
-            ne: "पूर्णांक भाग `७` + `१` = **नक्षत्र ८ — पुष्य**, र बाँकीले **पाद ३** दिन्छ।",
+            ne: "पूर्णांक भाग `७` + `१` = **नक्षत्र ८ — पुष्य**, र बाँकीले **पद ३** दिन्छ।",
             en: "Integer part `7` + `1` = **nakshatra 8 — Pushya**, and the remainder gives **pada 3**.",
           },
         },
@@ -104,7 +104,7 @@ export const calcNakshatra: ArticleData = {
         {
           kind: "para",
           text: {
-            ne: "२७ नक्षत्रको नाम, स्वामी र पादको तालिका [[nakshatra|नक्षत्र]] मा छ।",
+            ne: "२७ नक्षत्रको नाम, स्वामी र पदको तालिका [[nakshatra|नक्षत्र]] मा छ।",
             en: "The table of the twenty-seven nakshatras — names, lords and padas — is in [[nakshatra|nakshatra]].",
           },
         },

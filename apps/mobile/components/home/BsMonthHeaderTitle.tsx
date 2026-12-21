@@ -146,7 +146,7 @@ export function BsMonthHeaderTitle({
             icon={isAuthenticated ? "person-circle-outline" : "person-outline"}
             label={isAuthenticated ? t("account_page.title") : t("auth.sign_in")}
             onPress={() => {
-              if (isAuthenticated) router.push("/account" as never);
+              if (isAuthenticated) router.push("/account");
               else requestSignIn();
             }}
           />
@@ -266,6 +266,7 @@ export function BsMonthHeaderRow2({
           owned by this row closed itself — the row is drawn twice and the pinned copy
           unmounts as the page scrolls. */}
       <PatroHeaderLocation
+        firstWord
         className="min-w-0 shrink"
         location={location}
         onLocationChange={onLocationChange}

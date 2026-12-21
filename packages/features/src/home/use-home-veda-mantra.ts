@@ -10,11 +10,8 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { DOCUMENTS_STALE_TIME, fetchVedaDaily, vedaDailyKeys, type VedaDaily } from "@vedic-patro/api-client";
 import { activeTokenAt, buildWordTrack } from "@vedic-patro/domain/learn/word-tracking";
 import { useLocale } from "@vedic-patro/i18n/react";
+import { shiftDate } from "@vedic-patro/domain/calendar/event-time";
 
-function addDays(dateAd: string, days: number): string {
-  const [y, m, d] = dateAd.split("-").map(Number);
-  return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);
-}
 
 function sourceLine(data: VedaDaily, lang: string, digits: (v: string | number) => string): string {
   const parts = data.source_parts.map((part) => {
@@ -57,7 +54,7 @@ export function useHomeVedaMantra(
       void (async () => {
         for (let i = 1; i <= offlineDays; i += 1) {
           if (cancelled) return;
-          const next = addDays(dateAd, i);
+          const next = shiftDate(dateAd, i);
           await queryClient.prefetchQuery({
             queryKey: vedaDailyKeys.day(next),
             queryFn: () => fetchVedaDaily(next),

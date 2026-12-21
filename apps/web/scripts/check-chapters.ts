@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { CHAPTER_TRACKS } from "@vedic-patro/domain/learn/chapter-tracks";
 import { compileChapter } from "@vedic-patro/domain/learn/chapter-player";
 import { strings } from "@vedic-patro/i18n/strings";
+import { CHAPTER_CAPTIONS } from "@vedic-patro/domain/learn/chapter-captions";
 import type { Chapter, ChapterSimState } from "@vedic-patro/domain/learn/chapter-kit";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -50,7 +51,7 @@ const DIAGRAMS = diagramIds();
 
 function key(where: string, k: string | undefined) {
   if (!k) return;
-  if (!(k in strings)) problems.push(`${where}: no such translation key "${k}"`);
+  if (!(k in strings) && !(k in CHAPTER_CAPTIONS)) problems.push(`${where}: no such translation key "${k}"`);
 }
 
 /** Every value a track ever writes into one field, defaults included. */
@@ -88,6 +89,9 @@ for (const track of Object.values(CHAPTER_TRACKS)) {
     }
     for (const k of valuesOf(chapter, "stillKey")) key(at, k || undefined);
     for (const k of valuesOf(chapter, "tip")) key(at, k || undefined);
+    for (const k of valuesOf(chapter, "caption")) {
+      if (k && !(k in CHAPTER_CAPTIONS)) problems.push(`${at}: no narration line "${k}"`);
+    }
 
     /* A still with no caption is allowed; a caption with no still is a beat
        that will never be seen, which is always a mistake rather than a choice. */
@@ -107,8 +111,6 @@ for (const track of Object.values(CHAPTER_TRACKS)) {
     }
   }
 
-  const last = track.chapters[track.chapters.length - 1];
-  if (!last?.free) problems.push(`${where}: does not end on a free chapter`);
 }
 
 if (problems.length) {

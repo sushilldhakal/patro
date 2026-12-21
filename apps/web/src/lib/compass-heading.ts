@@ -6,7 +6,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { dampHeading } from "@vedic-patro/domain/geography/compass-heading";
-export { dampHeading } from "@vedic-patro/domain/geography/compass-heading";
 
 export type CompassPermissionState = "unnecessary" | "prompt-required" | "granted" | "denied";
 
@@ -14,11 +13,12 @@ type IOSOrientationEvent = DeviceOrientationEvent & {
   webkitCompassHeading?: number;
 };
 
-type IOSOrientationEventConstructor = typeof DeviceOrientationEvent & {
+export type IOSOrientationEventConstructor = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<"granted" | "denied">;
 };
 
-function needsIOSPermission(): boolean {
+/** Whether iOS gates orientation events behind a prompt (also safe during SSR, where `window` is missing). */
+export function needsIOSPermission(): boolean {
   if (typeof window === "undefined") return false;
   const ctor = window.DeviceOrientationEvent as IOSOrientationEventConstructor | undefined;
   return typeof ctor?.requestPermission === "function";
@@ -29,7 +29,7 @@ const ORIENTATION_EVENT: "deviceorientationabsolute" | "deviceorientation" =
     ? "deviceorientationabsolute"
     : "deviceorientation";
 
-function screenAngleDeg(): number {
+export function screenAngleDeg(): number {
   if (typeof screen !== "undefined" && screen.orientation) return screen.orientation.angle;
   if (typeof window === "undefined") return 0;
   const legacy = (window as Window & { orientation?: number }).orientation;

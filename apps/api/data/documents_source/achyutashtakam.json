@@ -1,0 +1,107 @@
+{
+  "slug": "achyutashtakam",
+  "order_index": 133,
+  "category": "stotram",
+  "subcategory": "vishnu",
+  "title_sa": "अच्युताष्टकम्",
+  "title_ne": "अच्युताष्टक",
+  "title_en": "Achyutashtakam",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "‘अच्युतं केशवं रामनारायणम्’ बाट सुरु हुने विष्णुका नामहरूको स्तुति।",
+  "description_en": "Praise through Vishnu's names, beginning ‘acyutaṃ keśavaṃ rāmanārāyaṇam’.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "अच्युतं केशवं रामनारायणं\nकृष्णदामोदरं वासुदेवं हरिम् ॥\nश्रीधरं माधवं गोपिकावल्लभं\nजानकीनायकं रामचन्द्रं भजे ॥",
+          "transliteration": "acyutaṃ keśavaṃ rāmanārāyaṇaṃ\nkṛṣṇadāmodaraṃ vāsudevaṃ harim\nśrīdharaṃ mādhavaṃ gopikāvallabhaṃ\njānakīnāyakaṃ rāmacandraṃ bhaje",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "अच्युतं केशवं सत्यभामाधवं\nमाधवं श्रीधरं राधिकाराधितम् ॥\nइन्दिरामन्दिरं चेतसा सुन्दरं\nदेवकीनन्दनं नन्दनं संदधे ॥",
+          "transliteration": "acyutaṃ keśavaṃ satyabhāmādhavaṃ\nmādhavaṃ śrīdharaṃ rādhikārādhitam\nindirāmandiraṃ cetasā sundaraṃ\ndevakīnandanaṃ nandanaṃ saṃdadhe",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "विष्णवे जिष्णवे शङ्खिने चक्रिणे\nरुक्मिनीरागिणे जानकीजानये ॥\nवल्लवीवल्लभायाऽर्चितायात्मने\nकंसविध्वंसिने वंशिने ते नमः ॥",
+          "transliteration": "viṣṇave jiṣṇave śaṅkhine cakriṇe\nrukminīrāgiṇe jānakījānaye\nvallavīvallabhāyā'rcitāyātmane\nkaṃsavidhvaṃsine vaṃśine te namaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "कृष्ण गोविन्द हे राम नारायण\nश्रीपते वासुदेवाजित श्रीनिधे ॥\nअच्युतानन्त हे माधवाधोक्षज\nद्वारकानायक द्रौपदीरक्षक ॥",
+          "transliteration": "kṛṣṇa govinda he rāma nārāyaṇa\nśrīpate vāsudevājita śrīnidhe\nacyutānanta he mādhavādhokṣaja\ndvārakānāyaka draupadīrakṣaka",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "राक्षसक्षोभितः सीतया शोभितो\nदण्डकारण्यभूपुण्यताकारणः ॥\nलक्ष्मणेनान्वितो वानरैः सेवितोऽ\nगस्त्यसंपूजितो राघवः पातु माम् ॥",
+          "transliteration": "rākṣasakṣobhitaḥ sītayā śobhito\ndaṇḍakāraṇyabhūpuṇyatākāraṇaḥ\nlakṣmaṇenānvito vānaraiḥ sevito'\ngastyasaṃpūjito rāghavaḥ pātu mām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "धेनुकारिष्टकोऽनिष्टकृद्द्वेषिणां\nकेशिहा कंसहृद्वंशिकावादकः ॥\nपूतनाकोपकः सूरजाखेलनो\nबालगोपालकः पातु माम् सर्वदा ॥",
+          "transliteration": "dhenukāriṣṭako'niṣṭakṛddveṣiṇāṃ\nkeśihā kaṃsahṛdvaṃśikāvādakaḥ\npūtanākopakaḥ sūrajākhelano\nbālagopālakaḥ pātu mām sarvadā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "विद्युदुद्धयोतवानप्रस्फुरद्वाससं\nप्रावृडम्भोदवत्प्रोल्लसद्विग्रहम् ॥\nवन्यया मालया शोभितोरःस्थलं\nलोहितांघ्रिद्वयं वारिजाक्षं भजे ॥",
+          "transliteration": "vidyududdhayotavānaprasphuradvāsasaṃ\nprāvṛḍambhodavatprollasadvigraham\nvanyayā mālayā śobhitoraḥsthalaṃ\nlohitāṃghridvayaṃ vārijākṣaṃ bhaje",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "कुञ्चितैः कुन्तलैर्भ्राजमानाननं\nरत्नमौलिं लसत् कुण्डलं गण्डयोः ॥\nहारकेयूरकं कङ्कणप्रोज्ज्वलं\nकिङ्किणीमञ्जुलं श्यामलं तं भजे ॥",
+          "transliteration": "kuñcitaiḥ kuntalairbhrājamānānanaṃ\nratnamauliṃ lasat kuṇḍalaṃ gaṇḍayoḥ\nhārakeyūrakaṃ kaṅkaṇaprojjvalaṃ\nkiṅkiṇīmañjulaṃ śyāmalaṃ taṃ bhaje",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "अच्युतस्याष्टकं यः पठेदिष्टदं प्रेमतः प्रत्यहं पूरुषः सस्पृहम् ।\nवृत्ततः सुंदरं कर्तृ विश्वंभरं तस्य वश्यो हरिर्जायते सत्वरम् ॥",
+          "transliteration": "acyutasyāṣṭakaṃ yaḥ paṭhediṣṭadaṃ premataḥ pratyahaṃ pūruṣaḥ saspṛham\nvṛttataḥ suṃdaraṃ kartṛ viśvaṃbharaṃ tasya vaśyo harirjāyate satvaram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

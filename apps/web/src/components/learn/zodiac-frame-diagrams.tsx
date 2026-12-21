@@ -1,3 +1,4 @@
+import { digitsIn as digits } from "@vedic-patro/domain/locale";
 /**
  * Diagrams for the two zero-points and the belt they measure along.
  *
@@ -11,8 +12,7 @@ import { useTranslation } from "@vedic-patro/i18n/react";
 
 /* TwoZeroPoints still calls bilingualText for the one label built around a
    formatted number; everything else now comes from the catalogue. */
-import { useLocale, type Lang } from "@/i18n/locale";
-import { toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
+import { useLocale } from "@/i18n/locale";
 import { BS_MONTHS_NE, BS_MONTH_NAMES } from "@vedic-patro/domain/calendar/bs-calendar";
 
 import { illustration } from "@vedic-patro/design-tokens";
@@ -24,8 +24,6 @@ const ECLIPTIC = illustration.amber43;
 const EQUATOR = illustration.teal48;
 const WARN = illustration.red60;
 
-const digits = (lang: Lang, v: string | number) =>
-  lang === "en" ? String(v) : toNepaliDigits(String(v));
 
 function Frame({
   w,

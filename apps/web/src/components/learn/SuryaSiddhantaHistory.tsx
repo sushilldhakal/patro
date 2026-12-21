@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { useTranslation } from "@vedic-patro/i18n/react";
+import { useTranslation, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { ExternalLink, History as HistoryIcon, ScrollText, Video } from "lucide-react";
 import {
   Accordion,
@@ -41,7 +41,6 @@ import {
 } from "@vedic-patro/domain/learn/history/surya-siddhanta-history";
 import { formatBbse } from "@vedic-patro/domain/learn/history/era-dates";
 import { getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
-import { useLocaleDigits } from "@/i18n/digits";
 
 function SectionBody({ section }: { section: HistorySection }) {
   return (
@@ -214,4 +213,3 @@ export function SuryaSiddhantaHistory() {
   );
 }
 
-export default SuryaSiddhantaHistory;

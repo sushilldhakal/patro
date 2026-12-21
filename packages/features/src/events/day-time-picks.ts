@@ -69,7 +69,7 @@ function onDay(minutes: number, sunrise: number | null): number {
 
 function windowPicks(
   source: "shubh" | "ashubh",
-  rows: { key: string; nameNe: string; nameEn: string; start: string; end: string; tillFullNight?: boolean }[],
+  rows: { key: string; nameNe: string; nameEn: string; start: string; end: string; tillFullNight?: boolean; startDate?: string }[],
   date: string,
   sunrise: number | null,
 ): DayTimePick[] {
@@ -77,7 +77,8 @@ function windowPicks(
   rows.forEach((w, i) => {
     const s = clockMinutes(w.start);
     if (s == null) return;
-    const start = onDay(s, sunrise);
+    // The segment's own date wins: tomorrow's 05:53 two minutes before sunrise is not today's sunrise.
+    const start = w.startDate ? s + 1440 * Math.round((Date.parse(w.startDate) - Date.parse(date)) / 86_400_000) : onDay(s, sunrise);
     const e = clockMinutes(w.end);
     let end = w.tillFullNight || e == null ? (sunrise ?? 360) + 1440 : onDay(e, sunrise);
     while (end <= start) end += 1440;

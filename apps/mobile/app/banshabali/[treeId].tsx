@@ -1,8 +1,8 @@
 import { Linking, Platform, Share, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { __iconNode as GitForkNode } from "lucide-react/dist/esm/icons/git-fork";
-import { __iconNode as MapPinNode } from "lucide-react/dist/esm/icons/map-pin";
-import { __iconNode as NetworkNode } from "lucide-react/dist/esm/icons/network";
+import { __iconNode as GitForkNode } from "lucide-react/dist/esm/icons/git-fork.mjs";
+import { __iconNode as MapPinNode } from "lucide-react/dist/esm/icons/map-pin.mjs";
+import { __iconNode as NetworkNode } from "lucide-react/dist/esm/icons/network.mjs";
 import { LEGAL_SITE } from "@vedic-patro/domain/identity/legal-copy";
 import { useFamilyTree } from "@vedic-patro/features/banshabali";
 import { FamilyPicture, FamilyTree, type FamilyPlatform, type FamilyTab } from "@vedic-patro/ui/kit/family";
@@ -49,3 +49,5 @@ export default function BanshabaliTreeScreen() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

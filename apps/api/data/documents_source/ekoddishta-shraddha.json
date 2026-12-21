@@ -25,7 +25,9 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "एकोद्दिष्ट श्राद्ध\nपहिले तर्पण विधि र गोदान आदि पूर्वकर्म पूरा गरेर एकोद्दिष्ट श्राद्ध सुरु गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Ekoddishta Shraddha. First complete the preliminary rites such as tarpan and godan, then begin the Ekoddishta Shraddha.",
+          "meaning_ne": "एकोद्दिष्ट श्राद्ध। पहिले तर्पण विधि र गोदान आदि पूर्वकर्म पूरा गरेर एकोद्दिष्ट श्राद्ध सुरु गर्नुहोस्।"
         }
       ]
     },
@@ -38,25 +40,33 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "दियो र ऋषि थापेर आचमन, प्राणायाम गरि दियो बाल्ने र दियो पुजा गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Placing the lamp and the sage, doing achamana and pranayama, lighting the lamp and worshipping the lamp.",
+          "meaning_ne": "दियो र ऋषि थापेर आचमन र प्राणायाम गरेर दियो बाल्ने र दियो पूजा गर्ने।"
         },
         {
           "verse_number": 2,
           "verse_label": "2.1",
           "sanskrit": "आचम्य प्राणानायम्य गोमयोपलिप्ते प्राङ्गणे दिपं प्रज्वाल्य पूजयेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having sipped water and restrained the breath, in a courtyard smeared with cow dung, lighting the lamp, one should worship it.",
+          "meaning_ne": "आचमन गरेर प्राणायाम गरेर गोबरले लिपेको आँगनमा दियो बालेर पूजा गर्नुपर्छ।"
         },
         {
           "verse_number": 3,
           "verse_label": "2.2",
           "sanskrit": "ॐ नमोस्त्वनन्ताय सहस्रमूर्तये\nसहस्रपादाक्षिशिरोरुवाहबे।\nसहस्रनाम्ने पुरुषाय शाश्वते\nसहस्रकोटियुगधारिणे नम:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to the infinite one of a thousand forms, whose thousand feet, eyes, heads and thighs are his arms, to the eternal Purusha of a thousand names, to the bearer of a thousand crore ages, salutation.",
+          "meaning_ne": "ॐ अनन्तलाई नमस्कार, हजार रूप भएका, हजार पाउ, आँखा, शिर र तिघ्रा भएका, हजार नाम भएका शाश्वत पुरुषलाई, हजार करोड युग धारण गर्नेलाई नमस्कार।"
         },
         {
           "verse_number": 4,
           "verse_label": "2.3",
           "sanskrit": "ॐ रक्षोध्नदीपाय नम : इति दिपं सम्पूज्य-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to the lamp that destroys the demons; thus worshipping the lamp.",
+          "meaning_ne": "ॐ राक्षसहरूको नाश गर्ने दियोलाई नमस्कार; यसरी दियोको पूजा गरेर।"
         }
       ]
     },
@@ -69,55 +79,73 @@
           "verse_number": 1,
           "verse_label": "3.1",
           "sanskrit": "अपसव्य अवस्था",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The state of being with the sacred thread over the right shoulder.",
+          "meaning_ne": "जनै दाहिने काँधमा राख्ने अवस्था।"
         },
         {
           "verse_number": 2,
           "verse_label": "3.2",
           "sanskrit": "अपसव्य हुने र दुनोमा फूल अक्षता,पान, जनै ,सुपारी लिएर पानी समाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Putting the sacred thread over the right shoulder, taking flowers, akshata, betel leaf, sacred thread and betel nut in the folded hands, and holding water.",
+          "meaning_ne": "जनै दाहिने काँधमा राखेर दुनोमा फूल, अक्षता, पान, जनै र सुपारी लिएर पानी समात्ने।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "ततो अपसब्यं कृत्वा ताम्बुलादिकं विप्रहस्ते दत्वा दक्षिणाभिमुखो भूत्वा उदङ्मुखस्य पितृब्राह्मणस्री वामजानु स्ववामहस्तेन स्पृट्वा स्ववामजानु च पातयित्वानिमन्त्रयेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having put the sacred thread over the right shoulder, having placed betel and the like in the hand of the Brahmin, having turned to face south, having touched the left knee of the Brahmin priest facing north with one's own left hand, and having made one's own left knee touch the ground, one should invite him.",
+          "meaning_ne": "त्यसपछि जनै दाहिने काँधमा राखेर पान आदि ब्राह्मणको हातमा दिएर दक्षिणतिर फर्केर उत्तरतिर फर्केका पितृब्राह्मणको बायाँ घुँडा आफ्नो बायाँ हातले छोएर आफ्नो बायाँ घुँडा भूमिमा टेकेर निमन्त्रणा गर्नुपर्छ।"
         },
         {
           "verse_number": 4,
           "verse_label": "3.3",
           "sanskrit": "ॐ अद्येत्यादी (अमुक) गोत्रस्य (गोत्राया:) अस्मत्पीतु (मातु) अमुकशर्मणो (बर्मणो, गुप्ताया:) वसुस्वरुपस्या अद्यकर्तव्य सांवत्सरीकैकोद्दिष्ट श्राद्दे अनेन ताम्बुल गन्धपुष्पाक्षतेन त्वं मया निमन्त्रीत : ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, today and so on, of such and such gotra, of my father (mother) so and so Sharma (Varma, Gupta), of the form of Vasu, for the Ekoddishta Shraddha to be performed today for the annual rite, by this betel, sandal, flower and akshata, you have been invited by me.",
+          "meaning_ne": "ॐ आज आदि, अमुक गोत्रको, मेरा पिता (माता) अमुक शर्मा (वर्मा, गुप्ता) का, वसु स्वरूपका, आज गर्नुपर्ने वार्षिक एकोद्दिष्ट श्राद्धका लागि यो पान, चन्दन, फूल र अक्षताले तपाईंलाई मैले निमन्त्रणा गरेको छु।"
         },
         {
           "verse_number": 5,
           "verse_label": "3.4",
           "sanskrit": "ॐ निमन्त्रीतोअस्मि ,इति प्रतिवचनम् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, I have been invited; this is the reply.",
+          "meaning_ne": "ॐ मलाई निमन्त्रणा गरिएको छ; यो जवाफ हो।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "फूल लिएर नमस्कार गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Offer salutation holding flowers.",
+          "meaning_ne": "फूल लिएर नमस्कार गर्नुहोस्।"
         },
         {
           "verse_number": 7,
           "verse_label": "3.5",
           "sanskrit": "ततो बद्दान्जली: पठेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then the offering of water to the feet: let him recite—",
+          "meaning_ne": "त्यसपछि पाद्य अर्पण: पाठ गर्नुहोस्—"
         },
         {
           "verse_number": 8,
           "verse_label": "3.6",
           "sanskrit": "अक्रोधनै: शौचपरै: सततं ब्रह्मवादिभी:।\nभवितव्यं भवद्भिश्च मया च श्राद्दकारीणा।।\nसर्वायासविनिर्मुत्तै: कामक्रोधविवर्जितै:।\nभवितव्यं भवद्भिर्नो ऽद्यतने श्राद्दकर्मणी।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "By those free from anger, pure, and ever devoted to the knowledge of Brahman, and by you and by me, the performer of the shraddha, this must be done. Free from all fatigue and devoid of desire and anger, it must be done by you and by us today in this shraddha rite.",
+          "meaning_ne": "क्रोधरहित, शुद्ध र सधैं ब्रह्मज्ञानमा लाग्नेहरूबाट, तपाईंबाट र श्राद्ध गर्ने मबाट यो गरिनुपर्छ। सबै थकानबाट मुक्त र काम र क्रोधबाट रहित भएर आजको यो श्राद्धकर्ममा तपाईंहरूबाट र हामीबाट यो गरिनुपर्छ।"
         },
         {
           "verse_number": 9,
           "verse_label": "3.7",
           "sanskrit": "ॐ भवितव्यम् इति प्रतिवचनम् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, it shall be done — this is the reply.",
+          "meaning_ne": "ॐ भवितव्यम् इति प्रतिवचनम् ।"
         }
       ]
     },
@@ -130,61 +158,81 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य अवस्था\nदुनामा जल राखेर ऋषिको पाउमा जल सेचन गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Position with the sacred thread over the right shoulder. Placing water in both hands, pour water at the feet of the sage—",
+          "meaning_ne": "अपसव्य अवस्था\nदुनामा जल राखेर ऋषिको पाउमा जल सेचन गर्ने-"
         },
         {
           "verse_number": 2,
           "verse_label": "4.1",
           "sanskrit": "ततो ब्राह्मणचरणौ प्रक्षालयेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then let him wash the feet of the brahmin—",
+          "meaning_ne": "ततो ब्राह्मणचरणौ प्रक्षालयेत्-"
         },
         {
           "verse_number": 3,
           "verse_label": "4.2",
           "sanskrit": "ॐ नमोस्त्वनन्ताय सहस्रमूर्तये\nसहस्रपादाक्षिशिरोरुवाहबे।\nसहस्रनाम्ने पुरुषाय शाश्वते\nसहश्रकोटि युगधारिणे नम:।।\nयत्फलं कपिलादाने कार्तिक्यां ज्येष्ठपुष्करे।\nतत्फलं पाण्डवाश्रेष्ठ विप्राणां पादशौचने।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to the infinite one of a thousand forms, of a thousand feet, eyes, heads, and arms; to the eternal Purusha of a thousand names, who sustains a thousand crore ages, salutation. Whatever fruit is gained by gifting a Kapila cow at the Pushkara of Kartika or Jyeshtha, that same fruit, O best of the Pandavas, is gained by washing the feet of brahmins.",
+          "meaning_ne": "ॐ नमोस्त्वनन्ताय सहस्रमूर्तये\nसहस्रपादाक्षिशिरोरुवाहबे।\nसहस्रनाम्ने पुरुषाय शाश्वते\nसहश्रकोटि युगधारिणे नम:।।\nयत्फलं कपिलादाने कार्तिक्यां ज्येष्ठपुष्करे।\nतत्फलं पाण्डवाश्रेष्ठ विप्राणां पादशौचने।।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "मोटक लिएर सङ्कल्प गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Taking the motak (rice ball), make the resolve—",
+          "meaning_ne": "मोटक लिएर सङ्कल्प गर्ने-"
         },
         {
           "verse_number": 5,
           "verse_label": "4.3",
           "sanskrit": "ततो मोटकमादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, taking the motak—",
+          "meaning_ne": "ततो मोटकमादाय-"
         },
         {
           "verse_number": 6,
           "verse_label": "4.4",
           "sanskrit": "ॐ अद्यामुकगोत्रऽ स्मत् पितरमुकशर्मन् (वर्मन् गुप्त) वसु स्वरुपा- द्यकर्तव्य सांवात्सरिकैको- द्दिष्टश्राद्दे एष पादार्घस्ते स्वाधा।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, today, for the annual ekoddishta shraddha to be performed for my father of such-and-such gotra, named such-and-such Sharma (Varma, Gupta), of Vasu form — this offering of water to the feet is for you. Svadha.",
+          "meaning_ne": "ॐ अद्यामुकगोत्रऽ स्मत् पितरमुकशर्मन् (वर्मन् गुप्त) वसु स्वरुपा- द्यकर्तव्य सांवात्सरिकैको- द्दिष्टश्राद्दे एष पादार्घस्ते स्वाधा।"
         },
         {
           "verse_number": 7,
           "verse_label": "टीका",
           "sanskrit": "दुनाको जल पुन: ऋषि को पाउमा थोरै चुहाउने र सव्य भै आचमन गरि अपसव्य हुने र ऋषि उठाएर उत्तर फर्काएर राख्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Pour a little of the water from the vessel again at the sage's feet, sip water (achamana) while facing south (savya), then turn to face north (apasavya), lift the sage and place him facing north.",
+          "meaning_ne": "भाँडाको जल फेरि ऋषिको पाउमा थोरै चुहाउने, दक्षिण फर्केर आचमन गर्ने, त्यसपछि उत्तर फर्केर ऋषिलाई उठाएर उत्तरतिर फर्काएर राख्ने।"
         },
         {
           "verse_number": 8,
           "verse_label": "टीका",
           "sanskrit": "तत: सव्येनाऽ चम्य गृहं प्रवेशयेत् । अपसव्येन,",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having sipped water while facing south, he should lead the guest into the house. Facing north,",
+          "meaning_ne": "त्यसपछि दक्षिण फर्केर आचमन गरेर पाहुनालाई घरभित्र लैजाने। उत्तर फर्केर,"
         },
         {
           "verse_number": 9,
           "verse_label": "4.5",
           "sanskrit": "ॐ आगता यूयम्। ॐ सुस्वागता वयम् ॐ इदमासनमास्यताम् ॐ आसे,",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. You have come. Om. We are well received. Om. Let this seat be taken. Om. Be seated.",
+          "meaning_ne": "ॐ। तपाईंहरू आउनुभयो। ॐ। हामीलाई राम्रो स्वागत भयो। ॐ। यो आसन ग्रहण गरियोस्। ॐ। बस्नुहोस्।"
         },
         {
           "verse_number": 10,
           "verse_label": "4.6",
           "sanskrit": "इति प्रतिवचनम् ब्राह्मणमुदङ्मुखमुपवेशयेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this reply, he should seat the Brahmin facing north.",
+          "meaning_ne": "यो जवाफ दिएर ब्राह्मणलाई उत्तर फर्काएर बसाल्ने।"
         }
       ]
     },
@@ -197,157 +245,209 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य अवस्था\nपहिलेको तिलानी पानी फाली पुन: कर्मपात्र निर्माण गर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Facing north. First discard the previous sesame water and prepare the ritual vessel again.",
+          "meaning_ne": "उत्तर फर्केको अवस्था। पहिलेको तिल हालेको पानी फाल्ने र फेरि कर्मपात्र तयार गर्ने।"
         },
         {
           "verse_number": 2,
           "verse_label": "5.1",
           "sanskrit": "ॐ कर्मपात्रमहं करिष्ये ,ॐ कुरुष्व । इत्यानुज्ञात: सन्- यद्देवा देवहेडनमिती कण्डिकात्रयेण पबित्रं गन्धादिकं च स्वस्वमन्त्रेण क्षिप्त्वा कर्मपात्रं  कुर्यात् तत्र मन्त्रा:-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. I shall make the ritual vessel. Om. Do so. Having been permitted thus, he should make the ritual vessel by reciting the three verses beginning \"yad deva deva hedana,\" dropping the purifying kusha grass, sandalwood paste and so on, each with its own mantra. The mantras there are:",
+          "meaning_ne": "ॐ। म कर्मपात्र बनाउनेछु। ॐ। बनाउनुहोस्। यसरी अनुमति पाएपछि \"यद्देवा देवहेडन\" भन्ने तीन ऋचा पढेर पवित्र कुश, चन्दन आदि आआफ्नै मन्त्रले हाल्दै कर्मपात्र बनाउने। त्यहाँका मन्त्र यी हुन्:"
         },
         {
           "verse_number": 3,
           "verse_label": "5.2",
           "sanskrit": "ॐ यद्देवा देव हेडनन्देवा सश्चकृमा व्वयम् । अग्निर्मा तस्मादेनसो विश्वान्मुञ्चत्वᳮ हसः ।। ॐ ज्यदि दिवा येदि नक्तमेनाᳩ सि चकृमा व्वयम्। वायुर्मा तस्मादेनसो विश्वान्मुञ्चत्वᳮ हसः।। ॐ ज्यदि जाग्र द्यदिस्वप्न एनाᳩ सि चकृमाव्वयम्। सूर्यो मातस्मा देनसो विश्वान्मुञ्चत्वᳮ हसः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whatever wrong we have done to the gods, O gods, may Agni release us from that sin, from all harm. Om. Whatever wrong we have done by day or by night, may Vayu release us from that sin, from all harm. Om. Whatever wrong we have done while awake or while asleep, may Surya release us from that sin, from all harm.",
+          "meaning_ne": "ॐ। हे देवताहरू, हामीले देवताहरूप्रति जे अन्याय गरेका छौं, अग्निले हामीलाई त्यो पापबाट, सबै हिंसाबाट मुक्त गरून्। ॐ। हामीले दिनमा वा रातमा जे अन्याय गरेका छौं, वायुले हामीलाई त्यो पापबाट, सबै हिंसाबाट मुक्त गरून्। ॐ। हामीले जागेको बेला वा सुतेको बेला जे अन्याय गरेका छौं, सूर्यले हामीलाई त्यो पापबाट, सबै हिंसाबाट मुक्त गरून्।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "पवित्र/कुश राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Placing the purifying kusha grass:",
+          "meaning_ne": "पवित्र कुश राख्ने:"
         },
         {
           "verse_number": 5,
           "verse_label": "5.3",
           "sanskrit": "इति कण्डिकात्रयेण देवानावाह्री-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With these three verses he invokes the gods.",
+          "meaning_ne": "यी तीन ऋचाले देवताहरूलाई आवाहन गर्छ।"
         },
         {
           "verse_number": 6,
           "verse_label": "5.4",
           "sanskrit": "ॐ पबित्रेस्थो बैष्णव्यो सबितुर्व: प्रसबऽ उत्पुनाम्य च्छिद्रेण पबित्रेण सूर्यस्य रश्मिभी:। तस्य ते पवित्र पते पवित्र पुतस्य यत्काम: पुने तच्छकेयम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O purifying grass of Vishnu, you are the savitri's own strength; I cleanse you with the purifier, with the rays of the sun. O lord of the purifier, whatever desire I have of you, the purified and the pure, may I attain it.",
+          "meaning_ne": "ॐ। हे विष्णुका पवित्र कुश, तिमी सविताको आफ्नै शक्ति हौ; म तिमीलाई पवित्र गर्ने कुशले, सूर्यका किरणले शुद्ध गर्छु। हे पवित्रताका स्वामी, शुद्ध र पवित्र भएका तिमीसँग मेरो जुन कामना छ, त्यो म पाउन सकूँ।"
         },
         {
           "verse_number": 7,
           "verse_label": "5.5",
           "sanskrit": "इति मन्त्रेण पवित्रं क्षिपेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this mantra, one should scatter the purified water.",
+          "meaning_ne": "यो मन्त्रले शुद्ध जल छर्नुपर्छ।"
         },
         {
           "verse_number": 8,
           "verse_label": "टीका",
           "sanskrit": "जल राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the water.",
+          "meaning_ne": "जल राख्ने।"
         },
         {
           "verse_number": 9,
           "verse_label": "5.6",
           "sanskrit": "जलम्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Water.",
+          "meaning_ne": "जल।"
         },
         {
           "verse_number": 10,
           "verse_label": "5.7",
           "sanskrit": "ॐ शन्नो देवि रभिष्टयऽ आपो भवन्तु पितये। शंय्यो रभिस्रवन्तु न:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O divine waters, be gracious to us who praise you; may you flow auspiciously for the fathers. May they flow auspiciously for us.",
+          "meaning_ne": "ॐ। हे दिव्य जलहरू, तपाईंको स्तुति गर्ने हामीप्रति कृपा गर्नुहोस्; पितृहरूका लागि शुभ रूपमा बह्नुहोस्। हाम्रा लागि शुभ रूपमा बहून्।"
         },
         {
           "verse_number": 11,
           "verse_label": "टीका",
           "sanskrit": "तिल राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the sesame seeds.",
+          "meaning_ne": "तिल राख्ने।"
         },
         {
           "verse_number": 12,
           "verse_label": "5.8",
           "sanskrit": "तिलान्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sesame seeds.",
+          "meaning_ne": "तिलहरू।"
         },
         {
           "verse_number": 13,
           "verse_label": "5.9",
           "sanskrit": "ॐ तिलोसी सोमदैवत्यो गोसवो देवनिर्मित:। प्रत्नमद्भी: पृक्त: स्वधया पितृंल्लोकान् प्रीणाही न: स्वाहा।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Sesame is sacred to Soma, born of the cow, made by the gods; mixed with ancient waters and with the offering, may it please the worlds of the fathers. Svaha.",
+          "meaning_ne": "ॐ। तिल सोमदेवताको हो, गाईबाट उत्पन्न, देवताहरूद्वारा निर्मित; पुराना जलहरूसँग र स्वधासँग मिसिएको यसले पितृहरूका लोकहरूलाई प्रसन्न पारोस्। स्वाहा।"
         },
         {
           "verse_number": 14,
           "verse_label": "टीका",
           "sanskrit": "फूल राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the flowers.",
+          "meaning_ne": "फूल राख्ने।"
         },
         {
           "verse_number": 15,
           "verse_label": "5.10",
           "sanskrit": "पुष्पम्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Flower.",
+          "meaning_ne": "फूल।"
         },
         {
           "verse_number": 16,
           "verse_label": "5.11",
           "sanskrit": "ॐ श्रीश्चते लक्ष्मिश्च पत्न्यावहोरात्रे पार्श्वे नक्षत्राणी रुपमश्विनौ ब्यातम्। इष्णान्नि षाणामुम्म ऽइषाण सर्वलोकम्म ऽइषाण।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Shri and Lakshmi are your two consorts; day and night stand at your sides; the stars are your form; the Ashvins are your attendants. You are the lord of the nourishing ones, the lord of all people, the lord of all worlds.",
+          "meaning_ne": "ॐ। श्री र लक्ष्मी तपाईंका दुई पत्नी हुन्; दिन र रात तपाईंका दुवै पट्टि छन्; ताराहरू तपाईंको रूप हुन्; अश्विनीहरू तपाईंका सेवक हुन्। तपाईं पोषण गर्नेहरूका स्वामी, सबै मानिसहरूका स्वामी, सबै लोकहरूका स्वामी हुनुहुन्छ।"
         },
         {
           "verse_number": 17,
           "verse_label": "टीका",
           "sanskrit": "चन्दन राख्ने -",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Placing sandalwood —",
+          "meaning_ne": "चन्दन राख्ने —"
         },
         {
           "verse_number": 18,
           "verse_label": "5.12",
           "sanskrit": "चन्दनम्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sandalwood.",
+          "meaning_ne": "चन्दन।"
         },
         {
           "verse_number": 19,
           "verse_label": "5.13",
           "sanskrit": "ॐ गन्धद्वारां दुराधर्षां नित्यपुष्टाङ्करिषिणिम्।\nईश्वरिं सर्वभूतानां तामिहोपव्हये श्रीयम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. She who has fragrance as her doorway, hard to assail, ever nourishing the growth of plants, the goddess of all beings — her, Lakshmi, I invoke here.",
+          "meaning_ne": "ॐ। जसको द्वार सुगन्ध हो, जो दुर्धर्ष छ, जो नित्य वनस्पतिको वृद्धि पुष्ट गर्दछ, सम्पूर्ण प्राणीहरूकी ईश्वरी — त्यही लक्ष्मीलाई म यहाँ आह्वान गर्दछु।"
         },
         {
           "verse_number": 20,
           "verse_label": "टीका",
           "sanskrit": "अक्षता राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Placing the unbroken rice —",
+          "meaning_ne": "अक्षता राख्ने —"
         },
         {
           "verse_number": 21,
           "verse_label": "5.14",
           "sanskrit": "अक्षतान् -",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The unbroken rice.",
+          "meaning_ne": "अक्षताहरू।"
         },
         {
           "verse_number": 22,
           "verse_label": "5.15",
           "sanskrit": "ॐ अक्षन्नमिमदन्त ह्यवप्रीयाऽ अधूषत। अस्तोषत स्वभानवो बिप्रा नविष्ठया मति योजान्विन्द्रते हरि।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The gods have eaten and drunk their fill; the wise ones have praised and offered. The bright ones have been lauded; the priests, with new devotion, yoke the golden ones and find them.",
+          "meaning_ne": "ॐ। देवताहरूले खाए र पिए, तृप्त भए; बुद्धिमान्हरूले स्तुति गरे र अर्पण गरे। तेजस्वीहरूको प्रशंसा भयो; ऋत्विजहरूले नयाँ भक्तिबाट सुनौलाहरूलाई जोते र पाए।"
         },
         {
           "verse_number": 23,
           "verse_label": "टीका",
           "sanskrit": "सव्य अवस्था\nसव्य हुने र सबैतिर सेचन गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The savya position: becoming savya and sprinkling in all directions —",
+          "meaning_ne": "सव्य अवस्था: सव्य हुने र सबैतिर छर्कने —"
         },
         {
           "verse_number": 24,
           "verse_label": "5.16",
           "sanskrit": "तत: सव्येन कुशत्रय सहितं कर्मपात्रोदकमाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, with the savya hand, together with three kusha grasses, the water of the karma vessel —",
+          "meaning_ne": "त्यसपछि, सव्य हातले, तीन कुश घाँससहित, कर्मपात्रको जल —"
         },
         {
           "verse_number": 25,
           "verse_label": "5.17",
           "sanskrit": "ॐ अपवित्र :पबित्रो वा सर्वावस्थाङ्गतोऽपि वा।\nय:स्मरेत् पुण्डरिकाक्षं स बाह्याभ्यान्तर:शुचि:।।\nॐ पुण्डरीकाक्ष: पुनातु ,३",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whether impure or pure, or in any condition at all, whoever remembers the lotus-eyed one becomes clean, outside and within. Om. May the lotus-eyed one purify. (3)",
+          "meaning_ne": "ॐ। अशुद्ध होस् वा शुद्ध, वा जुनसुकै अवस्थामा होस्, जसले कमलनयनलाई स्मरण गर्दछ, त्यो बाहिर र भित्र शुद्ध हुन्छ। ॐ। कमलनयनले पवित्र पार्नुहोस्। (३)"
         },
         {
           "verse_number": 26,
           "verse_label": "5.18",
           "sanskrit": "इत्युक्त्वा श्राद्ददेशं द्रव्याण्यात्मानं च सिन्चेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having said this, one should sprinkle the shraddha place, the materials, and oneself.",
+          "meaning_ne": "यसो भनेर श्राद्धस्थल, द्रव्यहरू र आफूलाई छर्कनु।"
         }
       ]
     },
@@ -360,25 +460,33 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "सङ्कल्प गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Making the resolve.",
+          "meaning_ne": "सङ्कल्प गर्ने।"
         },
         {
           "verse_number": 2,
           "verse_label": "6.1",
           "sanskrit": "तत्कुशादिकमादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Taking the kusha grass and the other required items.",
+          "meaning_ne": "कुश आदि आवश्यक सामग्री लिएर।"
         },
         {
           "verse_number": 3,
           "verse_label": "6.2",
           "sanskrit": "ॐ अद्येत्यादी पूर्वसङ्कल्प मुच्चार्य (अमुक) गोत्रस्य (गोत्राया:) अस्मत् पितुर मुकशर्मणो (वर्मणो,गुप्ताया:) वसु स्वरुपा स्याद्यकर्तव्य सांवात्सरि कैकोद्दिष्ट श्राद्दमेभिर्द्रव्यैरहं करिष्ये।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Having uttered the earlier resolve beginning with \"adya\" (today), I, of the (such-and-such) gotra, will perform this annual ekoddishta shraddha for my father (such-and-such) Sharma (or Varma, or Gupta), who is of the form of the Vasu, with these materials.",
+          "meaning_ne": "ॐ। \"अद्य\" भन्दा सुरु हुने पहिलेको सङ्कल्प उच्चारण गरेर, (अमुक) गोत्रको, वसु स्वरूप भएका मेरा पिता (अमुक) शर्मा (वा वर्मा, वा गुप्ता) का लागि यी द्रव्यहरूद्वारा म वार्षिक एकोद्दिष्ट श्राद्ध गर्नेछु।"
         },
         {
           "verse_number": 4,
           "verse_label": "6.3",
           "sanskrit": "इति सङ्कल्प्य-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having thus resolved.",
+          "meaning_ne": "यसरी सङ्कल्प गरेर।"
         }
       ]
     },
@@ -391,31 +499,41 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "तिनपटक पढेर नमस्कार गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Reciting it three times and offering salutation.",
+          "meaning_ne": "तीन पटक पढेर नमस्कार गर्ने।"
         },
         {
           "verse_number": 2,
           "verse_label": "7.1",
           "sanskrit": "ॐ देवताभ्य:पितृभ्यश्च महायोगिभ्य एव च।\nनम: स्वाहायै स्वाधायै नित्यमेव नमो नम:।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Salutation to the gods and to the ancestors, and to the great yogis. Salutation always to Svaha and to Svadha; salutation, salutation.",
+          "meaning_ne": "ॐ। देवताहरूलाई र पितृहरूलाई, तथा महायोगीहरूलाई नमस्कार। स्वाहालाई र स्वधालाई नित्य नमस्कार, नमस्कार।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "इति त्री:",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus three times.",
+          "meaning_ne": "यसरी तीन पटक।"
         },
         {
           "verse_number": 4,
           "verse_label": "7.2",
           "sanskrit": "सप्तवाधा दशार्णेषु मृगा: कालान्जरे गिरौ।\nचक्रवाका: शरद्विपे हंसा:सरसी मानसे।।\nतेऽपि जाता: कुरुक्षेत्रे ब्राह्मणा बेदपारगा:।\nप्रस्थिता दिर्घमाध्वानं यूयं किमवसिदथ।।\nये विप्रमुख्या: कुरुजाङ्गलेषु\nजातास्तथा दासकुले मृगाश्च।\nकालान्जरे सप्त च चक्रवाका\nये मानसे ते वयमत्र सिद्दा:।।\nपन्चक्रोशं गयाक्षेत्रं क्रोशमेकं गयाशिर:।\nयत्र यत्र स्मरेद् विद्वान् पितृणां दत्तमक्षयम्।।\nश्राद्दभूमौ गयां ध्यात्वा तथा देवं गदाधरम्।\nउभाभ्यां चैव नमस्कृत्य तत: श्राद्दं समारभेत्।।\nगयागयो गयादित्यो गायत्री च गदाधर:।\nगया गया सुरश्चैव षड्गया मुत्तिदायका:।।\nईशानबिष्णु-कमलासन- कार्तिकेय-\nवान्ही-त्रयार्क-रजनिश-गणेश्वराणाम्\nक्रौन्चामरेन्द्रकमलोद्भवकश्यपानां\nपादान्न्मामी सततं पितृमुत्तिहेतो:।।\nॐ गयायै नम:। ॐ गदाधराय नम:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The deer in the ten-arrow land, the seven in the Kalinjara mountain, the chakravaka birds in Sharadvipa, the swans in the Manasa lake — they too were born as brahmins versed in the Vedas in Kurukshetra. Setting out on a long journey, why do you linger here? Those chief among brahmins who were born in Kurujangala, and the deer born in the Dashakula, and the seven chakravaka birds in Kalinjara, and those in Manasa — we are those who have attained perfection here. Gaya is a field of five krosas, Gaya's head is one krosa; wherever a learned man remembers, the gift to the ancestors becomes inexhaustible. Meditating on Gaya in the shraddha ground, and likewise on the god Gadadhara, and offering salutation to both, one should then begin the shraddha. Gaya, Gaya, Gayaditya, Gayatri and Gadadhara, Gaya, Gaya and the god — these six Gayas grant liberation. To Ishvara, Vishnu, the lotus-seated Brahma, Kartikeya, the three fires, the sun, the night, Ganeshvara, Krauncha, Amarendra, the lotus-born Kashyapa — I bow at their feet constantly, for the liberation of the ancestors. Om, salutation to Gaya. Om, salutation to Gadadhara.",
+          "meaning_ne": "दशार्ण भूमिका मृगहरू, कालाञ्जर पर्वतका सात मृगहरू, शरद्वीपका चक्रवाक पक्षीहरू, मानस सरोवरका हंसहरू — ती पनि कुरुक्षेत्रमा वेदपारग ब्राह्मण भएर जन्मे। लामो बाटोमा निस्केका तिमीहरू यहाँ किन बसिरहेका छौ? कुरुजाङ्गलमा जन्मेका ब्राह्मणश्रेष्ठहरू, दासकुलमा जन्मेका मृगहरू, कालाञ्जरका सात चक्रवाक पक्षीहरू र मानसका हंसहरू — ती हामी नै हौं, जो यहाँ सिद्ध भएका छौं। गया क्षेत्र पाँच कोसको हुन्छ, गयाको शिर एक कोसको हुन्छ; जहाँ जहाँ विद्वानले सम्झन्छ, त्यहाँ पितृहरूलाई दिएको दान अक्षय हुन्छ। श्राद्धभूमिमा गयाको ध्यान गरेर, त्यसैगरी गदाधर देवताको ध्यान गरेर, दुवैलाई नमस्कार गरेर, त्यसपछि श्राद्ध सुरु गर्नुपर्छ। गया, गया, गयादित्य, गायत्री र गदाधर, गया, गया र देवता — यी छ गया मुक्ति दिने हुन्। ईशान, विष्णु, कमलासन ब्रह्मा, कार्तिकेय, तीन अग्नि, सूर्य, रात्रि, गणेश्वर, क्रौञ्च, अमरेन्द्र र कमलोद्भव कश्यप — पितृहरूको मुक्तिका लागि म सधैं उनीहरूको चरणमा नमस्कार गर्छु। ॐ, गयालाई नमस्कार। ॐ, गदाधरलाई नमस्कार।"
         },
         {
           "verse_number": 5,
           "verse_label": "7.3",
           "sanskrit": "इति च पठेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "And thus one should recite.",
+          "meaning_ne": "यसरी पनि पाठ गर्नुपर्छ।"
         }
       ]
     },
@@ -428,31 +546,41 @@
           "verse_number": 1,
           "verse_label": "8.1",
           "sanskrit": "अपसव्य अवस्था",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Position with the sacred thread on the right shoulder (apasavya).",
+          "meaning_ne": "जनै दाहिने काँधमा राखेर बस्ने अपसव्य अवस्था।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य भएर तिल र मोटकलिई पूर्वदेखी सबैदिशामा तिल छर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Becoming apasavya (with the sacred thread over the right shoulder), scatter sesame seeds together with the motaka in all directions, starting from the east.",
+          "meaning_ne": "अपसव्य भएर तिल र मोटक लिएर पूर्वदेखि सबै दिशामा तिल छर्ने।"
         },
         {
           "verse_number": 3,
           "verse_label": "8.2",
           "sanskrit": "तत अपसब्येन दिग्वन्धनं कुर्यात् । तिलसहित मोटकमादाय तिलान् पूर्वादिक्रमेण वक्ष्यमाण मन्त्रै र्बिकिरेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, being apasavya, one should perform the binding of the directions. Taking the motaka together with sesame seeds, one should scatter the sesame seeds in the order beginning with the east, with the mantras that will be stated.",
+          "meaning_ne": "त्यसपछि अपसव्य भएर दिशा बाँध्ने कार्य गर्नुपर्छ। तिलसहित मोटक लिएर पूर्वदेखिको क्रममा भनिने मन्त्रहरूद्वारा तिल छर्नुपर्छ।"
         },
         {
           "verse_number": 4,
           "verse_label": "8.3",
           "sanskrit": "ॐ अग्निष्वात्ता: पितृगणा: प्राचिं रक्षन्तु मे दिशम् अपहताऽअसुरा रक्षຜ सि व्वेदिषद:। ॐ बर्हिषद: पान्तु याम्यां ये पितर: स्थिता:। अपहताऽअसुरा रक्ຜ सि व्वेदिषद:। ॐ पतीचीमाज्य पास्तद्वत्। अपहताऽअसुरा रक्षຜ सि व्वेदिषद:। ॐ उदिचीमपि सोमपा: पान्तु। अपहताऽअसुरा रक्षຜ सि व्वेदिषद:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May the Agnisvatta hosts of ancestors protect my eastern direction. O Asuras, be driven away; protect, O Vedi-sad. Om. May the Barhisad protect the southern direction, those ancestors who are stationed there. O Asuras, be driven away; protect, O Vedi-sad. Om. Likewise the western direction with ghee. O Asuras, be driven away; protect, O Vedi-sad. Om. May the Somapa protect the northern direction as well. O Asuras, be driven away; protect, O Vedi-sad.",
+          "meaning_ne": "ॐ। अग्निष्वात्त पितृगणहरूले मेरो पूर्व दिशाको रक्षा गरून्। हे असुरहरू, हट्नुहोस्; हे वेदिषद, रक्षा गर्नुहोस्। ॐ। बर्हिषदहरूले दक्षिण दिशाको रक्षा गरून्, जो पितृहरू त्यहाँ स्थित छन्। हे असुरहरू, हट्नुहोस्; हे वेदिषद, रक्षा गर्नुहोस्। ॐ। त्यसैगरी घीतले पश्चिम दिशाको पनि। हे असुरहरू, हट्नुहोस्; हे वेदिषद, रक्षा गर्नुहोस्। ॐ। सोमपाहरूले उत्तर दिशाको पनि रक्षा गरून्। हे असुरहरू, हट्नुहोस्; हे वेदिषद, रक्षा गर्नुहोस्।"
         },
         {
           "verse_number": 5,
           "verse_label": "8.4",
           "sanskrit": "ॐ उर्ध्वतस्त्वर्यमा रक्षेत् कव्यवाडन लोऽप्यध:।\nरक्षो भूत पिशाचेभ्यस्तथैवा सुरदोषत:।\nसर्वतश्चा धिपस्तेषां यमो रक्षां करोतु मे।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May Aryaman protect from above, and may Kavyavaha protect from below as well. From rakshasas, ghosts and pisachas, and likewise from the fault of the asuras. May Yama, the lord of all of them, grant me protection from every side.",
+          "meaning_ne": "ॐ। अर्यमाले माथिबाट रक्षा गरून्, कव्यवाहले तलबाट पनि रक्षा गरून्। राक्षस, भूत र पिशाचबाट, त्यसैगरी असुरको दोषबाट पनि। ती सबैका अधिपति यमले मेरो सबैतिरबाट रक्षा गरून्।"
         }
       ]
     },
@@ -465,43 +593,57 @@
           "verse_number": 1,
           "verse_label": "9.1",
           "sanskrit": "फूल मोटक देब्रे कम्मरमा सिउरिने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The flower and the motaka are to be tied at the left waist.",
+          "meaning_ne": "फूल र मोटक देब्रे कम्मरमा बाँध्ने।"
         },
         {
           "verse_number": 2,
           "verse_label": "9.2",
           "sanskrit": "मोटकं वामकट्यां नीव्यां धारयेदनेन मन्त्रेण-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "One should hold the motaka at the left hip, at the waist, with this mantra.",
+          "meaning_ne": "यो मन्त्रले मोटक देब्रे कम्मरमा, कटीमा धारण गर्नुपर्छ।"
         },
         {
           "verse_number": 3,
           "verse_label": "9.3",
           "sanskrit": "ॐ निहन्मी सर्वं यदमेध्य वद्भवेद्\nहताश्च सर्वे ऽसुरदानवा मया।\nरक्षांसी यक्षा: सपिशाच गुह्यका\nहता मया यातुधानाश्छ सर्वे ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. I strike down all that is impure. All the asuras and danavas have been slain by me. The rakshasas, yakshas together with the pisachas and guhyakas, and all the yatudhanas have been slain by me.",
+          "meaning_ne": "ॐ। अशुद्ध जे जे छ, सबैलाई म हनन गर्छु। सबै असुर र दानव मैले मारेको छु। राक्षस, यक्ष, पिशाच र गुह्यकसहित, र सबै यातुधान मैले मारेको छु।"
         },
         {
           "verse_number": 4,
           "verse_label": "9.4",
           "sanskrit": "इति दिग्वन्धननिबिबन्धने ।\nतीन वटा कुशका टुक्रा तिलसँग लिई दक्षिणतर्फ अर्पण गरिदिने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus the binding of the directions is done. Taking three pieces of kusha grass together with sesame seeds, one should offer them towards the south.",
+          "meaning_ne": "यसरी दिशा बाँध्ने कार्य सम्पन्न हुन्छ। तीन टुक्रा कुश तिलसँग लिएर दक्षिणतर्फ अर्पण गर्नुपर्छ।"
         },
         {
           "verse_number": 5,
           "verse_label": "9.5",
           "sanskrit": "पुन: कुशखण्डत्रयसहिततिलानादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Again, taking sesame seeds together with three pieces of kusha grass.",
+          "meaning_ne": "फेरि तीन टुक्रा कुशसहित तिल लिएर।"
         },
         {
           "verse_number": 6,
           "verse_label": "9.6",
           "sanskrit": "प्रयान्तु दूरत : सर्वे दैतेया दानवास्तथा।\nसर्वविघ्नोपशान्त्यर्थं क्षिपामी च कुशांस्तिलान्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "May all the daityas and danavas depart far away. For the pacification of all obstacles, I cast away the kusha grass and sesame seeds.",
+          "meaning_ne": "सबै दैत्य र दानव टाढा जाऊन्। सबै विघ्नको शान्तिका लागि म कुश र तिल फाल्छु।"
         },
         {
           "verse_number": 7,
           "verse_label": "टीका",
           "sanskrit": "इति दक्षिणस्यां क्षिपेत्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should place it to the south.",
+          "meaning_ne": "यसरी दक्षिणतिर राख्नुपर्छ।"
         }
       ]
     },
@@ -514,13 +656,17 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "सव्य भएर भगवान विष्णुको स्मरण गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Becoming savya (keeping the sacred thread over the right shoulder), remember Lord Vishnu.",
+          "meaning_ne": "सव्य भएर भगवान् विष्णुको स्मरण गर्नुपर्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "10.1",
           "sanskrit": "नमो नमस्ते गोविन्द पुराण पुरुषोत्तम्।\nइदं श्राद्दं ऋषिकेश रक्षतात् सर्वतोदिश:।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations and again salutations to Govinda, the ancient Supreme Person. O Hrishikesha, protect this shraddha from all directions.",
+          "meaning_ne": "गोविन्द, पुराण पुरुषोत्तमलाई नमस्कार, फेरि नमस्कार। हे ऋषिकेश, यो श्राद्धलाई सबै दिशाबाट रक्षा गर्नुहोस्।"
         }
       ]
     },
@@ -533,25 +679,33 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "पुनः अपसव्य नै भएर मोटक लिई सङ्कल्प गर्ने र ऋषिमा राख्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Again becoming apasavya (keeping the sacred thread over the left shoulder), take the motaka and make the resolve, then place it on the rishi.",
+          "meaning_ne": "फेरि अपसव्य भएर मोटक लिएर सङ्कल्प गर्नुपर्छ र ऋषिमा राख्नुपर्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "11.1",
           "sanskrit": "मोटकमादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having taken the motaka—",
+          "meaning_ne": "मोटक लिएर—"
         },
         {
           "verse_number": 3,
           "verse_label": "11.2",
           "sanskrit": "ॐ अद्यामुकगोत्रस्या स्मत्पितुरमुकशर्मणो (वर्मणो,गुप्ताया:) वसुस्वरुपस्य द्यकर्तव्य सांवत्सरिकैको द्दिष्टश्राद्दे इदं मोटकरुपमासनं ते स्वाधा।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Today, for the annual ekoddishta shraddha to be performed for my father of such-and-such gotra, named such-and-such sharman (varman, gupta), who is of the form of the Vasus, this motaka is the seat; svadha to you.",
+          "meaning_ne": "ॐ आज अमुक गोत्रका, वसुस्वरूप मेरा पिता अमुक शर्मा (वर्मा, गुप्ता) का लागि गर्नुपर्ने वार्षिक एकोद्दिष्ट श्राद्धमा यो मोटक आसन हो, तपाईंलाई स्वधा।"
         },
         {
           "verse_number": 4,
           "verse_label": "11.3",
           "sanskrit": "इति ब्राह्मणाय मोटकरुपमासनं दद्यात्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should give the motaka as a seat to the brahmin.",
+          "meaning_ne": "यसरी ब्राह्मणलाई मोटक आसन दिनुपर्छ।"
         }
       ]
     },
@@ -564,265 +718,353 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "ऋषि अगाडि दुना राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the duna (leaf cup) in front of the rishi.",
+          "meaning_ne": "ऋषिको अगाडि दुना राख्नुपर्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "12.1",
           "sanskrit": "ॐ हास्तार्घपात्रमहं करिष्ये, इति पृच्छेत्।\nॐ कुरुष्व,",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, I shall make the hand as the arghya vessel—thus one should ask. Om, do it.",
+          "meaning_ne": "ॐ हातलाई अर्घ्यपात्र बनाउँछु—यसरी सोध्नुपर्छ। ॐ गर्नुहोस्।"
         },
         {
           "verse_number": 3,
           "verse_label": "12.2",
           "sanskrit": "इत्यनुज्ञात: सन् पुटकमेकमग्रे कृत्वा तत-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having been permitted thus, place one putaka (packet) in front, then that—",
+          "meaning_ne": "यसरी अनुमति पाएपछि एउटा पुटक अगाडि राखेर त्यसपछि त्यो—"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "दुनामा उत्तरतिर टुप्पो पारि पवित्र राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the sacred darbha grass with its tip pointing north.",
+          "meaning_ne": "पवित्र दर्भ घाँसको टुप्पो उत्तरतिर फर्काएर राख्नु।"
         },
         {
           "verse_number": 5,
           "verse_label": "12.3",
           "sanskrit": "ॐ पबित्रेस्थो बैष्णव्यो सबितुर्व: प्रसब ऽ उत्पुनाम्य च्छिद्रेण पबित्रेण सूर्यस्य रश्मिभी:। तस्य ते पवित्र पते पवित्र पुतस्य यत्काम : पुने तच्छकेयम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O sacred pavitra of Vishnu, you are the offspring of Savitri's power. I cleanse you with the pure, faultless strainer, with the rays of the Sun. O lord of the pavitra, whatever desire belongs to this purified pavitra, may I be able to fulfil it.",
+          "meaning_ne": "ॐ। हे विष्णुका पवित्र, तिमी सविताको शक्तिका सन्तान हौ। सूर्यका किरणरूपी शुद्ध निर्दोष छन्नाले म तिमीलाई शुद्ध गर्छु। हे पवित्रका स्वामी, यो शुद्ध पवित्रसँग जुन कामना जोडिएको छ, त्यो म पूरा गर्न सकूँ।"
         },
         {
           "verse_number": 6,
           "verse_label": "12.4",
           "sanskrit": "इति मन्त्रेण उत्तराग्रं पवित्र क्षिपेत्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this mantra, drop the sacred grass on the northern end.",
+          "meaning_ne": "यो मन्त्रले उत्तरतिरको छेउमा पवित्र घाँस राख्नु।"
         },
         {
           "verse_number": 7,
           "verse_label": "टीका",
           "sanskrit": "जल राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the water.",
+          "meaning_ne": "जल राख्नु।"
         },
         {
           "verse_number": 8,
           "verse_label": "12.5",
           "sanskrit": "ॐ शन्नो देविरभिष्टयऽ आपो भवन्तु पितये। शंय्यो रभिस्रवन्तु न:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O divine waters, be auspicious for our prayer; flow auspiciously for us, bringing good.",
+          "meaning_ne": "ॐ। हे दिव्य जलहरू, हाम्रो प्रार्थनाका लागि शुभ हुनुहोस्; हाम्रा लागि कल्याण ल्याउँदै शुभ रूपमा बग्नुहोस्।"
         },
         {
           "verse_number": 9,
           "verse_label": "12.6",
           "sanskrit": "इति मन्त्रेण जलं क्षिपेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this mantra, pour the water.",
+          "meaning_ne": "यो मन्त्रले जल चढाउनु।"
         },
         {
           "verse_number": 10,
           "verse_label": "टीका",
           "sanskrit": "तिल राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the sesame seeds.",
+          "meaning_ne": "तिल राख्नु।"
         },
         {
           "verse_number": 11,
           "verse_label": "12.7",
           "sanskrit": "ॐ तिलोसी सोमदैवत्यो गोसवो देवनिर्मित:। प्रत्नमद्भी: पृक्त: स्वधया पितृंल्लोकान् प्रीणाही न: स्वाहा।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O sesame, you belong to Soma, born of the cow, made by the gods; mixed with ancient waters and with the offering, satisfy the worlds of the ancestors for us. Svaha.",
+          "meaning_ne": "ॐ। हे तिल, तिमी सोमका हौ, गाईबाट उत्पन्न, देवताहरूद्वारा निर्मित; पुराना जल र स्वधाको अर्पणसँग मिसिएर हाम्रा लागि पितृलोकहरूलाई प्रसन्न पार। स्वाहा।"
         },
         {
           "verse_number": 12,
           "verse_label": "12.8",
           "sanskrit": "इति मंत्रेना तिलान् क्षिपेत्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this mantra, drop the sesame seeds.",
+          "meaning_ne": "यो मन्त्रले तिल राख्नु।"
         },
         {
           "verse_number": 13,
           "verse_label": "टीका",
           "sanskrit": "फूल राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the flowers.",
+          "meaning_ne": "फूल राख्नु।"
         },
         {
           "verse_number": 14,
           "verse_label": "12.9",
           "sanskrit": "ॐ श्रीश्चते लक्ष्मिश्च पत्न्यावहोरात्रे पार्श्वे नक्षत्राणी रुपमश्विनौ ब्यातम्। इष्णान्निषाणांमुम्म ऽइषाण सर्वलोकम्मऽ इषाण।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May Shri and Lakshmi, the consorts, day and night, stand at either side; the constellations, the Ashvins in their forms; may the lord of all worlds be present here.",
+          "meaning_ne": "ॐ। श्री र लक्ष्मी पत्नीहरू दिन र रात दुवैतर्फ रहून्; नक्षत्रहरू, अश्विनीहरू आफ्ना रूपमा; सबै लोकका ईश्वर यहाँ उपस्थित होऊन्।"
         },
         {
           "verse_number": 15,
           "verse_label": "12.10",
           "sanskrit": "इति पुष्पम् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus, with flowers.",
+          "meaning_ne": "यसरी, फूलद्वारा।"
         },
         {
           "verse_number": 16,
           "verse_label": "टीका",
           "sanskrit": "चन्दन राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place sandalwood.",
+          "meaning_ne": "चन्दन राख्नु।"
         },
         {
           "verse_number": 17,
           "verse_label": "12.11",
           "sanskrit": "ॐ गन्धद्वारां दुराधर्षां नित्यपुष्टाङ्करिषिणिम्।\nईश्वरिं सर्वभूतानां तामिहोपव्हये श्रीयम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. She whose doorway is fragrance, hard to approach, ever increasing in prosperity, the ruler of all beings — I invoke here that goddess of fortune.",
+          "meaning_ne": "ॐ। जसको द्वार सुगन्ध हो, जो दुर्लभ छ, जो सधैं समृद्धि बढाउँछिन्, जो सबै प्राणीहरूकी ईश्वरी हुन् — त्यही श्रीदेवीलाई म यहाँ आह्वान गर्छु।"
         },
         {
           "verse_number": 18,
           "verse_label": "12.12",
           "sanskrit": "इति गन्धं प्रक्षिपेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus, offer the fragrance.",
+          "meaning_ne": "यसरी, सुगन्ध चढाउनु।"
         },
         {
           "verse_number": 19,
           "verse_label": "12.13",
           "sanskrit": "तत :-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then:",
+          "meaning_ne": "त्यसपछि:"
         },
         {
           "verse_number": 20,
           "verse_label": "12.14",
           "sanskrit": "ॐ हास्तार्घपात्रं संपन्नम्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The vessel for the hand-washing water is ready.",
+          "meaning_ne": "ॐ। हात धुने जलको पात्र तयार छ।"
         },
         {
           "verse_number": 21,
           "verse_label": "टीका",
           "sanskrit": "इति ब्राह्मणं पृच्छेत्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus, ask the Brahmin.",
+          "meaning_ne": "यसरी, ब्राह्मणलाई सोध्नु।"
         },
         {
           "verse_number": 22,
           "verse_label": "12.15",
           "sanskrit": "ॐ सुसंपन्नम्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. It is well prepared.",
+          "meaning_ne": "ॐ। यो राम्ररी तयार छ।"
         },
         {
           "verse_number": 23,
           "verse_label": "12.16",
           "sanskrit": "इति तेनोक्ते-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "When he has said this:",
+          "meaning_ne": "उनले यसो भनेपछि:"
         },
         {
           "verse_number": 24,
           "verse_label": "12.17",
           "sanskrit": "ॐ हास्तार्घपात्रं उत्थापयामी, इति पृच्छेत्।\nॐ उत्थापयस्व",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, I raise the hand water vessel — thus one should ask. Om, raise it.",
+          "meaning_ne": "ॐ, हस्तार्घपात्र उठाउँछु — यसरी सोध्नुपर्छ। ॐ, उठाउनुहोस्।"
         },
         {
           "verse_number": 25,
           "verse_label": "12.18",
           "sanskrit": "इत्यानुज्ञात: हास्तार्घपात्रं वामहस्ते कृत्वा-\nहस्तार्घ पात्र उठाएर देब्रे हातमा राखी दाहिने हात ले हस्तार्घको पवित्र फूल टिपेर ऋषि मा-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having been permitted thus, placing the hand water vessel in the left hand — lifting the hand water vessel and keeping it in the left hand, with the right hand picking the sacred flower of the hand water — towards the sage.",
+          "meaning_ne": "यसरी अनुमति पाएपछि, हस्तार्घपात्रलाई देब्रे हातमा राखेर — हस्तार्घपात्र उठाएर देब्रे हातमा राखी दाहिने हातले हस्तार्घको पवित्र फूल टिपेर ऋषितिर।"
         },
         {
           "verse_number": 26,
           "verse_label": "12.19",
           "sanskrit": "ॐ नमो नारायणाय",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to Narayana.",
+          "meaning_ne": "ॐ, नारायणलाई नमस्कार।"
         },
         {
           "verse_number": 27,
           "verse_label": "टीका",
           "sanskrit": "भनी पवित्र फूल चढाउने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Saying this, offer the sacred flower.",
+          "meaning_ne": "यसरी भनेर पवित्र फूल चढाउने।"
         },
         {
           "verse_number": 28,
           "verse_label": "12.20",
           "sanskrit": "दुनालाई उतानो हातले ढाक्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Cover the two vessels with the upturned hand —",
+          "meaning_ne": "दुई भाँडालाई उत्तानो हातले ढाक्ने —"
         },
         {
           "verse_number": 29,
           "verse_label": "टीका",
           "sanskrit": "इति मन्त्रेण पुष्पसहितं पवित्रं दक्षिणाग्रां विप्रकरे धृत्वा वामहस्तस्थं- हास्तार्घ पात्रमुत्तान स्वदक्षिणकरेण पिधाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this mantra, holding the sacred water together with the flower in the right-tipped sacred hand, and covering the hand water vessel standing in the left hand with one's own right hand, upturned —",
+          "meaning_ne": "यो मन्त्रले फूलसहितको पवित्र जल दाहिनेतिरको पवित्र हातमा धारण गरी, देब्रे हातमा रहेको हस्तार्घपात्रलाई आफ्नै दाहिने हातले उत्तानो पारी ढाकी —"
         },
         {
           "verse_number": 30,
           "verse_label": "12.21",
           "sanskrit": "ॐ या दिव्य आप: पयसा सम्वभूबूर्या ऽअन्तरिक्षा ऽउतपार्थविर्या:। हिरण्यबर्णा यज्ञियास्तान ऽआप: शिवा: सຜ स्योना सुहवा भवन्तु ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, the divine waters that have arisen together with milk, those in the atmosphere, and those on the earth; golden-coloured, fit for sacrifice — may those waters be auspicious, gracious, and well-invoked.",
+          "meaning_ne": "ॐ, दुधसँगै उत्पन्न भएका दिव्य जलहरू, जो अन्तरिक्षमा छन् र जो पृथ्वीमा छन्; सुनौलो रङका, यज्ञयोग्य — ती जलहरू शुभ, कृपालु र राम्ररी आह्वान गरिएका होऊन्।"
         },
         {
           "verse_number": 31,
           "verse_label": "12.22",
           "sanskrit": "इती मन्त्रेणार्घपात्रास्थ जलमभिमन्त्र्य जलतिल मोटक मादाय-\nमोटक लिने र दुनामाथि पानी समाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this mantra, having consecrated the water in the water vessel, taking water and sesame seeds and a morsel — take the morsel and hold water over the two vessels —",
+          "meaning_ne": "यो मन्त्रले अर्घपात्रमा रहेको जललाई अभिमन्त्रण गरी, जल, तिल र मोटक लिएर — मोटक लिने र दुई भाँडामाथि पानी समाउने —"
         },
         {
           "verse_number": 32,
           "verse_label": "12.23",
           "sanskrit": "ॐ अद्येहा- मुकगोत्रा- स्मात्पीतर- मुकशर्मन् (बर्मन,गुप्त) बसु स्वरुपा द्यकर्तव्य सांवत्सरि कैकोद्दिष्टश्राद्दे एष हस्तार्घस्ते स्वाधा ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, today, for the one of such-and-such gotra, for the departed father of such-and-such name (Varman, Gupta), of Vasu form, in the annual rite, in the ekoddishta shraddha of such-and-such — this hand water is for you, svadha.",
+          "meaning_ne": "ॐ, आज अमुक गोत्रका, अमुक नामका (वर्मन, गुप्त) दिवङ्गत पिताका लागि, वसु स्वरूप, वार्षिक कर्ममा, अमुकको एकोद्दिष्ट श्राद्धमा — यो हस्तार्घ तपाईंका लागि हो, स्वधा।"
         },
         {
           "verse_number": 33,
           "verse_label": "12.24",
           "sanskrit": "इति ब्राह्मणकरे अर्घ्यं दद्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should give the arghya into the hand of the brahmin.",
+          "meaning_ne": "यसरी ब्राह्मणको हातमा अर्घ्य दिनुपर्छ।"
         },
         {
           "verse_number": 34,
           "verse_label": "टीका",
           "sanskrit": "ऋषिलाई हस्तार्घ दिने र पहिलेको पवित्र र फूल पुन: दुनामा राख्ने र पुनः अर्घ दिने (२)",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Giving the hand-water offering (hastargha) to the sage, and placing the previous pavitra and flower back into the dunā, and giving the argha again (2).",
+          "meaning_ne": "ऋषिलाई हस्तार्घ दिने र अघिल्लो पवित्र र फूल फेरि दुनामा राख्ने र फेरि अर्घ दिने (२)।"
         },
         {
           "verse_number": 35,
           "verse_label": "12.25",
           "sanskrit": "ॐ अर्घे पुन: प्रत्यर्घमस्तु इति ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May there be again a counter-offering of argha.",
+          "meaning_ne": "ॐ अर्घको फेरि प्रत्यर्घ होस्।"
         },
         {
           "verse_number": 36,
           "verse_label": "12.26",
           "sanskrit": "पुष्पपवित्रसहितं तदर्घपात्रं भूमौ धृत्वा\nसव्य अवस्था\nदुनो भुइँमा राखेर सव्य भएर दुनाको जल चलाउने र आँखामा छुने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Holding that argha vessel together with the flower and pavitra on the ground, in the savya position: placing the dunā on the ground, becoming savya, stirring the water of the dunā, and touching it to the eyes.",
+          "meaning_ne": "पुष्प र पवित्रसहित त्यो अर्घपात्र भूमिमा राखेर, सव्य अवस्थामा: दुनो भुइँमा राखेर सव्य भएर दुनाको जल चलाउने र आँखामा छुने।"
         },
         {
           "verse_number": 37,
           "verse_label": "12.27",
           "sanskrit": "तत्रस्थजलेन-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With the water present there—",
+          "meaning_ne": "त्यहाँ रहेको जलले—"
         },
         {
           "verse_number": 38,
           "verse_label": "12.28",
           "sanskrit": "ॐ तच्चक्षुर्देवहितं पुरस्ताच्छुक्रमुच्चरत्। पश्येम शरद: शतञ्जीवेमशरद: शतغ श्रृणुयामशरद: शतं प्रब्रवामशरद: शतमदीना: स्याम शरद: शतम्भूयश्च शरद: शतात्।।\nअपसव्य अवस्था",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. That eye, auspicious, rises first in the east, radiant. May we see it for a hundred autumns; may we live for a hundred autumns; may we hear for a hundred autumns; may we speak for a hundred autumns; may we be free from want for a hundred autumns; may we become more than a hundred autumns. In the apasavya position.",
+          "meaning_ne": "ॐ त्यो देवताका लागि हितकारी आँखा पूर्वमा पहिले उज्यालो भई उदाउँछ। हामीले सय शरदसम्म देख्न सकौं; सय शरदसम्म जिउन सकौं; सय शरदसम्म सुन्न सकौं; सय शरदसम्म बोल्न सकौं; सय शरदसम्म अभावरहित होऔं; सय शरदभन्दा बढी हुन सकौं। अपसव्य अवस्था।"
         },
         {
           "verse_number": 39,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य हुने र ऋषि पछाडी दाया तिर हास्तार्घपात्र घोप्ट्याउने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Becoming apasavya, and turning the hastargha vessel upside down behind the sage, on the right side.",
+          "meaning_ne": "अपसव्य हुने र ऋषिको पछाडि दाहिनेतिर हस्तार्घपात्र घोप्ट्याउने।"
         },
         {
           "verse_number": 40,
           "verse_label": "12.29",
           "sanskrit": "ततोऽपसव्येनार्घपात्रं गृहित्वा ब्राह्मणस्य वामपार्वे -",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having taken the argha vessel in the apasavya position, on the left side of the brahmin—",
+          "meaning_ne": "त्यसपछि अपसव्य भएर अर्घपात्र लिएर ब्राह्मणको बायाँतिर—"
         },
         {
           "verse_number": 41,
           "verse_label": "टीका",
           "sanskrit": "पित्रे स्थानमसी",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "You are the place for the father.",
+          "meaning_ne": "तिमी पिताको स्थान हौ।"
         },
         {
           "verse_number": 42,
           "verse_label": "12.30",
           "sanskrit": "इती न्युब्जं कुर्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should turn it face down.",
+          "meaning_ne": "यसरी घोप्ट्याउनु।"
         },
         {
           "verse_number": 43,
           "verse_label": "टीका",
           "sanskrit": "तिनवटा कुशका टुक्रा घोप्ट्याएको दुमा माथि राख्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Placing three pieces of kusha grass on top of the overturned dunā.",
+          "meaning_ne": "घोप्ट्याएको दुनामाथि तीनवटा कुशका टुक्रा राख्ने।"
         },
         {
           "verse_number": 44,
           "verse_label": "12.31",
           "sanskrit": "तदुपरि कुशत्रयं दद्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "After that, one should give three blades of kusha grass.",
+          "meaning_ne": "त्यसपछि तीनवटा कुशा दिनुपर्छ।"
         }
       ]
     },
@@ -835,61 +1077,81 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "चन्दन अक्षता फूल जनै ,सुपारी ,वस्त्र,धूप बत्ती नैवेद्यले ब्राह्मण पुजा गर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship the brahmin with sandalwood, akshata, flowers, sacred thread, betel nut, cloth, incense, lamp, and naivedya.",
+          "meaning_ne": "चन्दन, अक्षता, फूल, जनै, सुपारी, वस्त्र, धूप, बत्ती र नैवेद्यले ब्राह्मणको पूजा गर्नुपर्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "तत:",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then.",
+          "meaning_ne": "त्यसपछि।"
         },
         {
           "verse_number": 3,
           "verse_label": "13.1",
           "sanskrit": "ॐ अर्चयिष्ये इति ब्राह्मणं पृच्छेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. I will worship — thus one should ask the brahmin.",
+          "meaning_ne": "ॐ। मैले पूजा गर्नेछु — यसरी ब्राह्मणलाई सोध्नुपर्छ।"
         },
         {
           "verse_number": 4,
           "verse_label": "13.2",
           "sanskrit": "ॐ अर्चय इत्युत्ते",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Worship — when this is said.",
+          "meaning_ne": "ॐ। पूजा गर्नुहोस् — यसरी भनिएपछि।"
         },
         {
           "verse_number": 5,
           "verse_label": "13.3",
           "sanskrit": "जलचन्दनपुष्पाक्षत ताम्बूलयज्ञोपवित द्रव्य वस्त्रादिभी: समभ्यर्च्य धूपदिपौ  नैबेद्यं च कृत्वा",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having duly worshipped with water, sandalwood, flowers, akshata, betel, sacred thread, cloth and other materials, and having offered incense, lamp, and naivedya.",
+          "meaning_ne": "जल, चन्दन, फूल, अक्षता, ताम्बूल, यज्ञोपवित, वस्त्र आदि द्रव्यले राम्ररी पूजा गरेर धूप, दीप र नैवेद्य चढाएर।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "मोटक,जल लिने र सङ्कल्प गरेर ऋषिमा छोडिदिने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Taking the motak and water, making the resolve, and then leaving it to the rishi.",
+          "meaning_ne": "मोटक र जल लिएर सङ्कल्प गरेर ऋषिलाई छोडिदिनुपर्छ।"
         },
         {
           "verse_number": 7,
           "verse_label": "13.4",
           "sanskrit": "मोटकमादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having taken the motak.",
+          "meaning_ne": "मोटक लिएर।"
         },
         {
           "verse_number": 8,
           "verse_label": "13.5",
           "sanskrit": "ॐ अद्येहा- मुकगोत्रा स्मात्पितर मुकशर्मन् (बर्मण,गुप्त) वसुस्वरुपा द्यकर्तव्य सांवत्सरि कैकोद्दिष्ट श्राद्दे एतान्यर्चनानी अत्र गन्धपुष्पाक्षत ताम्बुल यज्ञोपवित धूप दिपनैवेद्य द्रव्य वासांसी ते स्वाधा।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Today, for the father of such-and-such gotra, of such-and-such name (sharman, varman, gupta), in the form of Vasu, this annual ekoddishta shraddha — these offerings here: sandalwood, flowers, akshata, betel, sacred thread, incense, lamp, naivedya, and cloth — to you, svaha.",
+          "meaning_ne": "ॐ। आज अमुक गोत्रका, अमुक नामका (शर्मन्, वर्मन्, गुप्त) पितालाई वसुस्वरूपमा, यो वार्षिक एकोद्दिष्ट श्राद्धमा — यी पूजनका सामग्रीहरू यहाँ: गन्ध, फूल, अक्षता, ताम्बूल, यज्ञोपवित, धूप, दीप, नैवेद्य र वस्त्र — तपाईंलाई स्वाहा।"
         },
         {
           "verse_number": 9,
           "verse_label": "13.6",
           "sanskrit": "ॐ अर्चनविधे:सर्वं परिपूर्णमस्तु",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May everything in the method of worship be complete.",
+          "meaning_ne": "ॐ। पूजाविधिको सबै कुरा पूर्ण होस्।"
         },
         {
           "verse_number": 10,
           "verse_label": "13.7",
           "sanskrit": "इति बिप्रकरे जलं दद्यात् ।\nॐअस्तु । इति प्रतिवचनम् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should give water into the brahmin's hand. Om, so be it. This is the reply.",
+          "meaning_ne": "यसरी ब्राह्मणको हातमा जल दिनुपर्छ। ॐ, अस्तु। यो प्रतिवचन हो।"
         }
       ]
     },
@@ -902,271 +1164,361 @@
           "verse_number": 1,
           "verse_label": "14.1",
           "sanskrit": "नुन बिनाको सिदा-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sida without salt—",
+          "meaning_ne": "नुन बिनाको सिदा—"
         },
         {
           "verse_number": 2,
           "verse_label": "14.2",
           "sanskrit": "तत्रादौ (भूस्वामी)",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "There first (the land-owner).",
+          "meaning_ne": "त्यहाँ पहिले (भूस्वामी)।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "सव्य भएर आचमन गरि अपसव्य हुने र ऋषि अगाडि कुशले चार कोण को कोठा कोर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Becoming savya and performing achamana, then becoming apasavya, and with kusha grass draw a four-cornered space in front of the rishi.",
+          "meaning_ne": "सव्य भएर आचमन गरी अपसव्य हुने र ऋषिको अगाडि कुशले चार कोणको कोठा कोर्ने।"
         },
         {
           "verse_number": 4,
           "verse_label": "14.3",
           "sanskrit": "तत: सव्येनाचम्य अपसव्येन-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having performed achamana with the savya position, with the apasavya position—",
+          "meaning_ne": "त्यसपछि सव्यले आचमन गरी अपसव्यले—"
         },
         {
           "verse_number": 5,
           "verse_label": "14.4",
           "sanskrit": "यथा चक्रायुधो बिष्णु स्त्रैलोक्यं परिरक्षती।\nएवं मण्डलभस्मैतत्सर्वभूतानी रक्षतु।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Just as Vishnu with the discus weapon protects the three worlds, so may this circle of ash protect all beings.",
+          "meaning_ne": "जसरी चक्रायुध विष्णुले तीनै लोकको रक्षा गर्नुहुन्छ, त्यसैगरी यो मण्डलको भस्मले सबै प्राणीको रक्षा गरोस्।"
         },
         {
           "verse_number": 6,
           "verse_label": "14.5",
           "sanskrit": "इति मन्त्रेण वामावर्तेन चटुष्कोणामण्डलं विधाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this mantra, having made a four-cornered circle turning to the left—",
+          "meaning_ne": "यो मन्त्रले वामावर्त घुमाएर चार कोणको मण्डल बनाई—"
         },
         {
           "verse_number": 7,
           "verse_label": "टीका",
           "sanskrit": "एक भाग सिदा राख्ने ,मोटक जल लिई छुने र छाडिदिने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Keep one portion of sida; take a bundle of water, touch it, and let it go—",
+          "meaning_ne": "एक भाग सिदा राख्ने, जलको मोटक लिई छुने र छाडिदिने—"
         },
         {
           "verse_number": 8,
           "verse_label": "14.6",
           "sanskrit": "तिल घृतमधुजलयुतमन्नं मोटकादिसहितमादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having taken rice together with sesame, ghee, honey and water, along with the bundle and the rest—",
+          "meaning_ne": "तिल, घ्यू, मह र जलसहितको अन्न मोटक आदिसहित लिई—"
         },
         {
           "verse_number": 9,
           "verse_label": "14.7",
           "sanskrit": "ॐ इदमन्नं सजल मेतत् भूस्वामि पितृभ्यो नम:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. This rice together with water—to the land-owner and the ancestors, salutation.",
+          "meaning_ne": "ॐ। यो जलसहितको अन्न भूस्वामी र पितृहरूलाई नमस्कार।"
         },
         {
           "verse_number": 10,
           "verse_label": "14.8",
           "sanskrit": "इत्युत्सृजेत्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus he should set it aside.",
+          "meaning_ne": "यसरी छोड्नुपर्छ।"
         },
         {
           "verse_number": 11,
           "verse_label": "टीका",
           "sanskrit": "अन्नसङ्कल्प\nअर्को भाग सिदाराख्ने र दायाँ हात बायाँ हात दायाँ गरि सिदालाई छुने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Rice offering. Another portion is set aside, and touching the offering with the right hand placed over the left hand.",
+          "meaning_ne": "अन्नसङ्कल्प। अर्को भाग छुट्याएर दायाँ हात बायाँ हातमाथि राखी सिदालाई छुने।"
         },
         {
           "verse_number": 12,
           "verse_label": "14.9",
           "sanskrit": "सोपस्करं तिल जल युतमन्नमुपनिय मधुनाभिधार्य अधोमुखाभ्यां पाणिभ्या मन्नपात्रमालभ्य-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having brought near the rice together with its accompaniments, sesame and water, and having poured honey over it, and having touched the vessel of rice with both hands turned downward—",
+          "meaning_ne": "तिल र जलसहितको अन्न सहित सामग्री नजिक ल्याएर त्यसमाथि मह चुहाएर, दुवै हात तलतिर फर्काएर अन्नको भाँडो छोएर—"
         },
         {
           "verse_number": 13,
           "verse_label": "14.10",
           "sanskrit": "ॐ पृथिवी ते पात्रं द्यौरपिधानं ब्राह्मणस्य मुखे ऽअमृतं जुहोमी स्वाहा।। इत्यालभ्य,ॐ इदं विष्णुर्विचक्रमे त्रेधा निदधे पदम्। समूढमस्य पाᳩ सुरे स्वाहा॥ ॐ विष्णो कव्यमिदं रक्ष मदीयम्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The earth is your vessel, heaven is the cover; in the mouth of the Brahmin I offer the nectar. Svaha. Having thus touched it: Om. This Vishnu strode forth; three times he set down his foot. Its dust is in the realm of the gods. Svaha. Om Vishnu, protect this offering of mine.",
+          "meaning_ne": "ॐ। पृथिवी तिम्रो भाँडो हो, आकाश ढकनी हो; ब्राह्मणको मुखमा अमृत अर्पण गर्छु। स्वाहा। यसरी छोएर: ॐ। यो विष्णुले पाइला चाले; तीन ठाउँमा पाइला राखे। यसको धुलो देवताको लोकमा छ। स्वाहा। ॐ विष्णु, मेरो यो कव्य रक्षा गर्नु।"
         },
         {
           "verse_number": 14,
           "verse_label": "14.11",
           "sanskrit": "इत्यन्तं पठित्वा-बिष्णोकव्यमिदं रक्ष मदियम् इति च पठित्वा-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having recited up to this point, and having also recited 'Om Vishnu, protect this offering of mine'—",
+          "meaning_ne": "यहाँसम्म पढेर, र 'ॐ विष्णु, मेरो यो कव्य रक्षा गर्नु' पनि पढेर—"
         },
         {
           "verse_number": 15,
           "verse_label": "टीका",
           "sanskrit": "बूढी औंलाले सिदा ऋषिलाई देखाउने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Showing the offering to the sage with the thumb.",
+          "meaning_ne": "औंलाले सिदा ऋषिलाई देखाउने।"
         },
         {
           "verse_number": 16,
           "verse_label": "14.12",
           "sanskrit": "विप्रदक्षीणाङ्गुष्ठं गृहित्वा-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having taken the thumb in circumambulation—",
+          "meaning_ne": "औंलालाई प्रदक्षिणा गरी समातेर—"
         },
         {
           "verse_number": 17,
           "verse_label": "14.13",
           "sanskrit": "ॐ इदमन्नमित्यन्ने ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. This rice, on the rice.",
+          "meaning_ne": "ॐ। यो अन्न, अन्नमा।"
         },
         {
           "verse_number": 18,
           "verse_label": "टीका",
           "sanskrit": "भनि अन्न देखाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Saying this, showing the rice—",
+          "meaning_ne": "भनेर अन्न देखाउने—"
         },
         {
           "verse_number": 19,
           "verse_label": "14.14",
           "sanskrit": "ॐ ईमा आप इति- जले",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. These waters, thus—with water.",
+          "meaning_ne": "ॐ। यी जल, यसरी—जलले।"
         },
         {
           "verse_number": 20,
           "verse_label": "टीका",
           "sanskrit": "भनि जल देखाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Saying this, show the water.",
+          "meaning_ne": "यसो भनेर पानी देखाउने।"
         },
         {
           "verse_number": 21,
           "verse_label": "14.15",
           "sanskrit": "ॐ इदमज्यमिति घृते ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. This is the offering — with ghee.",
+          "meaning_ne": "ॐ। यो अर्पण हो — घ्यूसँग।"
         },
         {
           "verse_number": 22,
           "verse_label": "टीका",
           "sanskrit": "भनि घ्यू देखाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Saying this, show the ghee.",
+          "meaning_ne": "यसो भनेर घ्यू देखाउने।"
         },
         {
           "verse_number": 23,
           "verse_label": "14.16",
           "sanskrit": "ॐ इदं हविरिती पुनरन्ने ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. This is the havis — again with the rice.",
+          "meaning_ne": "ॐ। यो हवि हो — फेरि अन्नसँग।"
         },
         {
           "verse_number": 24,
           "verse_label": "टीका",
           "sanskrit": "भनि पुनः अन्नहरू देखाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Saying this, again show the grains of rice.",
+          "meaning_ne": "यसो भनेर फेरि अन्नहरू देखाउने।"
         },
         {
           "verse_number": 25,
           "verse_label": "14.17",
           "sanskrit": "एतान्युपकरणानी ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "These are the upakarana (the ritual articles).",
+          "meaning_ne": "यी उपकरण हुन्।"
         },
         {
           "verse_number": 26,
           "verse_label": "टीका",
           "sanskrit": "इति क्रमेणान्नजलघृतादिषु दक्षिणाङ्गुढ्ठं निवेश्य-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus, in order, placing the right thumb into the rice, water, ghee and so on —",
+          "meaning_ne": "यसरी क्रमशः अन्न, पानी, घ्यू आदिमा दाहिने औंठो राखेर —"
         },
         {
           "verse_number": 27,
           "verse_label": "14.18",
           "sanskrit": "सिदाको ओरिपरि देब्रे घुमाएर तिल छर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Turning the sida (the ritual dish) around to the left and scattering sesame seeds —",
+          "meaning_ne": "सिदाको वरिपरि देब्रे घुमाएर तिल छर्ने —"
         },
         {
           "verse_number": 28,
           "verse_label": "14.19",
           "sanskrit": "ॐ अपहताऽअसुरा रक्षᳩ सि व्वेदिषद:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O Asuras, be driven away; guard the Vedi seats.",
+          "meaning_ne": "ॐ। हे असुरहरू, भगाइए; वेदीका आसनहरूको रक्षा गर।"
         },
         {
           "verse_number": 29,
           "verse_label": "14.20",
           "sanskrit": "इति पठित्वा वामावर्तेन श्राद्ददेशे तिलान् विकिर्य\nमोटक लिई पानी समाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having recited this, scatter sesame seeds in the shraddha place turning to the left, take the motaka (the rice ball) and hold the water.",
+          "meaning_ne": "यसो पाठ गरेर श्राद्धको ठाउँमा देब्रे घुमेर तिल छर्ने, मोटक लिएर पानी समाउने।"
         },
         {
           "verse_number": 30,
           "verse_label": "14.21",
           "sanskrit": "मोटकादि न्यादाय वामहस्ताङ्गुष्ठाङ्गुलिभी: क्रमेणा न्नमपश्छ स्पृष्ट्वा-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having touched the food offering (motaka and the like) in due order with the thumb and fingers of the left hand—",
+          "meaning_ne": "मोटक आदिको अन्नलाई क्रमैसँग बायाँ हातको बुढी औंला र औंलाहरूले छोएर—"
         },
         {
           "verse_number": 31,
           "verse_label": "14.22",
           "sanskrit": "ॐ अद्येहा मुकगोत्राया स्मत्पित्रेऽ मुकशर्मणे (वर्मणो,गुप्ताय) वसुस्वरुपाया द्यकर्तव्यसांवत्सरि कैकोद्दिष्टश्राद्दे इदमन्नं सजलं सोपस्करं परिबिष्टं परिवेक्ष्यमाणं अक्षय्य तृप्तृि हेतोस्ते स्वाधा ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Today, for the sake of complete satisfaction, this food together with water and accompaniments, placed and being served, is offered with svadha to so-and-so of such-and-such gotra, my father, named so-and-so (or of such varma, such gupta), who is of the form of the Vasus, in this annual ekoddishta shraddha that is to be performed today.",
+          "meaning_ne": "ॐ आज यसै दिन गर्नुपर्ने वार्षिक एकोद्दिष्ट श्राद्धमा वसुस्वरूप हुनुहुने अमुक गोत्रका मेरा पिता अमुक शर्मा (वर्मा वा गुप्ता) का लागि पूर्ण तृप्तिको हेतुले यो जलसहित र व्यञ्जनसहित राखिएको र परिवेषण गरिँदै गरेको अन्न स्वधाका साथ अर्पण गर्छु।"
         },
         {
           "verse_number": 32,
           "verse_label": "14.23",
           "sanskrit": "इतिभूमावेवमोटकादिकमुत्सृजेत्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus on the ground itself one should leave the motaka and the like.",
+          "meaning_ne": "यसरी भूमिमा नै मोटक आदि छोड्नुपर्छ।"
         },
         {
           "verse_number": 33,
           "verse_label": "टीका",
           "sanskrit": "यो कुश भूमिमा छोड्नुहोस्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Leave this kusha grass on the ground.",
+          "meaning_ne": "यो कुश भूमिमा छोड्नुहोस्।"
         },
         {
           "verse_number": 34,
           "verse_label": "14.24",
           "sanskrit": "श्राद्धीयान्नस्य सङ्कल्पो भूमावेव प्रदीयते।\nहस्तेषु दीयमानं तु पितृणां नोपतिष्ठते।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The resolve over the shraddha food is given on the ground itself. What is given into the hands does not reach the ancestors.",
+          "meaning_ne": "श्राद्धको अन्नको सङ्कल्प भूमिमा नै दिइन्छ। हातमा दिइएको कुरा पितृहरूकहाँ पुग्दैन।"
         },
         {
           "verse_number": 35,
           "verse_label": "टीका",
           "sanskrit": "-धर्मप्रदीपे\nब्राह्मणमा जल चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "From the Dharmapradipa: offering water to the brahmin—",
+          "meaning_ne": "धर्मप्रदीपबाट: ब्राह्मणलाई जल चढाउने—"
         },
         {
           "verse_number": 36,
           "verse_label": "14.25",
           "sanskrit": "ॐ अन्नसङ्कल्पसिद्दिरस्तु ।\nॐ भवान् प्राशयतु ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May the resolve over the food be accomplished. Om. May the venerable one eat.",
+          "meaning_ne": "ॐ अन्नको सङ्कल्प सिद्ध होस्। ॐ भगवान्ले खाउनुहोस्।"
         },
         {
           "verse_number": 37,
           "verse_label": "14.26",
           "sanskrit": "इति बिप्रकरे जलं दद्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should give water into the brahmin's hand.",
+          "meaning_ne": "यसरी ब्राह्मणको हातमा जल दिनुपर्छ।"
         },
         {
           "verse_number": 38,
           "verse_label": "टीका",
           "sanskrit": "आसनमुनी कुश ओछ्याई सव्य भएर गायत्री जप्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Spreading kusha grass on the seat, sitting with the sacred thread on the right shoulder, one should recite the Gayatri—",
+          "meaning_ne": "आसनमा कुश ओछ्याएर जनै दाहिने काँधमा राखी गायत्री जप्नुपर्छ—"
         },
         {
           "verse_number": 39,
           "verse_label": "14.27",
           "sanskrit": "तत: श्राद्दकर्ता कुशोपरी विशन् सव्येन सव्याहृतिकां गायत्रीं जपित्वा मधुवातेती पठेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then the performer of the shraddha, sitting on the kusha grass, having recited the Gayatri with the vyahritis with the sacred thread on the right shoulder, should recite the Madhuvata verses—",
+          "meaning_ne": "त्यसपछि श्राद्ध गर्ने व्यक्तिले कुशमाथि बसेर जनै दाहिने काँधमा राखी व्याहृतिसहितको गायत्री जप गरेर मधुवाता आदिका मन्त्र पढ्नुपर्छ—"
         },
         {
           "verse_number": 40,
           "verse_label": "14.28",
           "sanskrit": "ॐ मधुव्वाताऽ ऋतायते मधुक्षरन्ति सिन्धव: माध्विर्न: सन्त्वोषधी:। मधुनत्तमुतोषसो मधुमत्पार्थिवغ रज:। मधुद्यौरस्तु न: पिता।। मधुमान्नो व्वनस्पतीर्म्मधुमां ऽअस्तुसूर्य्य: माध्विर्गावो भवन्तु न:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The winds blow sweetly for the one who follows the order; the rivers flow sweetly. May the herbs be sweet to us. May the dawns be sweet, and the earthly dust be sweet. May the sky, our father, be sweet. May the trees be sweet to us, may the sun be sweet; may the cows be sweet to us.",
+          "meaning_ne": "ॐ। जसले ऋतको पालना गर्छ, उसका लागि वायु मीठो बहन्छ; नदीहरू मीठो बग्छन्। हाम्रा लागि औषधीय वनस्पति मीठो होस्। उषाहरू मीठो होस्, पृथ्वीको धुलो मीठो होस्। आकाश, हाम्रा पिता, मीठो होस्। रुखहरू हाम्रा लागि मीठो होस्, सूर्य मीठो होस्; गाईहरू हाम्रा लागि मीठो होस्।"
         },
         {
           "verse_number": 41,
           "verse_label": "14.29",
           "sanskrit": "ॐ मधु ॐ मधु ॐ मधु ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, sweet. Om, sweet. Om, sweet.",
+          "meaning_ne": "ॐ, मीठो। ॐ, मीठो। ॐ, मीठो।"
         },
         {
           "verse_number": 42,
           "verse_label": "14.30",
           "sanskrit": "ॐ अन्नहिनं क्रीयाहिनं विधिहिनं च यद्भवेत्।\nतत्सर्वममच्छ्रीद्रमस्तु श्री भास्करस्य प्रसादत:।।\nॐ नमस्तुभ्यां विरुपाक्ष नमस्ते ऽ नेकचक्षुषे।\nनम: पिनाकहस्ताय वज्रहस्ताय बै नम:।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whatever is without food, without proper rites, without proper procedure, may all that become faultless and complete through the grace of Shri Bhaskara. Om, salutations to you, O Virupaksha; salutations to you, O one with many eyes. Salutations to the one who holds the Pinaka bow; salutations to the one who holds the thunderbolt.",
+          "meaning_ne": "ॐ। जे अन्नविहीन छ, क्रियाविहीन छ, विधिविहीन छ, त्यो सबै श्री भास्करको कृपाले दोषरहित र पूर्ण होस्। ॐ, तपाईंलाई नमस्कार, हे विरूपाक्ष; तपाईंलाई नमस्कार, हे अनेक नेत्र भएका। पिनाक धारण गर्नेलाई नमस्कार; वज्र धारण गर्नेलाई नमस्कार।"
         },
         {
           "verse_number": 43,
           "verse_label": "14.31",
           "sanskrit": "यथासुखं जुषस्व इति वचनान्तरं पितृसूक्तं च पठेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "After the words 'Enjoy as you please', one should recite the Pitru Sukta.",
+          "meaning_ne": "‘यथासुखं जुषस्व’ भन्ने वचनपछि पितृसूक्त पाठ गर्नुपर्छ।"
         },
         {
           "verse_number": 44,
           "verse_label": "टीका",
           "sanskrit": "पितृसूक्त, रामगीता आदि पाठ गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Recite the Pitru Sukta, Ramagita and so on.",
+          "meaning_ne": "पितृसूक्त, रामगीता आदि पाठ गर्नुहोस्।"
         },
         {
           "verse_number": 45,
           "verse_label": "14.32",
           "sanskrit": "१.ॐ अग्नये कव्यवाहनाय षट्६। ॐ तदेव १६। ॐ कृष्णुष्वपाज इति पञ्च ५। ॐ सुरावन्तमित्यादि अपांफेनेनेत्यन्तम् ३९। ॐ सहस्रशीर्षेति १६। ॐ नमस्ते ६६।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "1. Om to Agni, the carrier of offerings to the ancestors, six times. Om, 'tadeva', sixteen times. Om, 'krishnushvapaja', five times. Om, from 'suravantam' up to 'apam phenena', thirty-nine times. Om, 'sahasrashirsha', sixteen times. Om, 'namaste', sixty-six times.",
+          "meaning_ne": "१. ॐ अग्नये कव्यवाहनाय, छ पटक। ॐ तदेव, सोह्र पटक। ॐ कृष्णुष्वपाज, पाँच पटक। ॐ सुरावन्तम् भन्नेदेखि अपांफेनेन भन्नेसम्म, उनन्चालीस पटक। ॐ सहस्रशीर्षा, सोह्र पटक। ॐ नमस्ते, छैसठ्ठी पटक।"
         }
       ]
     },
@@ -1179,115 +1531,153 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य अवस्था\nआग्नेयदिशातीर तीन टुक्रा कुश र फूल भूमिमा विकिराशनको लागि राख्ने- र मोटक लिएर त्यस्माथि पानी समाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "State of Apasavya. On the bank in the south-east direction, place three pieces of kusha grass and flowers on the ground for the vikira offering, and taking a motaka (ball of food), hold water over it.",
+          "meaning_ne": "अपसव्य अवस्था। आग्नेय दिशातर्फको तीरमा तीन टुक्रा कुश र फूल भूमिमा विकिराशनका लागि राख्ने, र मोटक लिएर त्यसमाथि पानी समाउने।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "ततोऽ न्नपात्र सन्निधौ आग्नेयदिशि गत्वा ऽ स्तृतदक्षिणाग्र कुशत्रयायां भूमौ विकिरासनं दद्यात्। अपसब्येन मोटकमादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, going near the vessel of food, in the south-east direction, on the ground spread with three kusha grasses pointing south, one should give the vikira offering. Taking the motaka with the sacred thread on the right shoulder (apasavya) —",
+          "meaning_ne": "त्यसपछि अन्नपात्रको नजिक गएर आग्नेय दिशामा दक्षिणतर्फ फर्केका तीन कुश फैलाइएको भूमिमा विकिराशन दिनुपर्छ। अपसव्य भएर मोटक लिएर—"
         },
         {
           "verse_number": 3,
           "verse_label": "15.1",
           "sanskrit": "असंस्कृतप्रमितानां त्यागिनां कुलयोषिताम्।\nउच्छिष्टभागधेयानां दार्भेषु विकिरासनम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "For those who died without proper rites, for renouncers, for women of the family, for those entitled to a share of the remnants — the vikira offering is made on the kusha grass.",
+          "meaning_ne": "संस्कार नभएका, त्यागीहरू, कुलका स्त्रीहरू, उच्छिष्ट भाग पाउनेहरूका लागि कुशमा विकिराशन गरिन्छ।"
         },
         {
           "verse_number": 4,
           "verse_label": "15.2",
           "sanskrit": "इति मोटकरुपमासनमास्तृतकुशोपरी उत्सृजेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should release the seat in the form of the motaka upon the spread kusha grass.",
+          "meaning_ne": "यसरी मोटकको रूपमा रहेको आसन फैलाइएको कुशमाथि छोड्नुपर्छ।"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "दुनामा मह, तिल घ्यु अन्न या पायस राख्ने र मोटक लिएर पानी समाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "In the two names, place mah, sesame, ghee, grain or milk-rice, and take the motak and hold water—",
+          "meaning_ne": "दुनामा मह, तिल, घ्यु, अन्न वा पायस राख्ने र मोटक लिएर पानी समाउने—"
         },
         {
           "verse_number": 6,
           "verse_label": "15.3",
           "sanskrit": "तत: स मधु तिल घृत युतमन्नं जलेनाप्लाव्य मोटकादिकं चादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then he, having sprinkled with water the food mixed with honey, sesame and ghee, and having taken the motak and the rest—",
+          "meaning_ne": "त्यसपछि उसले मह, तिल र घ्यु मिसिएको अन्नमा पानी छर्केर मोटक आदि लिएर—"
         },
         {
           "verse_number": 7,
           "verse_label": "15.4",
           "sanskrit": "अग्निदग्धाश्च ये जिवा येऽप्यदग्धा कुले मम।\nभूमौ दत्तेन तृप्यन्तु तृप्ता यान्तु परां गतिम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Whatever beings have been burnt by fire, and those in my family who have not been burnt, may they be satisfied by what is given on the earth; being satisfied, may they go to the highest goal.",
+          "meaning_ne": "अग्निले दग्ध भएका जीव र मेरो कुलमा दग्ध नभएका जीव पनि, पृथ्वीमा दिइएकोले तृप्त होऊन्; तृप्त भएर उत्तम गतिमा जाऊन्।"
         },
         {
           "verse_number": 8,
           "verse_label": "टीका",
           "sanskrit": "इति मन्त्रेणास्तृतकुशोपरी  तदन्नं विकिरेत । अत्र ओङ्काररहित : कार्य:\nदूनो पहिलेको कुशको आसनमा घोप्ट्याई दिने ,औंठिले थिच्ने र हात पाउ धुने र अर्को औँठी धारण गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this mantra, let him scatter that food over the spread kusha grass. Here the Omkara is to be omitted. First, turn it face down on the earlier kusha seat, press it with the thumb, wash hands and feet, and put on another ring—",
+          "meaning_ne": "यो मन्त्रले छरिएको कुशमाथि त्यो अन्न छर्ने। यहाँ ओङ्कार छोड्नुपर्छ। पहिले पहिलो कुशको आसनमा घोप्ट्याउने, औंठिले थिच्ने र हात पाउ धुने र अर्को औंठी धारण गर्ने—"
         },
         {
           "verse_number": 9,
           "verse_label": "15.5",
           "sanskrit": "सव्य अवस्था",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The savya position.",
+          "meaning_ne": "सव्य अवस्था।"
         },
         {
           "verse_number": 10,
           "verse_label": "15.6",
           "sanskrit": "सव्य भएर आचमन गरि गायत्री मन्त्र जप्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Being in the savya position, perform achamana and recite the Gayatri mantra—",
+          "meaning_ne": "सव्य भएर आचमन गरी गायत्री मन्त्र जप्ने—"
         },
         {
           "verse_number": 11,
           "verse_label": "15.7",
           "sanskrit": "तत: कुशान् परित्यज्य हस्तौ पादौ प्रक्षाल्य सव्येन द्विराचम्य हरिं स्मरेत्। तत: सप्रणवव्याहृतिपूर्वा गायत्रीं जपित्वा-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, abandoning the kusha grass, washing hands and feet, performing achamana twice with the savya position, let him remember Hari. Then, having recited the Gayatri preceded by the Pranava and the Vyahrtis—",
+          "meaning_ne": "त्यसपछि कुश त्यागेर हात पाउ धोएर सव्य भएर दुई पटक आचमन गरी हरिको स्मरण गर्ने। त्यसपछि प्रणव र व्याहृतिसहितको गायत्री जप गरेर—"
         },
         {
           "verse_number": 12,
           "verse_label": "15.8",
           "sanskrit": "ॐ मधुव्वाताऽ ऋतायते मधुक्षरन्ति सिन्धव: माध्विर्न: सन्त्वोषधी:। मधुनत्तमुतोषसो मधुमत्पार्थिवغ रज:। मधुद्यौरस्तु न: पिता ।। मधुमान्नो व्वनस्पती र्म्मधुमां ऽअस्तुसूर्य्य: माध्विर्गावो भवन्तु न:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Sweet are the winds, sweet flows the rivers; sweet to us be the herbs. Sweet be the dawns, sweet the earthly dust; sweet be the sky, our father. Sweet be the trees to us, sweet be the sun; sweet be the cows to us.",
+          "meaning_ne": "ॐ। वायु मधुर छन्, नदीहरू मधुर बग्छन्; हामीलाई ओषधि मधुर होऊन्। उषा मधुर होऊन्, पृथ्वीको धुलो मधुर होस्; आकाश हाम्रो पिता मधुर होस्। हामीलाई वनस्पति मधुर होऊन्, सूर्य मधुर होऊन्; हामीलाई गाई मधुर होऊन्।"
         },
         {
           "verse_number": 13,
           "verse_label": "15.9",
           "sanskrit": "ॐ मधु ३ इति च जपेत्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, sweet—three times—thus let him recite.",
+          "meaning_ne": "ॐ मधु तीन पटक यसरी जप्ने।"
         },
         {
           "verse_number": 14,
           "verse_label": "टीका",
           "sanskrit": "ऋषिमा जल चढाउने,",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Offer water to the rishi.",
+          "meaning_ne": "ऋषिलाई जल चढाउने।"
         },
         {
           "verse_number": 15,
           "verse_label": "15.10",
           "sanskrit": "ॐ जलगण्डूषमिदं ते",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. This is water for rinsing the mouth for you.",
+          "meaning_ne": "ॐ। यो तपाईंका लागि मुख शुद्ध गर्ने जल हो।"
         },
         {
           "verse_number": 16,
           "verse_label": "15.11",
           "sanskrit": "इति ब्राह्मणाय प्रत्यपोशानं दद्यात्।\nअत्र वाग्विसर्ग:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should give the ceremonial water-offering to the Brahmin. Here ends the speech.",
+          "meaning_ne": "यसरी ब्राह्मणलाई जल अर्पण गर्नुपर्छ। यहाँ वाणीको विसर्जन हुन्छ।"
         },
         {
           "verse_number": 17,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य अवस्था\nअपसव्य हुने र नमस्कार गर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Position with the sacred thread over the right shoulder. Wearing the thread over the right shoulder and offering salutation.",
+          "meaning_ne": "जनै दाहिने काँधमा राख्ने अवस्था। जनै दाहिने काँधमा राखेर नमस्कार गर्ने।"
         },
         {
           "verse_number": 18,
           "verse_label": "15.12",
           "sanskrit": "ततोऽपसव्येनान्जलिं बध्वा ब्राह्मणं पृच्छेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having formed the joined palms with the sacred thread over the right shoulder, one should ask the Brahmin:",
+          "meaning_ne": "त्यसपछि जनै दाहिने काँधमा राखेर अञ्जुली बनाएर ब्राह्मणलाई सोध्नुपर्छ:"
         },
         {
           "verse_number": 19,
           "verse_label": "15.13",
           "sanskrit": "ॐ स्वदितम् ॐ सुस्वदितमिती प्रतिवचनम्। ॐ शेषमन्नं कि क्रीयताम्। ॐ इष्टै: सह भुज्यताम्। इति प्रतिवचनम्। ॐ पिण्डदानमहं करिष्ये। ॐ कुरुष्व। इति प्रतीवचनम्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, it is well eaten. Om, it is very well eaten — this is the reply. Om, what should be done with the remaining food? Om, let it be eaten together with the invited guests — this is the reply. Om, I shall perform the offering of the pinda. Om, do so — this is the reply.",
+          "meaning_ne": "ॐ, राम्ररी खाइयो। ॐ, धेरै राम्ररी खाइयो — यो जवाफ हो। ॐ, बाँकी अन्न के गरियोस्? ॐ, निमन्त्रितहरूसँगै खाइयोस् — यो जवाफ हो। ॐ, म पिण्डदान गर्नेछु। ॐ, गर्नुहोस् — यो जवाफ हो।"
         }
       ]
     },
@@ -1300,103 +1690,137 @@
           "verse_number": 1,
           "verse_label": "16.1",
           "sanskrit": "वालुका वा तुलसीको माटोले दक्षिण ओरालो पारी चार कुनाको वेदी बनाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Making a slope towards the south with sand or soil from tulsi, one should build a four-cornered altar:",
+          "meaning_ne": "बालुवा वा तुलसीको माटोले दक्षिणतिर ढल्केको बनाएर चार कुनाको वेदी बनाउनुपर्छ:"
         },
         {
           "verse_number": 2,
           "verse_label": "16.2",
           "sanskrit": "तत: पिण्डदानार्थं हस्तमितां चतुरङ्गुलोच्छ्रीतां सैकतादिकां दक्षिणप्लावां निर्माय पिण्डीकामध्ये वामेन पाणिना दर्भपिन्जूलीं गृहित्वा दक्षीणहस्ते कृत्वा सव्यो पगृहीत दक्षिणपाणिना-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, for the offering of the pinda, having made a mound of sand and the like, a hand in size and four fingers high, sloping towards the south, in the middle of the mound, taking a bundle of darbha grass with the left hand and placing it in the right hand, with the right hand held in the sacred position:",
+          "meaning_ne": "त्यसपछि पिण्डदानका लागि हातजति र चार औंला उचाइको, दक्षिणतिर ढल्केको बालुवा आदिको थुप्रो बनाएर, थुप्रोको बीचमा बायाँ हातले कुशको पुञ्ज लिएर दाहिने हातमा राखेर, दाहिने हातलाई पवित्र अवस्थामा राखेर:"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "तीनवटा कुशले रेखा कोर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Drawing three lines with kusha grass.",
+          "meaning_ne": "तीनवटा कुशले रेखा कोर्ने।"
         },
         {
           "verse_number": 4,
           "verse_label": "16.3",
           "sanskrit": "ॐ अपहताऽअसुरा रक्ष ຜ सि व्वेदिषद:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Drive away the demons, protect the altar of the gods.",
+          "meaning_ne": "ॐ। असुरहरूलाई भगाउ, देवताको वेदीको रक्षा गर।"
         },
         {
           "verse_number": 5,
           "verse_label": "16.4",
           "sanskrit": "इति मन्त्रेण दक्षीणाग्रां रेखां कृत्वा दर्भापिन्जूलिमुत्तरस्यां क्षिपेत्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this mantra, having drawn the line with its tip towards the south, one should throw the bundle of darbha grass to the north.",
+          "meaning_ne": "यो मन्त्रले दक्षिणतिर टुप्पो पारेर रेखा कोरेर, कुशको पुञ्ज उत्तरतिर फ्याँक्नुपर्छ।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "वेदीमा धूप वा आगो, कोइला कुशले सबैतिर घुमाउने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "On the altar, wave incense or fire and coal together with kusha grass in all directions.",
+          "meaning_ne": "वेदीमा धूप वा आगो र कोइला कुशले सबैतिर घुमाउने।"
         },
         {
           "verse_number": 7,
           "verse_label": "16.5",
           "sanskrit": "तदुपरी- ये रुपाणी.... इती मन्त्रेणाङ्गगारं  भ्रामयित्वा दक्षिणस्यां क्षिपेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thereafter, with the mantra 'Ye rupani...', having circled the limb-offering on the right side, cast it to the south.",
+          "meaning_ne": "त्यसपछि 'ये रूपाणी...' मन्त्रले अङ्गगारलाई दाहिनेतिर घुमाएर दक्षिणतिर फाल्ने।"
         },
         {
           "verse_number": 8,
           "verse_label": "16.6",
           "sanskrit": "ॐ ये रुपाणी प्रतीमुन्चमाना ऽअसुरा: सन्त: स्वधया चरन्ती। परापुरो निपुरो ये भरन्त्यग्निष्टां ल्लोकात् प्रणुदात्यस्मात्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Those Asuras who, changing their forms, move about with svadha, who fill the far and near worlds — may Agni drive them away from this world.",
+          "meaning_ne": "ॐ जो असुरहरू रूप बदलेर स्वधाले विचरण गर्छन्, जसले टाढा र नजिकका लोकहरू भर्छन्, अग्निले तिनीहरूलाई यस लोकबाट धपाउन्।"
         },
         {
           "verse_number": 9,
           "verse_label": "टीका",
           "sanskrit": "वेदीमा जल छर्किने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sprinkle water on the altar.",
+          "meaning_ne": "वेदीमा जल छर्किने।"
         },
         {
           "verse_number": 10,
           "verse_label": "16.7",
           "sanskrit": "ततो जलेन-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then with water.",
+          "meaning_ne": "त्यसपछि जलले।"
         },
         {
           "verse_number": 11,
           "verse_label": "16.8",
           "sanskrit": "ॐ शन्नो देविरभिष्टय ऽआपो भवन्तु पितये। शं योरभिश्रवन्तु न:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May the divine waters be auspicious to us for our prayer; may they bring us auspiciousness and good hearing.",
+          "meaning_ne": "ॐ हे देवी जलहरू, हाम्रो प्रार्थनाका लागि कल्याणकारी हुनुहोस्; हामीलाई कल्याण र शुभ श्रवण प्रदान गर्नुहोस्।"
         },
         {
           "verse_number": 12,
           "verse_label": "16.9",
           "sanskrit": "इति मन्त्रेण पिण्डिकासेचनम् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this mantra, sprinkling the base of the altar.",
+          "meaning_ne": "यस मन्त्रले पिण्डिकामा जल छर्कने।"
         },
         {
           "verse_number": 13,
           "verse_label": "टीका",
           "sanskrit": "दक्षिण तिर टुप्पो पारेर वेदीमा कुश ओछ्याउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Spreading kusha grass on the altar with the tips pointing south.",
+          "meaning_ne": "दक्षिणतिर टुप्पो पारेर वेदीमा कुश ओछ्याउने।"
         },
         {
           "verse_number": 14,
           "verse_label": "टीका",
           "sanskrit": "तदनु छिन्न मूल कुशान् दक्षिणाग्रान् पिण्डिकायां दद्यात्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thereafter, place cut kusha grass with tips to the south on the base of the altar.",
+          "meaning_ne": "त्यसपछि काटिएका कुशका टुप्पा दक्षिणतिर पारेर पिण्डिकामा राख्ने।"
         },
         {
           "verse_number": 15,
           "verse_label": "टीका",
           "sanskrit": "सव्य अवस्था\nसव्यभएर नमस्कारगर्ने र वेदीमा फूल ओछ्याउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Savy posture. Facing south, offer salutation and spread flowers on the altar.",
+          "meaning_ne": "सव्य अवस्था। सव्य भएर नमस्कार गर्ने र वेदीमा फूल ओछ्याउने।"
         },
         {
           "verse_number": 16,
           "verse_label": "16.10",
           "sanskrit": "ॐ देवताभ्य: पितृभ्यश्च महायोगिभ्य एव च।\nनम: स्वाहायै स्वाधायै नित्यमेव नमो नम:।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. To the gods, to the ancestors, and to the great yogis. Salutation to Svaha, salutation to Svadha, always and again salutation.",
+          "meaning_ne": "ॐ। देवताहरूलाई, पितृहरूलाई र महायोगीहरूलाई। स्वाहालाई नमस्कार, स्वधालाई नमस्कार, सधैं फेरि नमस्कार।"
         },
         {
           "verse_number": 17,
           "verse_label": "टीका",
           "sanskrit": "इति त्री: पठेत्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should recite three times.",
+          "meaning_ne": "यसरी तीन पटक पाठ गर्नुपर्छ।"
         }
       ]
     },
@@ -1409,25 +1833,33 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य भएर दुनामा तिलानिको जल् राखी मोटक लिएर दुनामा पानी समाई वेदीको फूल माथी मोटक राख्ने र त्यो दुनाको जल पनि थोरै वेदिमा दिने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sitting with the sacred thread over the right shoulder, place sesame-mixed water in both hands, take the motak (rice ball offering), hold water in both hands, place the motak on the flowers of the altar, and also offer a little of the water from both hands on the altar.",
+          "meaning_ne": "जनै दाहिने काँधमा राखेर बसी दुवै हातमा तिल मिसिएको जल राखी मोटक लिई दुवै हातमा पानी समाई वेदीको फूलमाथि मोटक राख्ने र त्यो दुवै हातको जल पनि थोरै वेदीमा दिने।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "अपसव्यं बिधाय एकं पुटकं वामहस्ते कृत्वा मोटकादिकमादाय",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having arranged the sacred thread over the right shoulder, having placed one small bundle in the left hand, taking the motak and so on.",
+          "meaning_ne": "जनै दाहिने काँधमा मिलाई बायाँ हातमा एउटा सानो पोको राखी मोटक आदि लिई।"
         },
         {
           "verse_number": 3,
           "verse_label": "17.1",
           "sanskrit": "ॐ अद्येहा- मुकगोत्रा- स्मात्पितर- मुकशर्मन् (वर्मन्,गुप्त) वसुस्वरुपा- द्यकर्तव्य सांवत्सरि कैकोदिष्ट श्राद्दे पिण्ड स्थाने ऽत्रावनेजनं निक्ष्व ते स्वाधा।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Today, for the ancestor of such-and-such gotra, of such-and-such name (Sharman, Varman, Gupta), of the form of Vasu, in this annual Ekoddishta Shraddha, at the place of the pinda, here I offer washing water to you. Svadha.",
+          "meaning_ne": "ॐ। आज यहाँ अमुक गोत्रका, अमुक नामका (शर्मन्, वर्मन्, गुप्त) पितृ, वसु स्वरूपका, यस वार्षिक एकोद्दिष्ट श्राद्धमा पिण्डको स्थानमा यहाँ तपाईंलाई पखाल्ने जल दिन्छु। स्वधा।"
         },
         {
           "verse_number": 4,
           "verse_label": "17.2",
           "sanskrit": "इति अबनेजनं दद्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should offer the washing water.",
+          "meaning_ne": "यसरी पखाल्ने जल दिनुपर्छ।"
         }
       ]
     },
@@ -1440,79 +1872,105 @@
           "verse_number": 1,
           "verse_label": "18.1",
           "sanskrit": "पिण्डसहित मोटक जल लिने र वेदीमा राखिदिने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Take the motak together with the pinda and the water, and place it on the altar.",
+          "meaning_ne": "पिण्डसहित मोटक र जल लिने र वेदीमा राखिदिने।"
         },
         {
           "verse_number": 2,
           "verse_label": "18.2",
           "sanskrit": "ततो मोटकादिनी पिण्डं चादाय वामहस्ते पुटकादिस्थजलमादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then the one who offers the motak, taking the pinda and taking the water held in the left hand in the small bundle and so on.",
+          "meaning_ne": "त्यसपछि मोटक दिनेले पिण्ड लिई बायाँ हातको पोको आदिमा रहेको जल लिई।"
         },
         {
           "verse_number": 3,
           "verse_label": "18.3",
           "sanskrit": "ॐ अद्येहा मुकगोत्रा स्मात्पितर मुकर्शमन् (वर्मन् गुप्त) वसुस्वरुपा द्यकर्तव्य सांवत्सरिकैको द्दिष्टश्राद्दे एष पिण्डो ऽमृतस्वरुपो ऽक्षय्य तृप्ति हेतोस्ते स्वाधा।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Today, for the ancestor of such-and-such gotra, of such-and-such name (Sharman, Varman, Gupta), of the form of Vasu, in this annual Ekoddishta Shraddha, this pinda, of the form of nectar, imperishable, for the sake of satisfaction, to you. Svadha.",
+          "meaning_ne": "ॐ। आज यहाँ अमुक गोत्रका, अमुक नामका (शर्मन्, वर्मन्, गुप्त) पितृ, वसु स्वरूपका, यस वार्षिक एकोद्दिष्ट श्राद्धमा यो पिण्ड अमृत स्वरूप, अक्षय, तृप्तिको लागि तपाईंलाई। स्वधा।"
         },
         {
           "verse_number": 4,
           "verse_label": "18.4",
           "sanskrit": "इति अवनेजनोपरि पिण्डं दद्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should offer the pinda over the washing water.",
+          "meaning_ne": "यसरी पखाल्ने जलमाथि पिण्ड दिनुपर्छ।"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "ओछ्याएको कुशमा हात पुस्ने अनि सव्य भएर आचमन गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Wipe the hand on the spread kusha grass, then sit facing south and perform achamana.",
+          "meaning_ne": "ओछ्याएको कुशमा हात पुस्ने, त्यसपछि दक्षिणतिर फर्केर आचमन गर्ने।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "सव्य नै भएर चन्दन र फूल लिने र उठेर उत्तर मुख भै पितृको ध्यान गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Remaining facing south, take sandalwood and flowers, then stand up, face north, and meditate on the ancestors.",
+          "meaning_ne": "दक्षिणतिरै फर्केर चन्दन र फूल लिने, त्यसपछि उठेर उत्तरतिर फर्केर पितृको ध्यान गर्ने।"
         },
         {
           "verse_number": 7,
           "verse_label": "18.5",
           "sanskrit": "अत्र लेपभागनिषेध: आस्त्रितकुशमुलेन करं प्रोक्ष्य कुशान् परित्यज्य सव्येन द्विराचम्य हरिं स्मरेत्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Here the sharing of the smeared portion is forbidden: sprinkle water on the hand with the root of the spread kusha grass, set the kusha grass aside, perform achamana twice facing south, and remember Hari.",
+          "meaning_ne": "यहाँ लेपको भाग निषेध छ: ओछ्याएको कुशको जराले हातमा जल छर्कने, कुश पन्छाउने, दक्षिणतिर फर्केर दुई पटक आचमन गर्ने र हरिको स्मरण गर्ने।"
         },
         {
           "verse_number": 8,
           "verse_label": "18.6",
           "sanskrit": "ॐ अत्र पितरो मादयध्वं यथाभागमा बृषायध्वम्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May the ancestors rejoice here; may they be satisfied, each according to his share.",
+          "meaning_ne": "ॐ यहाँ पितृहरू प्रसन्न होऊन्; आआफ्नो भाग अनुसार तृप्त होऊन्।"
         },
         {
           "verse_number": 9,
           "verse_label": "18.7",
           "sanskrit": "इति मन्त्रं पठित्वा वामावर्तेनोत्तरभिमुखो भूत्वा श्वास नियम्य भास्वरमूर्तिं पितरं ध्यायन्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having recited this mantra, turn to the left, face north, restrain the breath, and meditate on the ancestors in their radiant form.",
+          "meaning_ne": "यो मन्त्र पढेर बायाँतिर फर्केर उत्तरतिर मुख गरी श्वास नियन्त्रण गर्दै पितृको तेजस्वी मूर्तिको ध्यान गर्ने।"
         },
         {
           "verse_number": 10,
           "verse_label": "टीका",
           "sanskrit": "पितृको ध्यान गरि अपसव्य भएर पिण्डमा चढाउने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Meditate on the ancestors, then turn to the left side and offer the pinda.",
+          "meaning_ne": "पितृको ध्यान गरेर बायाँतिर फर्केर पिण्ड चढाउने।"
         },
         {
           "verse_number": 11,
           "verse_label": "टीका",
           "sanskrit": "अपसव्यं कृत्वा दक्षिणावर्तेन दक्षिणाभिमुखो भूत्वा-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having turned to the left side, turn clockwise and face south.",
+          "meaning_ne": "बायाँतिर फर्केर दक्षिणावर्त घुमेर दक्षिणतिर मुख गर्ने।"
         },
         {
           "verse_number": 12,
           "verse_label": "18.8",
           "sanskrit": "ॐ अमिमदन्त पितरो यथाभागमाबृषायिषत।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The ancestors have rejoiced; may they be satisfied, each according to his share.",
+          "meaning_ne": "ॐ पितृहरू प्रसन्न भए; आआफ्नो भाग अनुसार तृप्त होऊन्।"
         },
         {
           "verse_number": 13,
           "verse_label": "18.9",
           "sanskrit": "इति मन्त्रेण गन्धपुष्पादिनी पिण्डोपरिक्षिपेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With this mantra, scatter sandalwood, flowers, and the like over the pinda.",
+          "meaning_ne": "यो मन्त्रले चन्दन, फूल आदि पिण्डमाथि छर्कने।"
         }
       ]
     },
@@ -1525,25 +1983,33 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "अवनेजनको जल दुनामा राख्ने र सङ्कल्प गरि मोटक लिई पिण्डमा चढाउने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Keep the water for washing in a vessel, make the resolve, take the motaka, and offer it on the pinda.",
+          "meaning_ne": "हात धुने जल दुनामा राख्ने, सङ्कल्प गरेर मोटक लिएर पिण्डमा चढाउने।"
         },
         {
           "verse_number": 2,
           "verse_label": "19.1",
           "sanskrit": "ततोऽ वनेजनपात्रं वामहस्ते कृत्वा मोटकादिक मादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having placed the water vessel for the ancestors in the left hand, taking the motaka and other offerings—",
+          "meaning_ne": "त्यसपछि पितृहरूको जलपात्र बायाँ हातमा राखेर मोटक आदि लिएर—"
         },
         {
           "verse_number": 3,
           "verse_label": "19.2",
           "sanskrit": "ॐ अद्या मुकसगोत्रा स्मात्पित रमुकशर्मन् (वर्मन्,गुप्त) वसुस्वरुपा- द्यकर्तव्य सांवत्सरिकैको द्दिष्टश्राद्दे इदं पिण्डप्रत्यवनेजनं ते  स्वाधा इति ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Today, for the Ekoddishta shraddha to be performed for the father of such-and-such gotra, named so-and-so sharman (varman, gupta), who has assumed the form of the Vasus, this pouring of water over the pinda — svadha to you.",
+          "meaning_ne": "ॐ। आज मुकस गोत्रका, अमुक शर्मा (वर्मन्, गुप्त) नामका, वसुस्वरूप भएका पिताका लागि गर्नुपर्ने सांवत्सरिक एकोद्दिष्ट श्राद्धमा यो पिण्डमाथि जल प्रत्यवनेजन तपाईंलाई स्वधा भन्ने।"
         },
         {
           "verse_number": 4,
           "verse_label": "19.3",
           "sanskrit": "पिण्डे प्रत्यवनेजनं दद्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "One should offer the pouring of water over the pinda.",
+          "meaning_ne": "पिण्डमाथि प्रत्यवनेजन दिनुपर्छ।"
         }
       ]
     },
@@ -1556,13 +2022,17 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "निबी बिसाउने र सव्य भएर आचमन गरि हरिलाई सम्झने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Setting down the sacred thread and, becoming savya, sipping water and remembering Hari.",
+          "meaning_ne": "जनै बिसाउने र सव्य भएर आचमन गरी हरिलाई सम्झने।"
         },
         {
           "verse_number": 2,
           "verse_label": "20.1",
           "sanskrit": "ततो निविं विस्रंस्य सव्य कृत्वाऽचम्य हरिं स्मरेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having let down the sacred thread and become savya, sipping water, one should remember Hari.",
+          "meaning_ne": "त्यसपछि जनै बिसाएर सव्य भई आचमन गरी हरिलाई सम्झनुपर्छ।"
         }
       ]
     },
@@ -1575,25 +2045,33 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य अवस्था\nअपसव्य भएर काचो धागोलाई पहेंलो बनाई चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The apasavya position. Becoming apasavya, making the raw thread yellow and offering it—",
+          "meaning_ne": "अपसव्य अवस्था। अपसव्य भई काँचो धागोलाई पहेंलो बनाई चढाउने—"
         },
         {
           "verse_number": 2,
           "verse_label": "21.1",
           "sanskrit": "ततोऽपसव्यं कृत्वा वामेन पाणिना घृतं सूत्रं दक्षिणेनादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having become apasavya, taking ghee and thread with the left hand and with the right—",
+          "meaning_ne": "त्यसपछि अपसव्य भई बायाँ हातले घिउ र धागो लिई दाहिने हातले—"
         },
         {
           "verse_number": 3,
           "verse_label": "21.2",
           "sanskrit": "ॐ नमो व: पितरो रसाय, नमो व: पितर: शोषाय, नमो व: पितरो जिवाय, नमो  व: पितर: स्वाधायै, नमो व: पितरो घोराय, नमो व: पितरो मन्न्यवे, नमो: व: पितर : पितरो नमो वो गृहन्न: पितरो दत्त सतो व: पितरो देष्मै तद्व: पितो व्यास:।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Homage to you, O ancestors, for the essence; homage to you, O ancestors, for drying; homage to you, O ancestors, for life; homage to you, O ancestors, to svadha; homage to you, O ancestors, to the terrible; homage to you, O ancestors, to the wrathful; homage to you, O ancestors, O ancestors; homage to you, O ancestors, in the house; O ancestors, give; may you be gracious to us, O ancestors; that is your portion, O ancestors.",
+          "meaning_ne": "ॐ। हे पितृहरू, तपाईंहरूलाई रसका लागि नमस्कार; हे पितृहरू, तपाईंहरूलाई सुकाउनेका लागि नमस्कार; हे पितृहरू, तपाईंहरूलाई जीवनका लागि नमस्कार; हे पितृहरू, तपाईंहरूलाई स्वधाका लागि नमस्कार; हे पितृहरू, तपाईंहरूलाई भयानकका लागि नमस्कार; हे पितृहरू, तपाईंहरूलाई क्रोधितका लागि नमस्कार; हे पितृहरू, तपाईंहरूलाई नमस्कार, हे पितृहरू; हे पितृहरू, तपाईंहरूलाई घरमा नमस्कार; हे पितृहरू, दिनुहोस्; हे पितृहरू, हामीमाथि प्रसन्न हुनुहोस्; हे पितृहरू, त्यो तपाईंहरूको भाग हो।"
         },
         {
           "verse_number": 4,
           "verse_label": "21.3",
           "sanskrit": "इति मन्त्रं पठित्वा पिण्डोपरी सूत्रं दद्यात्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having recited this mantra, one should place the thread over the pinda.",
+          "meaning_ne": "यो मन्त्र पढेर पिण्डमाथि धागो राख्नुपर्छ।"
         }
       ]
     },
@@ -1606,43 +2084,57 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "चन्दन, अक्षता , फूल,जनै ,सुपारि ,भेटी वस्त्र ,धूप ,बत्ती ,नैवेद्यले पिण्ड पूजा गर्ने र मोटक लिई पानी समाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worshipping the pinda with sandalwood, akshata, flowers, sacred thread, betel nut, offering cloth, incense, lamp and naivedya, and taking the motaka and holding water—",
+          "meaning_ne": "चन्दन, अक्षता, फूल, जनै, सुपारी, भेटी वस्त्र, धूप, बत्ती, नैवेद्यले पिण्ड पूजा गर्ने र मोटक लिई पानी समाउने—"
         },
         {
           "verse_number": 2,
           "verse_label": "22.1",
           "sanskrit": "तत: पिण्डं गन्धादिभी : संपूज्य धूपदिपौ च कृत्वा मोटकमादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having worshipped the pinda with fragrance and the rest, and having offered incense and a lamp, taking the motaka—",
+          "meaning_ne": "त्यसपछि पिण्डलाई गन्ध आदिले पूजा गरेर धूप र दीप बालेर मोटक लिएर—"
         },
         {
           "verse_number": 3,
           "verse_label": "22.2",
           "sanskrit": "ॐ अद्या- मुकगोत्रा- स्मत्पितर- मुकशर्मन् (वर्मन्,गुप्त) वसुस्वरुपा द्यकर्तव्य सांवत्सरिकै- कोद्दिष्टश्राद्दे एतानी पिण्डार्चनानी अत्र सूत्र गन्ध पुष्पाक्षत धूप दिपैक्षवादी नैवेद्य ताम्बुल यज्ञोपवित द्रव्य वासासिं ते स्वधा।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Today, for the annual ekoddishta shraddha of my father of such-and-such gotra, of such-and-such name (sharman, varman, gupta), of the form of the Vasus, these pinda-worships—here with sacred thread, fragrance, flowers, akshata, incense, lamp, sugarcane and the like, naivedya, tambula, sacred thread, cloth and garments—to them svadha.",
+          "meaning_ne": "ॐ। आज अमुक गोत्रका, अमुक नामका (शर्मन्, वर्मन्, गुप्त) वसुस्वरूपका मेरा पिताको वार्षिक एकोद्दिष्ट श्राद्धका लागि यी पिण्डार्चनाहरू—यहाँ सूत्र, गन्ध, फूल, अक्षता, धूप, दीप, उखु आदि, नैवेद्य, ताम्बुल, यज्ञोपवीत, वस्त्र र वास—तिनलाई स्वधा।"
         },
         {
           "verse_number": 4,
           "verse_label": "22.3",
           "sanskrit": "इति गन्धादिकमुत्सृजेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should set aside the fragrance and the rest.",
+          "meaning_ne": "यसरी गन्ध आदि छुट्याउनुपर्छ।"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "ब्राह्मणमा जल ,फूल ,अक्षता चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Offering water, flowers and akshata to the brahmin—",
+          "meaning_ne": "ब्राह्मणलाई जल, फूल र अक्षता चढाउने—"
         },
         {
           "verse_number": 6,
           "verse_label": "22.4",
           "sanskrit": "ततो विप्रकरे-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, into the hands of the brahmin—",
+          "meaning_ne": "त्यसपछि ब्राह्मणको हातमा—"
         },
         {
           "verse_number": 7,
           "verse_label": "22.5",
           "sanskrit": "ॐ शिवा आँप: सन्तु, इति जलम्।\nॐ सौमनस्यमस्तु ,इति पुष्पम्।\nॐ अक्षतं चारिष्टमस्तु,इति तण्डुलान्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May the waters be auspicious. Thus water.\nOm. May there be good cheer. Thus flowers.\nOm. May the akshata be free of harm. Thus rice grains.",
+          "meaning_ne": "ॐ। जल शुभ होस्। यसरी जल।\nॐ। सौमनस्य होस्। यसरी फूल।\nॐ। अक्षत अरिष्टरहित होस्। यसरी चामलका दाना।"
         }
       ]
     },
@@ -1655,19 +2147,25 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "सव्य भएर पूर्व मुख गरि नमस्कार गर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Becoming savya and facing east, one should offer salutation.",
+          "meaning_ne": "सव्य भएर पूर्वमुखी भई नमस्कार गर्नुपर्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "23.1",
           "sanskrit": "तत: सव्येन पूर्वाभिमुखो भूत्वा वक्ष्यमाणमन्त्रान् पठेत्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, being savya and facing east, one should recite the mantras to be stated.",
+          "meaning_ne": "त्यसपछि सव्य भई पूर्वमुखी भएर भनिने मन्त्रहरू पाठ गर्नुपर्छ।"
         },
         {
           "verse_number": 3,
           "verse_label": "23.2",
           "sanskrit": "ॐ अपां मध्ये स्थिता देवा: सर्वमप्सु प्रतिष्ठितम्।\nब्राह्मणस्य करे न्यस्ता: शिवा आपो भवन्तु मे।।\nलक्ष्मीर्वसती पुष्पेषु लक्ष्मिर्वसती पुष्करे।\nलक्ष्मीर्वसती गोष्ठेषु सौमनस्यं ददातु मे।।\nअक्षतं चाऽ स्तु मे पुण्यं शान्ती: पुष्टिर्धृतीस्तथा।\nयद्यच्छ्रेयस्करं लोके तत्तदस्तु सदा मम।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The gods who dwell in the midst of the waters—all is established in the waters. Placed in the hand of the brahmin, may the waters be auspicious to me.\nLakshmi dwells in flowers, Lakshmi dwells in the lotus. Lakshmi dwells in the cow-pen; may she give me good cheer.\nMay the akshata be merit to me, peace, nourishment and steadiness. Whatever brings welfare in the world, may that always be mine.",
+          "meaning_ne": "ॐ। जलका बीचमा रहने देवताहरू—सबै जलमा प्रतिष्ठित छ। ब्राह्मणको हातमा राखिएका जल मेरा लागि शुभ होऊन्।\nलक्ष्मी फूलहरूमा वास गर्छिन्, लक्ष्मी कमलमा वास गर्छिन्। लक्ष्मी गोठमा वास गर्छिन्; उनले मलाई सौमनस्य दिऊन्।\nअक्षत मेरा लागि पुण्य होस्, शान्ति, पुष्टि र धृति पनि। संसारमा जुन जुन कल्याणकारी छ, त्यो सधैं मेरा लागि होस्।"
         }
       ]
     },
@@ -1680,31 +2178,41 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "कर्मपात्रको जलले आफ्नो शिरमा सेचन गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sprinkling one's own head with water from the karma vessel—",
+          "meaning_ne": "कर्मपात्रको जलले आफ्नो शिरमा सेचन गर्ने—"
         },
         {
           "verse_number": 2,
           "verse_label": "24.1",
           "sanskrit": "तत: कर्मपात्रोदकं कुशैर्गृहित्वा प्रतीमन्त्रं स्वशिरस्यभिषिन्चेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, taking the water from the ritual vessel together with kusha grass, one should sprinkle it on one's own head with the sacred mantra.",
+          "meaning_ne": "त्यसपछि कर्मपात्रको जल कुशसहित लिएर मन्त्रसहित आफ्नो शिरमा छर्कनुपर्छ।"
         },
         {
           "verse_number": 3,
           "verse_label": "24.2",
           "sanskrit": "ॐ अस्मात्कुले दिर्घमायुरस्तु,\nॐ शान्तीरस्तु ,\nॐ पुष्टीरस्तु ,\nॐ बृद्धिरस्तु,\nॐ यच्छ्रेयस्तदस्तु।\nॐयत्पापं तत्प्रतीहतमस्तु, इति भूमौ।\nॐ द्विपदेचतुष्पदेभ्य:शान्तिर्भवतु।इति।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, may there be long life in this family. Om, may there be peace. Om, may there be nourishment. Om, may there be growth. Om, may whatever is auspicious come to be. Om, may whatever is sinful be turned back. Thus on the ground. Om, may there be peace for two-footed and four-footed beings. Thus.",
+          "meaning_ne": "ॐ यस कुलमा दीर्घ आयु होस्। ॐ शान्ति होस्। ॐ पुष्टि होस्। ॐ वृद्धि होस्। ॐ जे कल्याणकारी छ त्यो होस्। ॐ जे पाप छ त्यो प्रतिहत होस्। यसरी भूमिमा। ॐ दुई खुट्टा भएका र चार खुट्टा भएका प्राणीहरूका लागि शान्ति होस्। यसरी।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य अवस्था\nअपसव्य भएर पिण्डको शेष पिण्ड नजिकै राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Apasavya position. Turning to the apasavya position, place the remnant of the pinda near the pinda.",
+          "meaning_ne": "अपसव्य अवस्था। अपसव्य भएर पिण्डको शेष पिण्ड नजिकै राख्ने।"
         },
         {
           "verse_number": 5,
           "verse_label": "24.3",
           "sanskrit": "ततोऽपसव्येन पिण्डशेषान्नं पिण्डसमिपे विकिरेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, in the apasavya position, one should scatter the remnant food of the pinda near the pinda.",
+          "meaning_ne": "त्यसपछि अपसव्य भएर पिण्डको शेष अन्न पिण्ड नजिकै छर्कनुपर्छ।"
         }
       ]
     },
@@ -1717,49 +2225,65 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "दुनामा तिर्थको जल राख्ने र मोटक लिई सङ्कल्प गरेर पिण्डमा चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the water of the tirtha in both hands, take the motaka, make the resolve, and offer it to the pinda.",
+          "meaning_ne": "दुवै हातमा तीर्थको जल राख्ने, मोटक लिने, सङ्कल्प गरेर पिण्डमा चढाउने।"
         },
         {
           "verse_number": 2,
           "verse_label": "25.1",
           "sanskrit": "वामहस्ते पुटकादिस्थजलं कृत्वा मोटकादिकमादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having placed the water from the vessel and so on in the left hand, taking the motaka and so on.",
+          "meaning_ne": "वाम हातमा पुटक आदिको जल राखेर मोटक आदि लिएर।"
         },
         {
           "verse_number": 3,
           "verse_label": "25.2",
           "sanskrit": "ॐ अद्येहा- मुकगोत्रस्या- स्मत्पितुर- मुकर्शणो (वर्मणो,गुप्ताया:) वसुस्वरुपस्याद्य कर्तव्य सांवात्सरि कैकोद्दिष्टश्राद्दे दत्तैदन्नपानादिक मुपतिष्ठताम्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, today, for the annual ekoddishta shraddha to be performed now for my father of such-and-such gotra, of such-and-such name (or varma, or gupta), of the form of Vasu, may this given food, drink and so on be present.",
+          "meaning_ne": "ॐ आज अमुक गोत्रका, अमुक नामका (वर्मा वा गुप्ता), वसुस्वरूपका मेरा पिताका लागि अहिले गर्नुपर्ने वार्षिक एकोद्दिष्ट श्राद्धमा दिइएको यो अन्न, पानी आदि उपस्थित होस्।"
         },
         {
           "verse_number": 4,
           "verse_label": "25.3",
           "sanskrit": "इति पिण्डेऽक्षय्योदकं दद्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should give the inexhaustible water on the pinda.",
+          "meaning_ne": "यसरी पिण्डमा अक्षय्य जल दिनुपर्छ।"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "सव्य अवस्था\nसव्य भएरपनि जल चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Savya position. Even in the savya position, one should offer water.",
+          "meaning_ne": "सव्य अवस्था। सव्य भएर पनि जल चढाउने।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "तत: सव्येन कृतान्जलिर्दक्षिणां दिशमवलोकयन्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, in the savya position, with hands joined, looking toward the southern direction.",
+          "meaning_ne": "त्यसपछि सव्य भएर अञ्जलि बाँधेर दक्षिण दिशातिर हेर्दै।"
         },
         {
           "verse_number": 7,
           "verse_label": "25.4",
           "sanskrit": "ॐ अघोर: पितास्तु ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, may the ancestors who are not terrible (aghora) be pleased.",
+          "meaning_ne": "ॐ अघोर पितृहरू प्रसन्न होऊन्।"
         },
         {
           "verse_number": 8,
           "verse_label": "25.5",
           "sanskrit": "इति पूर्वाग्रां जलधारां दद्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should offer the stream of water toward the front.",
+          "meaning_ne": "यसरी अगाडितिर जलधारा चढाउनुपर्छ।"
         }
       ]
     },
@@ -1772,19 +2296,25 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "नमस्कार गरि आशिषको लागि प्रार्थना गर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having bowed, pray for blessings.",
+          "meaning_ne": "नमस्कार गरेर आशीर्वादको लागि प्रार्थना गर्नुपर्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "तत: प्राङ्मुखो भूत्वाऽ न्जलिं बध्वाऽ शिष: प्रार्थयेत्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, facing east, joining the palms, one should ask for blessings.",
+          "meaning_ne": "त्यसपछि पूर्वतिर फर्केर हात जोडेर आशीर्वाद माग्नुपर्छ।"
         },
         {
           "verse_number": 3,
           "verse_label": "26.1",
           "sanskrit": "ॐ गोत्रोन्नो बर्धताम्,\nॐ बर्धताम् इति प्रतिवचनम्।\nॐ दातारो नोऽभिवर्धताम् ,\nॐ बर्धन्ताम् इति प्रतिवचनम्।\nॐ वेदा: वर्धन्ताम् ,\nॐ वर्धन्ताम् इति प्रतिवचनम्।\nॐ सन्ततिर्वर्धताम् ,\nॐ वर्धताम् इति प्रतिवचनम्।\nॐ श्रद्दा च नो ब्यगमत्,\nॐ मा गात् इति प्रतिवचनम्।\nॐ बहुदेयं च नोऽस्तु,\nॐ अस्तु इति प्रतीवचनम्।\nॐ अन्नं च नो बहु भवेत्,\nॐ भवतु इति प्रतिवचनम्।\nॐ अतिथिंश्च लभेमही ,\nॐ लभध्वम् इति प्रतीवचनम्।\nॐ याचितारश्च न: सन्तु,\nॐ सन्तु इति प्रतिवचनम्।\nॐ मा याचिष्म कन्चन,\nॐ मा याचेथा: इति प्रतिवचनम्।\nॐएता: सत्या  आशिष्: सन्तु ,\nॐ सन्तु इति प्रतिवचनम्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, may our lineage prosper. Om, may it prosper — this is the reply. Om, may our givers prosper. Om, may they prosper — this is the reply. Om, may the Vedas prosper. Om, may they prosper — this is the reply. Om, may our lineage continue. Om, may it prosper — this is the reply. Om, may our faith not fail. Om, may it not fail — this is the reply. Om, may we have much to give. Om, may it be so — this is the reply. Om, may our food be abundant. Om, may it be so — this is the reply. Om, may we receive guests. Om, may you receive them — this is the reply. Om, may there be those who ask of us. Om, may there be — this is the reply. Om, may we never beg for gold. Om, may you never beg — this is the reply. Om, may these blessings be true. Om, may they be — this is the reply.",
+          "meaning_ne": "ॐ हाम्रो गोत्र बढोस्। ॐ बढोस् — यो जवाफ हो। ॐ हाम्रा दाताहरू बढून्। ॐ बढून् — यो जवाफ हो। ॐ वेदहरू बढून्। ॐ बढून् — यो जवाफ हो। ॐ हाम्रो सन्तान बढोस्। ॐ बढोस् — यो जवाफ हो। ॐ हाम्रो श्रद्धा नटुटोस्। ॐ नटुटोस् — यो जवाफ हो। ॐ हामीसँग धेरै दिने कुरा होस्। ॐ होस् — यो जवाफ हो। ॐ हाम्रो अन्न प्रशस्त होस्। ॐ होस् — यो जवाफ हो। ॐ हामी अतिथि पाऊँ। ॐ तपाईंहरूले पाउनुहोस् — यो जवाफ हो। ॐ हामीसँग माग्नेहरू होऊन्। ॐ होऊन् — यो जवाफ हो। ॐ हामी सुनको लागि कहिल्यै नमागौं। ॐ तपाईं कहिल्यै नमाग्नुहोस् — यो जवाफ हो। ॐ यी आशीर्वाद सत्य होऊन्। ॐ होऊन् — यो जवाफ हो।"
         }
       ]
     },
@@ -1797,31 +2327,41 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "ब्राह्मणले श्राद्धकर्तालाई चन्दन लगाइदिने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The Brahmin applies sandalwood paste to the performer of the shraddha.",
+          "meaning_ne": "ब्राह्मणले श्राद्ध गर्ने व्यक्तिलाई चन्दन लगाइदिनुपर्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "27.1",
           "sanskrit": "ततो ब्राह्मणहस्तेन तिलकं कुर्यात्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, with the hand of the Brahmin, one should make the tilak.",
+          "meaning_ne": "त्यसपछि ब्राह्मणको हातले तिलक गर्नुपर्छ।"
         },
         {
           "verse_number": 3,
           "verse_label": "27.2",
           "sanskrit": "ॐ यं कामं कामायते सोऽ स्मैकाम: समृद्ध्यताम्। इति मन्त्रेण ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, whatever wish one desires, may that wish be fulfilled for him — with this mantra.",
+          "meaning_ne": "ॐ मनले जुन कामना गर्छ, त्यो कामना उसको लागि पूरा होस् — यो मन्त्रले।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य अवस्था\nअपसव्य भएर घोप्ट्याएको दुनाको फूल पवित्र पिण्डमा चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Position turned to the left. Turning to the left, offer the downward-facing duna flower onto the pure pinda.",
+          "meaning_ne": "अपसव्य अवस्था। अपसव्य भएर घोप्ट्याएको दुनाको फूल पवित्र पिण्डमा चढाउनुपर्छ।"
         },
         {
           "verse_number": 5,
           "verse_label": "27.3",
           "sanskrit": "ततोऽपसव्ये सव्येन सपवित्रान् कुशान् न्युव्जपात्रात् समादाय पिण्डोपरी निक्षिप्य-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, being turned to the left, with the right hand take the sacred kusha grass with their tips from the vessel and place them upon the pinda.",
+          "meaning_ne": "त्यसपछि अपसव्य भएर दाहिने हातले पवित्र कुशका टुप्पाहरू भाँडाबाट लिएर पिण्डमाथि राख्नुपर्छ।"
         }
       ]
     },
@@ -1834,25 +2374,33 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "कर्ताले नमस्कार गर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The performer should offer salutations.",
+          "meaning_ne": "कर्ताले नमस्कार गर्नुपर्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "28.1",
           "sanskrit": "ॐ स्वधां वाचयिष्ये। ॐ बाच्यताम्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, I shall recite Svadha. Om, let it be recited.",
+          "meaning_ne": "ॐ, म स्वधा वाचन गर्नेछु। ॐ, वाचन गरियोस्।"
         },
         {
           "verse_number": 3,
           "verse_label": "28.2",
           "sanskrit": "इति प्रतीवचनान्तरं रिक्तान्जलिना-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus, after this reply, with a hand cupped and empty—",
+          "meaning_ne": "यसरी, यो प्रत्युत्तरपछि, खाली अञ्जुलिले—"
         },
         {
           "verse_number": 4,
           "verse_label": "28.3",
           "sanskrit": "ॐ अद्येहा- मुकगोत्राया- स्मात्पित्रेऽ मुकशर्मण (बर्मण ,गुप्ताय) वसुस्वरुपाया- द्यकर्तव्य सांवात्सरि- कैकोद्दिष्ट श्राद्दे स्वधोच्यताम्। ॐ अस्तु स्वधा।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, today, for the father of such-and-such gotra, named such-and-such Sharma (or Varma, or Gupta), of the form of Vasu, the annual Ekoddishta Shraddha that is to be performed now—let Svadha be spoken. Om, so be it, Svadha.",
+          "meaning_ne": "ॐ, आज, यस्तो गोत्रका, यस्तो शर्मा (वा वर्मा, वा गुप्ता) नामका, वसुस्वरूप पिताका लागि, अहिले गर्नुपर्ने वार्षिक एकोद्दिष्ट श्राद्ध—स्वधा भनियोस्। ॐ, यस्तै होस्, स्वधा।"
         }
       ]
     },
@@ -1865,49 +2413,65 @@
           "verse_number": 1,
           "verse_label": "29.1",
           "sanskrit": "सव्य भएर पिण्डमा दुधको धारा लगाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Becoming savya (wearing the sacred thread over the right shoulder), pour a stream of milk onto the pinda.",
+          "meaning_ne": "सव्य भएर पिण्डमा दुधको धारा चढाउनु।"
         },
         {
           "verse_number": 2,
           "verse_label": "29.2",
           "sanskrit": "तत: पयसादी  सहितं पुटकं वामहस्ते कृत्वा ,सब्येन-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, taking the pinda together with the milk and so on in the left hand, with the right—",
+          "meaning_ne": "त्यसपछि, दुध आदिसहितको पिण्ड बायाँ हातमा लिएर, दाहिने हातले—"
         },
         {
           "verse_number": 3,
           "verse_label": "29.3",
           "sanskrit": "ॐ उर्ज्जं वहन्तिरमृतं घृतं पय: किलालं परिश्रुतम्। स्वधास्थ तर्पयत मे पीतृन्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, the streams carry strength, nectar, ghee, milk, and the famed kilala; being established in Svadha, satisfy my ancestors.",
+          "meaning_ne": "ॐ, धाराहरूले बल, अमृत, घिउ, दुध र प्रसिद्ध किलाल बगाउँछन्; स्वधामा स्थित भएर मेरा पितृहरूलाई तृप्त गर्नुहोस्।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "इति मन्त्रं पठित्वा सपवित्रकुशोपरी दक्षिणाग्रां पयोधारां दद्यात्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having recited this mantra, one should offer the stream of milk with the tips pointing south, over the kusha grass with the pavitra.",
+          "meaning_ne": "यो मन्त्र पढेर, पवित्रसहितको कुशमाथि दक्षिणतिर टुप्पा पारेर दुधको धारा चढाउनु।"
         },
         {
           "verse_number": 5,
           "verse_label": "29.4",
           "sanskrit": "तत:-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then—",
+          "meaning_ne": "त्यसपछि—"
         },
         {
           "verse_number": 6,
           "verse_label": "29.5",
           "sanskrit": "ॐ पिण्डा: संपन्न:।\nॐ सुसम्पन्न:।\nॐ पिण्डमुत्थापयामि।\nॐ उत्थापयस्व।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, the pindas are complete. Om, they are well complete. Om, I lift the pinda. Om, lift it up.",
+          "meaning_ne": "ॐ, पिण्डहरू पूर्ण भए। ॐ, राम्ररी पूर्ण भए। ॐ, म पिण्ड उठाउँछु। ॐ, उठाउनुहोस्।"
         },
         {
           "verse_number": 7,
           "verse_label": "29.6",
           "sanskrit": "इत्यानुज्ञात:\nसव्यले नै पिण्डको वास्ना लिने र अपसव्य भएर पिण्ड कुनै पात्रमा वेदिवाट उठाउने, तल ओच्छ्याइएको कुश अग्निमा लगाइदिने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having been given permission thus: Taking the fragrance of the pinda with the savya (sacred) thread position, and becoming apasavya (thread over the right shoulder), lift the pinda from the vedi into a vessel, and cast the kusha grass spread below into the fire.",
+          "meaning_ne": "यसरी अनुमति दिइएपछि: सव्य अवस्थामा पिण्डको वास्ना लिने र अपसव्य भएर पिण्ड कुनै पात्रमा वेदीबाट उठाउने, तल ओछ्याइएको कुश अग्निमा लगाइदिने।"
         },
         {
           "verse_number": 8,
           "verse_label": "29.7",
           "sanskrit": "सन् नम्रीभूय सब्येन पिण्डानाघ्राय अपसब्येन उत्थापयेत् । पिण्डाधारकुशानुल्मुकं च वन्हौं क्षिपेत्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Bowing down well, having smelled the pindas with the savya position, one should lift them with the apasavya position. And one should throw the kusha grass that held the pinda, together with a burning ember, into the fire.",
+          "meaning_ne": "राम्ररी नम्रीभूत भएर सव्य अवस्थाले पिण्ड सुँघेर अपसव्य अवस्थाले उठाउनुपर्छ। पिण्ड राखिएको कुश अँगेनाको टुक्रासहित अग्निमा फ्याँक्नुपर्छ।"
         }
       ]
     },
@@ -1920,49 +2484,65 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "सव्य अवस्था\nसव्य भएर शङ्खचक्र (७४) लेख्ने र जौले पूजा गर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Savya position. Becoming savya, draw the shankha and chakra (74) and worship with barley.",
+          "meaning_ne": "सव्य अवस्था। सव्य भएर शङ्खचक्र (७४) लेख्ने र जौले पूजा गर्ने।"
         },
         {
           "verse_number": 2,
           "verse_label": "30.1",
           "sanskrit": "सव्येन पिण्डिकायां शङ्खं चक्रं च लिखित्वा-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With the savya position, having drawn the shankha and chakra on the pindika.",
+          "meaning_ne": "सव्य अवस्थाले पिण्डिकामा शङ्ख र चक्र लेखेर।"
         },
         {
           "verse_number": 3,
           "verse_label": "30.2",
           "sanskrit": "ॐ शङ्खाय नम:।\nॐ चक्राय नम:।\nशङ्खचक्राभ्यां नम:।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to the shankha. Om, salutation to the chakra. Salutation to the shankha and chakra.",
+          "meaning_ne": "ॐ शङ्खाय नमः। ॐ चक्राय नमः। शङ्खचक्राभ्यां नमः।"
         },
         {
           "verse_number": 4,
           "verse_label": "30.3",
           "sanskrit": "इति यवै : शङ्खचक्रपूजां बिधाय ।\nअपसव्य अवस्था\nअपसव्य भएर पिण्ड काधमा लिएर उठ्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus, having performed the worship of the shankha and chakra with barley. Apasavya position. Becoming apasavya, lift the pinda and hold it at the shoulder.",
+          "meaning_ne": "यसरी जौले शङ्खचक्रको पूजा गरेपछि। अपसव्य अवस्था। अपसव्य भएर पिण्ड काँधमा लिएर उठ्ने।"
         },
         {
           "verse_number": 5,
           "verse_label": "30.4",
           "sanskrit": "पिण्डमादोत्थाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having lifted the pinda.",
+          "meaning_ne": "पिण्ड उठाएर।"
         },
         {
           "verse_number": 6,
           "verse_label": "30.5",
           "sanskrit": "ॐ गयायां पितृरुपेण स्वयमेव जनार्दन:।\nतं दृष्ट्वा पुण्डरीकाक्षं मुच्यते च ऋणत्रयात्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. At Gaya, Janardana himself is present in the form of the ancestors. Having seen that lotus-eyed one, one is freed from the three debts.",
+          "meaning_ne": "ॐ गयायां पितृरूपेण स्वयमेव जनार्दनः। तं दृष्ट्वा पुण्डरीकाक्षं मुच्यते च ऋणत्रयात्।।"
         },
         {
           "verse_number": 7,
           "verse_label": "30.6",
           "sanskrit": "पिण्डं पिण्डिकोपरि निधाय।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having placed the pinda upon the pindika.",
+          "meaning_ne": "पिण्ड पिण्डिकामाथि राखेर।"
         },
         {
           "verse_number": 8,
           "verse_label": "टीका",
           "sanskrit": "पिण्ड फेरि उहिठाउमा राख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the pinda again in that same place.",
+          "meaning_ne": "पिण्ड फेरि उही ठाउँमा राख्ने।"
         }
       ]
     },
@@ -1975,37 +2555,49 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "सव्य अवस्था\nसव्य भएर पिण्डपूजा गर्न योग्य सबैले पूजा गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The savya position. Being savya, all who are fit to perform pinda worship should worship.",
+          "meaning_ne": "सव्य अवस्था। सव्य भएर पिण्डपूजा गर्न योग्य सबैले पूजा गर्नुपर्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "31.1",
           "sanskrit": "सव्येनपूजयेदेभिर्मन्त्रैः-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "One should worship in the savya position with these mantras.",
+          "meaning_ne": "सव्य अवस्थामा यी मन्त्रले पूजा गर्नुपर्छ।"
         },
         {
           "verse_number": 3,
           "verse_label": "31.2",
           "sanskrit": "ॐ वसन्ताय नमस्तुभ्यं ग्रीष्माय च नमो नम:।\nवर्षाभ्यश्च शरत्संज्ञ ऋतवे च नमो नम:।।\nहेमन्ताय नमस्तुभ्यं नमस्ते शिशिराय च।\nमाससंवत्सरेभ्यश्च दिवसेभ्यो नमो नमः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Salutation to you, Vasanta; and salutation, salutation to Grishma. And salutation, salutation to the rains and to the season called Sharad. Salutation to you, Hemanta; salutation to you, Shishira. And salutation, salutation to the months and years, and to the days.",
+          "meaning_ne": "ॐ वसन्तलाई तपाईंलाई नमस्कार, ग्रीष्मलाई पनि नमस्कार, नमस्कार। वर्षालाई र शरद नामको ऋतुलाई पनि नमस्कार, नमस्कार। हेमन्तलाई तपाईंलाई नमस्कार, शिशिरलाई तपाईंलाई नमस्कार। महिना र वर्षहरूलाई पनि नमस्कार, नमस्कार, दिनहरूलाई पनि नमस्कार, नमस्कार।"
         },
         {
           "verse_number": 4,
           "verse_label": "31.3",
           "sanskrit": "कर्पूरदीपं दत्वा।\nकपूर बाल्ने-\nअपसव्य अवस्था",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having given a camphor lamp. Lighting the camphor. The apasavya position.",
+          "meaning_ne": "कर्पूरदीप दिएर। कपूर बाल्ने। अपसव्य अवस्था।"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य भएर ऋषि पछाडि घोप्ट्याएको हस्तार्घपात्र उत्तानो बनाउने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Being apasavya, with the sage behind, turning the upturned hand-vessel of arghya face upward.",
+          "meaning_ne": "अपसव्य भएर ऋषि पछाडि, घोप्ट्याइएको हस्तार्घपात्र उत्तानो बनाउने।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "ततोऽपसव्येना ऽर्घ्यपात्रमुत्तानानीकृत्य,",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, being apasavya, having turned the arghya vessel face upward,",
+          "meaning_ne": "त्यसपछि अपसव्य भएर अर्घ्यपात्र उत्तानो बनाएर,"
         }
       ]
     },
@@ -2018,25 +2610,33 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "सव्य अवस्था\nसव्य भएर ऋषिदक्षिणा सङ्कल्प गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The savya position. Being savya, making the resolve for the sage's dakshina.",
+          "meaning_ne": "सव्य अवस्था। सव्य भएर ऋषिदक्षिणाको सङ्कल्प गर्ने।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "सव्येन दक्षिणां दद्यात्, कुश तिल जलयुतदक्षिणा द्रव्यमादाय-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Being savya, one should give the dakshina; taking dakshina material together with kusha grass, sesame and water—",
+          "meaning_ne": "सव्य भएर दक्षिणा दिनुपर्छ; कुश, तिल र जलसहितको दक्षिणा द्रव्य लिएर—"
         },
         {
           "verse_number": 3,
           "verse_label": "32.1",
           "sanskrit": "ॐ अद्येत्यादि अमुकगोत्रस्या अस्मत् पितुर अमुक शर्मणो वशुस्वरूपस्य अद्यकृतैतत् सांवत्सरिकैकोदिष्ट श्राद्धे पिण्डदान- प्रतिष्ठा सिद्ध्यर्थं दक्षिणां रजतं चन्द्र दैवतं तन्मूल्योपकल्पितं द्रव्यं यथानाम- दैवतं यथानाम गोत्राय यथानाम शर्मणे ब्राह्मणाय तुभ्यमहं संप्रददे-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Today, and so on. For the success and establishment of the pinda offering in this annual ekoddishta shraddha performed today for my father of such-and-such gotra, of such-and-such sharman, of the form of wealth, I give to you, a brahmin of such-and-such name, of such-and-such gotra, of such-and-such sharman, this dakshina of silver whose deity is the moon, and the substance arranged as its value, with such-and-such deity and such-and-such name.",
+          "meaning_ne": "ॐ आज, इत्यादि। अमुक गोत्रका, अमुक शर्माका, धनस्वरूपका मेरा पिताका लागि आज गरिएको यस वार्षिक एकोदिष्ट श्राद्धमा पिण्डदानको प्रतिष्ठा सिद्धिका लागि चन्द्रदेवता भएको यो रजत दक्षिणा र त्यसको मूल्यबराबरको द्रव्य अमुक देवतालाई, अमुक गोत्रका अमुक शर्मा ब्राह्मणलाई तपाईंलाई मैं दिन्छु।"
         },
         {
           "verse_number": 4,
           "verse_label": "32.2",
           "sanskrit": "विप्रकरे दद्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "One should give it into the brahmin's hand.",
+          "meaning_ne": "विप्रको हातमा दिनुपर्छ।"
         }
       ]
     },
@@ -2049,19 +2649,25 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "भूयसीदक्षिणा सङ्कल्प गर्ने र दिने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "One should make the resolve for a larger dakshina and give it.",
+          "meaning_ne": "ठूलो दक्षिणाको सङ्कल्प गर्नुपर्छ र त्यो दिनुपर्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "कुशादिसहितं दक्षिणाद्रव्यमादाय,",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Taking the dakshina material together with kusha grass and the like,",
+          "meaning_ne": "कुश आदिसहित दक्षिणाको द्रव्य लिएर,"
         },
         {
           "verse_number": 3,
           "verse_label": "33.1",
           "sanskrit": "ॐ अद्येत्यादि अमुकगोत्रस्या अस्मत् पितुर अमुक शर्मणो वशुस्वरूपस्य अद्यकृतैतत् सांवत्सरिकैकोदिष्ट श्राद्धे न्यूनाति रिक्त परिपूर्णार्थं यद्देयमन्न पानादिकं यथा द्रव्यं च यथानामदैवतं नाना नाम गोत्रेभ्यो नाना नामशर्मणेभ्यो ब्राह्मणेभ्यो यथाभागं विभज्य दातुमहमुत्सृजे।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, today and so on: for the purpose of making complete what is lacking or left over in this annual Ekoddishta Shraddha performed today for my father of such-and-such gotra, named such-and-such Sharma, in the form of Vasu, whatever food, drink and other things are to be given, and whatever material there is, divided according to share among brahmins of various names and gotras, named such-and-such Sharma, each according to his own name and deity, I now release to be given.",
+          "meaning_ne": "ॐ, आज इत्यादि: आज गरिएको यस वार्षिक एकोद्दिष्ट श्राद्धमा अमुक गोत्रका, अमुक शर्मा नामका, वसुस्वरूप मेरा पिताका लागि जे जति अन्न, पानी आदि दिनुपर्ने छ र जति द्रव्य छ, त्यसलाई विभिन्न नाम र गोत्रका, अमुक शर्मा नामका ब्राह्मणहरूलाई उनीहरूको नाम र देवताअनुसार भाग लगाई दिन मैले अहिले अर्पण गरेँ।"
         }
       ]
     },
@@ -2074,61 +2680,81 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य अवस्था\nअपसव्य भएर ब्राह्मण विसर्जन गर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Apasavya position. Becoming apasavya, one should dismiss the brahmins.",
+          "meaning_ne": "अपसव्य अवस्था। अपसव्य भएर ब्राह्मणहरूलाई विसर्जन गर्नुपर्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "34.1",
           "sanskrit": "ततोपसव्येन-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, being apasavya—",
+          "meaning_ne": "त्यसपछि अपसव्य भएर—"
         },
         {
           "verse_number": 3,
           "verse_label": "34.2",
           "sanskrit": "ॐ अभिरम्यताम् ॐ अभिरम्यताः स्मः,",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, may they be pleased. Om, we are pleased.",
+          "meaning_ne": "ॐ, उनीहरू प्रसन्न होऊन्। ॐ, हामी प्रसन्न छौँ।"
         },
         {
           "verse_number": 4,
           "verse_label": "34.3",
           "sanskrit": "इति प्रतिवचनान्ते ब्राह्मणस्य दक्षिणङ्गुष्ठं गृहीत्वोत्थाप्य-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "At the end of this reply, taking the right thumb of the brahmin, one should make him stand up—",
+          "meaning_ne": "यो प्रतिवचनको अन्त्यमा ब्राह्मणको दाहिने बुढीऔँला समातेर उठाउनुपर्छ—"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "यो मन्त्रले ऋषिको पाउमा घ्यू लगाउने चलन छ-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "By this mantra it is the custom to apply ghee on the feet of the rishi—",
+          "meaning_ne": "यो मन्त्रले ऋषिको पाउमा घ्यू लगाउने चलन छ—"
         },
         {
           "verse_number": 6,
           "verse_label": "34.4",
           "sanskrit": "ॐ आमावाजस्य- प्रसवो- जगम्यादेमे- द्यावा पृथिवी विश्वरूपे। आमा- गन्ताम्पितरा मातरा- चामासोमोऽ अमृतत्वेन गम्यात्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The mother of the Vajas, the impeller, has come; let heaven and earth, of all forms, come to me. Let the mother come, the two parents, the mothers; let Soma come by immortality.",
+          "meaning_ne": "ॐ। वाजसकी आमा, प्रेरक, आएकी छिन्; विश्वरूप द्यौ र पृथ्वी मकहाँ आऊन्। आमा आऊन्, पिता र माताहरू आऊन्; सोम अमरत्वले आऊन्।"
         },
         {
           "verse_number": 7,
           "verse_label": "34.5",
           "sanskrit": "इति त्रिर्वारिधारया संवेष्ट्य विसर्जयेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus, having wrapped him three times with a stream of water, one should dismiss him—",
+          "meaning_ne": "यसरी तीन पटक पानीको धाराले घेरेर विसर्जन गर्नुपर्छ—"
         },
         {
           "verse_number": 8,
           "verse_label": "टीका",
           "sanskrit": "सव्य अवस्था\nसव्यभएर नमस्कारगर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The savya position. Being in the savya position, one should offer salutation.",
+          "meaning_ne": "सव्य अवस्था। सव्य भएर नमस्कार गर्नुपर्छ।"
         },
         {
           "verse_number": 9,
           "verse_label": "34.6",
           "sanskrit": "ॐ देवताभ्य: पितृभ्यश्च महायोगिभ्य एव च।\nनम: स्वाहायै स्वाधायै नित्यमेव नमो नम:।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. To the gods, to the ancestors, and to the great yogis as well. Salutation to Svaha, salutation to Svadha, salutation again and again forever.",
+          "meaning_ne": "ॐ देवताहरूलाई, पितृहरूलाई र महायोगीहरूलाई पनि। स्वाहालाई नमस्कार, स्वाधालाई नमस्कार, नित्य नमस्कार नमस्कार।"
         },
         {
           "verse_number": 10,
           "verse_label": "टीका",
           "sanskrit": "इति त्री: पठेत्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should recite three times.",
+          "meaning_ne": "यसरी तीन पटक पाठ गर्नुपर्छ।"
         }
       ]
     },
@@ -2141,31 +2767,41 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "अपसव्य भएर दियो ढाक्ने र सव्य भएर हात खुट्टा पखालेर आचमन गर्ने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Being in the apasavya position, cover the lamp; then being in the savya position, wash the hands and feet and perform achamana.",
+          "meaning_ne": "अपसव्य भएर दियो ढाक्ने, अनि सव्य भएर हात र खुट्टा धोएर आचमन गर्ने।"
         },
         {
           "verse_number": 2,
           "verse_label": "35.1",
           "sanskrit": "अपसव्येन दीपमाच्छाद्य, सव्येन हस्तौ पादौ प्रक्ष्याल्याचम्य इति पठेत्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having covered the lamp in the apasavya position, and having washed the hands and feet in the savya position, one should perform achamana — thus one should recite.",
+          "meaning_ne": "अपसव्य अवस्थामा दियो ढाकेर, सव्य अवस्थामा हात र खुट्टा धोएर आचमन गर्नुपर्छ — यसरी पाठ गर्नुपर्छ।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "सव्य अवस्था\nप्रार्थना गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The savya position. One should offer a prayer.",
+          "meaning_ne": "सव्य अवस्था। प्रार्थना गर्नुपर्छ।"
         },
         {
           "verse_number": 4,
           "verse_label": "35.2",
           "sanskrit": "ॐ यत्कृतं तत् सुकृतमस्तु,\nयन्न कृतं तद्विष्णो: प्रसादात्।\nब्राह्मणवचनाच्च सर्वं परिपूर्णमस्तु ।।\nॐ प्रमादात्कुर्वतां कर्म प्राच्यवेताध्वरेषु च।\nस्मरणादेव तद्विष्णु: सम्पूर्णं स्यादिती श्रुति:।।\nआयुः प्रजां धनं विद्यां स्वर्ग मोक्ष सुखानी च ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whatever has been done, may that be well done; whatever has not been done, may that be complete by the grace of Vishnu. And by the words of the brahmins may everything be complete. Om. For those who perform rites and slip in the sacrifices, even by remembrance Vishnu makes it complete — thus is the shruti. May the ancestors, satisfied by the shraddha, grant lifespan, offspring, wealth, knowledge, heaven, liberation, and pleasures.",
+          "meaning_ne": "ॐ जे गरिएको छ, त्यो सुकृत होस्; जे गरिएको छैन, त्यो विष्णुको कृपाले पूर्ण होस्। ब्राह्मणहरूको वचनले पनि सबै पूर्ण होस्। ॐ यज्ञहरूमा कर्म गर्दा प्रमादले च्युत भए पनि, स्मरण गर्नेबित्तिकै विष्णुले त्यो पूर्ण गर्नुहुन्छ — यस्तो श्रुति छ। श्राद्धले तृप्त पितृहरूले आयु, सन्तान, धन, विद्या, स्वर्ग, मोक्ष र सुखहरू प्रदान गरून्।"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "प्रयच्छन्तु तथा राज्यं पितरः श्राद्धतर्पिताः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "May the ancestors, satisfied by the shraddha, grant that as well as kingship.",
+          "meaning_ne": "श्राद्धले तृप्त पितृहरूले त्यो र राज्य पनि प्रदान गरून्।"
         }
       ]
     },
@@ -2178,37 +2814,49 @@
           "verse_number": 1,
           "verse_label": "36.1",
           "sanskrit": "पवित्र खोल्ने र हातमा लिने, तिलानिपानीका कुश इत्यादि पनि सबै लिने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Untie the sacred thread and take it in the hand; take all of it as well — the kusha grass with sesame and water, and so on.",
+          "meaning_ne": "पवित्र धागो खोलेर हातमा लिने; तिल र पानीसहितको कुश आदि पनि सबै लिने।"
         },
         {
           "verse_number": 2,
           "verse_label": "36.2",
           "sanskrit": "ॐ कायेन वाचा मनसेन्द्रियैर्वा,\nबुद्धधात्मना वा प्रकृतेः स्वभावात् ।\nकरोमि यद्यत्सकलं परस्मै,\nनारायणायेति समर्पये तत् ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whatever I do with body, speech, mind, or senses, or with the intellect, or by the very nature of prakriti — all of that I offer to the Supreme, to Narayana.",
+          "meaning_ne": "ॐ शरीरले, वाणीले, मनले, इन्द्रियले, बुद्धिले वा प्रकृतिको स्वभावले मैले जे जति गरेँ, त्यो सबै परमात्मा नारायणलाई समर्पण गर्छु।"
         },
         {
           "verse_number": 3,
           "verse_label": "36.3",
           "sanskrit": "इति भूमौ त्यजेत्। ततो बद्धाञ्जलिः पठेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus one should leave it on the ground. Then, with joined palms, one should recite:",
+          "meaning_ne": "यसरी भूमिमा त्याग्नुपर्छ। त्यसपछि हात जोडेर पढ्नुपर्छ:"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "खालिहातले नमस्कार गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutation with empty hands:",
+          "meaning_ne": "खाली हातले नमस्कार गर्ने:"
         },
         {
           "verse_number": 5,
           "verse_label": "36.4",
           "sanskrit": "ॐ यस्य स्मृत्या च नामोक्त्या तपोयज्ञक्रियादिषु ।\nन्य‍ूनं सम्पूर्णतां याति सद्यो वन्दे त्वमच्युतम् ।।\nॐ अच्युताय नमः ।। इति त्रिः ।\nॐ चतुर्भिश्च चतुर्भिश्च द्वाभ्यां पञ्चभिरेव च ।\nहूयते च पुनर्द्वाभ्यां स मे विष्णुः प्रसीदतु ।।\nॐ विष्णवे नमः ।। इति त्रिः ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. By whose remembrance and by whose name being uttered, in austerities, sacrifices and other rites, what is deficient becomes complete — to that Achyuta I bow at once. Om, salutation to Achyuta. Thus three times. Om. With four and with four, with two and with five, and again with two is the offering made — may that Vishnu be pleased with me. Om, salutation to Vishnu. Thus three times.",
+          "meaning_ne": "ॐ। जसको स्मरणले र जसको नाम उच्चारणले तप, यज्ञ र अन्य कर्महरूमा जे अपूर्ण छ त्यो पूर्ण हुन्छ — त्यस्ता अच्युतलाई म तुरुन्तै प्रणाम गर्छु। ॐ, अच्युतलाई नमस्कार। यसरी तीन पटक। ॐ। चारले र चारले, दुईले र पाँचले, र फेरि दुईले आहुति दिइन्छ — त्यो विष्णु मसँग प्रसन्न होऊन्। ॐ, विष्णुलाई नमस्कार। यसरी तीन पटक।"
         },
         {
           "verse_number": 6,
           "verse_label": "36.5",
           "sanskrit": "ब्राह्मणवचनात् च सर्वं परिपूर्णमस्तु,\nअस्तु परिपूर्णम्।।\n।। इति एकोद्दिष्टश्राद्धविधिः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "By the words of the Brahmin, may everything be complete; may it be complete. Thus ends the Ekoddishta Shraddha rite.",
+          "meaning_ne": "ब्राह्मणको वचनले सबै पूर्ण होस्; पूर्ण होस्। यसरी एकोद्दिष्ट श्राद्ध विधि समाप्त हुन्छ।"
         }
       ]
     }

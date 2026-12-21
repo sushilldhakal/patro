@@ -1,6 +1,8 @@
 //! `/v1/kundali/report` (NDJSON) parity against real `FastAPI` responses
 //! (`gen_http_golden_kundali_report.py`), "now" pinned on both sides.
 
+mod support;
+
 use std::io::Read as _;
 
 use api::AppState;
@@ -58,6 +60,25 @@ fn first_diff(path: &str, a: &Value, b: &Value) -> Option<String> {
     }
 }
 
+/// Status, headers and the (gunzipped) body text of one response.
+async fn read_response(res: axum::response::Response) -> (u16, axum::http::HeaderMap, String) {
+    let status = res.status().as_u16();
+    let headers = res.headers().clone();
+    let bytes = axum::body::to_bytes(res.into_body(), 1 << 26)
+        .await
+        .expect("body");
+    let body = if headers.get("content-encoding").is_some_and(|v| v == "gzip") {
+        let mut s = String::new();
+        GzDecoder::new(&bytes[..])
+            .read_to_string(&mut s)
+            .expect("gzip");
+        s
+    } else {
+        String::from_utf8(bytes.to_vec()).expect("utf8")
+    };
+    (status, headers, body)
+}
+
 #[tokio::test]
 async fn kundali_report_responses_match_fastapi() {
     let mut failures: Vec<String> = Vec::new();
@@ -71,20 +92,16 @@ async fn kundali_report_responses_match_fastapi() {
             .body(Body::empty())
             .expect("request");
         let res = app().oneshot(req).await.expect("router");
-        let status = res.status().as_u16();
-        let headers = res.headers().clone();
-        let bytes = axum::body::to_bytes(res.into_body(), 1 << 26)
-            .await
-            .expect("body");
-        let body = if headers.get("content-encoding").is_some_and(|v| v == "gzip") {
-            let mut s = String::new();
-            GzDecoder::new(&bytes[..])
-                .read_to_string(&mut s)
-                .expect("gzip");
-            s
-        } else {
-            String::from_utf8(bytes.to_vec()).expect("utf8")
-        };
+        let (status, headers, body) = read_response(res).await;
+        if support::record::case(
+            "http_golden_kundali_report.json",
+            case,
+            status,
+            &body,
+            &headers,
+        ) {
+            continue;
+        }
         let want_status = case["status"].as_u64().and_then(|s| u16::try_from(s).ok());
         if Some(status) != want_status {
             failures.push(format!("{path}: status {status} vs python {want_status:?}"));

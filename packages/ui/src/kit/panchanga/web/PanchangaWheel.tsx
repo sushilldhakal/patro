@@ -1,3 +1,4 @@
+import type { PatroDayFetchState } from "@vedic-patro/domain/calendar/patro-day-state";
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { PanchangaDay, LocationParams } from "@vedic-patro/api-client";
@@ -212,13 +213,23 @@ function WheelHead({
   className?: string;
 }) {
   const headRef = useRef<HTMLDivElement>(null);
+  /* While the year plays (playRate shown) the text wraps differently day to day and the wheel shook:
+     then the published height only grows. */
+  const playingRef = useRef(false);
+  playingRef.current = playRate != null;
+  const shownRef = useRef(0);
   /* The wheel starts below the header, not under it: publish the header's height
      on the stage, where the chart's wrapper reads it as top padding. */
   useEffect(() => {
     const el = headRef.current;
     const stage = el?.parentElement;
     if (!el || !stage) return;
-    const publish = () => stage.style.setProperty("--wheel-head-h", `${el.offsetHeight + 24}px`);
+    const publish = () => {
+      const h = el.offsetHeight + 24;
+      if (playingRef.current && h < shownRef.current) return;
+      shownRef.current = h;
+      stage.style.setProperty("--wheel-head-h", `${h}px`);
+    };
     publish();
     const ro = new ResizeObserver(publish);
     ro.observe(el);
@@ -279,7 +290,7 @@ interface Props {
   /** When set with {@link yearScrub}, the needle follows this clock instead of the wheel time slider. */
   clock?: string;
   /** When set, wheel scrub uses calendar at-time (BBS/BC) instead of raw `jd`. */
-  atTimeDayState?: unknown;
+  atTimeDayState?: PatroDayFetchState;
   skyBase: string;
   nodeIcon: { rahu: string; ketu: string };
   atTime: WheelAtTimeClient;

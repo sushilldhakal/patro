@@ -115,6 +115,10 @@ struct Scan<'a> {
 
 type ScanResult = Result<usize, (String, usize)>;
 
+/// Deepest nesting the scanner follows: `serde_json`'s own limit. Each level is a stack frame here, so without a cap
+/// a body of a million `[` overflowed the stack and aborted the whole server.
+const MAX_DEPTH: usize = 128;
+
 fn err(msg: &str, pos: usize) -> (String, usize) {
     (msg.to_owned(), pos)
 }
@@ -132,14 +136,17 @@ impl Scan<'_> {
         i + n <= self.s.len() && self.s[i..i + n].iter().copied().eq(lit.chars())
     }
 
-    fn value(&self, i: usize) -> ScanResult {
+    fn value(&self, i: usize, depth: usize) -> ScanResult {
         let Some(&c) = self.s.get(i) else {
             return Err(err("Expecting value", i));
         };
+        if matches!(c, '{' | '[') && depth >= MAX_DEPTH {
+            return Err(err("Maximum nesting depth exceeded", i));
+        }
         match c {
             '"' => self.string(i),
-            '{' => self.object(i + 1),
-            '[' => self.array(i + 1),
+            '{' => self.object(i + 1, depth + 1),
+            '[' => self.array(i + 1, depth + 1),
             'n' if self.starts(i, "null") => Ok(i + 4),
             't' if self.starts(i, "true") => Ok(i + 4),
             'f' if self.starts(i, "false") => Ok(i + 5),
@@ -212,7 +219,7 @@ impl Scan<'_> {
         }
     }
 
-    fn object(&self, mut i: usize) -> ScanResult {
+    fn object(&self, mut i: usize, depth: usize) -> ScanResult {
         i = self.ws(i);
         match self.s.get(i) {
             Some('}') => return Ok(i + 1),
@@ -226,7 +233,7 @@ impl Scan<'_> {
                 return Err(err("Expecting ':' delimiter", i));
             }
             i = self.ws(i + 1);
-            i = self.value(i)?;
+            i = self.value(i, depth)?;
             i = self.ws(i);
             match self.s.get(i) {
                 Some('}') => return Ok(i + 1),
@@ -240,13 +247,13 @@ impl Scan<'_> {
         }
     }
 
-    fn array(&self, mut i: usize) -> ScanResult {
+    fn array(&self, mut i: usize, depth: usize) -> ScanResult {
         i = self.ws(i);
         if self.s.get(i) == Some(&']') {
             return Ok(i + 1);
         }
         loop {
-            i = self.value(i)?;
+            i = self.value(i, depth)?;
             i = self.ws(i);
             match self.s.get(i) {
                 Some(']') => return Ok(i + 1),
@@ -263,7 +270,7 @@ fn check_python_json(text: &str) -> Result<(), (String, usize)> {
     let chars: Vec<char> = text.chars().collect();
     let scan = Scan { s: &chars };
     let start = scan.ws(0);
-    let end = scan.value(start)?;
+    let end = scan.value(start, 0)?;
     let end = scan.ws(end);
     if end != chars.len() {
         return Err(err("Extra data", end));
@@ -941,4 +948,26 @@ pub(crate) enum BodyError {
     Unreadable,
     /// Input Python accepts but the port cannot represent: answered as a 500.
     Internal,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::check_python_json;
+
+    #[test]
+    fn deep_nesting_is_an_error_not_a_stack_overflow() {
+        let bomb = "[".repeat(1_000_000);
+        let (msg, pos) = check_python_json(&bomb).unwrap_err();
+        assert_eq!((msg.as_str(), pos), ("Maximum nesting depth exceeded", 128));
+    }
+
+    #[test]
+    fn nesting_up_to_the_cap_still_parses() {
+        let ok = format!("{}{}", "[".repeat(128), "]".repeat(128));
+        assert!(check_python_json(&ok).is_ok());
+        let over = format!("{}{}", "[".repeat(129), "]".repeat(129));
+        assert!(check_python_json(&over).is_err());
+        let objects = format!("{}1{}", r#"{"a":"#.repeat(128), "}".repeat(128));
+        assert!(check_python_json(&objects).is_ok());
+    }
 }

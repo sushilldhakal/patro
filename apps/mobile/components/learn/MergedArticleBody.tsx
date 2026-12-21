@@ -13,14 +13,10 @@ import { Platform, Pressable, ScrollView, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import type { MergedPage } from "@/lib/learn/merged-pages";
+import type { MergedPage } from "@vedic-patro/domain/learn/merged-pages";
 import { DATA_ARTICLES } from "@/lib/learn/articles";
 import { ArticleBody } from "@/components/learn/article-render";
-import { lazyList } from "@vedic-patro/i18n/runtime";
-
-const NE_DIGITS = lazyList("ne", "ui.learn.x_d8148326");
-const toNepaliIndex = (lang: string, n: number) =>
-  lang === "en" ? String(n) : String(n).replace(/\d/g, (d) => NE_DIGITS[Number(d)]!);
+import { digitsIn } from "@vedic-patro/domain/locale";
 
 /** One chapter, however far along its content is. */
 function ChapterBody({ slug, offset }: { slug: string; offset: number }): { node: React.ReactNode; sections: number } {
@@ -35,7 +31,7 @@ function ChapterBody({ slug, offset }: { slug: string; offset: number }): { node
 }
 
 function ChapterComingSoon() {
-  const { t, pick } = useLocale();
+  const { t } = useLocale();
   return (
     <Text className="text-body italic text-muted-foreground" style={nepaliTextStyle(13)}>
       {t("ui.learn.this_chapter_is_coming_soon")}
@@ -84,10 +80,10 @@ export function MergedArticleBody({
       /* measureLayout wants a native ref, not a numeric node handle (newer RN
          warns on the latter). The scroll view's inner content view shares the
          scroll origin, so the measured y is the scroll offset. */
-      const content = (scroller as unknown as { getInnerViewRef?: () => unknown }).getInnerViewRef?.();
+      const content = (scroller as ComponentRef<typeof ScrollView> & { getInnerViewRef?: () => object | null }).getInnerViewRef?.();
       if (!content) return;
       target.measureLayout(
-        content as Parameters<ComponentRef<typeof View>["measureLayout"]>[0],
+        content,
         (_x, y) => scroller.scrollTo({ y: Math.max(y - 12, 0), animated: true }),
         () => {},
       );
@@ -114,7 +110,7 @@ export function MergedArticleBody({
         <View className="gap-1">
           {chapters.map(({ part }, i) => (
             <Pressable key={part.slug} onPress={() => jumpTo(part.slug)} className="flex-row gap-2 py-0.5 active:opacity-70">
-              <Text className="text-caption font-num text-secondary">{toNepaliIndex(lang, i + 1)}</Text>
+              <Text className="text-caption font-num text-secondary">{digitsIn(lang, i + 1)}</Text>
               <Text className="text-caption flex-1 text-foreground" style={nepaliTextStyle(12)}>
                 {pick(part.title.ne, part.title.en)}
               </Text>

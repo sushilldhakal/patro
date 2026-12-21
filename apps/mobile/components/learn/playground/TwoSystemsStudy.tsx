@@ -31,7 +31,6 @@ import {
   Modal,
   PanResponder,
   Pressable,
-  ScrollView,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -57,12 +56,11 @@ import {
   meshaSankrantiOnOrBefore,
   siderealLon,
   solarReading,
-  tithiName,
   SIDEREAL_MONTH,
   SIDEREAL_YEAR,
   TITHI_ARC,
 } from "@vedic-patro/domain/astronomy/sky3d/two-systems";
-import type { PlaygroundLabel } from "@/components/learn/playground/playground-labels";
+import type { PlaygroundLabel } from "@vedic-patro/ui/sky3d/scene-labels";
 import { PlaygroundLabelText } from "@/components/learn/playground/PlaygroundLabelText";
 import PerfMeter, { type PerfSample } from "@/components/learn/playground/PerfMeter";
 import Scene, {
@@ -70,7 +68,8 @@ import Scene, {
   type Focus,
   type SceneClock,
   type SceneSample,
-} from "@/components/learn/playground/TwoSystemsScene";
+} from "@vedic-patro/ui/sky3d/TwoSystemsScene";
+import { usePlaygroundTextures } from "@/components/learn/playground/playground-textures";
 import { clampPitch } from "@vedic-patro/domain/learn/two-systems";
 
 import { brand, illustration, midnight, neutral, wheel, withAlpha } from "@vedic-patro/design-tokens";
@@ -296,6 +295,7 @@ export function TwoSystemsStudy({ title }: { title?: string }) {
                 focus={focus}
                 anchorDt={year.yearStartDt}
                 lunarMonthStarts={lunarMonthStarts}
+                useTextures={usePlaygroundTextures}
                 onLabels={setLabels}
                 onSample={onSample}
               />
@@ -539,4 +539,3 @@ function RoundButton({
   );
 }
 
-export default TwoSystemsStudy;

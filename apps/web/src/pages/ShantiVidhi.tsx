@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useShantiPage } from "@vedic-patro/features/shanti";
+import { YantraDrawing } from "@vedic-patro/ui/kit/yantra";
 import { UserSearch } from "lucide-react";
 import { PageShell } from "../components/PageShell";
 import { useRouteLoading } from "@/lib/route-loading";
@@ -7,7 +9,7 @@ import type { InstantQuery } from "@vedic-patro/domain/calendar/instant-query";
 import { KundaliControls } from "@/components/kundali/KundaliControls";
 import { ShantiVidhiPanel } from "@/components/kundali/ShantiVidhiPanel";
 import { usePanchangaLocation } from "@/components/panchanga/use-panchanga-location";
-import { defaultClockForTimezone } from "@/components/panchanga/use-panchanga-mode";
+import { defaultClockForTimezone } from "@vedic-patro/domain/panchanga/panchanga-mode";
 import { useCalendarEra } from "@/hooks/use-calendar-era";
 import { shantiClasses as sc } from "@vedic-patro/design-tokens/classes/shanti-classes";
 import { getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
@@ -43,6 +45,18 @@ export function ShantiVidhi() {
 
   return (
     <PageShell>
+      <header className={sc.hero}>
+        <div className={sc.heroMark}>
+          <Link to="/yantra/$id" params={{ id: page.navagraha.id }} aria-label={page.navagraha.label} className="block">
+            <YantraDrawing frame={page.navagraha.frame} label={page.navagraha.label} />
+          </Link>
+          <p className={sc.heroMarkLabel}>{page.navagraha.label}</p>
+        </div>
+        <div className={sc.heroCopy}>
+          <h1 className={sc.heroTitle}>{page.copy.title}</h1>
+          <p className={sc.heroSubtitle}>{page.copy.subtitle}</p>
+        </div>
+      </header>
 
       <section className={sc.card}>
         <header className={sc.header}>
@@ -68,5 +82,3 @@ export function ShantiVidhi() {
     </PageShell>
   );
 }
-
-export default ShantiVidhi;

@@ -3,16 +3,10 @@ import { Pressable, View } from "react-native";
 import { useLocalSearchParams, useRouter, Redirect } from "expo-router";
 import { useElementPage, type ElementPage, type ToneRowView } from "@vedic-patro/features/panchanga-element";
 import { AppShell } from "@/components/AppShell";
-import { AllElementsLink, ElementDescription } from "@vedic-patro/ui/kit/panchanga";
+import { AllElementsLink, ElementDescription, ElementDayRowIcon, NakshatraGlyphIcon, RashiGlyphIcon, MuhurtaBoard, NavataraBalamCardGrid, SpanTimeline } from "@vedic-patro/ui/kit/panchanga";
 import { PageTabs } from "@/components/navigation/PageTabs";
 import { SlotGlyph } from "@/components/panchanga/DayElementBoard";
 import { PatroMonthYearNavBlock } from "@/components/patro-date/PatroMonthYearNavBlock";
-import {
-  ElementDayRowIcon,
-  NakshatraGlyphIcon,
-  RashiGlyphIcon,
-} from "@/components/panchanga/element/ElementGlyphIcon";
-import { MuhurtaBoard, NavataraBalamCardGrid, SpanTimeline } from "@vedic-patro/ui/kit/panchanga";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { elementHref } from "@/lib/element-routes";
 import { ELEMENT_PAGES } from "@/lib/joined-pages";
@@ -23,7 +17,6 @@ import { ErrorState, LoadingState } from "@/components/ui/States";
 import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import { useBreakpoint } from "@/lib/responsive";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { civilIsoFromDate } from "@vedic-patro/domain/calendar/patro-day";
 import { useThemeColors } from "@/lib/theme-context";
@@ -32,13 +25,6 @@ import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 import { usePatroMonthBrowse } from "@/lib/use-patro-month-browse";
 import { resolveTimeZone, todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
 import { useBrowsedDay } from "@vedic-patro/features/patro-date";
-
-/*
- * Column counts match the web grid at each breakpoint. `Grid` measures the
- * column it sits in, so tiles keep exact widths beside the iPad sidebar rail
- * (percent widths plus gaps wrapped the last tile onto its own row there).
- */
-const SPAN_COLS = { base: 1, sm: 2, lg: 4 } as const;
 const ROW_COLS = { base: 1, sm: 2, lg: 3 } as const;
 const BALA_COLS = { base: 1, sm: 2, lg: 4 } as const;
 
@@ -211,7 +197,7 @@ function ElementView({
   if (!meta) {
     return (
       <AppShell title={copy.unknown}>
-        <Pressable onPress={() => router.push("/hub/panchanga" as never)}>
+        <Pressable onPress={() => router.push("/hub/panchanga")}>
           <Text style={{ color: colors.primary }} className="text-sm underline">
             {copy.backToDetails}
           </Text>
@@ -282,7 +268,9 @@ function ElementView({
 
       <ElementDescription elementId={meta.id} />
 
-      <AllElementsLink onPress={() => router.push("/hub/panchanga" as never)} />
+      <AllElementsLink onPress={() => router.push("/hub/panchanga")} />
     </AppShell>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

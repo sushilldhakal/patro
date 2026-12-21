@@ -11,7 +11,7 @@ import { fetchPanchangaDay, fetchSaitMonthAll, panchangaKeys, saitMonthAllKey, t
 import { CalendarView, loadHomePatroView, type CalendarMonthContext, type HomePatroView, HOME_PATRO_VIEW_KEY } from "../components/CalendarView";
 import { AakashGocharEntryCard } from "@/components/sky3d/AakashGocharEntryCard";
 import { useRouteLoading } from "@/lib/route-loading";
-import { setLocalStorageItem } from "@/lib/browser";
+import { setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 import { NowWeatherBadge } from "@vedic-patro/ui/kit/weather";
 import { useNowWeather } from "@vedic-patro/features/weather";
 import { resolveLocationTimezone, usePanchangaLocation, type PanchangaLocation } from "@/components/panchanga/use-panchanga-location";
@@ -225,12 +225,12 @@ export function Home() {
         staleTime: 1000 * 60 * 60,
       });
     };
-    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
-    const handle = ric ? ric(run, { timeout: 2500 }) : window.setTimeout(run, 1200);
+    // Safari before 18 has no requestIdleCallback.
+    const idle = "requestIdleCallback" in window;
+    const handle = idle ? window.requestIdleCallback(run, { timeout: 2500 }) : window.setTimeout(run, 1200);
     return () => {
       cancelled = true;
-      const cic = (window as unknown as { cancelIdleCallback?: (h: number) => void }).cancelIdleCallback;
-      if (ric && cic) cic(handle);
+      if (idle) window.cancelIdleCallback(handle);
       else window.clearTimeout(handle);
     };
   }, [queryClient, browseYear, browseMonth]);
@@ -261,7 +261,7 @@ export function Home() {
               onMore={(year) =>
                 navigate({
                   to: "/adhik-maas",
-                  search: { ...locationToSearch(location), ...buildPageSearch({ era: "bs", language, year }) } as never,
+                  search: { ...locationToSearch(location), ...buildPageSearch({ era: "bs", language, year }) },
                 })
               }
               className="mt-3 max-sm:mx-2.5"

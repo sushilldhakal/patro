@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/PageShell";
 import { PatroDayTimeNav } from "@/components/patro-date";
 import { DataUnavailablePanel } from "@/components/common/DataUnavailablePanel";
-import { RashifalSignCard } from "@/components/rashifal/RashifalSignCard";
+import { RashifalSignWheel } from "@/components/rashifal/RashifalSignWheel";
 import { RashifalPersonalCard } from "@/components/rashifal/RashifalPersonalCard";
 import { RashifalProfilePicker } from "@/components/rashifal/RashifalProfilePicker";
 import { usePanchangaLocation } from "@/components/panchanga/use-panchanga-location";
@@ -128,11 +128,8 @@ export function Rashifal() {
           {page.copy.intro ? <p className={rashifalClasses.intro}>{page.copy.intro}</p> : null}
           {page.copy.moon ? <p className={rashifalClasses.intro}>{page.copy.moon}</p> : null}
           <p className={rashifalClasses.methodNote}>{page.copy.methodNote}</p>
-          <div className={rashifalClasses.signGrid}>
-            {page.general.signs.map(({ sign, taraLine }) => (
-              <RashifalSignCard key={sign.id} sign={sign} period={page.period} taraLine={taraLine} />
-            ))}
-          </div>
+          {/* As in the app on every device: the twelve signs on a wheel, the chosen one's reading below. */}
+          <RashifalSignWheel signs={page.general.signs} period={page.period} />
         </div>
       )}
     </PageShell>

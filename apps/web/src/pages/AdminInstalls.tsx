@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useRouteLoading } from "@/lib/route-loading";
+import { shiftDate } from "@vedic-patro/domain/calendar/event-time";
 
 /**
  * How the app is used, for the site's admin (`/admin/installs`): one row of filters, the totals, one chart
@@ -46,7 +47,6 @@ type Filters = Record<Dimension, string>;
 
 const BASE = "/v1/admin/analytics/installs";
 const LIVE_REFRESH_MS = 15_000;
-const DAY_MS = 86_400_000;
 const NO_FILTERS: Filters = { location: "", phone: "", screen: "", system: "", version: "" };
 const FILTER_LABELS: [Dimension, string, string][] = [
   ["location", "Location", "All locations"],
@@ -118,7 +118,6 @@ function label(by: GroupBy, value: string): string {
     .join(" › ");
 }
 
-const addDays = (day: string, by: number) => new Date(Date.parse(`${day}T00:00:00Z`) + by * DAY_MS).toISOString().slice(0, 10);
 /** Today in Nepal, as the server counts days. */
 const nepalToday = () => new Date(Date.now() + 345 * 60_000).toISOString().slice(0, 10);
 
@@ -200,7 +199,7 @@ function Chart({ data, metric, onMetric, onDay }: { data: Explore; metric: Metri
   const known = new Map(data.series.map((p) => [p.slot, p]));
   const slots: string[] = [];
   if (hourly) for (let h = 0; h < 24; h++) slots.push(String(h).padStart(2, "0"));
-  else for (let day = data.from; day <= data.to && slots.length < 400; day = addDays(day, 1)) slots.push(day);
+  else for (let day = data.from; day <= data.to && slots.length < 400; day = shiftDate(day, 1)) slots.push(day);
   const points = slots.map((slot) => known.get(slot) ?? { slot, users: 0, new: 0, opens: 0, seconds: 0 });
   const max = Math.max(1, ...points.map((p) => p[metric]));
   const show = (v: number) => (metric === "seconds" ? duration(v) : n(Math.round(v)));
@@ -397,7 +396,7 @@ function Summary({ data, by, onBy, onPick }: { data: Explore; by: GroupBy; onBy:
 
 export function AdminInstalls() {
   const { user, loading: authLoading } = useAuth();
-  const [range, setRange] = useState(() => ({ from: addDays(nepalToday(), -6), to: nepalToday() }));
+  const [range, setRange] = useState(() => ({ from: shiftDate(nepalToday(), -6), to: nepalToday() }));
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [by, setBy] = useState<GroupBy>("screen");
   const [metric, setMetric] = useState<Metric>("users");
@@ -479,9 +478,9 @@ export function AdminInstalls() {
       <section className="flex flex-col gap-3 rounded-lg border bg-card p-4" aria-label="Filters">
         <div className="flex flex-wrap items-end gap-2">
           {PRESETS.map(([days, text]) => {
-            const on = range.to === today && range.from === addDays(today, 1 - days);
+            const on = range.to === today && range.from === shiftDate(today, 1 - days);
             return (
-              <Button key={days} size="sm" variant={on ? "default" : "outline"} aria-pressed={on} onClick={() => setRange({ from: addDays(today, 1 - days), to: today })}>
+              <Button key={days} size="sm" variant={on ? "default" : "outline"} aria-pressed={on} onClick={() => setRange({ from: shiftDate(today, 1 - days), to: today })}>
                 {text}
               </Button>
             );

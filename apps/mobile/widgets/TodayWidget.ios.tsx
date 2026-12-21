@@ -34,7 +34,9 @@ type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
  */
 const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) => {
   "widget";
-  const dark = environment.colorScheme === "dark";
+  const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
+  // The picked backdrop: the paper, the wallpaper itself, or frosted glass over it.
+  const paperOf = (bg: string) => (props.backdrop === "clear" ? "clear" : props.backdrop === "glass" ? ({ type: "material", material: "ultraThin" } as const) : bg);
   const c = {
     bg: dark ? "#1B1A18" : "#FBF8F2", // design-ok: the widget runtime has no theme tokens
     text: dark ? "#F3EFE8" : "#1F1D1A", // design-ok
@@ -151,13 +153,50 @@ const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
     );
   };
 
-  const root = [containerBackground(c.bg, "widget"), widgetURL(props.url || "vedicpatro://")];
+  const root = [containerBackground(paperOf(c.bg), "widget"), widgetURL(props.url || "vedicpatro://")];
 
-  // ── Lock Screen ─────────────────────────────────────────────────────────────
+  // ── Lock Screen: the style picked in Preferences → Appearance → Widgets ──────
+  const lockStyle = props.lockStyle ?? "date";
+  const moonSym = (props.moonSymbol || "moonphase.waxing.crescent") as Sym;
+  const L = ({ s, size, weight, scale }: { s: string; size: number; weight?: "regular" | "medium" | "semibold" | "bold"; scale?: number }) => (
+    <Text modifiers={[font({ size, weight: weight ?? "regular" }), lineLimit(1), minimumScaleFactor(scale ?? 0.75)]}>{s}</Text>
+  );
+  const dateLine = `${props.month} ${props.day} · ${props.weekday}`;
   if (family === "accessoryInline") {
-    return <Text>{`${props.month} ${props.day} · ${tithiFull}`}</Text>;
+    const line =
+      lockStyle === "verse" && props.verse
+        ? props.verse.title
+        : lockStyle === "sun" && props.sunrise
+        ? `↑ ${props.sunrise}  ↓ ${props.sunset}`
+        : lockStyle === "festival" && props.festival
+          ? `${props.festival} · ${props.festivalWhen}`
+          : lockStyle === "date"
+            ? `${props.month} ${props.day} · ${tithiFull}`
+            : tithiFull;
+    return <Text>{line}</Text>;
   }
   if (family === "accessoryCircular") {
+    if (lockStyle === "moon" || lockStyle === "verse") {
+      return (
+        <ZStack>
+          <AccessoryWidgetBackground />
+          <Image systemName={moonSym} size={34} />
+        </ZStack>
+      );
+    }
+    if (lockStyle === "tithi" || lockStyle === "sun" || lockStyle === "festival") {
+      const [sym, text] =
+        lockStyle === "sun" ? ["sunrise.fill", props.sunrise] : lockStyle === "festival" ? ["sparkles", props.festivalWhen || props.day] : [moonSym, props.tithi];
+      return (
+        <ZStack>
+          <AccessoryWidgetBackground />
+          <VStack spacing={1}>
+            <Image systemName={sym as Sym} size={15} />
+            <Text modifiers={[font({ size: 12, weight: "semibold" }), lineLimit(1), minimumScaleFactor(0.5), padding({ horizontal: 4 })]}>{text}</Text>
+          </VStack>
+        </ZStack>
+      );
+    }
     return (
       <ZStack>
         <AccessoryWidgetBackground />
@@ -169,10 +208,70 @@ const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
     );
   }
   if (family === "accessoryRectangular") {
+    // The day's verse of the picked document, as large as the widget allows: its name and number, then the verse
+    // or its meaning in up to four lines (a long one ends in …). No document picked yet: the tithi style.
+    if (lockStyle === "verse" && props.verse) {
+      return (
+        <VStack alignment="leading" spacing={1} modifiers={[frame({ maxWidth: 1000, maxHeight: 1000, alignment: "topLeading" })]}>
+          <Text modifiers={[font({ size: 13, weight: "bold", design: "serif" }), lineLimit(1), minimumScaleFactor(0.7)]}>{props.verse.title}</Text>
+          <Text modifiers={[font({ size: 12, weight: "medium", design: "serif" }), lineLimit(4), minimumScaleFactor(0.85)]}>{props.verse.text}</Text>
+        </VStack>
+      );
+    }
+    if (lockStyle === "moon") {
+      return (
+        <HStack spacing={8} alignment="center">
+          <Image systemName={moonSym} size={30} />
+          <VStack alignment="leading" spacing={0}>
+            {/* A long tithi ("Mangsir Shukla Navami") shrinks to fit beside the Moon instead of being cut. */}
+            <L s={tithiFull} size={14} weight="bold" scale={0.6} />
+            {props.tithiUntil ? <L s={props.tithiUntil} size={13} /> : null}
+            {props.moonrise ? <L s={`${props.labels?.moonrise ?? ""} ${props.moonrise}`} size={13} weight="medium" /> : null}
+          </VStack>
+          <Spacer />
+        </HStack>
+      );
+    }
+    if (lockStyle === "tithi" || lockStyle === "verse") {
+      return (
+        <VStack alignment="leading" spacing={0}>
+          <L s={tithiFull} size={15} weight="bold" />
+          {props.tithiUntil ? <L s={props.tithiUntil} size={13} /> : null}
+          <L s={dateLine} size={13} weight="medium" />
+        </VStack>
+      );
+    }
+    if (lockStyle === "sun") {
+      return (
+        <VStack alignment="leading" spacing={1}>
+          <HStack spacing={5}>
+            <Image systemName="sunrise.fill" size={13} />
+            <L s={`${props.labels?.sunrise ?? ""} ${props.sunrise}`} size={13} weight="semibold" />
+          </HStack>
+          <HStack spacing={5}>
+            <Image systemName="sunset.fill" size={13} />
+            <L s={`${props.labels?.sunset ?? ""} ${props.sunset}`} size={13} weight="semibold" />
+          </HStack>
+          <L s={props.ritu || dateLine} size={13} />
+        </VStack>
+      );
+    }
+    if (lockStyle === "festival") {
+      return (
+        <VStack alignment="leading" spacing={0}>
+          <HStack spacing={4}>
+            <Image systemName="sparkles" size={12} />
+            <L s={props.festivalWhen || dateLine} size={13} weight="medium" />
+          </HStack>
+          <L s={props.festival || tithiFull} size={15} weight="bold" />
+          <L s={dateLine} size={13} />
+        </VStack>
+      );
+    }
     const next = plain(today)[0] ?? plain(tomorrow)[0];
     return (
       <VStack alignment="leading" spacing={0}>
-        <Text modifiers={[font({ size: 14, weight: "bold" }), lineLimit(1)]}>{`${props.month} ${props.day} · ${props.weekday}`}</Text>
+        <Text modifiers={[font({ size: 14, weight: "bold" }), lineLimit(1)]}>{dateLine}</Text>
         <Text modifiers={[font({ size: 13 }), lineLimit(1), minimumScaleFactor(0.8)]}>{tithiFull}</Text>
         {next ? <Text modifiers={[font({ size: 13, weight: "medium" }), lineLimit(1)]}>{next.time ? `${next.time} ${next.title}` : next.title}</Text> : null}
       </VStack>
@@ -186,6 +285,141 @@ const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
         {props.day ? <DateBlock size={family === "systemSmall" ? 38 : 44} /> : <Image systemName="calendar" size={28} color={c.teal} />}
         <Spacer />
         {props.day ? null : <T s="Vedic Patro" size={15} weight="bold" color={c.teal} />}
+      </VStack>
+    );
+  }
+
+  // ── Home Screen styles other than the classic one ───────────────────────────
+  const homeStyle = props.homeStyle ?? "classic";
+  // The day's verse across the whole widget (medium and large are the Home Screen's full width), the date under it.
+  if (homeStyle === "verse" && props.verse) {
+    const small = family === "systemSmall";
+    const tall = family === "systemLarge" || family === "systemExtraLarge";
+    const size = small ? 13 : tall ? 21 : 15;
+    return (
+      <VStack alignment="leading" spacing={small ? 4 : 8} modifiers={[...root, frame({ maxWidth: 1000, maxHeight: 1000, alignment: "topLeading" })]}>
+        <HStack spacing={6}>
+          <Text modifiers={[font({ size: size - 1, weight: "bold", design: "serif" }), foregroundStyle(c.teal), lineLimit(1), minimumScaleFactor(0.7)]}>{props.verse.title}</Text>
+          <Spacer />
+          {small ? null : <T s={dateLine} size={12} color={c.muted} />}
+        </HStack>
+        {tall ? <Spacer /> : null}
+        <Text modifiers={[font({ size, weight: "medium", design: "serif" }), foregroundStyle(c.text), lineLimit(small ? 7 : tall ? 14 : 5), minimumScaleFactor(0.7)]}>{props.verse.text}</Text>
+        <Spacer />
+        {tall ? <T s={tithiFull} size={13} color={c.muted} /> : null}
+      </VStack>
+    );
+  }
+  if (homeStyle === "night") {
+    const n = { bg: "#141A3A", ink: "#EEF0FA", muted: "#C9CFF2", moon: "#F4D58D" }; // design-ok: the widget runtime has no theme tokens
+    const nightRoot = [containerBackground(paperOf(n.bg), "widget"), widgetURL(props.url || "vedicpatro://")];
+    const moonSize = family === "systemSmall" ? 34 : family === "systemMedium" ? 64 : 96;
+    const Facts = ({ big }: { big: number }) => (
+      <VStack alignment="leading" spacing={2}>
+        <T s={dateLine} size={big * 0.42} weight="semibold" color={n.muted} />
+        <T s={tithiFull} size={big} weight="bold" color={n.moon} lines={2} />
+        {props.tithiUntil ? <T s={props.tithiUntil} size={big * 0.5} color={n.muted} /> : null}
+      </VStack>
+    );
+    const NightSun = () =>
+      props.sunrise ? (
+        <HStack spacing={10}>
+          <HStack spacing={3}>
+            <Image systemName="sunrise.fill" size={11} color={n.moon} />
+            <T s={props.sunrise} size={11.5} color={n.muted} />
+          </HStack>
+          <HStack spacing={3}>
+            <Image systemName="sunset.fill" size={11} color={n.moon} />
+            <T s={props.sunset} size={11.5} color={n.muted} />
+          </HStack>
+        </HStack>
+      ) : null;
+    if (family === "systemSmall") {
+      return (
+        <VStack alignment="leading" spacing={4} modifiers={nightRoot}>
+          <Image systemName={moonSym} size={moonSize} color={n.moon} />
+          <Spacer />
+          <Facts big={17} />
+        </VStack>
+      );
+    }
+    if (family === "systemMedium") {
+      return (
+        <HStack spacing={16} alignment="center" modifiers={nightRoot}>
+          <Image systemName={moonSym} size={moonSize} color={n.moon} />
+          <VStack alignment="leading" spacing={6}>
+            <Facts big={22} />
+            <NightSun />
+          </VStack>
+          <Spacer />
+        </HStack>
+      );
+    }
+    return (
+      <VStack alignment="leading" spacing={10} modifiers={nightRoot}>
+        <HStack alignment="top">
+          <Facts big={24} />
+          <Spacer />
+          <Image systemName={moonSym} size={moonSize * 0.7} color={n.moon} />
+        </HStack>
+        <NightSun />
+        <Divider />
+        {(props.angas ?? []).slice(0, 4).map((a, i) => (
+          <HStack key={i} spacing={6}>
+            <T s={a.label} size={13} color={n.muted} />
+            <Spacer />
+            <T s={a.until ? `${a.value} · ${a.until}` : a.value} size={13} weight="semibold" color={n.ink} />
+          </HStack>
+        ))}
+        <Spacer />
+      </VStack>
+    );
+  }
+  if (homeStyle === "minimal") {
+    if (family === "systemSmall") {
+      return (
+        <VStack alignment="leading" spacing={0} modifiers={root}>
+          <T s={props.weekday} size={13} weight="semibold" color={c.red} />
+          <T s={props.day} size={58} weight="bold" color={c.text} />
+          <T s={`${props.month} ${props.year}`} size={14} weight="semibold" color={c.text} />
+          <Spacer />
+          <T s={tithiFull} size={12} color={c.muted} lines={2} />
+        </VStack>
+      );
+    }
+    const Big = () => (
+      <HStack spacing={14} alignment="center">
+        <T s={props.day} size={72} weight="bold" color={c.text} />
+        <VStack alignment="leading" spacing={2}>
+          <T s={props.weekday} size={14} weight="semibold" color={c.red} />
+          <T s={`${props.month} ${props.year}`} size={18} weight="bold" />
+          <T s={tithiFull} size={14} color={c.muted} lines={2} />
+          <T s={props.adDate} size={12} color={c.muted} />
+        </VStack>
+        <Spacer />
+      </HStack>
+    );
+    if (family === "systemMedium") {
+      return (
+        <VStack alignment="leading" modifiers={root}>
+          <Spacer />
+          <Big />
+          <Spacer />
+        </VStack>
+      );
+    }
+    return (
+      <VStack alignment="leading" spacing={10} modifiers={root}>
+        <Big />
+        <Divider />
+        {(props.upcoming ?? []).slice(0, family === "systemExtraLarge" ? 10 : 5).map((item, i) => (
+          <HStack key={i} spacing={8}>
+            <T s={item.title} size={14} weight="medium" />
+            <Spacer />
+            <T s={item.time} size={13} color={c.muted} />
+          </HStack>
+        ))}
+        <Spacer />
       </VStack>
     );
   }

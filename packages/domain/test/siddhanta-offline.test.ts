@@ -203,3 +203,14 @@ test("a place far east of Greenwich still gets its sunrise, on the previous UT d
   assert.ok(found.sunriseJd < day.start_jd, "sunrise falls before 00:00 UT of that date");
   assert.ok(found.sunsetJd > found.sunriseJd && found.sunsetJd - found.sunriseJd > 0.3, "a day of daylight between them");
 });
+
+test("a polar night (Svalbard in January) is reckoned at 65°, as the server does", () => {
+  const { table, sun } = loadFixtures();
+  const day = sun[Math.floor(sun.length / 2)];
+  const svalbard = sunriseSunset(stabSource(table), day.start_jd, 78.22, 15.65);
+  const at65 = sunriseSunset(stabSource(table), day.start_jd, 65, 15.65);
+  assert.ok(at65.sunriseJd !== null && at65.sunsetJd !== null, "the Sun crosses at 65°");
+  assert.deepEqual(svalbard, at65);
+  // The south's summer: the same rule mirrored.
+  assert.deepEqual(sunriseSunset(stabSource(table), day.start_jd, -78.22, 15.65), sunriseSunset(stabSource(table), day.start_jd, -65, 15.65));
+});

@@ -21,7 +21,7 @@ import { HOME_VIEW_ICONS, PlannerView } from "@vedic-patro/ui/kit/events";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { EventEditorDialog } from "@/components/events/NewEventButton";
 import { PersonalReadingDialog } from "@/components/events/PersonalReadingDialog";
-import { adToBS, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
+import { adToBS, bsToAdOrNull } from "@vedic-patro/domain/calendar/bs-calendar";
 import { shiftDate } from "@vedic-patro/domain/calendar/event-time";
 import { DEFAULT_PANCHANGA_LOCATION } from "@vedic-patro/read-models/geography/panchanga-location";
 import { updateEvent, type CalendarEvent } from "@vedic-patro/api-client";
@@ -29,7 +29,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useHomeMonth, type CalendarMonthContext } from "@vedic-patro/features/home";
 import { fetchMonthCalendar, fetchPanchangaDay, panchangaKeys, type CalendarDay } from "@/lib/api";
-import { applyMonthLimits } from "@/hooks/use-patro-capabilities";
+import { applyMonthLimits } from "@vedic-patro/features/patro-date";
 import { civilIsoFromDate, parseCivilIsoToDate } from "@vedic-patro/domain/calendar/patro-day";
 
 import type { PanchangaLocation } from "@/components/panchanga/use-panchanga-location";
@@ -39,11 +39,11 @@ import {
   patroDayFetchFromApiBsParts,
   patroDayFetchFromApiDateAd,
 } from "@/lib/patro-day-url";
-import { getLocalStorageItem, setLocalStorageItem } from "@/lib/browser";
+import { getLocalStorageItem, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 import { PatroCalendarHeader } from "@/components/patro-date";
 import { isGregorianEraBrowse } from "@vedic-patro/domain/calendar/patro-month-labels";
 import type { PatroMonthBrowse } from "@/hooks/use-patro-month-browse";
-import { CalendarMoonPhaseIcon } from "@/components/panchanga/CalendarMoonPhaseIcon";
+import { CalendarMoonPhaseIcon } from "@vedic-patro/ui/kit/panchanga";
 import { BsCalendarGrid } from "@vedic-patro/ui/kit/shell";
 import { VedicPatroLoader } from "./VedicPatroLoader";
 import { DayDetailModal } from "./DayDetailModal";
@@ -326,7 +326,7 @@ export function CalendarView({
         onOpenDay={(date) => {
           setMarkDetail(null);
           const state = patroDayFetchFromApiDateAd(date, { era, language: lang });
-          void navigate({ to: "/panchanga", search: buildPatroDaySearch(location ?? DEFAULT_PANCHANGA_LOCATION, state) as never });
+          void navigate({ to: "/panchanga", search: buildPatroDaySearch(location ?? DEFAULT_PANCHANGA_LOCATION, state) });
         }}
       />
     </PlannerPrimaryDateContext.Provider>
@@ -346,8 +346,8 @@ export function CalendarView({
             setSelected(null);
             onDaySelect?.(null);
             if (plannerKind) {
-              const first = isGregorian ? new Date(next.year, next.month - 1, 1) : bsToAD(next.year, next.month, 1);
-              setAnchor(`${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}-${String(first.getDate()).padStart(2, "0")}`);
+              const first = isGregorian ? new Date(next.year, next.month - 1, 1) : bsToAdOrNull(next.year, next.month, 1);
+              if (first) setAnchor(civilIsoFromDate(first));
             }
             monthBrowse.setYearMonth(next.year, next.month);
           }}

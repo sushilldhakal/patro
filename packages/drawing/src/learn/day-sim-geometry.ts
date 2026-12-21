@@ -1,6 +1,9 @@
 /** Shared by apps/web/src/components/learn/DaySimScene.tsx and apps/mobile/components/learn/playground/DaySimScene.tsx (moved here from both, unchanged). */
 import * as THREE from "three";
 import { orbitDistance } from "@vedic-patro/domain/astronomy/sky3d/day-mechanics";
+import { ellipseGeometry } from "./ecliptic-wheel-geometry";
+
+export { ellipseGeometry };
 
 export const PI2 = Math.PI * 2;
 
@@ -23,16 +26,27 @@ export const MOON_INCL_Q = new THREE.Quaternion().setFromAxisAngle(
 
 export const AXIS_Y = new THREE.Vector3(0, 1, 0);
 
-/** Ellipse in the XZ plane, as a closed line. Equal radii give a circle. */
-export function ellipseGeometry(semiMajor: number, semiMinor: number, segments = 128) {
-  const pts: number[] = [];
-  for (let i = 0; i <= segments; i += 1) {
-    const a = (i / segments) * PI2;
-    pts.push(semiMajor * Math.cos(a), 0, -semiMinor * Math.sin(a));
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-  return g;
+/**
+ * Width ÷ height the chapter cameras were framed on — a desktop article canvas.
+ *
+ * The camera's field of view is vertical, so a narrower canvas keeps that
+ * same vertical slice and cuts the sides away. A phone looking at an orbit
+ * then shows empty sky, or a crop of the circle, and the bodies spend the
+ * chapter off screen.
+ */
+export const CHAPTER_ASPECT = 1.6;
+
+/**
+ * How far the camera should sit so a chapter framed at {@link CHAPTER_ASPECT}
+ * still fits on this canvas.
+ *
+ * Narrower than the reference, the camera pulls back by the same ratio the
+ * canvas lost in width. Wider than the reference, the framed distance stands:
+ * there is already room at the sides.
+ */
+export function framedDistance(distance: number, aspect: number): number {
+  if (!(aspect > 0) || aspect >= CHAPTER_ASPECT) return distance;
+  return distance * (CHAPTER_ASPECT / aspect);
 }
 
 /**
@@ -91,3 +105,5 @@ export function composeMoonPlane(
   qNodeInv.copy(qNode).invert();
   return out.copy(solar).multiply(qNode).multiply(MOON_INCL_Q).multiply(qNodeInv);
 }
+
+/** The Moon's absolute position — Earth's, plus its own geocentric offset. */

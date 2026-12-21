@@ -1,5 +1,4 @@
-import { GrahaPlanetIcon } from "@/components/graha/GrahaPlanetIcon";
-import { RashiGlyphIcon } from "@/components/panchanga/element/ElementGlyphIcon";
+import { GrahaPlanetIcon, RashiGlyphIcon } from "@vedic-patro/ui/kit/panchanga";
 import type { AshtakavargaData } from "@/lib/api";
 import type { GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
 import { AshtakavargaCard as Shared } from "@vedic-patro/ui/kit/jyotish";

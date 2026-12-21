@@ -18,6 +18,7 @@
 
 import type { CameraState, SimParams, SimToggles } from "./sim-types";
 import type { TrackId } from "./chapter-tracks";
+import { PAGE_TOURS } from "./page-tours";
 
 /**
  * What the play button animates.
@@ -237,6 +238,8 @@ export const PLAYGROUND_BY_SLUG: Record<string, PlaygroundConfig> = {
      page is a day explainer, not the full calendar syllabus (that content
      lives at `guided: "calendar"`, kept for a future page that wants it). */
   "earth-rotation-day": { mode: "day", guided: "day" },
+  /* The Sun, Earth and Moon tour. Year mode: a lap has to be a real year. */
+  "solar-system": { mode: "year", guided: "solar" },
   "sidereal-time": { mode: "day", layers: { siderealArc: true, solarArc: false } },
   vara: { mode: "day", layers: { eotWedge: false } },
   "how-we-calculate": { mode: "day" },
@@ -302,7 +305,6 @@ export const PLAYGROUND_BY_SLUG: Record<string, PlaygroundConfig> = {
 
   /* ── the tilt and what it causes ─────────────────────────────────── */
   "axial-tilt": { mode: "tilt" },
-  "why-seasons": { mode: "tilt" },
   "equinox-solstice": { mode: "tilt" },
   "uttarayana-dakshinayana": { mode: "tilt" },
   declination: { mode: "tilt" },
@@ -311,14 +313,24 @@ export const PLAYGROUND_BY_SLUG: Record<string, PlaygroundConfig> = {
 };
 
 /**
- * Topics whose page shows its playground for now. Each topic is to get an animation of its own,
- * so the shared one stays only where it was made for; the configs above are kept for when each
- * topic's own animation is built.
+ * Every Learn page with a tour of its own plays it; the rest show no scene.
+ *
+ * The day tour and the solar tour are the two set above. Every other page's
+ * tour is in {@link ./page-tours}, keyed by the page's slug.
  */
-export const PLAYGROUND_SHOWN: ReadonlySet<string> = new Set(["earth-rotation-day"]);
+const TOURED: Record<string, PlaygroundConfig> = Object.fromEntries(
+  Object.keys(PAGE_TOURS).map((slug) => [slug, { ...(PLAYGROUND_BY_SLUG[slug] ?? { mode: "year" }), guided: slug }]),
+);
+
+export const PLAYGROUND_SHOWN: ReadonlySet<string> = new Set([
+  "earth-rotation-day",
+  "solar-system",
+  ...Object.keys(TOURED),
+]);
 
 export function playgroundFor(slug: string): PlaygroundConfig | undefined {
-  return PLAYGROUND_SHOWN.has(slug) ? PLAYGROUND_BY_SLUG[slug] : undefined;
+  if (!PLAYGROUND_SHOWN.has(slug)) return undefined;
+  return TOURED[slug] ?? PLAYGROUND_BY_SLUG[slug];
 }
 
 /** The config resolved into the full state the playground opens with. */

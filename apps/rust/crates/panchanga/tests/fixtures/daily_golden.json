@@ -1108,7 +1108,7 @@
     },
     "ketu": {
      "longitude": 125.792362,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -4532,7 +4532,7 @@
     },
     "ketu": {
      "longitude": 125.739351,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -7966,7 +7966,7 @@
     },
     "ketu": {
      "longitude": 125.686334,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -11518,7 +11518,7 @@
     },
     "ketu": {
      "longitude": 125.633323,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -14930,7 +14930,7 @@
     },
     "ketu": {
      "longitude": 125.580312,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -18364,7 +18364,7 @@
     },
     "ketu": {
      "longitude": 125.527302,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -21783,7 +21783,7 @@
     },
     "ketu": {
      "longitude": 125.474285,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -25254,7 +25254,7 @@
     },
     "ketu": {
      "longitude": 125.421274,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -28691,7 +28691,7 @@
     },
     "ketu": {
      "longitude": 125.368263,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -31022,7 +31022,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ कार्तिक २४ मङ्गलवार",
     "gregorian_en": "2026 Nov 10, Tuesday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष प्रतिपदा - 1"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष प्रतिपदा - 1"
    },
    "bs_date": {
     "year": 2083,
@@ -31040,7 +31040,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -32114,7 +32114,7 @@
     },
     "ketu": {
      "longitude": 125.315246,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -34429,7 +34429,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ कार्तिक २५ बुधवार",
     "gregorian_en": "2026 Nov 11, Wednesday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष द्वितीया - 2"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष द्वितीया - 2"
    },
    "bs_date": {
     "year": 2083,
@@ -34447,7 +34447,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -35509,7 +35509,7 @@
     },
     "ketu": {
      "longitude": 125.262235,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -37823,7 +37823,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ कार्तिक २६ बिहिवार",
     "gregorian_en": "2026 Nov 12, Thursday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष तृतीया - 3"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष तृतीया - 3"
    },
    "bs_date": {
     "year": 2083,
@@ -37841,7 +37841,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -38925,7 +38925,7 @@
     },
     "ketu": {
      "longitude": 125.209218,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -41309,7 +41309,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ कार्तिक २७ शुक्रवार",
     "gregorian_en": "2026 Nov 13, Friday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष चतुर्थी - 4"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष चतुर्थी - 4"
    },
    "bs_date": {
     "year": 2083,
@@ -41327,7 +41327,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -42401,7 +42401,7 @@
     },
     "ketu": {
      "longitude": 125.156208,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -44719,7 +44719,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ कार्तिक २८ शनिवार",
     "gregorian_en": "2026 Nov 14, Saturday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष पञ्चमी - 5"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष पञ्चमी - 5"
    },
    "bs_date": {
     "year": 2083,
@@ -44737,7 +44737,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -45809,7 +45809,7 @@
     },
     "ketu": {
      "longitude": 125.10319,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -48151,7 +48151,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ कार्तिक २९ आइतवार",
     "gregorian_en": "2026 Nov 15, Sunday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष षष्ठी - 6"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष षष्ठी - 6"
    },
    "bs_date": {
     "year": 2083,
@@ -48169,7 +48169,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -49243,7 +49243,7 @@
     },
     "ketu": {
      "longitude": 125.05018,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -51584,7 +51584,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ कार्तिक ३० सोमवार",
     "gregorian_en": "2026 Nov 16, Monday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष सप्तमी - 7"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष सप्तमी - 7"
    },
    "bs_date": {
     "year": 2083,
@@ -51602,7 +51602,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -52676,7 +52676,7 @@
     },
     "ketu": {
      "longitude": 124.997163,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -55019,7 +55019,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर १ मङ्गलवार",
     "gregorian_en": "2026 Nov 17, Tuesday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष अष्टमी - 8"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष अष्टमी - 8"
    },
    "bs_date": {
     "year": 2083,
@@ -55037,7 +55037,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -56109,7 +56109,7 @@
     },
     "ketu": {
      "longitude": 124.944152,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -58560,7 +58560,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर २ बुधवार",
     "gregorian_en": "2026 Nov 18, Wednesday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष नवमी - 9"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष नवमी - 9"
    },
    "bs_date": {
     "year": 2083,
@@ -58578,7 +58578,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -59652,7 +59652,7 @@
     },
     "ketu": {
      "longitude": 124.891135,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -61993,7 +61993,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर ३ बिहिवार",
     "gregorian_en": "2026 Nov 19, Thursday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष दशमी - 10"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष दशमी - 10"
    },
    "bs_date": {
     "year": 2083,
@@ -62011,7 +62011,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -63095,7 +63095,7 @@
     },
     "ketu": {
      "longitude": 124.838118,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -65399,7 +65399,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर ४ शुक्रवार",
     "gregorian_en": "2026 Nov 20, Friday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष एकादशी - 11"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष एकादशी - 11"
    },
    "bs_date": {
     "year": 2083,
@@ -65417,7 +65417,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -66491,7 +66491,7 @@
     },
     "ketu": {
      "longitude": 124.785107,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -68854,7 +68854,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर ५ शनिवार",
     "gregorian_en": "2026 Nov 21, Saturday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष द्वादशी - 12"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष द्वादशी - 12"
    },
    "bs_date": {
     "year": 2083,
@@ -68872,7 +68872,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -69956,7 +69956,7 @@
     },
     "ketu": {
      "longitude": 124.73209,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -72318,7 +72318,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर ६ आइतवार",
     "gregorian_en": "2026 Nov 22, Sunday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष त्रयोदशी - 13"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष त्रयोदशी - 13"
    },
    "bs_date": {
     "year": 2083,
@@ -72336,7 +72336,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -73410,7 +73410,7 @@
     },
     "ketu": {
      "longitude": 124.679073,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -75760,7 +75760,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर ७ सोमवार",
     "gregorian_en": "2026 Nov 23, Monday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष चतुर्दशी - 14"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष चतुर्दशी - 14"
    },
    "bs_date": {
     "year": 2083,
@@ -75778,7 +75778,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -76852,7 +76852,7 @@
     },
     "ketu": {
      "longitude": 124.626055,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -79187,7 +79187,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर ८ मङ्गलवार",
     "gregorian_en": "2026 Nov 24, Tuesday",
-    "ns_ne": "ने.सं. ११४६ शुक्ल पक्ष पूर्णिमा - 15"
+    "ns_ne": "ने.सं. ११४७ शुक्ल पक्ष पूर्णिमा - 15"
    },
    "bs_date": {
     "year": 2083,
@@ -79205,7 +79205,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -80284,7 +80284,7 @@
     },
     "ketu": {
      "longitude": 124.573045,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -82656,7 +82656,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर ९ बुधवार",
     "gregorian_en": "2026 Nov 25, Wednesday",
-    "ns_ne": "ने.सं. ११४६ कछलागा प्रतिपदा - 16"
+    "ns_ne": "ने.सं. ११४७ कछलागा प्रतिपदा - 16"
    },
    "bs_date": {
     "year": 2083,
@@ -82674,7 +82674,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -83760,7 +83760,7 @@
     },
     "ketu": {
      "longitude": 124.520028,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -86036,7 +86036,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर १० बिहिवार",
     "gregorian_en": "2026 Nov 26, Thursday",
-    "ns_ne": "ने.सं. ११४६ कछलागा द्वितीया - 17"
+    "ns_ne": "ने.सं. ११४७ कछलागा द्वितीया - 17"
    },
    "bs_date": {
     "year": 2083,
@@ -86054,7 +86054,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -87138,7 +87138,7 @@
     },
     "ketu": {
      "longitude": 124.46701,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -89487,7 +89487,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर ११ शुक्रवार",
     "gregorian_en": "2026 Nov 27, Friday",
-    "ns_ne": "ने.सं. ११४६ कछलागा तृतीया - 18"
+    "ns_ne": "ने.सं. ११४७ कछलागा तृतीया - 18"
    },
    "bs_date": {
     "year": 2083,
@@ -89505,7 +89505,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -90588,7 +90588,7 @@
     },
     "ketu": {
      "longitude": 124.414,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -92932,7 +92932,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर १२ शनिवार",
     "gregorian_en": "2026 Nov 28, Saturday",
-    "ns_ne": "ने.सं. ११४६ कछलागा चतुर्थी - 19"
+    "ns_ne": "ने.सं. ११४७ कछलागा चतुर्थी - 19"
    },
    "bs_date": {
     "year": 2083,
@@ -92950,7 +92950,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -94046,7 +94046,7 @@
     },
     "ketu": {
      "longitude": 124.360983,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -96386,7 +96386,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर १३ आइतवार",
     "gregorian_en": "2026 Nov 29, Sunday",
-    "ns_ne": "ने.सं. ११४६ कछलागा पञ्चमी - 20"
+    "ns_ne": "ने.सं. ११४७ कछलागा पञ्चमी - 20"
    },
    "bs_date": {
     "year": 2083,
@@ -96404,7 +96404,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -97478,7 +97478,7 @@
     },
     "ketu": {
      "longitude": 124.307965,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -99818,7 +99818,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर १४ सोमवार",
     "gregorian_en": "2026 Nov 30, Monday",
-    "ns_ne": "ने.सं. ११४६ कछलागा षष्ठी - 21"
+    "ns_ne": "ने.सं. ११४७ कछलागा षष्ठी - 21"
    },
    "bs_date": {
     "year": 2083,
@@ -99836,7 +99836,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -100929,7 +100929,7 @@
     },
     "ketu": {
      "longitude": 124.254948,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -103340,7 +103340,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर १५ मङ्गलवार",
     "gregorian_en": "2026 Dec 1, Tuesday",
-    "ns_ne": "ने.सं. ११४६ कछलागा अष्टमी - 23"
+    "ns_ne": "ने.सं. ११४७ कछलागा अष्टमी - 23"
    },
    "bs_date": {
     "year": 2083,
@@ -103358,7 +103358,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -104432,7 +104432,7 @@
     },
     "ketu": {
      "longitude": 124.201938,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -106803,7 +106803,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर १६ बुधवार",
     "gregorian_en": "2026 Dec 2, Wednesday",
-    "ns_ne": "ने.सं. ११४६ कछलागा नवमी - 24"
+    "ns_ne": "ने.सं. ११४७ कछलागा नवमी - 24"
    },
    "bs_date": {
     "year": 2083,
@@ -106821,7 +106821,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -107905,7 +107905,7 @@
     },
     "ketu": {
      "longitude": 124.148921,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -110243,7 +110243,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर १७ बिहिवार",
     "gregorian_en": "2026 Dec 3, Thursday",
-    "ns_ne": "ने.सं. ११४६ कछलागा दशमी - 25"
+    "ns_ne": "ने.सं. ११४७ कछलागा दशमी - 25"
    },
    "bs_date": {
     "year": 2083,
@@ -110261,7 +110261,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -111335,7 +111335,7 @@
     },
     "ketu": {
      "longitude": 124.09591,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -113672,7 +113672,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर १८ शुक्रवार",
     "gregorian_en": "2026 Dec 4, Friday",
-    "ns_ne": "ने.सं. ११४६ कछलागा एकादशी - 26"
+    "ns_ne": "ने.सं. ११४७ कछलागा एकादशी - 26"
    },
    "bs_date": {
     "year": 2083,
@@ -113690,7 +113690,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -114774,7 +114774,7 @@
     },
     "ketu": {
      "longitude": 124.042893,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -117093,7 +117093,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८३ मंसिर १९ शनिवार",
     "gregorian_en": "2026 Dec 5, Saturday",
-    "ns_ne": "ने.सं. ११४६ कछलागा द्वादशी - 27"
+    "ns_ne": "ने.सं. ११४७ कछलागा द्वादशी - 27"
    },
    "bs_date": {
     "year": 2083,
@@ -117111,7 +117111,7 @@
     "index": 54
    },
    "ns_date": {
-    "year": 1146,
+    "year": 1147,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -118185,7 +118185,7 @@
     },
     "ketu": {
      "longitude": 123.989876,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -121607,7 +121607,7 @@
     },
     "ketu": {
      "longitude": 330.334666,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 12,
      "rashi_name": "Meena",
      "rashi_ne": "मीन",
@@ -123936,7 +123936,7 @@
    "display": {
     "bs_ne": "वि.सं. २०५० मंसिर ५ शनिवार",
     "gregorian_en": "1993 Nov 20, Saturday",
-    "ns_ne": "ने.सं. १११३ शुक्ल पक्ष सप्तमी - 7"
+    "ns_ne": "ने.सं. १११४ शुक्ल पक्ष सप्तमी - 7"
    },
    "bs_date": {
     "year": 2050,
@@ -123954,7 +123954,7 @@
     "index": 20
    },
    "ns_date": {
-    "year": 1113,
+    "year": 1114,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -125026,7 +125026,7 @@
     },
     "ketu": {
      "longitude": 43.411044,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 2,
      "rashi_name": "Vrishabha",
      "rashi_ne": "वृष",
@@ -127390,7 +127390,7 @@
    "display": {
     "bs_ne": "वि.सं. १६९३ माघ १४ बुधवार",
     "gregorian_en": "1637 Jan 21, Wednesday",
-    "ns_ne": "ने.सं. ७५६ पोहेलागा एकादशी - 26"
+    "ns_ne": "ने.सं. ७५७ पोहेलागा एकादशी - 26"
    },
    "bs_date": {
     "year": 1693,
@@ -127408,7 +127408,7 @@
     "index": 19
    },
    "ns_date": {
-    "year": 756,
+    "year": 757,
     "month": "Poush",
     "month_index": 9,
     "month_name_ne": "पोहेला",
@@ -128483,7 +128483,7 @@
     },
     "ketu": {
      "longitude": 108.867286,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 4,
      "rashi_name": "Karka",
      "rashi_ne": "कर्कट",
@@ -130829,7 +130829,7 @@
    "display": {
     "bs_ne": "वि.सं. २०५२ पौष २२ शनिवार",
     "gregorian_en": "1996 Jan 6, Saturday",
-    "ns_ne": "ने.सं. १११५ पोहेलागा प्रतिपदा - 16"
+    "ns_ne": "ने.सं. १११६ पोहेलागा प्रतिपदा - 16"
    },
    "bs_date": {
     "year": 2052,
@@ -130847,7 +130847,7 @@
     "index": 22
    },
    "ns_date": {
-    "year": 1115,
+    "year": 1116,
     "month": "Poush",
     "month_index": 9,
     "month_name_ne": "पोहेला",
@@ -131914,7 +131914,7 @@
     },
     "ketu": {
      "longitude": 2.241126,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 1,
      "rashi_name": "Mesha",
      "rashi_ne": "मेष",
@@ -135330,7 +135330,7 @@
     },
     "ketu": {
      "longitude": 83.086315,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 3,
      "rashi_name": "Mithuna",
      "rashi_ne": "मिथुन",
@@ -138755,7 +138755,7 @@
     },
     "ketu": {
      "longitude": 66.596119,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 3,
      "rashi_name": "Mithuna",
      "rashi_ne": "मिथुन",
@@ -142161,7 +142161,7 @@
     },
     "ketu": {
      "longitude": 138.648744,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -145601,7 +145601,7 @@
     },
     "ketu": {
      "longitude": 88.196562,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 3,
      "rashi_name": "Mithuna",
      "rashi_ne": "मिथुन",
@@ -149087,7 +149087,7 @@
     },
     "ketu": {
      "longitude": 296.90289,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 10,
      "rashi_name": "Makara",
      "rashi_ne": "मकर",
@@ -151366,7 +151366,7 @@
    "display": {
     "bs_ne": "वि.सं. २००० चैत्र १६ मङ्गलवार",
     "gregorian_en": "1944 Mar 28, Tuesday",
-    "ns_ne": "ने.सं. १०६३ शुक्ल पक्ष चतुर्थी - 4"
+    "ns_ne": "ने.सं. १०६४ शुक्ल पक्ष चतुर्थी - 4"
    },
    "bs_date": {
     "year": 2000,
@@ -151384,7 +151384,7 @@
     "index": 30
    },
    "ns_date": {
-    "year": 1063,
+    "year": 1064,
     "month": "Chaitra",
     "month_index": 12,
     "month_name_ne": "चौला",
@@ -152468,7 +152468,7 @@
     },
     "ketu": {
      "longitude": 284.238866,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 10,
      "rashi_name": "Makara",
      "rashi_ne": "मकर",
@@ -155945,7 +155945,7 @@
     },
     "ketu": {
      "longitude": 271.56317,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 10,
      "rashi_name": "Makara",
      "rashi_ne": "मकर",
@@ -159389,7 +159389,7 @@
     },
     "ketu": {
      "longitude": 100.021094,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 4,
      "rashi_name": "Karka",
      "rashi_ne": "कर्कट",
@@ -162848,7 +162848,7 @@
     },
     "ketu": {
      "longitude": 285.91497,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 10,
      "rashi_name": "Makara",
      "rashi_ne": "मकर",
@@ -166296,7 +166296,7 @@
     },
     "ketu": {
      "longitude": 78.404118,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 3,
      "rashi_name": "Mithuna",
      "rashi_ne": "मिथुन",
@@ -169737,7 +169737,7 @@
     },
     "ketu": {
      "longitude": 211.447941,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 8,
      "rashi_name": "Vrishchika",
      "rashi_ne": "वृश्चिक",
@@ -172148,7 +172148,7 @@
    "display": {
     "bs_ne": "वि.सं. १९२५ कार्तिक १९ सोमवार",
     "gregorian_en": "1868 Nov 2, Monday",
-    "ns_ne": "ने.सं. ९८८ कछलागा द्वितीया - 17"
+    "ns_ne": "ने.सं. ९८९ कछलागा द्वितीया - 17"
    },
    "bs_date": {
     "year": 1925,
@@ -172166,7 +172166,7 @@
     "index": 14
    },
    "ns_date": {
-    "year": 988,
+    "year": 989,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -173240,7 +173240,7 @@
     },
     "ketu": {
      "longitude": 303.387225,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 11,
      "rashi_name": "Kumbha",
      "rashi_ne": "कुम्भ",
@@ -176667,7 +176667,7 @@
     },
     "ketu": {
      "longitude": 260.204067,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 9,
      "rashi_name": "Dhanu",
      "rashi_ne": "धनु",
@@ -180123,7 +180123,7 @@
     },
     "ketu": {
      "longitude": 122.483691,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -183519,7 +183519,7 @@
     },
     "ketu": {
      "longitude": 93.079328,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 4,
      "rashi_name": "Karka",
      "rashi_ne": "कर्कट",
@@ -187026,7 +187026,7 @@
     },
     "ketu": {
      "longitude": 220.403927,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 8,
      "rashi_name": "Vrishchika",
      "rashi_ne": "वृश्चिक",
@@ -190410,7 +190410,7 @@
     },
     "ketu": {
      "longitude": 247.541202,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 9,
      "rashi_name": "Dhanu",
      "rashi_ne": "धनु",
@@ -193861,7 +193861,7 @@
     },
     "ketu": {
      "longitude": 332.296233,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 12,
      "rashi_name": "Meena",
      "rashi_ne": "मीन",
@@ -196187,7 +196187,7 @@
    "display": {
     "bs_ne": "वि.सं. २११७ फाल्गुन ७ शनिवार",
     "gregorian_en": "2061 Feb 19, Saturday",
-    "ns_ne": "ने.सं. ११८० सिल्लागा औंसी - 30"
+    "ns_ne": "ने.सं. ११८१ सिल्लागा औंसी - 30"
    },
    "bs_date": {
     "year": 2117,
@@ -196205,7 +196205,7 @@
     "index": 28
    },
    "ns_date": {
-    "year": 1180,
+    "year": 1181,
     "month": "Magh",
     "month_index": 10,
     "month_name_ne": "सिल्ला",
@@ -197279,7 +197279,7 @@
     },
     "ketu": {
      "longitude": 181.920585,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 7,
      "rashi_name": "Tula",
      "rashi_ne": "तुला",
@@ -200701,7 +200701,7 @@
     },
     "ketu": {
      "longitude": 222.094666,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 8,
      "rashi_name": "Vrishchika",
      "rashi_ne": "वृश्चिक",
@@ -203088,7 +203088,7 @@
    "display": {
     "bs_ne": "वि.सं. १७९४ पौष ४ आइतवार",
     "gregorian_en": "1737 Dec 15, Sunday",
-    "ns_ne": "ने.सं. ८५७ थिन्लागा नवमी - 24"
+    "ns_ne": "ने.सं. ८५८ थिन्लागा नवमी - 24"
    },
    "bs_date": {
     "year": 1794,
@@ -203106,7 +203106,7 @@
     "index": 1
    },
    "ns_date": {
-    "year": 857,
+    "year": 858,
     "month": "Mangsir",
     "month_index": 8,
     "month_name_ne": "थिन्ला",
@@ -204174,7 +204174,7 @@
     },
     "ketu": {
      "longitude": 316.256021,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 11,
      "rashi_name": "Kumbha",
      "rashi_ne": "कुम्भ",
@@ -207608,7 +207608,7 @@
     },
     "ketu": {
      "longitude": 109.856845,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 4,
      "rashi_name": "Karka",
      "rashi_ne": "कर्कट",
@@ -210995,7 +210995,7 @@
     },
     "ketu": {
      "longitude": 0.580853,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 1,
      "rashi_name": "Mesha",
      "rashi_ne": "मेष",
@@ -214418,7 +214418,7 @@
     },
     "ketu": {
      "longitude": 105.42638,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 4,
      "rashi_name": "Karka",
      "rashi_ne": "कर्कट",
@@ -216768,7 +216768,7 @@
    "display": {
     "bs_ne": "वि.सं. १८२१ फाल्गुन ३० शनिवार",
     "gregorian_en": "1765 Mar 9, Saturday",
-    "ns_ne": "ने.सं. ८८४ चिल्लागा तृतीया - 18"
+    "ns_ne": "ने.सं. ८८५ चिल्लागा तृतीया - 18"
    },
    "bs_date": {
     "year": 1821,
@@ -216786,7 +216786,7 @@
     "index": 29
    },
    "ns_date": {
-    "year": 884,
+    "year": 885,
     "month": "Falgun",
     "month_index": 11,
     "month_name_ne": "चिल्ला",
@@ -217886,7 +217886,7 @@
     },
     "ketu": {
      "longitude": 149.261912,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -220306,7 +220306,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८७ माघ २७ सोमवार",
     "gregorian_en": "2031 Feb 10, Monday",
-    "ns_ne": "ने.सं. ११५० सिल्लागा तृतीया - 18"
+    "ns_ne": "ने.सं. ११५१ सिल्लागा तृतीया - 18"
    },
    "bs_date": {
     "year": 2087,
@@ -220324,7 +220324,7 @@
     "index": 58
    },
    "ns_date": {
-    "year": 1150,
+    "year": 1151,
     "month": "Magh",
     "month_index": 10,
     "month_name_ne": "सिल्ला",
@@ -221411,7 +221411,7 @@
     },
     "ketu": {
      "longitude": 43.041242,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 2,
      "rashi_name": "Vrishabha",
      "rashi_ne": "वृष",
@@ -224872,7 +224872,7 @@
     },
     "ketu": {
      "longitude": 216.420932,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 8,
      "rashi_name": "Vrishchika",
      "rashi_ne": "वृश्चिक",
@@ -228278,7 +228278,7 @@
     },
     "ketu": {
      "longitude": 143.152065,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -230675,7 +230675,7 @@
    "display": {
     "bs_ne": "वि.सं. २१३४ मंसिर २२ बुधवार",
     "gregorian_en": "2077 Dec 8, Wednesday",
-    "ns_ne": "ने.सं. ११९७ कछलागा नवमी - 24"
+    "ns_ne": "ने.सं. ११९८ कछलागा नवमी - 24"
    },
    "bs_date": {
     "year": 2134,
@@ -230693,7 +230693,7 @@
     "index": 45
    },
    "ns_date": {
-    "year": 1197,
+    "year": 1198,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -231778,7 +231778,7 @@
     },
     "ketu": {
      "longitude": 216.829501,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 8,
      "rashi_name": "Vrishchika",
      "rashi_ne": "वृश्चिक",
@@ -234092,7 +234092,7 @@
    "display": {
     "bs_ne": "वि.सं. १८३२ पौष २ बुधवार",
     "gregorian_en": "1775 Dec 13, Wednesday",
-    "ns_ne": "ने.सं. ८९५ थिन्लागा षष्ठी - 21"
+    "ns_ne": "ने.सं. ८९६ थिन्लागा षष्ठी - 21"
    },
    "bs_date": {
     "year": 1832,
@@ -234110,7 +234110,7 @@
     "index": 40
    },
    "ns_date": {
-    "year": 895,
+    "year": 896,
     "month": "Mangsir",
     "month_index": 8,
     "month_name_ne": "थिन्ला",
@@ -235184,7 +235184,7 @@
     },
     "ketu": {
      "longitude": 301.001802,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 11,
      "rashi_name": "Kumbha",
      "rashi_ne": "कुम्भ",
@@ -237508,7 +237508,7 @@
    "display": {
     "bs_ne": "वि.सं. १८१५ फाल्गुन २५ सोमवार",
     "gregorian_en": "1759 Mar 5, Monday",
-    "ns_ne": "ने.सं. ८७८ शुक्ल पक्ष सप्तमी - 7"
+    "ns_ne": "ने.सं. ८७९ शुक्ल पक्ष सप्तमी - 7"
    },
    "bs_date": {
     "year": 1815,
@@ -237526,7 +237526,7 @@
     "index": 22
    },
    "ns_date": {
-    "year": 878,
+    "year": 879,
     "month": "Falgun",
     "month_index": 11,
     "month_name_ne": "चिल्ला",
@@ -238595,7 +238595,7 @@
     },
     "ketu": {
      "longitude": 265.616288,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 9,
      "rashi_name": "Dhanu",
      "rashi_ne": "धनु",
@@ -242032,7 +242032,7 @@
     },
     "ketu": {
      "longitude": 106.419462,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 4,
      "rashi_name": "Karka",
      "rashi_ne": "कर्कट",
@@ -244389,7 +244389,7 @@
    "display": {
     "bs_ne": "वि.सं. १९८४ माघ २२ शनिवार",
     "gregorian_en": "1928 Feb 4, Saturday",
-    "ns_ne": "ने.सं. १०४७ शुक्ल पक्ष चतुर्दशी - 14"
+    "ns_ne": "ने.सं. १०४८ शुक्ल पक्ष चतुर्दशी - 14"
    },
    "bs_date": {
     "year": 1984,
@@ -244407,7 +244407,7 @@
     "index": 13
    },
    "ns_date": {
-    "year": 1047,
+    "year": 1048,
     "month": "Magh",
     "month_index": 10,
     "month_name_ne": "सिल्ला",
@@ -245470,7 +245470,7 @@
     },
     "ketu": {
      "longitude": 236.673552,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 8,
      "rashi_name": "Vrishchika",
      "rashi_ne": "वृश्चिक",
@@ -248859,7 +248859,7 @@
     },
     "ketu": {
      "longitude": 243.8655,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 9,
      "rashi_name": "Dhanu",
      "rashi_ne": "धनु",
@@ -252290,7 +252290,7 @@
     },
     "ketu": {
      "longitude": 7.192899,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 1,
      "rashi_name": "Mesha",
      "rashi_ne": "मेष",
@@ -255689,7 +255689,7 @@
     },
     "ketu": {
      "longitude": 274.396141,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 10,
      "rashi_name": "Makara",
      "rashi_ne": "मकर",
@@ -259140,7 +259140,7 @@
     },
     "ketu": {
      "longitude": 153.246912,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 6,
      "rashi_name": "Kanya",
      "rashi_ne": "कन्या",
@@ -261506,7 +261506,7 @@
    "display": {
     "bs_ne": "वि.सं. १८७९ मंसिर २९ बिहिवार",
     "gregorian_en": "1822 Dec 12, Thursday",
-    "ns_ne": "ने.सं. ९४२ कछलागा चतुर्दशी - 29"
+    "ns_ne": "ने.सं. ९४३ कछलागा चतुर्दशी - 29"
    },
    "bs_date": {
     "year": 1879,
@@ -261524,7 +261524,7 @@
     "index": 27
    },
    "ns_date": {
-    "year": 942,
+    "year": 943,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -262592,7 +262592,7 @@
     },
     "ketu": {
      "longitude": 111.531274,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 4,
      "rashi_name": "Karka",
      "rashi_ne": "कर्कट",
@@ -264985,7 +264985,7 @@
    "display": {
     "bs_ne": "वि.सं. १८२६ मंसिर ८ आइतवार",
     "gregorian_en": "1769 Nov 19, Sunday",
-    "ns_ne": "ने.सं. ८८९ कछलागा सप्तमी - 22"
+    "ns_ne": "ने.सं. ८९० कछलागा सप्तमी - 22"
    },
    "bs_date": {
     "year": 1826,
@@ -265003,7 +265003,7 @@
     "index": 34
    },
    "ns_date": {
-    "year": 889,
+    "year": 890,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -266081,7 +266081,7 @@
     },
     "ketu": {
      "longitude": 58.348537,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 2,
      "rashi_name": "Vrishabha",
      "rashi_ne": "वृष",
@@ -268459,7 +268459,7 @@
    "display": {
     "bs_ne": "वि.सं. २०७४ पौष ६ बिहिवार",
     "gregorian_en": "2017 Dec 21, Thursday",
-    "ns_ne": "ने.सं. ११३७ शुक्ल पक्ष तृतीया - 3"
+    "ns_ne": "ने.सं. ११३८ शुक्ल पक्ष तृतीया - 3"
    },
    "bs_date": {
     "year": 2074,
@@ -268477,7 +268477,7 @@
     "index": 44
    },
    "ns_date": {
-    "year": 1137,
+    "year": 1138,
     "month": "Poush",
     "month_index": 9,
     "month_name_ne": "पोहेला",
@@ -269551,7 +269551,7 @@
     },
     "ketu": {
      "longitude": 297.302776,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 10,
      "rashi_name": "Makara",
      "rashi_ne": "मकर",
@@ -272986,7 +272986,7 @@
     },
     "ketu": {
      "longitude": 96.651961,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 4,
      "rashi_name": "Karka",
      "rashi_ne": "कर्कट",
@@ -275324,7 +275324,7 @@
    "display": {
     "bs_ne": "वि.सं. १९७८ कार्तिक १८ बिहिवार",
     "gregorian_en": "1921 Nov 3, Thursday",
-    "ns_ne": "ने.सं. १०४१ शुक्ल पक्ष चतुर्थी - 4"
+    "ns_ne": "ने.सं. १०४२ शुक्ल पक्ष चतुर्थी - 4"
    },
    "bs_date": {
     "year": 1978,
@@ -275342,7 +275342,7 @@
     "index": 7
    },
    "ns_date": {
-    "year": 1041,
+    "year": 1042,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -276426,7 +276426,7 @@
     },
     "ketu": {
      "longitude": 357.707228,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 12,
      "rashi_name": "Meena",
      "rashi_ne": "मीन",
@@ -278800,7 +278800,7 @@
    "display": {
     "bs_ne": "वि.सं. २०९१ कार्तिक २८ मङ्गलवार",
     "gregorian_en": "2034 Nov 14, Tuesday",
-    "ns_ne": "ने.सं. ११५४ शुक्ल पक्ष चतुर्थी - 4"
+    "ns_ne": "ने.सं. ११५५ शुक्ल पक्ष चतुर्थी - 4"
    },
    "bs_date": {
     "year": 2091,
@@ -278818,7 +278818,7 @@
     "index": 2
    },
    "ns_date": {
-    "year": 1154,
+    "year": 1155,
     "month": "Kartik",
     "month_index": 7,
     "month_name_ne": "कछला",
@@ -279887,7 +279887,7 @@
     },
     "ketu": {
      "longitude": 330.257146,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 12,
      "rashi_name": "Meena",
      "rashi_ne": "मीन",
@@ -282243,7 +282243,7 @@
    "display": {
     "bs_ne": "वि.सं. १९३८ माघ ५ सोमवार",
     "gregorian_en": "1882 Jan 16, Monday",
-    "ns_ne": "ने.सं. १००१ पोहेलागा एकादशी - 26"
+    "ns_ne": "ने.सं. १००२ पोहेलागा एकादशी - 26"
    },
    "bs_date": {
     "year": 1938,
@@ -282261,7 +282261,7 @@
     "index": 27
    },
    "ns_date": {
-    "year": 1001,
+    "year": 1002,
     "month": "Poush",
     "month_index": 9,
     "month_name_ne": "पोहेला",
@@ -283341,7 +283341,7 @@
     },
     "ketu": {
      "longitude": 47.853253,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 2,
      "rashi_name": "Vrishabha",
      "rashi_ne": "वृष",
@@ -286784,7 +286784,7 @@
     },
     "ketu": {
      "longitude": 299.543592,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 10,
      "rashi_name": "Makara",
      "rashi_ne": "मकर",
@@ -289171,7 +289171,7 @@
    "display": {
     "bs_ne": "वि.सं. २१२० पौष २२ सोमवार",
     "gregorian_en": "2064 Jan 7, Monday",
-    "ns_ne": "ने.सं. ११८३ पोहेलागा तृतीया - 18"
+    "ns_ne": "ने.सं. ११८४ पोहेलागा तृतीया - 18"
    },
    "bs_date": {
     "year": 2120,
@@ -289189,7 +289189,7 @@
     "index": 31
    },
    "ns_date": {
-    "year": 1183,
+    "year": 1184,
     "month": "Poush",
     "month_index": 9,
     "month_name_ne": "पोहेला",
@@ -290273,7 +290273,7 @@
     },
     "ketu": {
      "longitude": 126.203963,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -293722,7 +293722,7 @@
     },
     "ketu": {
      "longitude": 267.993721,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 9,
      "rashi_name": "Dhanu",
      "rashi_ne": "धनु",
@@ -297172,7 +297172,7 @@
     },
     "ketu": {
      "longitude": 92.202324,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 4,
      "rashi_name": "Karka",
      "rashi_ne": "कर्कट",
@@ -300579,7 +300579,7 @@
     },
     "ketu": {
      "longitude": 80.025231,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 3,
      "rashi_name": "Mithuna",
      "rashi_ne": "मिथुन",
@@ -304005,7 +304005,7 @@
     },
     "ketu": {
      "longitude": 177.855551,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 6,
      "rashi_name": "Kanya",
      "rashi_ne": "कन्या",
@@ -306342,7 +306342,7 @@
    "display": {
     "bs_ne": "वि.सं. १६८५ माघ १६ मङ्गलवार",
     "gregorian_en": "1629 Jan 23, Tuesday",
-    "ns_ne": "ने.सं. ७४८ पोहेलागा चतुर्दशी - 29"
+    "ns_ne": "ने.सं. ७४९ पोहेलागा चतुर्दशी - 29"
    },
    "bs_date": {
     "year": 1685,
@@ -306360,7 +306360,7 @@
     "index": 11
    },
    "ns_date": {
-    "year": 748,
+    "year": 749,
     "month": "Poush",
     "month_index": 9,
     "month_name_ne": "पोहेला",
@@ -307411,7 +307411,7 @@
     },
     "ketu": {
      "longitude": 263.56823,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 9,
      "rashi_name": "Dhanu",
      "rashi_ne": "धनु",
@@ -309727,7 +309727,7 @@
    "display": {
     "bs_ne": "वि.सं. १९६१ पौष १९ सोमवार",
     "gregorian_en": "1905 Jan 2, Monday",
-    "ns_ne": "ने.सं. १०२४ थिन्लागा द्वादशी - 27"
+    "ns_ne": "ने.सं. १०२५ थिन्लागा द्वादशी - 27"
    },
    "bs_date": {
     "year": 1961,
@@ -309745,7 +309745,7 @@
     "index": 50
    },
    "ns_date": {
-    "year": 1024,
+    "year": 1025,
     "month": "Mangsir",
     "month_index": 8,
     "month_name_ne": "थिन्ला",
@@ -310819,7 +310819,7 @@
     },
     "ketu": {
      "longitude": 323.508918,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 11,
      "rashi_name": "Kumbha",
      "rashi_ne": "कुम्भ",
@@ -313168,7 +313168,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८० माघ १९ शुक्रवार",
     "gregorian_en": "2024 Feb 2, Friday",
-    "ns_ne": "ने.सं. ११४३ पोहेलागा सप्तमी - 22"
+    "ns_ne": "ने.सं. ११४४ पोहेलागा सप्तमी - 22"
    },
    "bs_date": {
     "year": 2080,
@@ -313186,7 +313186,7 @@
     "index": 51
    },
    "ns_date": {
-    "year": 1143,
+    "year": 1144,
     "month": "Poush",
     "month_index": 9,
     "month_name_ne": "पोहेला",
@@ -314249,7 +314249,7 @@
     },
     "ketu": {
      "longitude": 178.934395,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 6,
      "rashi_name": "Kanya",
      "rashi_ne": "कन्या",
@@ -317695,7 +317695,7 @@
     },
     "ketu": {
      "longitude": 111.764057,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 4,
      "rashi_name": "Karka",
      "rashi_ne": "कर्कट",
@@ -321135,7 +321135,7 @@
     },
     "ketu": {
      "longitude": 173.246489,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 6,
      "rashi_name": "Kanya",
      "rashi_ne": "कन्या",
@@ -323455,7 +323455,7 @@
    "display": {
     "bs_ne": "वि.सं. २१५१ चैत्र १७ शुक्रवार",
     "gregorian_en": "2095 Apr 1, Friday",
-    "ns_ne": "ने.सं. १२१४ चिल्लागा एकादशी - 26"
+    "ns_ne": "ने.सं. १२१५ चिल्लागा एकादशी - 26"
    },
    "bs_date": {
     "year": 2151,
@@ -323473,7 +323473,7 @@
     "index": 2
    },
    "ns_date": {
-    "year": 1214,
+    "year": 1215,
     "month": "Falgun",
     "month_index": 11,
     "month_name_ne": "चिल्ला",
@@ -324551,7 +324551,7 @@
     },
     "ketu": {
      "longitude": 241.817443,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 9,
      "rashi_name": "Dhanu",
      "rashi_ne": "धनु",
@@ -326866,7 +326866,7 @@
    "display": {
     "bs_ne": "वि.सं. २०४२ पौष १७ बुधवार",
     "gregorian_en": "1986 Jan 1, Wednesday",
-    "ns_ne": "ने.सं. ११०५ थिन्लागा षष्ठी - 21"
+    "ns_ne": "ने.सं. ११०६ थिन्लागा षष्ठी - 21"
    },
    "bs_date": {
     "year": 2042,
@@ -326884,7 +326884,7 @@
     "index": 12
    },
    "ns_date": {
-    "year": 1105,
+    "year": 1106,
     "month": "Mangsir",
     "month_index": 8,
     "month_name_ne": "थिन्ला",
@@ -327962,7 +327962,7 @@
     },
     "ketu": {
      "longitude": 195.9907,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 7,
      "rashi_name": "Tula",
      "rashi_ne": "तुला",
@@ -330289,7 +330289,7 @@
    "display": {
     "bs_ne": "वि.सं. १९७६ पौष १७ बिहिवार",
     "gregorian_en": "1920 Jan 1, Thursday",
-    "ns_ne": "ने.सं. १०३९ शुक्ल पक्ष दशमी - 10"
+    "ns_ne": "ने.सं. १०४० शुक्ल पक्ष दशमी - 10"
    },
    "bs_date": {
     "year": 1976,
@@ -330307,7 +330307,7 @@
     "index": 5
    },
    "ns_date": {
-    "year": 1039,
+    "year": 1040,
     "month": "Poush",
     "month_index": 9,
     "month_name_ne": "पोहेला",
@@ -331402,7 +331402,7 @@
     },
     "ketu": {
      "longitude": 33.31112,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 2,
      "rashi_name": "Vrishabha",
      "rashi_ne": "वृष",
@@ -333757,7 +333757,7 @@
    "display": {
     "bs_ne": "वि.सं. १९७६ पौष १६ बुधवार",
     "gregorian_en": "1919 Dec 31, Wednesday",
-    "ns_ne": "ने.सं. १०३९ शुक्ल पक्ष नवमी - 9"
+    "ns_ne": "ने.सं. १०४० शुक्ल पक्ष नवमी - 9"
    },
    "bs_date": {
     "year": 1976,
@@ -333775,7 +333775,7 @@
     "index": 5
    },
    "ns_date": {
-    "year": 1039,
+    "year": 1040,
     "month": "Poush",
     "month_index": 9,
     "month_name_ne": "पोहेला",
@@ -334860,7 +334860,7 @@
     },
     "ketu": {
      "longitude": 33.363878,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 2,
      "rashi_name": "Vrishabha",
      "rashi_ne": "वृष",
@@ -337194,7 +337194,7 @@
    "display": {
     "bs_ne": "वि.सं. २०८२ फाल्गुन २४ आइतवार",
     "gregorian_en": "2026 Mar 8, Sunday",
-    "ns_ne": "ने.सं. ११४५ चिल्लागा पञ्चमी - 20"
+    "ns_ne": "ने.सं. ११४६ चिल्लागा पञ्चमी - 20"
    },
    "bs_date": {
     "year": 2082,
@@ -337212,7 +337212,7 @@
     "index": 53
    },
    "ns_date": {
-    "year": 1145,
+    "year": 1146,
     "month": "Falgun",
     "month_index": 11,
     "month_name_ne": "चिल्ला",
@@ -338286,7 +338286,7 @@
     },
     "ketu": {
      "longitude": 138.402631,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -341683,7 +341683,7 @@
     },
     "ketu": {
      "longitude": 125.715142,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -345172,7 +345172,7 @@
     },
     "ketu": {
      "longitude": 134.960785,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -348636,7 +348636,7 @@
     },
     "ketu": {
      "longitude": 134.801901,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -352248,7 +352248,7 @@
     },
     "ketu": {
      "longitude": 134.643011,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -355687,7 +355687,7 @@
     },
     "ketu": {
      "longitude": 134.484115,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -359125,7 +359125,7 @@
     },
     "ketu": {
      "longitude": 134.325206,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -362582,7 +362582,7 @@
     },
     "ketu": {
      "longitude": 134.166297,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -366048,7 +366048,7 @@
     },
     "ketu": {
      "longitude": 134.007381,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -369526,7 +369526,7 @@
     },
     "ketu": {
      "longitude": 133.848453,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -372913,7 +372913,7 @@
     },
     "ketu": {
      "longitude": 133.689518,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -376328,7 +376328,7 @@
     },
     "ketu": {
      "longitude": 133.530583,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -379746,7 +379746,7 @@
     },
     "ketu": {
      "longitude": 133.371635,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -383153,7 +383153,7 @@
     },
     "ketu": {
      "longitude": 133.21268,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",
@@ -386596,7 +386596,7 @@
     },
     "ketu": {
      "longitude": 133.053713,
-     "speed": 0.052985,
+     "speed": -0.052985,
      "rashi": 5,
      "rashi_name": "Simha",
      "rashi_ne": "सिंह",

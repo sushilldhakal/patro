@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Modal, Pressable, ScrollView, View } from "react-native";
 import { useDayChapterBar, useDayChapterWelcome } from "@vedic-patro/features/learn";
 import { Text } from "@vedic-patro/ui";
 import { illustration, neutral, withAlpha } from "@vedic-patro/design-tokens";
@@ -125,36 +125,46 @@ export function DayChapterBar({ player, icons, orbitPlaying, onOrbitToggle }: Da
       ) : null}
 
       {toc.open ? (
-        <View className="absolute inset-x-0 bottom-0 z-30 max-h-[70%] rounded-t-2xl border-t border-white/15 bg-black/95">
-          <View className="flex-row items-center justify-between border-b border-white/10 px-4 py-3">
-            <Text className="text-sm font-semibold text-white">{toc.title}</Text>
-            <Pressable onPress={() => toc.setOpen(false)} accessibilityRole="button" accessibilityLabel={toc.closeLabel} className="h-7 w-7 items-center justify-center">
-              {icons.close}
-            </Pressable>
-          </View>
-          <ScrollView style={{ maxHeight: 420 }} contentContainerClassName="py-1">
-            {toc.parts.map((part) => (
-              <View key={part.key}>
-                {part.label ? (
-                  <Text className="px-4 pb-1 pt-3 text-diagram-xs font-semibold uppercase tracking-eyebrow-wide text-white/35">{part.label}</Text>
-                ) : null}
-                {part.items.map((item) => (
-                  <Pressable
-                    key={item.id}
-                    onPress={item.select}
-                    className="flex-row items-center gap-2 px-4 py-2.5 active:opacity-70"
-                    style={item.active ? { backgroundColor: withAlpha(neutral.white, 0.15) } : undefined}
-                  >
-                    <Text className="w-5 font-num text-sm text-white/40">{item.number}</Text>
-                    <Text className={item.active ? "flex-1 text-sm font-semibold text-white" : "flex-1 text-sm font-semibold text-white/70"} numberOfLines={1}>
-                      {item.title}
-                    </Text>
-                  </Pressable>
-                ))}
+        <Modal transparent animationType="fade" onRequestClose={() => toc.setOpen(false)} supportedOrientations={["portrait", "landscape"]}>
+          {/* A real window, not a sheet painted over the canvas. In fullscreen
+              the scene is a GL view, and a list drawn on top of it never
+              receives the tap — the chapter changed on screen and nowhere else. */}
+          <Pressable
+            onPress={() => toc.setOpen(false)}
+            className="flex-1 justify-center bg-black/70 p-4"
+          >
+            <View className="max-h-[80%] overflow-hidden rounded-2xl border border-white/15 bg-black/95">
+              <View className="flex-row items-center justify-between border-b border-white/10 px-4 py-3">
+                <Text className="text-sm font-semibold text-white">{toc.title}</Text>
+                <Pressable onPress={() => toc.setOpen(false)} accessibilityRole="button" accessibilityLabel={toc.closeLabel} className="h-7 w-7 items-center justify-center">
+                  {icons.close}
+                </Pressable>
               </View>
-            ))}
-          </ScrollView>
-        </View>
+              <ScrollView style={{ maxHeight: 420 }} contentContainerClassName="py-1">
+                {toc.parts.map((part) => (
+                  <View key={part.key}>
+                    {part.label ? (
+                      <Text className="px-4 pb-1 pt-3 text-diagram-xs font-semibold uppercase tracking-eyebrow-wide text-white/35">{part.label}</Text>
+                    ) : null}
+                    {part.items.map((item) => (
+                      <Pressable
+                        key={item.id}
+                        onPress={item.select}
+                        className="flex-row items-center gap-2 px-4 py-2.5 active:opacity-70"
+                        style={item.active ? { backgroundColor: withAlpha(neutral.white, 0.15) } : undefined}
+                      >
+                        <Text className="w-5 font-num text-sm text-white/40">{item.number}</Text>
+                        <Text className={item.active ? "flex-1 text-sm font-semibold text-white" : "flex-1 text-sm font-semibold text-white/70"} numberOfLines={1}>
+                          {item.title}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+          </Pressable>
+        </Modal>
       ) : null}
     </View>
   );

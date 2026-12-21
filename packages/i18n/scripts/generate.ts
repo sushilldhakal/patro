@@ -130,12 +130,15 @@ function report(): void {
       return;
     }
     if (Array.isArray(ne) && Array.isArray(en)) {
-      ne.forEach((item, i) => {
-        const other = en[i];
+      const neList: readonly unknown[] = ne;
+      const enList: readonly unknown[] = en;
+      neList.forEach((item, i) => {
+        const other = enList[i];
         if (typeof item === "string") scan(`${key}[${i}]`, item, other);
         else if (item && typeof item === "object" && other && typeof other === "object") {
-          for (const field of Object.keys(item)) {
-            scan(`${key}[${i}].${field}`, (item as never)[field], (other as never)[field]);
+          const otherFields = new Map(Object.entries<unknown>(other));
+          for (const [field, value] of Object.entries<unknown>(item)) {
+            scan(`${key}[${i}].${field}`, value, otherFields.get(field));
           }
         }
       });

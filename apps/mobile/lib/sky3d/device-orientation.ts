@@ -47,8 +47,10 @@ export type DeviceOrientation = {
   headingDeg: number | null;
   /** Tilt of the back camera above the horizontal, degrees. 0 = horizon, +90 = zenith. */
   pitchDeg: number | null;
-  /** Whether both sensors are live — false while permissions are still being asked for. */
+  /** Whether the tilt sensor is live (it needs no permission). */
   available: boolean;
+  /** Location permission was refused, so there is no compass heading: the sky follows tilt only. */
+  compassDenied: boolean;
   /**
    * The smoothed heading and tilt, updated on every sample without a re-render. The camera reads
    * this every frame; `headingDeg` / `pitchDeg` above only change by whole degrees, for the UI.
@@ -85,6 +87,7 @@ export function useDeviceOrientation(active: boolean): DeviceOrientation {
   const [headingDeg, setHeadingDeg] = useState<number | null>(null);
   const [pitchDeg, setPitchDeg] = useState<number | null>(null);
   const [available, setAvailable] = useState(false);
+  const [compassDenied, setCompassDenied] = useState(false);
   const latest = useRef<{ headingDeg: number | null; pitchDeg: number | null }>({ headingDeg: null, pitchDeg: null });
 
   // Sensors stop while the sky is out of sight or the app is in the background.
@@ -108,9 +111,38 @@ export function useDeviceOrientation(active: boolean): DeviceOrientation {
     let shownHeading: number | null = null;
     let shownPitch: number | null = null;
 
+    // Tilt needs no permission: it starts first, so a refused compass still leaves the phone's tilt.
+    Accelerometer.setUpdateInterval(ACCEL_UPDATE_MS);
+    const accel = Accelerometer.addListener(({ x, y, z }) => {
+      if (scope.closed) return;
+      const now = Date.now();
+      if (gAt === 0) {
+        gx = x;
+        gy = y;
+        gz = z;
+      } else {
+        const k = blend(now - gAt);
+        gx += (x - gx) * k;
+        gy += (y - gy) * k;
+        gz += (z - gz) * k;
+      }
+      gAt = now;
+      const pitch = Math.atan2(-gz, -gy) * RAD;
+      latest.current.pitchDeg = pitch;
+      if (shownPitch == null || Math.abs(pitch - shownPitch) >= UI_STEP_DEG) {
+        shownPitch = pitch;
+        setPitchDeg(pitch);
+      }
+    });
+    if (scope.add(accel)) setAvailable(true);
+
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
-      if (scope.closed || status !== "granted") return;
+      if (scope.closed) return;
+      if (status !== "granted") {
+        setCompassDenied(true);
+        return;
+      }
 
       /* Subscriptions go through the scope so one that finishes starting after
          the effect was torn down removes itself — the cleanup below has already
@@ -138,43 +170,21 @@ export function useDeviceOrientation(active: boolean): DeviceOrientation {
           setHeadingDeg(smooth);
         }
       });
-      if (!scope.add(heading)) return;
-
-      Accelerometer.setUpdateInterval(ACCEL_UPDATE_MS);
-      const accel = Accelerometer.addListener(({ x, y, z }) => {
-        if (scope.closed) return;
-        const now = Date.now();
-        if (gAt === 0) {
-          gx = x;
-          gy = y;
-          gz = z;
-        } else {
-          const k = blend(now - gAt);
-          gx += (x - gx) * k;
-          gy += (y - gy) * k;
-          gz += (z - gz) * k;
-        }
-        gAt = now;
-        const pitch = Math.atan2(-gz, -gy) * RAD;
-        latest.current.pitchDeg = pitch;
-        if (shownPitch == null || Math.abs(pitch - shownPitch) >= UI_STEP_DEG) {
-          shownPitch = pitch;
-          setPitchDeg(pitch);
-        }
-      });
-      if (!scope.add(accel)) return;
-
-      setAvailable(true);
+      scope.add(heading);
     })().catch(() => {
-      /* Permission/sensor failure: leave `available` false rather than leaving an unhandled rejection. */
+      /* Compass failure: the sky keeps following tilt; no unhandled rejection. */
     });
 
     return () => {
       scope.close();
       latest.current = { headingDeg: null, pitchDeg: null };
+      // A stale reading from the last session must not count as the phone's posture now.
+      setHeadingDeg(null);
+      setPitchDeg(null);
       setAvailable(false);
+      setCompassDenied(false);
     };
   }, [live]);
 
-  return { headingDeg, pitchDeg, available, latest };
+  return { headingDeg, pitchDeg, available, compassDenied, latest };
 }

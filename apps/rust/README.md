@@ -1,12 +1,8 @@
-# Vedic Patro API — Rust (in development, NOT live)
+# Vedic Patro API — Rust (production)
 
-A rewrite of the API server in Rust, built to find out whether it beats the
-Python FastAPI server in `apps/api`. **`apps/api` stays production.**
-
-> **Do not make this server live** — no deploy step, systemd unit, nginx or
-> Cloudflare change, run on the production server, or app pointed at it — until
-> the repository owner says so in their own words. See `AGENTS.md` at the repo root.
-> All Rust work stays inside `apps/rust` until then.
+The only API server, live since 2026-11-25 (it replaced the Python FastAPI app in
+`apps/api`, which no longer runs). Deployed by `.github/workflows/deploy.yml` and
+`scripts/deploy.sh`; see `AGENTS.md` at the repo root.
 
 ## Run it
 

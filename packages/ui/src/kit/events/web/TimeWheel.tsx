@@ -23,7 +23,7 @@ export function TimeWheel({ value, onChange }: TimeWheelProps) {
 
 function Column({ col }: { col: WheelColumn }) {
   const ref = useRef<HTMLDivElement>(null);
-  const settle = useRef<number | null>(null);
+  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const index = Math.max(0, col.items.findIndex((i) => i.value === col.value));
 
   // Keep the chosen entry in the band when the value changes from outside (a pick, the other columns).
@@ -44,7 +44,7 @@ function Column({ col }: { col: WheelColumn }) {
           if (!el) return;
           const i = Math.min(col.items.length - 1, Math.max(0, Math.round(el.scrollTop / ROW)));
           if (i !== index) col.pick(col.items[i]!.value);
-        }, 120) as unknown as number;
+        }, 120);
       }}
       className="relative flex-1 snap-y snap-mandatory overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       style={{ paddingBlock: ROW * 2 }}

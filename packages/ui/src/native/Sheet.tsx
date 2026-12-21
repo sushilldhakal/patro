@@ -10,6 +10,7 @@ import type { SheetProps } from "../contract";
 import { Icon } from "./Icon";
 import { haptics, useReducedMotionPref } from "./motion";
 import { Text } from "./Text";
+import { useModalRetry } from "./use-modal-retry";
 
 /* A top sheet draws under the status bar (the modal is edge to edge), so its
    title and close button sat on the clock and battery. The kit cannot read the
@@ -67,13 +68,15 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, full
     }
   }, [open, mounted, reduced, shown, drag]);
 
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: shown.get() * SCRIM_OPACITY }));
+  const backdropStyle = useAnimatedStyle(() => ({ flex: 1, opacity: shown.get() * SCRIM_OPACITY }));
   const panelStyle = useAnimatedStyle(() => {
+    // Size keys live here: beside an animated style in one array, a plain style is dropped, and a full sheet collapsed to its header.
+    const size = { maxHeight: "100%" as const, flex: full ? 1 : undefined };
     const p = shown.get();
-    if (reduced) return { opacity: p };
-    if (center) return { opacity: p, transform: [{ scale: 0.96 + 0.04 * p }] };
+    if (reduced) return { ...size, opacity: p };
+    if (center) return { ...size, opacity: p, transform: [{ scale: 0.96 + 0.04 * p }] };
     const off = (1 - p) * (height.get() + 24);
-    return { transform: [{ translateY: top ? -off : off + drag.get() }] };
+    return { ...size, transform: [{ translateY: top ? -off : off + drag.get() }] };
   });
 
   const pan = Gesture.Pan()
@@ -95,20 +98,21 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, full
     });
 
   const onPanelLayout = (e: LayoutChangeEvent) => height.set(e.nativeEvent.layout.height);
+  const retry = useModalRetry(mounted && open);
 
   return (
-    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} testID={testID}>
+    <Modal key={retry.key} visible={mounted} onShow={retry.onShow} transparent animationType="none" onRequestClose={onClose} testID={testID}>
       {/* A modal is its own native root: gestures inside it need their own handler root. */}
       <GestureHandlerRootView style={{ flex: 1 }}>
         {/* A form scrolls its focused field above the keyboard by itself on iOS; Android, drawn edge to
-            edge, never resizes the window, so there the panel is lifted. */}
-        <KeyboardAvoidingView behavior={(Platform.OS === "ios") !== Boolean(onSave) ? "padding" : undefined} className={cn("flex-1", top ? "justify-start" : center ? "justify-center px-5" : "justify-end")}>
+            edge, never resizes the window, so there every sheet (form or not) is lifted. */}
+        <KeyboardAvoidingView behavior={Platform.OS === "android" || !onSave ? "padding" : undefined} className={cn("flex-1", top ? "justify-start" : center ? "justify-center px-5" : "justify-end")}>
           {/* Colour and shape sit on plain views: NativeWind classes on a reanimated view are
               dropped, which left the panel see-through. */}
           {/* The backdrop is sized and coloured by plain styles: with classes it still came out
               without a size, so it neither dimmed the page nor caught a tap outside the panel. */}
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={closeLabel}>
-            <Animated.View pointerEvents="none" style={[{ flex: 1 }, backdropStyle]}>
+            <Animated.View pointerEvents="none" style={backdropStyle}>
               <View className="flex-1 bg-black" />
             </Animated.View>
           </Pressable>
@@ -120,7 +124,7 @@ export function Sheet({ open, onClose, title, closeLabel, maxHeightPercent, full
             <Animated.View
               accessibilityViewIsModal
               onLayout={onPanelLayout}
-              style={[{ maxHeight: "100%", flex: full ? 1 : undefined }, panelStyle]}
+              style={panelStyle}
             >
               <View
                 className={cn(top ? sheetClass.panelTop : center ? sheetClass.panelCenter : cn("pb-10", sheetClass.panel), className, nativeClassName)}

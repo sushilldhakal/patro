@@ -45,13 +45,9 @@ export const earthRotationDay: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "थप चार मिनेट अघिल्लो खण्डमै छ। तलको चित्र त्यो थप घुमाइ हो — पृथ्वी कक्षमा झन्डै `१°` अघि बढेपछि सूर्यलाई उही ठाउँमा ल्याउने।",
-            en: "The extra four minutes are already in the previous chapter. The figure below is that extra turn — about `1°` of orbit, to bring the Sun back to the same place.",
+            ne: "थप चार मिनेट अघिल्लो खण्डको चित्रमै छ — पृथ्वी कक्षमा झन्डै `१°` अघि बढेपछि सूर्यलाई उही ठाउँमा ल्याउन चाहिने थप घुमाइ।",
+            en: "The extra four minutes are in the previous chapter's figure — the extra turn needed, after about `1°` of orbit, to bring the Sun back to the same place.",
           },
-        },
-        {
-          kind: "diagram",
-          id: "sidereal-solar-day",
         },
         {
           kind: "note",

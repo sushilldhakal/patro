@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<title>Vedic Patro – Daily Story</title>
+<style>
+@font-face{font-family:VP;src:url(fonts/NotoSansDevanagariSemiCondensed-Regular.ttf);font-weight:400}
+@font-face{font-family:VP;src:url(fonts/NotoSansDevanagariSemiCondensed-Medium.ttf);font-weight:500}
+@font-face{font-family:VP;src:url(fonts/NotoSansDevanagariSemiCondensed-SemiBold.ttf);font-weight:600}
+@font-face{font-family:VP;src:url(fonts/NotoSansDevanagariSemiCondensed-Bold.ttf);font-weight:700}
+
+/* Vedic Patro design tokens (packages/design-tokens) */
+:root{
+  --teal:#0B565A; --teal-hi:#0E6A6F; --teal-lo:#073F43; --teal-deep:#052C2F;
+  --gold:#E6B94D; --gold-hi:#F6DA8A; --gold-lo:#C79126;
+  --paper:#F8F6F2; --card:#FFFFFF; --border:#D7C9A4; --muted-bg:#F2E7CB;
+  --ink:#1A1410; --ink-muted:#5C4A3A;
+  --saffron:#D97706; --vermilion:#C62828; --green:#2E7D32;
+  --goodbg:#E6F2E6; --badbg:#FBE8E6; --neubg:#FCF0DC;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px}
+body{font-family:VP,sans-serif;color:var(--ink);overflow:hidden;
+  background:
+    radial-gradient(760px 520px at 50% 13%, rgba(246,218,138,.20), transparent 70%),
+    linear-gradient(160deg,var(--teal-hi) 0%,var(--teal) 38%,var(--teal-lo) 75%,var(--teal-deep) 100%);}
+#stars{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none}
+.mandala{position:absolute;left:50%;top:-60px;transform:translateX(-50%);opacity:.12;pointer-events:none}
+.wrap{position:absolute;left:52px;right:52px;top:120px;bottom:110px;display:flex;flex-direction:column;justify-content:space-between}
+
+/* masthead */
+.mast{display:flex;align-items:center;justify-content:center;gap:22px}
+.mast img{width:112px;height:112px;border-radius:26px;box-shadow:0 0 0 3px rgba(246,218,138,.55),0 10px 30px rgba(0,0,0,.35)}
+.mast h1{font-weight:700;font-size:80px;line-height:1.08;color:var(--gold-hi);
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));padding-top:14px;margin-top:-14px}
+.mast .sub{font-size:22px;font-weight:500;color:rgba(248,246,242,.82);margin-top:-6px}
+.samvat{text-align:center;font-size:25px;font-weight:600;color:var(--paper);margin-top:-8px}
+.samvat b{color:var(--gold-hi);font-weight:700}
+
+/* cards */
+.card{background:var(--card);border-radius:24px;position:relative;border:2px solid var(--border);
+  box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.tag{position:absolute;top:-20px;left:22px;background:var(--teal);color:#fff;font-weight:700;
+  font-size:22px;padding:3px 20px 4px;border-radius:999px;box-shadow:0 0 0 3px var(--gold)}
+
+/* hero — mirrors the app header: date tile + year/sambatsar line */
+.hero{display:flex;align-items:center;gap:30px;padding:26px 28px;background:var(--paper)}
+.tile{width:210px;flex:none;border-radius:30px;overflow:hidden;border:4px solid var(--border);background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.05)}
+.tile .m{background:var(--teal);color:#fff;text-align:center;font-weight:700;font-size:40px;line-height:1;padding:16px 0 18px}
+.tile .d{text-align:center;color:var(--teal);font-weight:700;font-size:112px;line-height:1.2;padding:4px 0 6px}
+.heroR{flex:1;min-width:0}
+.yr{font-weight:700;font-size:44px;line-height:1.15;display:flex;align-items:center;gap:12px}
+.yr .chev{width:26px;height:26px;margin-top:6px}
+.ad{font-weight:600;font-size:30px;color:var(--ink-muted);margin-top:2px}
+.wdline{margin-top:12px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.wd{font-weight:700;font-size:40px;color:var(--teal)}
+.tline{font-weight:600;font-size:28px}
+.meta{font-size:21px;color:var(--ink-muted);margin-top:2px}
+.fest{margin-top:10px;display:inline-block;background:var(--saffron);color:#fff;font-weight:700;font-size:23px;padding:3px 18px 4px;border-radius:999px}
+
+/* two-up row */
+.row{display:flex;gap:18px}
+.panch{flex:1.6;padding:32px 22px 10px}
+.sun{flex:1;padding:32px 20px 10px}
+.prow{display:flex;align-items:baseline;border-bottom:1.5px solid var(--muted-bg);padding:9px 0 8px}
+.prow:last-child{border-bottom:0}
+.prow .l{width:112px;font-size:21px;color:var(--ink-muted)}
+.prow .v{flex:1;font-weight:700;font-size:26px}
+.prow .n{font-weight:500;font-size:18px;color:var(--ink-muted)}
+.prow .t{font-size:23px;font-weight:700;color:var(--teal)}
+.srow{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--muted-bg);padding:9px 0 8px}
+.srow:last-child{border-bottom:0}
+.srow .l{font-size:21px;color:var(--ink-muted);display:flex;align-items:center;gap:8px}
+.srow .v{font-size:31px;font-weight:700}
+.ico{width:32px;height:32px;flex:none}
+.ico.dim{opacity:.6}
+
+/* muhurta chips */
+.chips{padding:32px 20px 18px;display:flex;flex-wrap:wrap;gap:10px}
+.chip{border-radius:999px;padding:5px 16px 6px;font-size:21px;font-weight:700;display:flex;gap:8px;align-items:baseline}
+.chip b{font-weight:600}
+.chip.good{background:var(--goodbg);color:var(--green)}
+.chip.bad{background:var(--badbg);color:var(--vermilion)}
+.chip.neu{background:var(--neubg);color:var(--saffron)}
+
+/* choghadiya */
+.chog{padding:32px 22px 12px;display:flex;gap:22px}
+.chog .col{flex:1}
+.chog h4{font-weight:700;font-size:23px;color:var(--teal);border-bottom:2px solid var(--muted-bg);padding-bottom:2px;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.ci{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:22px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.dot.good{background:var(--green)}.dot.bad{background:var(--vermilion)}.dot.neu{background:var(--saffron)}
+.ci .tm{width:70px;color:var(--ink-muted);font-weight:500}
+.ci .nm{font-weight:700}
+.ci .nm.bad{color:var(--vermilion)}
+
+/* planets with the app's graha icons */
+.planets{padding:34px 20px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px}
+.pl{display:flex;align-items:center;gap:8px;font-size:20px;white-space:nowrap}
+.pl img{width:28px;height:28px;flex:none}
+.pl{gap:6px!important}
+.pl .p{color:var(--ink-muted)} .pl .r{font-weight:700;font-size:22px}
+.pl .dg{font-size:16px;color:var(--ink-muted)} .pl .x{font-size:16px;font-weight:700;color:var(--vermilion)}
+.note{position:absolute;right:20px;top:6px;font-size:15px;color:var(--ink-muted)}
+
+/* cta + footer */
+.cta{background:linear-gradient(90deg,var(--gold-lo),var(--gold),var(--gold-hi),var(--gold),var(--gold-lo));border-radius:18px;text-align:center;
+  font-size:24px;font-weight:700;color:var(--teal-deep);padding:9px 16px 10px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.bottom{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:66px;height:66px;border-radius:16px;box-shadow:0 0 0 2px rgba(246,218,138,.6)}
+.brand .bn{font-weight:700;font-size:32px;line-height:1.1;color:var(--gold-hi)}
+.brand .bu{font-size:20px;color:var(--paper)}
+.stores{font-size:19px;color:var(--paper);text-align:right;line-height:1.35}
+.stores b{color:var(--gold-hi)}
+.small{font-size:15px;color:rgba(248,246,242,.6);text-align:center;margin-top:-10px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<svg id="stars" viewBox="0 0 1080 1920"></svg>
+<svg class="mandala" width="820" height="820" viewBox="-100 -100 200 200" fill="none" stroke="#F6DA8A" stroke-width=".55">
+  <circle r="97"/><circle r="90"/><circle r="62"/><circle r="32"/><g id="petals"></g>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div class="mast">
+      <img id="mastLogo" alt="">
+      <div><h1 data-k="title"></h1><div class="sub" data-k="tagline"></div></div>
+    </div>
+  </header>
+  <div class="samvat" id="samvat"></div>
+
+  <section class="card hero">
+    <div class="tile"><div class="m" data-k="bs.month"></div><div class="d" data-k="bs.day"></div></div>
+    <div class="heroR">
+      <div class="yr"><span data-k="yearLine"></span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="#0B565A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></div>
+      <div class="ad" data-k="adDate"></div>
+      <div class="wdline"><span class="wd" data-k="weekday"></span><span class="tline" data-k="tithiLine"></span></div>
+      <div class="meta" data-k="meta"></div>
+      <div class="fest" data-k="festival"></div>
+    </div>
+  </section>
+
+  <div class="row">
+    <section class="card panch"><span class="tag">पञ्चाङ्ग</span><div id="panch"></div></section>
+    <section class="card sun"><span class="tag">सूर्य · चन्द्र</span><div id="sun"></div></section>
+  </div>
+
+  <section class="card chips" id="chips"><span class="tag">शुभ · अशुभ समय</span></section>
+
+  <section class="card chog"><span class="tag">चौघडिया</span>
+    <div class="col"><h4>दिन</h4><div class="grid" id="chDay"></div></div>
+    <div class="col"><h4>रात</h4><div class="grid" id="chNight"></div></div>
+  </section>
+
+  <section class="card planets" id="planets"><span class="tag">ग्रह स्थिति</span><span class="note" data-k="planetNote"></span></section>
+
+  <div class="cta" data-k="cta"></div>
+
+  <div class="bottom">
+    <div class="brand"><img id="footLogo" alt=""><div><div class="bn" data-k="title"></div><div class="bu" data-k="website"></div></div></div>
+    <div class="stores" id="stores"></div>
+  </div>
+  <div class="small" data-k="footnote"></div>
+</div>
+
+<script>
+const NEP = "०१२३४५६७८९";
+const nep = s => String(s ?? "").replace(/[0-9]/g, d => NEP[d]);
+const get = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const ICON = n => `assets/graha/${n}.svg`;
+
+(function deco(){
+  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  let h = ""; for (let i = 0; i < 130; i++) h += `<circle cx="${(r()*1080).toFixed(1)}" cy="${(r()*1920).toFixed(1)}" r="${(r()*1.7+.4).toFixed(2)}" fill="#F6DA8A" opacity="${(r()*.5+.12).toFixed(2)}"/>`;
+  document.getElementById("stars").innerHTML = h;
+  let p = ""; for (let i = 0; i < 24; i++) p += `<ellipse rx="10" ry="30" transform="rotate(${i*15}) translate(0 -62)"/>`;
+  for (let i = 0; i < 16; i++) p += `<path d="M0 -94 L3 -84 L0 -74 L-3 -84Z" transform="rotate(${i*22.5})"/>`;
+  document.getElementById("petals").innerHTML = p;
+})();
+
+/* render(data): the only thing that changes each day */
+function render(D){
+  document.querySelectorAll("[data-k]").forEach(n => {
+    const v = get(D, n.dataset.k);
+    n.innerHTML = nep(v ?? ""); n.classList.toggle("hide", v == null || v === "");
+  });
+  const logo = D.logo || "assets/logo.png";
+  mastLogo.src = logo; footLogo.src = logo;
+  samvat.innerHTML = nep((D.samvat || []).map((s, i) => i === 0 ? `<b>${s}</b>` : s).join(" · "));
+
+  panch.innerHTML = "";
+  (D.panchanga || []).forEach(x => panch.append(el("div", "prow",
+    `<span class="l">${x.label}</span><span class="v">${x.value}${x.next ? ` <span class="n">› ${x.next}</span>` : ""}</span><span class="t">${nep(x.till || "")}</span>`)));
+
+  sun.innerHTML = ""; const sm = D.sunMoon || {};
+  [["सूर्योदय", sm.sunrise, "sun", ""], ["सूर्यास्त", sm.sunset, "sun", "dim"], ["चन्द्रोदय", sm.moonrise, "moon", ""], ["चन्द्रास्त", sm.moonset, "moon", "dim"]]
+    .forEach(([l, v, i, c]) => sun.append(el("div", "srow", `<span class="l"><img class="ico ${c}" src="${ICON(i)}">${l}</span><span class="v">${nep(v)}</span>`)));
+
+  chips.querySelectorAll(".chip").forEach(c => c.remove());
+  (D.muhurta || []).forEach(m => chips.append(el("div", "chip " + (m.type || "neu"), `<b>${m.name}</b> ${nep(m.time)}`)));
+
+  const chog = (g, arr) => { g.innerHTML = "";
+    [0,4,1,5,2,6,3,7].filter(i => arr[i]).forEach(i => { const c = arr[i]; g.append(el("div", "ci",
+      `<span class="dot ${c.type}"></span><span class="tm">${nep(c.start)}</span><span class="nm ${c.type==='bad'?'bad':''}">${c.name}</span>`)); }); };
+  chog(chDay, D.choghadiya?.day || []); chog(chNight, D.choghadiya?.night || []);
+
+  planets.querySelectorAll(".pl").forEach(c => c.remove());
+  planets.classList.toggle("hide", !(D.planets && D.planets.length));
+  (D.planets || []).forEach(p => planets.append(el("div", "pl",
+    `<img src="${ICON(p.id)}"><span class="p">${p.planet||""}</span> <span class="r">${p.rashi}</span> <span class="dg">${nep(p.deg)}</span>${p.flag ? ` <span class="x">${p.flag}</span>` : ""}`)));
+
+  stores.innerHTML = D.stores || "";
+  return document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))));
+}
+
+window.SAMPLE = {
+ "title":"वैदिक पात्रो","tagline":"दैनिक पञ्चाङ्ग · काठमाडौं",
+ "samvat":["विक्रम संवत् 2083 रौद्र","नेपाल संवत् 1147","शक 1948"],
+ "bs":{"year":"2083","month":"पुष","day":"4"},
+ "yearLine":"2083 वि.सं. रौद्र","adDate":"19 डिसेम्बर 2026",
+ "weekday":"शनिबार","tithiLine":"मार्गशीर्ष शुक्ल दशमी",
+ "meta":"ऋतु: हेमन्त · अयन: दक्षिणायन","festival":"",
+ "panchanga":[{"label":"तिथि","value":"दशमी","next":"एकादशी","till":"22:05"},{"label":"नक्षत्र","value":"रेवती","next":"अश्विनी","till":"15:48"},{"label":"योग","value":"वरियान","next":"परिघ","till":"10:12"},{"label":"करण","value":"तैतिल","next":"गर","till":"10:35"},{"label":"चन्द्र राशि","value":"मीन","next":"मेष","till":"15:48"}],
+ "sunMoon":{"sunrise":"06:52","sunset":"17:10","moonrise":"13:22","moonset":"26:41"},
+ "muhurta":[{"name":"ब्रह्म मुहूर्त","time":"05:16–06:04","type":"good"},{"name":"अभिजित","time":"11:40–12:21","type":"good"},{"name":"राहु काल","time":"09:26–10:44","type":"bad"},{"name":"यमघण्ट","time":"13:18–14:36","type":"bad"},{"name":"गुलिक काल","time":"06:52–08:09","type":"bad"},{"name":"दुर्मुहूर्त","time":"06:52–07:33","type":"bad"},{"name":"गोधूलि","time":"17:10–17:37","type":"good"}],
+ "choghadiya":{"day":[{"start":"06:52","name":"काल","type":"bad"},{"start":"08:09","name":"शुभ","type":"good"},{"start":"09:26","name":"रोग","type":"bad"},{"start":"10:44","name":"उद्वेग","type":"bad"},{"start":"12:01","name":"चर","type":"neu"},{"start":"13:18","name":"लाभ","type":"good"},{"start":"14:36","name":"अमृत","type":"good"},{"start":"15:53","name":"काल","type":"bad"}],"night":[{"start":"17:10","name":"लाभ","type":"good"},{"start":"18:53","name":"उद्वेग","type":"bad"},{"start":"20:36","name":"शुभ","type":"good"},{"start":"22:18","name":"अमृत","type":"good"},{"start":"24:01","name":"चर","type":"neu"},{"start":"25:44","name":"रोग","type":"bad"},{"start":"27:27","name":"काल","type":"bad"},{"start":"29:09","name":"लाभ","type":"good"}]},
+ "planetNote":"सूर्योदयमा, लाहिरी अयनांश",
+ "planets":[{"id":"sun","planet":"सूर्य","rashi":"धनु","deg":"3°02'"},{"id":"moon","planet":"चन्द्र","rashi":"मीन","deg":"25°10'"},{"id":"mars","planet":"मंगल","rashi":"सिंह","deg":"13°31'"},{"id":"mercury","planet":"बुध","rashi":"वृश्चिक","deg":"24°40'","flag":"अस्त"},{"id":"jupiter","planet":"गुरु","rashi":"सिंह","deg":"2°45'","flag":"वक्री"},{"id":"venus","planet":"शुक्र","rashi":"तुला","deg":"17°25'"},{"id":"saturn","planet":"शनि","rashi":"मीन","deg":"13°51'"},{"id":"rahu","planet":"राहु","rashi":"मकर","deg":"29°22'","flag":"वक्री"},{"id":"ketu","planet":"केतु","rashi":"कर्कट","deg":"29°22'","flag":"वक्री"}],
+ "cta":"आफ्नो सहरको सूर्योदय, राहु काल र चौघडिया — वैदिक पात्रो एपमा",
+ "website":"vedicpatro.com","stores":"<b>निःशुल्क</b> · विज्ञापन रहित<br>App Store · Google Play",
+ "footnote":"२४ भन्दा माथिको समय भोलि सूर्योदय अघिको हो।","logo":""};
+
+(async () => {
+  const q = new URLSearchParams(location.search).get("data");
+  let D = window.DATA || window.SAMPLE;
+  if (q) { try { D = await (await fetch(q)).json(); } catch(e) {} }
+  await render(D); document.body.dataset.ready = "1";
+})();
+</script>
+</body>
+</html>

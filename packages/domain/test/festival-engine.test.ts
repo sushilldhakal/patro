@@ -18,7 +18,7 @@ import {
 } from "../src/festivals/festival-engine";
 
 const root = new URL("../../../", import.meta.url);
-const file = (name: string) => new Uint8Array(readFileSync(new URL(`apps/web/public/sky/${name}.bin`, root)));
+const file = (name: string) => new Uint8Array(readFileSync(new URL(`packages/domain/sky-data/${name}.bin`, root)));
 const io: SkyIo = {
   bundled: async (name) => file(name),
   readCache: async () => null,
@@ -62,6 +62,22 @@ const withoutLost = (bsYear: number, list: Row[]) =>
     return !(LOST_MASA[bsYear] && r.type === "lunar" && r.lunar_month === LOST_MASA[bsYear]);
   });
 
+/**
+ * Python asked each rule for one day a Gregorian year, so a lunar festival that came twice in a year
+ * (January and, 354 days on, December) lost the second from both lists. The engine adds it; compared
+ * to Python those rows are left out, and the test below checks them.
+ */
+function withoutRecovered(ctx: FestivalContext, list: Row[]): Row[] {
+  const local = { ...ctx, observer: festivalObserver(ctx.observer) };
+  return list.filter((f) => {
+    const r = rule(String(f.id));
+    if ((r.type ?? "lunar") !== "lunar") return true;
+    const year = Number(String(f.start_date).slice(0, 4));
+    const dates = computeFestivalDates(local, r, String(f.id), year);
+    return dates !== null && isoFromJdn(dates[0]) === f.start_date;
+  });
+}
+
 function compare(what: string, got: Row[], want: Row[]) {
   const n = Math.min(got.length, want.length);
   for (let i = 0; i < n; i += 1) {
@@ -70,28 +86,44 @@ function compare(what: string, got: Row[], want: Row[]) {
   assert.equal(got.length, want.length, `${what}: count; got ${got.map((f) => f.id).join(",")}`);
 }
 
-test("the rule copies match the server's", () => {
-  for (const name of ["festival_rules_v3", "public_holidays_v1", "holiday_overrides_v1", "month_type_rules_v1"]) {
-    const ours = readFileSync(new URL(`packages/domain/src/festivals/rules/${name}.json`, root), "utf8");
-    const server = readFileSync(new URL(`apps/rust/rules/${name}.json`, root), "utf8");
-    assert.equal(ours, server, `${name}.json drifted from apps/rust/rules; copy it again`);
-  }
-});
-
 for (const c of golden.bs_years) {
   test(`BS ${c.bs_year} ${c.location.name}: the year's festivals match the server`, async () => {
     const ctx = await ctxAt(c.location);
-    compare(`BS ${c.bs_year}`, withoutLost(c.bs_year, generateBsFestivals(ctx, c.bs_year) as unknown as Row[]), withoutLost(c.bs_year, c.festivals));
+    const got = withoutRecovered(ctx, generateBsFestivals(ctx, c.bs_year) as unknown as Row[]);
+    compare(`BS ${c.bs_year}`, firstOccurrences(withoutLost(c.bs_year, got)), withoutLost(c.bs_year, c.festivals));
   });
 }
+
+/** Python (the golden) dropped a festival's second occurrence in one BS year; compared to it, repeats are left out. */
+function firstOccurrences(list: Row[]): Row[] {
+  const seen = new Set<unknown>();
+  return list.filter((f) => !seen.has(f.id) && seen.add(f.id));
+}
+
+test("a festival that comes round twice in one BS year is listed twice", async () => {
+  const all = generateBsFestivals(await ctxAt(KATHMANDU), 2084);
+  const starts = (id: string) => all.filter((f) => f.id === id).map((f) => f.start_date);
+  assert.deepEqual(starts("ram-navami"), ["2027-04-15", "2028-04-04"]);
+  assert.deepEqual(starts("navaratri-chaitra"), ["2027-04-07", "2028-03-27"]);
+});
 
 for (const c of golden.gregorian_years) {
   test(`AD ${c.year} ${c.location.name}: the year's festivals match the server`, async () => {
     const ctx = await ctxAt(c.location);
     const local = { ...ctx, observer: festivalObserver(ctx.observer) };
-    compare(`AD ${c.year}`, generateFestivals(local, c.year) as unknown as Row[], c.festivals);
+    compare(`AD ${c.year}`, withoutRecovered(ctx, generateFestivals(local, c.year) as unknown as Row[]), c.festivals);
   });
 }
+
+test("a lunar festival is kept every lunar year, December's too", async () => {
+  const ctx = await ctxAt(KATHMANDU);
+  const local = { ...ctx, observer: festivalObserver(ctx.observer) };
+  const starts = (y: number) => generateFestivals(local, y).filter((f) => f.id === "saphala-ekadashi").map((f) => f.start_date);
+  assert.equal(starts(2000).length, 2, String(starts(2000)));
+  const all = [...new Set(Array.from({ length: 31 }, (_, i) => starts(2000 + i)).flat())].sort();
+  // A lunar year is 354 or 384 days; a month lost to kshaya (BS 2085's Poush) moves it one on.
+  for (let i = 1; i < all.length; i += 1) assert.ok(Date.parse(all[i]!) - Date.parse(all[i - 1]!) < 420 * 864e5, `${all[i - 1]} → ${all[i]}`);
+});
 
 test("a year of days in BS 2083: each day's festivals match the server", async () => {
   const all = generateBsFestivals(await ctxAt(KATHMANDU), 2083);

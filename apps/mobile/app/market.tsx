@@ -12,7 +12,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   convertForex,
-  lakhGrouped,
+  money,
   metalCost,
   nepseCrore,
   nepseNumber,
@@ -30,13 +30,12 @@ import { Sheet } from "@vedic-patro/ui";
 import { AppShell } from "@/components/AppShell";
 import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { PageTabs } from "@/components/navigation/PageTabs";
-import { __iconNode as GemNode } from "lucide-react/dist/esm/icons/gem";
-import { __iconNode as RepeatNode } from "lucide-react/dist/esm/icons/repeat";
-import { __iconNode as ArrowLeftRightNode } from "lucide-react/dist/esm/icons/arrow-left-right";
-import { __iconNode as ChevronDownNode } from "lucide-react/dist/esm/icons/chevron-down";
-import { __iconNode as ClockNode } from "lucide-react/dist/esm/icons/clock";
-import { __iconNode as TrendingUpNode } from "lucide-react/dist/esm/icons/trending-up";
-import { __iconNode as SearchNode } from "lucide-react/dist/esm/icons/search";
+import { __iconNode as GemNode } from "lucide-react/dist/esm/icons/gem.mjs";
+import { __iconNode as RepeatNode } from "lucide-react/dist/esm/icons/repeat.mjs";
+import { __iconNode as ArrowLeftRightNode } from "lucide-react/dist/esm/icons/arrow-left-right.mjs";
+import { __iconNode as ChevronDownNode } from "lucide-react/dist/esm/icons/chevron-down.mjs";
+import { __iconNode as ClockNode } from "lucide-react/dist/esm/icons/clock.mjs";
+import { __iconNode as TrendingUpNode } from "lucide-react/dist/esm/icons/trending-up.mjs";
 import {
   LucideNative,
   type LucideIconNode,
@@ -63,7 +62,6 @@ type Tab = "metals" | "forex" | "shares";
  */
 export default function MarketScreen() {
   const { t } = useLocale();
-  const colors = useThemeColors();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(
     params.tab === "forex" || params.tab === "shares" ? params.tab : "metals",
@@ -235,10 +233,7 @@ function ResultBox({
 /** 148.66 → "१४८.६६", 160000 → "१,६०,०००.००": lakh grouping, two decimals. */
 function useMoney() {
   const { digits } = useLocale();
-  return (v: number) => {
-    const [whole, frac] = Math.abs(v).toFixed(2).split(".");
-    return digits(`${v < 0 ? "-" : ""}${lakhGrouped(Number(whole))}.${frac}`);
-  };
+  return (v: number) => digits(money(v));
 }
 
 function MetalsTab() {
@@ -356,7 +351,6 @@ function MetalsTab() {
 function ForexTab() {
   const { t, digits } = useLocale();
   const router = useRouter();
-  const colors = useThemeColors();
   const forex = useForexRates();
   const money = useMoney();
   const [amount, setAmount] = useState("1");
@@ -584,7 +578,6 @@ const SHARES_FIRST = 30;
 function SharesTab() {
   const { t, digits } = useLocale();
   const router = useRouter();
-  const colors = useThemeColors();
   const live = useNepseLive();
   const day = useMarketDate();
   const watch = useWatchlist("share");
@@ -701,3 +694,5 @@ function SharesTab() {
     </>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

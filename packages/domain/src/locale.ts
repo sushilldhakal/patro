@@ -72,6 +72,9 @@ export function formatLocaleDigits(value: string | number, lang?: string): strin
   return toDevanagariDigits(value);
 }
 
+/** `digitsIn("ne", 12)` → "१२": digits for a language given first (the learn figures' shape). */
+export const digitsIn = (lang: string, value: string | number): string => formatLocaleDigits(value, lang);
+
 // ─── Language selection (both apps) ───────────────────────────────────────────
 
 /** The UI languages, Nepali first: it is the default and the fallback for missing copy. */

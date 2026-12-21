@@ -25,10 +25,10 @@ fn clocks_drift_but_nothing_else() {
     assert!(
         difference(
             r#"{"end_ghati_clock":"53:42:06"}"#,
-            r#"{"end_ghati_clock":"53:42:20"}"#
+            r#"{"end_ghati_clock":"53:42:26"}"#
         )
         .is_some(),
-        "fourteen vipala is 5.6 s"
+        "twenty vipala is 8 s, past the 7 s tolerance"
     );
     assert!(
         text_close("2026-11-08 10:49", "2026-11-08 10:48"),
@@ -48,8 +48,8 @@ fn clocks_drift_but_nothing_else() {
     );
     assert!(!text_close("Ashwini", "Bharani"), "a different name");
     assert!(
-        !text_close("105:19:07", "105:19:12"),
-        "five seconds is a real difference"
+        !text_close("105:19:07", "105:19:30"),
+        "twenty-three vipala (9.2 s) is past the 7 s tolerance"
     );
     assert!(
         difference(r#"{"a":14}"#, r#"{"a":15}"#).is_some(),

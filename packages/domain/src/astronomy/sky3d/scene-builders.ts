@@ -75,7 +75,7 @@ export type ScreenLabel = {
     | "nebula"
     | "grahadeg";
   /**
-   * 1–12 for rashi, 1–27 for nakshatra, 1–4 for a पाद; for a pole star, 1 marks
+   * 1–12 for rashi, 1–27 for nakshatra, 1–4 for a पद; for a pole star, 1 marks
    * the one the pole is nearest at the moment on screen.
    */
   index?: number;
@@ -229,7 +229,7 @@ export function dressGrid(object: THREE.LineSegments) {
 export function bakeHorizonGrid(pairs: HorizonPoint[]) {
   const object = dressGrid(makeDynamicSegments(pairs.length, GRID, GRID_OPACITY));
   for (let i = 0; i < pairs.length; i += 1) {
-    setPoint(object, i, altAzToVec3(pairs[i].alt, pairs[i].az, GRID_R));
+    setPoint(object, i, altAzToVec3(pairs[i]!.alt, pairs[i]!.az, GRID_R));
   }
   flushLine(object);
   return object;
@@ -545,7 +545,7 @@ export function sizeStarsByMagnitude(
 ) {
   const attr = points.geometry.getAttribute("aSize") as THREE.BufferAttribute;
   for (let i = 0; i < mags.length; i += 1) {
-    attr.setX(i, starPixelSize(mags[i], opts));
+    attr.setX(i, starPixelSize(mags[i]!, opts));
   }
   attr.needsUpdate = true;
 }
@@ -729,12 +729,15 @@ float milkyWayAirmass(float cosZ) {
    uses a fixed stand-in instead. */
 {
   float mag = milkyWayAirmass(vSinAlt) * 0.2;
-  diffuseColor.rgb *= pow(0.3, mag) * ${HIPS_BORTLE_FACTOR};
+  /* Gone within 2° under the horizon, as Stellarium's ground hides it. The
+     ground photo is half see-through, so a band left on underground showed
+     through it as a grey strip lying along the skyline (Melbourne, night). */
+  diffuseColor.rgb *= pow(0.3, mag) * ${HIPS_BORTLE_FACTOR} * smoothstep(-0.035, 0.0, vSinAlt);
 }`,
       );
   };
   const prevKey = material.customProgramCacheKey;
-  material.customProgramCacheKey = () => `${prevKey.call(material)}|milkyway-extinction-v1`;
+  material.customProgramCacheKey = () => `${prevKey.call(material)}|milkyway-extinction-v2`;
   material.needsUpdate = true;
 }
 
@@ -925,8 +928,8 @@ export function disposeEclipseShadow(shadow: EclipseShadow) {
 export function labelsMoved(prev: ScreenLabel[], next: ScreenLabel[]): boolean {
   if (prev.length !== next.length) return true;
   for (let i = 0; i < next.length; i += 1) {
-    const a = prev[i];
-    const b = next[i];
+    const a = prev[i]!;
+    const b = next[i]!;
     /* `dim` counts as movement: which राशि and नक्षत्र are lit changes on
        selection, and on a paused sky nothing else about the label does — so
        leaving it out froze the bright pair on whoever was picked first. */

@@ -71,6 +71,7 @@ import {
 } from "@vedic-patro/domain/learn/playground-config";
 import { useChapterTrack } from "@/hooks/use-chapter-track";
 import {
+  chaptersHaveCaptions,
   cameraFromChapter,
   firstActiveAt,
   togglesFromChapter,
@@ -80,7 +81,8 @@ import {
 import { trackFor } from "@vedic-patro/domain/learn/chapter-tracks";
 import { DayChapterBar, DayChapterWelcome } from "./DayChapterPlayer";
 import { ChapterOverlay } from "./ChapterOverlay";
-import { ChapterStill, ChapterTip } from "@vedic-patro/ui/kit/learn";
+import { ChapterCaption, ChapterStill, ChapterTip, ChapterTyped, MoonPhaseHud } from "@vedic-patro/ui/kit/learn";
+import { useLiveMoonPhase } from "@vedic-patro/features/learn";
 import { EotGraph } from "@vedic-patro/ui/kit/learn";
 import { labelPinCss } from "./scene-label-pin";
 import Scene, {
@@ -150,6 +152,7 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
   const num = (v: number | string) => (ne ? toNepaliDigits(String(v)) : String(v));
 
   const track = useMemo(() => trackFor(config.guided), [config.guided]);
+  const hasCaptions = useMemo(() => (track ? chaptersHaveCaptions(track.chapters) : false), [track]);
   const tour = useChapterTrack(track);
   const freePlay = Boolean(tour?.chapter.free);
   const lesson = Boolean(tour) && !freePlay;
@@ -836,7 +839,7 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
       <div className="flex flex-wrap gap-1.5">
         {items.map(([k, label, needs]) =>
           chip(
-            toggles[k],
+            toggles[k] ?? false,
             label,
             () => setToggle(k),
             k,
@@ -847,7 +850,6 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
       </div>
     </div>
   );
-
 
   const navButton = (dir: "prev" | "next") => {
     const topic = dir === "prev" ? prev : next;
@@ -1023,6 +1025,7 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
               cameraGrabbed={cameraGrabbed}
               params={params}
               toggles={toggles}
+              starGroup={tourState?.starGroup}
               cameraTarget={cameraTarget}
               cameraFollow={cameraFollow}
               rashiNames={rashiNames}
@@ -1047,6 +1050,8 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
         </div>
 
         {tour ? <DayChapterWelcome player={tour} /> : null}
+
+        {tourState?.moonHud ? <LiveMoonPhaseHud clock={clock} daysPerYear={solarDaysPerYear + 1} /> : null}
 
         {showHud ? (
           <div className="pointer-events-none absolute left-2 top-2 rounded-lg border border-white/15 bg-black/45 px-2.5 py-1.5 backdrop-blur sm:left-3 sm:top-3">
@@ -1397,6 +1402,7 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
         ) : null}
 
         {tourState?.tip ? <ChapterTip key={tourState.tip} tipKey={tourState.tip} /> : null}
+        {tourState?.typed ? <ChapterTyped key={tourState.typed} typedKey={tourState.typed} /> : null}
 
         {/* Opposite corner from the graph, so a chapter can raise both. */}
         {overlay ? (
@@ -1433,6 +1439,7 @@ export function DayPlaygroundStudy({ slug, config }: DayPlaygroundStudyProps) {
           </div>
         )}
 
+        {tour && hasCaptions ? <ChapterCaption captionKey={tourState?.caption ?? ""} /> : null}
         {tour ? <DayChapterBar player={tour} /> : null}
 
         {showTransport && (
@@ -1703,8 +1710,6 @@ const Label = memo(function Label({
   );
 });
 
-export default DayPlaygroundStudy;
-
 /* A plain block, not a flex column. `edScrub` carries `flex-1`, and a flex
    item in a column gets `min-height: auto` — the automatic minimum size,
    which pins a range input to its intrinsic 17px thumb and overrides the
@@ -1748,4 +1753,9 @@ function EdSlider({
       />
     </label>
   );
+}
+
+/** The Moon panel, kept in step with the clock rather than the scene's sample. */
+function LiveMoonPhaseHud({ clock, daysPerYear }: { clock: { current: SimClock }; daysPerYear: number }) {
+  return <MoonPhaseHud phase={useLiveMoonPhase(clock, daysPerYear)} />;
 }

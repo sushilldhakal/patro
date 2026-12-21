@@ -2,7 +2,7 @@
 import { useMemo, type ReactNode } from "react";
 import type { PanchangaDay } from "@/lib/api";
 import { D1Chart } from "@/components/kundali/D1Chart";
-import { GrahaStatusLegend } from "@/components/graha/GrahaStatusBadges";
+import { GrahaStatusLegend } from "@vedic-patro/ui/kit/panchanga";
 import { buildPanchangaD1Houses } from "@vedic-patro/read-models/panchanga/panchanga-sunrise-d1";
 import { buildDayTimelineData, dualTimeAtGhati } from "@vedic-patro/read-models/panchanga/day-timeline-data";
 import { getPlanetRows, getPlanetsAnchorLabel } from "@vedic-patro/read-models/panchanga/panchanga-format";
@@ -18,7 +18,7 @@ const SUCCESS = "#2f7d4f";
  * mobile-app link: it keeps its width (so nothing shifts when the link is added)
  * and stays blank until `?app=<text>` is passed.
  */
-export function OgFooter({ appLink }: { appLink: string }) {
+function OgFooter({ appLink }: { appLink: string }) {
   return (
     <div
       className="flex items-center justify-between"

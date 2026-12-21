@@ -7,7 +7,7 @@
 use std::{collections::HashMap, time::Instant};
 
 use accounts::{
-    Accounts,
+    AccountError, Accounts,
     events::{FeedToken, Invite},
     pydt::{self, PyDateTime},
 };
@@ -136,6 +136,18 @@ fn times(b: &Map<String, Value>) -> Result<(PyDateTime, Option<PyDateTime>), Res
     Ok((starts, ends))
 }
 
+/// Saves carrying invitees mail each of them: at most 20 such saves an hour per account (up to 400 emails).
+fn invite_budget(user_id: &str, b: &Map<String, Value>) -> Result<(), Response> {
+    let mails = b
+        .get("invitees")
+        .and_then(Value::as_array)
+        .is_some_and(|list| !list.is_empty());
+    if mails && !crate::limit::allow(&format!("invites:{user_id}"), 20, crate::limit::HOUR) {
+        return Err(error(&AccountError::TooManyRequests));
+    }
+    Ok(())
+}
+
 fn send(acc: &Accounts, invites: Vec<Invite>) {
     let invites: Vec<Invite> = invites
         .into_iter()
@@ -222,6 +234,7 @@ pub async fn create_event(
         let acc = layer(&state)?;
         let user = current_user(acc, &headers).await?;
         let (b, _) = validated(&headers, &bytes, EVENT_IN)?;
+        invite_budget(&user.id, &b)?;
         let (starts, ends) = times(&b)?;
         let (event, invites) = acc
             .create_event(&user.id, &b, starts, ends)
@@ -252,6 +265,7 @@ pub async fn update_event(
         let acc = layer(&state)?;
         let user = current_user(acc, &headers).await?;
         let (b, _) = validated(&headers, &bytes, EVENT_IN)?;
+        invite_budget(&user.id, &b)?;
         let (starts, ends) = times(&b)?;
         let (event, invites) = acc
             .update_event(&user.id, &id, &b, starts, ends)

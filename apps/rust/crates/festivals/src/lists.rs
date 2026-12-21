@@ -1,12 +1,13 @@
 //! Year and day festival lists (`holiday_generator.py`, `occurrence.py`).
 
 use astronomy::engine::Observer;
+use common::pyjson::truthy_opt as truthy;
 use panchanga::daily::Location;
 use serde_json::{Map, Value, json};
 use timescale::CivilDay;
 
 use crate::{
-    compute::compute_festival_dates,
+    compute::{compute_festival_dates, second_lunar_occurrence},
     rules::{is_public_holiday, overrides, rule, rules},
 };
 
@@ -134,16 +135,6 @@ fn is_named_purnima(id: &str) -> bool {
     name_en.contains("purnima") || name_ne.contains("पूर्णिमा") || name_ne.contains("पुन्ही")
 }
 
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(Value::Number(n)) => n.as_f64() != Some(0.0),
-        Some(_) => true,
-    }
-}
-
 /// `filter_redundant_day_festivals`: drop alias and generic vrata rows covered by a named festival.
 #[must_use]
 pub fn filter_day(active: Vec<Value>) -> Vec<Value> {
@@ -260,12 +251,24 @@ fn filter_year(festivals: Vec<Value>) -> Vec<Value> {
     let kept: std::collections::HashSet<String> = by_day
         .into_values()
         .flat_map(filter_day)
-        .map(|f| id_of(&f).to_owned())
+        .map(|f| occurrence_key(&f))
         .collect();
     festivals
         .into_iter()
-        .filter(|f| kept.contains(id_of(f)))
+        .filter(|f| kept.contains(&occurrence_key(f)))
         .collect()
+}
+
+/// One occurrence of a festival. A lunar festival can come round twice in one BS year (Ram
+/// Navami in early Baisakh and again late in Chaitra, 354 days on), so a BS year's list is
+/// keyed by id and date. The space sorts before every id character, so ties keep the order
+/// keying by id alone gave.
+fn occurrence_key(f: &Value) -> String {
+    format!(
+        "{} {}",
+        id_of(f),
+        f["start_date"].as_str().unwrap_or_default()
+    )
 }
 
 fn sorted_by_start(map: Map<String, Value>) -> Vec<Value> {
@@ -312,7 +315,14 @@ pub fn generate_festivals(gregorian_year: i32, location: &Location) -> Vec<Value
         if start.year != gregorian_year && end.year != gregorian_year {
             continue;
         }
-        merged.insert(id.clone(), entry(id, r, start, end));
+        let f = entry(id, r, start, end);
+        merged.insert(occurrence_key(&f), f);
+        // A lunar festival can come round twice in one year (a January Ekadashi and the December one
+        // 354 days on): the year's answer is the first, so the second is added here.
+        if let Some((start, end)) = second_lunar_occurrence(r, gregorian_year, &obs, start) {
+            let f = entry(id, r, start, end);
+            merged.insert(occurrence_key(&f), f);
+        }
     }
     for bs_year in [gregorian_year + 56, gregorian_year + 57] {
         for (id, o) in overrides(bs_year) {
@@ -326,7 +336,7 @@ pub fn generate_festivals(gregorian_year: i32, location: &Location) -> Vec<Value
             };
             if s.year == gregorian_year || e.year == gregorian_year {
                 if let Some(f) = override_entry(id, o) {
-                    merged.insert(id.clone(), f);
+                    replace_nearest(&mut merged, id, f);
                 }
             }
         }
@@ -361,29 +371,54 @@ pub fn generate_bs_festivals(bs_year: i32, location: &Location) -> Vec<Value> {
             else {
                 continue;
             };
+            // Both Gregorian years give a festival that spans New Year: keep the first.
             if s <= year_end && e >= year_start {
-                let replace = merged
-                    .get(id_of(&f))
-                    .and_then(|x: &Value| parse_day(&x["start_date"]))
-                    .is_none_or(|old| s < old);
-                if replace {
-                    merged.insert(id_of(&f).to_owned(), f);
-                }
+                merged.entry(occurrence_key(&f)).or_insert(f);
             }
         }
     }
     let mut merged: Map<String, Value> = sorted_by_start(merged)
         .into_iter()
-        .map(|f| (id_of(&f).to_owned(), f))
+        .map(|f| (occurrence_key(&f), f))
         .collect();
     for (id, o) in overrides(bs_year) {
         let Some(o) = o.as_object() else { continue };
         if truthy(o.get("omit")) || !override_applies(o) {
             continue;
         }
-        if let Some(f) = override_entry(id, o) {
-            merged.insert(id.clone(), f);
-        }
+        let Some(f) = override_entry(id, o) else {
+            continue;
+        };
+        replace_nearest(&mut merged, id, f);
     }
     filter_year(sorted_by_start(merged))
+}
+
+/// A published date replaces the computed occurrence of `id` nearest to it, in its place.
+fn replace_nearest(merged: &mut Map<String, Value>, id: &str, f: Value) {
+    let jd = |v: &Value| parse_day(&v["start_date"]).map_or(0.0, CivilDay::to_jd_ut);
+    let at = jd(&f);
+    let target = merged
+        .iter()
+        .filter(|(_, g)| id_of(g) == id)
+        .min_by(|(_, a), (_, b)| (jd(a) - at).abs().total_cmp(&(jd(b) - at).abs()))
+        .map(|(key, _)| key.clone());
+    let key = occurrence_key(&f);
+    match target {
+        None => {
+            merged.insert(key, f);
+        }
+        Some(target) => {
+            *merged = std::mem::take(merged)
+                .into_iter()
+                .map(|(k, g)| {
+                    if k == target {
+                        (key.clone(), f.clone())
+                    } else {
+                        (k, g)
+                    }
+                })
+                .collect();
+        }
+    }
 }

@@ -33,11 +33,20 @@ camera (only in the sky view as backdrop; never recorded/uploaded), motion/compa
 on-device only), Face ID (optional app unlock).
 
 ## 4. External services
-- Our own backend: FastAPI + Postgres on a self-hosted server (api.vedicpatro.com / vedicpatro.com),
-  behind Cloudflare. Computes panchanga/kundali with the Swiss Ephemeris (astronomical library).
+- Our own backend: a Rust server + Postgres on a self-hosted server (vedicpatro.com), behind
+  Cloudflare; static data files on Cloudflare R2. Panchanga, festivals and kundali are computed
+  on the device from our own ephemeris data; the server stores accounts and serves data files.
 - Authentication: Sign in with Apple, Google Sign-In, Facebook Login, email/password.
-- Transactional email for verification and password reset: Maileroo (SMTP).
-- No ads, no analytics or tracking SDKs, no payment processor, no AI services.
+- Transactional email for verification, password reset and family-tree invites: Maileroo (SMTP).
+- Crash and performance reporting: Sentry and Expo (EAS) Observe — error stacks and timings,
+  no advertising data.
+- Meta (Facebook) SDK for App Events only: install and app-open events for measuring our own
+  ad campaigns. No IDFA is requested (no App Tracking Transparency prompt); iOS measurement goes
+  through SKAdNetwork.
+- Our own anonymous install count: a random install id, device model, OS/app version, time zone
+  and the names of screens opened, sent to our server; it names no person.
+- No ads shown in the app, no payment processor, no AI services.
+- Before sending, check the App Privacy answers in App Store Connect match this list.
 
 ## 5. Regional differences
 Identical in all regions. Nepali public-holiday data is Nepal-specific by nature, but all
@@ -50,6 +59,9 @@ Astrology content is informational/cultural, not medical, legal or financial adv
 
 ## Account deletion and UGC
 Account deletion: Account tab -> "Delete account" (app/account/index.tsx), calls DELETE /auth/me
-and permanently removes the account and all kundali profiles.
-User-generated content: none shared. Kundali profiles are private to the user; there is no
-public posting, comments, or messaging, so reporting/blocking does not apply.
+and permanently removes the account, its kundali profiles, events and saved lists.
+User-generated content: kundali profiles are private. The family tree (Banshabali) is shared:
+members a tree's owner invites can add people, photos and sources, and an owner may make a tree
+public (living people are hidden in public views). Every tree has "Report" (reviewed by us in an
+admin panel) and owners can block a member; reports and blocks are on the tree's menu. There is
+no public chat or comment feed.

@@ -13,7 +13,8 @@ import { earthGlobeRim, hoEarthGlow } from "@vedic-patro/design-tokens/classes/d
 import { useSvgClass } from "@/components/learn/study/study-ink";
 
 /** Mean obliquity of the ecliptic (Earth's axial tilt). */
-export const EARTH_AXIAL_TILT = 23.5;
+export { EARTH_AXIAL_TILT } from "@vedic-patro/drawing/learn/figures/heliocentric-orbit";
+import { EARTH_AXIAL_TILT } from "@vedic-patro/drawing/learn/figures/heliocentric-orbit";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const EARTH = require("@/assets/sky3d/earth.jpg");

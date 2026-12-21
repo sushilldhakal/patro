@@ -63,8 +63,7 @@ const fileStorage: PersistStorage = {
       // thread got round to it (over a second for a 2 MB cache), and every query waits on this.
       let text: string;
       try {
-        // shortcut: typed by hand; the package's File type loses its native members under this tsconfig.
-        const file = new File(uri) as unknown as { exists: boolean; textSync(): string };
+        const file = new File(uri);
         if (!file.exists) return await takeLegacyValue(key);
         text = file.textSync();
       } catch {
@@ -98,6 +97,9 @@ const fileStorage: PersistStorage = {
     await FileSystem.deleteAsync(cacheUri(key), { idempotent: true }).catch(() => undefined);
   },
 };
+
+/** The persisted query cache's key (app/_layout.tsx persister). */
+export const QUERY_CACHE_KEY = "vedic-patro-query-cache";
 
 export const queryCacheStorage: PersistStorage = Platform.OS === "web" ? AsyncStorage : fileStorage;
 

@@ -5,6 +5,9 @@
  */
 import type { CivilTimeline, PanchangaDay } from "@vedic-patro/api-client";
 import { getClockStyle } from "@vedic-patro/domain/calendar/clock-style";
+import { monthLabel } from "@vedic-patro/domain/calendar/patro-month-labels";
+import { WEEKDAYS_SHORT_NE } from "@vedic-patro/domain/calendar/bs-calendar";
+import { formatLocaleDigits } from "@vedic-patro/domain/locale";
 import { choghadiyaName } from "@vedic-patro/domain/panchanga/choghadiya-display";
 import { dualTimeAtGhati, type DayTimelineData } from "@vedic-patro/domain/panchanga/day-timeline-data";
 import { buildCivilTimelineData, buildDayTimelineData } from "./day-timeline-data";
@@ -53,6 +56,12 @@ export type Band = {
   /** What a tap shows: the full name, and when the band starts and ends (a missing one began before / runs past the strip). */
   title?: string;
   range?: { start?: StripMoment; end?: StripMoment };
+  /** The row it sits in ("Tithi", "hora", "ashubha" …) and that row's name, for the tap sheet. */
+  row?: { key: string; label: string };
+  /** A shubha / ashubha window's API key ("rahu_kalam", "abhijit" …). */
+  windowKey?: string;
+  /** A hora's lord in full ("मङ्गल"), where the band shows only "मं". */
+  lord?: string;
   tone: Tone;
   alt?: boolean;
   lane?: number;
@@ -125,12 +134,12 @@ export function buildStripRows(
       if (r.kind === "graha") continue;
       if (r.kind === "ashubha") {
         const out = row("ashubha", pick(r.label, r.en), LANE_H);
-        d.ashubhaAll.forEach((a, i) => out.bands.push({ key: `${di}-a${i}`, x: at(a.startG), w: at(a.endG) - at(a.startG), name: pick(a.detailNe, a.detailEn), tone: "bad" }));
+        d.ashubhaAll.forEach((a, i) => out.bands.push({ key: `${di}-a${i}`, x: at(a.startG), w: at(a.endG) - at(a.startG), name: pick(a.detailNe, a.detailEn), tone: "bad", windowKey: a.key }));
         continue;
       }
       if (r.kind === "shubha") {
         const out = row("shubha", pick(r.label, r.en), LANE_H);
-        d.shubha.forEach((s, i) => out.bands.push({ key: `${di}-s${i}`, x: at(s.startG), w: at(s.endG) - at(s.startG), name: pick(s.name, s.nameEn), tone: "good" }));
+        d.shubha.forEach((s, i) => out.bands.push({ key: `${di}-s${i}`, x: at(s.startG), w: at(s.endG) - at(s.startG), name: pick(s.name, s.nameEn), tone: "good", windowKey: s.key }));
         continue;
       }
       if (r.kind === "choghadiya") {
@@ -145,7 +154,7 @@ export function buildStripRows(
           // One form for the whole row: full names where some fit and some did not read as a jumble.
           const tiny = HORA_TINY[h.nameEn];
           const name = tiny ? pick(tiny[0], tiny[1]) : horaShortName(pick(h.name, h.nameEn));
-          out.bands.push({ key: `${di}-h${i}`, x: at(h.startG), w, name, tone: h.bad ? "bad" : "good" });
+          out.bands.push({ key: `${di}-h${i}`, x: at(h.startG), w, name, lord: pick(h.name, h.nameEn), tone: h.bad ? "bad" : "good" });
         });
         continue;
       }
@@ -196,6 +205,7 @@ export function buildStripRows(
       b.changeover = timed && i > 0;
     });
   }
+  for (const r of rows.values()) for (const b of r.bands) b.row = { key: r.key, label: r.label };
   // The nakshatra row's name follows the nakshatra: each one's name is held over the stretch it covers.
   const nak = rows.get("Nakshatra");
   if (nak) {
@@ -296,9 +306,75 @@ export function stripHourLabel(hour: number, digits: (v: string | number) => str
 }
 
 
-/** "Fri, Dec 4 · 1:33 pm" for each edge of a tapped band (the date from the strip day it falls on). */
-export function bandWhen(b: Band, dates: string[], lang: string): { start?: string; end?: string } {
-  const fmt = new Intl.DateTimeFormat(lang === "en" ? "en" : "ne-NP", { weekday: "short", month: "short", day: "numeric" });
-  const at = (m?: StripMoment) => (m ? `${dates[m.day] ? fmt.format(new Date(`${dates[m.day]}T12:00:00`)) : ""} · ${m.clock}` : undefined);
-  return { start: at(b.range?.start), end: at(b.range?.end) };
+/** Rows explained by the panchanga element descriptions (`element_descriptions.<key>.what` / `.meaning`). */
+const ELEMENT_KEYS: Record<string, string> = {
+  Tithi: "tithi", Karana: "karana", Nakshatra: "nakshatra", Yoga: "yoga", Lagna: "lagna", cho: "choghadiya", hora: "hora",
+};
+/** Windows with their own line (`panchanga.day_cycle.about.<key>`); the rest take their row's. */
+const WINDOW_KEYS = new Set([
+  "rahu_kalam", "yamaganda", "gulika", "dur_muhurtam", "varjyam", "amrit_kalam", "bhadra",
+  "vidaal_yoga", "aadal_yoga", "ganda_moola", "abhijit", "sarvartha_siddhi",
+]);
+
+/** One edge of a tapped band: its date ("मंसिर २७, बिहि" in Nepali, a BS date) and clock. */
+export type BandEdge = { date: string; clock: string };
+
+/** Everything the tap sheet shows for a band. */
+export type BandDetail = {
+  /** The row's name ("होरा"), the sheet's title. */
+  kind: string;
+  name: string;
+  /** A hora's lord in full: the sheet names it "the hora of …". */
+  lord?: string;
+  tone?: "good" | "bad";
+  start?: BandEdge;
+  end?: BandEdge;
+  /** Its length, when both edges are on the strip. */
+  minutes?: number;
+  /** i18n keys of the lines that explain it. */
+  about: string[];
+};
+
+export function bandDetail(b: Band, days: StripDay[], lang: string): BandDetail {
+  const en = lang === "en";
+  const full = new Intl.DateTimeFormat(en ? "en" : "ne-NP", { weekday: "short", month: "short", day: "numeric" });
+  const dateLabel = (d: StripDay) => {
+    const noon = new Date(`${d.dateAd}T12:00:00`);
+    const bs = d.p?.bs_date;
+    return !en && bs ? `${monthLabel("bs", bs.month, "ne")} ${formatLocaleDigits(bs.day)}, ${WEEKDAYS_SHORT_NE[noon.getDay()]}` : full.format(noon);
+  };
+  const edge = (m?: StripMoment): BandEdge | undefined => (m ? { date: days[m.day] ? dateLabel(days[m.day]!) : "", clock: m.clock } : undefined);
+  const start = edge(b.range?.start);
+  const end = edge(b.range?.end);
+  const rowKey = b.row?.key ?? "";
+  const element = ELEMENT_KEYS[rowKey];
+  const about = b.windowKey && WINDOW_KEYS.has(b.windowKey)
+    ? [`panchanga.day_cycle.about.${b.windowKey}`]
+    : element
+      ? [`element_descriptions.${element}.what`, `element_descriptions.${element}.meaning`]
+      : rowKey === "ashubha" || rowKey === "shubha"
+        ? [`panchanga.day_cycle.about.${rowKey}`]
+        : [];
+  return {
+    kind: b.row?.label ?? "",
+    name: b.title ?? b.name,
+    lord: b.lord,
+    tone: b.tone === "good" || b.tone === "bad" ? b.tone : undefined,
+    start,
+    end,
+    minutes: start && end ? Math.round((b.w / GHATI_W) * 24) : undefined,
+    about,
+  };
+}
+
+/** "१ घण्टा ४ मिनेट" / "48 min": a band's length in the reader's words. */
+export function bandLength(
+  minutes: number,
+  t: (key: string, vars: Record<string, string>) => string,
+  digits: (v: string | number) => string,
+): string {
+  const h = Math.floor(minutes / 60);
+  return h > 0
+    ? t("panchanga.day_cycle.hours_minutes", { h: digits(h), m: digits(minutes % 60) })
+    : t("panchanga.day_cycle.minutes", { m: digits(minutes) });
 }

@@ -54,7 +54,7 @@ function clipToCell(text: string | null | undefined, col: number, share = 1): st
   const chars = Array.from(text);
   let used = 0;
   for (let i = 0; i < chars.length; i += 1) {
-    const ch = chars[i];
+    const ch = chars[i]!;
     used += ZERO_WIDTH.test(ch) ? 0 : HALF_WIDTH.test(ch) ? 0.45 : ch === " " ? 0.4 : 1;
     if (used > room) {
       let cut = i;
@@ -90,7 +90,7 @@ export function BsCalendarGrid({
   const { colorScheme } = useColorScheme();
   const roles = mobileRoles(colorScheme === "dark" ? "dark" : "light");
   const { width } = useWindowDimensions();
-  const grid = useBsCalendarGrid({ days, publicHolidayDates, selectedAdDate, todayAd, primaryDate: primaryDateProp, saitSource, events });
+  const grid = useBsCalendarGrid({ days, publicHolidayDates, selectedAdDate, todayAd: todayAd!, primaryDate: primaryDateProp, saitSource, events });
   const { onLayout, col } = useGridWidth();
   const isCompact = width < 768;
   const isTablet = !isCompact;
@@ -108,7 +108,7 @@ export function BsCalendarGrid({
     days: travel.to ?? days,
     publicHolidayDates,
     selectedAdDate,
-    todayAd,
+    todayAd: todayAd!,
     primaryDate: primaryDateProp,
     events,
   });
@@ -116,7 +116,7 @@ export function BsCalendarGrid({
     days: travel.from ?? days,
     publicHolidayDates,
     selectedAdDate,
-    todayAd,
+    todayAd: todayAd!,
     primaryDate: primaryDateProp,
     events,
   });
@@ -186,7 +186,7 @@ export function BsCalendarGrid({
                   {isSelected ? (
                     <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, borderWidth: 2, borderColor: roles.primary }} />
                   ) : null}
-                  {pulse && isToday && !isOutside ? <TodayCellPulse todayAd={todayAd} store={todayPulse} ringClassName="border-2 border-secondary" /> : null}
+                  {pulse && isToday && !isOutside ? <TodayCellPulse todayAd={todayAd!} store={todayPulse} ringClassName="border-2 border-secondary" /> : null}
 
                   {cell.tithiIndex != null && moon ? (
                     <View pointerEvents="none" style={{ position: "absolute", top: moonInset, right: moonInset, zIndex: 2, minWidth: moonSize, minHeight: moonSize }}>

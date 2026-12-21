@@ -37,7 +37,7 @@ export function DocumentJumpForm({
   return (
     <form onSubmit={handleSubmit} className={documentsClasses.jumpForm}>
       {form.hasDocuments ? (
-        <label className={cn(documentsClasses.jumpField, documentsClasses.jumpSectionField)}>
+        <label className={cn(documentsClasses.jumpField, documentsClasses.jumpSectionField, documentsClasses.jumpSectionFieldWebPhone)}>
           <Text as="span" className={documentsClasses.jumpLabel}>
             {copy.documentLabel}
           </Text>
@@ -45,7 +45,7 @@ export function DocumentJumpForm({
             value={form.currentSlug}
             onChange={(e) => form.selectDocument(e.target.value)}
             aria-label={copy.documentLabel}
-            className={cn(documentsClasses.jumpSectionSelect, inputWeb)}
+            className={cn(documentsClasses.jumpSectionSelect, documentsClasses.jumpSectionSelectWebPhone, inputWeb)}
           >
             {form.documents.map((doc) => (
               <option key={doc.slug} value={doc.slug}>
@@ -68,7 +68,7 @@ export function DocumentJumpForm({
           />
         </label>
       ) : null}
-      <label className={cn(documentsClasses.jumpField, documentsClasses.jumpVerseField)}>
+      <label className={cn(documentsClasses.jumpField, documentsClasses.jumpVerseField, documentsClasses.jumpVerseFieldWebPhone)}>
         <Text as="span" className={documentsClasses.jumpLabel}>
           {copy.verseLabel}
         </Text>

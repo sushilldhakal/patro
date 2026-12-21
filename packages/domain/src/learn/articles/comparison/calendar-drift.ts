@@ -64,7 +64,7 @@ export const calendarDrift: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "जुलियन त्रुटि र ग्रेगोरियन नियम [[leap-years|लीप वर्ष]] मा छन्। सुधारको देखिने काम उछाल थियो — `१५८२` मा `४` अक्टोबरको भोलिपल्ट **`१५` अक्टोबर** भयो। बीचका दस दिन कहिल्यै अस्तित्वमा आएनन्।",
+            ne: "जुलियन त्रुटि र ग्रेगोरियन नियम [[leap-years|लीप वर्ष]] मा छन्। सुधारको देखिने काम उछाल थियो — `१५८२` मा दसौँ महिनाको `४` गतेको भोलिपल्ट **`१५` गते** भयो। बीचका दस दिन कहिल्यै अस्तित्वमा आएनन्।",
             en: "The Julian error and the Gregorian rule are in [[leap-years|leap years]]. The reform's visible act was the jump — in `1582` the day after `4` October was **`15` October**. The ten days in between never existed.",
           },
         },

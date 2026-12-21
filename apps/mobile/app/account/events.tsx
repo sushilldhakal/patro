@@ -124,3 +124,5 @@ export default function EventsScreen() {
     </InnerPage>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

@@ -189,7 +189,7 @@ function DetailBody({ detail, todayAd, onClose, onEdit }: { detail: CalendarDeta
           onPress={() => {
             haptics.tick();
             onClose();
-            router.push("/rashifal" as never);
+            router.push("/rashifal");
           }}
           className="min-h-12 flex-row items-center justify-center gap-2 rounded-2xl bg-muted active:opacity-70"
           style={{ borderCurve: "continuous" }}
@@ -215,7 +215,7 @@ function DetailBody({ detail, todayAd, onClose, onEdit }: { detail: CalendarDeta
           onPress={() => {
             haptics.tick();
             onClose();
-            router.push(`/day/${detail.date}` as never);
+            router.push(`/day/${detail.date}`);
           }}
           className="min-h-12 flex-row items-center justify-center gap-2 rounded-2xl bg-muted active:opacity-70"
           style={{ borderCurve: "continuous" }}

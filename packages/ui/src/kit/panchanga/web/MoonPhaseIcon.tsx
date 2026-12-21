@@ -1,7 +1,7 @@
 import { isNewMoonElongation, moonPhaseLitPath, normElongation } from "@vedic-patro/domain/astronomy/moon-phase-svg";
 import { brand, illustration, midnight } from "@vedic-patro/design-tokens";
 
-export type MoonPhaseIconProps = {
+type MoonPhaseIconProps = {
   /** Moon-sun elongation in degrees (0 new, 180 full). */
   elongation: number;
   r: number;

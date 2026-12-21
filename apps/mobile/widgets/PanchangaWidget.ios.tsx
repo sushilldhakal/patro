@@ -2,7 +2,7 @@
 // The widget runtime has no react/compiler-runtime: React Compiler output (`_c(...)` memo caches in the
 // helper components below) throws there and the widget draws blank. Keep this file out of the compiler.
 
-import { Divider, HStack, Image, Spacer, Text, VStack } from "@expo/ui/swift-ui";
+import { HStack, Image, Spacer, Text, VStack } from "@expo/ui/swift-ui";
 import {
   background,
   clipShape,
@@ -19,7 +19,6 @@ import type { ComponentProps } from "react";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import { EMPTY_WIDGET_PROPS, type TodayWidgetProps, type WidgetAnga, type WidgetItem } from "./today-widget-props";
 
-
 /** An SF Symbol name (type only; erased before the widget runtime sees the code). */
 type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
 /**
@@ -32,7 +31,9 @@ type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
  */
 const PanchangaWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) => {
   "widget";
-  const dark = environment.colorScheme === "dark";
+  const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
+  // The picked backdrop: the paper, the wallpaper itself, or frosted glass over it.
+  const paperOf = (bg: string) => (props.backdrop === "clear" ? "clear" : props.backdrop === "glass" ? ({ type: "material", material: "ultraThin" } as const) : bg);
   const c = {
     bg: dark ? "#1B1A18" : "#FBF8F2", // design-ok: the widget runtime has no theme tokens
     text: dark ? "#F3EFE8" : "#1F1D1A", // design-ok
@@ -87,7 +88,7 @@ const PanchangaWidget = (props: TodayWidgetProps, environment: WidgetEnvironment
       </HStack>
     );
   };
-  const root = [containerBackground(c.bg, "widget"), widgetURL(props.url || "vedicpatro://")];
+  const root = [containerBackground(paperOf(c.bg), "widget"), widgetURL(props.url || "vedicpatro://")];
 
   if ((props.v ?? 0) === 0 || !tithiFull) {
     return (
@@ -135,16 +136,18 @@ const PanchangaWidget = (props: TodayWidgetProps, environment: WidgetEnvironment
         <VStack alignment="leading" spacing={3} modifiers={[frame({ width: 130, alignment: "leading" })]}>
           <TithiBlock size={15} />
           <Spacer />
-          <HStack spacing={6}>
-            <HStack spacing={2}>
-              <Image systemName="sunrise.fill" size={10} color={c.sun} />
-              <T s={props.sunrise} size={10.5} color={c.muted} />
+          {props.sunrise ? (
+            <HStack spacing={6}>
+              <HStack spacing={2}>
+                <Image systemName="sunrise.fill" size={10} color={c.sun} />
+                <T s={props.sunrise} size={10.5} color={c.muted} />
+              </HStack>
+              <HStack spacing={2}>
+                <Image systemName="sunset.fill" size={10} color={c.sun} />
+                <T s={props.sunset} size={10.5} color={c.muted} />
+              </HStack>
             </HStack>
-            <HStack spacing={2}>
-              <Image systemName="sunset.fill" size={10} color={c.sun} />
-              <T s={props.sunset} size={10.5} color={c.muted} />
-            </HStack>
-          </HStack>
+          ) : null}
         </VStack>
         <VStack alignment="leading" spacing={7}>
           {angas.slice(0, 4).map((a, i) => (
@@ -174,21 +177,23 @@ const PanchangaWidget = (props: TodayWidgetProps, environment: WidgetEnvironment
           <AngaRow key={i} a={a} size={13} />
         ))}
       </VStack>
-      <Times />
-      <HStack alignment="top" spacing={8}>
-        <VStack alignment="leading" spacing={4}>
-          <T s={L?.shubh ?? ""} size={11} weight="bold" color={c.shubh[0]} />
-          {shubh.slice(0, rows).map((w, i) => (
-            <WindowPill key={i} item={w} />
-          ))}
-        </VStack>
-        <VStack alignment="leading" spacing={4}>
-          <T s={L?.ashubh ?? ""} size={11} weight="bold" color={c.ashubh[0]} />
-          {ashubh.slice(0, rows).map((w, i) => (
-            <WindowPill key={i} item={w} />
-          ))}
-        </VStack>
-      </HStack>
+      {props.sunrise ? <Times /> : null}
+      {windows.length === 0 ? null : (
+        <HStack alignment="top" spacing={8}>
+          <VStack alignment="leading" spacing={4}>
+            <T s={L?.shubh ?? ""} size={11} weight="bold" color={c.shubh[0]} />
+            {shubh.slice(0, rows).map((w, i) => (
+              <WindowPill key={i} item={w} />
+            ))}
+          </VStack>
+          <VStack alignment="leading" spacing={4}>
+            <T s={L?.ashubh ?? ""} size={11} weight="bold" color={c.ashubh[0]} />
+            {ashubh.slice(0, rows).map((w, i) => (
+              <WindowPill key={i} item={w} />
+            ))}
+          </VStack>
+        </HStack>
+      )}
       <Spacer />
     </VStack>
   );

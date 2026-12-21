@@ -9,13 +9,14 @@ import { useLocale } from "@/lib/i18n";
 import { normalizeMobilePathname } from "@/lib/mobile-nav";
 import { scrollPageToTop } from "@/lib/page-scroll";
 import { PanchangaSidebarNav as SidebarNav } from "@vedic-patro/ui/kit/panchanga";
+import { appPath } from "@/lib/routes";
 
 export type KundaliSectionNavProps = {
   activeId: KundaliSectionId;
   onNavigate: (id: KundaliSectionId) => void;
 };
 
-export function sidebarHref(item: PanchangaSidebarItem): string {
+function sidebarHref(item: PanchangaSidebarItem): string {
   if (item.to === "/panchanga/element/$name" && item.params?.name) return elementHref(item.params.name);
   if (item.to === "/sait/$category" && item.params?.category) {
     return item.params.category === "vivah" ? "/vivah-sait" : `/sait/${item.params.category}`;
@@ -75,7 +76,7 @@ export function PanchangaSidebarNav({
               scrollPageToTop(true);
               return;
             }
-            router.push(href as never);
+            router.push(appPath(href));
           },
           trailing:
             item.id === "kundali" && kundaliProfileId != null && kundaliSectionNav != null ? (

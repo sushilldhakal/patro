@@ -19,7 +19,7 @@ import {
   resolveLocationTimezone,
   type PanchangaLocation,
 } from "@vedic-patro/read-models/geography/panchanga-location";
-import { toAdStr } from "@vedic-patro/domain/calendar/patro-day";
+import { civilPartsFromPickerDate, toAdStr } from "@vedic-patro/domain/calendar/patro-day";
 import { KATHMANDU, type Observer } from "@vedic-patro/domain/astronomy/sky3d/horizon";
 import { clockStringInTimezone, todayAdStringInTimezone, zonedWallTimeToInstant } from "@vedic-patro/domain/calendar/zoned-time";
 import { useLocale } from "@vedic-patro/i18n/react";
@@ -69,7 +69,8 @@ export function useAakashGocharPage({ location, ready = true }: { location: Panc
   /** The instant the scene shows: the picked day at the picked clock, in the place's zone. */
   const sceneDate = useMemo(() => {
     const [hour = 0, minute = 0, second = 0] = clock.split(":").map(Number);
-    return zonedWallTimeToInstant(date.getFullYear(), date.getMonth() + 1, date.getDate(), hour || 0, minute || 0, tz, second || 0);
+    const day = civilPartsFromPickerDate(date);
+    return zonedWallTimeToInstant(day.year, day.month, day.day, hour || 0, minute || 0, tz, second || 0);
   }, [date, clock, tz]);
 
   const observer: Observer = useMemo(() => {
@@ -134,7 +135,7 @@ export function useAakashGocharPage({ location, ready = true }: { location: Panc
     toggleSelected,
     gochar: query.data?.gochar,
     gocharAt,
-    ayanamsaDeg: query.data?.ayanamsa?.degrees,
+    ayanamsaDeg: query.data?.ayanamsa?.degrees ?? undefined,
     vedicStars: query.data?.vedic_stars,
     /** Show the loader instead of the scene (before it first appears). */
     showLoader: !ready || (query.isLoading && !skyShown),

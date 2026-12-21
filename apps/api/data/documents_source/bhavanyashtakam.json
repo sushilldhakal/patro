@@ -1,0 +1,107 @@
+{
+  "slug": "bhavanyashtakam",
+  "order_index": 151,
+  "category": "stotram",
+  "subcategory": "devi",
+  "title_sa": "भवान्यष्टकम्",
+  "title_ne": "भवानी अष्टक",
+  "title_en": "Bhavanyashtakam",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "‘गतिस्त्वं गतिस्त्वं त्वमेका भवानि’ — भवानीको शरण माग्ने आठ श्लोक।",
+  "description_en": "Eight verses seeking refuge in Bhavani — ‘gatis tvaṃ gatis tvaṃ tvam ekā bhavāni’.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "न तातो न माता न बन्धुर्न दाता न पुत्रो न पुत्री न भृत्यो न भर्ता।\nन जाया न विद्या न वृत्तिर्ममैव गतिस्त्वं गतिस्त्वं त्वमेका भवानि ॥",
+          "transliteration": "na tāto na mātā na bandhurna dātā na putro na putrī na bhṛtyo na bhartā\nna jāyā na vidyā na vṛttirmamaiva gatistvaṃ gatistvaṃ tvamekā bhavāni",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "भवाब्धावपारे महादुःखभीरु पपात प्रकामी प्रलोभी प्रमत्तः।\nकुसंसारपाशप्रबद्धः सदाहं गतिस्त्वं गतिस्त्वं त्वमेका भवानि ॥",
+          "transliteration": "bhavābdhāvapāre mahāduḥkhabhīru papāta prakāmī pralobhī pramattaḥ\nkusaṃsārapāśaprabaddhaḥ sadāhaṃ gatistvaṃ gatistvaṃ tvamekā bhavāni",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "न जानामि दानं न च ध्यानयोगं न जानामि तन्त्रं न च स्तोत्रमन्त्रम्।\nन जानामि पूजां न च न्यासयोगम् गतिस्त्वं गतिस्त्वं त्वमेका भवानि ॥",
+          "transliteration": "na jānāmi dānaṃ na ca dhyānayogaṃ na jānāmi tantraṃ na ca stotramantram\nna jānāmi pūjāṃ na ca nyāsayogam gatistvaṃ gatistvaṃ tvamekā bhavāni",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "न जानामि पुण्यं न जानामि तीर्थं न जानामि मुक्तिं लयं वा कदाचित्।\nन जानामि भक्तिं व्रतं वापि मातर्गतिस्त्वं गतिस्त्वं त्वमेका भवानि ॥",
+          "transliteration": "na jānāmi puṇyaṃ na jānāmi tīrthaṃ na jānāmi muktiṃ layaṃ vā kadācit\nna jānāmi bhaktiṃ vrataṃ vāpi mātargatistvaṃ gatistvaṃ tvamekā bhavāni",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "कुकर्मी कुसङ्गी कुबुद्धिः कुदासः कुलाचारहीनः कदाचारलीनः।\nकुदृष्टिः कुवाक्यप्रबन्धः सदाहम् गतिस्त्वं गतिस्त्वं त्वमेका भवानि ॥",
+          "transliteration": "kukarmī kusaṅgī kubuddhiḥ kudāsaḥ kulācārahīnaḥ kadācāralīnaḥ\nkudṛṣṭiḥ kuvākyaprabandhaḥ sadāham gatistvaṃ gatistvaṃ tvamekā bhavāni",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "प्रजेशं रमेशं महेशं सुरेशं दिनेशं निशीथेश्वरं वा कदाचित्।\nन जानामि चान्यत् सदाहं शरण्ये गतिस्त्वं गतिस्त्वं त्वमेका भवानि ॥",
+          "transliteration": "prajeśaṃ rameśaṃ maheśaṃ sureśaṃ dineśaṃ niśītheśvaraṃ vā kadācit\nna jānāmi cānyat sadāhaṃ śaraṇye gatistvaṃ gatistvaṃ tvamekā bhavāni",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "विवादे विषादे प्रमादे प्रवासे जले चानले पर्वते शत्रुमध्ये।\nअरण्ये शरण्ये सदा मां प्रपाहि गतिस्त्वं गतिस्त्वं त्वमेका भवानि ॥",
+          "transliteration": "vivāde viṣāde pramāde pravāse jale cānale parvate śatrumadhye\naraṇye śaraṇye sadā māṃ prapāhi gatistvaṃ gatistvaṃ tvamekā bhavāni",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "अनाथो दरिद्रो जरारोगयुक्तो महाक्षीणदीनः सदा जाड्यवक्त्रः।\nविपत्तौ प्रविष्टः प्रनष्टः सदाहम् गतिस्त्वं गतिस्त्वं त्वमेका भवानि ॥",
+          "transliteration": "anātho daridro jarārogayukto mahākṣīṇadīnaḥ sadā jāḍyavaktraḥ\nvipattau praviṣṭaḥ pranaṣṭaḥ sadāham gatistvaṃ gatistvaṃ tvamekā bhavāni",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "इति",
+          "sanskrit": "इति श्रीमच्छड़्कराचार्यकृतं भवान्यष्टकं सम्पूर्णम्।",
+          "transliteration": "iti śrīmacchar̤karācāryakṛtaṃ bhavānyaṣṭakaṃ sampūrṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

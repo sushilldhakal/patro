@@ -11,7 +11,7 @@ const seg = (start: string, end?: string, until_full_night = false) => ({
 
 // 5 Nov 2026 as the user's pasted panchanga: sunrise 6:17.
 const day = {
-  sunrise: "06:17",
+  sun: { sunrise: "06:17" },
   muhurta: {
     auspicious_timings: [
       { key: "abhijit", name_ne: "अभिजित् मुहूर्त", name_en: "Abhijit", segments: [seg("11:25", "12:09")] },
@@ -29,7 +29,7 @@ const day = {
     { name: "Simha", name_ne: "सिंह", start_local_time_short: "00:28", end_local_time_short: "02:44", pushkara_navamsha: [{ local_time_short: "01:52" }] },
     { name: "Dhanu", name_ne: "धनु", start_local_time_short: "09:33", end_local_time_short: "11:37" },
   ],
-} as unknown as PanchangaDay;
+} satisfies PanchangaDay;
 
 test("clock strings read as minutes, 12-hour and past midnight too", () => {
   assert.equal(clockMinutes("13:09"), 789);
@@ -74,7 +74,7 @@ test("pushkara: one pick per moment, a ninth of the lagna long, lagnas with none
 test("a window starting a minute before the rounded sunrise stays on the day, not the next morning", () => {
   // 6 Nov 2026, Kathmandu: sunrise reads 06:18, the day's बाण starts 06:17.
   const p = {
-    sunrise: "06:18",
+    sun: { sunrise: "06:18" },
     muhurta: {
       auspicious_timings: [{ key: "brahma_muhurta", name_ne: "ब्रह्म मुहूर्त", name_en: "Brahma", segments: [seg("04:33", "05:25")] }],
       inauspicious_timings: [
@@ -82,7 +82,7 @@ test("a window starting a minute before the rounded sunrise stays on the day, no
         { key: "visha_yoga", name_ne: "योग विष", name_en: "Visha Yoga", segments: [seg("06:17", "07:19")] },
       ],
     },
-  } as unknown as PanchangaDay;
+  } satisfies PanchangaDay;
   const picks = buildDayTimePicks(p, "2026-11-06");
   assert.deepEqual(
     picks.ashubh.map((x) => [x.key, x.startDate, x.startTime, x.endDate, x.endTime]),
@@ -92,4 +92,28 @@ test("a window starting a minute before the rounded sunrise stays on the day, no
     ],
   );
   assert.equal(picks.shubh[0]!.startDate, "2026-11-07");
+});
+
+test("a window that starts minutes before the next sunrise stays on the next morning (Melbourne, 18 Dec 2026)", () => {
+  const melbourne = {
+    sun: { sunrise: "05:55" },
+    muhurta: {
+      inauspicious_timings: [
+        {
+          key: "visha_tithi",
+          name_ne: "तिथि विष",
+          name_en: "Tithi Visha",
+          segments: [
+            { start_local_time: "2026-12-18T05:55:16+11:00", start_local_time_short: "05:55", end_local_time_short: "06:59" },
+            { start_local_time: "2026-12-19T05:53:12.9+11:00", start_local_time_short: "05:53", until_full_night: true },
+          ],
+        },
+      ],
+    },
+  } satisfies PanchangaDay;
+  const visha = buildDayTimePicks(melbourne, "2026-12-18").ashubh.map((p) => [p.startDate, p.startTime, p.endDate, p.endTime]);
+  assert.deepEqual(visha, [
+    ["2026-12-18", "05:55", "2026-12-18", "06:59"],
+    ["2026-12-19", "05:53", "2026-12-19", "05:55"],
+  ]);
 });

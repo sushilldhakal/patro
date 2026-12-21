@@ -34,7 +34,7 @@
  *     dropdown worth reaching for at this size.
  */
 
-import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Modal,
   PanResponder,
@@ -77,6 +77,7 @@ import {
 import { useChapterTrack } from "@/lib/learn/use-chapter-track";
 import { mixMeddle, type Meddle } from "@vedic-patro/domain/learn/chapter-player";
 import {
+  chaptersHaveCaptions,
   cameraFromChapter,
   firstActiveAt,
   togglesFromChapter,
@@ -86,10 +87,11 @@ import {
 import { trackFor } from "@vedic-patro/domain/learn/chapter-tracks";
 import { DayChapterBar, DayChapterWelcome } from "@/components/learn/playground/DayChapterPlayer";
 import { ChapterOverlay } from "@/components/learn/playground/ChapterOverlay";
-import { ChapterStill, ChapterTip } from "@vedic-patro/ui/kit/learn";
+import { ChapterCaption, ChapterStill, ChapterTip, ChapterTyped, MoonPhaseHud } from "@vedic-patro/ui/kit/learn";
+import { useLiveMoonPhase } from "@vedic-patro/features/learn";
 import { EotGraph } from "@vedic-patro/ui/kit/learn";
 import PerfMeter, { type PerfSample } from "@/components/learn/playground/PerfMeter";
-import type { PlaygroundLabel } from "@/components/learn/playground/playground-labels";
+import type { PlaygroundLabel } from "@vedic-patro/ui/sky3d/scene-labels";
 import {
   LABEL_TONE as TONE,
   PlaygroundLabelText,
@@ -171,6 +173,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
   const num = (v: number | string) => (ne ? toNepaliDigits(String(v)) : String(v));
 
   const track = useMemo(() => trackFor(config.guided), [config.guided]);
+  const hasCaptions = useMemo(() => (track ? chaptersHaveCaptions(track.chapters) : false), [track]);
   const tour = useChapterTrack(track);
   const freePlay = Boolean(tour?.chapter.free);
   const lesson = Boolean(tour) && !freePlay;
@@ -755,7 +758,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
       <View className="flex-row flex-wrap gap-1.5">
         {items.map(([k, label, needs]) =>
           chip(
-            toggles[k],
+            toggles[k] ?? false,
             label,
             () => setToggle(k),
             k,
@@ -1037,6 +1040,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
               camera={camera}
               params={params}
               toggles={toggles}
+              starGroup={tourState?.starGroup}
               cameraTarget={cameraTarget}
               cameraFollow={cameraFollow}
               rashiNames={rashiNames}
@@ -1056,7 +1060,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
         </Canvas>
 
         {/* Real Devanagari over the canvas, placed from the scene's own
-            projection — see `playground-labels.ts`. */}
+            projection — see `@vedic-patro/ui/sky3d/scene-labels`. */}
         <View pointerEvents="none" className="absolute inset-0">
           {labels.map((label) => (
             <PlaygroundLabelText key={label.id} label={label} />
@@ -1093,6 +1097,8 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
 
         {/* सूर्यको राशि, its बिक्रम month, and the equation of time. Off during
             a lesson unless the running chapter asks for it — see `showHud`. */}
+        {tourState?.moonHud ? <LiveMoonPhaseHud clock={clock} daysPerYear={solarDaysPerYear + 1} /> : null}
+
         {showHud ? (
           <View
             pointerEvents="none"
@@ -1203,6 +1209,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
       ) : null}
 
       {tourState?.tip ? <ChapterTip key={tourState.tip} tipKey={tourState.tip} /> : null}
+      {tourState?.typed ? <ChapterTyped key={tourState.typed} typedKey={tourState.typed} /> : null}
 
       {/* Opposite corner from the graph, so a chapter can raise both. */}
       {overlay ? <ChapterOverlay id={overlay} onClose={() => setOverlay("")} /> : null}
@@ -1224,6 +1231,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
             : { backgroundColor: withAlpha(wheel.sky2, 0.92) }
         }
       >
+        {tour && hasCaptions ? <ChapterCaption captionKey={tourState?.caption ?? ""} /> : null}
         {tour ? (
           <DayChapterBar
             player={tour}
@@ -1241,7 +1249,7 @@ export function DayPlayground({ config, title }: DayPlaygroundProps) {
           />
         ) : null}
 
-        {filterChips}
+        {tour ? null : filterChips}
 
         {showTransport ? (
           <View className="flex-row items-center gap-2">
@@ -1460,4 +1468,7 @@ function RoundButton({
   );
 }
 
-export default DayPlayground;
+/** The Moon panel, kept in step with the clock rather than the scene's sample. */
+function LiveMoonPhaseHud({ clock, daysPerYear }: { clock: { current: SimClock }; daysPerYear: number }) {
+  return <MoonPhaseHud phase={useLiveMoonPhase(clock, daysPerYear)} />;
+}

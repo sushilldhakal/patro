@@ -5,7 +5,7 @@ import { useAyanamshaMode } from "@vedic-patro/features/kundali";
 import { useCalculationSystem, useCalendarSystem, useLocale } from "@vedic-patro/i18n/react";
 import { accountClasses } from "@vedic-patro/design-tokens/classes/account-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { AyanamshaSelector } from "@/components/kundali/AyanamshaSelector";
+import { AyanamshaSelector } from "@vedic-patro/ui/kit/jyotish";
 
 type ThemePreference = "system" | "light" | "dark";
 

@@ -29,6 +29,7 @@ import { Text } from "@/components/ui/Text";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { HOME_CARD_INSET, PAGE_HORIZONTAL_PADDING_WIDE, pageTopPadding } from "@/lib/mobile-nav";
+import { ioniconName } from "@/lib/routes";
 
 /**
  * The side menu and its open/close/navigate flow. It opens on `requestOpenMenu()`, so the header's
@@ -45,18 +46,19 @@ export function NavDrawerHost() {
   useOpenMenuRequest(useCallback(() => setMenuOpen(true), []));
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  /* Navigate once the sheet has gone: pushing under a sheet still on screen made iOS drop it in one
-     frame and hold the push until the new page had rendered. */
-  const pendingHref = useRef<string | null>(null);
-  const go = (href: string) => {
-    pendingHref.current = href;
+  /* Act once the sheet has gone: pushing under a sheet still on screen made iOS drop it in one frame and
+     hold the push until the new page had rendered, and the place picker is a sheet of its own. */
+  const pending = useRef<(() => void) | null>(null);
+  const after = (action: () => void) => {
+    pending.current = action;
     setMenuOpen(false);
   };
+  const go = (href: string) => after(() => navPress(href));
   const onDismissed = useCallback(() => {
-    const href = pendingHref.current;
-    pendingHref.current = null;
-    if (href) navPress(href);
-  }, [navPress]);
+    const action = pending.current;
+    pending.current = null;
+    action?.();
+  }, []);
 
   const content = (
     <View className="gap-2 pb-4 pt-1">
@@ -68,7 +70,7 @@ export function NavDrawerHost() {
         <CloseButton onPress={() => setMenuOpen(false)} />
       </View>
       <View className="mx-4 mt-2">
-        <MenuPreferences onNavigate={go} />
+        <MenuPreferences onNavigate={go} onPlaces={() => after(() => requestLocationPicker())} />
       </View>
     </View>
   );
@@ -325,7 +327,7 @@ function SegmentGroup({ options }: { options: PageViewOption[] }) {
               {option.icon ? (
                 <Icon node={option.icon} size={20} tone={tone} />
               ) : option.ionicon ? (
-                <Ionicons name={option.ionicon as never} size={18} color={option.active ? colors.foreground : colors.mutedForeground} />
+                <Ionicons name={ioniconName(option.ionicon)} size={18} color={option.active ? colors.foreground : colors.mutedForeground} />
               ) : null}
               {showLabel ? (
                 <Animated.View entering={anyIcon ? SEGMENT_LABEL_IN : undefined} exiting={anyIcon ? SEGMENT_LABEL_OUT : undefined}>
@@ -633,6 +635,7 @@ export function AppHeader({ home: homeTab = false }: AppHeaderProps) {
             {dateHeader.location ? (
               // The button only: the root place picker opens (AppOverlays).
               <PatroHeaderLocation
+                firstWord
                 className="min-w-0 shrink"
                 location={dateHeader.location}
                 onLocationChange={dateHeader.onLocationChange}
@@ -678,6 +681,7 @@ export function AppHeader({ home: homeTab = false }: AppHeaderProps) {
           {barTitle?.place && !tablet ? (
             <View style={{ maxWidth: placeMax }}>
               <PatroHeaderLocation
+                firstWord
                 className="min-w-0 shrink"
                 location={place.location}
                 onLocationChange={place.setLocation}

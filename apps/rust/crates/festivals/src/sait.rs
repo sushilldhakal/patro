@@ -7,8 +7,8 @@ use std::collections::{HashMap, HashSet};
 
 use astronomy::{
     System,
-    engine::{Observer, moon_longitude, rise_set_on_day},
-    surya_siddhanta::{Body, Crossing},
+    engine::{Observer, day_rise_set, moon_longitude},
+    surya_siddhanta::Crossing,
 };
 use panchanga::{
     daily::Location, nakshatra_end, nakshatra_number, tithi_end, tithi_number, yoga_end,
@@ -266,14 +266,9 @@ struct Sky {
 
 fn local_sky(day: CivilDay, location: &Location) -> Option<Sky> {
     let obs = observer(location);
-    let sunrise = utc(rise_set_on_day(Body::Sun, day, &obs, Crossing::Rise))?;
-    let sunset = utc(rise_set_on_day(Body::Sun, day, &obs, Crossing::Set))?;
-    let next_sunrise = utc(rise_set_on_day(
-        Body::Sun,
-        day.add_days(1),
-        &obs,
-        Crossing::Rise,
-    ))?;
+    let sunrise = utc(day_rise_set(day, &obs, Crossing::Rise))?;
+    let sunset = utc(day_rise_set(day, &obs, Crossing::Set))?;
+    let next_sunrise = utc(day_rise_set(day.add_days(1), &obs, Crossing::Rise))?;
     let lagna_spans = complete_lagna_spans(
         location.system,
         sunrise,

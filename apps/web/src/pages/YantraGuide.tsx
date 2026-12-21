@@ -127,5 +127,3 @@ export function YantraGuide() {
     </PageShell>
   );
 }
-
-export default YantraGuide;

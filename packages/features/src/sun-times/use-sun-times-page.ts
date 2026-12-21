@@ -114,7 +114,7 @@ export function useSunTimesPage({ year, era, location }: { year: number; era: Er
       live: up,
       tone: up ? "neutral" : "plain",
       title: `↑ ${digits(day.sunrise ?? "")}  ↓ ${digits(day.sunset ?? "")}`,
-      subtitle: lang === "en" ? day.aayan : (day.aayan_ne ?? day.aayan),
+      subtitle: (lang === "en" ? day.aayan : (day.aayan_ne ?? day.aayan)) ?? undefined,
       progress: up ? (now - rise) / (len || 1) : undefined,
       foot: {
         left: digits(todayAd),

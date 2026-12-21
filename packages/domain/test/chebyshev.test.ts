@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import {
   chebPositionsAt,
   parseChebTable,
+  type ChebTable,
 } from "../src/astronomy/chebyshev";
 import {
   displaySpeedAt,
@@ -22,8 +23,13 @@ import {
   sunriseSunset,
   tithiAt,
   yogaAt,
+  type PositionSource,
 } from "../src/astronomy/siddhanta-offline";
-import { chebSource, loadSiddhantaSource } from "../src/astronomy/siddhanta-source";
+
+/** A CHEB table as a position source. */
+const chebSource = (table: ChebTable): PositionSource => ({
+  positionsAt: (jdUt, bodies, speeds) => chebPositionsAt(table, jdUt, undefined, bodies, speeds),
+});
 
 const KATHMANDU_LAT = 27.7172;
 const KATHMANDU_LON = 85.324;
@@ -202,75 +208,4 @@ test("a bad magic and a truncated file are rejected", () => {
   view.setFloat64(40, 0.9856, true); // mean Sun rate
   short[48] = 4; // Sun degree 4, the rest 0: a segment is 48 bytes, not 4
   assert.throws(() => parseChebTable(short), /segment count/);
-});
-
-test("the loader uses the server when it answers, and the bundled file when it does not", async () => {
-  const { table } = loadFixtures();
-  const bundledBytes = readFileSync(
-    new URL("./fixtures/chebyshev-2000.cheb.b64", import.meta.url),
-    "utf8",
-  );
-  const bundled = () =>
-    Promise.resolve(new Uint8Array(Buffer.from(bundledBytes.trim(), "base64")));
-  const jd = 2451545.0; // 1 Jan 2000, inside the fixture
-
-  // A failing fetch falls back to the bundled file.
-  const failed = await loadSiddhantaSource(jd, {
-    baseUrl: "https://example.invalid",
-    bundledCheb: bundled,
-    fetchImpl: async () => {
-      throw new Error("unreachable");
-    },
-  });
-  assert.equal(failed.via, "bundled");
-  const fallback = failed.source.positionsAt(jd);
-  assert.ok(fallback !== null);
-  angleClose(fallback.longitude[1], chebPositionsAt(table, jd)?.longitude[1] ?? -1, 0.0001);
-
-  // A slow fetch (past the timeout) falls back the same way.
-  const slow = await loadSiddhantaSource(jd, {
-    baseUrl: "https://example.invalid",
-    timeoutMs: 10,
-    bundledCheb: bundled,
-    fetchImpl: async (_url, options) => {
-      await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(resolve, 200);
-        options?.signal?.addEventListener("abort", () => {
-          clearTimeout(timer);
-          reject(new Error("aborted"));
-        });
-      });
-      return new Response("never", { status: 200 });
-    },
-  });
-  assert.equal(slow.via, "bundled");
-
-  // With no bundled file, a failing fetch throws instead of silently serving
-  // nothing.
-  await assert.rejects(
-    loadSiddhantaSource(jd, {
-      baseUrl: "https://example.invalid",
-      fetchImpl: async () => {
-        throw new Error("unreachable");
-      },
-    }),
-    /unreachable/,
-  );
-
-  // A server that answers wins over the bundled file.
-  const stabB64 = readFileSync(
-    new URL("./fixtures/siddhanta-2000.vtab.b64", import.meta.url),
-    "utf8",
-  );
-  const served = await loadSiddhantaSource(jd, {
-    baseUrl: "https://example.invalid",
-    bundledCheb: bundled,
-    fetchImpl: async () =>
-      new Response(Buffer.from(stabB64.trim(), "base64"), { status: 200 }),
-  });
-  assert.equal(served.via, "server");
-  const fromServer = served.source.positionsAt(jd);
-  assert.ok(fromServer !== null);
-  // The server slice and the fallback file agree to a few arcseconds.
-  angleClose(fromServer.longitude[1], fallback.longitude[1], 0.005);
 });

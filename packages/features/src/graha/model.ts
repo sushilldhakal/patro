@@ -2,6 +2,7 @@
  * Graha asta (combustion) and vakri (retrograde) pages — grouping the year's
  * events by graha and turning each into display text.
  */
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import type { AstaStamp, GrahaAstaPeriod, GrahaVakriEvent } from "@vedic-patro/api-client";
 import { AD_MONTH_NAMES, AD_MONTH_NAMES_NE, BS_MONTH_NAMES, BS_MONTHS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
 import { isGregorianEra, type Era } from "@vedic-patro/domain/calendar/era";
@@ -59,7 +60,7 @@ export type AstaPeriodView = { stamps: AstaStampView[]; hemisphere: string; dura
 
 export type VakriEventView = { retrograde: boolean; arrow: string; label: string; date: string; time: string };
 
-type T = (key: string, values?: Record<string, unknown>) => string;
+type T = (key: string, values?: InterpolationValues) => string;
 
 export function astaPeriodView(p: GrahaAstaPeriod, lang: Lang, t: T, era?: Era): AstaPeriodView {
   const digits = (v: string | number) => formatLocaleDigits(v, lang);

@@ -46,7 +46,7 @@ function Select({ picker }: { picker: Picker }) {
     haptics.tick();
     if (ready) setOpen(true);
     else if (picker.status === "guest") requestSignIn();
-    else if (picker.status === "empty") router.push("/account" as never);
+    else if (picker.status === "empty") router.push("/account");
   };
   const avatar = (id: string | null, name: string, active: boolean) => (
     <View className={cn("h-9 w-9 items-center justify-center rounded-full", active ? "bg-secondary" : "bg-muted")}>

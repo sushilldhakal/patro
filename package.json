@@ -19,11 +19,19 @@
     "check:design": "node scripts/check-design-drift.mjs",
     "check:classes": "node scripts/check-shared-classes.mjs",
     "check:copy": "node scripts/check-inline-copy.mjs",
-    "check:duplicates": "node scripts/check-duplicate-components.mjs"
+    "check:duplicates": "node scripts/check-duplicate-components.mjs",
+    "check:no-any": "node scripts/check-no-any.mjs",
+    "check:dead-code": "knip --include files,exports,types,unresolved",
+    "check:hooks": "eslint -c eslint.hooks.config.mjs --no-warn-ignored apps/mobile packages",
+    "check:widgets": "node scripts/check-widget-globals.cjs"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",
-    "turbo": "^2.5.8"
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "knip": "^6.55.0",
+    "turbo": "^2.5.8",
+    "typescript-eslint": "^8.76.0"
   },
   "engines": {
     "node": ">=22"
@@ -36,8 +44,9 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native-gesture-handler": "~3.3.0",
-    "react-native-reanimated": "4.7.1",
-    "react-native-screens": "~4.30.0",
-    "react-native-worklets": "0.13.0"
+    "react-native": "0.88.1",
+    "react-native-reanimated": "4.8.0",
+    "react-native-screens": "~4.30.1",
+    "react-native-worklets": "0.14.0"
   }
 }

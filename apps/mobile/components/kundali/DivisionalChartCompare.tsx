@@ -1,7 +1,6 @@
 import { NativeStringSelect } from "@/components/ui/NativeStringSelect";
 import { D1Chart } from "@/components/panchanga/D1Chart";
-import { GrahaPlanetIcon } from "@/components/graha/GrahaPlanetIcon";
-import { GrahaStatusLegend } from "@/components/graha/GrahaStatusLegend";
+import { GrahaPlanetIcon, GrahaStatusLegend } from "@vedic-patro/ui/kit/panchanga";
 import { BhavaTable, KundaliSection } from "@/components/kundali/KundaliSections";
 import type { VargaCharts } from "@/lib/api";
 import type { GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";

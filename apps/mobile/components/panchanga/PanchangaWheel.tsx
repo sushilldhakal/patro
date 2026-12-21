@@ -128,4 +128,3 @@ function WheelBody(props: Props) {
 
 /** Fetch, sky sheet, rashi panel, and photographs stay in the app. The wheel drawing lives in the kit. */
 export const PanchangaWheel = memo(PanchangaWheelImpl);
-export type { WheelCalendarPick, YearWheelScrub } from "@vedic-patro/ui/kit/panchanga";

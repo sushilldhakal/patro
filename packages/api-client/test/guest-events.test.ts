@@ -64,6 +64,7 @@ beforeEach(() => {
   globalThis.fetch = (async (_url: string, init?: RequestInit) => {
     const body = JSON.parse(String(init?.body ?? "{}"));
     if (body.title === failTitle) return json({ detail: "nope" }, 500);
+    if (body.title === "refused") return json({ detail: "title too long" }, 422);
     posted.push(body);
     return json({ ...body, id: `srv${posted.length}` }, 201);
   }) as typeof fetch;
@@ -118,4 +119,41 @@ test("on sign-in they move to the account once; a failed one stays for the next 
   assert.deepEqual(saved, []);
   assert.equal(await uploadGuestEvents(), 0);
   assert.equal(posted.length, 2);
+});
+
+test("an event the account refuses is marked on the device with why; an edit clears the mark", async () => {
+  const made = await createEvent({ ...EVENT, title: "refused" });
+  tokens.set({ access_token: "a", refresh_token: "r", token_type: "bearer" } as TokenPair);
+  assert.equal(await uploadGuestEvents(), 0);
+  assert.equal(saved![0]!.upload_error, "title too long");
+  const { id: _id, upload_error: _e, ...input } = saved![0]!;
+  await updateEvent(made.id, { ...input, title: "fine" });
+  assert.equal(saved![0]!.upload_error, undefined);
+  assert.equal(await uploadGuestEvents(), 1);
+});
+
+test("two moves at once send each event once", async () => {
+  await createEvent(EVENT);
+  tokens.set({ access_token: "a", refresh_token: "r", token_type: "bearer" } as TokenPair);
+  const [a, b] = await Promise.all([uploadGuestEvents(), uploadGuestEvents()]);
+  assert.equal(a + b, 2, "both callers share the one run");
+  assert.equal(posted.length, 1);
+});
+
+test("a switch to another account mid-upload stops the move: the rest never reach the new account", async () => {
+  const jwt = (sub: string) => `h.${btoa(JSON.stringify({ sub }))}.s`;
+  await createEvent({ ...EVENT, title: "one" });
+  await createEvent({ ...EVENT, title: "two" });
+  tokens.set({ access_token: jwt("A"), refresh_token: "r", token_type: "bearer" } as TokenPair);
+  const send = globalThis.fetch;
+  const to: string[] = [];
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    to.push(((init?.headers as Record<string, string>) ?? {}).Authorization ?? "");
+    const res = await send(url, init);
+    tokens.access = jwt("B"); // B's tokens arrive right after the first event went up
+    return res;
+  }) as typeof fetch;
+  assert.equal(await uploadGuestEvents(), 1);
+  assert.deepEqual(to, [`Bearer ${jwt("A")}`], "nothing is sent with B's token");
+  assert.deepEqual(saved!.map((e) => e.title), ["two"]);
 });

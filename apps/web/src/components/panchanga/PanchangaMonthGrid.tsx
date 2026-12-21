@@ -11,6 +11,7 @@ import {
   BBS_URL_YEAR_MIN,
 } from "@vedic-patro/domain/calendar/patro-year-axis";
 import type { Era } from "@vedic-patro/domain/calendar/era";
+import { civilIsoFromDate, civilPartsFromPickerDate } from "@vedic-patro/domain/calendar/patro-day";
 import { BS_SUPPORTED_END_YEAR, BS_SUPPORTED_START_YEAR, adToBS } from "@vedic-patro/domain/calendar/bs-calendar";
 import {
   buildAdCalendarGridDays,
@@ -24,8 +25,8 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { useLocale } from "@/i18n/locale";
 import { usePanchangaMonthGrid, type PanchangaMonthCell } from "@vedic-patro/features/home";
 import { VedicPatroLoader } from "@/components/VedicPatroLoader";
-import { VerticalEdgeLabel } from "@/components/VerticalEdgeLabel";
-import { CalendarMoonPhaseIcon } from "@/components/panchanga/CalendarMoonPhaseIcon";
+import { VerticalEdgeLabel } from "@vedic-patro/ui/kit/shell";
+import { CalendarMoonPhaseIcon } from "@vedic-patro/ui/kit/panchanga";
 
 interface Props {
   date: Date;
@@ -38,12 +39,7 @@ interface Props {
   gridEra?: "bs" | "bbs" | "ad";
 }
 
-function toAdIso(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
+const toAdIso = civilIsoFromDate;
 
 export function PanchangaMonthGrid({
   date,
@@ -69,8 +65,7 @@ export function PanchangaMonthGrid({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [browseYear, browseMonth, bsFromDate.year, bsFromDate.month],
   );
-  const adYear = date.getFullYear();
-  const adMonth = date.getMonth() + 1;
+  const { year: adYear, month: adMonth } = civilPartsFromPickerDate(date);
   const selectedAd = toAdIso(date);
   const todayAd = toAdIso(new Date());
 

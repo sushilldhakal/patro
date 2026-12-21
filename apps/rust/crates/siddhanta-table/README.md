@@ -1,8 +1,8 @@
 # Surya Siddhanta, offline: a position table the client reads
 
-Drik already works this way: the server loads `kernel.veph` (positions) and
-`events.vidx` (boundaries) once, and a request is a lookup instead of a
-computation. The Surya Siddhanta has no kernel to load — its positions are
+Drik already works this way: the server loads `kernel.veph` (positions) once,
+and a request is a lookup instead of a computation; every boundary is worked
+out from the positions (the old `events.vidx` index was removed 2026-11-25). The Surya Siddhanta has no kernel to load — its positions are
 analytic formulas, evaluated fresh on every request. This crate gives it the
 same shape: **generate the positions once, into a file; the server serves
 slices of the file; the client interpolates and derives everything else
@@ -288,10 +288,9 @@ needs, and bit-packed — every coefficient rounded to a fixed step in km
 class of compression Swiss uses. The JPL fit itself is not resampled: every
 coefficient is kept. `crates/ephdata` is the calculation library beside it
 (the apparent place with light-time, aberration, precession and nutation,
-Lahiri ayanamsha, ΔT), and `events.vidx` is the precomputed index (every
-anga boundary, sankranti, ingress and station), built by `ephdata index`.
-The `ephdata` binary is the build and check tool (`extract`, `index`,
-`lon`, `dump`, `check`, `sample`, `stations`).
+Lahiri ayanamsha, ΔT). There is no precomputed event index any more: every
+boundary is solved from the positions. The `ephdata` binary is the build
+tool (`extract`, `lon`, `dump`).
 
 What Swiss has that we do not:
 

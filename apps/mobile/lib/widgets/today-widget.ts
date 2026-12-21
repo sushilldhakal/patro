@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 import { calculationKey } from "@vedic-patro/domain/calendar/calculation-system";
 import {
@@ -6,8 +7,10 @@ import {
   fetchPatroMonth,
   type Holiday,
   type LocationParams,
+  type PanchangaDay,
   type PatroDay,
 } from "@vedic-patro/api-client";
+import { getSunrise, getSunset } from "@vedic-patro/read-models/panchanga/panchanga-format";
 import {
   AD_MONTHS_SHORT,
   AD_MONTHS_SHORT_NE,
@@ -25,8 +28,13 @@ import { tFor } from "@vedic-patro/i18n/runtime";
 import { requireOptionalNativeModule } from "expo";
 import { occurrences } from "@/lib/events/alerts";
 import type { CalendarEvent } from "@/lib/events/api";
-import { isoToZoned, shiftDate, todayIn } from "@/lib/events/time";
-import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem } from "@/widgets/today-widget-props";
+import { isoToZoned, shiftDate, todayIn, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
+import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem, WidgetVerse } from "@/widgets/today-widget-props";
+import { dailyVerses } from "@/lib/widgets/daily-verse";
+import { loadWidgetStyle, setWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
+import { shapeFor, type WidgetKind } from "@/lib/widgets/widget-content";
+import { loadActivity, pushCard, type CardAgendaItem, type CardDay } from "@/lib/widgets/panchanga-card";
+import { forecastFor, widgetWeather, type Forecast } from "@/lib/widgets/forecast";
 
 type Entry = { date: Date; props: TodayWidgetProps };
 type Widget = { updateSnapshot(props: TodayWidgetProps): void; updateTimeline?(entries: Entry[]): void };
@@ -37,7 +45,20 @@ const widgets: Record<string, Widget | null | undefined> = {};
  * throw in builds made before the widget was added (app updates reach those too). A build that does
  * not list a widget kind simply never draws it; registering its layout there is harmless.
  */
-type WidgetName = "TodayWidget" | "MonthWidget" | "AgendaWidget" | "PanchangaWidget";
+type WidgetName = "TodayWidget" | "MonthWidget" | "AgendaWidget" | "PanchangaWidget" | "WeatherWidget" | "ClockWidget" | "VerseWidget";
+/** Each widget and the picks (Widget Studio) its content follows; the verse widget reads the Today picks' props. */
+const KIND_OF: Record<WidgetName, WidgetKind> = {
+  TodayWidget: "today",
+  MonthWidget: "month",
+  AgendaWidget: "agenda",
+  PanchangaWidget: "panchanga",
+  WeatherWidget: "weather",
+  ClockWidget: "clock",
+  VerseWidget: "today",
+};
+/** Widgets that get an entry every hour (the clock's mark, the Sun's place, that hour's weather). */
+const HOURLY = new Set<WidgetName>(["WeatherWidget", "ClockWidget"]);
+const NAMES = Object.keys(KIND_OF) as WidgetName[];
 function load(name: WidgetName): Widget | null {
   if (widgets[name] !== undefined) return widgets[name]!;
   widgets[name] = null;
@@ -51,7 +72,13 @@ function load(name: WidgetName): Widget | null {
           ? require("../../widgets/MonthWidget")
           : name === "AgendaWidget"
             ? require("../../widgets/AgendaWidget")
-            : require("../../widgets/PanchangaWidget");
+            : name === "PanchangaWidget"
+              ? require("../../widgets/PanchangaWidget")
+              : name === "WeatherWidget"
+                ? require("../../widgets/WeatherWidget")
+                : name === "ClockWidget"
+                  ? require("../../widgets/ClockWidget")
+                  : require("../../widgets/VerseWidget");
     /* eslint-enable @typescript-eslint/no-require-imports */
     widgets[name] = (mod as { default: Widget }).default;
   } catch {
@@ -94,25 +121,37 @@ type Built = {
   panchanga: Record<string, PanchangaRow>;
 };
 
-type Limb = { name?: string; name_ne?: string; end?: string };
+type Limb = { name?: string | null; name_ne?: string | null; end?: string | null; start?: unknown; next?: unknown; next_ne?: unknown; next_end?: unknown; next_next?: unknown; next_next_ne?: unknown };
+const str = (v: unknown) => (typeof v === "string" ? v : null);
+/** A nakshatra, yoga or karana with the two after it, for the Lock Screen card's change points. */
+const chainOf = (l?: Limb) =>
+  l ? { name: l.name, name_ne: l.name_ne, start: str(l.start), end: l.end, next: str(l.next), next_ne: str(l.next_ne), next_end: str(l.next_end), next_next: str(l.next_next), next_next_ne: str(l.next_next_ne) } : null;
+/** The Lock Screen card's days: the server keeps it up from these while the app is closed. */
+const CARD_DAYS = 7;
 /** The fields of `/panchanga/{date}` the widgets read. */
 type PanchangaRow = {
   tithi?: Limb;
   nakshatra?: Limb;
   yoga?: Limb;
   karana?: Limb;
-  paksha?: string;
-  paksha_ne?: string;
-  chandra_rashi?: string;
-  chandra_rashi_ne?: string;
+  paksha?: string | null;
+  paksha_ne?: string | null;
+  chandra_rashi?: string | null;
+  chandra_rashi_ne?: string | null;
   moon?: { rise?: string | null; set?: string | null };
-  ritu?: string;
-  ritu_ne?: string;
+  ritu?: string | null;
+  ritu_ne?: string | null;
+  lagna_spans?: CardDay["lagna"];
+  /** Sunrise and sunset at the reader's place (the month calendar's are Kathmandu's). */
+  rise?: string;
+  set?: string;
 };
+/** A located `/panchanga/{date}` day as the widgets keep it, with its sunrise and sunset read out. */
+const asRow = (p: PanchangaDay): PanchangaRow => ({ ...(p as PanchangaRow), rise: getSunrise(p), set: getSunset(p) });
 
 const TITHI_ORDER = ["prati", "dwi", "tri", "chatur", "panch", "shash", "sapt", "asht", "nav", "dash", "ekad", "dwad", "trayo", "chaturd"];
 /** 1–30 from the tithi's English name and the paksha (शुक्ल 1–15, कृष्ण 16–30); null if unknown. */
-function tithiNumber(name: string | undefined, paksha: string | undefined): number | null {
+function tithiNumber(name: string | null | undefined, paksha: string | null | undefined): number | null {
   const n = (name ?? "").toLowerCase();
   if (!n) return null;
   if (n.startsWith("purn")) return 15;
@@ -144,7 +183,8 @@ async function gather(timezone: string, location: LocationParams | undefined): P
   const prev = bs.month === 1 ? { year: bs.year - 1, month: 12 } : { year: bs.year, month: bs.month - 1 };
   // A panchanga day runs sunrise to sunrise: its pre-dawn windows fall on the next date, so the day
   // before today is fetched too.
-  const dates = [shiftDate(today, -1), today, shiftDate(today, 1), shiftDate(today, 2)];
+  // Through the last timeline day, so the days iOS turns over to on its own carry their panchanga too.
+  const dates = Array.from({ length: TIMELINE_DAYS + 1 }, (_, i) => shiftDate(today, i - 1));
   const [p, m, n, hy, hy2, ...day] = await Promise.all([
     fetchPatroMonth(prev.year, prev.month).catch(() => null),
     fetchPatroMonth(bs.year, bs.month).catch(() => null),
@@ -159,7 +199,7 @@ async function gather(timezone: string, location: LocationParams | undefined): P
   dates.forEach((d, i) => {
     const row = day[i];
     if (!row) return;
-    panchanga[d] = row as unknown as PanchangaRow;
+    panchanga[d] = asRow(row);
     try {
       const all = buildDayTimePicks(row, d);
       for (const [kind, list] of [["shubh", all.shubh], ["ashubh", all.ashubh]] as const) {
@@ -200,6 +240,24 @@ async function gather(timezone: string, location: LocationParams | undefined): P
 /** How long one widget gather is reused before the network is asked again. */
 const GATHER_REUSE_MS = 5 * 60_000;
 const gatherCache = new Map<string, { at: number; today: string; data: Promise<Built> }>();
+
+/** The Lock Screen card's days past the widgets' own, computed once per place and calculation (a launch refreshes several times). */
+const cardRows = new Map<string, Promise<PanchangaRow | null>>();
+function cardRow(iso: string, location: LocationParams | undefined): Promise<PanchangaRow | null> {
+  const key = `${calculationKey()}|${JSON.stringify(location ?? null)}|${iso}`;
+  const hit = cardRows.get(key);
+  if (hit) return hit;
+  if (cardRows.size > 40) cardRows.clear();
+  const row = fetchPanchanga(iso, "ad", location).then(
+    (r) => asRow(r),
+    () => {
+      cardRows.delete(key);
+      return null;
+    },
+  );
+  cardRows.set(key, row);
+  return row;
+}
 
 /**
  * `gather`, shared. App start, foreground, the notification sync and the guest refresh each
@@ -244,6 +302,7 @@ function propsFor(today: string, data: Built, lang: "ne" | "en", timezone: strin
     return en ? `${AD_MONTHS_SHORT[mo - 1]} ${d}, ${y}` : `${digits(d)} ${AD_MONTHS_SHORT_NE[mo - 1]}`;
   };
   const row = dayAt(data.months, today);
+  const sun = data.panchanga[today];
 
   // ── The month grid: whole weeks, Sunday first ──────────────────────────────
   const monthDays = data.months.filter((d) => bsFromCivilIso(d.ad_date ?? d.date ?? "").month === bs.month && bsFromCivilIso(d.ad_date ?? d.date ?? "").year === bs.year);
@@ -390,6 +449,8 @@ function propsFor(today: string, data: Built, lang: "ne" | "en", timezone: strin
   const tithi = (en ? row?.tithi : row?.tithi_ne) ?? "";
   return {
     v: now,
+    lockStyle: "date",
+    homeStyle: "classic",
     bsDate: `${monthName(bs.month)} ${digits(bs.day)}, ${digits(bs.year)}`,
     weekday: weekdayName(today),
     tithi,
@@ -417,8 +478,8 @@ function propsFor(today: string, data: Built, lang: "ne" | "en", timezone: strin
     month: monthName(bs.month),
     year: digits(bs.year),
     adDate: adShort(today),
-    sunrise: row?.sunrise ? clock(row.sunrise) : "",
-    sunset: row?.sunset ? clock(row.sunset) : "",
+    sunrise: sun?.rise ? clock(sun.rise) : "",
+    sunset: sun?.set ? clock(sun.set) : "",
     monthTitle: `${monthName(bs.month)} ${digits(bs.year)}`,
     monthSub,
     heads: (en ? WEEKDAYS_SHORT.map((w) => w.slice(0, 2)) : WEEKDAYS_SHORT_NE.map(firstSyllable)) as string[],
@@ -445,10 +506,13 @@ export async function refreshTodayWidget(options: {
   timezone: string;
   events: CalendarEvent[];
   location?: LocationParams;
+  /** Build the Lock Screen card's preview even with no widget or Live Activity in this build (Expo Go). */
+  preview?: boolean;
 }): Promise<void> {
-  const all = (["TodayWidget", "MonthWidget", "AgendaWidget", "PanchangaWidget"] as const).map(load).filter((w): w is Widget => w != null);
-  if (all.length === 0) return;
+  if (!NAMES.some((n) => load(n)) && !loadActivity() && !options.preview) return;
   const { lang, timezone, events, location } = options;
+  // The weather and clock widgets' forecast, fetched beside the rest.
+  const forecastP = options.preview || load("WeatherWidget") || load("ClockWidget") ? forecastFor(location) : Promise.resolve(null);
   const data = await gatherShared(timezone, location);
   const tomorrowIso = shiftDate(data.today, 1);
   // Local midnight in the place's zone, as an instant.
@@ -456,7 +520,172 @@ export async function refreshTodayWidget(options: {
   const midnight = new Date(Date.parse(`${tomorrowIso}T00:00:00Z`) + offset);
   const now = propsFor(data.today, data, lang, timezone, events, Date.now());
   const tomorrow = propsFor(tomorrowIso, data, lang, timezone, events, midnight.getTime());
-  for (const w of all) {
+  // iOS keeps turning the days over from these while the app stays closed (it showed tomorrow for good
+  // after two days). shortcut: 24 h steps drift an hour across a DST change; Nepal has none.
+  const ahead = Array.from({ length: TIMELINE_DAYS - 2 }, (_, k) => {
+    const at = midnight.getTime() + (k + 1) * 86_400_000;
+    return { date: new Date(at), props: propsFor(shiftDate(data.today, k + 2), data, lang, timezone, events, at) };
+  });
+  const forecast = await forecastP;
+  const sunOf = (iso: string) => {
+    const r = data.panchanga[iso];
+    return r?.rise && r.set ? { rise: Date.parse(zonedToIso(iso, r.rise, timezone)), set: Date.parse(zonedToIso(iso, r.set, timezone)) } : null;
+  };
+  hourly = { forecast, zone: timezone, sun: new Map([data.today, tomorrowIso].map((iso) => [iso, sunOf(iso)])) };
+  // The Studio's previews of the weather and clock widgets draw from these.
+  const sunToday = hourly.sun.get(data.today);
+  now.weather = forecast ? (widgetWeather(forecast, Date.now(), timezone, lang) ?? undefined) : undefined;
+  now.sunAt = sunToday ? (Date.now() - sunToday.rise) / (sunToday.set - sunToday.rise) : undefined;
+  const [hNow = 0, mNow = 0] = isoToZoned(new Date().toISOString(), timezone).time.split(":").map(Number);
+  now.clockFrom = Date.now() - (Date.now() % 60_000) - ((hNow % 12 || 12) * 60 + mNow) * 60_000;
+  now.clockPart = dayPart(hNow, lang);
+  last = { now, tomorrow, ahead, midnight, today: data.today, lang };
+  previewListeners.forEach((fn) => fn());
+  // The Lock Screen card: a week ahead, which the server sends at its times while the app is closed.
+  // It goes up at once with the widgets' days; the days past them (only while the card is on) follow.
+  const style = await loadWidgetStyle();
+  const rows: Record<string, PanchangaRow | null | undefined> = { ...data.panchanga };
+  // The reader's entries over the card's week, as instants: its calendar and task rows.
+  const nowMs = Date.now();
+  const agenda: CardAgendaItem[] = events.flatMap((e) =>
+    occurrences(e, nowMs - 86_400_000, nowMs + (CARD_DAYS + 1) * 86_400_000).map((at) => ({ at, title: e.title, kind: e.kind === "task" || e.kind === "appointment" ? e.kind : "event", allDay: Boolean(e.all_day) })),
+  );
+  const setCard = () => {
+    const withRows: Built = { ...data, panchanga: Object.fromEntries(Object.entries(rows).filter((e): e is [string, PanchangaRow] => e[1] != null)) };
+    const days: CardDay[] = [];
+    for (let i = 0; i < CARD_DAYS; i += 1) {
+      const iso = shiftDate(data.today, i);
+      const row = rows[iso];
+      if (i >= 3 && !row) break; // the days stay in a row
+      const props = i === 0 ? now : i === 1 ? tomorrow : propsFor(iso, withRows, lang, timezone, events, midnight.getTime() + (i - 1) * 86_400_000);
+      // A day's lagnas run sunrise to sunrise: before today's sunrise the lagna is yesterday's last one.
+      const lagna = i === 0 ? [...(rows[shiftDate(iso, -1)]?.lagna_spans ?? []), ...(row?.lagna_spans ?? [])] : row?.lagna_spans;
+      days.push({ iso, props, tithiEnd: row?.tithi?.end, lagna, nakshatra: chainOf(row?.nakshatra), yoga: chainOf(row?.yoga), karana: chainOf(row?.karana), rise: row?.rise, set: row?.set });
+    }
+    cardInput = { lang, timezone, location, days, agenda };
+  };
+  setCard();
+  await push(style);
+  if (Platform.OS !== "ios" || style.card === "off" || !loadActivity()) return;
+  const missing = Array.from({ length: CARD_DAYS }, (_, i) => shiftDate(data.today, i)).filter((iso) => !rows[iso]);
+  if (missing.length === 0) return;
+  await Promise.all(
+    missing.map(async (iso) => {
+      rows[iso] = await cardRow(iso, location);
+    }),
+  );
+  setCard();
+  await push(style);
+}
+
+/** Days of iOS timeline entries from today: what the widget can show with the app unopened. */
+const TIMELINE_DAYS = 5;
+let last: {
+  now: TodayWidgetProps;
+  tomorrow: TodayWidgetProps;
+  /** The days after tomorrow, each from its local midnight. */
+  ahead: { date: Date; props: TodayWidgetProps }[];
+  midnight: Date;
+  today: string;
+  lang: "ne" | "en";
+} | null = null;
+let hourly: { forecast: Forecast | null; zone: string; sun: Map<string, { rise: number; set: number } | null> } | null = null;
+
+/** The part of the day beside the clock: AM/PM in English, the Nepali day parts (morning to night) otherwise. */
+const dayPart = (h: number, lang: "ne" | "en") =>
+  lang === "en" ? (h < 12 ? "AM" : "PM") : tFor("ne", `widgets.part_${h >= 4 && h < 12 ? "morning" : h >= 12 && h < 16 ? "afternoon" : h >= 16 && h < 20 ? "evening" : "night"}`);
+
+/**
+ * An hourly widget's timeline from now: an entry at each local hour for 30 hours, each with that hour's clock mark
+ * (a timer from the 12-hour mark: 1:00 to 12:59, the seconds cut), the Sun's place and the weather then.
+ */
+function hourlyEntries(kind: WidgetKind, looks: Partial<TodayWidgetProps>, style: WidgetStyle): Entry[] {
+  if (!last || !hourly) return [];
+  const { zone, forecast, sun } = hourly;
+  const { lang, midnight } = last;
+  const t0 = Date.now();
+  const minute = Number(isoToZoned(new Date(t0).toISOString(), zone).time.slice(3, 5));
+  const next = t0 - (t0 % 60_000) - minute * 60_000 + 3_600_000;
+  const marks = [t0, ...Array.from({ length: 30 }, (_, k) => next + k * 3_600_000)];
+  return marks.map((t) => {
+    const local = isoToZoned(new Date(t).toISOString(), zone);
+    const [h = 0, m = 0] = local.time.split(":").map(Number);
+    const h12 = h % 12 || 12;
+    const s = sun.get(local.date);
+    const base = t >= midnight.getTime() ? last!.tomorrow : last!.now;
+    const props: TodayWidgetProps = {
+      ...base,
+      ...looks,
+      v: t0,
+      clockFrom: t - (t % 60_000) - (h12 * 60 + m) * 60_000,
+      clockWide: h12 >= 10,
+      clockPart: dayPart(h, lang),
+      sunAt: s ? (t - s.rise) / (s.set - s.rise) : undefined,
+      weather: forecast ? (widgetWeather(forecast, t, zone, lang) ?? undefined) : undefined,
+    };
+    return { date: new Date(t), props: shapeFor(kind, props, style) };
+  });
+}
+const previewListeners = new Set<() => void>();
+/** Today's widget content as last built, for the previews in Preferences; null before the first refresh. */
+export function useTodayPreview(): TodayWidgetProps | null {
+  return useSyncExternalStore(
+    (fn) => {
+      previewListeners.add(fn);
+      return () => previewListeners.delete(fn);
+    },
+    () => last?.now ?? null,
+  );
+}
+let cardInput: { lang: "ne" | "en"; timezone: string; location: LocationParams | undefined; days: CardDay[]; agenda: CardAgendaItem[] } | null = null;
+
+/** Redraw the widgets in a newly picked style from the last snapshot; false when there is none yet. */
+export async function applyWidgetStyle(style: WidgetStyle): Promise<boolean> {
+  if (!last) return false;
+  await push(style);
+  return true;
+}
+
+/** The verses last read, kept for when the document cannot be read (offline): the widget keeps its verse. */
+let lastVerses: { key: string; verses: WidgetVerse[] } | null = null;
+async function versesFor(style: WidgetStyle, today: string, lang: "ne" | "en"): Promise<WidgetVerse[]> {
+  const key = [style.verseDoc, style.verseFrom, style.verseText, lang].join("|");
+  try {
+    const verses = await dailyVerses(style.verseDoc!, style.verseFrom || today, today, style.verseText, lang, TIMELINE_DAYS);
+    lastVerses = { key, verses };
+    return verses;
+  } catch {
+    return lastVerses?.key === key ? lastVerses.verses : [];
+  }
+}
+
+async function push(style: WidgetStyle): Promise<void> {
+  if (!last) return;
+  const card = cardInput ? pushCard(cardInput.days, cardInput.agenda, style, cardInput.lang, cardInput.timezone, cardInput.location).catch(() => {}) : Promise.resolve();
+  const looks = { lockStyle: style.lock, homeStyle: style.home };
+  const { midnight } = last;
+  // The Lock Screen's verse style: today's verse of the picked document, and tomorrow's for the midnight entry.
+  // The gallery's Daily verse widget works with no setup: the Gita from the day it first draws, kept so the order holds.
+  if (!style.verseDoc && load("VerseWidget")) {
+    setWidgetStyle({ verseDoc: "bhagavad-gita", verseFrom: last.today });
+    style = { ...style, verseDoc: "bhagavad-gita", verseFrom: last.today };
+  }
+  const verses = (style.lock === "verse" || style.home === "verse" || load("VerseWidget")) && style.verseDoc ? await versesFor(style, last.today, last.lang) : [];
+  for (const name of NAMES) {
+    const w = load(name);
+    if (!w) continue;
+    if (HOURLY.has(name)) {
+      const entries = hourlyEntries(KIND_OF[name], looks, style);
+      try {
+        if (entries[0]) w.updateSnapshot(entries[0].props);
+        if (Platform.OS === "ios" && w.updateTimeline && entries.length) w.updateTimeline(entries);
+      } catch {
+        /* no widget support (Expo Go, a build without this widget) */
+      }
+      continue;
+    }
+    const now = shapeFor(KIND_OF[name], { ...last.now, v: Date.now(), ...looks, verse: verses[0] }, style);
+    const tomorrow = shapeFor(KIND_OF[name], { ...last.tomorrow, ...looks, verse: verses[1] ?? verses[0] }, style);
     try {
       w.updateSnapshot(now);
     } catch {
@@ -469,10 +698,12 @@ export async function refreshTodayWidget(options: {
         w.updateTimeline([
           { date: new Date(), props: now },
           { date: midnight, props: tomorrow },
+          ...last.ahead.map((e, k) => ({ date: e.date, props: shapeFor(KIND_OF[name], { ...e.props, ...looks, verse: verses[k + 2] ?? verses.at(-1) }, style) })),
         ]);
       } catch {
         /* keep the snapshot */
       }
     }
   }
+  await card;
 }

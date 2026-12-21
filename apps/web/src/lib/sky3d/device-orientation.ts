@@ -104,8 +104,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { dampHeading } from "@vedic-patro/domain/geography/compass-heading";
+import { needsIOSPermission, screenAngleDeg, type IOSOrientationEventConstructor } from "@/lib/compass-heading";
 
-export type OrientationPermissionState =
+type OrientationPermissionState =
   | "unnecessary"
   | "prompt-required"
   | "granted"
@@ -138,25 +139,12 @@ type IOSOrientationEvent = DeviceOrientationEvent & {
   /** Degrees of slop, or negative when CoreLocation says the reading is junk. */
   webkitCompassAccuracy?: number;
 };
-type IOSOrientationEventConstructor = typeof DeviceOrientationEvent & {
-  requestPermission?: () => Promise<"granted" | "denied">;
-};
-
-function needsIOSPermission(): boolean {
-  // Called from `useState`'s initializer, which also runs during SSR —
-  // `window` does not exist there, so this has to check before touching it.
-  if (typeof window === "undefined") return false;
-  const ctor = window.DeviceOrientationEvent as IOSOrientationEventConstructor | undefined;
-  return typeof ctor?.requestPermission === "function";
-}
-
 const DEG = Math.PI / 180;
 
 /* Scratch objects the conversion below writes into every event — this runs
    at sensor rate, not React's, so it must not allocate per call. */
 const deviceEuler = new THREE.Euler();
 const cameraEuler = new THREE.Euler(0, 0, 0, "YXZ");
-const scratchQuat = new THREE.Quaternion();
 const screenTransform = new THREE.Quaternion();
 /**
  * −90° about x, post-multiplied: the spec's world is (east, north, up) and
@@ -178,7 +166,7 @@ const normalizeDeg = (d: number) => ((d % 360) + 360) % 360;
  * `alphaDeg` is expected to be north-referenced; the hook folds its compass
  * offset in before calling. Everything else is the raw event.
  */
-export function deviceOrientationToCameraQuaternion(
+function deviceOrientationToCameraQuaternion(
   alphaDeg: number,
   betaDeg: number,
   gammaDeg: number,
@@ -200,21 +188,9 @@ export function deviceOrientationToCameraQuaternion(
  * takes — the exact inverse of what the camera does with it, so the split
  * costs nothing even where the angles themselves are degenerate.
  */
-export function cameraEulerFromQuaternion(q: THREE.Quaternion): OrientationSample {
+function cameraEulerFromQuaternion(q: THREE.Quaternion): OrientationSample {
   cameraEuler.setFromQuaternion(q, "YXZ");
   return { yaw: cameraEuler.y, pitch: -cameraEuler.x, roll: cameraEuler.z };
-}
-
-/** Device angles straight through to the camera's `{ yaw, pitch, roll }`. */
-export function deviceOrientationToCameraEuler(
-  alphaDeg: number,
-  betaDeg: number,
-  gammaDeg: number,
-  screenAngleDeg: number,
-): OrientationSample {
-  return cameraEulerFromQuaternion(
-    deviceOrientationToCameraQuaternion(alphaDeg, betaDeg, gammaDeg, screenAngleDeg, scratchQuat),
-  );
 }
 
 /**
@@ -228,7 +204,7 @@ export function deviceOrientationToCameraEuler(
  * and the bearing is noise. `gamma` cannot move it — a turn about the top
  * edge itself leaves the edge where it is — so `beta` is the whole of it.
  */
-export function compassAxisHorizontality(betaDeg: number): number {
+function compassAxisHorizontality(betaDeg: number): number {
   return Math.abs(Math.cos(betaDeg * DEG));
 }
 
@@ -241,7 +217,7 @@ export function compassAxisHorizontality(betaDeg: number): number {
  * leaving it out is a 180° error over the entire half of the sphere where the
  * camera is raised above the horizon.
  */
-export function headingOffsetDeg(compassDeg: number, alphaDeg: number, betaDeg: number): number {
+function headingOffsetDeg(compassDeg: number, alphaDeg: number, betaDeg: number): number {
   const psi = Math.cos(betaDeg * DEG) >= 0 ? 0 : 180;
   return normalizeDeg(psi - alphaDeg - compassDeg);
 }
@@ -278,13 +254,6 @@ const HEADING_OFFSET_DAMP = 0.05;
  * would rotate the sky through the whole gap.
  */
 const ORIENTATION_SMOOTHING = 0.45;
-
-function screenAngleDeg(): number {
-  if (typeof screen !== "undefined" && screen.orientation) return screen.orientation.angle;
-  if (typeof window === "undefined") return 0;
-  const legacy = (window as Window & { orientation?: number }).orientation;
-  return typeof legacy === "number" ? legacy : 0;
-}
 
 export type OrientationSample = { yaw: number; pitch: number; roll: number };
 

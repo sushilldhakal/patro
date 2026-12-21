@@ -25,115 +25,153 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "विश्वकर्मापूजा",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship of Vishwakarma.",
+          "meaning_ne": "विश्वकर्माको पूजा।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "स्थापना विधिः\nविधिवत कलश स्थापना पछि थालिमा अष्टदल लेखि, त्यस्मा तल दिए झै सबै देवताहरुको नाम लेखि, विश्वकर्माजीको प्रतिमा स्थापना गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Method of installation: After duly installing the kalash, write the eight-petalled lotus on a plate, write on it the names of all the deities as given below, and install the image of Vishwakarma.",
+          "meaning_ne": "स्थापना विधि: विधिपूर्वक कलश स्थापना गरेपछि थालीमा अष्टदल लेखेर त्यसमा तल दिएअनुसार सबै देवताहरूको नाम लेखेर विश्वकर्माको प्रतिमा स्थापना गर्ने।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "द्रोण,       प्राण,    ध्रुव\nविभावसु, विश्वकर्मा, अर्क\nवास्तु,      दोष      अग्नि\nअङ्गन्यास\nन्यास गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Drona, Prana, Dhruva, Vibhavasu, Vishwakarma, Arka, Vastu, Dosha, Agni. Anganyasa. Perform the nyasa.",
+          "meaning_ne": "द्रोण, प्राण, ध्रुव, विभावसु, विश्वकर्मा, अर्क, वास्तु, दोष, अग्नि। अङ्गन्यास। न्यास गर्ने।"
         },
         {
           "verse_number": 4,
           "verse_label": "1.1",
           "sanskrit": "ॐ वां हृदयाय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om Vam, to the heart, salutation.",
+          "meaning_ne": "ॐ वां हृदयाय नमः।"
         },
         {
           "verse_number": 5,
           "verse_label": "1.2",
           "sanskrit": "ॐ वीं शिरसे स्वाहा।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om Vim, to the head, svaha.",
+          "meaning_ne": "ॐ वीं शिरसे स्वाहा।"
         },
         {
           "verse_number": 6,
           "verse_label": "1.3",
           "sanskrit": "ॐ वूं शिखायै वषट्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om Vum, to the crest, vashat.",
+          "meaning_ne": "ॐ वूं शिखायै वषट्।"
         },
         {
           "verse_number": 7,
           "verse_label": "1.4",
           "sanskrit": "ॐ वैं कवचाय हुम्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om Vaim, to the armour, hum.",
+          "meaning_ne": "ॐ वैं कवचाय हुम्।"
         },
         {
           "verse_number": 8,
           "verse_label": "1.5",
           "sanskrit": "ॐ वौं नेत्रत्रयाय वौषट्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om Vaum, to the three eyes, vaushat.",
+          "meaning_ne": "ॐ वौं नेत्रत्रयाय वौषट्।"
         },
         {
           "verse_number": 9,
           "verse_label": "1.6",
           "sanskrit": "ॐ वः अस्त्राय फट्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om Vah, to the weapon, phat.",
+          "meaning_ne": "ॐ वः अस्त्राय फट्।"
         },
         {
           "verse_number": 10,
           "verse_label": "1.7",
           "sanskrit": "ॐ वां अंगुष्ठाभ्यां नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om Vam, to the thumbs, salutation.",
+          "meaning_ne": "ॐ वां अंगुष्ठाभ्यां नमः।"
         },
         {
           "verse_number": 11,
           "verse_label": "1.8",
           "sanskrit": "ॐ वीं तर्जनीभ्यां नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, to the index fingers, salutation.",
+          "meaning_ne": "ॐ, तर्जनी औंलाहरूलाई नमस्कार।"
         },
         {
           "verse_number": 12,
           "verse_label": "1.9",
           "sanskrit": "ॐ वूं मध्यमाभ्यां नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, to the middle fingers, salutation.",
+          "meaning_ne": "ॐ, मध्यमा औंलाहरूलाई नमस्कार।"
         },
         {
           "verse_number": 13,
           "verse_label": "1.10",
           "sanskrit": "ॐ वैं अनामिकाभ्यां नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, to the ring fingers, salutation.",
+          "meaning_ne": "ॐ, अनामिका औंलाहरूलाई नमस्कार।"
         },
         {
           "verse_number": 14,
           "verse_label": "1.11",
           "sanskrit": "ॐ वौं कनिष्ठिकाभ्यां नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, to the little fingers, salutation.",
+          "meaning_ne": "ॐ, कनिष्ठा औंलाहरूलाई नमस्कार।"
         },
         {
           "verse_number": 15,
           "verse_label": "1.12",
           "sanskrit": "ॐ वः करतलकरपृष्ठाभ्यां फट्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, to the palms and the backs of the hands, phat.",
+          "meaning_ne": "ॐ, हत्केला र हातको पछाडिलाई फट्।"
         },
         {
           "verse_number": 16,
           "verse_label": "टीका",
           "sanskrit": "पूजा\nपूर्वदेखि सबै देवताहरुको पञ्चोपचारादिले पूजा गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship. From the east onward, worship all the deities with the five offerings and the rest.",
+          "meaning_ne": "पूजा। पूर्वदेखि सबै देवताहरूको पञ्चोपचार आदिले पूजा गर्ने।"
         },
         {
           "verse_number": 17,
           "verse_label": "1.13",
           "sanskrit": "पूर्वे - भो (हे) प्राण इहागच्छ इहतिष्ठ यावत् पूजां करोमि तावत्वं सुस्थिरो भव। आवाहनम्, आसनम्, पादयोः पाद्यम्, हस्तयोः अर्घ्यम्, मुखे आचमनीयम्, सर्वाङ्गे स्नानम्, पयः पञ्चामृतम्, शुद्धोदकम् समर्पयामि, सकलपूजा परिपूर्णार्थे गन्धाक्षत पत्रपुष्पाणि समर्पयामि नमस्कारोमि। श्री प्राणाय नमः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "In the east — O Prana, come here, stay here; as long as I perform the worship, remain well fixed. Invocation, seat, water for the feet, water for the hands, water for the mouth, bath for the whole body, milk of the five nectars, pure water — I offer. For the fulfilment of the entire worship, I offer sandal, rice grains, leaves and flowers; I bow. Salutation to Shri Prana.",
+          "meaning_ne": "पूर्वमा — हे प्राण, यहाँ आउनुहोस्, यहाँ रहनुहोस्; जति बेर म पूजा गर्छु, त्यति बेर तपाईं स्थिर रहनुहोस्। आवाहन, आसन, पैतालाको लागि पाद्य, हातको लागि अर्घ्य, मुखको लागि आचमनीय, सबै अङ्गको स्नान, पाँच अमृतको दूध, शुद्ध जल समर्पण गर्छु। सम्पूर्ण पूजा पूर्ण हुनका लागि गन्ध, अक्षत, पात र फूल समर्पण गर्छु, नमस्कार गर्छु। श्री प्राणलाई नमस्कार।"
         },
         {
           "verse_number": 18,
           "verse_label": "टीका",
           "sanskrit": "यसरि नै गर्दै जाने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Continue in this same way.",
+          "meaning_ne": "यसै गरी गर्दै जाने।"
         },
         {
           "verse_number": 19,
           "verse_label": "1.14",
           "sanskrit": "आग्नेय- ध्रुवाय नमः।\nदक्षिणे - अर्काय नमः।\nनैर्ऋत्ये- अग्नये नमः।\nपश्चिमे- दोषाय नमः।\nवायव्ये- वातुपुरुषाय नमः।\nउत्तरे- विभावसवे नमः।\nईशाने- द्रोणाय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "In the southeast — salutation to Dhruva. In the south — salutation to Arka. In the southwest — salutation to Agni. In the west — salutation to Dosha. In the northwest — salutation to Vatupurusha. In the north — salutation to Vibhavasu. In the northeast — salutation to Drona.",
+          "meaning_ne": "आग्नेयमा — ध्रुवलाई नमस्कार। दक्षिणमा — अर्कलाई नमस्कार। नैऋत्यमा — अग्निलाई नमस्कार। पश्चिममा — दोषलाई नमस्कार। वायव्यमा — वटुपुरुषलाई नमस्कार। उत्तरमा — विभावसुलाई नमस्कार। ईशानमा — द्रोणलाई नमस्कार।"
         }
       ]
     },
@@ -146,43 +184,57 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "प्राणप्रतिष्ठा — तत्रादौ विनियोगः",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Installation of the life breath — first, the application.",
+          "meaning_ne": "प्राणप्रतिष्ठा — पहिले विनियोग।"
         },
         {
           "verse_number": 2,
           "verse_label": "2.1",
           "sanskrit": "विनियोग गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Perform the consecration.",
+          "meaning_ne": "विनियोग गर्नुहोस्।"
         },
         {
           "verse_number": 3,
           "verse_label": "2.2",
           "sanskrit": "अस्य श्रीप्राण- प्रतिष्ठामन्त्रस्य ब्रह्मा- विष्णु- महेश्वरा ऋषयः, ऋग्यजुः सामाथर्वणः छन्दांसि, चैतन्यरूपा अपरा प्राणशक्तिर्देवता, आं बीजं ह्रीं शक्तिः, क्रों कीलकम्, श्रीविश्वकर्मणदेवस्य प्राण- प्रतिष्ठापने विनियोगः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "For this auspicious Prana-pratishtha mantra, the sages are Brahma, Vishnu, and Maheshvara; the meters are Rig, Yajus, Sama, and Atharva; the deity is the conscious form of the lower Prana-shakti; the seed is Am, the power is Hrim, the peg is Krom; the application is for establishing the Prana of the deity Shri Vishvakarma.",
+          "meaning_ne": "यस श्रीप्राण-प्रतिष्ठा मन्त्रका ऋषिहरू ब्रह्मा, विष्णु र महेश्वर हुन्; छन्दहरू ऋग्, यजुः, साम र अथर्व हुन्; देवता चैतन्यरूपा अपरा प्राणशक्ति हुन्; बीज आं हो, शक्ति ह्रीं हो, कीलक क्रों हो; श्रीविश्वकर्मदेवको प्राण-प्रतिष्ठापनमा विनियोग हो।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "करन्यासः -",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Hand placement (karanyasa):",
+          "meaning_ne": "करन्यास:"
         },
         {
           "verse_number": 5,
           "verse_label": "2.3",
           "sanskrit": "१) ॐ आं ह्रीं क्रों अं कं खं गं घं ङं क्रों ह्रीं आं पृथिब्यप्तेजो- वाय्याकाशात्मने आं अंगुष्ठाभ्यां नमः।\n२) ॐ आं ह्रीं क्रों इं चं छं जं झं ञं क्रों ह्रीं आं शब्दस्पर्शरस- गन्धात्मने ईं तर्जनीभ्यां नमः।\n३) ॐ आं ह्रीं क्रों उं टं ठं डं ढं णं क्रों ह्रीं आं श्रोत्रत्वक्- चक्षुर्जिह्वा- प्राणात्मने ऊं मध्यमाभ्यां नमः।\n४) ॐ आं ह्रीं क्रों एं तं थं दं धं नं क्रों ह्रीं आं वाकणिपादा पायूपस्थाने ऐं अनामिकाभ्यां  नमः।\n५) ॐ आं ह्रीं क्रों ओं पं फं बं भं मं क्रों ह्रीं आं वचनादानगति- विसर्गानन्दात्मने औं कनिष्ठिकाभ्यां नमः।\n६) ॐ आं ह्रीं क्रों अं यं रं लं वं वं शं षं सं हं क्षं क्रों ह्रीं आं मनोऽहंकार- चित्तविज्ञानात्मने अः करतलकरपृष्ठाभ्यां नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "1) Om Am Hrim Krom Am Kam Kham Gam Gham Ngam Krom Hrim Am, to the self of earth, water, fire, air, and space, Am, obeisance to the thumbs.\n2) Om Am Hrim Krom Im Cham Chham Jam Jham Nyam Krom Hrim Am, to the self of sound, touch, taste, and smell, Im, obeisance to the index fingers.\n3) Om Am Hrim Krom Um Tam Tham Dam Dham Nam Krom Hrim Am, to the self of ear, skin, eye, tongue, and breath, Um, obeisance to the middle fingers.\n4) Om Am Hrim Krom Em Tam Tham Dam Dham Nam Krom Hrim Am, to speech, hands, feet, and the organs of excretion and generation, Em, obeisance to the ring fingers.\n5) Om Am Hrim Krom Om Pam Pham Bam Bham Mam Krom Hrim Am, to the self of speech, giving, movement, excretion, and bliss, Aum, obeisance to the little fingers.\n6) Om Am Hrim Krom Am Yam Ram Lam Vam Vam Sham Shham Sam Ham Ksham Krom Hrim Am, to the self of mind, ego, and consciousness, Ah, obeisance to the palms and backs of the hands.",
+          "meaning_ne": "१) ॐ आं ह्रीं क्रों अं कं खं गं घं ङं क्रों ह्रीं आं, पृथ्वी, जल, तेज, वायु र आकाशरूप आत्मालाई, आं, अंगुष्ठहरूलाई नमस्कार।\n२) ॐ आं ह्रीं क्रों इं चं छं जं झं ञं क्रों ह्रीं आं, शब्द, स्पर्श, रस र गन्धरूप आत्मालाई, ईं, तर्जनीहरूलाई नमस्कार।\n३) ॐ आं ह्रीं क्रों उं टं ठं डं ढं णं क्रों ह्रीं आं, श्रोत्र, त्वचा, चक्षु, जिह्वा र प्राणरूप आत्मालाई, ऊं, मध्यमाहरूलाई नमस्कार।\n४) ॐ आं ह्रीं क्रों एं तं थं दं धं नं क्रों ह्रीं आं, वाक्, हात, पाद र पायु-उपस्थरूप आत्मालाई, ऐं, अनामिकाहरूलाई नमस्कार।\n५) ॐ आं ह्रीं क्रों ओं पं फं बं भं मं क्रों ह्रीं आं, वचन, दान, गति, विसर्ग र आनन्दरूप आत्मालाई, औं, कनिष्ठिकाहरूलाई नमस्कार।\n६) ॐ आं ह्रीं क्रों अं यं रं लं वं वं शं षं सं हं क्षं क्रों ह्रीं आं, मन, अहंकार र चित्तविज्ञानरूप आत्मालाई, अः, करतल र करपृष्ठहरूलाई नमस्कार।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "प्राणप्रतिष्ठा\nप्राणप्रतिष्ठा गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Prana-pratishtha\nOne who performs the Prana-pratishtha:",
+          "meaning_ne": "प्राणप्रतिष्ठा\nप्राणप्रतिष्ठा गर्ने:"
         },
         {
           "verse_number": 7,
           "verse_label": "2.4",
           "sanskrit": "ॐ आं ह्रीं अं यं रं लं वं शं षं सं हं क्षं अं अः क्रों ह्रीं आं श्रीविश्वकर्म- देवस्य इह प्राणा इह प्राणाः।\nॐ आं ह्री क्रों अं यं रं लं वं शं षं सं हं क्षं अं अः क्रों ह्रीं आं श्रीविश्वकर्म- देवस्य जीव इह स्थितः।\nॐ आं ह्री क्रों अं यं रं लं वं शं षं सं हं क्षं अं अः क्रों ह्रीं आं श्रीविश्वकर्म- देवस्य सर्वेन्द्रियाणि वाङ्- मनः त्वक्- चक्षुः श्रोत्र- जिह्वा- घ्राण- पाणि- पाद- पायूपस्था इहैवागत्य सुखं चिरं तिष्ठन्तु स्वाहा।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om Am Hrim Am Yam Ram Lam Vam Sham Shham Sam Ham Ksham Am Ah Krom Hrim Am, may the pranas of the deity Shri Vishvakarma be here, here are the pranas.\nOm Am Hrim Krom Am Yam Ram Lam Vam Sham Shham Sam Ham Ksham Am Ah Krom Hrim Am, may the life of the deity Shri Vishvakarma be established here.\nOm Am Hrim Krom Am Yam Ram Lam Vam Sham Shham Sam Ham Ksham Am Ah Krom Hrim Am, may all the senses of the deity Shri Vishvakarma — speech, mind, skin, eye, ear, tongue, nose, hands, feet, and the organs of excretion and generation — come here and dwell happily for a long time. Svaha.",
+          "meaning_ne": "ॐ आं ह्रीं अं यं रं लं वं शं षं सं हं क्षं अं अः क्रों ह्रीं आं, श्रीविश्वकर्मदेवका प्राण यहाँ हुन्, यहाँ प्राणहरू छन्।\nॐ आं ह्रीं क्रों अं यं रं लं वं शं षं सं हं क्षं अं अः क्रों ह्रीं आं, श्रीविश्वकर्मदेवको जीव यहाँ स्थित होस्।\nॐ आं ह्रीं क्रों अं यं रं लं वं शं षं सं हं क्षं अं अः क्रों ह्रीं आं, श्रीविश्वकर्मदेवका सबै इन्द्रियहरू — वाक्, मन, त्वचा, चक्षु, श्रोत्र, जिह्वा, घ्राण, हात, पाद र पायु-उपस्थ — यहीँ आएर दीर्घकालसम्म सुखले बसून्, स्वाहा।"
         }
       ]
     },
@@ -195,427 +247,569 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "प्रधानदेवता पूजनम्- — ध्यान\nध्यान गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship of the principal deity — meditation\nOne who meditates:",
+          "meaning_ne": "प्रधानदेवता पूजन — ध्यान\nध्यान गर्ने:"
         },
         {
           "verse_number": 2,
           "verse_label": "3.1",
           "sanskrit": "रक्ताम्भोधिस्थपोतोल्लसदरुण-\nसरोजाधिरूढाकराब्जैः,\nपाशंकोदण्डमिक्षूद्भवगुणमणि-\nमय्यंकुशं पञ्चबाणान्।\nबभ्राणसक्क्रपालं त्रिनयनलसिता-\nपीनवक्षेरुहाढ्यां,\nदेवीबालार्कवर्णा भवतु सुखकरी\nप्राणशक्तिः परान्नः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Seated on a red lotus that glows like a boat rising on the ocean of red fluid, holding a noose, a bow, a goad made of sugarcane and jewels, and five arrows; bearing the thunderbolt and skull, adorned with three eyes and a full bosom; the goddess of the color of the young sun, may the supreme Prana-shakti bring us happiness.",
+          "meaning_ne": "रक्तसमुद्रमा उदाउँदो डुङ्गाजस्तै चम्किने रातो कमलमा बसी, पास, धनुष, इक्षुबाट बनेको अंकुश र रत्नमय अंकुश तथा पाँच बाण धारण गर्ने; वज्र र कपाल धारण गर्ने, तीन नेत्रले सुशोभित र पूर्ण वक्षस्थलले युक्त; बालसूर्यको वर्ण भएकी देवी, परा प्राणशक्ति हामीलाई सुख दिनुहोस्।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "प्रतिष्ठा-\nपुनः प्रतिष्ठा गर्ने--",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Establishment —\nAgain, one who performs the establishment:",
+          "meaning_ne": "प्रतिष्ठा —\nफेरि प्रतिष्ठा गर्ने:"
         },
         {
           "verse_number": 4,
           "verse_label": "3.2",
           "sanskrit": "ॐ मनो जूतिर्जुषता माज्यस्य बृहस्पतिर्यज्ञ मिमन्तनो त्वरिष्टं यज्ञᳮ समिमं दधातु। विश्वेदेवा स इह मादयन्तामों ३ प्रतिष्ठ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, may the mind be united with the sacrifice; may Brihaspati, who knows the sacrifice, make the sacrifice free from harm and well arranged. May the Vishvedevas rejoice here. Om, three times, establish.",
+          "meaning_ne": "ॐ, मन यज्ञसँग जोडियोस्; यज्ञ जान्ने बृहस्पति यज्ञलाई अरिष्टरहित र राम्ररी स्थापित गरून्। विश्वेदेवाहरू यहाँ आनन्दित होऊन्। ॐ, तीन पटक, प्रतिष्ठा।"
         },
         {
           "verse_number": 5,
           "verse_label": "3.3",
           "sanskrit": "अस्यै प्राणाः प्रतिष्ठन्तु अस्यै प्राणाः क्षरन्तु च।\nअस्यै देवत्वमर्चायै मामहेति च कश्चन।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "May the breaths be established in this (image); may the breaths flow out in this. May someone say, 'We honour this goddess for her divinity.'",
+          "meaning_ne": "यस (प्रतिमा) मा प्राणहरू स्थापित होऊन्; यसैमा प्राणहरू बाहिर बगून्। कसैले भनून्, 'हामी यस देवीलाई उनको देवत्वका लागि पूजा गर्छौं।'"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "स्वाहा। अस्मिन् कलशे (वेद्यां वा) श्रीविश्वकर्मन्! सुप्रतिष्ठितो वरदो भव।।\nध्यान\nपुनः ध्यान गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Svaha. O Shri Vishwakarma, be well established in this kalasha (or on the altar) and be the giver of boons. Meditation. Again do the meditation.",
+          "meaning_ne": "स्वाहा। हे श्रीविश्वकर्मन्, यस कलशमा (वा वेदीमा) राम्ररी प्रतिष्ठित हुनुहोस् र वरदान दिने हुनुहोस्। ध्यान। फेरि ध्यान गर्ने।"
         },
         {
           "verse_number": 7,
           "verse_label": "3.4",
           "sanskrit": "ॐ दशपाल महाविर! सुचित्रकर्मकारक।\nविश्वकृत् विश्वधृक् च त्वां वसना मानदण्डधृक्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, O great hero with ten arms, maker of fine designs, creator of the world, sustainer of the world, you who hold the staff of honour, we honour you.",
+          "meaning_ne": "ॐ, हे दश भुजा भएका महावीर, सुन्दर चित्रकर्म गर्ने, संसारको रचना गर्ने, संसारलाई धारण गर्ने, मानको दण्ड धारण गर्ने, हामी तपाईंलाई पूजा गर्छौं।"
         },
         {
           "verse_number": 8,
           "verse_label": "टीका",
           "sanskrit": "भो विश्वकर्मन्! इहागच्छ इह तिष्ठ अत्राधिष्ठानं कुरु कुरु मम पूजां गृहाण।\nआवाहन\nआवाहन गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O Vishwakarma, come here, stay here, take your seat here, accept my worship. Invocation. Do the invocation.",
+          "meaning_ne": "हे विश्वकर्मन्, यहाँ आउनुहोस्, यहाँ रहनुहोस्, यहीँ आसन ग्रहण गर्नुहोस्, मेरो पूजा स्वीकार गर्नुहोस्। आवाहन। आवाहन गर्ने।"
         },
         {
           "verse_number": 9,
           "verse_label": "3.5",
           "sanskrit": "स॒हस्र॑शीर्षा॒ पुरु॑षः सहस्रा॒क्षः स॒हस्र॑पात्। स भूमि॑ᳮ स॒र्वत॑ स्पृ॒त्वाऽ त्य॑तिष्ठद्द शाङ्गु॒लम् ॥१॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The Purusha has a thousand heads, a thousand eyes, a thousand feet. Having pervaded the earth on all sides, he stood beyond it by ten fingers' breadth.",
+          "meaning_ne": "पुरुषका हजार शिर, हजार आँखा, हजार पाउ छन्। उनले पृथ्वीलाई सबैतिर व्याप्त गरी दश अङ्गुलभन्दा बढी उभिए।"
         },
         {
           "verse_number": 10,
           "verse_label": "3.6",
           "sanskrit": "आवाहयामि देवेशं विश्वकर्माणमीश्वरम्।\nमूर्ताऽमुर्तकरं देवं सर्वकर्तारमद्भुतम्।।\nत्रैलोक्य- सूत्रकर्तारं द्विभुजं विश्वदर्शितम्।\nआगच्छ विध्वकर्मस्त्वं यज्ञेऽस्मिन् सन्निधोभव।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "I invoke the lord of the gods, the supreme Vishwakarma, the god who makes forms and formless things, the wondrous maker of all. The one who strings the three worlds together, the two-armed one shown to the world — come, O Vishwakarma, be present at this sacrifice.",
+          "meaning_ne": "म देवताहरूका ईश्वर, सर्वोच्च विश्वकर्मालाई आवाहन गर्छु, जो मूर्त र अमूर्त रचना गर्ने, सबैका अद्भुत कर्ता हुनुहुन्छ। तीन लोकलाई सूत्रमा बाँध्ने, दुई भुजा भएका, संसारलाई देखाइएका — हे विश्वकर्मन्, आउनुहोस्, यस यज्ञमा उपस्थित हुनुहोस्।"
         },
         {
           "verse_number": 11,
           "verse_label": "टीका",
           "sanskrit": "आसन\nकुशको आसन राखिदिने र प्रार्थना गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Seat. Place a seat of kusha grass and offer the prayer.",
+          "meaning_ne": "आसन। कुशको आसन राख्ने र प्रार्थना गर्ने।"
         },
         {
           "verse_number": 12,
           "verse_label": "3.7",
           "sanskrit": "पुरु॑षऽ ए॒वेदᳮ सर्वं॒ यद्भू॒तं यच्च॑ भाव्यम्। उ॒तामृ॑त॒त्व स्येशा॑नो॒ यदन्ने नाति॒रोह॑ति॥२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The Purusha alone is all this — whatever has been and whatever will be. He is also the lord of immortality, since he rises beyond food.",
+          "meaning_ne": "पुरुष नै यो सबै हो — जो भइसक्यो र जो हुनेछ। उनी अमरताका स्वामी पनि हुन्, किनकि उनी अन्नभन्दा पर उठ्छन्।"
         },
         {
           "verse_number": 13,
           "verse_label": "3.8",
           "sanskrit": "सुवर्णरचितं देव! दिव्यास्तरणशोभितम्।\nआसनं हि मया दत्तं गृहाणङ्गिरसो सुत!।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O god, I have given you a seat made of gold, adorned with a divine cover — accept it, O son of Angiras.",
+          "meaning_ne": "हे देव, मैले तपाईंलाई सुनले बनेको, दिव्य आसनले सुसज्जित आसन दिएको छु — हे अङ्गिरसका पुत्र, यो स्वीकार गर्नुहोस्।"
         },
         {
           "verse_number": 14,
           "verse_label": "टीका",
           "sanskrit": "पाद्य\nपञ्चोपचारको पहिलो जल चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Padyam. Offering the first water of the five offerings.",
+          "meaning_ne": "पाद्य। पञ्चोपचारको पहिलो जल चढाउने।"
         },
         {
           "verse_number": 15,
           "verse_label": "3.9",
           "sanskrit": "ए॒तावा॑नस्य महि॒मातो॒ ज्यायाँ॑श्च॒ पूरु॑षः। पादो॑ऽ स्य॒ विश्वा॑ भू॒तानि॑ त्रि॒पाद॑स्या॒मृतं॑ दि॒वि ॥३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "This is the greatness of him, and the Purusha is even greater than this. One quarter of him is all beings; three quarters of him are the immortal in heaven.",
+          "meaning_ne": "यो उनको महिमा हो, र पुरुष यसभन्दा पनि ठूलो छ। उनको एक चौथाइ सबै प्राणी हुन्; उनको तीन चौथाइ स्वर्गमा अमर छ।"
         },
         {
           "verse_number": 16,
           "verse_label": "3.10",
           "sanskrit": "इदं पाद्यं मयादत्तं सर्वसौगन्धसंयुतम्।\nगृहीत्वा विश्वकर्मेश प्रसन्नो भव वास्तुज!।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "This water for the feet I have offered, mixed with all fragrances. Accepting it, O Vishwakarma, lord of building, be pleased.",
+          "meaning_ne": "यो पाद्य जल मैले सबै सुगन्धसँग मिसाएर चढाएको छु। यसलाई ग्रहण गर्नुहोस्, हे विश्वकर्मा, वास्तुका स्वामी, प्रसन्न हुनुहोस्।"
         },
         {
           "verse_number": 17,
           "verse_label": "टीका",
           "sanskrit": "अर्घ्य\nपञ्चोपचारको दोस्रो अर्घ्य चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Arghya. Offering the second arghya of the five-upachara worship.",
+          "meaning_ne": "अर्घ्य। पञ्चोपचार पूजाको दोस्रो अर्घ्य चढाउने।"
         },
         {
           "verse_number": 18,
           "verse_label": "3.11",
           "sanskrit": "त्रि॒पादू॒र्ध्व उदै॒त्पुरु॑षः॒ पादो॑ऽ स्ये॒हाभ॑व॒त् पुनः॑। ततो॒ विष्व॒ङ् व्यक्रा मत्सा शनानश॒नेऽ अ॒भि ॥४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Three quarters of him rose upward; one quarter of him became here again. From that he spread in all directions among beings that eat and those that do not eat.",
+          "meaning_ne": "उनको तीन चौथाइ माथि उठ्यो; उनको एक चौथाइ यहाँ फेरि भयो। त्यसबाट उनी खाने र नखाने प्राणीहरूमा सबै दिशामा फैलिए।"
         },
         {
           "verse_number": 19,
           "verse_label": "3.12",
           "sanskrit": "दिव्यौषधिरसोपेतं गन्ध-पुष्पाऽक्षतैः सह।\nगृहाणाऽर्घ्यं मया दत्तं विश्वकर्मन् कृपां कुरु।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Joined with the essence of divine herbs, together with fragrant flowers and unbroken rice, accept the arghya offered by me, O Vishwakarma, show your grace.",
+          "meaning_ne": "दिव्य औषधिको रससँग युक्त, सुगन्धित फूल र अक्षतासँगै, मैले चढाएको अर्घ्य ग्रहण गर्नुहोस्, हे विश्वकर्मा, कृपा गर्नुहोस्।"
         },
         {
           "verse_number": 20,
           "verse_label": "टीका",
           "sanskrit": "आचमनीय जल\nपञ्चोपचारको तेस्रोजल चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Water for sipping. Offering the third water of the five-upachara worship.",
+          "meaning_ne": "आचमनीय जल। पञ्चोपचार पूजाको तेस्रो जल चढाउने।"
         },
         {
           "verse_number": 21,
           "verse_label": "3.13",
           "sanskrit": "ततो॑ वि॒राड॑ जायत वि॒राजो॒ऽ अधि॒ पूरु॑षः। स जा॒तोऽ अत्य॑रिच्यत प॒श्चाद् भूमि॒मथो॑ पु॒रः ॥५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "From that the Virat was born; from the Virat, the Purusha. Having been born, he extended beyond, behind the earth and before it.",
+          "meaning_ne": "त्यसबाट विराट जन्मे; विराटबाट पुरुष जन्मे। जन्मेपछि उनी पृथ्वीको पछाडि र अगाडि पनि फैलिए।"
         },
         {
           "verse_number": 22,
           "verse_label": "3.14",
           "sanskrit": "सुगन्धवासितं दिव्यं निर्मलं सलिलं विभो।\nगृहाणाऽऽचमनं सौम्ये! विश्वकर्मन्! कृपां कुरु।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Fragrant, divine, pure water, O mighty one. Accept this sipping water, O gentle Vishwakarma, show your grace.",
+          "meaning_ne": "सुगन्धले वासित, दिव्य, निर्मल जल, हे विभो। यो आचमन जल ग्रहण गर्नुहोस्, हे सौम्य विश्वकर्मा, कृपा गर्नुहोस्।"
         },
         {
           "verse_number": 23,
           "verse_label": "टीका",
           "sanskrit": "मधुपर्कम्-\nमह, घिउ, र दहि मिलाएर उढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Madhuparka. Offering honey, ghee and curd mixed together.",
+          "meaning_ne": "मधुपर्क। मह, घिउ र दही मिसाएर चढाउने।"
         },
         {
           "verse_number": 24,
           "verse_label": "3.15",
           "sanskrit": "नमो देवाय भद्राय गृहनिर्माणशालिने!।\nमधुपर्कं गृहाणेदं विश्वकर्मन् सुधोपमम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutation to the divine one, the auspicious one, the dweller in the building of houses. Accept this madhuparka, O Vishwakarma, like nectar.",
+          "meaning_ne": "देव, भद्र, गृहनिर्माणमा प्रवीणलाई नमस्कार। यो मधुपर्क ग्रहण गर्नुहोस्, हे विश्वकर्मा, अमृतसमान।"
         },
         {
           "verse_number": 25,
           "verse_label": "टीका",
           "sanskrit": "स्नानको जल\nपञ्चोपचारको चौथो जल चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Water for bathing. Offering the fourth water of the five-upachara offering.",
+          "meaning_ne": "स्नानको जल। पञ्चोपचारको चौथो जल चढाउने।"
         },
         {
           "verse_number": 26,
           "verse_label": "3.16",
           "sanskrit": "शुचिर्वाप्याशुचिर्वाऽपि यस्य स्मरणमात्रतः।\nशुद्धिमाप्नोति तस्यै ते पुनराचमनीयकम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Whether pure or impure, by merely remembering you one attains purity; therefore this water for sipping is offered to you again.",
+          "meaning_ne": "शुद्ध होस् वा अशुद्ध, तपाईंको स्मरण मात्रले शुद्धता प्राप्त हुन्छ; त्यसैले तपाईंलाई फेरि आचमनको जल चढाइन्छ।"
         },
         {
           "verse_number": 27,
           "verse_label": "टीका",
           "sanskrit": "पञ्चामृत",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Panchamrita (the five nectars).",
+          "meaning_ne": "पञ्चामृत।"
         },
         {
           "verse_number": 28,
           "verse_label": "3.17",
           "sanskrit": "ॐ पयः पृथिव्यां पयऽओषधीषु पयो दिव्यन्तरिक्षे पयोधाः पयस्वतीः प्रदिशः सन्तु मह्यम्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Milk in the earth, milk in the herbs, milk in the bright sky, milk in the mid-region; may the milk-bearing directions be full of milk for me.",
+          "meaning_ne": "ॐ। पृथ्वीमा दूध, ओषधीहरूमा दूध, द्युलोकमा दूध, अन्तरिक्षमा दूध; दूधले भरिएका दिशाहरू मेरा लागि दूधयुक्त होऊन्।"
         },
         {
           "verse_number": 29,
           "verse_label": "3.18",
           "sanskrit": "पञ्चामृतं मयाऽऽनीतं पयो दधि घृतं मधु।\nशुद्धं शर्करया युक्तं विश्वकर्मन्! प्रगृह्यताम्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The panchamrita brought by me — milk, curd, ghee, honey — pure and joined with sugar: O Vishwakarma, please accept it.",
+          "meaning_ne": "मैले ल्याएको पञ्चामृत — दूध, दही, घिउ, मह — शुद्ध र चिनीसँग मिसाइएको छ; हे विश्वकर्मा, यसलाई ग्रहण गर्नुहोस्।"
         },
         {
           "verse_number": 30,
           "verse_label": "टीका",
           "sanskrit": "गंगाजलम्-\nपञ्चोपचारको अन्तिम (शुद्धजल) या  गंगाजल चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Ganga water. Offering the last (pure water) of the five-upachara offering, or Ganga water.",
+          "meaning_ne": "गंगाजल। पञ्चोपचारको अन्तिम (शुद्ध जल) वा गंगाजल चढाउने।"
         },
         {
           "verse_number": 31,
           "verse_label": "3.19",
           "sanskrit": "गंगाजलं समानीतं सर्वपापहरं शुभम्।\nपूतं पयोऽथवा दिव्यं स्नानार्थं प्रतिगृह्यताम्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Ganga water has been brought, auspicious and remover of all sins; pure, or else divine milk — please accept it for bathing.",
+          "meaning_ne": "सबै पाप हरण गर्ने शुभ गंगाजल ल्याइएको छ; शुद्ध जल वा दिव्य दूध — स्नानका लागि यसलाई ग्रहण गर्नुहोस्।"
         },
         {
           "verse_number": 32,
           "verse_label": "टीका",
           "sanskrit": "वस्त्र",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Cloth.",
+          "meaning_ne": "वस्त्र।"
         },
         {
           "verse_number": 33,
           "verse_label": "3.20",
           "sanskrit": "तस्मा॑द्य॒ज्ञात् स॑र्व॒हुतः॒ सम्भृ॑तं पृषदा॒ज्यम्। प॒शूँस्ताँश्च॑क्रे वाय॒व्यानार॒ण्या ग्रा॒म्याश्च॒ ये॥६॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "From that sacrifice fully offered, the mixed curd and ghee was gathered; he made the animals — those of the air, those of the forest, and those of the village.",
+          "meaning_ne": "पूर्ण रूपमा अर्पित त्यस यज्ञबाट दही र घिउ मिसिएको द्रव्य सङ्कलित भयो; उहाँले पशुहरू बनाउनुभयो — वायुमा रहने, वनमा रहने र गाउँमा रहने।"
         },
         {
           "verse_number": 34,
           "verse_label": "3.21",
           "sanskrit": "स्वदेशनिर्मितं वस्त्रं खद्दरं पावनं परम्।\nशरीराच्छादनार्थाय गृह्यतां सूत्रवर्द्धन!।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Cloth made in one's own country, khaddar, is supremely purifying; for the purpose of covering the body, O Sutavardhana, let it be accepted.",
+          "meaning_ne": "आफ्नै देशमा बनेको वस्त्र, खादी, अत्यन्त पवित्र हुन्छ; शरीर ढाक्नका लागि, हे सूत्रवर्द्धन, यसलाई ग्रहण गरियोस्।"
         },
         {
           "verse_number": 35,
           "verse_label": "टीका",
           "sanskrit": "यज्ञोपवितम्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The sacred thread.",
+          "meaning_ne": "यज्ञोपवीत।"
         },
         {
           "verse_number": 36,
           "verse_label": "3.22",
           "sanskrit": "तस्मा॑द्य॒ज्ञात् स॑र्व॒हुत॒ऽ ऋचः॒ सामा॑नि जज्ञिरे। छन्दा॑ᳩ सि जज्ञिरे॒ तस्मा॒ द्यजु॒स्तस्मा॑ दजायत॥७॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "From that sacrifice, in which everything was offered, the Rig verses and the Sama chants were born. The metres were born from it; from it the Yajur verses were born.",
+          "meaning_ne": "त्यो यज्ञबाट, जसमा सबै अर्पण गरिएको थियो, ऋगका ऋचाहरू र सामका गानहरू जन्मे। छन्दहरू त्यसैबाट जन्मे; त्यसैबाट यजुसका मन्त्रहरू जन्मे।"
         },
         {
           "verse_number": 37,
           "verse_label": "3.23",
           "sanskrit": "नवभिस्तन्तुभिर्युक्तं त्रिगुणं देवतामयम्।\nउपवीतं मया दत्तं गृह्यतां धर्मनन्दन!।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Joined with nine threads, three-stranded, made of the deities — this sacred thread is given by me; may it be accepted, O joy of dharma!",
+          "meaning_ne": "नौ धागाले जोडिएको, तीन गुण भएको, देवतामय यो यज्ञोपवीत मैले दिएको छु; हे धर्मानन्द, यसलाई ग्रहण गर्नुहोस्!"
         },
         {
           "verse_number": 38,
           "verse_label": "टीका",
           "sanskrit": "आभुषणानि-\nआभुषण- गहनाहरू चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Ornaments — offering ornaments and jewels.",
+          "meaning_ne": "आभूषण — आभूषण र गहनाहरू चढाउने।"
         },
         {
           "verse_number": 39,
           "verse_label": "3.24",
           "sanskrit": "तस्मा॒दश्वा॑ऽ अजायन्त॒ ये के चो॑भ॒याद॑तः। गावो॑ ह जज्ञिरे॒ तस्मा॒त् तस्मा॑ज्जा॒ताऽ अ॑जा॒वयः॑॥८॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "From that sacrifice horses were born, and all beasts with two rows of teeth. Cattle were born from it; from it goats and sheep were born.",
+          "meaning_ne": "त्यो यज्ञबाट घोडाहरू जन्मे, र दुई पङ्क्ति दाँत भएका सबै पशुहरू। गाईहरू त्यसैबाट जन्मे; त्यसैबाट बाख्रा र भेडाहरू जन्मे।"
         },
         {
           "verse_number": 40,
           "verse_label": "3.25",
           "sanskrit": "शिरस्कं कुण्डलं हारं सोत्तरीयं तथैव च।\nअलंकारं प्रगृह्यात्र विश्वकर्मन्! प्रसीद वै।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Head ornament, earrings, necklace, and likewise the upper garment — accept these ornaments here, O Vishwakarma, be pleased!",
+          "meaning_ne": "शिरको आभूषण, कुण्डल, हार, त्यसैगरी उत्तरीय वस्त्र — यहाँ यी अलंकारहरू ग्रहण गर्नुहोस्, हे विश्वकर्मा, प्रसन्न हुनुहोस्!"
         },
         {
           "verse_number": 41,
           "verse_label": "टीका",
           "sanskrit": "चन्दनम्-\nचन्दन चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sandalwood — offering sandalwood.",
+          "meaning_ne": "चन्दन — चन्दन चढाउने।"
         },
         {
           "verse_number": 42,
           "verse_label": "3.26",
           "sanskrit": "तं य॒ज्ञं ब॒र्हिषि॒ प्रौक्ष॒न् पुरु॑षं जा॒तम॑ग्र॒तः। तेन॑ दे॒वाऽअ॑यजन्त सा॒ध्याऽऋष॑यश्च॒ ये॥९॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "That sacrifice they sprinkled on the sacred grass — the Purusha born at the beginning. With it the gods sacrificed, and the Sadhya sages and those who were there.",
+          "meaning_ne": "त्यो यज्ञलाई उनीहरूले पवित्र घाँसमा छर्के — सुरुमा जन्मेको पुरुषलाई। त्यसैले देवताहरूले यज्ञ गरे, साध्य ऋषिहरूले र जो त्यहाँ थिए उनीहरूले पनि।"
         },
         {
           "verse_number": 43,
           "verse_label": "3.27",
           "sanskrit": "श्रीखण्डचन्दनं दिव्यं सुगन्धाड्यं मनोहरम्।\nविलेपनं विधानज्ञ! गृह्यतां चन्दनं शुभम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Divine sandalwood of Shri, rich in fragrance, delightful — O knower of rites, may this auspicious sandalwood ointment be accepted.",
+          "meaning_ne": "श्रीखण्डको दिव्य चन्दन, सुगन्धले भरिपूर्ण, मनोहर — हे विधानका ज्ञाता, यो शुभ चन्दनको लेप ग्रहण गर्नुहोस्।"
         },
         {
           "verse_number": 44,
           "verse_label": "टीका",
           "sanskrit": "अक्षता-\nअक्षता चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Akshata — offering akshata.",
+          "meaning_ne": "अक्षता — अक्षता चढाउने।"
         },
         {
           "verse_number": 45,
           "verse_label": "3.28",
           "sanskrit": "अक्षताश्च कलानाथ! कुङ्कुमाक्ताः सुशोभिताः।\nमया निवेदिता भक्त्या गृहाण वास्तु नन्दन!।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O Lord of the arts, these unbroken grains tinged with saffron and shining beautifully — accept them, O joy of the dwelling, offered by me with devotion.",
+          "meaning_ne": "हे कलानाथ, केसरले रङ्गिएका र राम्ररी चम्किएका यी अक्षता — हे वास्तुका नन्दन, मैले भक्तिपूर्वक चढाएका यी ग्रहण गर्नुहोस्।"
         },
         {
           "verse_number": 46,
           "verse_label": "टीका",
           "sanskrit": "पुष्पमाला\nपुष्पमाला लगाइदिने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Flower garland — to place the flower garland.",
+          "meaning_ne": "पुष्पमाला — पुष्पमाला लगाइदिने।"
         },
         {
           "verse_number": 47,
           "verse_label": "3.29",
           "sanskrit": "मल्लिकादि सुगन्धीनि मालत्यादीनि वै विभो!।\nमयाहृतानि पूजार्थं पुष्पाणि प्रतिगृह्यताम्।।\nसौरभाणि सुमाल्यानि सुपुष्प-रचितानि वै।\nमयानिवेदितान्यत्र शिल्पाचार्य! सुगृह्यताम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O Mighty One, jasmine and other fragrant flowers, malati and the like, have been brought by me for worship — please accept them. Fragrant, well-strung, made of fine flowers, these have been offered by me here — O Master of crafts, please accept them well.",
+          "meaning_ne": "हे विभो, मल्लिका आदि सुगन्धित र मालती आदि फूलहरू मैले पूजाका लागि ल्याएको छु — ती स्वीकार गर्नुहोस्। सुगन्धित, राम्ररी माला बनाइएका, असल फूलले रचिएका यी फूलहरू मैले यहाँ चढाएको छु — हे शिल्पाचार्य, राम्ररी स्वीकार गर्नुहोस्।"
         },
         {
           "verse_number": 48,
           "verse_label": "टीका",
           "sanskrit": "तुलसीपत्र\nतुलसी चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Tulasi leaf — to offer tulasi.",
+          "meaning_ne": "तुलसीपत्र — तुलसी चढाउने।"
         },
         {
           "verse_number": 49,
           "verse_label": "3.30",
           "sanskrit": "यत्पुरु॑षं॒ व्यद॑धुः कति॒धा व्य॑कल्पयन्। मुखं॒ किम॑स्यासी॒त् किं बा॒हू किमू॒रू पादा॑ऽ उच्येते॥१०॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Into how many forms did they divide the Purusha? What was his mouth, what were his arms, what were his thighs and feet called?",
+          "meaning_ne": "पुरुषलाई तिनीहरूले कतिधा विभाजित गरे? उनको मुख के थियो, बाहु के थिए, जङ्घा र पादलाई के भनिन्छ?"
         },
         {
           "verse_number": 50,
           "verse_label": "3.31",
           "sanskrit": "कोमलानि सुगन्धीनि मञ्जरी- संयुतानि च।\nतुलस्याः सदलान्यद्य विश्वकर्मन्! प्रगृह्यताम्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O Vishwakarma, accept today these tender, fragrant tulasi sprigs together with their leaves.",
+          "meaning_ne": "हे विश्वकर्मा, आज कोमल र सुगन्धित, पातसहितका यी तुलसीका मञ्जरीहरू स्वीकार गर्नुहोस्।"
         },
         {
           "verse_number": 51,
           "verse_label": "टीका",
           "sanskrit": "विल्वपत्राणि-\nवेलपत्र चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Bilva leaves — to offer bel leaves.",
+          "meaning_ne": "विल्वपत्र — वेलपत्र चढाउने।"
         },
         {
           "verse_number": 52,
           "verse_label": "3.32",
           "sanskrit": "त्रिदलैर्बिल्वपत्रैश्च कोमलैः शङ्करप्रिये।\nतव पूजां करिष्यामि प्रसीद शिल्पिनांवर।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O beloved of Shankara, with tender three-lobed bilva leaves I shall perform your worship — be pleased, O best of craftsmen.",
+          "meaning_ne": "हे शङ्करप्रिये, कोमल त्रिदल विल्वपत्रले म तपाईंको पूजा गर्नेछु — हे शिल्पीहरूमध्ये श्रेष्ठ, प्रसन्न हुनुहोस्।"
         },
         {
           "verse_number": 53,
           "verse_label": "टीका",
           "sanskrit": "धूप\nधूप बाल्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Incense — to light the incense.",
+          "meaning_ne": "धूप — धूप बाल्ने।"
         },
         {
           "verse_number": 54,
           "verse_label": "3.33",
           "sanskrit": "ब्रा॒ह्म॒णोऽ स्य॒ मुख॑मासीद् बा॒हू रा॑ज॒न्यः कृ॒तः।ऊ॒रू तद॑स्य॒ यद्वैश्यः॑ प॒द्भ्याᳩ शू॒द्रोऽ अ॑जायत॥११॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The brahmin was his mouth, the rajanya was made his arms; what was his thigh became the vaishya, from his feet the shudra was born.",
+          "meaning_ne": "ब्राह्मण उनको मुख थियो, राजन्यलाई बाहु बनाइयो; उनको जङ्घा जे थियो त्यो वैश्य भयो, पादबाट शूद्र जन्मे।"
         },
         {
           "verse_number": 55,
           "verse_label": "3.34",
           "sanskrit": "वनस्पतिसरोद्भूतं सुगन्धाढ्यं मनोहरम्।\nधूपं गृहाण धर्मेश! द्रुतकर्म- परायण!।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Incense born from plants, rich in fragrance, pleasing to the mind — accept it, O Lord of Dharma, O one devoted to swift action.",
+          "meaning_ne": "वनस्पतिबाट उत्पन्न भएको, सुगन्धले भरिपूर्ण र मनलाई मनोहर लाग्ने धूप ग्रहण गर्नुहोस्, हे धर्मेश्वर, हे द्रुत कर्ममा तत्पर भगवान्।"
         },
         {
           "verse_number": 56,
           "verse_label": "टीका",
           "sanskrit": "दीप\nबत्ती बाल्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Lamp — lighting the wick.",
+          "meaning_ne": "दीप — बत्ती बाल्ने।"
         },
         {
           "verse_number": 57,
           "verse_label": "3.35",
           "sanskrit": "च॒न्द्रमा॒ मन॑सो जा॒तश्चक्षोः॒ सूर्यो॑ऽ अजायत। श्रोत्रा॑द्वा॒युश्च॑ प्रा॒णश्च॒ मुखा॑द॒ग्नि र॑जायत॥१२॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The moon was born from the mind, the sun was born from the eye; from the ear, wind and breath; from the mouth, fire was born.",
+          "meaning_ne": "चन्द्रमा मनबाट उत्पन्न भए, सूर्य आँखाबाट उत्पन्न भए; कानबाट वायु र प्राण उत्पन्न भए; मुखबाट अग्नि उत्पन्न भए।"
         },
         {
           "verse_number": 58,
           "verse_label": "3.36",
           "sanskrit": "घृतवर्ति समायुक्तं कर्पूरादि समन्वितम्।\nदीपं गृहाण देवेश ह्यन्धकार विनाशकम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "A lamp joined with ghee-soaked wicks, combined with camphor and the like — accept it, O Lord of the gods, O destroyer of darkness.",
+          "meaning_ne": "घीमा डुबाइएको बत्तीले युक्त, कर्पूर आदिले सहित भएको दीप ग्रहण गर्नुहोस्, हे देवेश, हे अन्धकारको विनाशक।"
         },
         {
           "verse_number": 59,
           "verse_label": "टीका",
           "sanskrit": "नैवेद्य\nनैवेद्य चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Offering of food — offering the naivedya.",
+          "meaning_ne": "नैवेद्य — नैवेद्य चढाउने।"
         },
         {
           "verse_number": 60,
           "verse_label": "3.37",
           "sanskrit": "नाभ्या॑ऽआसीद॒न्तरि॑क्षᳮ शी॒र्ष्णो द्यौः सम॑वर्त्तत। प॒द्भयां भूमि॒र्दिशः॒ श्रोत्रा॒त्तथा॑ लो॒काँ२॥ऽ अ॑कल्पयन् ॥१३॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "From the navel, the mid-space came to be; from the head, the sky took shape; from the feet, the earth; from the ear, the directions — thus they formed the worlds.",
+          "meaning_ne": "नाभिबाट अन्तरिक्ष उत्पन्न भयो; शिरबाट आकाश बन्यो; पैतालाबाट पृथ्वी; कानबाट दिशाहरू — यसरी तिनले लोकहरूको रचना गरे।"
         },
         {
           "verse_number": 61,
           "verse_label": "3.38",
           "sanskrit": "पुप-मोदक-संयाव-पयः पक्वादिकं वरम्।\nनिर्मितं बहुसत्कारैनैवेद्यं प्रतिगृह्यताम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Excellent offerings of fried cakes, sweet dumplings, cooked rice preparations, milk and cooked food and the like, prepared with great honour — may the naivedya be accepted.",
+          "meaning_ne": "पुरी, मोदक, पक्वान्न, दूध र पकाइएको अन्न आदि उत्कृष्ट नैवेद्य ठूलो आदरसाथ तयार गरिएको छ — यो नैवेद्य ग्रहण गर्नुहोस्।"
         },
         {
           "verse_number": 62,
           "verse_label": "टीका",
           "sanskrit": "आचमनीय जल\nपञ्चोपचारको तेस्त्रो या शुद्धजल चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Water for sipping — offering pure water for the five-fold worship.",
+          "meaning_ne": "आचमनीय जल — पञ्चोपचार पूजाका लागि शुद्ध जल चढाउने।"
         },
         {
           "verse_number": 63,
           "verse_label": "3.39",
           "sanskrit": "यत्पुरु॑षेण ह॒विषा॑ दे॒वा य॒ज्ञमत॑न्वत। व॒स॒न्तोऽ स्यासी॒दाज्यं॑ ग्री॒ष्मऽइ॒ध्मः श॒रद्ध॒विः॥१४॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "With the offering of the Purusha, the gods performed the sacrifice; spring was its ghee, summer its fuel, autumn its oblation.",
+          "meaning_ne": "पुरुषको हविले देवताहरूले यज्ञ गरे; वसन्त त्यसको घीय थियो, ग्रीष्म इन्धन थियो, शरद हवि थियो।"
         },
         {
           "verse_number": 64,
           "verse_label": "3.40",
           "sanskrit": "शीतलं स्वादु शुद्धं च तृषा-तृप्तिकरं जलम्।\nसर्वदैव स्वतृप्त्यर्थं विश्वकर्मन्! प्रगृह्यताम्।।\nसर्वौषधिरसोपेतं पवित्र सरिता-जलम्।\nआचम्यं च मया दत्तं गृहाण देवताप्रित!।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Cool, sweet, pure water that satisfies thirst — O Vishwakarma, accept it always for your own satisfaction. Water from a sacred river, endowed with the essence of all herbs, sipped and offered by me — accept it, O lover of the gods.",
+          "meaning_ne": "शीतल, स्वादिलो, शुद्ध र तिर्खा मेटाउने जल — हे विश्वकर्मा, आफ्नो तृप्तिका लागि सधैं ग्रहण गर्नुहोस्। सबै औषधीको रसले युक्त, पवित्र नदीको जल, मैले आचमन गरी चढाएको छु — हे देवताप्रिय, ग्रहण गर्नुहोस्।"
         },
         {
           "verse_number": 65,
           "verse_label": "टीका",
           "sanskrit": "फलम्-\nफल चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Fruit — offering fruit.",
+          "meaning_ne": "फल — फल चढाउने।"
         },
         {
           "verse_number": 66,
           "verse_label": "3.41",
           "sanskrit": "इदं फलम् मया देव! स्थापितं पुरतस्तव।\nतेन मे सफलावाप्तिर्भवेज्जन्मनि जन्मनि।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O God, this fruit has been placed before you by me. By this may I obtain success in every birth.",
+          "meaning_ne": "हे देव! यो फल मैले तपाईंको सामु स्थापित गरेको छु। यसबाट मलाई जन्म जन्ममा सफलता प्राप्त होस्।"
         },
         {
           "verse_number": 67,
           "verse_label": "टीका",
           "sanskrit": "ताम्बूल\nपान सुपारि चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Betel — offering betel leaf and areca nut.",
+          "meaning_ne": "ताम्बूल — पान सुपारी चढाउने।"
         },
         {
           "verse_number": 68,
           "verse_label": "3.42",
           "sanskrit": "ताम्बूलं पूगसंयुक्तं चूर्णं खादिर-संयुतम्।\nलवङ्गादियुतं देव! गृह्यताम् ब्रम्ह-वंशज!।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O God born of the Brahma lineage, accept the betel with areca nut, with powder, with catechu, with clove and the like.",
+          "meaning_ne": "हे ब्रह्मवंशज देव! सुपारीसहितको पान, चूर्ण, खयरसहितको, लवङ्ग आदिसहितको ताम्बूल ग्रहण गर्नुहोस्।"
         },
         {
           "verse_number": 69,
           "verse_label": "टीका",
           "sanskrit": "दक्षिणा द्रव्यम्-\nदक्षिणा चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Dakshina money — offering dakshina.",
+          "meaning_ne": "दक्षिणा द्रव्य — दक्षिणा चढाउने।"
         },
         {
           "verse_number": 70,
           "verse_label": "3.43",
           "sanskrit": "हिरण्यगर्भ-गर्भस्थं हेमबीजं विबावसोः।\nअनन्तपुण्यफलदमतः शान्तिं प्रयच्छ मे।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The golden seed dwelling in the womb of Hiranyagarbha, the seed of the sun, giver of the fruit of endless merit — therefore grant me peace.",
+          "meaning_ne": "हिरण्यगर्भको गर्भमा रहेको, सूर्यको हेमबीज, अनन्त पुण्यको फल दिने — त्यसैले मलाई शान्ति प्रदान गर्नुहोस्।"
         },
         {
           "verse_number": 71,
           "verse_label": "टीका",
           "sanskrit": "यस प्रकार विधिवत् विश्वकर्मा पूजन गरिसकेपछि विविध प्रकारको औजारहरू, गाडी, फलाम आदिको पूजन गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "After thus duly worshipping Vishwakarma, worship the various kinds of tools, vehicles, iron and so on.",
+          "meaning_ne": "यस प्रकार विधिवत् विश्वकर्मा पूजन गरिसकेपछि विविध प्रकारका औजार, गाडी, फलाम आदिको पूजन गर्ने।"
         }
       ]
     },
@@ -628,235 +822,313 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "औजार, वाहन पूजन-\nजल छर्कने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship of tools and vehicles — sprinkling water.",
+          "meaning_ne": "औजार, वाहन पूजन — जल छर्कने।"
         },
         {
           "verse_number": 2,
           "verse_label": "4.1",
           "sanskrit": "ॐ अपवित्रः पवित्रो वा सर्वावस्थाङ्गतोऽपि वा।\nयः स्मरेत् पुण्डरीकाक्षं स बाह्याभ्यन्तरः शुचिः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whether impure or pure, or in any condition whatsoever, whoever remembers the lotus-eyed one becomes clean within and without.",
+          "meaning_ne": "ॐ। अपवित्र होस् वा पवित्र, वा कुनै पनि अवस्थामा रहेको होस्, जसले पुण्डरीकाक्षको स्मरण गर्छ, त्यो बाहिर र भित्र शुद्ध हुन्छ।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "सङकल्प-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The resolve.",
+          "meaning_ne": "सङ्कल्प।"
         },
         {
           "verse_number": 4,
           "verse_label": "4.2",
           "sanskrit": "सङ्कल्प गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Make the resolve.",
+          "meaning_ne": "सङ्कल्प गर्नुहोस्।"
         },
         {
           "verse_number": 5,
           "verse_label": "4.3",
           "sanskrit": "हरिः ॐ तत्सत्। अद्येत्यादि... पूर्वसङ्कल्प- सिद्धिरस्तु मम समस्त- अरिष्टशान्ति- कामनार्थं, समस्त- चौर- शस्त्रास्त्राग्नि- जलाकालमृत्यु- दुर्घटना- रोग-राजभयादि- समस्तदुःख- पीडानिवृत्ति- कामनार्थम्, श्रीविश्वकर्मदेवता- सुप्रसन्नतापूर्वकं नवग्रह- महामृत्युञ्जय- विश्वकर्म- देवतानां कृपाप्रसाद- प्राप्तिकामनार्थं च यथोक्तविधानेन शस्त्रास्त्राणां वाहनस्य च पूजनम् अहम् करिष्ये।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Harih Om Tatsat. Today and so on... May the earlier resolve be fulfilled. For the sake of the peace of all misfortunes, for the sake of the removal of all sorrows and afflictions such as thieves, weapons, fire, water, untimely death, accidents, disease, and fear of the king, and for the sake of obtaining the grace and favour of the nine planets, the great Mrityunjaya, and the Vishwakarma deities, with the full satisfaction of the deity Shri Vishwakarma, I shall perform the worship of weapons and the consecration of the vehicle according to the prescribed procedure.",
+          "meaning_ne": "हरिः ॐ तत्सत्। आज आदि... पहिलेको सङ्कल्प सिद्ध होस्। समस्त अरिष्टको शान्तिको कामनाका लागि, चोर, शस्त्र, अग्नि, जल, अकालमृत्यु, दुर्घटना, रोग, राजभय आदि समस्त दुःख र पीडाको निवृत्तिको कामनाका लागि, श्रीविश्वकर्मदेवताको सुप्रसन्नतापूर्वक नवग्रह, महामृत्युञ्जय र विश्वकर्म देवताहरूको कृपाप्रसाद प्राप्तिको कामनाका लागि, यथोक्त विधानअनुसार शस्त्रास्त्र र वाहनको पूजन मै गर्नेछु।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "शस्त्रस्त्रपूजा-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship of weapons—",
+          "meaning_ne": "शस्त्रपूजा—"
         },
         {
           "verse_number": 7,
           "verse_label": "टीका",
           "sanskrit": "हतियारहरु राखि हातमा पूष्प अक्षता लिएर हतियार छुने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the weapons, take flowers and rice in the hand, and touch the weapons—",
+          "meaning_ne": "हतियारहरू राखी हातमा फूल र अक्षता लिएर हतियार छुने—"
         },
         {
           "verse_number": 8,
           "verse_label": "4.4",
           "sanskrit": "सम्यक्प्रक्षालितानि शस्त्रस्त्राणि यथास्थाने संस्थाप्य गन्द्याद्युपचारैः पूजयेत्। हस्ते पुस्पाक्षतादीन्यादाय खङ्गं स्पृष्ट्वा पठेत्-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having well washed the weapons and placed them in their proper places, one should worship them with fragrances and other offerings. Taking flowers, rice and the like in the hand, one should touch the sword and recite—",
+          "meaning_ne": "राम्ररी धोएका शस्त्रहरूलाई यथास्थानमा राखी गन्ध आदि उपचारले पूजा गर्नुपर्छ। हातमा फूल र अक्षता आदि लिई खड्गलाई छोएर पढ्नुपर्छ—"
         },
         {
           "verse_number": 9,
           "verse_label": "4.5",
           "sanskrit": "ॐ आसिविर्शसनः खड्गस्तीक्ष्णधारो दुरासदः।\nश्रीगर्भो विजयश्वैव धर्माधारस्तथैवच।।\nइत्यष्टौ तव नामानि स्वयमुक्तानि वेधसा।\nनक्षत्रं ते कृतिका तु दैवतं च जनार्दनः।।\nपितापितामहो देवस् त्वं मां पालय सर्वदा।\nनीलजी मूतसङ्काश तीक्ष्ण दंष्ट्र कृशोदर।।\nआश्चर्यो वर्षणश्चैव अति तेजास्तथैव च।\nइयं येन घृता क्षोणि हतश्च महिषासुरः।।\nतीक्ष्णधाराय शुद्धाय तस्मै खड्गाय ते नमः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The sword is a seat of safety, sharp-edged, hard to approach. It is the womb of Shri, victory itself, and the support of dharma. These eight names of yours were spoken by the Creator himself. Your star is Kritika, your deity is Janardana. You are the father and grandfather, O god; protect me always. You are dark like a blue gem, sharp-toothed, slender-waisted. You are wonderful, a rainer, and of great brilliance. By you this earth was upheld and the buffalo demon was slain. To that sword, sharp-edged and pure, to you I bow.",
+          "meaning_ne": "ॐ। खड्ग सुरक्षाको आसन हो, तीक्ष्ण धार भएको, पुग्न कठिन। यो श्रीको गर्भ, विजय स्वयं र धर्मको आधार हो। तपाईंका यी आठ नाम स्वयं विधाताले भन्नुभएको हो। तपाईंको नक्षत्र कृतिका हो, देवता जनार्दन हुनुहुन्छ। तपाईं पिता र पितामह हुनुहुन्छ, हे देव, मलाई सधैं पालन गर्नुहोस्। तपाईं नीलमणि जस्तो गाढा, तीक्ष्ण दाँत भएको, कृश उदर भएको हुनुहुन्छ। तपाईं आश्चर्यमय, वर्षण गर्ने र अति तेजस्वी हुनुहुन्छ। तपाईंले यो पृथ्वी धारण गर्नुभयो र महिषासुरको वध गर्नुभयो। त्यो तीक्ष्ण धार भएको शुद्ध खड्गलाई, तपाईंलाई नमस्कार।"
         },
         {
           "verse_number": 10,
           "verse_label": "4.6",
           "sanskrit": "इति पठन्\nपूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Reciting thus, perform the worship.",
+          "meaning_ne": "यसरी पढ्दै पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 11,
           "verse_label": "4.7",
           "sanskrit": "ॐ खड्गाय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to the sword.",
+          "meaning_ne": "ॐ खड्गाय नमः।"
         },
         {
           "verse_number": 12,
           "verse_label": "4.8",
           "sanskrit": "ॐ त्रिशुलाय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to the trident.",
+          "meaning_ne": "ॐ त्रिशुलाय नमः।"
         },
         {
           "verse_number": 13,
           "verse_label": "4.9",
           "sanskrit": "ॐ बाणाय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to the arrow.",
+          "meaning_ne": "ॐ बाणाय नमः।"
         },
         {
           "verse_number": 14,
           "verse_label": "4.10",
           "sanskrit": "ॐ चक्राय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the wheel.",
+          "meaning_ne": "ॐ, चक्रलाई नमस्कार।"
         },
         {
           "verse_number": 15,
           "verse_label": "4.11",
           "sanskrit": "ॐ चर्मणे नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the shield.",
+          "meaning_ne": "ॐ, छालालाई नमस्कार।"
         },
         {
           "verse_number": 16,
           "verse_label": "4.12",
           "sanskrit": "ॐ दुग्घपूर्णकलशाय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the pitcher filled with milk.",
+          "meaning_ne": "ॐ, दूधले भरिएको कलशलाई नमस्कार।"
         },
         {
           "verse_number": 17,
           "verse_label": "4.13",
           "sanskrit": "ॐ छुरिकायै नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the small knife.",
+          "meaning_ne": "ॐ, सानो चक्कुलाई नमस्कार।"
         },
         {
           "verse_number": 18,
           "verse_label": "4.14",
           "sanskrit": "ॐ कट्टारकाय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the dagger.",
+          "meaning_ne": "ॐ, कटारलाई नमस्कार।"
         },
         {
           "verse_number": 19,
           "verse_label": "4.15",
           "sanskrit": "ॐ कुन्ताय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the spear.",
+          "meaning_ne": "ॐ, भालालाई नमस्कार।"
         },
         {
           "verse_number": 20,
           "verse_label": "4.16",
           "sanskrit": "ॐ धनुषे नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the bow.",
+          "meaning_ne": "ॐ, धनुषलाई नमस्कार।"
         },
         {
           "verse_number": 21,
           "verse_label": "4.17",
           "sanskrit": "ॐ दुन्दुभे नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the drum.",
+          "meaning_ne": "ॐ, दुन्दुभीलाई नमस्कार।"
         },
         {
           "verse_number": 22,
           "verse_label": "4.18",
           "sanskrit": "ॐ पताकायै नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the banner.",
+          "meaning_ne": "ॐ, पताकालाई नमस्कार।"
         },
         {
           "verse_number": 23,
           "verse_label": "4.19",
           "sanskrit": "ॐ ध्वजाय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the flag.",
+          "meaning_ne": "ॐ, ध्वजालाई नमस्कार।"
         },
         {
           "verse_number": 24,
           "verse_label": "4.20",
           "sanskrit": "ॐ छत्राय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the umbrella.",
+          "meaning_ne": "ॐ, छत्रलाई नमस्कार।"
         },
         {
           "verse_number": 25,
           "verse_label": "4.21",
           "sanskrit": "ॐ शङ्खाय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the conch.",
+          "meaning_ne": "ॐ, शङ्खलाई नमस्कार।"
         },
         {
           "verse_number": 26,
           "verse_label": "4.22",
           "sanskrit": "ॐ चामराय नमः।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the chowrie.",
+          "meaning_ne": "ॐ, चामरलाई नमस्कार।"
         },
         {
           "verse_number": 27,
           "verse_label": "टीका",
           "sanskrit": "।।  इति सम्पूज्य ।।\nवाहन पूजा-\nनँया गाडी आदिमा पहिले गाडि भित्र या यथास्थानमा गणेशजी, विश्वकर्मा इत्यादि देवताको स्थापना गरि पूजन गर्ने-\nपूजा\nउपरान्त स्वस्तिवाचन आदि गर्दै गाडिको पूजन् र गाडीमा स्वस्तिक, ॐ इत्यादि मंगलसूचक चिन्ह लेख्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus having worshipped. Worship of the vehicle: First, in a new vehicle or the like, install Ganesh, Vishwakarma and other deities inside the vehicle or in their proper place and worship them. Worship. Thereafter, performing the svastivachana and so on, worship the vehicle and write auspicious signs such as the swastika and Om on the vehicle.",
+          "meaning_ne": "यसरी पूजा गरेपछि। वाहन पूजा- नयाँ गाडी आदिमा पहिले गाडीभित्र या यथास्थानमा गणेशजी, विश्वकर्मा आदि देवताको स्थापना गरी पूजन गर्ने- पूजा। त्यसपछि स्वस्तिवाचन आदि गर्दै गाडीको पूजन गर्ने र गाडीमा स्वस्तिक, ॐ आदि मंगलसूचक चिन्ह लेख्ने-"
         },
         {
           "verse_number": 28,
           "verse_label": "4.23",
           "sanskrit": "हरिः ॐ व्विश्श्वकर्म्मन्न् हविषा। व्वाव्वृधानः स्वयं य्यजस्व पृथिवी मुतद्याम्।। मुह्यन्त्वन्न्येऽ अभितः सपत्क्नाऽ इहा स्माकम्मघवा सूरिरस्तु।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Harih Om. O Vishwakarma, be pleased with the offering. Growing by yourself, offer sacrifice yourself on the earth and in the sky. Let others be bewildered around us; let the generous one be our patron here.",
+          "meaning_ne": "हरिः ॐ। हे विश्वकर्मा, हविष्यले प्रसन्न हुनुहोस्। आफै बढ्दै आफैले पृथ्वीमा र आकाशमा यजन गर्नुहोस्। हाम्रा वरिपरि अरू मोहित होऊन्; यहाँ उदार व्यक्ति हाम्रो संरक्षक होऊन्।"
         },
         {
           "verse_number": 29,
           "verse_label": "4.24",
           "sanskrit": "पूर्वे रक्षतु वाराह आग्नेय्यां गरुडध्वजः।\nदक्षिणे पद्मनाभस्तु नैर्ऋत्यां मधुसुदनः।\nपश्चिमे चैव गोविन्दो वायव्यां तु जनार्दनः।\nउत्तरे श्रीपतिः रक्षेत् ऐशान्यां तु महेश्वरः।\nउर्ध्वं रक्षतु धाताब्जो अधोऽनन्तश्च रक्षतु।\nअनुत्तमपि यस्थान रक्षत्वीशो ममाद्रि दृक्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "May Varaha protect in the east, Garuda-bannered in the southeast. May Padmanabha protect in the south, Madhusudana in the southwest. May Govinda protect in the west, Janardana in the northwest. May Shripati protect in the north, Maheshvara in the northeast. May Dhatabja protect above, Ananta protect below. May the Lord, the seer of my mountain, protect every place.",
+          "meaning_ne": "पूर्वमा वराहले रक्षा गरून्, अग्नेय दिशामा गरुडध्वजले। दक्षिणमा पद्मनाभले रक्षा गरून्, नैऋत्य दिशामा मधुसुदनले। पश्चिममा गोविन्दले रक्षा गरून्, वायव्य दिशामा जनार्दनले। उत्तरमा श्रीपतिले रक्षा गरून्, ऐशान दिशामा महेश्वरले। माथि धाताब्जले रक्षा गरून्, तल अनन्तले रक्षा गरून्। मेरो पर्वत देख्ने ईश्वरले सबै स्थानको रक्षा गरून्।"
         },
         {
           "verse_number": 30,
           "verse_label": "टीका",
           "sanskrit": "वस्त्र\nरिबिन् (ध्वजा पताका) लगाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Cloth. Tying the ribbon (flag and banner)-",
+          "meaning_ne": "वस्त्र। रिबिन (ध्वजा पताका) लगाउने-"
         },
         {
           "verse_number": 31,
           "verse_label": "4.25",
           "sanskrit": "ॐ सुक्ष्मतन्तुभवं वस्त्रं निर्मितं विश्वकर्मणा।\nसर्वपापहरो देव गृह्यतां सूत्रवर्द्धन! ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, the cloth born of fine threads, made by Vishwakarma, remover of all sins, O deity, be accepted, O increaser of the thread!",
+          "meaning_ne": "ॐ, सूक्ष्म तन्तुबाट उत्पन्न वस्त्र, विश्वकर्माले निर्मित, सबै पाप हरण गर्ने, हे देव, ग्रहण गरिनु, हे सूत्रवर्द्धन!"
         },
         {
           "verse_number": 32,
           "verse_label": "टीका",
           "sanskrit": "धूपं-\nधूप बालेर घुमाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Incense- Burning incense and waving it around-",
+          "meaning_ne": "धूप- धूप बालेर घुमाउने-"
         },
         {
           "verse_number": 33,
           "verse_label": "4.26",
           "sanskrit": "ॐ धूरसि। धूर्व्व धूर्व्वन्न्तन्न्धूर्व्व तं य्योस्मान्न् धूर्व्वतितन् धूर्व्वयं व्वयन्धूर्वामः।। देवानामसि व्वन्हितमᳮ सस्नितमम् पप्रितमञ्जुष्टत मन्देव हूतमम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, you are the incense. Burn, burn, burn that; burn those who hate us; burn, burn, we burn. You are the beloved of the gods, well served, well offered, well pleased, well invoked by the gods.",
+          "meaning_ne": "ॐ, तिमी धूप हो। जलाऊ, जलाऊ, त्यसलाई जलाऊ; हामीलाई हिंसा गर्नेहरूलाई जलाऊ; जलाऊ, जलाऊ, हामी जलाउँछौं। तिमी देवताहरूका प्रिय हो, राम्ररी सेवा गरिएको, राम्ररी अर्पित गरिएको, राम्ररी प्रसन्न गरिएको, देवताहरूले राम्ररी आह्वान गरिएको।"
         },
         {
           "verse_number": 34,
           "verse_label": "टीका",
           "sanskrit": "दीप\nबत्ति बालेर घुमाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Lamp\nLight the wick and wave it around.",
+          "meaning_ne": "दीप\nबत्ती बालेर घुमाउने।"
         },
         {
           "verse_number": 35,
           "verse_label": "4.27",
           "sanskrit": "ॐ अग्निर्ज्योतिर्ज्योतिरग्निः स्वाहा सूर्यो ज्योतिर्ज्योतिः सूर्यः स्वाहा। अग्निवर्चोज्योतिर्वर्चः स्वाहा सूर्यो वर्चो ज्योतिर्वर्चः स्वाहा।। ज्योतिः सूर्यः सूर्यो ज्योतिः स्वाहा।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Fire is light, light is fire, svaha. The sun is light, light is the sun, svaha. The fire's radiance is light, radiance is light, svaha. The sun's radiance is light, radiance is light, svaha. Light is the sun, the sun is light, svaha.",
+          "meaning_ne": "ॐ अग्नि ज्योति हो, ज्योति अग्नि हो, स्वाहा। सूर्य ज्योति हो, ज्योति सूर्य हो, स्वाहा। अग्निको तेज ज्योति हो, तेज ज्योति हो, स्वाहा। सूर्यको तेज ज्योति हो, तेज ज्योति हो, स्वाहा। ज्योति सूर्य हो, सूर्य ज्योति हो, स्वाहा।"
         },
         {
           "verse_number": 36,
           "verse_label": "टीका",
           "sanskrit": "नैवेद्य\nमिठाइ या उपलब्ध नैवेद्य चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Offering of food\nOffer sweets or whatever offering is available.",
+          "meaning_ne": "नैवेद्य\nमिठाई वा उपलब्ध नैवेद्य चढाउने।"
         },
         {
           "verse_number": 37,
           "verse_label": "4.28",
           "sanskrit": "नाभ्या॑ऽआसीद॒न्तरि॑क्षᳮ शी॒र्ष्णो द्यौः सम॑वर्त्तत। प॒द्भयां भूमि॒र्दिशः॒ श्रोत्रा॒त्तथा॑ लो॒काँ२॥ऽ अ॑कल्पयन्॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "From the navel the space arose; from the head the heaven took shape. From the feet the earth, from the ear the directions, and so the worlds were formed.",
+          "meaning_ne": "नाभिबाट आकाश उत्पन्न भयो, शिरबाट स्वर्ग बन्यो। खुट्टाबाट पृथ्वी, कानबाट दिशाहरू, यसरी लोकहरू रचिए।"
         },
         {
           "verse_number": 38,
           "verse_label": "टीका",
           "sanskrit": "नारिकेलादिफलम्-\nनरिवल फोड्ने र जल र नरिवल चढाउने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Coconut and other fruits\nBreak the coconut and offer water and the coconut.",
+          "meaning_ne": "नारिकेल आदि फल\nनरिवल फोड्ने र जल र नरिवल चढाउने।"
         },
         {
           "verse_number": 39,
           "verse_label": "4.29",
           "sanskrit": "सुशोभनं फलं रम्यं खर्जुरीदल संयुतम्।\nभक्त्या मया प्रदत्तंमे पूजां च सफलं कुरु।।\nगाडिको चारै चक्काको अगाडि १-१ कागति राखि गाडि चलाएर कागति किच्ने (फुटाउने) चलन रहेको छ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "A beautiful and lovely fruit joined with palm leaves, offered by me with devotion — make my worship fruitful. It is the custom to place one paper each in front of all four wheels of the vehicle, drive the vehicle, and crush (break) the papers.",
+          "meaning_ne": "सुन्दर र मनोहर फल, खजूरको पातसँगै, भक्तिपूर्वक मैले चढाएको छु — मेरो पूजा सफल बनाउनुहोस्। गाडीको चारै चक्काको अगाडि एक-एक कागज राखी गाडी चलाएर कागज किच्ने (फुटाउने) चलन छ।"
         }
       ]
     },
@@ -869,49 +1141,65 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "हवनम्-\nघ्यू हवन गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Homa\nPerform the fire offering with ghee.",
+          "meaning_ne": "हवन\nघ्यूले हवन गर्ने।"
         },
         {
           "verse_number": 2,
           "verse_label": "5.1",
           "sanskrit": "ॐ प्रजापतये  स्वाहा, इदं प्रजापतये न मम। ॐ इन्द्राय स्वाहा, इदं इन्द्राय न मम। ॐ अग्नये स्वाहा, इदमग्नये न मम। ॐ सोमाय स्वाहा इदं सोमाय न मम। ॐ भूः स्वाहा इदमग्नये न मम। ॐ भूवः स्वाहा वायवे न मम। ॐ स्व स्वाहा, इदं सूर्याय न मम।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om to Prajapati, svaha; this is for Prajapati, not mine. Om to Indra, svaha; this is for Indra, not mine. Om to Agni, svaha; this is for Agni, not mine. Om to Soma, svaha; this is for Soma, not mine. Om Bhuh, svaha; this is for Agni, not mine. Om Bhuvah, svaha; for Vayu, not mine. Om Svah, svaha; this is for Surya, not mine.",
+          "meaning_ne": "ॐ प्रजापतिलाई स्वाहा, यो प्रजापतिको हो, मेरो होइन। ॐ इन्द्रलाई स्वाहा, यो इन्द्रको हो, मेरो होइन। ॐ अग्निलाई स्वाहा, यो अग्निको हो, मेरो होइन। ॐ सोमलाई स्वाहा, यो सोमको हो, मेरो होइन। ॐ भूः स्वाहा, यो अग्निको हो, मेरो होइन। ॐ भुवः स्वाहा, वायुलाई, मेरो होइन। ॐ स्वः स्वाहा, यो सूर्यलाई, मेरो होइन।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "एताः सप्त - महाव्याहृतयः (घृताहुतिः)।\nअग्निस्थापना अनुसारले हवन गर्ने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "These seven — the great utterances (offerings of ghee). Perform the homa according to the establishment of the sacred fire.",
+          "meaning_ne": "यी सात — महाव्याहृति (घृत आहुति)। अग्निस्थापना अनुसार हवन गर्ने।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "ततोऽअग्निस्थापनोक्तं उत्तराङ्ग होम समाप्य-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having completed the supplementary homa as stated in the establishment of the sacred fire —",
+          "meaning_ne": "त्यसपछि अग्निस्थापनामा भनिएअनुसार उत्तराङ्ग होम समाप्त गरी —"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "चरु हवनम्-\nविषेश केहि हवन दिने-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Charu offering into the fire — some special offerings to be given.",
+          "meaning_ne": "चरु हवन — केही विशेष हवन दिनुपर्ने।"
         },
         {
           "verse_number": 6,
           "verse_label": "5.2",
           "sanskrit": "ॐ विश्वकर्मणे नमः स्वाहा।\nॐ सूर्याय नमः स्वाहा।\nॐ चन्द्रमसे नमः स्वाहा।\nॐ भौमाय नमः स्वाहा।\nॐ बुधाय नमः स्वाहा।\nॐ गुरवे नमः स्वाहा।\nॐ शुक्राय नमः स्वाहा।\nॐ शनैश्चराय नमः स्वाहा।\nॐ राहवे नमः स्वाहा।\nॐ केतुभ्यो नमः स्वाहा।\nॐ पञ्चलोकपालेभ्यो नमः स्वाहा।\nॐ दशदिक्पालेभ्यो नमः स्वाहा।\nॐ इष्टदेवताभ्यो नमः स्वाहा।\nॐ कुलदेवताभ्यो नमः स्वाहा।\nॐ ग्रामदेवताभ्यो नमः स्वाहा।\nॐ सर्वेभ्यो देवेभ्यो नमः स्वाहा।\nॐ सर्वाभ्यो देवीभ्यो नमःस्वाहा।\nपूर्णपात्र, विसर्जनञ्च\nअन्तमा पूर्णपात्र, दक्षिणादान, आदि सकि ब्राह्मणद्वारा यजमान र यजमानका वहान, घर इत्यादि सम्पूर्ण स्थानको अभिषेक गरि विसर्जन इत्यादि कर्म गरि तिलक आशिर्वाद लिएर यज्ञ सक्नुपर्दछ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to Vishwakarma, svaha. Om, salutation to the Sun, svaha. Om, salutation to the Moon, svaha. Om, salutation to Mars, svaha. Om, salutation to Mercury, svaha. Om, salutation to Jupiter, svaha. Om, salutation to Venus, svaha. Om, salutation to Saturn, svaha. Om, salutation to Rahu, svaha. Om, salutation to Ketu, svaha. Om, salutation to the guardians of the five worlds, svaha. Om, salutation to the guardians of the ten directions, svaha. Om, salutation to the chosen deities, svaha. Om, salutation to the family deities, svaha. Om, salutation to the village deities, svaha. Om, salutation to all the gods, svaha. Om, salutation to all the goddesses, svaha. The full vessel and the concluding dismissal. At the end, after completing the full vessel rite, the gift of dakshina and so on, the Brahmin should sprinkle the host, the host's family, the house and all other places, perform the dismissal and other rites, receive the tilak and blessing, and so conclude the sacrifice.",
+          "meaning_ne": "ॐ विश्वकर्मालाई नमस्कार, स्वाहा। ॐ सूर्यलाई नमस्कार, स्वाहा। ॐ चन्द्रमालाई नमस्कार, स्वाहा। ॐ मंगललाई नमस्कार, स्वाहा। ॐ बुधलाई नमस्कार, स्वाहा। ॐ बृहस्पतिलाई नमस्कार, स्वाहा। ॐ शुक्रलाई नमस्कार, स्वाहा। ॐ शनिलाई नमस्कार, स्वाहा। ॐ राहुलाई नमस्कार, स्वाहा। ॐ केतुलाई नमस्कार, स्वाहा। ॐ पाँच लोकपालहरूलाई नमस्कार, स्वाहा। ॐ दश दिक्पालहरूलाई नमस्कार, स्वाहा। ॐ इष्टदेवताहरूलाई नमस्कार, स्वाहा। ॐ कुलदेवताहरूलाई नमस्कार, स्वाहा। ॐ ग्रामदेवताहरूलाई नमस्कार, स्वाहा। ॐ सबै देवताहरूलाई नमस्कार, स्वाहा। ॐ सबै देवीहरूलाई नमस्कार, स्वाहा। पूर्णपात्र र विसर्जन। अन्तमा पूर्णपात्र, दक्षिणादान आदि सकाएर ब्राह्मणद्वारा यजमान, यजमानका परिवार, घर आदि सम्पूर्ण स्थानको अभिषेक गरेर विसर्जन आदि कर्म गरेर तिलक र आशीर्वाद लिएर यज्ञ सक्नुपर्छ।"
         },
         {
           "verse_number": 7,
           "verse_label": "5.3",
           "sanskrit": "ततः पूर्णपात्रं, ब्राह्मणेभ्यो दक्षिणां च दत्वा यान्तु देवेति  देवान् विसृज्य, कायेन वाचेति कर्मेश्वरार्पणं कृत्वा कर्म समापयेत्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having given the full vessel and the dakshina to the Brahmins, and dismissed the gods with the words \"May the gods depart,\" and having offered the karma to the Lord of karma with body and speech, one should conclude the rite.",
+          "meaning_ne": "त्यसपछि पूर्णपात्र र ब्राह्मणहरूलाई दक्षिणा दिएर \"देवताहरू जाउन्\" भनेर देवताहरूलाई विसर्जन गरेर, काया र वाणीले कर्मेश्वरलाई कर्म अर्पण गरेर कर्म समाप्त गर्नुपर्छ।"
         },
         {
           "verse_number": 8,
           "verse_label": "5.4",
           "sanskrit": "।। इति विश्वकर्म पूजन विधिः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus ends the procedure of Vishwakarma worship.",
+          "meaning_ne": "यसरी विश्वकर्म पूजन विधि समाप्त हुन्छ।"
         }
       ]
     }

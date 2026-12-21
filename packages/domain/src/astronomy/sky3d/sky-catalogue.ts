@@ -103,7 +103,7 @@ export const SKY_CATALOGUE: SkyTarget[] = (() => {
   }
 
   for (const nak of NAKSHATRA_ASTERISMS) {
-    const junction = nak.stars[0];
+    const junction = nak.stars[0]!;
     const { lon, lat } = equatorialToeclipticJ2000(junction.ra, junction.dec);
     out.push({
       id: `constellation:${nak.index}`,

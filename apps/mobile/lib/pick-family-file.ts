@@ -1,17 +1,10 @@
 import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
-import { File as ExpoFile } from "expo-file-system";
-import type { PickedFile } from "@vedic-patro/features/banshabali";
-
-/** The native file: the typecheck resolves expo-file-system to its web half, which has none of this. */
-type NativeFile = { uri: string; name: string; bytes: () => Promise<Uint8Array> };
-const File = ExpoFile as unknown as {
-  new (uri: string): NativeFile;
-  pickFileAsync: (options: { mimeTypes: string[] }) => Promise<{ canceled: true } | { canceled: false; result: NativeFile }>;
-};
+import { File } from "expo-file-system";
+import { FAMILY_FILE_MAX_BYTES, type PickedFile } from "@vedic-patro/features/banshabali";
 
 type Picked = { canceled: boolean; assets: { uri: string; fileName?: string | null }[] | null };
-type PhotoLibrary = { launchImageLibraryAsync: (options: Record<string, unknown>) => Promise<Picked> };
+type PhotoLibrary = { launchImageLibraryAsync: (options: { mediaTypes: string[]; quality: number; exif: boolean }) => Promise<Picked> };
 
 /**
  * The phone's photo library, in builds that carry expo-image-picker (Expo Go does; a store build does
@@ -20,8 +13,11 @@ type PhotoLibrary = { launchImageLibraryAsync: (options: Record<string, unknown>
  */
 const photos = Platform.OS === "web" ? null : requireOptionalNativeModule<PhotoLibrary>("ExponentImagePicker");
 
+/** The file's bytes, unless it is over the server's limit: then it is never read into memory. */
 async function read(uri: string, name: string): Promise<PickedFile> {
-  return { body: (await new File(uri).bytes()) as unknown as BodyInit, name };
+  const file = new File(uri);
+  if (file.size > FAMILY_FILE_MAX_BYTES) return { body: "", name, tooBig: true };
+  return { body: await file.bytes(), name };
 }
 
 /** A photo or a document for a family tree; null when nothing was chosen. */

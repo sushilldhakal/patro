@@ -110,6 +110,11 @@ fn year_request(q: &Query, state: &AppState, raw_year: &str) -> Result<YearReque
     let loc = location(q, state)?;
     let era = era_param(q);
     let span = year_span(q, &era, year)?;
+    // Drik answers only inside its data: panchak and eclipse scans would otherwise return empty lists.
+    for jd in [span.0, span.1] {
+        loc.ensure_supported(timescale::CivilDay::from_jd_ut(jd))
+            .map_err(|e| gochar_error(e.into()))?;
+    }
     Ok(YearRequest {
         loc,
         era,

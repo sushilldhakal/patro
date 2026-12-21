@@ -24,7 +24,7 @@ function formatObtained(n: number): string {
 }
 
 export function useKundaliMilanResult({ boyName, girlName, result }: { boyName: string; girlName: string; result: AshtakutaResult }) {
-  const { t, lang } = useLocale();
+  const { t, lang, digits } = useLocale();
   const en = lang === "en";
   const [openId, setOpenId] = useState<KutaRow["id"] | null>(null);
 
@@ -34,8 +34,9 @@ export function useKundaliMilanResult({ boyName, girlName, result }: { boyName: 
     return {
       id: kuta.id,
       label,
-      max: String(kuta.max),
-      obtained: formatObtained(kuta.obtained),
+      max: digits(kuta.max),
+      obtained: digits(formatObtained(kuta.obtained)),
+      score: digits(`${formatObtained(kuta.obtained)}/${kuta.max}`),
       boyValue: kuta.boyValue,
       girlValue: kuta.girlValue,
       area: en ? kuta.areaOfLife : kuta.areaOfLifeNe,
@@ -44,7 +45,7 @@ export function useKundaliMilanResult({ boyName, girlName, result }: { boyName: 
       detail: {
         title: `${label} ${t("kundali.x.kuta_details_heading")}`,
         pointsLabel: `${label} ${t("kundali.x.kuta_points_label")}:`,
-        points: `${formatObtained(kuta.obtained)}/${kuta.max}`,
+        points: digits(`${formatObtained(kuta.obtained)}/${kuta.max}`),
         people: [
           { who: boyName, value: kuta.boyValue },
           { who: girlName, value: kuta.girlValue },
@@ -58,8 +59,8 @@ export function useKundaliMilanResult({ boyName, girlName, result }: { boyName: 
   return {
     recommendation: result.recommendation,
     recommendationLabel: en ? result.recommendationLabel : result.recommendationLabelNe,
-    total: formatObtained(result.totalObtained),
-    totalMax: ` / ${result.totalMax}`,
+    total: digits(formatObtained(result.totalObtained)),
+    totalMax: ` / ${digits(result.totalMax)}`,
     partners: [
       { label: t("milan.boy"), name: boyName },
       { label: t("milan.girl"), name: girlName },
@@ -76,7 +77,8 @@ export function useKundaliMilanResult({ boyName, girlName, result }: { boyName: 
     columns: [t("milan.guna"), t("kundali.x.milan_col_max"), t("kundali.x.milan_col_obtained"), boyName, girlName, t("kundali.x.milan_col_area_of_life")],
     kutas,
     footnote: `*${t("kundali.x.milan_points_footnote")}`,
-    notes: en ? result.notes : result.notesNe,
+    // The server writes some Nepali notes with Latin digits ("३६ मध्ये 16").
+    notes: en ? result.notes : result.notesNe.map((note) => digits(note)),
     copy: {
       totalGuna: t("milan.total_guna"),
       guna: t("milan.guna"),

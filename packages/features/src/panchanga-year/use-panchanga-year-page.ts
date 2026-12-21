@@ -137,6 +137,9 @@ export function usePanchangaYearPage({ era, location, date, setDate, setClock, e
   const windowLoading = yearQueries.some((q) => q.isLoading && !q.data);
   const windowFetching = yearQueries.some((q) => q.isFetching);
   const windowError = yearQueries.some((q) => q.isError);
+  /* A month still on its way (or showing the month before as a placeholder): `days` does not hold the
+     new window yet, so growing again from it would slide the window off without the needle in it. */
+  const windowSettling = yearQueries.some((q) => q.isPending || q.isPlaceholderData);
   const yearsStamp = yearQueries.map((q) => q.dataUpdatedAt).join("|");
 
   const days = useMemo(() => {
@@ -182,7 +185,7 @@ export function usePanchangaYearPage({ era, location, date, setDate, setClock, e
 
   /* Run the window out ahead of playback: grow to MAX_MONTHS_EACH, then slide. */
   useEffect(() => {
-    if (play.dir === 0 || !total) return;
+    if (play.dir === 0 || !total || windowSettling) return;
     const grow = (dir: 1 | -1) => {
       if (dir === 1) {
         if (monthsFwd < MAX_MONTHS_EACH) setMonthsFwd((m) => m + 1);
@@ -191,15 +194,19 @@ export function usePanchangaYearPage({ era, location, date, setDate, setClock, e
       else setAnchor((a) => shiftAnchorMonths(a, -1));
     };
     if (foundIndex === null) {
-      // Playback outran the window: grow toward it straight away.
-      if (play.dir === 1 && !atLimit.end) grow(1);
-      if (play.dir === -1 && !atLimit.start) grow(-1);
+      // The needle is outside the window: centre the window on it again (growing in the direction of
+      // play only ran the window further away when the needle sat behind it).
+      // A needle inside the bounds but missing from `days` is a month that failed: hold, or this would loop.
+      if (dayAd >= bounds.startAd && dayAd <= bounds.endAd) return;
+      setAnchor(parseAdStr(dayAd));
+      setMonthsBack(1);
+      setMonthsFwd(1);
       return;
     }
     const margin = Math.max(EXTEND_MARGIN, play.speed);
     if (play.dir === 1 && total - clamped <= margin && !atLimit.end) grow(1);
     if (play.dir === -1 && clamped <= margin && !atLimit.start) grow(-1);
-  }, [play.dir, play.speed, foundIndex, clamped, total, atLimit, monthsBack, monthsFwd]);
+  }, [play.dir, play.speed, foundIndex, clamped, total, atLimit, monthsBack, monthsFwd, windowSettling, dayAd, bounds.startAd, bounds.endAd]);
 
   const pausePlay = useCallback(() => setPlay({ dir: 0, speed: 1 }), []);
 

@@ -8,7 +8,7 @@ import type { HomePatroView } from "@/components/home/PatroViewToggle";
 let homeView: HomePatroView = "calendar";
 const listeners = new Set<() => void>();
 
-export function setHomePatroView(next: HomePatroView) {
+function setHomePatroView(next: HomePatroView) {
   if (next === homeView) return;
   homeView = next;
   listeners.forEach((fn) => fn());

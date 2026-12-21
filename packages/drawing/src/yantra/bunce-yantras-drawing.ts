@@ -2,7 +2,7 @@
  * Draws the yantras taken from Bunce's plates (@vedic-patro/domain/yantra/bunce-yantras): each part of
  * a recipe becomes paths and labels tagged with its construction step. Sizes are in R.
  */
-import { AMBA_NUMBERS, BUNCE_YANTRAS, type BuncePart, type BunceYantra } from "@vedic-patro/domain/yantra/bunce-yantras";
+import { AMBA_NUMBERS, BUNCE_YANTRAS, type BuncePart } from "@vedic-patro/domain/yantra/bunce-yantras";
 import { devNum } from "@vedic-patro/domain/yantra/drik-yantras";
 import { shriYantraGeometry } from "@vedic-patro/domain/yantra/shri-yantra";
 import { yantraFrame, yantraPen, yantraViewBox, type BhupuraDims, type YantraFrame, type YantraShape } from "./yantra-frame";
@@ -338,11 +338,14 @@ function extent(p: BuncePart): number {
     default: return partReach(p);
   }
 }
+/** A yantra recipe: the parts, and whether the construction axes are drawn. */
+type YantraRecipe = { axes?: boolean; steps: BuncePart[][] };
+
 /** View units per R, so the whole yantra fills the 1000-unit view with a small margin. */
-const unit = (y: BunceYantra) => Math.floor(470 / Math.max(...y.steps.flat().map(extent)));
+const unit = (y: YantraRecipe) => Math.floor(470 / Math.max(...y.steps.flat().map(extent)));
 
 const AXIS_REACH = 1.2;
-function shapes(y: BunceYantra): YantraShape[] {
+function shapes(y: YantraRecipe): YantraShape[] {
   const R = unit(y);
   const pen = yantraPen(R);
   const first = y.axes === false ? 1 : 2;
@@ -371,3 +374,19 @@ export function bunceYantraFrame(id: string, stage: number | "final"): YantraFra
 }
 
 export const BUNCE_YANTRA_IDS = BUNCE_YANTRAS.map((y) => y.id);
+
+const squareCache = new Map<string, YantraFrame>();
+
+/**
+ * One 3×3 ank yantra, drawn with the same pen, paper and Devanagari numerals as the yantra pages.
+ * `rows` is top to bottom. Cached: the nine graha squares are drawn again on every shanti view.
+ */
+export function numberSquareFrame(rows: (number | string)[][]): YantraFrame {
+  const key = rows.map((row) => row.join(",")).join(";");
+  const hit = squareCache.get(key);
+  if (hit) return hit;
+  const y: YantraRecipe = { axes: false, steps: [[{ k: "grid", rows }]] };
+  const frame = yantraFrame(shapes(y), "final", { steps: 1, guidesUntil: 0, viewBox: yantraViewBox(unit(y), 99) });
+  squareCache.set(key, frame);
+  return frame;
+}

@@ -18,8 +18,9 @@ export function DataSection({ page }: { page: ReturnType<typeof useAccountPage> 
           tone="danger"
           onPress={async () => {
             if (!confirm(copy.deleteAccountConfirm)) return;
-            if (await page.deleteAccount()) void navigate({ to: "/" });
-            else alert(copy.deleteAccountError);
+            const failed = await page.deleteAccount();
+            if (failed === null) void navigate({ to: "/" });
+            else alert(failed);
           }}
         />
       </ListGroup>

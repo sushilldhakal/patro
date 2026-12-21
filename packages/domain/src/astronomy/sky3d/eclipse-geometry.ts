@@ -1,3 +1,5 @@
+import type { GrahaKey } from "../../jyotish/graha-details";
+import { deltaLongitude, type GeoBody } from "./orbital-model";
 /**
  * Whether a solar or lunar eclipse is under way at this instant, from where the Sun and
  * Moon actually are — their separation on the sky against their apparent sizes and the
@@ -83,4 +85,18 @@ export function eclipseNow(sun: Body, moon: Body): EclipseNow {
     return { kind: "lunar", mag: clamp01(0.35 * Math.min(1, penumbral)) };
   }
   return { kind: null, mag: 0 };
+}
+
+/**
+ * The eclipse under way at this instant, if any, from the real Sun–Moon geometry
+ * ({@link eclipseNow}): it starts at first contact and ends at last, so the shadow shows
+ * for the eclipse's actual few hours. `node` names the node it happens at.
+ */
+/** The eclipse the sky shows now (if any) and the node the Moon is nearer. */
+export function eclipseOf(sky: Record<GrahaKey, GeoBody>): { kind: "solar" | "lunar"; mag: number; node: "rahu" | "ketu" } | { kind: null; mag: number; node: "rahu" | "ketu" } {
+  const toRahu = Math.abs(deltaLongitude(sky.moon.longitude, sky.rahu.longitude));
+  const toKetu = Math.abs(deltaLongitude(sky.moon.longitude, sky.ketu.longitude));
+  const node: "rahu" | "ketu" = toRahu <= toKetu ? "rahu" : "ketu";
+  const now = eclipseNow(sky.sun, sky.moon);
+  return now.kind ? { kind: now.kind, mag: now.mag, node } : { kind: null, mag: 0, node };
 }

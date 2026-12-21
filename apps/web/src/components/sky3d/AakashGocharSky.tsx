@@ -1,7 +1,7 @@
 /**
  * 3D Aakash Gochar — the canvas, its gestures, the label overlay and the controls.
  *
- * The scene itself lives in {@link AakashGocharScene}; this component owns the
+ * The scene itself lives in {@link AakashGocharScene} (`@vedic-patro/ui/sky3d`); this component owns the
  * simulation clock, the camera, and everything the user can press. Both the
  * clock and the camera are held in refs so dragging or running the animation
  * never re-renders the tree — React only hears a sampled snapshot, five times a
@@ -55,25 +55,18 @@ import {
   BS_MONTH_NAMES,
   BS_MONTHS_NE,
 } from "@vedic-patro/domain/calendar/bs-calendar";
-import {
-  dragScaleForZoom,
-  fovForZoom,
-  HORIZON_ZOOM_MAX,
-  HORIZON_ZOOM_MIN,
-  SPACE_FOV,
-} from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
+import { dragScaleForZoom, fovForZoom, HORIZON_ZOOM_MAX, HORIZON_ZOOM_MIN, SPACE_FOV, labelScaleFor, clampPitch, beltFontSize } from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
 import {
   DEFAULT_STEP_INDEX,
   nearestStepIndex,
   TIME_STEPS,
 } from "@vedic-patro/domain/astronomy/sky3d/time-steps";
 import { SkyTimeSheet } from "@/components/sky3d/SkyTimeSheet";
-import { RATE_NOTCHES, rateToSlider, sliderToRate } from "@/lib/sky3d/rate-slider";
+import { RATE_NOTCHES, rateToSlider, sliderToRate, useSkyBookmarks, useSkyFocusTargets, SKY_LABEL_COLOR, useSkyPlanetInfo, useSkyStamp } from "@vedic-patro/features/sky3d";
 import { SkySearch } from "@/components/sky3d/SkySearch";
 import { displayVedicStars, vedicStarTargets, type SkyTarget } from "@vedic-patro/read-models/astronomy/sky3d/sky-catalogue";
 import { skyBookmarkStorage } from "@/lib/sky3d/sky-bookmarks";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { useSkyBookmarks, useSkyFocusTargets, useSkyPlanetInfo, useSkyStamp } from "@vedic-patro/features/sky3d";
 import { NAKSHATRA_ICONS } from "@vedic-patro/domain/panchanga/nakshatra-icons";
 import { NAKSHATRA_SHORT } from "@vedic-patro/domain/astronomy/sky3d/nakshatra-stars";
 import { useLocale, bilingualText } from "@/i18n/locale";
@@ -90,7 +83,7 @@ import {
   type SkyCalibration,
 } from "@vedic-patro/domain/astronomy/sky3d/orbital-model";
 import { RashiSkyGlyph } from "@/lib/sky3d/rashi-icons";
-import { getZonedTimeParts } from "@vedic-patro/domain/calendar/zoned-time";
+import { zoneOffsetMsAt } from "@vedic-patro/domain/calendar/zoned-time";
 import { SOLAR_STATIONS } from "@vedic-patro/domain/astronomy/sky3d/sky-geometry";
 import { POLE_STARS } from "@vedic-patro/domain/astronomy/sky3d/pole-stars";
 import {
@@ -102,7 +95,8 @@ import {
   type SkyMode,
   type SkySample,
   type ViewState,
-} from "@/components/sky3d/AakashGocharScene";
+} from "@vedic-patro/ui/sky3d/AakashGocharScene";
+import { SCENE_PLATFORM } from "@/lib/sky3d/scene-platform";
 import { HIPS_ATTRIBUTION, readHipsDebugSnapshot, type HipsDebugSnapshot } from "@vedic-patro/domain/astronomy/sky3d/hips";
 import { CompassControl } from "@vedic-patro/ui/kit/learn";
 import { VedicPatroLoader } from "@/components/VedicPatroLoader";
@@ -111,8 +105,9 @@ import cameraGlyph from "@/assets/camera.svg?raw";
 import { useDeviceOrientation, type OrientationSample } from "@/lib/sky3d/device-orientation";
 import { formatPoleYear } from "@vedic-patro/domain/astronomy/sky3d/pole-year";
 
-import { effect, illustration, midnight, neutral, wheel, withAlpha } from "@vedic-patro/design-tokens";
+import { effect, illustration, neutral, wheel, withAlpha } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
+import { isAppleTouch } from "@/lib/use-fullscreen";
 const Scene = memo(AakashGocharScene);
 
 const CANVAS_BG = wheel.sky2;
@@ -227,32 +222,6 @@ function HipsDebugHud() {
   );
 }
 
-/**
- * Overlay label colours, applied inline.
- *
- * These sit on the black canvas in both themes, so they must never inherit the
- * theme foreground — light mode would otherwise turn them near-black on it.
- */
-const LABEL_COLOR = {
-  rashi: illustration.amber61,
-  nakshatra: illustration.green66,
-  month: illustration.amber77b,
-  pada: illustration.green70b,
-  cardinal: midnight.vermilion,
-  azimuth: illustration.sky67,
-  station: illustration.amber70,
-  tilt: illustration.amber70,
-  axis: illustration.sky78,
-  poleStar: illustration.sky91,
-  vedicStar: illustration.amber77,
-  nebula: illustration.violet80b,
-  asterism: illustration.sky93,
-  tropic: illustration.amber64,
-  observer: illustration.red71,
-  hud: neutral.white,
-  hudDim: withAlpha(neutral.white, 0.72),
-  overlayDim: withAlpha(wheel.ink, 0.62),
-} as const;
 
 /** Learn year-mode framing — same wheel scale, same seat above it. */
 const SYSTEM_YAW = 0.2;
@@ -335,25 +304,9 @@ const SENSOR_RELEASE_SLOP = 40;
  * alone cannot tell them apart. A real Mac has no touch points; every iPad has
  * five. The pair together is the test.
  */
-function isAppleTouch(): boolean {
-  if (typeof navigator === "undefined") return false;
-  return navigator.maxTouchPoints > 1 && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);
-}
 
 const CONTROL_SELECTOR = "button, input, select, [role='button'], [data-sky-controls]";
 
-/**
- * The most the belt text is allowed to grow as the camera pulls back.
- *
- * Deliberately small. The idea behind growing it at all is sound — the belt
- * shrinks to a ring in the middle of the screen and fixed-size text goes with
- * it — but at 2.4 the rashi names came out near thirty points, big enough to
- * smother the ring they name and each other. The far zoom is where there is
- * *least* room between labels, not most.
- */
-const LABEL_SCALE_MAX = 1.3;
-/** Close-up: names grow as the lens tightens, capped so a 1° crop is not a wall of type. */
-const CLOSE_LABEL_SCALE_MAX = 2.8;
 
 /** Look all the way up to the zenith, and almost to the nadir. */
 /**
@@ -367,25 +320,6 @@ const CLOSE_LABEL_SCALE_MAX = 2.8;
  * and the centre of the grid could not be looked at at all.
  */
 const DOME_PITCH_MAX = Math.PI / 2;
-/**
- * अन्तरिक्ष and पृथ्वी गोला stop short of it, and have to.
- *
- * Those two orbit the target and aim with `lookAt`, which needs an up vector
- * that is not parallel to the view — exactly at the pole it is, and the frame
- * rolls right over. This is the original limit, kept where it is load-bearing.
- */
-const ORBIT_PITCH_MAX = 1.52;
-function clampPitch(p: number, max: number = ORBIT_PITCH_MAX) {
-  return Math.max(-max, Math.min(max, p));
-}
-/**
- * Points shaved off the belt text at the widest zoom, ramped in with the scale.
- *
- * With the cap above this very nearly cancels the growth, which is the point:
- * out at the far end the names hold their own size instead of swelling.
- */
-const LABEL_WIDE_TRIM = 3;
-
 /**
  * A नक्षत्र's figure, drawn in the overlay's own colour.
  *
@@ -417,10 +351,6 @@ function NakshatraFigure({ svg, size }: { svg?: string; size: number }) {
 /** Overlay font size that grows with zoom-in, without the belt's far-zoom trim. */
 const zoomFont = (base: number, scale: number) =>
   Math.min(22, Math.round(base * scale * 10) / 10);
-
-/** Belt-label font size at `scale`, with the wide-zoom trim applied. */
-const beltFontSize = (base: number, scale: number) =>
-  base * scale - (LABEL_WIDE_TRIM * (scale - 1)) / (LABEL_SCALE_MAX - 1);
 
 export type AakashGocharSkyProps = {
   /** Gochar rows for {@link date} — the API longitudes the model is pinned to. */
@@ -529,7 +459,7 @@ export function AakashGocharSky({
 
   const sim = useRef<SimState>({
     timeMs: date.getTime(),
-    secondsPerRealSecond: TIME_STEPS[DEFAULT_STEP_INDEX].seconds,
+    secondsPerRealSecond: TIME_STEPS[DEFAULT_STEP_INDEX]!.seconds,
     playing: true,
   });
   /* Opens on अन्तरिक्ष from above, so the rashi / नक्षत्र / month wheel
@@ -551,6 +481,8 @@ export function AakashGocharSky({
    * reports to, rather than leaving the canvas a flat, unexplained color for
    * as long as those assets take to fetch and decode. */
   const [texturesLoading, setTexturesLoading] = useState(true);
+  /** Bumped when the browser takes the GL context away (GPU reset, too many tabs): a new canvas gets a new one. */
+  const [glEpoch, setGlEpoch] = useState(0);
   useEffect(() => {
     const manager = DefaultLoadingManager;
     const prevOnStart = manager.onStart;
@@ -715,7 +647,7 @@ export function AakashGocharSky({
    * Just the city: the page's own label carries the country too — "काठमाडौँ,
    * NP" — which reads as a postal address once "रेखा" is appended to it.
    */
-  const placeName = placeLabel?.split(",")[0].trim() || pick(tFor(undefined, "learn.diagrams.city_kathmandu"), tFor("en", "learn.diagrams.city_kathmandu"));
+  const placeName = placeLabel?.split(",")[0]!.trim() || pick(tFor(undefined, "learn.diagrams.city_kathmandu"), tFor("en", "learn.diagrams.city_kathmandu"));
   /**
    * The clock, as one chosen step and two switches.
    *
@@ -727,7 +659,7 @@ export function AakashGocharSky({
   const [stepIndex, setStepIndex] = useState(DEFAULT_STEP_INDEX);
   const [playing, setPlaying] = useState(true);
   const [reverse, setReverse] = useState(false);
-  const speed = TIME_STEPS[stepIndex];
+  const speed = TIME_STEPS[stepIndex]!;
   /** Signed simulated seconds per real second. 0 is paused. */
   const timeRate = playing ? (reverse ? -speed.seconds : speed.seconds) : 0;
   /* Controlled when the page passes a key, uncontrolled otherwise — the inner
@@ -815,10 +747,9 @@ export function AakashGocharSky({
       belongs on screen; a select-only pick leaves the camera where it was. */
   const [aimedCentered, setAimedCentered] = useState(false);
   const { user } = useAuth();
-  const signedIn = !!user;
   /* Signing in pulls the account's list down and folds this browser's into it. */
   const { favourites, recentIds, toggleFavourite, pushRecent } = useSkyBookmarks({
-    signedIn,
+    account: user?.id ?? null,
     storage: skyBookmarkStorage,
   });
 
@@ -857,7 +788,7 @@ export function AakashGocharSky({
         setReverse(wantReverse);
         return;
       }
-      const delta = (wantReverse ? -1 : 1) * TIME_STEPS[stepIndex].seconds * 1000;
+      const delta = (wantReverse ? -1 : 1) * TIME_STEPS[stepIndex]!.seconds * 1000;
       sim.current.timeMs += delta;
     },
     [playing, stepIndex],
@@ -1011,7 +942,7 @@ export function AakashGocharSky({
       const touches = [...pointers.current.values()].filter((p) => p.type === "touch");
       if (touches.length >= 2) {
         const [a, b] = touches;
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const dist = Math.hypot(a!.x - b!.x, a!.y - b!.y);
         if (!dist) return;
         if (!gestureStart.current.pinch) gestureStart.current.pinch = dist;
         view.current.distance = clampZoom(
@@ -1584,24 +1515,9 @@ export function AakashGocharSky({
      globe crop scale the same way. */
   const modeBaseline =
     mode === "space" ? SYSTEM_DISTANCE : mode === "globe" ? GLOBE_VIEW : HORIZON_WIDE;
-  const labelScale = (() => {
-    if (!sample) return 1;
-    const d = sample.zoomDistance;
-    if (mode === "space") {
-      if (d >= SYSTEM_DISTANCE) {
-        return Math.min(LABEL_SCALE_MAX, Math.sqrt(d / SYSTEM_DISTANCE));
-      }
-      return Math.min(CLOSE_LABEL_SCALE_MAX, Math.sqrt(SYSTEM_DISTANCE / Math.max(d, 10)));
-    }
-    const homeFov = fovForZoom(mode, modeBaseline);
-    const nowFov = fovForZoom(mode, d);
-    if (nowFov >= homeFov - 0.05) {
-      return Math.min(LABEL_SCALE_MAX, Math.sqrt(Math.max(1, d / modeBaseline)));
-    }
-    return Math.min(CLOSE_LABEL_SCALE_MAX, Math.sqrt(homeFov / Math.max(nowFov, 1)));
-  })();
+  const labelScale = sample ? labelScaleFor(mode, sample.zoomDistance, modeBaseline) : 1;
   /* Close enough for the belt to carry its detail — the same threshold the
-     scene uses to decide whether to offer पाद anchors at all, so the figures
+     scene uses to decide whether to offer पद anchors at all, so the figures
      and the quarter numbers arrive together rather than one zoom apart. */
   const labelDetail = (sample?.zoomDistance ?? Infinity) <= PADA_ZOOM;
 
@@ -1613,14 +1529,7 @@ export function AakashGocharSky({
    * never had DST anyway. One offset, applied throughout, is both the honest
    * answer and the only one that survives the trip.
    */
-  const zoneOffsetMs = useMemo(() => {
-    const zoned = getZonedTimeParts(date, timeZone);
-    const utcMinutes = date.getUTCHours() * 60 + date.getUTCMinutes();
-    let delta = zoned.hour * 60 + zoned.minute - utcMinutes;
-    if (delta > 840) delta -= 1440;
-    if (delta <= -720) delta += 1440;
-    return delta * 60000;
-  }, [date, timeZone]);
+  const zoneOffsetMs = useMemo(() => zoneOffsetMsAt(date, timeZone), [date, timeZone]);
 
   const applyInstant = useCallback(
     (ms: number) => {
@@ -1787,6 +1696,7 @@ export function AakashGocharSky({
           />
         ) : null}
         <Canvas
+          key={glEpoch}
           camera={{ position: [0, 40, 26], fov: SPACE_FOV, near: 0.1, far: SKY_FAR }}
           gl={{ antialias: true, alpha: true }}
           resize={{ debounce: 0, offsetSize: true }}
@@ -1801,12 +1711,15 @@ export function AakashGocharSky({
                this is the element the finger actually lands on. Set it where it
                cannot be argued with. */
             gl.domElement.style.touchAction = "none";
+            // A lost context used to leave a frozen sky until reload: draw it again on a fresh canvas.
+            gl.domElement.addEventListener("webglcontextlost", () => setGlEpoch((n) => Math.min(n + 1, 3)), { once: true }); // at most 3 fresh canvases
             glRef.current = gl;
           }}
         >
           <FitCanvas />
           <Suspense fallback={null}>
             <Scene
+              platform={SCENE_PLATFORM}
               sim={sim}
               view={view}
               mode={mode}
@@ -1974,13 +1887,13 @@ export function AakashGocharSky({
               {pick(tFor(undefined, "ui.sky3d.purnima_earth_between_sun_and_moon_2"), tFor("en", "ui.sky3d.purnima_earth_between_sun_and_moon_2"))}
             </p>
           ) : null}
-          <p className="m-0 mt-1 text-xs font-bold" style={{ color: LABEL_COLOR.hud }}>
+          <p className="m-0 mt-1 text-xs font-bold" style={{ color: SKY_LABEL_COLOR.hud }}>
             {simStamp.date}
           </p>
-          <p className="m-0 text-diagram-xs" style={{ color: LABEL_COLOR.hudDim }}>
+          <p className="m-0 text-diagram-xs" style={{ color: SKY_LABEL_COLOR.hudDim }}>
             {simStamp.time}
           </p>
-          <p className="m-0 text-diagram-xs" style={{ color: LABEL_COLOR.hudDim }}>
+          <p className="m-0 text-diagram-xs" style={{ color: SKY_LABEL_COLOR.hudDim }}>
             {mode === "horizon"
               ? `${pick(tFor(undefined, "ui.common.horizon"), tFor("en", "ui.common.horizon"))} · ${digits(observer.lat.toFixed(2))}°, ${digits(
                   observer.lon.toFixed(2),
@@ -1990,7 +1903,7 @@ export function AakashGocharSky({
                 : pick(tFor(undefined, "ui.sky3d.from_space"), tFor("en", "ui.sky3d.from_space"))}
           </p>
           {/* The rate, since the speed buttons no longer carry a caption. */}
-          <p className="m-0 text-diagram-xs" style={{ color: LABEL_COLOR.hudDim }}>
+          <p className="m-0 text-diagram-xs" style={{ color: SKY_LABEL_COLOR.hudDim }}>
             {playing
               ? `${reverse ? "◀◀" : "▶▶"} ${pick(speed.ne, speed.en)}`
               : pick(tFor(undefined, "ui.sky3d.paused_2"), tFor("en", "ui.sky3d.paused_2"))}
@@ -2008,7 +1921,7 @@ export function AakashGocharSky({
               <dl className="m-0 mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 gap-y-px">
                 {planetInfo.rows.map((row) => (
                   <Fragment key={row.label}>
-                    <dt className="text-diagram-xs" style={{ color: LABEL_COLOR.hudDim }}>{row.label}</dt>
+                    <dt className="text-diagram-xs" style={{ color: SKY_LABEL_COLOR.hudDim }}>{row.label}</dt>
                     <dd className="m-0 text-diagram-xs font-semibold tabular-nums text-white">{row.value}</dd>
                   </Fragment>
                 ))}
@@ -2468,7 +2381,7 @@ export function AakashGocharSky({
                   : "border-border text-muted-foreground hover:bg-muted",
               )}
             >
-              <MapPin className="size-3.5 shrink-0" style={{ color: LABEL_COLOR.observer }} />
+              <MapPin className="size-3.5 shrink-0" style={{ color: SKY_LABEL_COLOR.observer }} />
               <span className="truncate">{pick(tFor(undefined, "ui.sky3d.your_location_2"), tFor("en", "ui.sky3d.your_location_2"))}</span>
             </button>
             <div className="grid grid-cols-3 gap-2">
@@ -2633,7 +2546,7 @@ const SkyLabels = memo(function SkyLabels({
       pixel size reads fine close up but disappears against the wider view
       once the belt has shrunk to a small ring in the middle of the screen. */
   scale?: number;
-  /** Close in: each नक्षत्र carries its figure over its name, and the पाद
+  /** Close in: each नक्षत्र carries its figure over its name, and the पद
       quarters are named. Further out both are clutter on a crowded ring. */
   detail?: boolean;
   /** Space-view wheel: Learn playground colours, and dim the inactive spans. */
@@ -2642,9 +2555,9 @@ const SkyLabels = memo(function SkyLabels({
   onAimLabel?: (label: ScreenLabel) => void;
 }) {
   const { lang, digits } = useLocale();
-  const rashiColor = LABEL_COLOR.rashi;
-  const nakColor = flatBelts ? illustration.sky70 : LABEL_COLOR.nakshatra;
-  const monthColor = LABEL_COLOR.month;
+  const rashiColor = SKY_LABEL_COLOR.rashi;
+  const nakColor = flatBelts ? illustration.sky70 : SKY_LABEL_COLOR.nakshatra;
+  const monthColor = SKY_LABEL_COLOR.month;
 
   return (
     <div className="pointer-events-none absolute inset-0">
@@ -2758,7 +2671,7 @@ const SkyLabels = memo(function SkyLabels({
               style={{
                 ...labelBox(label.x, label.y, 16 * scale, -5 * scale),
                 fontSize: zoomFont(9, scale),
-                color: LABEL_COLOR.pada,
+                color: SKY_LABEL_COLOR.pada,
               }}
             >
               {digits(label.index)}
@@ -2787,7 +2700,7 @@ const SkyLabels = memo(function SkyLabels({
                 pointerEvents: "auto",
                 cursor: "pointer",
                 fontSize: zoomFont(10, scale),
-                color: selected ? illustration.amber89 : LABEL_COLOR.asterism,
+                color: selected ? illustration.amber89 : SKY_LABEL_COLOR.asterism,
                 textShadow: effect.labelShadow,
                 opacity: selected ? 1 : 0.85 * dim,
                 background: "transparent",
@@ -2815,7 +2728,7 @@ const SkyLabels = memo(function SkyLabels({
                 pointerEvents: "auto",
                 cursor: "pointer",
                 fontSize: zoomFont(10, scale),
-                color: selected ? illustration.amber89 : LABEL_COLOR.asterism,
+                color: selected ? illustration.amber89 : SKY_LABEL_COLOR.asterism,
                 textShadow: effect.labelShadow,
                 opacity: selected ? 1 : 0.85 * dim,
                 background: "transparent",
@@ -2842,7 +2755,7 @@ const SkyLabels = memo(function SkyLabels({
                 pointerEvents: "auto",
                 cursor: "pointer",
                 fontSize: zoomFont(selected ? 11 : 9, scale),
-                color: selected ? illustration.amber89 : LABEL_COLOR.asterism,
+                color: selected ? illustration.amber89 : SKY_LABEL_COLOR.asterism,
                 textShadow: effect.labelShadow,
                 background: "transparent",
                 border: 0,
@@ -2858,7 +2771,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-sm font-bold"
-              style={{ ...labelBox(label.x, label.y, 28, -10), color: LABEL_COLOR.cardinal }}
+              style={{ ...labelBox(label.x, label.y, 28, -10), color: SKY_LABEL_COLOR.cardinal }}
             >
               {label.text}
             </span>
@@ -2870,7 +2783,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-diagram-xs font-bold"
-              style={{ ...labelBox(label.x, label.y, 120, -7), color: LABEL_COLOR.station }}
+              style={{ ...labelBox(label.x, label.y, 120, -7), color: SKY_LABEL_COLOR.station }}
             >
               {st ? (lang === "en" ? st.en : st.ne) : ""}
             </span>
@@ -2881,7 +2794,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-diagram-xs font-bold"
-              style={{ ...labelBox(label.x, label.y, 120, -16), color: LABEL_COLOR.axis }}
+              style={{ ...labelBox(label.x, label.y, 120, -16), color: SKY_LABEL_COLOR.axis }}
             >
               {label.text === "earth"
                 ? tFor(lang, "ui.common.earth_s_axis")
@@ -2915,7 +2828,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-xs font-bold"
-              style={{ ...labelBox(label.x, label.y, 90, -7), color: LABEL_COLOR.tilt }}
+              style={{ ...labelBox(label.x, label.y, 90, -7), color: SKY_LABEL_COLOR.tilt }}
             >
               {`${digits((label.deg ?? 23.44).toFixed(2))}°`}
             </span>
@@ -2941,7 +2854,7 @@ const SkyLabels = memo(function SkyLabels({
                 className={cn("max-w-full truncate", reigning ? "font-bold" : "")}
                 style={{
                   fontSize: zoomFont(reigning ? 11 : 9, scale),
-                  color: reigning ? LABEL_COLOR.station : LABEL_COLOR.poleStar,
+                  color: reigning ? SKY_LABEL_COLOR.station : SKY_LABEL_COLOR.poleStar,
                   textShadow: effect.labelShadow,
                 }}
               >
@@ -2949,7 +2862,7 @@ const SkyLabels = memo(function SkyLabels({
               </span>
               <span
                 className="max-w-full truncate text-diagram-2xs"
-                style={{ color: LABEL_COLOR.overlayDim }}
+                style={{ color: SKY_LABEL_COLOR.overlayDim }}
               >
                 {formatPoleYear(label.year, lang, digits)}
               </span>
@@ -2969,7 +2882,7 @@ const SkyLabels = memo(function SkyLabels({
                 pointerEvents: "auto",
                 cursor: "pointer",
                 fontSize: zoomFont(selected ? 11 : 9, scale),
-                color: selected ? illustration.amber89 : LABEL_COLOR.vedicStar,
+                color: selected ? illustration.amber89 : SKY_LABEL_COLOR.vedicStar,
                 textShadow: effect.labelShadow,
                 background: "transparent",
                 border: 0,
@@ -2985,7 +2898,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-diagram-xs"
-              style={{ ...labelBox(label.x, label.y, 110, -7), color: LABEL_COLOR.tropic }}
+              style={{ ...labelBox(label.x, label.y, 110, -7), color: SKY_LABEL_COLOR.tropic }}
             >
               {label.text === "cancer"
                 ? tFor(lang, "ui.sky3d.tropic_of_cancer_23_44_n")
@@ -2998,7 +2911,7 @@ const SkyLabels = memo(function SkyLabels({
             <span
               key={label.id}
               className="text-diagram-xs tabular-nums"
-              style={{ ...gridDegreeBox(label.x, label.y, label.side), color: LABEL_COLOR.azimuth }}
+              style={{ ...gridDegreeBox(label.x, label.y, label.side), color: SKY_LABEL_COLOR.azimuth }}
             >
               {digits(label.text ?? "")}
             </span>
@@ -3034,7 +2947,7 @@ const SkyLabels = memo(function SkyLabels({
                 pointerEvents: "auto",
                 cursor: "pointer",
                 fontSize: zoomFont(selected ? 11 : 9, scale),
-                color: selected ? illustration.amber89 : LABEL_COLOR.nebula,
+                color: selected ? illustration.amber89 : SKY_LABEL_COLOR.nebula,
                 textShadow: effect.labelShadow,
                 background: "transparent",
                 border: 0,
@@ -3170,4 +3083,3 @@ function IconButton({
   );
 }
 
-export default AakashGocharSky;

@@ -1,8 +1,8 @@
 import { Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { __iconNode as ScanFaceNode } from "lucide-react/dist/esm/icons/scan-face";
-import { __iconNode as FingerprintNode } from "lucide-react/dist/esm/icons/fingerprint";
-import { __iconNode as CheckNode } from "lucide-react/dist/esm/icons/check";
+import { __iconNode as ScanFaceNode } from "lucide-react/dist/esm/icons/scan-face.mjs";
+import { __iconNode as FingerprintNode } from "lucide-react/dist/esm/icons/fingerprint-pattern.mjs";
+import { __iconNode as CheckNode } from "lucide-react/dist/esm/icons/check.mjs";
 import { LucideNative } from "@/components/icons/LucideNative";
 import { Text } from "@/components/ui/Text";
 import type { BiometricKind } from "@/lib/auth/biometrics";
@@ -11,6 +11,7 @@ import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useBreakpoint } from "@/lib/responsive";
 import { inkOn } from "@/lib/theme";
 import { ThemeScope, useThemeColors } from "@/lib/theme-context";
+import { useModalRetry } from "@vedic-patro/ui/modal-retry";
 
 /** The phone sheet / tablet card's widest. */
 const CARD_MAX_WIDTH = 420;
@@ -38,10 +39,11 @@ export function BiometricOfferSheet({
   const insets = useSafeAreaInsets();
   const { isTablet } = useBreakpoint();
   const glyph = kind === "fingerprint" ? FingerprintNode : ScanFaceNode;
+  const retry = useModalRetry(open);
   const points = [t("ui.auth.biometric_point_open", { label }), t("ui.auth.biometric_point_signin", { label }), t("ui.auth.biometric_point_private")];
 
   return (
-    <Modal visible={open} transparent animationType={isTablet ? "fade" : "slide"} onRequestClose={onDecline} statusBarTranslucent>
+    <Modal key={retry.key} visible={open} onShow={retry.onShow} transparent animationType={isTablet ? "fade" : "slide"} onRequestClose={onDecline} statusBarTranslucent>
       <ThemeScope style={{ flex: 1 }}>
       <View className={isTablet ? "flex-1 items-center justify-center bg-black/40 px-6" : "flex-1 justify-end bg-black/40"}>
         <Pressable className="absolute inset-0" onPress={onDecline} accessibilityLabel={t("ui.auth.not_now")} />

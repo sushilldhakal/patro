@@ -1,0 +1,386 @@
+{
+  "slug": "rama-raksha-stotram",
+  "order_index": 138,
+  "category": "stotram",
+  "subcategory": "vishnu",
+  "title_sa": "श्रीरामरक्षास्तोत्रम्",
+  "title_ne": "राम रक्षा स्तोत्र",
+  "title_en": "Rama Raksha Stotram",
+  "subtitle_ne": "बुधकौशिक ऋषि",
+  "subtitle_en": "The sage Budha Kaushika",
+  "description_ne": "श्रीरामका नामले शरीरको अङ्ग-अङ्गको रक्षा माग्ने स्तोत्र।",
+  "description_en": "A hymn asking Rama's names to guard every part of the body.",
+  "source_ne": "बुधकौशिक ऋषि",
+  "source_en": "The sage Budha Kaushika",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "आरम्भ",
+          "sanskrit": "ॐ श्रीगणेशाय नमः ।\nअस्य श्रीरामरक्षास्तोत्रमन्त्रस्य । बुधकौशिकऋषिः ।\nश्रीसीतारामचन्द्रो देवता । अनुष्ठुप् छ्न्दः । सीता शक्तिः ।\nश्रीमद्धनुमान् कीलकम् । श्रीरामचन्द्रप्रित्यर्थे जपे विनियोगः ।\nअथ ध्यानम् ।\nध्यायेदाजानुबाहुं ध्रुतशरधनुषं बदधपद्मासनस्तं ।\nपीतं वासो वसानं नवकमलदलस्पर्धिनेत्रं प्रसन्नम् ।\nवामाङ्कारुढसीता मुखकमलमिलल्लोचनं नीरदाभं ।\nनानालङ्कारदीप्तं दधतमुरुजटामण्डनं रामचन्द्रम्",
+          "transliteration": "oṃ śrīgaṇeśāya namaḥ\nasya śrīrāmarakṣāstotramantrasya budhakauśikaṛṣiḥ\nśrīsītārāmacandro devatā anuṣṭhup chndaḥ sītā śaktiḥ\nśrīmaddhanumān kīlakam śrīrāmacandraprityarthe jape viniyogaḥ\natha dhyānam\ndhyāyedājānubāhuṃ dhrutaśaradhanuṣaṃ badadhapadmāsanastaṃ\npītaṃ vāso vasānaṃ navakamaladalaspardhinetraṃ prasannam\nvāmāṅkāruḍhasītā mukhakamalamilallocanaṃ nīradābhaṃ\nnānālaṅkāradīptaṃ dadhatamurujaṭāmaṇḍanaṃ rāmacandram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "1",
+          "sanskrit": "इति ध्यानम् ।\nचरितं रघुनाथस्य शतकोटिप्रविस्तरम् ।\nएकैकमक्षरम् पुंसां महापातकनाशनम् ॥",
+          "transliteration": "iti dhyānam\ncaritaṃ raghunāthasya śatakoṭipravistaram\nekaikamakṣaram puṃsāṃ mahāpātakanāśanam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "2",
+          "sanskrit": "ध्यात्वा नीलोत्पलश्यामं रामं राजीवलोचनम् ।\nजानकीलक्ष्मणोपेतं जटामुकुटमण्डितम् ॥",
+          "transliteration": "dhyātvā nīlotpalaśyāmaṃ rāmaṃ rājīvalocanam\njānakīlakṣmaṇopetaṃ jaṭāmukuṭamaṇḍitam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "3",
+          "sanskrit": "सासितूणधनुर्बाणपाणिं नक्तंचरान्तकम् ।\nस्वलीलया जगतत्रातुभाविर्भूतमजं विभुम् ॥",
+          "transliteration": "sāsitūṇadhanurbāṇapāṇiṃ naktaṃcarāntakam\nsvalīlayā jagatatrātubhāvirbhūtamajaṃ vibhum",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "4",
+          "sanskrit": "रामरक्षां पठेत् प्राज्ञः पापन्घीं सर्वकामदाम् ।\nशिरो मे राघवः पातु भालं दशरथात्मजः ॥",
+          "transliteration": "rāmarakṣāṃ paṭhet prājñaḥ pāpanghīṃ sarvakāmadām\nśiro me rāghavaḥ pātu bhālaṃ daśarathātmajaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "5",
+          "sanskrit": "कौसल्येयो ध्रुशौ पातु विश्वामित्रप्रियः श्रुती ।\nघ्राणं पातु मखत्राता मुखं सौमित्रिवत्सलः ॥",
+          "transliteration": "kausalyeyo dhruśau pātu viśvāmitrapriyaḥ śrutī\nghrāṇaṃ pātu makhatrātā mukhaṃ saumitrivatsalaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "6",
+          "sanskrit": "जिव्हां विद्यानिधिः पातु कण्ठं भरतवन्दितः ।\nस्कन्धौ दिव्यायुधः पातु भुजौ भग्नेशकार्मुकः ॥",
+          "transliteration": "jivhāṃ vidyānidhiḥ pātu kaṇṭhaṃ bharatavanditaḥ\nskandhau divyāyudhaḥ pātu bhujau bhagneśakārmukaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "7",
+          "sanskrit": "करौ सितापतिः पातु ह्र्दयं जामदग्न्यजित् ।\nमध्यं पातु खरध्वंसी नाभिं जाम्बवदाश्रयः ॥",
+          "transliteration": "karau sitāpatiḥ pātu hrdayaṃ jāmadagnyajit\nmadhyaṃ pātu kharadhvaṃsī nābhiṃ jāmbavadāśrayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "8",
+          "sanskrit": "सुग्रीवेशः कटी पातु सक्थिनी हनुमत्प्रभुः ।\nऊरू रघूत्तमः पातु रक्षःकुलविनाशकृत् ॥",
+          "transliteration": "sugrīveśaḥ kaṭī pātu sakthinī hanumatprabhuḥ\nūrū raghūttamaḥ pātu rakṣaḥkulavināśakṛt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "9",
+          "sanskrit": "जानुनी सेतुकृत्पातु जंघे दशमुखान्तकः ।\nपादौ बिभीषणश्रीदः पातु रामोऽखिलं वपुः ॥",
+          "transliteration": "jānunī setukṛtpātu jaṃghe daśamukhāntakaḥ\npādau bibhīṣaṇaśrīdaḥ pātu rāmo'khilaṃ vapuḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "10",
+          "sanskrit": "एतां रामबलोपेतां रक्षां यः सुकृती पठेत् ।\nस चिरायुः सुखी पुत्री विजयी विनयी भवेत् ॥",
+          "transliteration": "etāṃ rāmabalopetāṃ rakṣāṃ yaḥ sukṛtī paṭhet\nsa cirāyuḥ sukhī putrī vijayī vinayī bhavet",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "11",
+          "sanskrit": "पातालभूतलव्योमचारिणश्छद्मचारिणः ।\nन द्रष्टुमपि शक्तास्ते रक्षितं रामनामभिः ॥",
+          "transliteration": "pātālabhūtalavyomacāriṇaśchadmacāriṇaḥ\nna draṣṭumapi śaktāste rakṣitaṃ rāmanāmabhiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "12",
+          "sanskrit": "रामेति रामभद्रेति रामचन्द्रेति वा स्मरन् ।\nनरो न लिप्यते पापैर्भुक्तिं मुक्तिं च विन्दति ॥",
+          "transliteration": "rāmeti rāmabhadreti rāmacandreti vā smaran\nnaro na lipyate pāpairbhuktiṃ muktiṃ ca vindati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 14,
+          "verse_label": "13",
+          "sanskrit": "जगज्जैत्रैकमन्त्रेण रामनामाभिरक्षितम् ।\nयः कण्ठे धारयेत्तस्य करस्थाः सर्वसिद्धयः ॥",
+          "transliteration": "jagajjaitraikamantreṇa rāmanāmābhirakṣitam\nyaḥ kaṇṭhe dhārayettasya karasthāḥ sarvasiddhayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 15,
+          "verse_label": "14",
+          "sanskrit": "वज्रपञ्जरनामेदं यो रामकवचं स्मरेत् ।\nअव्याहताज्ञः सर्वत्र लभते जयमङ्गलम् ॥",
+          "transliteration": "vajrapañjaranāmedaṃ yo rāmakavacaṃ smaret\navyāhatājñaḥ sarvatra labhate jayamaṅgalam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 16,
+          "verse_label": "15",
+          "sanskrit": "आदिष्टवान् यथा स्वप्ने रामरक्षामिमां हरः ।\nतथा लिखितवान् प्रातः प्रबुद्धो बुधकौशिकः ॥",
+          "transliteration": "ādiṣṭavān yathā svapne rāmarakṣāmimāṃ haraḥ\ntathā likhitavān prātaḥ prabuddho budhakauśikaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 17,
+          "verse_label": "16",
+          "sanskrit": "आरामः कल्पवृक्षाणां विरामः सकलापदाम् ।\nअभिरामस्त्रिलोकानां रामः श्रीमान् स नः प्रभुः ॥",
+          "transliteration": "ārāmaḥ kalpavṛkṣāṇāṃ virāmaḥ sakalāpadām\nabhirāmastrilokānāṃ rāmaḥ śrīmān sa naḥ prabhuḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 18,
+          "verse_label": "17",
+          "sanskrit": "तरुणौ रूपसंपन्नौ सुकुमारौ महाबलौ ।\nपुण्डरीकविशालाक्षौ चीरकृष्णाजिनाम्बरौ ॥",
+          "transliteration": "taruṇau rūpasaṃpannau sukumārau mahābalau\npuṇḍarīkaviśālākṣau cīrakṛṣṇājināmbarau",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 19,
+          "verse_label": "18",
+          "sanskrit": "फ़लमूलाशिनौ दान्तौ तापसौ ब्रम्हचारिणौ ।\nपुत्रौ दशरथस्यैतौ भ्रातरौ रामलक्ष्मणौ ॥",
+          "transliteration": "falamūlāśinau dāntau tāpasau bramhacāriṇau\nputrau daśarathasyaitau bhrātarau rāmalakṣmaṇau",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 20,
+          "verse_label": "19",
+          "sanskrit": "शरण्यौ सर्वसत्त्वानां श्रेष्ठौ सर्वधनुष्मताम् ।\nरक्षः कुलनिहन्तारौ त्रायेतां नो रघूत्तमौ ॥",
+          "transliteration": "śaraṇyau sarvasattvānāṃ śreṣṭhau sarvadhanuṣmatām\nrakṣaḥ kulanihantārau trāyetāṃ no raghūttamau",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 21,
+          "verse_label": "20",
+          "sanskrit": "आत्तसज्यधनुषाविषुस्पृशावक्षयाशुगनिषड्गसड्गिनौ ।\nरक्षणायमम रामलक्ष्मणावग्रतः पथि सदैव गच्छताम् ॥",
+          "transliteration": "āttasajyadhanuṣāviṣuspṛśāvakṣayāśuganiṣaḍgasaḍginau\nrakṣaṇāyamama rāmalakṣmaṇāvagrataḥ pathi sadaiva gacchatām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 22,
+          "verse_label": "21",
+          "sanskrit": "संनद्धः कवची खड्गी चापबाणोधरो युवा ।\nगच्छ्न् मनोरथोऽस्माकं रामः पातु सलक्ष्मणः ॥",
+          "transliteration": "saṃnaddhaḥ kavacī khaḍgī cāpabāṇodharo yuvā\ngacchn manoratho'smākaṃ rāmaḥ pātu salakṣmaṇaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 23,
+          "verse_label": "22",
+          "sanskrit": "रामो दाशरथिः शूरो लक्ष्मणानुचरो बली ।\nकाकुत्स्थः पुरुषः पूर्णः कौसल्येयो रघूत्तमः ॥",
+          "transliteration": "rāmo dāśarathiḥ śūro lakṣmaṇānucaro balī\nkākutsthaḥ puruṣaḥ pūrṇaḥ kausalyeyo raghūttamaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 24,
+          "verse_label": "23",
+          "sanskrit": "वेदान्तवेद्यो यज्ञेशः पुराणपुरुषोत्तमः ।\nजानकीवल्लभः श्रीमानप्रमेयपराक्रमः ॥",
+          "transliteration": "vedāntavedyo yajñeśaḥ purāṇapuruṣottamaḥ\njānakīvallabhaḥ śrīmānaprameyaparākramaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 25,
+          "verse_label": "24",
+          "sanskrit": "इत्येतानि जपन् नित्यं मद्भक्तः श्रद्धयान्वितः ।\nअश्वमेधाधिकं पुण्यं संप्राप्नोति न संशयः ॥",
+          "transliteration": "ityetāni japan nityaṃ madbhaktaḥ śraddhayānvitaḥ\naśvamedhādhikaṃ puṇyaṃ saṃprāpnoti na saṃśayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 26,
+          "verse_label": "25",
+          "sanskrit": "रामं दूर्वादलश्यामं पद्माक्षं पीतवाससम् ।\nस्तुवन्ति नामभिर्दिव्यैः न ते संसारिणो नरः ॥",
+          "transliteration": "rāmaṃ dūrvādalaśyāmaṃ padmākṣaṃ pītavāsasam\nstuvanti nāmabhirdivyaiḥ na te saṃsāriṇo naraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 27,
+          "verse_label": "26",
+          "sanskrit": "रामं लक्ष्मणपूर्वजं रघुवरं सीतापतिं सुन्दरं ।\nकाकुत्स्थं करुणार्णवं गुणनिधिं विप्रप्रियं धार्मिकम् ।\nराजेन्द्रं सत्यसन्धं दशरथनयं श्यामलं शान्तमूर्तिं ।\nवन्दे लोकाभिरामं रघुकुलतिलकं राघवं रावणारिम् ॥",
+          "transliteration": "rāmaṃ lakṣmaṇapūrvajaṃ raghuvaraṃ sītāpatiṃ sundaraṃ\nkākutsthaṃ karuṇārṇavaṃ guṇanidhiṃ viprapriyaṃ dhārmikam\nrājendraṃ satyasandhaṃ daśarathanayaṃ śyāmalaṃ śāntamūrtiṃ\nvande lokābhirāmaṃ raghukulatilakaṃ rāghavaṃ rāvaṇārim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 28,
+          "verse_label": "27",
+          "sanskrit": "रामाय रामभद्राय रामचंद्राय वेधसे ।\nरघुनाथाय नाथाय सीतायाः पतये नमः ॥",
+          "transliteration": "rāmāya rāmabhadrāya rāmacaṃdrāya vedhase\nraghunāthāya nāthāya sītāyāḥ pataye namaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 29,
+          "verse_label": "28",
+          "sanskrit": "श्रीराम राम रघुनन्दन राम राम ।\nश्रीराम राम भरताग्रज राम राम ।\nश्रीराम राम रणकर्कश राम राम ।\nश्रीराम राम शरणं भव राम राम ॥",
+          "transliteration": "śrīrāma rāma raghunandana rāma rāma\nśrīrāma rāma bharatāgraja rāma rāma\nśrīrāma rāma raṇakarkaśa rāma rāma\nśrīrāma rāma śaraṇaṃ bhava rāma rāma",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 30,
+          "verse_label": "29",
+          "sanskrit": "श्रीरामचन्द्रचरणौ मनसा स्मरामि ।\nश्रीरामचन्द्रचरणौ वचसा गृणामि ।\nश्रीरामचन्द्रचरणौ शिरसा नमामि ।\nश्रीरामचन्द्रचरणौ शरणं प्रपद्ये ॥",
+          "transliteration": "śrīrāmacandracaraṇau manasā smarāmi\nśrīrāmacandracaraṇau vacasā gṛṇāmi\nśrīrāmacandracaraṇau śirasā namāmi\nśrīrāmacandracaraṇau śaraṇaṃ prapadye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 31,
+          "verse_label": "30",
+          "sanskrit": "माता रामो मत्पिता रामचन्द्रः ।\nस्वामि रामो मत्सखा रामचन्द्रः ।\nसर्वस्वं मे रामचन्द्रो दयालुः नान्यं ।\nजाने नैव जाने न जाने ॥",
+          "transliteration": "mātā rāmo matpitā rāmacandraḥ\nsvāmi rāmo matsakhā rāmacandraḥ\nsarvasvaṃ me rāmacandro dayāluḥ nānyaṃ\njāne naiva jāne na jāne",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 32,
+          "verse_label": "31",
+          "sanskrit": "दक्षिणे लक्ष्मणो यस्य वामे तु जनकात्मजा ।\nपुरतो मारुतिर्यस्य तं वन्दे रघुनन्दनम् ॥",
+          "transliteration": "dakṣiṇe lakṣmaṇo yasya vāme tu janakātmajā\npurato mārutiryasya taṃ vande raghunandanam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 33,
+          "verse_label": "32",
+          "sanskrit": "लोकाभिरामं रणरङ्गधीरं राजीवनेत्रं रघुवंशनाथम् ।\nकारुण्यरूपं करुणाकरं तं श्रीरामचन्द्रं शरणं प्रपद्ये ॥",
+          "transliteration": "lokābhirāmaṃ raṇaraṅgadhīraṃ rājīvanetraṃ raghuvaṃśanātham\nkāruṇyarūpaṃ karuṇākaraṃ taṃ śrīrāmacandraṃ śaraṇaṃ prapadye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 34,
+          "verse_label": "33",
+          "sanskrit": "मनोजवं मारुततुल्यवेगं । जितेद्रियं दुद्धिमतां वरिष्ठं ।\nवातात्मजं वानरयूथमुख्यं । श्रीरामदूतं शरणं प्रपद्ये ॥",
+          "transliteration": "manojavaṃ mārutatulyavegaṃ jitedriyaṃ duddhimatāṃ variṣṭhaṃ\nvātātmajaṃ vānarayūthamukhyaṃ śrīrāmadūtaṃ śaraṇaṃ prapadye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 35,
+          "verse_label": "34",
+          "sanskrit": "कूजन्तं रामरामेति मधुरं मधुराक्षरम्\nआरुह्य कविताशाखां वन्दे वाल्मीकिकोकिलम् ॥",
+          "transliteration": "kūjantaṃ rāmarāmeti madhuraṃ madhurākṣaram\nāruhya kavitāśākhāṃ vande vālmīkikokilam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 36,
+          "verse_label": "35",
+          "sanskrit": "आपदामपहर्तारं दातारं सर्वसंपदाम् ।\nलोकाभिरामं श्रीरामं भूयो भूयो नमाम्यहम् ॥",
+          "transliteration": "āpadāmapahartāraṃ dātāraṃ sarvasaṃpadām\nlokābhirāmaṃ śrīrāmaṃ bhūyo bhūyo namāmyaham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 37,
+          "verse_label": "36",
+          "sanskrit": "भर्जनं भवबीजानामर्जनं सुखसंपदाम् ।\nतर्जनं यमदूतानां रामरामेति गर्जनम् ॥",
+          "transliteration": "bharjanaṃ bhavabījānāmarjanaṃ sukhasaṃpadām\ntarjanaṃ yamadūtānāṃ rāmarāmeti garjanam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 38,
+          "verse_label": "37",
+          "sanskrit": "रामो राजमणि सदा विजयते रामं रमेशं भजे ।\nरामेणाभिहता निशाचरचमू रामाय तस्मै नमः ।\nरामान्नास्ति परायणं परतरं रामस्य दासोऽस्मयं ।\nरामे चित्तलयः सदा भवतु भो राम मामुद्धर ॥",
+          "transliteration": "rāmo rājamaṇi sadā vijayate rāmaṃ rameśaṃ bhaje\nrāmeṇābhihatā niśācaracamū rāmāya tasmai namaḥ\nrāmānnāsti parāyaṇaṃ parataraṃ rāmasya dāso'smayaṃ\nrāme cittalayaḥ sadā bhavatu bho rāma māmuddhara",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 39,
+          "verse_label": "38",
+          "sanskrit": "रामनामेति रामेति रमे रामे मनोरमे ।\nसहस्रनाम तत्तुल्यं रामनाम वरानने ॥",
+          "transliteration": "rāmanāmeti rāmeti rame rāme manorame\nsahasranāma tattulyaṃ rāmanāma varānane",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 40,
+          "verse_label": "इति",
+          "sanskrit": "इति श्रीबुधकौशिकविरचितं श्रीरामरक्षास्तोत्रं सम्पूर्णम् ।",
+          "transliteration": "iti śrībudhakauśikaviracitaṃ śrīrāmarakṣāstotraṃ sampūrṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

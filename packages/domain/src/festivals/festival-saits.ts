@@ -1,7 +1,8 @@
 // Festival sait (साइत) windows at the observer (`festivals::sait`): the lagna and kaal windows inside the
 // tithi of the five ritual festivals, and the ceremony saits cut from muhurta windows.
 import type { Sky } from "../astronomy/sky";
-import { dayTimes, nakshatraAt, sunMoon, tithiInfo, yogaAt, type Json, type Place } from "../panchanga/engine/blocks";
+import { dayTimes, nakshatraAt, sunMoon, tithiInfo, yogaAt, type Place } from "../panchanga/engine/blocks";
+import type { FestivalSait, SaitTimeWindow } from "../api-types";
 import { nextLagnaBoundary } from "../panchanga/engine/lagna-blocks";
 import { wallIn, utcIso } from "../panchanga/engine/instant";
 import { lagnaAt } from "../astronomy/siddhanta-offline";
@@ -13,7 +14,7 @@ const STHIRA = [2, 5, 8, 11];
 const DWISWABHAVA = [3, 6, 9, 12];
 const SHUBHA = [2, 3, 5, 6, 8, 9, 11, 12];
 const NIGHT_KAALS = ["pradosh", "purva_ratri"];
-const CHANDRA_VASA_DIRECTIONS = ["east", "south", "west", "north"];
+const CHANDRA_VASA_DIRECTIONS = ["east", "south", "west", "north"] as const;
 
 interface Window {
   start: number;
@@ -64,7 +65,7 @@ function localSky(sky: Sky, jdn: number, place: Place): DaySky | null {
     // The first second the next sign is rising, so reading the ascendant there gives the next sign.
     let end = Math.min(Math.ceil((nextLagnaBoundary(sky, cursor, place.latitude, place.longitude) + 0.5) * 86400) / 86400 - 0.5, t.nextSunrise);
     if (end <= cursor) end = cursor + 60 / 86400;
-    spans.push({ number, name: RASHI_NAMES[number - 1], name_ne: RASHI_NAMES_NE[number - 1], window: { start: cursor, end } });
+    spans.push({ number, name: RASHI_NAMES[number - 1]!, name_ne: RASHI_NAMES_NE[number - 1]!, window: { start: cursor, end } });
     cursor = end;
   }
   return { sky, sunrise: t.sunrise, sunset: t.sunset, nextSunrise: t.nextSunrise, lagnaSpans: spans };
@@ -122,18 +123,18 @@ function spansWhere(sky: Sky, kind: "tithi" | "nakshatra" | "yoga", start: numbe
   return spans;
 }
 
-const timeBlock = (start: number, end: number, zone: string): Json => {
+const timeBlock = (start: number, end: number, zone: string): SaitTimeWindow => {
   const a = wallIn(start, zone);
   return { start: utcIso(start), end: utcIso(end), date_local: a.iso.slice(0, 10), start_local: a.hm, end_local: wallIn(end, zone).hm };
 };
 
-function chandraVasa(sky: Sky, at: number): Json {
+function chandraVasa(sky: Sky, at: number): NonNullable<FestivalSait["facing"]> {
   const number = (Math.trunc(sunMoon(sky, at)[1] / 30) % 12) + 1;
-  return { direction: CHANDRA_VASA_DIRECTIONS[(number - 1) % 4], moon_rashi: { number, name: RASHI_NAMES[number - 1], name_ne: RASHI_NAMES_NE[number - 1] } };
+  return { direction: CHANDRA_VASA_DIRECTIONS[(number - 1) % 4]!, moon_rashi: { number, name: RASHI_NAMES[number - 1]!, name_ne: RASHI_NAMES_NE[number - 1]! } };
 }
 
 interface Found {
-  sait: Json;
+  sait: Omit<FestivalSait, "kind" | "festival_id" | "timezone">;
   inPrimary: boolean;
   hasLagna: boolean;
 }
@@ -148,13 +149,13 @@ function saitOn(rule: SaitRule, s: DaySky, zone: string): Found | null {
     ...(rule.avoidYogas.length ? spansWhere(sky, "yoga", s.sunrise, s.nextSunrise, (jd) => yogaAt(sky, jd).number, rule.avoidYogas) : []),
   ];
   const clean = subtract(tithi, avoided);
-  const same = clean.length === tithi.length && clean.every((w, i) => w.start === tithi[i].start && w.end === tithi[i].end);
+  const same = clean.length === tithi.length && clean.every((w, i) => w.start === tithi[i]!.start && w.end === tithi[i]!.end);
   const passLists = same ? [tithi] : [clean, tithi];
-  const first = kaals[rule.windows[0]];
+  const first = kaals[rule.windows[0]!];
   if (!first) return null;
   const anchor = first.start + (first.end - first.start) / 2;
   const distance = (hit: Window) => (hit.start <= anchor && anchor <= hit.end ? 0 : Math.min(Math.abs(hit.start - anchor), Math.abs(hit.end - anchor)));
-  const alternate = (kaal: string, sait: Window): Json | null => {
+  const alternate = (kaal: string, sait: Window): FestivalSait["alternate"] => {
     const abhijit = kaals.abhijit;
     if (!abhijit || NIGHT_KAALS.includes(kaal) || intersect(abhijit, sait)) return null;
     const part = clipAll(abhijit, tithi)[0];
@@ -164,7 +165,7 @@ function saitOn(rule: SaitRule, s: DaySky, zone: string): Found | null {
     sait: {
       ritual: rule.ritual,
       kaal,
-      window: timeBlock(kaals[kaal].start, kaals[kaal].end, zone),
+      window: timeBlock(kaals[kaal]!.start, kaals[kaal]!.end, zone),
       sait: timeBlock(sait.start, sait.end, zone),
       lagna: lagna ? { number: lagna.number, name: lagna.name, name_ne: lagna.name_ne } : null,
       alternate: alternate(kaal, sait),
@@ -186,7 +187,7 @@ function saitOn(rule: SaitRule, s: DaySky, zone: string): Found | null {
         }
         if (hits.length) {
           hits.sort((a, b) => distance(a[0]) - distance(b[0]) || a[0].start - b[0].start);
-          return entry(kaal, hits[0][0], hits[0][1]);
+          return entry(kaal, hits[0]![0], hits[0]![1]);
         }
       }
     }
@@ -203,11 +204,11 @@ function saitOn(rule: SaitRule, s: DaySky, zone: string): Found | null {
 }
 
 /** Saits for ritual festivals among `ids` on the civil day `jdn`. */
-export function festivalSaits(sky: Sky, jdn: number, ids: string[], place: Place): Json[] {
+export function festivalSaits(sky: Sky, jdn: number, ids: string[], place: Place): FestivalSait[] {
   const wanted = [...new Set(ids)].filter((id) => RULES[id]);
   if (!wanted.length) return [];
   const skies = new Map<number, DaySky>();
-  const out: Json[] = [];
+  const out: FestivalSait[] = [];
   for (const id of wanted) {
     let best: Found | null = null;
     for (const offset of [0, -1, 1]) {
@@ -216,7 +217,7 @@ export function festivalSaits(sky: Sky, jdn: number, ids: string[], place: Place
         if (!s) continue;
         skies.set(offset, s);
       }
-      const found = saitOn(RULES[id], skies.get(offset) as DaySky, place.timeZone);
+      const found = saitOn(RULES[id]!, skies.get(offset) as DaySky, place.timeZone);
       if (!found) continue;
       if (!best || found.inPrimary > best.inPrimary || (found.inPrimary === best.inPrimary && found.hasLagna > best.hasLagna)) best = found;
       if (best.inPrimary && best.hasLagna) break;
@@ -232,11 +233,11 @@ export interface CeremonyWindows {
 }
 export const CEREMONY_SAITS: [CeremonyWindows["category"], number[]][] = [["vivah", [2, 3, 6, 7, 9, 12]], ["bratabandha", SHUBHA], ["griha-pravesh", SHUBHA]];
 
-export function ceremonySaits(sky: Sky, jdn: number, place: Place, found: CeremonyWindows[]): Json[] {
+export function ceremonySaits(sky: Sky, jdn: number, place: Place, found: CeremonyWindows[]): FestivalSait[] {
   if (found.every((c) => !c.windows.length)) return [];
   const s = localSky(sky, jdn, place);
   if (!s) return [];
-  const out: Json[] = [];
+  const out: FestivalSait[] = [];
   for (const c of found) {
     const permitted = CEREMONY_SAITS.find(([cat]) => cat === c.category)?.[1];
     if (!permitted) continue;

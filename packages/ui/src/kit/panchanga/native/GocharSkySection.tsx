@@ -4,7 +4,7 @@ import type { GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
 import { useGocharSkyCards } from "@vedic-patro/features/gochar";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { Box, Pressable, Text } from "@vedic-patro/ui";
-import { breakpoints, illustration } from "@vedic-patro/design-tokens";
+import { illustration } from "@vedic-patro/design-tokens";
 import { gocharClasses } from "@vedic-patro/design-tokens/classes/gochar-classes";
 import { GrahaPlanetIcon } from "./GrahaPlanetIcon";
 import { GrahaStatusBadges } from "./GrahaStatusBadges";
@@ -58,7 +58,7 @@ export function GocharSkySection({
           const key = card.key;
           const selected = selectedPlanet === key;
           return (
-            <View key={key} style={{ width: cardWidth as never }}>
+            <View key={key} style={{ width: cardWidth }}>
               <Pressable
                 onPress={() => onSelectPlanet?.(key)}
                 selected={selectedPlanet != null ? selected : undefined}

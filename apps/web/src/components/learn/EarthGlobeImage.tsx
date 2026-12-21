@@ -3,7 +3,8 @@ import { earthGlobeObject, earthGlobeRim, hoEarthGlow } from "@/lib/diagram-clas
 import earthRotatingUrl from "@/assets/earth_rotating.svg?url";
 
 /** Mean obliquity of the ecliptic (Earth's axial tilt). */
-export const EARTH_AXIAL_TILT = 23.5;
+export { EARTH_AXIAL_TILT } from "@vedic-patro/drawing/learn/figures/heliocentric-orbit";
+import { EARTH_AXIAL_TILT } from "@vedic-patro/drawing/learn/figures/heliocentric-orbit";
 
 interface Props {
   cx: number;

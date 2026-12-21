@@ -35,10 +35,8 @@ import {
   type LearnIconKey,
   type LibrarySection as DomainSection,
   type LibraryTopic as DomainTopic,
-  type TopicStatus,
 } from "@vedic-patro/domain/learn/learn-library";
 
-export type { TopicStatus };
 export { topicPath };
 
 /** Library icon key → this app's icon. */
@@ -71,14 +69,14 @@ export const LEARN_ICONS: Record<LearnIconKey, LucideIcon> = {
 };
 
 export type LibraryTopic = DomainTopic<LucideIcon>;
-export type LibrarySection = DomainSection<LucideIcon>;
+type LibrarySection = DomainSection<LucideIcon>;
 
-export const LEARN_SECTIONS: LibrarySection[] = DOMAIN_SECTIONS.map((s) => ({
+const LEARN_SECTIONS: LibrarySection[] = DOMAIN_SECTIONS.map((s) => ({
   ...s,
   icon: LEARN_ICONS[s.icon],
 }));
 
-export const LEARN_LIBRARY: LibraryTopic[] = DOMAIN_LIBRARY.map((t) => ({
+const LEARN_LIBRARY: LibraryTopic[] = DOMAIN_LIBRARY.map((t) => ({
   ...t,
   icon: LEARN_ICONS[t.icon],
 }));
@@ -87,10 +85,6 @@ const views = buildLearnViews(LEARN_SECTIONS, LEARN_LIBRARY);
 
 export const LEARN_LIBRARY_BY_SLUG = views.bySlug;
 export const PUBLISHED_TOPICS = views.published;
-export const PLANNED_TOPICS = views.planned;
-export const LEARN_SECTIONS_BY_ID = views.sectionsById;
-export const publishedInSection = views.publishedInSection;
-export const plannedInSection = views.plannedInSection;
 
 /*
  * `import.meta.env` is a Vite injection, and this module is also imported by

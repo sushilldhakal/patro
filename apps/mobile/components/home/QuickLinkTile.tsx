@@ -12,6 +12,7 @@ import { useThemeColors } from "@/lib/theme-context";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { homeClasses } from "@vedic-patro/design-tokens/classes/home-classes";
 import { CSS_EASE_OUT, DURATION, PRESS_SCALE, useReducedMotionPref } from "@vedic-patro/ui/motion";
+import { appPath } from "@/lib/routes";
 
 const ScalePressable = cssInterop(Animated.createAnimatedComponent(Pressable), { className: "style" });
 
@@ -31,7 +32,7 @@ const TILE_MAX_AT_MD = 128;
  * One shortcut. Phone: a content-sized chip (icon + label). md+: the website's
  * square tile — icon over a centred label, 5 per row (8 from lg).
  */
-export function QuickLinkTile({ link, tileSize }: { link: QuickLink; tileSize?: number }) {
+function QuickLinkTile({ link, tileSize }: { link: QuickLink; tileSize?: number }) {
   const router = useRouter();
   const colors = useThemeColors();
   const reduced = useReducedMotionPref();
@@ -39,7 +40,7 @@ export function QuickLinkTile({ link, tileSize }: { link: QuickLink; tileSize?: 
   const square = tileSize != null;
   return (
     <ScalePressable
-      onPress={() => router.push(link.href as never)}
+      onPress={() => router.push(appPath(link.href))}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
       accessibilityRole="button"

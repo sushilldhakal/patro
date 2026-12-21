@@ -11,9 +11,11 @@ import { Header } from "./components/Header";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { DocumentMiniPlayer } from "./components/documents/DocumentMiniPlayer";
 import { DocumentAudioHost } from "./components/documents/DocumentAudioHost";
+import { DocumentFullPlayer } from "./components/documents/DocumentFullPlayer";
 import { AnalyticsTracker } from "./components/AnalyticsTracker";
 import { RouteSeo } from "./components/seo/RouteSeo";
 import { SiteFooter } from "./components/SiteFooter";
+import { SkyApproximateNotice } from "@vedic-patro/ui/kit/shell";
 import { PanchangaShellLayout } from "./components/panchanga/PanchangaShellLayout";
 import { PanchangaLocationProvider } from "./components/panchanga/use-panchanga-location";
 import { Home } from "./pages/Home";
@@ -86,6 +88,17 @@ const SaitPage = lazyRoute(() => import("./pages/SaitPage"), "SaitPage");
 const MarriageSait = lazyRoute(() => import("./pages/MarriageSait"), "MarriageSait");
 const Account = lazyRoute(() => import("./pages/Account"), "Account");
 const Settings = lazyRoute(() => import("./pages/Settings"), "Settings");
+const AccountEvents = lazyRoute(() => import("./pages/Settings"), "AccountEvents");
+const SaitHub = lazyRoute(() => import("./pages/SaitHub"), "SaitHub");
+const Places = lazyRoute(() => import("./pages/Weather"), "Places");
+const Market = lazyRoute(() => import("./pages/Market"), "Market");
+const Watchlist = lazyRoute(() => import("./pages/MarketPages"), "Watchlist");
+const Playlists = lazyRoute(() => import("./pages/Playlists"), "Playlists");
+const NepseMovers = lazyRoute(() => import("./pages/MarketPages"), "NepseMovers");
+const NepseMostTraded = lazyRoute(() => import("./pages/MarketPages"), "NepseMostTraded");
+const NepseStock = lazyRoute(() => import("./pages/MarketPages"), "NepseStock");
+const MetalDetail = lazyRoute(() => import("./pages/MarketPages"), "MetalDetail");
+const ForexDetail = lazyRoute(() => import("./pages/MarketPages"), "ForexDetail");
 const VerifyEmail = lazyRoute(() => import("./pages/VerifyEmail"), "VerifyEmail");
 const ResetPassword = lazyRoute(() => import("./pages/ResetPassword"), "ResetPassword");
 const AdminBanshabali = lazyRoute(() => import("./pages/AdminBanshabali"), "AdminBanshabali");
@@ -120,12 +133,16 @@ const rootRoute = createRootRoute({
                 MobileBottomNav; removed at lg where the bar is hidden. */}
             <div className="pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
               <RouteHeading />
+              <div className="mx-auto max-w-page px-4 empty:hidden">
+                <SkyApproximateNotice className="mt-3" />
+              </div>
               <Outlet />
               <SiteFooter />
             </div>
             {/* A document's recording keeps playing on every page, with its mini player. */}
             <DocumentAudioHost />
             <DocumentMiniPlayer />
+            <DocumentFullPlayer />
             <MobileBottomNav />
           </div>
         </RouteLoadingProvider>
@@ -376,6 +393,30 @@ const marriageSaitRoute = createRoute({
 });
 const accountRoute = createRoute({ getParentRoute: () => rootRoute, path: "/account", component: Account });
 const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/account/settings", component: Settings });
+const accountEventsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/account/events", component: AccountEvents });
+/* The app's hub pages the website lacked: ceremony overview, place picker, market. */
+const saitHubRoute = createRoute({ getParentRoute: () => rootRoute, path: "/sait", component: SaitHub });
+const placesRoute = createRoute({ getParentRoute: () => rootRoute, path: "/places", component: Places });
+const marketRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/market",
+  validateSearch: (s: Record<string, unknown>): { tab?: "metals" | "forex" | "shares" } =>
+    s.tab === "metals" || s.tab === "forex" || s.tab === "shares" ? { tab: s.tab } : {},
+  component: Market,
+});
+const watchlistRoute = createRoute({ getParentRoute: () => rootRoute, path: "/watchlist", component: Watchlist });
+const playlistsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/playlists", component: Playlists });
+const nepseMoversRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/nepse/movers",
+  validateSearch: (s: Record<string, unknown>): { direction?: "up" | "down" } =>
+    s.direction === "up" || s.direction === "down" ? { direction: s.direction } : {},
+  component: NepseMovers,
+});
+const nepseMostTradedRoute = createRoute({ getParentRoute: () => rootRoute, path: "/nepse/most-traded", component: NepseMostTraded });
+const nepseStockRoute = createRoute({ getParentRoute: () => rootRoute, path: "/nepse/$symbol", component: NepseStock });
+const metalRoute = createRoute({ getParentRoute: () => rootRoute, path: "/metals/$metal", component: MetalDetail });
+const forexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/forex/$code", component: ForexDetail });
 const verifyEmailRoute = createRoute({ getParentRoute: () => rootRoute, path: "/verify-email", component: VerifyEmail });
 const resetPasswordRoute = createRoute({ getParentRoute: () => rootRoute, path: "/reset-password", component: ResetPassword });
 const adminBanshabaliRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin/banshabali", component: AdminBanshabali });
@@ -442,6 +483,17 @@ const routeTree = rootRoute.addChildren([
   aakashGocharRoute,
   marriageSaitRoute,
   accountRoute,
+  accountEventsRoute,
+  saitHubRoute,
+  placesRoute,
+  marketRoute,
+  watchlistRoute,
+  playlistsRoute,
+  nepseMoversRoute,
+  nepseMostTradedRoute,
+  nepseStockRoute,
+  metalRoute,
+  forexRoute,
   settingsRoute,
   adminInstallsRoute,
   adminBanshabaliRoute,

@@ -54,7 +54,7 @@ export const bsAdOffset: ArticleData = {
         {
           kind: "para",
           text: {
-            ne: "वर्षको सङ्ख्या झन्डै ५६–५७ ले फरक भए पनि, **मितिको ठ्याक्कै सम्बन्ध** प्रत्येक पात्रोले आफ्नो महिना र वर्षको सीमा कसरी परिभाषित गर्छ भन्नेमा निर्भर हुन्छ। बैशाख १ अप्रिल मध्यमा पर्ने हुनाले जनवरी–अप्रिलमा फरक ५६ हुन्छ, अप्रिल–डिसेम्बरमा ५७।",
+            ne: "वर्षको सङ्ख्या झन्डै ५६–५७ ले फरक भए पनि, **मितिको ठ्याक्कै सम्बन्ध** प्रत्येक पात्रोले आफ्नो महिना र वर्षको सीमा कसरी परिभाषित गर्छ भन्नेमा निर्भर हुन्छ। बैशाख १ ई.सं.को चौथो महिनाको मध्यमा पर्ने हुनाले वर्षको सुरुदेखि बैशाख १ अघिसम्म फरक ५६ हुन्छ, बैशाख १ देखि वर्षको अन्त्यसम्म ५७।",
             en: "Even though the year numbers differ by roughly 56–57, the **exact relationship between dates** depends on how each calendar defines its month and year boundaries. Because Baisakh 1 falls in mid-April, the offset is 56 from January to April and 57 from April to December.",
           },
         },

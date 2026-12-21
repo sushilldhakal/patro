@@ -25,6 +25,11 @@ if (Platform.OS !== "web") installForegroundHandler();
  * opens the Rashifal screen (rashifal) or the Reminders screen (everything
  * else). Renders nothing.
  */
+/** A family tree's own page, `/banshabali/<uuid>`: the only address a notice may open. */
+function isFamilyTreePath(url: unknown): url is `/banshabali/${string}` {
+  return typeof url === "string" && /^\/banshabali\/[0-9a-f-]{36}$/.test(url);
+}
+
 export function NotificationsRuntime() {
   const { isAuthenticated, loading } = useAuth();
   const { lang } = useLocale();
@@ -74,11 +79,11 @@ export function NotificationsRuntime() {
     const open = (response: Notifications.NotificationResponse) => {
       const { type, url } = response.notification.request.content.data ?? {};
       // A family tree's notice opens that tree, never another address.
-      if (type === "banshabali" && typeof url === "string" && /^\/banshabali\/[0-9a-f-]{36}$/.test(url)) {
-        router.push(url as never);
+      if (type === "banshabali" && isFamilyTreePath(url)) {
+        router.push(url);
         return;
       }
-      router.push((type === "rashifal" ? "/rashifal" : "/reminders") as never);
+      router.push((type === "rashifal" ? "/rashifal" : "/reminders"));
     };
     const sub = Notifications.addNotificationResponseReceivedListener(open);
     return () => sub.remove();

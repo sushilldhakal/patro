@@ -7,7 +7,8 @@ import { DayEvents } from "@vedic-patro/ui/kit/events";
 import { PatroDayTimeHeader } from "@vedic-patro/ui/kit/shell";
 import { FactIcon, MoonPhaseIcon, moonPhaseIconName } from "@vedic-patro/ui/kit/weather";
 import { space, withAlpha } from "@vedic-patro/design-tokens";
-import { adToBS, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
+import { adToBS, bsToAdOrNull } from "@vedic-patro/domain/calendar/bs-calendar";
+import { civilIsoFromDate } from "@vedic-patro/domain/calendar/patro-day";
 import { monthShortLabel } from "@vedic-patro/domain/calendar/patro-month-labels";
 import { tithiIndexFromPanchanga } from "@vedic-patro/read-models/panchanga/tithi-wheel-data";
 import { BackHeader } from "@/components/home/BackHeader";
@@ -29,7 +30,7 @@ import { usePanchangaLocation } from "@/lib/use-panchanga-location";
 const DAY_MS = 86_400_000;
 /** Today in Kathmandu (+05:45). */
 const todayNp = () => new Date(Date.now() + 345 * 60_000).toISOString().slice(0, 10);
-const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const isoOf = civilIsoFromDate;
 const adDate = (iso: string) => new Date(`${iso}T12:00:00`);
 
 type Anga = { name?: string; name_ne?: string; end?: string; next?: string; next_ne?: string };
@@ -57,6 +58,13 @@ type DayPayload = {
   muhurta?: { abhijit?: Span; rahu_kalam?: Span };
 };
 
+function realIsoDay(iso: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return false;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3]);
+}
+
 /**
  * One day, opened from a festival card: back and home's date title (badge + year line, which opens
  * the day picker); the day's card (date on the left; festivals and tithi on the right; moon, sunrise
@@ -65,7 +73,8 @@ type DayPayload = {
  */
 export default function DayDetailScreen() {
   const params = useLocalSearchParams<{ ad: string }>();
-  const ad = params.ad ?? todayNp();
+  // A deep link with a bad or impossible date (2026-02-31) opens today instead of rolling or crashing.
+  const ad = params.ad && realIsoDay(params.ad) ? params.ad : todayNp();
   const router = useRouter();
   const colors = useThemeColors();
   const { t, digits, lang } = useLocale();
@@ -81,7 +90,7 @@ export default function DayDetailScreen() {
   });
   const p = query.data as (PanchangaDay & DayPayload) | undefined;
   const ne = nepaliTextStyle();
-  const pick = (en?: string, np?: string) => (lang === "en" ? en : np) ?? en ?? np ?? "";
+  const pick = (en?: string | null, np?: string | null) => (lang === "en" ? en : np) ?? en ?? np ?? "";
   const setAd = (iso: string) => router.setParams({ ad: iso });
 
   const bs = p?.bs_date ?? adToBS(adDate(ad));
@@ -147,7 +156,10 @@ export default function DayDetailScreen() {
         day={bs.day}
         weekday={adDate(ad).getDay()}
         today={todayBs}
-        onSelect={(y, m, d) => setAd(isoOf(bsToAD(y, m, d)))}
+        onSelect={(y, m, d) => {
+          const at = bsToAdOrNull(y, m, d);
+          if (at) setAd(isoOf(at));
+        }}
         onStepDay={(delta) => setAd(isoOf(new Date(adDate(ad).getTime() + delta * DAY_MS)))}
         onToday={() => setAd(today)}
       />
@@ -273,3 +285,5 @@ export default function DayDetailScreen() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

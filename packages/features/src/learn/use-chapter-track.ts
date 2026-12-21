@@ -15,6 +15,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { fetchWithDeadline } from "@vedic-patro/api-client";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { compileChapter } from "@vedic-patro/domain/learn/chapter-player";
 import { chapterAudioSources, type Chapter, type ChapterSimState } from "@vedic-patro/domain/learn/chapter-kit";
@@ -94,11 +95,9 @@ export type DayChapterPlayer = {
  * alone would report every missing candidate as found — a `text/html`
  * content-type is that fallback page, not an audio file.
  */
-async function recordingExists(src: string): Promise<boolean> {
-  const res = await fetch(src, { method: "HEAD" });
-  if (!res.ok) return false;
-  const type = res.headers.get("content-type") ?? "";
-  return !type.startsWith("text/html");
+function recordingExists(src: string): Promise<boolean> {
+  // A candidate that never answers counts as a network error (the next one is tried).
+  return fetchWithDeadline(src, 8_000, async (res) => res.ok && !(res.headers.get("content-type") ?? "").startsWith("text/html"), { method: "HEAD" });
 }
 
 export function useChapterTrack(track: ChapterTrack | null, platform: ChapterTrackPlatform): DayChapterPlayer | null {
@@ -107,7 +106,16 @@ export function useChapterTrack(track: ChapterTrack | null, platform: ChapterTra
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(true);
+  /* The opening card belongs to the one track that still starts with a welcome
+     chapter — the day tour. Every other page opens on its first lesson.
+     Reset when the track changes so a client-side move between pages does not
+     keep the previous page's card. */
+  const opensOnWelcome = track?.chapters[0]?.id === "welcome";
+  const [showWelcome, setShowWelcome] = useState(opensOnWelcome);
+  useEffect(() => {
+    setShowWelcome(opensOnWelcome);
+    setIndex(0);
+  }, [track?.id, opensOnWelcome]);
   const [hasAudio, setHasAudio] = useState(false);
   const [volume, setVolumeState] = useState(1);
 
@@ -339,10 +347,10 @@ export function useChapterTrack(track: ChapterTrack | null, platform: ChapterTra
       audioRef.current?.pause();
       playingRef.current = false;
       setPlaying(false);
-      setShowWelcome(next === 0);
+      setShowWelcome(next === 0 && chapters[0]?.id === "welcome");
       setIndex(next);
     },
-    [count],
+    [count, chapters],
   );
 
   const next = useCallback(() => goTo(index + 1), [goTo, index]);

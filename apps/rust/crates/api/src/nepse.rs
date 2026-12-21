@@ -9,10 +9,11 @@
 
 use std::{
     collections::HashMap,
-    sync::{Arc, Mutex, OnceLock},
+    sync::{Arc, Mutex},
     time::Duration,
 };
 
+use common::retry::Retry;
 use jiff::{Timestamp, civil, tz::Offset};
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
@@ -39,10 +40,12 @@ const BACKFILL_FROM: i64 = 946_684_800;
 /// Prices older than this (seconds since the last good read) are not served while trading is
 /// on: six missed 30-second reads.
 const STALE_OPEN_SECS: i64 = 180;
-/// …and outside trading: three missed 15-minute reads.
-const STALE_CLOSED_SECS: i64 = 45 * 60;
 /// The error log goes up after this many failed reads in a row.
 const FAILURES_BEFORE_ERROR: u32 = 3;
+/// Merolagani replies (the market summary, a scrip's whole history) stay well under this.
+const MAX_BODY_BYTES: usize = 16 << 20;
+/// Ticks are kept this long; an older day's intraday chart comes from merolagani's feed.
+const TICK_DAYS: i64 = 90;
 
 /// One scrip's quote, as the app shows it.
 #[derive(Debug, Clone, Serialize)]
@@ -98,15 +101,13 @@ pub struct Live {
 }
 
 impl Live {
-    /// Whether the last good read is too old to show, at unix second `now`.
+    /// Whether the last good read is too old to show, at `now`. Outside trading the last
+    /// close stands (a weekend shows Friday's close) until the next session's window opens.
     #[must_use]
     pub fn is_stale(&self, now: Timestamp) -> bool {
-        let limit = if self.market_open || trading_window(now) {
-            STALE_OPEN_SECS
-        } else {
-            STALE_CLOSED_SECS
-        };
-        self.fetched_at == 0 || now.as_second() - self.fetched_at > limit
+        self.fetched_at == 0
+            || ((self.market_open || trading_window(now))
+                && now.as_second() - self.fetched_at > STALE_OPEN_SECS)
     }
 
     /// What is served when [`Self::is_stale`]: the flag and the read time, no prices.
@@ -131,7 +132,7 @@ struct Inner {
     client: reqwest::Client,
     latest: RwLock<Arc<Live>>,
     names: RwLock<(i64, Arc<HashMap<String, String>>)>,
-    db: OnceLock<Option<Mutex<Connection>>>,
+    db: Retry<Mutex<Connection>>,
 }
 
 impl Default for NepseService {
@@ -154,7 +155,7 @@ impl NepseService {
                 client,
                 latest: RwLock::new(Arc::new(Live::default())),
                 names: RwLock::new((0, Arc::new(HashMap::new()))),
-                db: OnceLock::new(),
+                db: Retry::new(),
             }),
         }
     }
@@ -399,7 +400,7 @@ impl NepseService {
         from: i64,
         to: i64,
     ) -> Result<Chart, String> {
-        let chart: Chart = self
+        let response = self
             .inner
             .client
             .get(CHART_URL)
@@ -415,11 +416,8 @@ impl NepseService {
             .send()
             .await
             .and_then(reqwest::Response::error_for_status)
-            .map_err(|e| e.to_string())?
-            .json()
-            .await
             .map_err(|e| e.to_string())?;
-        Ok(chart)
+        common::capped::json(response, MAX_BODY_BYTES).await
     }
 
     async fn names(&self) -> Arc<HashMap<String, String>> {
@@ -429,16 +427,15 @@ impl NepseService {
             return names;
         }
         let read = async {
-            let list: Vec<NameRow> = self
+            let response = self
                 .inner
                 .client
                 .get(NAMES_URL)
                 .send()
-                .await?
-                .error_for_status()?
-                .json()
-                .await?;
-            Ok::<_, reqwest::Error>(list)
+                .await
+                .and_then(reqwest::Response::error_for_status)
+                .map_err(|e| e.to_string())?;
+            common::capped::json::<Vec<NameRow>>(response, MAX_BODY_BYTES).await
         };
         match read.await {
             Ok(list) => {
@@ -472,17 +469,16 @@ impl NepseService {
 
     /// Reads the market once, saves what changed and swaps in the new snapshot.
     async fn poll(&self) -> Result<(), String> {
-        let body = self
+        let response = self
             .inner
             .client
             .get(SUMMARY_URL)
             .send()
             .await
             .and_then(reqwest::Response::error_for_status)
-            .map_err(|e| e.to_string())?
-            .text()
-            .await
             .map_err(|e| e.to_string())?;
+        let body = common::capped::body(response, MAX_BODY_BYTES).await?;
+        let body = String::from_utf8_lossy(&body);
         let now = Timestamp::now();
         let names = self.names().await;
         let live = parse_summary(&body, now, &names)?;
@@ -503,7 +499,7 @@ impl NepseService {
     /// Runs `f` on the store, opening it on first use (`PATRO_RS_NEPSE_DB`, default
     /// `nepse.sqlite` in the working directory).
     fn with_db<T>(&self, f: impl FnOnce(&Connection) -> rusqlite::Result<T>) -> Result<T, String> {
-        let db = self.inner.db.get_or_init(|| {
+        let db = self.inner.db.get_or_try(|| {
             let path = std::env::var("PATRO_RS_NEPSE_DB").unwrap_or_else(|_| "nepse.sqlite".into());
             match open(&path) {
                 Ok(conn) => Some(Mutex::new(conn)),
@@ -514,7 +510,6 @@ impl NepseService {
             }
         });
         let conn = db
-            .as_ref()
             .ok_or("NEPSE store unavailable")?
             .lock()
             .map_err(|_| "NEPSE store lock poisoned")?;
@@ -599,6 +594,7 @@ fn save(db: &Connection, live: &Live, now: Timestamp) -> rusqlite::Result<()> {
              ON CONFLICT (symbol, date) DO UPDATE SET open = ?3, high = ?4, low = ?5, close = ?6,
                  volume = ?7, turnover = ?8, prev_close = ?9",
         )?;
+        let mut prune = tx.prepare_cached("DELETE FROM ticks WHERE symbol = ?1 AND ts < ?2")?;
         let mut tick = tx.prepare_cached(
             "INSERT OR IGNORE INTO ticks (symbol, ts, ltp, volume, turnover)
              SELECT ?1, ?2, ?3, ?4, ?5 WHERE NOT EXISTS (
@@ -626,6 +622,9 @@ fn save(db: &Connection, live: &Live, now: Timestamp) -> rusqlite::Result<()> {
                     q.volume,
                     q.turnover
                 ])?;
+            } else {
+                // Off the window reads come every 15 min: a range on the key, cheap per scrip.
+                prune.execute(params![q.symbol, now.as_second() - TICK_DAYS * 86_400])?;
             }
         }
     }
@@ -784,17 +783,17 @@ fn npt_date(unix: i64) -> civil::Date {
         .date()
 }
 
-/// Sunday–Thursday, minutes since midnight in Nepal.
+/// Monday–Friday, minutes since midnight in Nepal.
 fn npt_clock(now: Timestamp) -> Option<i32> {
     let z = now.to_zoned(npt().to_time_zone());
     let trading_day = !matches!(
         z.weekday(),
-        jiff::civil::Weekday::Friday | jiff::civil::Weekday::Saturday
+        jiff::civil::Weekday::Saturday | jiff::civil::Weekday::Sunday
     );
     trading_day.then(|| i32::from(z.hour()) * 60 + i32::from(z.minute()))
 }
 
-/// Continuous trading, 11:00–15:00 Nepal time, Sunday–Thursday.
+/// Continuous trading, 11:00–15:00 Nepal time, Monday–Friday.
 fn trading_hours(now: Timestamp) -> bool {
     npt_clock(now).is_some_and(|m| (11 * 60..15 * 60).contains(&m))
 }
@@ -853,12 +852,12 @@ mod tests {
         );
         let closed = parse_summary(BODY, at("2026-11-28T06:00:00Z"), &names).expect("parses");
         assert!(
-            !closed.is_stale(at("2026-11-28T06:30:00Z")),
-            "half an hour on Saturday"
+            !closed.is_stale(at("2026-11-29T12:00:00Z")),
+            "the last close stands all weekend"
         );
         assert!(
-            closed.is_stale(at("2026-11-28T07:00:00Z")),
-            "an hour on Saturday"
+            closed.is_stale(at("2026-11-30T05:30:00Z")),
+            "but not into Monday's session"
         );
         assert!(Live::default().is_stale(read), "never read");
         let marker = live.stale_marker();
@@ -884,6 +883,16 @@ mod tests {
             poll_wait(at("2026-11-26T12:00:00Z")),
             POLL_CLOSED,
             "evening"
+        );
+        assert_eq!(
+            poll_wait(at("2026-11-27T05:30:00Z")),
+            POLL_OPEN,
+            "Friday trades"
+        );
+        assert_eq!(
+            poll_wait(at("2026-11-29T05:30:00Z")),
+            POLL_CLOSED,
+            "Sunday is off"
         );
     }
 
@@ -925,6 +934,12 @@ mod tests {
             .query_row("SELECT COUNT(*) FROM ticks", [], |r| r.get(0))
             .expect("counts");
         assert_eq!(ticks, 2, "no ticks off a trading day");
+        // A read off the window 91 days on drops ticks past the retention.
+        save(&db, &live, at("2027-02-25T13:00:00Z")).expect("saves");
+        let ticks: i64 = db
+            .query_row("SELECT COUNT(*) FROM ticks", [], |r| r.get(0))
+            .expect("counts");
+        assert_eq!(ticks, 0, "ticks older than TICK_DAYS are pruned");
         assert!(
             !parse_summary(BODY, at("2026-11-28T06:00:00Z"), &names)
                 .expect("parses")

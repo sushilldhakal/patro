@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { PatroHeaderLocation } from "./PatroHeaderLocation";
-import { PatroHeaderSwap, PatroHeaderTabs, type PatroHeaderTab } from "./PatroHeaderTabs";
+import { PatroHeaderSwap, PatroHeaderTabs, type PatroHeaderTab, PatroDayTimeHeader } from "@vedic-patro/ui/kit/shell";
 import type { PanchangaLocation } from "@/components/panchanga/use-panchanga-location";
 import type { Era, Language } from "@vedic-patro/domain/calendar/era";
 import { useCalendarEra } from "@/hooks/use-calendar-era";
@@ -19,9 +19,8 @@ import {
   stepBrowseVikramDay,
 } from "@/lib/patro-date-options";
 import { signedPatroYearFromBrowse } from "@vedic-patro/domain/calendar/patro-year-axis";
-import { addCivilDays, civilPartsFromPickerDate, parseCivilIsoToDate, toAdStr } from "@vedic-patro/domain/calendar/patro-day";
+import { addCivilDays, civilIsoWeekday, civilPartsFromPickerDate, parseCivilIsoToDate, toAdStr } from "@vedic-patro/domain/calendar/patro-day";
 import { isGregorianEraBrowse } from "@vedic-patro/domain/calendar/patro-month-labels";
-import { PatroDayTimeHeader } from "@vedic-patro/ui/kit/shell";
 
 export type PatroDayTimeNavProps = {
   date: Date;
@@ -221,7 +220,7 @@ export function PatroDayTimeNav({
             year={navYear}
             month={navMonth}
             day={navDay}
-            weekday={date.getDay()}
+            weekday={civilIsoWeekday(toAdStr(date))}
             today={todayParts}
             clock={clock}
             onClockChange={onClockChange}

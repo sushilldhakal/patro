@@ -77,7 +77,7 @@ export function RelatedPageLinks({ className }: { className?: string }) {
       label: card.label,
       description: card.description,
       icon: <Icon className="size-4" aria-hidden />,
-      onPress: () => navigate({ to: route.to, params: route.params, search: route.search } as never),
+      onPress: () => navigate({ to: route.to, params: route.params, search: route.search }),
     };
   });
 

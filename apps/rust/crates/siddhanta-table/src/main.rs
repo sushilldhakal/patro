@@ -43,6 +43,7 @@
     reason = "the table format is u24/f32 by design (longitudes wrap at 360, speeds are small), and the sample counts are bounded by the year range and step; every cast's range is checked by the tests"
 )]
 
+use astronomy::angles::wrap360;
 use std::{fmt::Write as _, path::PathBuf, process::ExitCode, sync::Arc};
 
 use astronomy::{
@@ -77,10 +78,6 @@ const SYSTEM: System = System::SuryaSiddhanta;
 /// Kathmandu, the location the fixtures' lagna is computed for.
 const FIXTURE_LAT: f64 = 27.7172;
 const FIXTURE_LON: f64 = 85.3240;
-
-fn wrap360(x: f64) -> f64 {
-    x.rem_euclid(360.0)
-}
 
 /// The instantaneous derivative of a body's sidereal longitude, °/day.
 ///

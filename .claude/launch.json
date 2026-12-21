@@ -139,6 +139,7 @@
       "runtimeExecutable": "env",
       "runtimeArgs": [
         "VITE_DEV_API_TARGET=https://www.vedicpatro.com/api",
+        "VITE_STATIC_DATA_URL=off",
         "npm",
         "run",
         "dev",
@@ -149,6 +150,22 @@
         "5176"
       ],
       "port": 5176
+    },
+    {
+      "name": "web-local-api",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "VITE_STATIC_DATA_URL=off",
+        "npm",
+        "run",
+        "dev",
+        "-w",
+        "@vedic-patro/web",
+        "--",
+        "--port",
+        "5177"
+      ],
+      "port": 5177
     }
   ]
 }

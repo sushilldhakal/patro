@@ -11,7 +11,7 @@ export const karkaSankranti: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "*कर्क सङ्क्रान्ति* सूर्य कर्क राशिमा प्रवेश गर्ने क्षण हो — निरयन देशान्तर `९०°`। यसले **साउन १ गते** सुरु गर्छ, र ग्रेगोरियनमा `१६`–`१७` जुलाईतिर पर्छ।",
+            ne: "*कर्क सङ्क्रान्ति* सूर्य कर्क राशिमा प्रवेश गर्ने क्षण हो — निरयन देशान्तर `९०°`। यसले **साउन १ गते** सुरु गर्छ, र ग्रेगोरियनमा सातौँ महिनाको `१६`–`१७` गतेतिर पर्छ।",
             en: "*Karka Sankranti* is the moment the Sun enters Karka — sidereal longitude `90°`. It opens **Shrawan 1**, falling around `16`–`17` July.",
           },
         },
@@ -27,6 +27,13 @@ export const karkaSankranti: ArticleData = {
           text: {
             ne: "साउन १ र वास्तविक ग्रीष्म अयनान्त (~असार ६–७) बीच आज झन्डै `२४` दिन छ — सूर्यको क्रान्तिको वक्र [[equinox-solstice|विषुव र अयनान्त]] मा छ।",
             en: "Shrawan 1 and the true summer solstice (~Asar 6–7) now sit some `24` days apart — the curve of the Sun's declination is in [[equinox-solstice|equinoxes and solstices]].",
+          },
+        },
+        {
+          kind: "note",
+          text: {
+            ne: "उत्तर अयनान्त (ग्रीष्म अयनान्त) भनेको सूर्यको *सायन* देशान्तर `९०°` हुने, अर्थात् सूर्यको क्रान्ति सबैभन्दा उत्तर पुग्ने क्षण हो। कर्क सङ्क्रान्ति *निरयन* `९०°` हो। अयनांशका कारण यी दुई एउटै घटना होइनन् — आज लगभग २५ दिनको फरक छ, र यो फरक हरेक वर्ष गणना गरिन्छ।",
+            en: "The June solstice is the instant the Sun's *tropical* longitude is `90°` — its declination at the northernmost. Karka Sankranti is *sidereal* `90°`. Because of the ayanamsha these are not the same event — about 25 days apart today, and the gap is computed for each year.",
           },
         },
       ],
@@ -66,6 +73,13 @@ export const karkaSankranti: ArticleData = {
             en: "But note that this alignment holds **for now**. Because the months run on the sidereal frame, the link between Shrawan and the rains will slowly loosen over the centuries ([[ritu-drift|seasons and the sidereal months]]).",
           },
         },
+        {
+          kind: "note",
+          text: {
+            ne: "सङ्क्रान्तिले पानी पार्दैन। मनसुन कहिले सुरु हुन्छ, कति पर्छ र कहिले फर्कन्छ भन्ने कुरा मौसमले तय गर्छ, र वर्षैपिच्छे र ठाउँअनुसार फरक पर्छ — पूर्वी नेपालमा सामान्यतया जेठको अन्त्यतिर, पश्चिममा केही पछि। सौर महिना खगोलीय गणना हो; ऋतु मौसमी अवस्था।",
+            en: "A sankranti does not bring rain. When the monsoon arrives, how much falls and when it withdraws are set by the weather, and vary by year and place — in eastern Nepal usually around mid-June, later in the west. A solar month is an astronomical count; a season is a weather pattern.",
+          },
+        },
       ],
     },
     {
@@ -77,6 +91,13 @@ export const karkaSankranti: ArticleData = {
           text: {
             ne: "कर्क र मकर परम्परागत दुई अयनका आरम्भ हुन्। खगोलीय मोड किन अब यी सङ्क्रान्तिसँग मिल्दैन भन्ने [[uttarayana-in-calendar|उत्तरायण र दक्षिणायनको पात्रोमा प्रयोग]] मा छ।",
             en: "Karka and Makara are the traditional starts of the two half-years. Why the astronomical turns no longer match these sankrantis is in [[uttarayana-in-calendar|Uttarayana and Dakshinayana in the calendar]].",
+          },
+        },
+        {
+          kind: "para",
+          text: {
+            ne: "चार घटना छुट्याउनुहोस्: *उत्तर अयनान्त* — सायन `९०°`; *दक्षिण अयनान्त* — सायन `२७०°`; *कर्क सङ्क्रान्ति* — निरयन `९०°`; *मकर सङ्क्रान्ति* — निरयन `२७०°`। अयनान्त सूर्यको क्रान्ति (उत्तर–दक्षिण स्थान) को चरम बिन्दुले परिभाषित हुन्छन्; कर्क र मकर सङ्क्रान्ति राशिचक्रका सन्दर्भ बिन्दु हुन्। आजको युगमा तिनको शून्य बिन्दु फरक भएकाले यी एउटै घटना होइनन्।",
+            en: "Keep four events apart: the *June solstice* — tropical `90°`; the *December solstice* — tropical `270°`; *Karka Sankranti* — sidereal `90°`; *Makara Sankranti* — sidereal `270°`. The solstices are defined by the extremes of the Sun's declination (its north–south place); the Karka and Makara ingresses are zodiac reference points. In this era their zero points differ, so they are not the same events.",
           },
         },
       ],

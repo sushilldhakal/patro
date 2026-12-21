@@ -30,7 +30,7 @@ export default function YantraGroupScreen() {
         {group?.yantras.map((yantra, i) => (
           <Pressable
             key={yantra.id}
-            onPress={() => router.push(`/yantra/${yantra.id}` as never)}
+            onPress={() => router.push(`/yantra/${yantra.id}`)}
             accessibilityRole="link"
             className="w-[48%] gap-2 rounded-2xl border border-border bg-card p-2"
           >
@@ -44,3 +44,5 @@ export default function YantraGroupScreen() {
     </AppShell>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

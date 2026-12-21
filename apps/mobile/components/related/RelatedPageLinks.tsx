@@ -8,6 +8,7 @@ import { LEARN_ICONS } from "@/lib/learn/learn-library";
 import { normalizeMobilePathname } from "@/lib/mobile-nav";
 import { iconForLinkId, resolveSitePageId, siteLinkHref } from "@/lib/related-page-links";
 import { useThemeColors } from "@/lib/theme-context";
+import { appPath } from "@/lib/routes";
 
 /** Related cards. The list is shared; this file resolves each card's route and icon. */
 export function RelatedPageLinks() {
@@ -23,8 +24,8 @@ export function RelatedPageLinks() {
         key: card.key,
         label: card.label,
         description: card.description,
-        icon: <Ionicons name={LEARN_ICONS[card.icon] as never} size={16} color={colors.secondary} />,
-        onPress: () => router.push(hrefForLearnSlug(card.slug) as never),
+        icon: <Ionicons name={LEARN_ICONS[card.icon]} size={16} color={colors.secondary} />,
+        onPress: () => router.push(hrefForLearnSlug(card.slug)),
       };
     }
     return {
@@ -32,7 +33,7 @@ export function RelatedPageLinks() {
       label: card.label,
       description: card.description,
       icon: <AppNavIcon name={iconForLinkId(card.linkId)} size={16} color={colors.secondary} />,
-      onPress: () => router.push(siteLinkHref(card.linkId) as never),
+      onPress: () => router.push(appPath(siteLinkHref(card.linkId))),
     };
   });
 

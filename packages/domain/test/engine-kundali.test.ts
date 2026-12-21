@@ -8,7 +8,7 @@ import { kundaliDetail, kundaliReport } from "../src/jyotish/kundali/detail-engi
 import { diff } from "./golden-diff";
 
 const root = new URL("../../../", import.meta.url);
-const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`apps/web/public/sky/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
+const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`packages/domain/sky-data/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
 type Case = { path: string; status: number; body: string };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`apps/rust/tests/fixtures/http_golden_${name}.json`, root), "utf8")) as Case[];
 export const PLACES: Record<string, KundaliPlace> = {
@@ -38,7 +38,7 @@ test("planetary positions, vimshottari and dasha expansion made on the device ma
     const q = new URLSearchParams(query);
     let got: unknown = undefined;
     if (route === "/v1/kundali/dasha/expand") {
-      got = dashaExpand({ lord: q.get("lord") ?? "", start: q.get("start") ?? "", end: q.get("end") ?? "", system: q.get("system") ?? undefined });
+      got = dashaExpand({ lord: q.get("lord") ?? "", start: q.get("start") ?? "", end: q.get("end") ?? "", system: q.get("system") ?? undefined, fullYears: q.has("full_years") ? Number(q.get("full_years")) : undefined });
     } else if (route === "/v1/planetary/positions" || route === "/v1/kundali/vimshottari" || route === "/v1/shadbala") {
       const r = requestOf(q);
       if (!r) continue;

@@ -2,6 +2,7 @@
 //! `services/sharing/share_copy.py`), the `/og-image` card, and `/meta/provenance`
 //! (not ported yet).
 
+use common::pyjson::truthy_or_none as truthy;
 use std::time::Instant;
 
 use axum::{
@@ -69,18 +70,6 @@ fn py_str(v: &Value) -> String {
         Value::Null => "None".into(),
         other => other.to_string(),
     }
-}
-
-/// Python truthiness of an optional JSON value.
-fn truthy(v: Option<&Value>) -> Option<&Value> {
-    v.filter(|v| match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
-    })
 }
 
 /// `_name_ne(block)`: the Nepali name of an anga block, `—` when missing.
@@ -498,7 +487,10 @@ mod screenshot {
         fs,
         path::{Path, PathBuf},
         process::{Command, Stdio},
-        sync::{Mutex, PoisonError},
+        sync::{
+            Mutex, PoisonError,
+            atomic::{AtomicUsize, Ordering},
+        },
         thread,
         time::{Duration, Instant, SystemTime},
     };
@@ -507,7 +499,13 @@ mod screenshot {
 
     /// One browser at a time: a render is ~115 MB and a few seconds.
     static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+    /// Renders waiting for the browser. Past a couple the drawn card answers instead: a queue of 40 s
+    /// renders would hold the shared lane's permits the day routes need.
+    static WAITING: AtomicUsize = AtomicUsize::new(0);
+    const MAX_WAITING: usize = 2;
     const TTL: Duration = Duration::from_secs(86_400);
+    /// Cards kept at most (~200 KB each): unique queries can mint one per render.
+    const MAX_FILES: usize = 2_000;
     const TIMEOUT: Duration = Duration::from_secs(40);
     /// Query keys the preview page reads; anything else is dropped from the URL and cache key.
     const KEYS: [&str; 9] = [
@@ -558,14 +556,29 @@ mod screenshot {
         if let Some(png) = cached(&path) {
             return Some(png);
         }
+        if WAITING.fetch_add(1, Ordering::SeqCst) >= MAX_WAITING {
+            WAITING.fetch_sub(1, Ordering::SeqCst);
+            return None;
+        }
         let _one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+        WAITING.fetch_sub(1, Ordering::SeqCst);
         if let Some(png) = cached(&path) {
             return Some(png); // drawn by the request this one waited for
         }
         fs::create_dir_all(&dir).ok()?;
+        let mut kept = Vec::new();
         for entry in fs::read_dir(&dir).ok()?.flatten() {
-            if !fresh(&entry.path()) {
+            if fresh(&entry.path()) {
+                let at = entry.metadata().and_then(|m| m.modified()).ok();
+                kept.push((at, entry.path()));
+            } else {
                 let _ = fs::remove_file(entry.path());
+            }
+        }
+        if kept.len() >= MAX_FILES {
+            kept.sort();
+            for (_, old) in &kept[..=kept.len() - MAX_FILES] {
+                let _ = fs::remove_file(old);
             }
         }
         let tmp = dir.join(format!("{digest}.part.png"));
@@ -626,7 +639,17 @@ pub async fn og_image(
     };
     // The three daily cards (day chart, periods, D1) are the web page itself; the drawn
     // card below is the fallback when no browser is configured or the screenshot fails.
-    if !full && let Some(png) = screenshot::png(uri.query().unwrap_or("")) {
+    // The browser runs for seconds: off the async workers, so it never stalls other requests.
+    let query = uri.query().unwrap_or("").to_owned();
+    let shot = if full {
+        None
+    } else {
+        tokio::task::spawn_blocking(move || screenshot::png(&query))
+            .await
+            .ok()
+            .flatten()
+    };
+    if let Some(png) = shot {
         return crate::respond::raw_bytes_payload(
             png,
             "image/png",
@@ -717,7 +740,7 @@ pub async fn og_image(
 /// is no own ephemeris to describe, so it answers 501.
 pub async fn provenance(State(state): State<AppState>) -> Response {
     use sha2::{Digest, Sha256};
-    let Some(files) = state.drik else {
+    let Some(files) = state.drik() else {
         return detail(
             StatusCode::NOT_IMPLEMENTED,
             "/meta/provenance describes the own ephemeris; set PATRO_RS_EPHDATA to the folder holding kernel.veph",

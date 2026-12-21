@@ -65,11 +65,25 @@ export function useAudioEngine() {
   return useSyncExternalStore(subscribeEngine, getEngine, getEngine);
 }
 
+/**
+ * Plays a queue of verses that no page shows (a playlist): `run` starts it once the player is up. Each
+ * call is a new session key, so the player is built afresh for this queue. Returns that key.
+ */
+export function playQueue(inputs: Omit<SessionInputs, "key">, run: (audio: DocumentAudio) => void): string {
+  const key = `queue:${Date.now()}`;
+  pending = { key, run };
+  setSession({ ...inputs, key });
+  return key;
+}
+
 /** Close the player: stop, drop the lock-screen controls (the host's cleanup does both), forget the session. */
 export function closeDocumentAudio() {
   pending = null;
   setSession(null);
 }
+
+/** A recording was started (playing or paused) and not closed: reloading the app would cut it off. */
+export const documentAudioStarted = () => engine?.audio.mode != null;
 
 const isSounding = (audio: DocumentAudio | undefined) => Boolean(audio && (audio.activePlaying || audio.full.playing || audio.verse.playing));
 
@@ -162,7 +176,7 @@ export function useDocumentAudioSession(inputs: SessionInputs): SessionAudio {
       hasNext: false,
       hasPrev: false,
       verse: { playing: false, currentTime: 0, duration: 0 },
-      full: { playing: false, currentTime: 0, duration: 0, available: Boolean(fullAudioUrl) },
+      full: { playing: false, currentTime: 0, duration: 0, available: Boolean(fullAudioUrl), failed: false },
       hasSuktaAudio: false,
       suktaNumber: null,
       suktaLabel: null,
@@ -184,6 +198,8 @@ export function useDocumentAudioSession(inputs: SessionInputs): SessionAudio {
       playFullAt: (id: number) => takeOver((a) => a.playFullAt(id)),
       switchToFull: () => {},
       hasVerseClips: playable.size > 0,
+      repeat: "none",
+      setRepeat: () => {},
     };
   }, [key, route, shlokas, fullAudioUrl, documentTitle, complete, chapterTitle, openMeaningIds, idleVerified]);
 
@@ -220,4 +236,19 @@ function useIdleVerifiedClips(shlokas: Shloka[], skip: boolean): ReadonlySet<num
     };
   }, [shlokas, skip]);
   return verified;
+}
+
+/**
+ * What a playlist row asked a document page to play (see `usePlayOnArrival`): that verse (its own
+ * clip, else its place in the full recording), or the whole chapter from the start.
+ */
+export function playFromPlaylist(audio: SessionAudio, shlokas: Shloka[], verse: string | undefined) {
+  const s = verse ? shlokas.find((x) => x.verse_label === verse) : undefined;
+  if (s?.audio_url) audio.playVerse(s.id);
+  else if (s?.full_audio_start != null && audio.full.available) audio.playFullAt(s.id);
+  else if (audio.full.available || audio.hasSuktaAudio) audio.startFull();
+  else {
+    const first = shlokas.find((x) => x.audio_url);
+    if (first) audio.playVerse(first.id);
+  }
 }

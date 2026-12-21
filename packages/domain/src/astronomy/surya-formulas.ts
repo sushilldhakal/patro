@@ -13,6 +13,7 @@
 import {
   SIDDHANTA_BODIES,
   ayanamshaAt,
+  pyMod,
   wrap360,
   type PositionSource,
   type SiddhantaPositions,
@@ -75,12 +76,6 @@ const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
 
 /** Python's float `%` for a positive divisor. */
-function pyMod(x: number, m: number): number {
-  const r = x % m;
-  if (r === 0) return 0;
-  return r < 0 ? r + m : r;
-}
-
 /** Fractional revolution after the days of motion up to `jdUt`, exactly. */
 function revolutionFraction(revs: bigint, periodDays: bigint, jdUt: number): number {
   // The day count since creation is about 7e11: as a double it would only resolve ten seconds, so the

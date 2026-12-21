@@ -1,11 +1,13 @@
+export { daysBetween } from "@vedic-patro/domain/calendar/event-time";
 /**
  * The home calendar's views and the time maths behind the planner ones (week, day, year, list), shared
  * by the website and the app: which view is shown, a day's events laid out in columns, and what moving
  * or resizing an event does to its times. Nothing here draws.
  */
 import type { CalendarEvent } from "@vedic-patro/api-client";
-import { isoToZoned, shiftDate, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
+import { isoToZoned, shiftDate, zonedToIso, clockMinutes } from "@vedic-patro/domain/calendar/event-time";
 import { eventOccursOn } from "./use-day-events";
+import { dayNumber, daysBetween } from "@vedic-patro/domain/calendar/event-time";
 
 /** Month first, then day, week (multi-day on a narrow screen), year, then panchanga. */
 export const HOME_VIEWS = ["calendar", "day", "multi", "week", "year", "panchanga", "list"] as const;
@@ -39,11 +41,6 @@ export const SNAP_MINUTES = 15;
 export const MIN_EVENT_MINUTES = 15;
 export const snap = (minutes: number, step = SNAP_MINUTES) => Math.round(minutes / step) * step;
 
-const dayNumber = (iso: string) => {
-  const [y, m, d] = iso.split("-").map(Number);
-  return Date.UTC(y!, m! - 1, d!) / 86_400_000;
-};
-export const daysBetween = (from: string, to: string) => dayNumber(to) - dayNumber(from);
 export const weekdayOf = (iso: string) => new Date(dayNumber(iso) * 86_400_000).getUTCDay();
 
 /** The Sunday that starts `iso`'s week (the grids start on Sunday). */
@@ -53,10 +50,6 @@ export const weekDates = (iso: string) => Array.from({ length: 7 }, (_, i) => sh
 export const plannerDays = (view: PlannerViewKind, anchor: string): string[] =>
   view === "week" ? weekDates(anchor) : view === "multi" ? [anchor, shiftDate(anchor, 1)] : [anchor];
 
-const minutesOf = (time: string) => {
-  const [h, m] = time.split(":").map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
-};
 
 /** One event on a day's time grid. */
 export type DayBlock = {
@@ -73,10 +66,10 @@ export function eventSpanOn(e: CalendarEvent, date: string): { startMin: number;
   const start = isoToZoned(e.starts_at, e.timezone);
   const end = isoToZoned(e.ends_at, e.timezone);
   // A repeat is the same clock time on another day.
-  const startMin = minutesOf(start.time);
-  const length = Math.max(0, daysBetween(start.date, end.date) * 1440 + minutesOf(end.time) - startMin);
+  const startMin = clockMinutes(start.time);
+  const length = Math.max(0, daysBetween(start.date, end.date) * 1440 + clockMinutes(end.time) - startMin);
   const from = e.repeat === "never" && start.date < date ? 0 : startMin;
-  const to = e.repeat === "never" ? (end.date > date ? 1440 : minutesOf(end.time)) : Math.min(1440, startMin + length);
+  const to = e.repeat === "never" ? (end.date > date ? 1440 : clockMinutes(end.time)) : Math.min(1440, startMin + length);
   return { startMin: from, endMin: Math.max(to, from + MIN_EVENT_MINUTES) };
 }
 
@@ -117,7 +110,7 @@ export function movedTimes(e: CalendarEvent, dayDelta: number, minuteDelta: numb
   const start = isoToZoned(e.starts_at, e.timezone);
   const end = isoToZoned(e.ends_at, e.timezone);
   const shift = (zoned: { date: string; time: string }) => {
-    const total = minutesOf(zoned.time) + minuteDelta;
+    const total = clockMinutes(zoned.time) + minuteDelta;
     const extra = Math.floor(total / 1440);
     const t = ((total % 1440) + 1440) % 1440;
     const time = `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;

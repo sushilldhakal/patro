@@ -52,6 +52,7 @@
 //! speed, as everywhere, is the ±0.5-day central difference of the
 //! longitude, taken from the evaluation.
 
+use astronomy::angles::wrap360;
 use std::path::Path;
 
 use astronomy::surya_siddhanta::ayanamsha;
@@ -324,10 +325,6 @@ pub fn serialise(table: &ChebTable) -> Vec<u8> {
         out.extend_from_slice(&c.to_le_bytes());
     }
     out
-}
-
-fn wrap360(x: f64) -> f64 {
-    x.rem_euclid(360.0)
 }
 
 impl ChebTable {

@@ -12,12 +12,9 @@ import { fetchSpecialMonths, specialMonthsKeys } from "@vedic-patro/api-client";
 import { BS_MONTH_NAMES, BS_MONTHS_NE, formatBsCivilIsoRange } from "@vedic-patro/domain/calendar/bs-calendar";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { kshayaViewOf } from "../adhik-maas/kshaya-view";
+import { bsMonthIndexOf } from "@vedic-patro/domain/calendar/bs-calendar";
 
 /** The engine spells Baisakh "Baishakh"; every other month matches `BS_MONTH_NAMES`. */
-function monthIndexOf(name: string): number {
-  const key = name.trim().toLowerCase().replace("baishakh", "baisakh");
-  return BS_MONTH_NAMES.findIndex((m) => m.toLowerCase() === key);
-}
 
 export function useAdhikMaasNotice(bsYear: number) {
   const { t, lang, digits } = useLocale();
@@ -35,7 +32,7 @@ export function useAdhikMaasNotice(bsYear: number) {
   const adhikMonths = data?.adhik_months ?? (data?.adhik_maas ? [data.adhik_maas] : []);
   for (const adhik of adhikMonths) {
     if (!adhik.has_adhik_maas || !adhik.month_name || !adhik.start_date || !adhik.end_date) continue;
-    const i = monthIndexOf(adhik.month_name);
+    const i = bsMonthIndexOf(adhik.month_name);
     const month = i < 0 ? adhik.month_name : isEn ? BS_MONTH_NAMES[i]! : BS_MONTHS_NE[i]!;
     const range = formatBsCivilIsoRange(adhik.start_date, adhik.end_date, lang, digits);
     items.push({

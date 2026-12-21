@@ -40,5 +40,3 @@ export function Yantra() {
     </PageShell>
   );
 }
-
-export default Yantra;

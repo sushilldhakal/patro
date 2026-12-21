@@ -179,3 +179,5 @@ function Cell({ row, column }: { row: AvakahadaRow; column: AvakahadaColumnKey }
       return <Text>{row[column]}</Text>;
   }
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

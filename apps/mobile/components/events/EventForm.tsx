@@ -1,19 +1,20 @@
 import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Pressable, Switch, TextInput, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useHoldUpdates } from "@/lib/use-auto-update";
 import { NEW_EVENT_KINDS, type NewEventKind } from "@vedic-patro/api-client";
-import { bsFromCivilIso, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
-import { shiftDate } from "@vedic-patro/domain/calendar/event-time";
+import { bsFromCivilIso, bsToCivilIso } from "@vedic-patro/domain/calendar/bs-calendar";
+import { shiftDate, clockMinutes, addMinutes, todayIn, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
 import { betterSlot, eventToDraft, useDayTimePicks, useEventLabels, type DayTimePick } from "@vedic-patro/features/events";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { neutral } from "@vedic-patro/design-tokens";
 import { haptics } from "@vedic-patro/ui/motion";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Text } from "@/components/ui/Text";
+import { Divider, Group, Option, RoundButton, Row, TitleField } from "@/components/events/SheetParts";
 import { IosMonthGrid, TimeWheel } from "@vedic-patro/ui/kit/events";
 import { listProfiles } from "@/lib/auth/client";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { requestSignIn } from "@/lib/menu-request";
+import { requestSignInAfterSheet } from "@/lib/menu-request";
 import {
   createEvent,
   deleteEvent,
@@ -26,11 +27,10 @@ import {
   type EventPriority,
   type EventRepeat,
 } from "@/lib/events/api";
-import { addMinutes, todayIn, zonedToIso } from "@/lib/events/time";
 import { exportToPhoneCalendar } from "@/lib/events/device-calendars";
 import { offerPhoneCalendarAfterSave } from "@/lib/events/phone-calendar-ask";
 import { fetchDailyGuidance } from "@/lib/notifications/api";
-import type { GuidanceDay, GuidanceWindow } from "@/lib/notifications/types";
+import type { GuidanceDay } from "@/lib/notifications/types";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useThemeColors } from "@/lib/theme-context";
@@ -40,20 +40,10 @@ type Panel = "pick" | "startDate" | "startTime" | "endDate" | "endTime" | "repea
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const pad = (n: number) => String(n).padStart(2, "0");
 /** An all-day reminder's alert rings at 9:00, as Apple Reminders does. */
 const ALL_DAY_REMINDER_AT = "09:00";
 
 /** ISO date of a BS day (the pickers speak BS; the event is stored by its Gregorian date). */
-function bsIso(y: number, m: number, d: number): string {
-  const ad = bsToAD(y, m, d);
-  return `${ad.getFullYear()}-${pad(ad.getMonth() + 1)}-${pad(ad.getDate())}`;
-}
-
-const toMinutes = (time: string) => {
-  const [h, m] = time.split(":").map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
-};
 
 /**
  * A new event or reminder — one form, in Apple Calendar's look. Title and place; a date row that
@@ -69,8 +59,9 @@ const toMinutes = (time: string) => {
 const KIND_ALERT: Record<NewEventKind, number> = { event: 1440, task: 0, appointment: 30 };
 
 export function EventForm({ initialKind, onClose, onSaved, editing, slot, initialDate }: { initialKind: NewEventKind; /** A new event on this day ("YYYY-MM-DD"). */ initialDate?: string; onClose: () => void; onSaved: () => void; /** An event to change (its times are on its own clock). */ editing?: CalendarEvent; /** A new event starting here: a tapped slot of the day or week grid. */ slot?: { date: string; time: string; end?: string; endDate?: string; title?: string } }) {
+  useHoldUpdates();
   const init = editing ? eventToDraft(editing) : null;
-  const { t, lang, digits } = useLocale();
+  const { t, lang } = useLocale();
   const colors = useThemeColors();
   const { location } = usePanchangaLocation();
   // Guests save to the phone (lib/events/api.ts); invitations and profile tips need an account.
@@ -108,7 +99,6 @@ export function EventForm({ initialKind, onClose, onSaved, editing, slot, initia
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
 
   /** Switching the tab re-seeds what differs per type: all-day or timed, with or without an end, and the alert. */
   const changeKind = (next: NewEventKind) => {
@@ -270,14 +260,14 @@ export function EventForm({ initialKind, onClose, onSaved, editing, slot, initia
   const years = Array.from({ length: 8 }, (_, i) => bsYear - 1 + i);
 
   const startGrid = (
-    <IosMonthGrid year={bsStart.year} month={bsStart.month} day={bsStart.day} yearOptions={years} onSelect={(y, m, d) => setStart(bsIso(y, m, d))} />
+    <IosMonthGrid year={bsStart.year} month={bsStart.month} day={bsStart.day} yearOptions={years} onSelect={(y, m, d) => setStart(bsToCivilIso(y, m, d))} />
   );
   const startWheel = (
     <>
       <TimeWheel
         value={startTime}
         onChange={(v) => {
-          const length = toMinutes(endTime) - toMinutes(startTime);
+          const length = clockMinutes(endTime) - clockMinutes(startTime);
           setStartTime(v);
           if (endDate === startDate) setEndTime(addMinutes(v, Math.max(length, 0)).time);
         }}
@@ -364,7 +354,7 @@ export function EventForm({ initialKind, onClose, onSaved, editing, slot, initia
                 {timeOn ? <Pill label={labels.clock(endTime)} active={panel === "endTime"} onPress={() => toggle("endTime")} /> : null}
               </View>
             </View>
-            {panel === "endDate" ? <><Divider /><IosMonthGrid year={bsEnd.year} month={bsEnd.month} day={bsEnd.day} yearOptions={years} onSelect={(y, m, d) => setEndDate(bsIso(y, m, d))} /></> : null}
+            {panel === "endDate" ? <><Divider /><IosMonthGrid year={bsEnd.year} month={bsEnd.month} day={bsEnd.day} yearOptions={years} onSelect={(y, m, d) => setEndDate(bsToCivilIso(y, m, d))} /></> : null}
             {timeOn && panel === "endTime" ? <><Divider /><TimeWheel value={endTime} onChange={setEndTime} /></> : null}
           </>
         ) : null}
@@ -378,7 +368,7 @@ export function EventForm({ initialKind, onClose, onSaved, editing, slot, initia
               setEndOn(on);
               if (!on) return setPanel(null);
               // An end an hour on, as Calendar starts one.
-              if (endDate < startDate || (endDate === startDate && toMinutes(endTime) <= toMinutes(startTime))) {
+              if (endDate < startDate || (endDate === startDate && clockMinutes(endTime) <= clockMinutes(startTime))) {
                 const next = addMinutes(startTime, 60);
                 setEndDate(next.dayShift ? shiftDate(startDate, next.dayShift) : startDate);
                 setEndTime(next.time);
@@ -552,7 +542,7 @@ export function EventForm({ initialKind, onClose, onSaved, editing, slot, initia
         </Group>
       ) : (
         <Group>
-          <Row label={t("events.invitees")} value={t("events.invitee_guest")} onPress={() => { onClose(); requestSignIn(); }} chevron />
+          <Row label={t("events.invitees")} value={t("events.invitee_guest")} onPress={() => { onClose(); requestSignInAfterSheet(); }} chevron />
           <Text className="pb-3 text-caption text-muted-foreground" style={nepaliTextStyle(12)}>{t("events.guest_note")}</Text>
         </Group>
       )}
@@ -631,53 +621,6 @@ export function EventForm({ initialKind, onClose, onSaved, editing, slot, initia
   );
 }
 
-function RoundButton({ icon, label, onPress, filled, busy }: { icon: "close" | "checkmark"; label: string; onPress: () => void; filled?: boolean; busy?: boolean }) {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      onPress={() => {
-        haptics.tick();
-        onPress();
-      }}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={6}
-      className={cn("h-11 w-11 items-center justify-center rounded-full active:opacity-70", filled ? "bg-secondary" : "bg-muted")}
-    >
-      {busy ? (
-        <ActivityIndicator color={neutral.white} />
-      ) : (
-        <Ionicons name={icon} size={22} color={filled ? neutral.white : colors.mutedForeground} />
-      )}
-    </Pressable>
-  );
-}
-
-/** One of Apple Calendar's grouped, rounded sections. */
-function Group({ children }: { children: ReactNode }) {
-  return <View className="rounded-3xl bg-muted px-4 dark:bg-foreground/5">{children}</View>;
-}
-
-function Divider() {
-  return <View className="h-px bg-border" />;
-}
-
-/** The big title with the accent underline, as Google Calendar's "Add title". */
-function TitleField({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
-  const colors = useThemeColors();
-  return (
-    <TextInput
-      value={value}
-      onChangeText={onChange}
-      placeholder={placeholder}
-      placeholderTextColor={colors.mutedForeground}
-      accessibilityLabel={placeholder}
-      className="border-b-2 border-secondary px-1 pb-2 pt-1 text-foreground"
-      style={nepaliTextStyle(26)}
-    />
-  );
-}
-
 /** A date or time shown as a tappable pill; lit while its picker is open. */
 function Pill({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
@@ -706,23 +649,6 @@ function Field({ value, onChange, placeholder }: { value: string; onChange: (v: 
       className="min-h-12 py-3 text-body text-foreground"
       style={nepaliTextStyle(17)}
     />
-  );
-}
-
-function Row({ icon, label, value, onPress, chevron, updown }: { icon?: IconName; label: string; value: string; onPress?: () => void; chevron?: boolean; updown?: boolean }) {
-  const colors = useThemeColors();
-  return (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : undefined} className="min-h-12 flex-row items-center justify-between gap-3 active:opacity-70">
-      <View className="flex-row items-center gap-3">
-        {icon ? <Ionicons name={icon} size={20} color={colors.mutedForeground} /> : null}
-        <Text className="text-body text-foreground" style={nepaliTextStyle(16)}>{label}</Text>
-      </View>
-      <View className="min-w-0 flex-row items-center gap-1">
-        <Text className="text-body text-muted-foreground" style={nepaliTextStyle(16)} numberOfLines={1}>{value}</Text>
-        {chevron ? <Ionicons name="chevron-forward" size={16} color={colors.mutedForeground} /> : null}
-        {updown ? <Ionicons name="chevron-expand" size={16} color={colors.mutedForeground} /> : null}
-      </View>
-    </Pressable>
   );
 }
 
@@ -776,18 +702,6 @@ function IconRow({
       </Pressable>
       {right}
     </View>
-  );
-}
-
-function Option({ label, detail, active, tone, onPress }: { label: string; detail?: string; active: boolean; tone?: "good" | "bad"; onPress: () => void }) {
-  const colors = useThemeColors();
-  return (
-    <Pressable onPress={onPress} accessibilityRole="menuitem" accessibilityState={{ selected: active }} className="min-h-11 flex-row items-center gap-3 active:opacity-60">
-      <View className="w-5 items-center">{active ? <Ionicons name="checkmark" size={18} color={colors.foreground} /> : null}</View>
-      {tone ? <View className={cn("h-2 w-2 rounded-full", tone === "bad" ? "bg-destructive" : "bg-success")} /> : null}
-      <Text className="min-w-0 flex-1 text-body text-foreground" style={nepaliTextStyle(15)}>{label}</Text>
-      {detail ? <Text className="text-caption text-muted-foreground" style={nepaliTextStyle(13)}>{detail}</Text> : null}
-    </Pressable>
   );
 }
 

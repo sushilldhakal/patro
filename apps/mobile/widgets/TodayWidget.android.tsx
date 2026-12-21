@@ -17,7 +17,7 @@ import { EMPTY_WIDGET_PROPS, type TodayWidgetProps, type WidgetDay, type WidgetI
  */
 const TodayWidget = (props: TodayWidgetProps, environment: { colorScheme?: string; widthDp?: number; heightDp?: number }) => {
   "widget";
-  const dark = environment.colorScheme === "dark";
+  const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
   const c = {
     bg: dark ? "#1B1A18" : "#FBF8F2", // design-ok: the widget runtime has no theme tokens
     text: dark ? "#F3EFE8" : "#1F1D1A", // design-ok
@@ -109,6 +109,70 @@ const TodayWidget = (props: TodayWidgetProps, environment: { colorScheme?: strin
     return (
       <Column modifiers={root}>
         {props.day ? <DateBlock big={w < 160 ? 34 : 42} /> : <T s="Vedic Patro" sz={16} bold color={c.teal} />}
+      </Column>
+    );
+  }
+
+  // Styles picked in Preferences → Appearance → Widgets (the classic one is below).
+  const tithiText = props.tithiFull || props.tithi;
+  // The day's verse across the whole widget, the date under it.
+  if (props.homeStyle === "verse" && props.verse) {
+    const small = w < 200 || h < 120;
+    return (
+      <Column modifiers={root}>
+        <T s={props.verse.title} sz={small ? 13 : 15} bold color={c.teal} />
+        <Gap v={4} />
+        <Text color={c.text} maxLines={h >= 230 ? 14 : small ? 6 : 4} style={{ fontSize: small ? 13 : h >= 230 ? 17 : 15, fontWeight: "500" }}>
+          {props.verse.text}
+        </Text>
+        {small ? null : <Gap v={6} />}
+        {small ? null : <T s={`${props.month} ${props.day} · ${props.weekday}`} sz={12} color={c.muted} />}
+      </Column>
+    );
+  }
+  if (props.homeStyle === "night") {
+    const n = { bg: "#141A3A", ink: "#EEF0FA", muted: "#C9CFF2", moon: "#F4D58D" }; // design-ok: the widget runtime has no theme tokens
+    const small = w < 200 || h < 120;
+    return (
+      <Column modifiers={[fillMaxSize(), background(n.bg), cornerRadius(22), paddingAll(pad)]}>
+        <T s={props.moonEmoji || "🌙"} sz={small ? 26 : 34} />
+        <Gap v={6} />
+        <T s={`${props.month} ${props.day} · ${props.weekday}`} sz={small ? 12 : 13} bold color={n.muted} />
+        <T s={tithiText} sz={small ? 16 : 20} bold color={n.moon} />
+        {props.tithiUntil ? <T s={props.tithiUntil} sz={11} color={n.muted} /> : null}
+        {!small && props.sunrise ? <Gap v={6} /> : null}
+        {!small && props.sunrise ? <T s={`↑ ${props.sunrise}  ↓ ${props.sunset}`} sz={12} color={n.muted} /> : null}
+        {h >= 230
+          ? (props.angas ?? []).slice(0, 4).map((a, i) => (
+              <Row key={i} modifiers={[fillMaxWidth(), padding(0, 6, 0, 0)]}>
+                <T s={a.label} sz={13} color={n.muted} />
+                <Spacer modifiers={[width(8)]} />
+                <T s={a.until ? `${a.value} · ${a.until}` : a.value} sz={13} bold color={n.ink} />
+              </Row>
+            ))
+          : null}
+      </Column>
+    );
+  }
+  if (props.homeStyle === "minimal") {
+    const small = w < 200 || h < 120;
+    return (
+      <Column modifiers={root}>
+        <T s={props.weekday} sz={13} bold color={c.red} />
+        <T s={props.day} sz={small ? 50 : 64} bold color={c.text} />
+        <T s={`${props.month} ${props.year}`} sz={small ? 14 : 17} bold />
+        <T s={tithiText} sz={13} color={c.muted} />
+        {!small ? <T s={props.adDate} sz={12} color={c.muted} /> : null}
+        {h >= 230 ? <Gap v={8} /> : null}
+        {h >= 230
+          ? (props.upcoming ?? []).slice(0, 5).map((item, i) => (
+              <Row key={i} modifiers={[fillMaxWidth(), padding(0, 4, 0, 0)]}>
+                <T s={item.title} sz={13} bold />
+                <Spacer modifiers={[width(8)]} />
+                <T s={item.time} sz={12} color={c.muted} />
+              </Row>
+            ))
+          : null}
       </Column>
     );
   }

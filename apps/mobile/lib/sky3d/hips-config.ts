@@ -11,7 +11,8 @@ import { configureHipsBaseUrl } from "@vedic-patro/domain/astronomy/sky3d/hips";
  */
 const HIPS_PROD_HOST = "https://www.vedicpatro.com";
 /** The site host behind `.../api`; a local dev API (no `/api` suffix) has no sky tiles, so production. */
-const siteHost = (api: string | undefined, fallback: string) =>
+/** The site origin behind an `…/api` base URL, else `fallback`. */
+export const siteHost = (api: string | undefined, fallback: string) =>
   api && /\/api\/?$/.test(api) ? api.replace(/\/api\/?$/, "") : fallback;
 configureHipsBaseUrl(
   Platform.OS === "web" && __DEV__

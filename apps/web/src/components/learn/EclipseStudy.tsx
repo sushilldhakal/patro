@@ -3,8 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { edScrub } from "@/lib/diagram-classes";
 import { motSliderLabel, motSliderRow, tmCardCap, tmCardPadLg, edControls, edPlayBtn, edPresets, edPreset, edReadout, edRo, edRoK, edRoV, edScrubWrap } from "@/lib/learn-classes";
 import { Pause, Play } from "lucide-react";
-import { useTranslation } from "@vedic-patro/i18n/react";
-import { useLocaleDigits } from "@/i18n/digits";
+import { useTranslation, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { EclipseGeometry } from "./EclipseGeometry";
 import {
   ECL_RANGE_DAYS,
@@ -16,16 +15,11 @@ import {
   isSolarAlignment,
   lunarEclipseStatus,
 } from "@vedic-patro/features/_learn-math/eclipse-math";
+import { phaseKey } from "@vedic-patro/drawing/learn/figures/eclipse-study";
 
 const RANGE = Math.round(ECL_RANGE_DAYS);
 /** Simulated days per real second for Moon / Earth animation. */
 const MOON_PLAY_SPEED = 9;
-
-function phaseKey(E: number): string {
-  if (E < 12 || E > 348) return "learn.aunsi";
-  if (Math.abs(E - 180) < 12) return "learn.purnima";
-  return E < 180 ? "learn.study.eclipse.shukla_paksha" : "learn.study.eclipse.krishna_paksha";
-}
 
 export function EclipseStudy() {
   const { t } = useTranslation();

@@ -16,7 +16,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { chebPositionsAt, parseChebTable } from "../src/astronomy/chebyshev";
+import { chebPositionsAt, chebScalars, parseChebTable } from "../src/astronomy/chebyshev";
 import {
   displaySpeedAt,
   grahaAt,
@@ -27,8 +27,16 @@ import {
   sunriseSunset,
   tithiAt,
   yogaAt,
+  type PositionSource,
 } from "../src/astronomy/siddhanta-offline";
-import { drikSource, loadDrikSource } from "../src/astronomy/drik-source";
+import { drikFrame } from "../src/astronomy/drik-source";
+
+/** A Drik CHEB file as a source; a Surya (CHEB0001) file is refused. */
+function drikSource(bytes: Uint8Array): PositionSource {
+  const table = parseChebTable(bytes);
+  if (!table.ayanamsha) throw new Error("drik source needs a CHEB0002 file (fitted ayanamsha in the header)");
+  return { positionsAt: (jdUt, bodies, speeds) => chebPositionsAt(table, jdUt, chebScalars(table), bodies, speeds), frame: drikFrame };
+}
 
 const KATHMANDU_LAT = 27.7172;
 const KATHMANDU_LON = 85.324;
@@ -207,16 +215,5 @@ test("a Surya file is refused as a Drik source, and the loader reads the bundled
   const suryaBytes = new Uint8Array(Buffer.from(suryaB64.trim(), "base64"));
   assert.throws(() => drikSource(suryaBytes), /CHEB0002/);
 
-  const bundled = () => Promise.resolve(loadDrikBytes());
-  const { table, rows } = loadFixtures();
-  const jd = rows[0].jd;
-  const source = await loadDrikSource(bundled);
-  const positions = source.positionsAt(jd);
-  assert.ok(positions !== null);
-  // The loader reads the same file the evaluator does, so they agree
-  // exactly; and both agree with the kernel's fixture to the fit error.
-  const direct = chebPositionsAt(table, jd);
-  assert.ok(direct !== null);
-  angleClose(positions.longitude[1], direct.longitude[1], 0.000001);
-  angleClose(positions.longitude[1], rows[0].longitude[1], 0.005);
+
 });

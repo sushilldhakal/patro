@@ -186,7 +186,7 @@ export function cssShadow(name: ShadowName, theme: "light" | "dark" = "light"): 
  */
 export function nativeShadow(name: ShadowName, theme: "light" | "dark" = "light") {
   const layers = shadow[name];
-  const l = layers[layers.length - 1];
+  const l = layers[layers.length - 1]!;
   return {
     shadowColor: shadowInk[theme].hex,
     shadowOffset: { width: 0, height: l.y },

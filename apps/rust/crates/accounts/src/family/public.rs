@@ -79,19 +79,29 @@ impl Accounts {
             )
             .await?;
         }
+        let facts = if wish == Some(Wish::Public) {
+            let (tree_line, owner) = tree_facts(&tx, tree).await?;
+            Some(vec![("Tree", tree_line), ("Asked by", owner)])
+        } else {
+            None
+        };
         tx.commit().await?;
-        if wish == Some(Wish::Public) {
-            self.tell_admins("A family tree asks to be public", "/admin/banshabali");
+        if let Some(facts) = facts {
+            self.tell_admins("A family tree asks to be public", facts);
         }
         Ok(())
     }
 
-    fn tell_admins(&self, title: &str, path: &str) {
-        for to in self.config().admin_emails.clone() {
-            let (acc, title, path) = (self.clone(), title.to_owned(), path.to_owned());
-            if !self.capture(json!({ "kind": "admin", "to": to, "text": title })) {
-                tokio::spawn(async move { acc.send_notice(&to, &title, &title, &path).await });
-            }
+    /// One email to the site's own inbox (not each admin's), with the facts the admin needs to act.
+    fn tell_admins(&self, title: &str, facts: Vec<(&'static str, String)>) {
+        let to = crate::emailer::support_inbox();
+        let shown: Vec<Value> = facts.iter().map(|(k, v)| json!([k, v])).collect();
+        if !self.capture(json!({ "kind": "admin", "to": to, "text": title, "facts": shown })) {
+            let (acc, title) = (self.clone(), title.to_owned());
+            tokio::spawn(async move {
+                acc.send_admin_notice(&title, &facts, "/admin/banshabali")
+                    .await;
+            });
         }
     }
 
@@ -205,8 +215,24 @@ impl Accounts {
             &[&new_id(), &tree, &user, &reason],
         )
         .await?;
+        let (tree_line, owner) = tree_facts(&tx, tree).await?;
+        let by = tx
+            .query_one(
+                "SELECT u.email, m.name, m.role FROM users u LEFT JOIN family_members m ON m.tree_id = $1 AND m.user_id = u.id WHERE u.id = $2",
+                &[&tree, &user],
+            )
+            .await?;
+        let by = who(by.get(1), by.get(2), &by.get::<_, String>(0));
         tx.commit().await?;
-        self.tell_admins("A family tree was reported", "/admin/banshabali");
+        self.tell_admins(
+            "A family tree was reported",
+            vec![
+                ("Tree", tree_line),
+                ("Reported by", by),
+                ("Owner", owner),
+                ("What they ask", reason),
+            ],
+        );
         Ok(())
     }
 
@@ -369,7 +395,14 @@ impl Accounts {
             .collect();
         let reports: Vec<Value> = c
             .query(
-                "SELECT r.id, r.tree_id, t.name, r.reason, r.created_at FROM family_reports r JOIN family_trees t ON t.id = r.tree_id
+                "SELECT r.id, r.tree_id, t.name, r.reason, r.created_at, t.thar, t.visibility,
+                   (SELECT count(*) FROM family_people p WHERE p.tree_id = t.id),
+                   u.email, m.name, m.role, o.name, ou.email
+                 FROM family_reports r JOIN family_trees t ON t.id = r.tree_id
+                 LEFT JOIN users u ON u.id = r.user_id
+                 LEFT JOIN family_members m ON m.tree_id = r.tree_id AND m.user_id = r.user_id
+                 LEFT JOIN LATERAL (SELECT user_id, name FROM family_members WHERE tree_id = t.id AND role = 'owner' ORDER BY created_at LIMIT 1) o ON true
+                 LEFT JOIN users ou ON ou.id = o.user_id
                  WHERE r.status = 'open' ORDER BY r.created_at LIMIT 500",
                 &[],
             )
@@ -382,6 +415,11 @@ impl Accounts {
                     "name": r.get::<_, String>(2),
                     "reason": r.get::<_, String>(3),
                     "created_at": iso_z(ts(r.get(4))),
+                    "thar": r.get::<_, String>(5),
+                    "visibility": r.get::<_, String>(6),
+                    "people": r.get::<_, i64>(7),
+                    "by": { "email": r.get::<_, Option<String>>(8), "name": r.get::<_, Option<String>>(9), "role": r.get::<_, Option<String>>(10) },
+                    "owner": { "name": r.get::<_, Option<String>>(11), "email": r.get::<_, Option<String>>(12) },
                 })
             })
             .collect();
@@ -449,6 +487,48 @@ impl Accounts {
         .await?;
         Ok(())
     }
+}
+
+/// "Name (role) · email", or the email alone for someone who is not a member.
+fn who(name: Option<String>, role: Option<String>, email: &str) -> String {
+    match (name, role) {
+        (Some(name), Some(role)) => format!("{name} ({role}) · {email}"),
+        _ => format!("{email} (not a member)"),
+    }
+}
+
+/// The tree in one line (name, family name, people, who may see it) and its first owner.
+async fn tree_facts(
+    tx: &tokio_postgres::Transaction<'_>,
+    tree: &str,
+) -> Result<(String, String), AccountError> {
+    let r = tx
+        .query_one(
+            "SELECT t.name, t.thar, t.visibility, (SELECT count(*) FROM family_people p WHERE p.tree_id = t.id),
+               o.name, u.email
+             FROM family_trees t
+             LEFT JOIN LATERAL (SELECT user_id, name FROM family_members WHERE tree_id = t.id AND role = 'owner' ORDER BY created_at LIMIT 1) o ON true
+             LEFT JOIN users u ON u.id = o.user_id
+             WHERE t.id = $1",
+            &[&tree],
+        )
+        .await?;
+    let thar: String = r.get(1);
+    let line = [
+        r.get::<_, String>(0),
+        thar,
+        format!("{} people", r.get::<_, i64>(3)),
+        r.get::<_, String>(2),
+    ]
+    .into_iter()
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" · ");
+    let owner = match (r.get::<_, Option<String>>(4), r.get::<_, Option<String>>(5)) {
+        (Some(name), Some(email)) => format!("{name} · {email}"),
+        _ => "none".to_owned(),
+    };
+    Ok((line, owner))
 }
 
 /// A member's own notices.

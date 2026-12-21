@@ -40,16 +40,40 @@ async fn serve() -> anyhow::Result<()> {
             "JWT_SECRET must be set when the account database is on"
         );
         let layer = accounts::Accounts::new(settings).context("account database URL")?;
-        // As Python: a failed start-up DDL is logged; the routes stay mounted.
+        // A failed start-up DDL (Postgres down or starting) is retried until it works; the routes
+        // stay mounted and `GET /ready` answers 503 meanwhile, so a deploy rolls back.
         match layer.init().await {
             Ok(()) => tracing::info!("Auth database ready"),
-            Err(e) => tracing::error!(error = %e, "Failed to initialise auth database"),
+            Err(e) => {
+                tracing::error!(error = %e, "Failed to initialise auth database; retrying every 30 s");
+                let retry = layer.clone();
+                tokio::spawn(async move {
+                    loop {
+                        tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+                        match retry.init().await {
+                            Ok(()) => {
+                                tracing::info!("Auth database ready");
+                                break;
+                            }
+                            Err(e) => tracing::warn!(error = %e, "auth database still failing"),
+                        }
+                    }
+                });
+            }
         }
+        let pruner = layer.clone();
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(std::time::Duration::from_secs(6 * 3600)).await;
+                pruner.prune_expired().await;
+            }
+        });
         state = state.with_accounts(layer);
     } else {
         tracing::warn!("PATRO_RS_DATABASE_URL not set — auth/profile routes are disabled");
     }
     state.nepse.spawn_recorder();
+    state.card.spawn_sender();
     let app = api::router(state);
     let listener = if let Some(inherited) = systemd_listener()? {
         tracing::info!(addr = ?inherited.local_addr().ok(), "listening on the systemd socket");
@@ -69,6 +93,7 @@ async fn serve() -> anyhow::Result<()> {
     .with_graceful_shutdown(shutdown_signal())
     .await
     .context("serving")?;
+    api::handlers::account::mail_sent(std::time::Duration::from_secs(20)).await;
     Ok(())
 }
 

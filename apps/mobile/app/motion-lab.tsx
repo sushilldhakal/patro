@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { interpolate, useAnimatedStyle } from "react-native-reanimated";
-import { Stack } from "expo-router";
+import { Redirect, Stack } from "expo-router";
 import { useGestureProgress, useSpringPan } from "@vedic-patro/ui/gestures";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -12,9 +12,14 @@ const SNAPS = [-110, 0, 110];
 /**
  * Proof that the animation pipeline runs on a real build: worklets compile, the gesture reaches
  * the UI thread, springs carry the release velocity, and a second value follows the first.
- * Not linked from anywhere; open it with the `vedicpatro://motion-lab` link.
+ * Not linked from anywhere; open it with the `vedicpatro://motion-lab` link (development builds only).
  */
-export default function MotionLab() {
+export default function MotionLabRoute() {
+  // A developer check, English only: a store build sends the deep link home.
+  return __DEV__ ? <MotionLab /> : <Redirect href="/" />;
+}
+
+function MotionLab() {
   const { gesture, x, style, snapTo } = useSpringPan({ axis: "x", snapPoints: { x: SNAPS }, initialIndex: 1 });
   const progress = useGestureProgress(x, [SNAPS[0]!, SNAPS[2]!]);
   const glow = useAnimatedStyle(() => ({
@@ -41,3 +46,5 @@ export default function MotionLab() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

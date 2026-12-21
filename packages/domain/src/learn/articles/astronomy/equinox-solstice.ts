@@ -191,14 +191,14 @@ export const equinoxSolstice: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "वसन्त विषुव सायन प्रणालीको **आधारशिला** हो। ग्रेगोरियन पात्रोको लीप वर्ष नियम यसैलाई `२१` मार्चतिर स्थिर राख्न बनाइएको हो।",
+            ne: "वसन्त विषुव सायन प्रणालीको **आधारशिला** हो। ग्रेगोरियन पात्रोको लीप वर्ष नियम यसैलाई तेस्रो महिनाको `२१` गतेतिर स्थिर राख्न बनाइएको हो।",
             en: "The spring equinox is the **anchor** of the tropical system. The Gregorian leap-year rule exists to hold it near `21` March.",
           },
         },
         {
           kind: "para",
           text: {
-            ne: "नेपाली पात्रो निरयन भएकाले विषुवलाई सन्दर्भ मान्दैन। नयाँ वर्ष त्यसैले अप्रिलमा पर्छ — [[year-begins-baisakh|वर्ष बैशाखमा किन सुरु हुन्छ]] — र दुई शून्यको पूरा विवरण [[sidereal-vs-tropical|निरयन र सायन]] मा छ।",
+            ne: "नेपाली पात्रो निरयन भएकाले विषुवलाई सन्दर्भ मान्दैन। नयाँ वर्ष त्यसैले विषुवको करिब २४ दिनपछि पर्छ — [[year-begins-baisakh|वर्ष बैशाखमा किन सुरु हुन्छ]] — र दुई शून्यको पूरा विवरण [[sidereal-vs-tropical|निरयन र सायन]] मा छ।",
             en: "The Nepali calendar, being sidereal, does not use the equinox as its reference. That is why the new year falls in April — [[year-begins-baisakh|why the year begins in Baisakh]] — and the full account of the two zeros is [[sidereal-vs-tropical|sidereal and tropical]].",
           },
         },

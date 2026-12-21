@@ -67,8 +67,8 @@ export const lunarMonth: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "चान्द्र मासका नाम त्यो महिनाको **पूर्णिमामा चन्द्र कुन नक्षत्रमा पर्छ** भन्नेबाट आएका हुन्।",
-            en: "The lunar months are named after the **nakshatra the Moon occupies at that month's full moon**.",
+            ne: "चान्द्र मासका नाम त्यो महिनाको **पूर्णिमामा चन्द्र कुन नक्षत्रमा पर्छ** भन्नेबाट आएका हुन्। नाम त्यहीँबाट आएका हुन्; आज भने कुन महिना कुन हो भन्ने पात्रोले सुरुको औंसीमा सूर्य कुन राशिमा छ भनेर तय गर्छ, र पूर्णिमाको नक्षत्र कहिलेकाहीँ एक कदम फरक पर्छ — [[calc-lunar-month|मासको नामकरण]] हेर्नुहोस्।",
+            en: "The lunar months take their names from the **nakshatra the Moon occupies at that month's full moon**. That is where the names came from; today the patro fixes which month is which by the Sun's rashi at the opening new moon, and the full-moon nakshatra can be a step off — see [[calc-lunar-month|naming the month]].",
           },
         },
         {

@@ -200,7 +200,8 @@ export function useBsCalendarGrid({
   if (festivalDay) {
     const { day } = festivalDay;
     const weekday = bilingualText(lang, day.weekday_ne ?? day.weekday, day.weekday_en ?? day.weekday);
-    const adDate = parseCivilIsoToDate(day.date_ad).toLocaleDateString(undefined, {
+    // The app's language, not the phone's; the Nepali line names the BS day only (no English month names).
+    const adDate = parseCivilIsoToDate(day.date_ad).toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
       day: "numeric",

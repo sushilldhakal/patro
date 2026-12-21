@@ -48,6 +48,7 @@ export function DayChapterBar({ player, icons, portal }: DayChapterBarProps) {
     };
     document.addEventListener("pointerdown", onDoc);
     return () => document.removeEventListener("pointerdown", onDoc);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the members it reads are listed; the object itself is new every render
   }, [volume.open, volume.setOpen]);
 
   return (

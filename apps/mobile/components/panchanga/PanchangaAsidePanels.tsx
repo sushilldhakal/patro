@@ -1,10 +1,9 @@
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import type { LocationParams, PanchangaDay } from "@/lib/api";
-import { PlanetEventsPanel, SunriseD1ChartPanel } from "@vedic-patro/ui/kit/panchanga";
+import { PlanetEventsPanel, SunriseD1ChartPanel, GrahaStatusLegend, GhatiClock } from "@vedic-patro/ui/kit/panchanga";
 import { D1Chart } from "@/components/panchanga/D1Chart";
-import { GrahaStatusLegend } from "@/components/graha/GrahaStatusLegend";
-import { GhatiClock } from "@vedic-patro/ui/kit/panchanga";
+import { appPath } from "@/lib/routes";
 
 type Props = {
   sunrise?: string;
@@ -57,7 +56,7 @@ export function PanchangaAsidePanels({
               jdUt={jdUt}
               refDateAd={refDateAd}
               location={location}
-              onViewMore={planetEventsHref ? () => router.push(planetEventsHref as never) : undefined}
+              onViewMore={planetEventsHref ? () => router.push(appPath(planetEventsHref)) : undefined}
             />
           </View>
         ) : null}

@@ -221,7 +221,9 @@
           "sanskrit": "नमो॒ नमो॑ बभ्लु॒शाय॑ विव्या॒धिने-ऽन्ना॑ना॒-म्पत॑ये॒ ॥ १६.१८",
           "transliteration": "namō̠ namō̍ babhlu̠śāya̍ vivyā̠dhinē-'nnā̍nā̠-mpata̍yē̠",
           "audio_file": "documents/yajurveda/yajurveda_16_18.mp3",
-          "veda_cite": "yajurveda:16.18"
+          "veda_cite": "yajurveda:16.18",
+          "meaning_en": "Salutations and salutations to the tawny one, to the piercer, to the lord of foods.",
+          "meaning_ne": "कपिल वर्णका प्रभुलाई नमस्कार, नमस्कार, विद्ध गर्नेलाई, अन्नहरूका स्वामीलाई।"
         },
         {
           "verse_number": 3,
@@ -229,7 +231,9 @@
           "sanskrit": "नमो॒ नमो॒ हरि॑केशायोपवी॒तिने॑ पु॒ष्टाना॒-म्पत॑ये॒ ॥ १६.१७",
           "transliteration": "namō̠ namō̠ hari̍kēśāyōpavī̠tinē̍ pu̠ṣṭānā̠-mpata̍yē̠",
           "audio_file": "documents/yajurveda/yajurveda_16_17.mp3",
-          "veda_cite": "yajurveda:16.17"
+          "veda_cite": "yajurveda:16.17",
+          "meaning_en": "Salutations and salutations to the green-eyed one, to the wearer of the sacred thread, to the lord of nourishments.",
+          "meaning_ne": "हरियो आँखा भएकालाई नमस्कार, नमस्कार, यज्ञोपवीत धारण गर्नेलाई, पुष्टिका स्वामीलाई।"
         },
         {
           "verse_number": 4,
@@ -237,7 +241,9 @@
           "sanskrit": "नमो॒ नमो॑ भ॒वस्य॑ हे॒त्यै जग॑ता॒-म्पत॑ये॒ नमो॒ नमो॑ रु॒द्राया॑तता॒विने॒ क्षेत्रा॑णा॒-म्पत॑ये॒ नमो॒ नम॑स्सू॒तायाह॑न्त्याय॒ वना॑ना॒-म्पत॑ये॒ ॥ १६.१८",
           "transliteration": "namō̠ namō̍ bha̠vasya̍ hē̠tyai jaga̍tā̠-mpata̍yē̠ namō̠ namō̍ ru̠drāyā̍tatā̠vinē̠ kṣētrā̍ṇā̠-mpata̍yē̠ namō̠ nama̍ssū̠tāyāha̍ntyāya̠ vanā̍nā̠-mpata̍yē̠",
           "audio_file": "documents/yajurveda/yajurveda_16_18.mp3",
-          "veda_cite": "yajurveda:16.18"
+          "veda_cite": "yajurveda:16.18",
+          "meaning_en": "Salutations and salutations to the weapon of Bhava, to the lord of the moving world. Salutations and salutations to Rudra who stretches the bow, to the lord of the fields. Salutations and salutations to the charioteer, to the driver, to the lord of the forests.",
+          "meaning_ne": "भवको शस्त्रलाई नमस्कार, नमस्कार, चलायमान संसारका स्वामीलाई। धनु तान्ने रुद्रलाई नमस्कार, नमस्कार, खेतहरूका स्वामीलाई। सारथीलाई नमस्कार, नमस्कार, हाँक्नेलाई, वनहरूका स्वामीलाई।"
         },
         {
           "verse_number": 5,
@@ -245,14 +251,18 @@
           "sanskrit": "नमो॒ नमो॒ रोहि॑ताय स्थ॒पत॑ये वृ॒क्षाणा॒-म्पत॑ये॒ नमो॒ नमो॑ म॒न्त्रिणे॑ वाणि॒जाय॒ कक्षा॑णा॒-म्पत॑ये॒ नमो॒ नमो॑ भुव॒न्तये॑ वारिवस्कृ॒ता-यौष॑धीना॒-म्पत॑ये॒ नमो॒ नम॑ उ॒च्चैर्घो॑षायाक्र॒न्दय॑ते पत्ती॒ना-म्पत॑ये॒ ॥ १६.१९",
           "transliteration": "namō̠ namō̠ rōhi̍tāya stha̠pata̍yē vṛ̠kṣāṇā̠-mpata̍yē̠ namō̠ namō̍ ma̠ntriṇē̍ vāṇi̠jāya̠ kakṣā̍ṇā̠-mpata̍yē̠ namō̠ namō̍ bhuva̠ntayē̍ vārivaskṛ̠tā-yauṣa̍dhīnā̠-mpata̍yē̠ namō̠ nama̍ u̠chchairghō̍ṣāyākra̠ndaya̍tē pattī̠nā-mpata̍yē̠",
           "audio_file": "documents/yajurveda/yajurveda_16_19.mp3",
-          "veda_cite": "yajurveda:16.19"
+          "veda_cite": "yajurveda:16.19",
+          "meaning_en": "Salutations and salutations to the red one, to the overseer, to the lord of trees. Salutations and salutations to the counsellor, to the merchant, to the lord of the thickets. Salutations and salutations to the one who grows, to the one who brings rain, to the lord of herbs. Salutations and salutations to the loud-sounding one, to the one who cries out, to the lord of the foot-soldiers.",
+          "meaning_ne": "रातो वर्ण भएकालाई नमस्कार, नमस्कार, निरीक्षकलाई, वृक्षहरूका स्वामीलाई। मन्त्रीलाई नमस्कार, नमस्कार, व्यापारीलाई, झाडीहरूका स्वामीलाई। बढ्नेलाई नमस्कार, नमस्कार, वर्षा ल्याउनेलाई, औषधीहरूका स्वामीलाई। ठूलो आवाज गर्नेलाई नमस्कार, नमस्कार, कराउनेलाई, पैदल सैनिकहरूका स्वामीलाई।"
         },
         {
           "verse_number": 6,
           "verse_label": "2.6",
           "sanskrit": "नमो॒ नमः॑ कृत्स्नवी॒ताय॒ धाव॑ते॒ सत्त्व॑ना॒-म्पत॑ये॒ नमः॑ ॥२॥",
           "transliteration": "namō̠ nama̍ḥ kṛtsnavī̠tāya̠ dhāva̍tē̠ sattva̍nā̠-mpata̍yē̠ nama̍ḥ ॥ 2 ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations and salutations to the one covered all over, to the one who runs, to the lord of beings. Salutations.",
+          "meaning_ne": "सर्वत्र ढाकिएकालाई नमस्कार, नमस्कार, दौडनेलाई, प्राणीहरूका स्वामीलाई। नमस्कार।"
         }
       ]
     },
@@ -276,7 +286,9 @@
           "verse_label": "3.2",
           "sanskrit": "नमो॒ नमः॑ ककु॒भाय॑ निष॒ङ्गिणे᳚ स्ते॒नाना॒-म्पत॑ये॒",
           "transliteration": "namō̠ nama̍ḥ kaku̠bhāya̍ niṣa̠ṅgiṇē̎ stē̠nānā̠-mpata̍yē̠",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations and salutations to the one with a crest, to the one with a quiver, to the lord of thieves.",
+          "meaning_ne": "शिखर भएकालाई नमस्कार, नमस्कार, तुँकर भएकालाई, चोरहरूका स्वामीलाई।"
         },
         {
           "verse_number": 3,
@@ -284,7 +296,9 @@
           "sanskrit": "नमो॒ नमो॑ निष॒ङ्गिण॑ इषुधि॒मते॒ तस्क॑राणा॒-म्पत॑ये॒ नमो॒ नमो॒ वञ्च॑ते परि॒वञ्च॑ते स्तायू॒ना-म्पत॑ये॒ ॥ १६.२१",
           "transliteration": "namō̠ namō̍ niṣa̠ṅgiṇa̍ iṣudhi̠matē̠ taska̍rāṇā̠-mpata̍yē̠ namō̠ namō̠ vañcha̍tē pari̠vañcha̍tē stāyū̠nā-mpata̍yē̠",
           "audio_file": "documents/yajurveda/yajurveda_16_21.mp3",
-          "veda_cite": "yajurveda:16.21"
+          "veda_cite": "yajurveda:16.21",
+          "meaning_en": "Salutations and salutations to the one with a quiver, to the one with a bow, to the lord of robbers. Salutations and salutations to the deceiver, to the one who deceives all around, to the lord of robbers.",
+          "meaning_ne": "तुँकर भएकालाई नमस्कार, नमस्कार, धनु भएकालाई, डाँकूहरूका स्वामीलाई। ठग्नेलाई नमस्कार, नमस्कार, चारैतिर ठग्नेलाई, लुटेराहरूका स्वामीलाई।"
         },
         {
           "verse_number": 4,
@@ -292,7 +306,9 @@
           "sanskrit": "नमो॒ नमो॑ निचे॒रवे॑ परिच॒रायार॑ण्याना॒-म्पत॑ये॒ ॥ १६.२०",
           "transliteration": "namō̠ namō̍ nichē̠ravē̍ paricha̠rāyāra̍ṇyānā̠-mpata̍yē̠",
           "audio_file": "documents/yajurveda/yajurveda_16_20.mp3",
-          "veda_cite": "yajurveda:16.20"
+          "veda_cite": "yajurveda:16.20",
+          "meaning_en": "Salutations and salutations to the one who moves about at night, to the one who moves around, to the lord of the forests.",
+          "meaning_ne": "रातमा हिँड्नेलाई नमस्कार, नमस्कार, घुम्नेलाई, वनहरूका स्वामीलाई।"
         },
         {
           "verse_number": 5,
@@ -300,7 +316,9 @@
           "sanskrit": "नमो॒ नमः॑ सृका॒विभ्यो॒ जिघाग्ं॑सद्भ्यो मुष्ण॒ता-म्पत॑ये॒ नमो॒ नमो॑-ऽसि॒मद्भ्यो॒ नक्त॒ञ्चर॑द्भ्यः प्रकृ॒न्ताना॒-म्पत॑ये॒ ॥ १६.२१",
           "transliteration": "namō̠ nama̍-ssṛkā̠vibhyō̠ jighāg̍ṃsadbhyō muṣṇa̠tā-mpata̍yē̠ namō̠ namō̍-'si̠madbhyō̠ nakta̠ñchara̍dbhyaḥ prakṛ̠ntānā̠-mpata̍yē̠",
           "audio_file": "documents/yajurveda/yajurveda_16_21.mp3",
-          "veda_cite": "yajurveda:16.21"
+          "veda_cite": "yajurveda:16.21",
+          "meaning_en": "Salutations and salutations to the wolves, to those who wish to harm, to the lord of thieves. Salutations and salutations to those who carry swords, to those who wander at night, to the lord of those who cut.",
+          "meaning_ne": "ब्वाँसाहरूलाई नमस्कार, नमस्कार, हानि गर्न चाहनेहरूलाई, चोरहरूका स्वामीलाई। तरवार बोक्नेहरूलाई नमस्कार, नमस्कार, रातमा हिँड्नेहरूलाई, काट्नेहरूका स्वामीलाई।"
         },
         {
           "verse_number": 6,
@@ -308,14 +326,18 @@
           "sanskrit": "नमो॒ नम॑ उष्णी॒षिणे॑ गिरिच॒राय॑ कुलु॒ञ्चाना॒-म्पत॑ये॒ नमो॒ नम॒ इषु॑मद्भ्यो धन्वा॒विभ्य॑श्च वो॒ नमो॒ नम॑ आतन्-वा॒नेभ्यः॑ प्रति॒दधा॑नेभ्यश्च वो॒ नमो॒ नम॑ आ॒यच्छ॑द्भ्यो विसृ॒जद्भ्य॑श्च वो॒ ॥ १६.२२",
           "transliteration": "namō̠ nama̍ uṣṇī̠ṣiṇē̍ giricha̠rāya̍ kulu̠ñchānā̠-mpata̍yē̠ namō̠ nama̠ iṣu̍madbhyō dhanvā̠vibhya̍ścha vō̠ namō̠ nama̍ ātan-vā̠nēbhya̍ḥ prati̠dadhā̍nēbhyaścha vō̠ namō̠ nama̍ ā̠yachCha̍dbhyō visṛ̠jadbhya̍ścha vō̠",
           "audio_file": "documents/yajurveda/yajurveda_16_22.mp3",
-          "veda_cite": "yajurveda:16.22"
+          "veda_cite": "yajurveda:16.22",
+          "meaning_en": "Salutations and salutations to the one wearing a turban, to the one who moves in the mountains, to the lord of the Kulunchas. Salutations and salutations to those with arrows, to those with bows, salutations to you. Salutations and salutations to those who stretch the bow, to those who fix the arrow, salutations to you. Salutations and salutations to those who hold fast, to those who let loose, salutations to you.",
+          "meaning_ne": "पगडी धारण गर्नेलाई नमस्कार, नमस्कार, पहाडमा हिँड्नेलाई, कुलुञ्चहरूका स्वामीलाई। बाण भएकाहरूलाई नमस्कार, नमस्कार, धनु भएकाहरूलाई तपाईंलाई नमस्कार। धनु तान्नेहरूलाई नमस्कार, नमस्कार, बाण जोड्नेहरूलाई तपाईंलाई नमस्कार। कसेर समात्नेहरूलाई नमस्कार, नमस्कार, छोड्नेहरूलाई तपाईंलाई नमस्कार।"
         },
         {
           "verse_number": 7,
           "verse_label": "3.7",
           "sanskrit": "नमो॒ नमो-ऽस्स॑द्भ्यो॒ विद्य॑द्भ्यश्च वो॒ नमो॒ नम॒ आसी॑नेभ्य॒-श्शया॑नेभ्यश्च वो॒",
           "transliteration": "namō̠ namō-'ssa̍dbhyō̠ vidya̍dbhyaścha vō̠ namō̠ nama̠ āsī̍nēbhya̠-śśayā̍nēbhyaścha vō̠",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations and salutations to those who are seated, and salutations to those who are lying down.",
+          "meaning_ne": "बसेकाहरूलाई नमस्कार, नमस्कार, सुतेकाहरूलाई पनि नमस्कार।"
         },
         {
           "verse_number": 8,
@@ -323,7 +345,9 @@
           "sanskrit": "नमो॒ नमः॑ स्व॒पद्भ्यो॒ जाग्र॑द्भ्यश्च वो॒ नमो॒ नम॒स्तिष्ठ॑द्भ्यो॒ धाव॑द्भ्यश्च वो॒ ॥ १६.२३",
           "transliteration": "namō̠ nama̍-ssva̠padbhyō̠ jāgra̍dbhyaścha vō̠ namō̠ nama̠stiṣṭha̍dbhyō̠ dhāva̍dbhyaścha vō̠",
           "audio_file": "documents/yajurveda/yajurveda_16_23.mp3",
-          "veda_cite": "yajurveda:16.23"
+          "veda_cite": "yajurveda:16.23",
+          "meaning_en": "Salutations and salutations to those who are asleep, and salutations to those who are awake. Salutations and salutations to those who are standing, and salutations to those who are running.",
+          "meaning_ne": "सुतेकाहरूलाई नमस्कार, नमस्कार, जागिरहेकाहरूलाई पनि नमस्कार। उभिएकाहरूलाई नमस्कार, नमस्कार, दौडिरहेकाहरूलाई पनि नमस्कार।"
         },
         {
           "verse_number": 9,
@@ -331,7 +355,9 @@
           "sanskrit": "नमो॒ नमः॑ स॒भाभ्यः॑ स॒भाप॑तिभ्यश्च वो॒ नमो॒ नमो॒ अश्वे॒भ्यो-ऽश्व॑पतिभ्यश्च वो॒ नमः॑ ॥ १६.२४",
           "transliteration": "namō̠ nama̍-ssa̠bhābhya̍-ssa̠bhāpa̍tibhyaścha vō̠ namō̠ namō̠ aśvē̠bhyō-'śva̍patibhyaścha vō̠ nama̍ḥ",
           "audio_file": "documents/yajurveda/yajurveda_16_24.mp3",
-          "veda_cite": "yajurveda:16.24"
+          "veda_cite": "yajurveda:16.24",
+          "meaning_en": "Salutations and salutations to the assemblies, and salutations to the lords of assemblies. Salutations and salutations to the horses, and salutations to the lords of horses.",
+          "meaning_ne": "सभाहरूलाई नमस्कार, नमस्कार, सभापतिहरूलाई पनि नमस्कार। घोडाहरूलाई नमस्कार, नमस्कार, घोडापतिहरूलाई पनि नमस्कार।"
         }
       ]
     },
@@ -356,14 +382,18 @@
           "sanskrit": "नमो॒ नमो॑ गृ॒त्सेभ्यो॑ गृ॒त्सप॑तिभ्यश्च वो॒ नमो॒ नमो॒ व्राते᳚भ्यो॒ व्रात॑पतिभ्यश्च वो॒ नमो॒ नमो॑ ग॒णेभ्यो॑ ग॒णप॑तिभ्यश्च वो॒ नमो॒ नमो॒ विरू॑पेभ्यो वि॒श्वरू॑पेभ्यश्च वो॒ ॥ १६.२५",
           "transliteration": "namō̠ namō̍ gṛ̠tsēbhyō̍ gṛ̠tsapa̍tibhyaścha vō̠ namō̠ namō̠ vrātē̎bhyō̠ vrāta̍patibhyaścha vō̠ namō̠ namō̍ ga̠ṇēbhyō̍ ga̠ṇapa̍tibhyaścha vō̠ namō̠ namō̠ virū̍pēbhyō vi̠śvarū̍pēbhyaścha vō̠",
           "audio_file": "documents/yajurveda/yajurveda_16_25.mp3",
-          "veda_cite": "yajurveda:16.25"
+          "veda_cite": "yajurveda:16.25",
+          "meaning_en": "Salutations and salutations to the Gritsas, and salutations to the lords of the Gritsas. Salutations and salutations to the troops, and salutations to the lords of troops. Salutations and salutations to the hosts, and salutations to the lords of hosts. Salutations and salutations to those of varied forms, and salutations to those of universal form.",
+          "meaning_ne": "गृत्सहरूलाई नमस्कार, नमस्कार, गृत्सपतिहरूलाई पनि नमस्कार। समूहहरूलाई नमस्कार, नमस्कार, समूहपतिहरूलाई पनि नमस्कार। गणहरूलाई नमस्कार, नमस्कार, गणपतिहरूलाई पनि नमस्कार। विरूपहरूलाई नमस्कार, नमस्कार, विश्वरूपहरूलाई पनि नमस्कार।"
         },
         {
           "verse_number": 3,
           "verse_label": "4.3",
           "sanskrit": "नमो॒ नमो॑ मह॒द्भ्यः॑, क्षुल्ल॒केभ्य॑श्च वो॒",
           "transliteration": "namō̠ namō̍ maha̠dbhya̍ḥ, kṣulla̠kēbhya̍ścha vō̠",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations and salutations to the great, and salutations to the small.",
+          "meaning_ne": "ठूलाहरूलाई नमस्कार, नमस्कार, सानाहरूलाई पनि नमस्कार।"
         },
         {
           "verse_number": 4,
@@ -371,14 +401,18 @@
           "sanskrit": "नमो॒ नमो॑ र॒थिभ्यो॑-ऽर॒थेभ्य॑श्च वो॒ ॥ १६.२६",
           "transliteration": "namō̠ namō̍ ra̠thibhyō̍-'ra̠thēbhya̍ścha vō̠",
           "audio_file": "documents/yajurveda/yajurveda_16_26.mp3",
-          "veda_cite": "yajurveda:16.26"
+          "veda_cite": "yajurveda:16.26",
+          "meaning_en": "Salutations and salutations to those who have chariots, and salutations to those who have no chariots.",
+          "meaning_ne": "रथ भएकाहरूलाई नमस्कार, नमस्कार, रथ नभएकाहरूलाई पनि नमस्कार।"
         },
         {
           "verse_number": 5,
           "verse_label": "4.5",
           "sanskrit": "नमो॒ नमो॒ रथे᳚भ्यो॒ रथ॑पतिभ्यश्च वो॒",
           "transliteration": "namō̠ namō̠ rathē̎bhyō̠ ratha̍patibhyaścha vō̠",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations and salutations to the chariots, and salutations to the lords of chariots.",
+          "meaning_ne": "रथहरूलाई नमस्कार, नमस्कार, रथपतिहरूलाई पनि नमस्कार।"
         },
         {
           "verse_number": 6,
@@ -386,7 +420,9 @@
           "sanskrit": "नमो॒ नम॒-स्सेना᳚भ्य-स्सेना॒निभ्य॑श्च वो॒ नमो॒ नमः॑, क्ष॒त्तृभ्यः॑ सङ्ग्रही॒तृभ्य॑श्च वो॒ ॥ १६.२६",
           "transliteration": "namō̠ nama̠-ssēnā̎bhya-ssēnā̠nibhya̍ścha vō̠ namō̠ nama̍ḥ, kṣa̠ttṛbhya̍-ssaṅgrahī̠tṛbhya̍ścha vō̠",
           "audio_file": "documents/yajurveda/yajurveda_16_26.mp3",
-          "veda_cite": "yajurveda:16.26"
+          "veda_cite": "yajurveda:16.26",
+          "meaning_en": "Salutations and salutations to the armies, and salutations to the commanders of armies. Salutations and salutations to the charioteers, and salutations to the chariot-drivers.",
+          "meaning_ne": "सेनाहरूलाई नमस्कार, नमस्कार, सेनानीहरूलाई पनि नमस्कार। सारथिहरूलाई नमस्कार, नमस्कार, रथ हाँक्नेहरूलाई पनि नमस्कार।"
         },
         {
           "verse_number": 7,
@@ -394,14 +430,18 @@
           "sanskrit": "नमो॒ नम॒स्तक्ष॑भ्यो रथका॒रेभ्य॑श्च वो॒ नमो॒ नमः॒ कुला॑लेभ्यः क॒र्मारे᳚भ्यश्च वो॒ ॥ १६.२७",
           "transliteration": "namō̠ nama̠stakṣa̍bhyō rathakā̠rēbhya̍ścha vō̠ namō̠ nama̠ḥ kulā̍lēbhyaḥ ka̠rmārē̎bhyaścha vō̠",
           "audio_file": "documents/yajurveda/yajurveda_16_27.mp3",
-          "veda_cite": "yajurveda:16.27"
+          "veda_cite": "yajurveda:16.27",
+          "meaning_en": "Salutations and salutations to the carpenters, and salutations to the chariot-makers. Salutations and salutations to the potters, and salutations to the blacksmiths.",
+          "meaning_ne": "तक्षाहरूलाई नमस्कार, नमस्कार, रथ बनाउनेहरूलाई पनि नमस्कार। कुमालेहरूलाई नमस्कार, नमस्कार, कर्मारहरूलाई पनि नमस्कार।"
         },
         {
           "verse_number": 8,
           "verse_label": "4.8",
           "sanskrit": "नमो॒ नमः॑ पु॒ञ्जिष्टे᳚भ्यो निषा॒देभ्य॑श्च वो॒",
           "transliteration": "namō̠ nama̍ḥ pu̠ñjiṣṭē̎bhyō niṣā̠dēbhya̍ścha vō̠",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations and salutations to the fishermen, and salutations to the forest hunters.",
+          "meaning_ne": "माछा मार्नेहरूलाई नमस्कार, नमस्कार, वनका शिकारीहरूलाई पनि नमस्कार।"
         },
         {
           "verse_number": 9,
@@ -409,14 +449,18 @@
           "sanskrit": "नमो॒ नम॑ इषु॒कृद्भ्यो॑ धन्व॒कृद्भ्य॑श्च वो॒ ॥ १६.४६",
           "transliteration": "namō̠ nama̍ iṣu̠kṛdbhyō̍ dhanva̠kṛdbhya̍ścha vō̠",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.46"
+          "veda_cite": "yajurveda:16.46",
+          "meaning_en": "Salutations and salutations to the makers of arrows and to the makers of bows.",
+          "meaning_ne": "बाण बनाउनेहरूलाई र धनु बनाउनेहरूलाई नमस्कार र नमस्कार।"
         },
         {
           "verse_number": 10,
           "verse_label": "4.10",
           "sanskrit": "नमो॒ नमो॑ मृग॒युभ्यः॑ श्व॒निभ्य॑श्च वो॒ नमो॒ नम॒-श्श्वभ्य॒-श्श्वप॑तिभ्यश्च वो॒ नमः॑ ॥४॥",
           "transliteration": "namō̠ namō̍ mṛga̠yubhya̍-śśva̠nibhya̍ścha vō̠ namō̠ nama̠-śśvabhya̠-śśvapa̍tibhyaścha vō̠ nama̍ḥ ॥ 4 ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations and salutations to the hunters and to the dogs; salutations and salutations to the dogs and to the lords of dogs.",
+          "meaning_ne": "शिकारीहरूलाई र कुकुरहरूलाई नमस्कार र नमस्कार; कुकुरहरूलाई र कुकुरका मालिकहरूलाई नमस्कार र नमस्कार।"
         }
       ]
     },
@@ -440,46 +484,60 @@
           "verse_label": "5.2",
           "sanskrit": "नमः॑ कप॒र्दिने॑ च॒ व्यु॑प्तकेशाय च॒ नमः॑ सहस्रा॒क्षाय॑ च श॒तध॑न्वने च॒ ॥ १६.२९",
           "audio_file": "documents/yajurveda/yajurveda_16_29.mp3",
-          "veda_cite": "yajurveda:16.29"
+          "veda_cite": "yajurveda:16.29",
+          "meaning_en": "Salutations to the one with matted hair and to the one with scattered hair; salutations to the thousand-eyed one and to the one with a hundred bows.",
+          "meaning_ne": "जटाधारीलाई र छरिएका केश भएकालाई नमस्कार; सहस्र आँखा भएकालाई र सय धनु भएकालाई नमस्कार।"
         },
         {
           "verse_number": 3,
           "verse_label": "5.3",
           "sanskrit": "नमो॑ गिरि॒शाय॑ च शिपिवि॒ष्टाय॑ च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the lord of the mountains and to the one who dwells in the mountains.",
+          "meaning_ne": "पर्वतका स्वामीलाई र पर्वतमा निवास गर्नेलाई नमस्कार।"
         },
         {
           "verse_number": 4,
           "verse_label": "5.4",
           "sanskrit": "नमो॑ मी॒ढुष्ट॑माय॒ चेषु॑मते च॒ ॥ १६.२९",
           "audio_file": "documents/yajurveda/yajurveda_16_29.mp3",
-          "veda_cite": "yajurveda:16.29"
+          "veda_cite": "yajurveda:16.29",
+          "meaning_en": "Salutations to the most generous one and to the one who holds arrows.",
+          "meaning_ne": "सबैभन्दा उदारलाई र बाण धारण गर्नेलाई नमस्कार।"
         },
         {
           "verse_number": 5,
           "verse_label": "5.5",
           "sanskrit": "नमो᳚ ह्र॒स्वाय॑ च वाम॒नाय॑ च॒ नमो॑ बृह॒ते च॒ वर्​षी॑यसे च॒ नमो॑ वृ॒द्धाय॑ च सं॒​वृँध्व॑ने च॒ ॥ १६.३०",
           "audio_file": "documents/yajurveda/yajurveda_16_30.mp3",
-          "veda_cite": "yajurveda:16.30"
+          "veda_cite": "yajurveda:16.30",
+          "meaning_en": "Salutations to the short one and to the dwarf; salutations to the great one and to the larger one; salutations to the old one and to the growing one.",
+          "meaning_ne": "होचोलाई र वामनलाई नमस्कार; ठूलालाई र अझ ठूलालाई नमस्कार; वृद्धलाई र बढ्नेलाई नमस्कार।"
         },
         {
           "verse_number": 6,
           "verse_label": "5.6",
           "sanskrit": "नमो॒ अग्रि॑याय च प्रथ॒माय॑ च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the foremost one and to the first one.",
+          "meaning_ne": "अग्रगामीलाई र प्रथमलाई नमस्कार।"
         },
         {
           "verse_number": 7,
           "verse_label": "5.7",
           "sanskrit": "नम॑ आ॒शवे॑ चाजि॒राय॑ च॒ नम॒-श्शीघ्रि॑याय च॒ शीभ्या॑य च॒ नम॑ ऊ॒र्म्या॑य चावस्व॒न्या॑य च॒ ॥ १६.३१",
           "audio_file": "documents/yajurveda/yajurveda_16_31.mp3",
-          "veda_cite": "yajurveda:16.31"
+          "veda_cite": "yajurveda:16.31",
+          "meaning_en": "Salutations to the swift one and to the fast one; salutations to the speedy one and to the quick one; salutations to the one of the waves and to the one of the waters.",
+          "meaning_ne": "द्रुतलाई र शीघ्रलाई नमस्कार; वेगवानलाई र फुर्तिलोलाई नमस्कार; छाल भएकालाई र जल भएकालाई नमस्कार।"
         },
         {
           "verse_number": 8,
           "verse_label": "5.8",
           "sanskrit": "नमः॑ स्रोत॒स्या॑य च॒ द्वीप्या॑य च ॥५॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the one of the streams and to the one of the islands.",
+          "meaning_ne": "धारा भएकालाई र टापु भएकालाई नमस्कार।"
         }
       ]
     },
@@ -503,27 +561,35 @@
           "verse_label": "6.2",
           "sanskrit": "नमः॑ सो॒भ्या॑य च प्रतिस॒र्या॑य च॒ नमो॒ याम्या॑य च॒ क्षेम्या॑य च॒ ॥ १६.३३",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.33"
+          "veda_cite": "yajurveda:16.33",
+          "meaning_en": "Salutations to the beautiful one and to the one who spreads out; salutations to the one of the night and to the one of peace.",
+          "meaning_ne": "सुन्दरलाई र फैलिनेलाई नमस्कार; रातको स्वामीलाई र शान्तिका स्वामीलाई नमस्कार।"
         },
         {
           "verse_number": 3,
           "verse_label": "6.3",
           "sanskrit": "नम॑ उर्व॒र्या॑य च॒ खल्या॑य च॒ नम॒-श्श्लोक्या॑य चा-ऽवसा॒न्या॑य च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the one in the fertile ground and to the one in the threshing floor; salutations to the one in the hymn of praise and to the one at the resting place.",
+          "meaning_ne": "उर्वरा भूमिमा रहनेलाई र खलामा रहनेलाई नमस्कार; श्लोकको स्तुतिमा रहनेलाई र विश्रामस्थलमा रहनेलाई नमस्कार।"
         },
         {
           "verse_number": 4,
           "verse_label": "6.4",
           "sanskrit": "नमो॒ वन्या॑य च॒ कक्ष्या॑य च॒ नमः॑ श्र॒वाय॑ च प्रतिश्र॒वाय॑ च॒ नम॑ आ॒शुषे॑णाय चा॒शुर॑थाय च॒ नम॒-श्शूरा॑य चावभिन्द॒ते च॒ ॥ १६.३४",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.34"
+          "veda_cite": "yajurveda:16.34",
+          "meaning_en": "Salutations to the one in the forest and to the one in the thicket; salutations to the one who hears and to the one who answers; salutations to the one swift as breath and to the one swift as a chariot; salutations to the hero and to the one who pierces through.",
+          "meaning_ne": "वनमा रहनेलाई र झाडीमा रहनेलाई नमस्कार; सुन्नेलाई र उत्तर दिनेलाई नमस्कार; श्वासजस्तै छिटोलाई र रथजस्तै छिटोलाई नमस्कार; वीरलाई र भेद गर्नेलाई नमस्कार।"
         },
         {
           "verse_number": 5,
           "verse_label": "6.5",
           "sanskrit": "नमो॑ व॒र्मिणे॑ च वरू॒थिने॑ च॒ नमो॑ बि॒ल्मिने॑ च कव॒चिने॑ च॒ नमः॑ श्रु॒ताय॑ च श्रुतसे॒नाय॑ च ॥ १६.३५",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.35"
+          "veda_cite": "yajurveda:16.35",
+          "meaning_en": "Salutations to the one wearing armour and to the one with a shield; salutations to the one with a coat of mail and to the one with a breastplate; salutations to the one who is heard and to the one whose army is heard of.",
+          "meaning_ne": "कवच लगाउनेलाई र ढाल भएकोलाई नमस्कार; शरीरको कवच भएकोलाई र छातीको कवच भएकोलाई नमस्कार; सुनिएकोलाई र जसको सेना सुनिएको छ उसलाई नमस्कार।"
         }
       ]
     },
@@ -547,53 +613,69 @@
           "verse_label": "7.2",
           "sanskrit": "नमो॑ धृ॒ष्णवे॑ च प्रमृ॒शाय॑ च॒ ॥ १६.३६",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.36"
+          "veda_cite": "yajurveda:16.36",
+          "meaning_en": "Salutations to the bold one and to the one who touches closely.",
+          "meaning_ne": "साहसी हुनुहुनेलाई र नजिकबाट छुने हुनुहुनेलाई नमस्कार।"
         },
         {
           "verse_number": 3,
           "verse_label": "7.3",
           "sanskrit": "नमो॑ दू॒ताय॑ च प्रहि॑ताय च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the messenger and to the one sent forth.",
+          "meaning_ne": "दूतलाई र पठाइएकोलाई नमस्कार।"
         },
         {
           "verse_number": 4,
           "verse_label": "7.4",
           "sanskrit": "नमो॑ निष॒ङ्गिणे॑ चेषुधि॒मते॑ च॒ नम॑स्ती॒क्ष्णेष॑वे चायु॒धिने॑ च॒ ॥ १६.३६",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.36"
+          "veda_cite": "yajurveda:16.36",
+          "meaning_en": "Salutations to the one with a quiver and to the one with a bow; salutations to the one with sharp arrows and to the one with weapons.",
+          "meaning_ne": "बाणको भाँडो भएकोलाई र धनु भएकोलाई नमस्कार; धारिलो बाण भएकोलाई र हतियार भएकोलाई नमस्कार।"
         },
         {
           "verse_number": 5,
           "verse_label": "7.5",
           "sanskrit": "नमः॑ स्वायु॒धाय॑ च सु॒धन्व॑ने च॒ नम॒-स्स्रुत्या॑य च॒ पथ्या॑य च॒ नमः॑ का॒ट्या॑य च नी॒प्या॑य च॒ नम॒-स्सूद्या॑य च सर॒स्या॑य च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the one with good weapons and to the one with a good bow; salutations to the one on the stream and to the one on the path; salutations to the one in the hollow and to the one in the lowland; salutations to the one in the marsh and to the one in the lake.",
+          "meaning_ne": "राम्रो हतियार भएकोलाई र राम्रो धनु भएकोलाई नमस्कार; खोलामा रहनेलाई र बाटोमा रहनेलाई नमस्कार; खोक्रो ठाउँमा रहनेलाई र होचो भूमिमा रहनेलाई नमस्कार; दलदलमा रहनेलाई र तालमा रहनेलाई नमस्कार।"
         },
         {
           "verse_number": 6,
           "verse_label": "7.6",
           "sanskrit": "नमो॑ ना॒द्याय॑ च वैश॒न्ताय॑ च॒ ॥ १६.३७",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.37"
+          "veda_cite": "yajurveda:16.37",
+          "meaning_en": "Salutations to the one in the river and to the one in the confluence.",
+          "meaning_ne": "नदीमा रहनेलाई र संगममा रहनेलाई नमस्कार।"
         },
         {
           "verse_number": 7,
           "verse_label": "7.7",
           "sanskrit": "नमः॒ कूप्या॑य चाव॒ट्या॑य च॒ नमो॒ वर्​ष्या॑य चाव॒र्​ष्याय॑ च॒ नमो॑ मे॒घ्या॑य च विद्यु॒त्या॑य च॒ ॥ १६.३८",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.38"
+          "veda_cite": "yajurveda:16.38",
+          "meaning_en": "Salutations to the one in the well and to the one in the pit; salutations to the one in the rain and to the one in the drought; salutations to the one in the clouds and to the one in the lightning.",
+          "meaning_ne": "इनारमा रहनेलाई र खाल्डोमा रहनेलाई नमस्कार; वर्षामा रहनेलाई र खडेरीमा रहनेलाई नमस्कार; बादलमा रहनेलाई र चट्याङमा रहनेलाई नमस्कार।"
         },
         {
           "verse_number": 8,
           "verse_label": "7.8",
           "sanskrit": "नम ई॒ध्रिया॑य चात॒प्या॑य च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the one in the firewood and to the one in the heat.",
+          "meaning_ne": "दाउरामा रहनेलाई र गर्मीमा रहनेलाई नमस्कार।"
         },
         {
           "verse_number": 9,
           "verse_label": "7.9",
           "sanskrit": "नमो॒ वात्या॑य च॒ रेष्मि॑याय च॒ नमो॑ वास्त॒व्या॑य च वास्तु॒पाय॑ च ॥ १६.३९",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.39"
+          "veda_cite": "yajurveda:16.39",
+          "meaning_en": "Salutations to the one who is in the wind and to the one who is in the dust; salutations to the one who dwells in the dwelling and to the guardian of the dwelling.",
+          "meaning_ne": "वायुमा रहेको र धुलोमा रहेकोलाई नमस्कार; वासस्थानमा बस्ने र वासस्थानको रक्षकलाई नमस्कार।"
         }
       ]
     },
@@ -616,46 +698,60 @@
           "verse_label": "8.2",
           "sanskrit": "नम॑ उ॒ग्राय॑ च भी॒माय॑ च॒ नमो॑ अग्रेव॒धाय॑ च दूरेव॒धाय॑ च॒ नमो॑ ह॒न्त्रे च॒ हनी॑यसे च॒ ॥ १६.४०",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.40"
+          "veda_cite": "yajurveda:16.40",
+          "meaning_en": "Salutations to the fierce one and to the terrible one; salutations to the one whose weapon is in front and to the one whose weapon is far; salutations to the slayer and to the one who is to be slain.",
+          "meaning_ne": "उग्रलाई र भयानकलाई नमस्कार; अगाडि हतियार भएको र टाढा हतियार भएकोलाई नमस्कार; मार्नेलाई र मारिनेलाई नमस्कार।"
         },
         {
           "verse_number": 3,
           "verse_label": "8.3",
           "sanskrit": "नमो॑ वृ॒क्षेभ्यो॒ हरि॑केशेभ्यो॒ नम॑स्ता॒राय॒ नम॑श्श॒म्भवे॑ च मयो॒भवे॑ च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the trees with green leaves; salutations to the crossing place, salutations to the one who is the source of happiness and to the one who is the source of joy.",
+          "meaning_ne": "हरिया पात भएका रुखहरूलाई नमस्कार; तर्ने ठाउँलाई नमस्कार, सुखको स्रोतलाई र आनन्दको स्रोतलाई नमस्कार।"
         },
         {
           "verse_number": 4,
           "verse_label": "8.4",
           "sanskrit": "नमः॑ शङ्क॒राय॑ च मयस्क॒राय॑ च॒ ॥ १६.४१",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.41"
+          "veda_cite": "yajurveda:16.41",
+          "meaning_en": "Salutations to the one who grants auspiciousness and to the one who grants joy.",
+          "meaning_ne": "कल्याण गर्नेलाई र आनन्द दिनेलाई नमस्कार।"
         },
         {
           "verse_number": 5,
           "verse_label": "8.5",
           "sanskrit": "नमः॑ शि॒वाय॑ च शि॒वत॑राय च॒ नम॒स्तीर्थ्या॑य च॒ कूल्या॑य च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the auspicious one and to the more auspicious one; salutations to the one at the ford and to the one at the bank.",
+          "meaning_ne": "शुभलाई र अझ शुभतरलाई नमस्कार; तीर्थस्थलमा रहेको र किनारमा रहेकोलाई नमस्कार।"
         },
         {
           "verse_number": 6,
           "verse_label": "8.6",
           "sanskrit": "नमः॑ पा॒र्या॑य चावा॒र्या॑य च॒ नमः॑ प्र॒तर॑णाय चो॒त्तर॑णाय च॒ ॥ १६.४२",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.42"
+          "veda_cite": "yajurveda:16.42",
+          "meaning_en": "Salutations to the one on the far shore and to the one on the near shore; salutations to the one who carries across and to the one who leads beyond.",
+          "meaning_ne": "पारि किनारमा रहेको र वारि किनारमा रहेकोलाई नमस्कार; पार गराउनेलाई र अगाडि पुर्‍याउनेलाई नमस्कार।"
         },
         {
           "verse_number": 7,
           "verse_label": "8.7",
           "sanskrit": "नम॑ आता॒र्या॑य चाला॒द्या॑य च॒ नम॒-श्शष्प्या॑य च॒ फेन्या॑य च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the one who is the crossing and to the one who is the shore; salutations to the one in the young grass and to the one in the foam.",
+          "meaning_ne": "तर्ने मार्गलाई र किनारालाई नमस्कार; नयाँ घाँसमा रहेको र फिँजमा रहेकोलाई नमस्कार।"
         },
         {
           "verse_number": 8,
           "verse_label": "8.8",
           "sanskrit": "नमः॑ सिक॒त्या॑य च प्रवा॒ह्या॑य च ॥ १६.४३",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.43"
+          "veda_cite": "yajurveda:16.43",
+          "meaning_en": "Salutations to the one in the sand and to the one in the flowing water.",
+          "meaning_ne": "बालुवामा रहेको र बग्ने पानीमा रहेकोलाई नमस्कार।"
         }
       ]
     },
@@ -678,85 +774,111 @@
           "verse_number": 2,
           "verse_label": "9.2",
           "sanskrit": "नमः॑ किग्ंशि॒लाय॑ च॒ क्षय॑णाय च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the one who is like a poison and to the one who is the dwelling.",
+          "meaning_ne": "विष जस्तो हुनेलाई र निवासलाई नमस्कार।"
         },
         {
           "verse_number": 3,
           "verse_label": "9.3",
           "sanskrit": "नमः॑ कप॒र्दिने॑ च पुल॒स्तये॑ च॒ ॥ १६.४३",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.43"
+          "veda_cite": "yajurveda:16.43",
+          "meaning_en": "Salutations to the one with matted hair and to the one who is Pulastya.",
+          "meaning_ne": "जटाधारीलाई र पुलस्त्यलाई नमस्कार।"
         },
         {
           "verse_number": 4,
           "verse_label": "9.4",
           "sanskrit": "नमो॒ गोष्ठ्या॑य च॒ गृह्या॑य च॒ नम॒स्तल्प्या॑य च॒ गेह्या॑य च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the one in the cow-pen and to the one in the house, salutations to the one on the bed and to the one in the dwelling.",
+          "meaning_ne": "गोठमा हुनेलाई र घरमा हुनेलाई नमस्कार, शय्यामा हुनेलाई र निवासमा हुनेलाई नमस्कार।"
         },
         {
           "verse_number": 5,
           "verse_label": "9.5",
           "sanskrit": "नमः॑ का॒ट्या॑य च गह्वरे॒ष्ठाय॑ च॒ ॥ १६.४४",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.44"
+          "veda_cite": "yajurveda:16.44",
+          "meaning_en": "Salutations to the one in the thicket and to the one dwelling in the cave.",
+          "meaning_ne": "झाडीमा हुनेलाई र गुफामा बस्नेलाई नमस्कार।"
         },
         {
           "verse_number": 6,
           "verse_label": "9.6",
           "sanskrit": "नमो᳚ ह्रद॒य्या॑य च निवे॒ष्प्या॑य च॒ नमः॑ पाग्ं स॒व्या॑य च रज॒स्या॑य च॒ नम॒-श्शुष्क्या॑य च हरि॒त्या॑य च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the one in the heart and to the one in the hiding place, salutations to the one in the dust and to the one in the mist, salutations to the one in the dry and to the one in the green.",
+          "meaning_ne": "हृदयमा हुनेलाई र लुक्ने ठाउँमा हुनेलाई नमस्कार, धुलोमा हुनेलाई र तुवाँलोमा हुनेलाई नमस्कार, सुख्खामा हुनेलाई र हरियालीमा हुनेलाई नमस्कार।"
         },
         {
           "verse_number": 7,
           "verse_label": "9.7",
           "sanskrit": "नमो॒ लोप्या॑य चोल॒प्या॑य च॒ नम॑ ऊ॒र्व्या॑य च सू॒र्म्या॑य च॒ ॥ १६.४५",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.45"
+          "veda_cite": "yajurveda:16.45",
+          "meaning_en": "Salutations to the one in the hidden place and to the one in the cleft, salutations to the one on the slope and to the one on the ridge.",
+          "meaning_ne": "लुकेको ठाउँमा हुनेलाई र चिरामा हुनेलाई नमस्कार, भिरालोमा हुनेलाई र डाँडामा हुनेलाई नमस्कार।"
         },
         {
           "verse_number": 8,
           "verse_label": "9.8",
           "sanskrit": "नमः॑ प॒र्ण्या॑य च पर्णश॒द्या॑य च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the one in the leaf and to the one in the leafy bed.",
+          "meaning_ne": "पातमा हुनेलाई र पातको शय्यामा हुनेलाई नमस्कार।"
         },
         {
           "verse_number": 9,
           "verse_label": "9.9",
           "sanskrit": "नमो॑-ऽपगु॒रमा॑णाय चाभिघ्न॒ते च॒ ॥ १६.४६",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.46"
+          "veda_cite": "yajurveda:16.46",
+          "meaning_en": "Salutations to the one who withdraws and to the one who strikes down.",
+          "meaning_ne": "पछि हट्नेलाई र प्रहार गर्नेलाई नमस्कार।"
         },
         {
           "verse_number": 10,
           "verse_label": "9.10",
           "sanskrit": "नम॑ आख्खिद॒ते च॑ प्रख्खिद॒ते च॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the one who is pierced and to the one who is cut through.",
+          "meaning_ne": "छेडिएकोलाई र काटिएकोलाई नमस्कार।"
         },
         {
           "verse_number": 11,
           "verse_label": "9.11",
           "sanskrit": "नमो॑ वः किरि॒केभ्यो॑ दे॒वाना॒ग्॒म्॒ हृद॑येभ्यो॒ ॥ १६.४६",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.46"
+          "veda_cite": "yajurveda:16.46",
+          "meaning_en": "Salutations to you, O ants, to the hearts of the gods.",
+          "meaning_ne": "हे कमिलाहरू, देवताहरूका हृदयहरूलाई तपाईंहरूलाई नमस्कार।"
         },
         {
           "verse_number": 12,
           "verse_label": "9.12",
           "sanskrit": "नमो॑ विक्षीण॒केभ्यो॒",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to the emaciated ones.",
+          "meaning_ne": "क्षीण भएकाहरूलाई नमस्कार।"
         },
         {
           "verse_number": 13,
           "verse_label": "9.13",
           "sanskrit": "नमो॑ विचिन्व॒त्केभ्यो॒ ॥ १६.४६",
           "audio_file": null,
-          "veda_cite": "yajurveda:16.46"
+          "veda_cite": "yajurveda:16.46",
+          "meaning_en": "Salutations to the searching ones.",
+          "meaning_ne": "खोजी गर्नेहरूलाई नमस्कार।"
         },
         {
           "verse_number": 14,
           "verse_label": "9.14",
           "sanskrit": "नम॑ आनिर् ह॒तेभ्यो॒ नम॑ आमीव॒त्केभ्यः॑ ॥ ९॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Salutations to those who are free from disease; salutations to those who are afflicted with illness.",
+          "meaning_ne": "रोगमुक्त भएकाहरूलाई नमस्कार; रोगले पीडित भएकाहरूलाई नमस्कार।"
         }
       ]
     },

@@ -1,0 +1,80 @@
+{
+  "slug": "nirvana-shatakam",
+  "order_index": 149,
+  "category": "stotram",
+  "subcategory": "shiva",
+  "title_sa": "निर्वाणषट्कम्",
+  "title_ne": "निर्वाण षट्क",
+  "title_en": "Nirvana Shatakam",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "‘चिदानन्दरूपः शिवोऽहम्’ — म शरीर, मन होइन, शुद्ध चेतना हुँ भन्ने छ श्लोक।",
+  "description_en": "Six verses — ‘cidānanda-rūpaḥ śivo'ham’ — I am not body or mind but pure awareness.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "निर्वाणषट्कम्\nमनोबुद्ध्यहंकारचित्तानि नाहं\nन च श्रोत्रजिह्वे न च घ्राणनेत्रे ।\nन च व्योमभूमिर्न तेजो न वायुः\nचिदानन्दरूपः शिवोऽहं शिवोऽहम् ॥",
+          "transliteration": "nirvāṇaṣaṭkam\nmanobuddhyahaṃkāracittāni nāhaṃ\nna ca śrotrajihve na ca ghrāṇanetre\nna ca vyomabhūmirna tejo na vāyuḥ\ncidānandarūpaḥ śivo'haṃ śivo'ham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "न च प्राणसंज्ञो न वै पञ्चवायुः\nन वा सप्तधातुर्न वा पञ्चकोशः ।\nन वाक्पाणिपादं न चोपस्थपायू\nचिदानन्दरूपः शिवोऽहं शिवोऽहम् ॥",
+          "transliteration": "na ca prāṇasaṃjño na vai pañcavāyuḥ\nna vā saptadhāturna vā pañcakośaḥ\nna vākpāṇipādaṃ na copasthapāyū\ncidānandarūpaḥ śivo'haṃ śivo'ham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "न मे द्वेषरागौ न मे लोभमोहौ\nमदो नैव मे नैव मात्सर्यभावः ।\nन धर्मो न चार्थो न कामो न मोक्षः\nचिदानन्दरूपः शिवोऽहं शिवोऽहम् ॥",
+          "transliteration": "na me dveṣarāgau na me lobhamohau\nmado naiva me naiva mātsaryabhāvaḥ\nna dharmo na cārtho na kāmo na mokṣaḥ\ncidānandarūpaḥ śivo'haṃ śivo'ham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "न पुण्यं न पापं न सौख्यं न दुःखं\nन मन्त्रो न तीर्थो न वेदा न यज्ञः ।\nअहं भोजनं नैव भोज्यं न भोक्ता\nचिदानन्दरूपः शिवोऽहं शिवोऽहम् ॥",
+          "transliteration": "na puṇyaṃ na pāpaṃ na saukhyaṃ na duḥkhaṃ\nna mantro na tīrtho na vedā na yajñaḥ\nahaṃ bhojanaṃ naiva bhojyaṃ na bhoktā\ncidānandarūpaḥ śivo'haṃ śivo'ham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "न मे मृत्युशङ्का न मे जातिभेदः\n(अथवा)\nन मृत्युर्न शङ्का न मे जातिभेदः\nपिता नैव मे नैव माता न जन्म ।\nन बन्धुर्न मित्रं गुरुर्नैव शिष्यः\nचिदानन्दरूपः शिवोऽहं शिवोऽहम् ॥",
+          "transliteration": "na me mṛtyuśaṅkā na me jātibhedaḥ\n(athavā)\nna mṛtyurna śaṅkā na me jātibhedaḥ\npitā naiva me naiva mātā na janma\nna bandhurna mitraṃ gururnaiva śiṣyaḥ\ncidānandarūpaḥ śivo'haṃ śivo'ham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "अहं निर्विकल्पो निराकाररूपः\nविभुत्वाच्च सर्वत्र सर्वेन्द्रियाणाम्\n(अथवा)\nविभुर्व्याप्य सर्वत्र सर्वेन्द्रियाणाम् ।\nन चासङ्गतं नैव मुक्तिर्न मेयः\n(अथवा)\nसदा मे समत्वं न मुक्तिर्न बन्धः\nचिदानन्दरूपः शिवोऽहं शिवोऽहम् ॥",
+          "transliteration": "ahaṃ nirvikalpo nirākārarūpaḥ\nvibhutvācca sarvatra sarvendriyāṇām\n(athavā)\nvibhurvyāpya sarvatra sarvendriyāṇām\nna cāsaṅgataṃ naiva muktirna meyaḥ\n(athavā)\nsadā me samatvaṃ na muktirna bandhaḥ\ncidānandarūpaḥ śivo'haṃ śivo'ham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

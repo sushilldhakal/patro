@@ -1,3 +1,4 @@
+import { validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
 import type { LocationParams } from "@/lib/api";
 import {
   buildPageSearch,
@@ -13,8 +14,6 @@ import {
   type PatroMonthBrowseSearch,
   type PatroYearBrowseSearch,
 } from "@/lib/patro-era";
-import type { PatroMonthBrowse } from "@/hooks/use-patro-month-browse";
-import type { PatroYearBrowse } from "@/hooks/use-patro-year-browse";
 import type { PanchangaLocation } from "@/components/panchanga/use-panchanga-location";
 import { ELEMENT_BY_ID } from "@vedic-patro/domain/panchanga/panchanga-elements";
 import {
@@ -22,11 +21,6 @@ import {
   parsePatroDayUrl,
   type PatroDayFetchState,
 } from "@/lib/patro-day-url";
-import { getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
-import {
-  normalizePatroBrowseRange,
-  type PatroBrowseRange,
-} from "@vedic-patro/domain/calendar/patro-browse-range";
 
 /**
  * Shareable URL state.
@@ -163,7 +157,7 @@ export function patroMonthGridNavigateSearch(
 }
 
 /** True when the URL names a specific calendar day (era y/m/d), not just a month grid. */
-export function hasPatroDayUrlIdentity(search: Record<string, unknown>): boolean {
+function hasPatroDayUrlIdentity(search: Record<string, unknown>): boolean {
   const y = toInt(search.year);
   const m = toInt(search.month);
   const d = toInt(search.day);
@@ -174,35 +168,21 @@ function fallbackLanguageFromUi(): "en" | "ne" {
   return readUiLanguage();
 }
 
-function eraSelectionFromYearBrowse(browse: PatroYearBrowse): EraSelection {
-  return {
-    era: browse.era,
-    language: readUiLanguage(),
-    year: browse.year,
-  };
-}
-
-function eraSelectionFromMonthBrowse(browse: PatroMonthBrowse): EraSelection {
-  return {
-    era: browse.era,
-    language: readUiLanguage(),
-    year: browse.year,
-    month: browse.month,
-  };
-}
-
 /** Pull the location-describing keys out of a raw search object. */
 export function validateLocationSearch(search: Record<string, unknown>): LocationSearch {
   const out: LocationSearch = {};
   const city = toInt(search.city);
-  if (city != null) out.city = city;
+  if (city != null && city > 0) out.city = city;
+  // A shared link is saved as the reader's place: keep only a point on Earth and a zone this browser knows.
   const lat = toNum(search.lat);
-  if (lat != null) out.lat = lat;
   const lon = toNum(search.lon);
-  if (lon != null) out.lon = lon;
+  if (lat != null && lon != null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+    out.lat = lat;
+    out.lon = lon;
+  }
   const tz = toStr(search.tz);
-  if (tz) out.tz = tz;
-  const place = toStr(search.place);
+  if (tz && tz.length <= 64 && validTimeZone(tz) === tz) out.tz = tz;
+  const place = toStr(search.place)?.slice(0, 120);
   if (place) out.place = place;
   return out;
 }
@@ -225,86 +205,6 @@ export function locationToSearch(loc: PanchangaLocation): LocationSearch {
   if (params.timezone) out.tz = params.timezone;
   if (label) out.place = label;
   return out;
-}
-
-/** Build era-aware month browse search params (+ optional route-specific keys). */
-export function buildPatroMonthBrowseSearch(
-  loc: PanchangaLocation,
-  browse: PatroMonthBrowse,
-  extra?: Record<string, unknown>,
-): PatroMonthBrowseSearch & LocationSearch {
-  const mergedExtra: Record<string, unknown> = {};
-  if (extra) {
-    for (const [key, value] of Object.entries(extra)) {
-      // Omit default paksha so URLs stay stable and sameSearch matches validated search.
-      if (key === "paksha" && (value === "all" || value == null)) continue;
-      mergedExtra[key] = value;
-    }
-  }
-  return {
-    ...locationToSearch(loc),
-    ...buildPageSearch(eraSelectionFromMonthBrowse(browse), mergedExtra),
-  } as PatroMonthBrowseSearch & LocationSearch;
-}
-
-/** Build era-aware year browse search params (+ optional route-specific keys). */
-export function buildPatroYearBrowseSearch(
-  loc: PanchangaLocation | undefined,
-  browse: PatroYearBrowse,
-  extra?: Record<string, unknown>,
-): PatroYearBrowseSearch & LocationSearch {
-  return {
-    ...(loc ? locationToSearch(loc) : {}),
-    ...buildPageSearch(eraSelectionFromYearBrowse(browse), extra),
-  } as PatroYearBrowseSearch & LocationSearch;
-}
-
-/** Shareable `/dainikkranti` search — location + era-aware month on screen. */
-export function buildDainikKrantiSearch(
-  loc: PanchangaLocation,
-  year: number,
-  month: number,
-  paksha: NonNullable<DainikKrantiSearch["paksha"]> = "all",
-  era: CalendarEra = readCalendarEra(),
-): DainikKrantiSearch {
-  const selection: EraSelection = {
-    era: era as Era,
-    language: readUiLanguage(),
-    year,
-    month,
-  };
-  return {
-    ...locationToSearch(loc),
-    ...buildPageSearch(selection, { paksha }),
-  } as DainikKrantiSearch;
-}
-
-/** Build era-aware month–year range search (Panchanga year wheel). */
-export function buildPatroYearRangeSearch(
-  loc: PanchangaLocation,
-  era: CalendarEra,
-  startYear: number,
-  startMonth: number,
-  endYear: number,
-  endMonth: number,
-): PanchangaYearSearch & LocationSearch {
-  const selection: EraSelection = {
-    era: era as Era,
-    language: readUiLanguage(),
-    year: startYear,
-    month: startMonth > 1 ? startMonth : undefined,
-  };
-  const extra: Record<string, number> = {};
-  if (endYear > startYear) {
-    extra.to = endYear;
-    if (endMonth !== 12) extra.toMonth = endMonth;
-  } else if (startMonth > 1 || endMonth !== 12) {
-    extra.toMonth = endMonth;
-  }
-  return {
-    ...locationToSearch(loc),
-    ...buildPageSearch(selection, Object.keys(extra).length ? extra : undefined),
-  } as PanchangaYearSearch & LocationSearch;
 }
 
 /** Build shareable day-browse search (panchanga, graha sthiti, element tables). */
@@ -349,19 +249,7 @@ export function patroDayBrowseNavigateSearch(
     inputEra: undefined,
   };
 }
-
-/** Build shareable panchanga search — day + clock time + location. */
-export function buildPatroPanchangaSearch(
-  loc: PanchangaLocation,
-  state: PatroDayFetchState,
-  time: string,
-): PanchangaSearch & LocationSearch {
-  return {
-    ...buildPatroDaySearch(loc, state),
-    time,
-  };
-}
-export function currentPatroMonthLinkSearch(
+function currentPatroMonthLinkSearch(
   loc: PanchangaLocation,
   era: CalendarEra = readCalendarEra(),
 ): DainikKrantiSearch {
@@ -376,7 +264,7 @@ export function currentPatroMonthLinkSearch(
 }
 
 /** Shareable year-browse search (holidays, suryakranti, graha yearly, sait, …). */
-export function currentPatroYearLinkSearch(
+function currentPatroYearLinkSearch(
   loc: PanchangaLocation,
   era: CalendarEra = readCalendarEra(),
 ): PatroYearBrowseSearch & LocationSearch {
@@ -451,7 +339,7 @@ export function currentPatroDayLinkSearch(
 }
 
 /** Location-only share link (ritu, converter with a place). */
-export function currentPatroLocationLinkSearch(loc: PanchangaLocation): LocationSearch {
+function currentPatroLocationLinkSearch(loc: PanchangaLocation): LocationSearch {
   return locationToSearch(loc);
 }
 
@@ -704,25 +592,6 @@ export function validatePanchangaYearSearch(
     out.toMonth = toMonth;
   }
   return out;
-}
-
-/** Panchanga year wheel URL → inclusive month–year browse range. */
-export function panchangaYearSearchToBrowseRange(
-  search: PanchangaYearSearch,
-  fallbackEra: CalendarEra = readCalendarEra(),
-): PatroBrowseRange {
-  const era = (search.era ?? fallbackEra) as Era;
-  const startYear = search.year ?? getCurrentBs().year;
-  const startMonth = search.month ?? 1;
-  const endYear = search.to ?? startYear;
-  const endMonth = search.toMonth ?? 12;
-  return normalizePatroBrowseRange({
-    era,
-    startYear,
-    startMonth,
-    endYear,
-    endMonth,
-  });
 }
 
 export function validateAbhijitSearch(search: Record<string, unknown>): AbhijitSearch {

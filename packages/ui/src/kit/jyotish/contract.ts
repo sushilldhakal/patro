@@ -129,6 +129,22 @@ export type RashifalSignCardProps = {
   renderGlyph: (glyph: RashifalGlyph) => ReactNode;
 };
 
+export type RashiWheelItem = { id: number; name: string; glyph: ReactNode; percentLabel?: string };
+
+/** The twelve rashis on a wheel (bottom 120° showing); the sign over the pointer at its foot is chosen. */
+export type RashiWheelProps = {
+  items: RashiWheelItem[];
+  selectedIndex: number;
+  onSelect: (index: number) => void;
+  /** Window height until the width is known; then it shows the bottom 120° of the wheel, cut flat. */
+  height?: number;
+  /** Wheel diameter as a share of the available width. */
+  ratio?: number;
+};
+
+/** Wider screens (iPad, desktop) keep the phone's wheel size instead of a wheel as wide as the page. */
+export const RASHI_WHEEL_MAX_WIDTH = 480;
+
 export type RashifalPersonalCardProps = {
   name: string;
   personal: RashifalPersonal;
@@ -208,7 +224,7 @@ export type SuryaFigureProps = {
   /** The play button and slider, from the app that owns the clock. */
   controls: ReactNode;
   /** Website: the element the app watches to play only while it is on screen. */
-  registerRef?: (node: unknown) => void;
+  registerRef?: (node: HTMLElement | null) => void;
 };
 
 /** A Surya Siddhanta reference table: a table on wide screens, an accordion on phones. */
@@ -229,7 +245,7 @@ export type ShlokaCardProps = {
   /** Open the list of every mantra with this देवता / ऋषि / छन्द / स्वर. */
   onDetail?: (kind: VerseDetailKind, value: string) => void;
   /** Website scroll-into-view registration. The app list does not use it. */
-  registerRef?: (node: unknown) => void;
+  registerRef?: (node: HTMLElement | null) => void;
 };
 
 /**
@@ -270,6 +286,8 @@ export type PlaybackBarProps = {
   fullPlaying: boolean;
   fullCurrentTime: number;
   fullDuration: number;
+  /** The full recording would not load: shown in place of the scrubber; play tries again. */
+  fullError?: string | null;
   onToggleFull: () => void;
   onSeekFull: (time: number) => void;
   activeShloka: Shloka | null;
@@ -372,7 +390,7 @@ export type KundaliProfilePickerProps = {
 
 /** Planet glyph. The kit cannot import the app icon. */
 export type GrahaSlot = (props: { graha: string; size?: number }) => ReactNode;
-export type RashiSlot = (props: { number: number; name?: string; size?: number }) => ReactNode;
+type RashiSlot = (props: { number: number; name?: string; size?: number }) => ReactNode;
 
 export type VimshopakaCardProps = { data: VimshopakaData; renderGraha: GrahaSlot };
 
@@ -397,7 +415,7 @@ export type BhavaBalaCardProps = {
   }) => ReactNode;
 };
 
-export type D1MarkArgs = {
+type D1MarkArgs = {
   planetKey: string;
   isRetrograde: boolean | undefined;
   isCombust: boolean | undefined;
@@ -422,7 +440,7 @@ export type D1ChartProps = {
 
 export type VastuCenter = { cx: number; cy: number };
 
-export type VastuInk = { text: string; background: string };
+type VastuInk = { text: string; background: string };
 
 export type VastuMarks = { good: string; bad: string };
 
@@ -456,7 +474,7 @@ export type HouseSketchProps = {
   size?: number;
 };
 
-export type PlotSelectArgs = {
+type PlotSelectArgs = {
   value: string;
   label: string;
   options: { value: string; label: string }[];
@@ -535,12 +553,23 @@ export type DashaSystemPanelProps = {
   renderGraha: GrahaSlot;
 };
 
+/**
+ * A native view that can say where it sits inside another (React Native's `measureLayout`), named here
+ * without importing React Native: this contract is shared with the website. `relativeTo` is the app's
+ * scroller's inner view (a native ref, or an old numeric node handle).
+ */
+interface MeasurableNode {
+  measureLayout(relativeTo: object | number, onSuccess: (x: number, y: number) => void, onFail?: () => void): void;
+}
+
 export type ShantiVidhiPanelProps = {
   grahaShanti?: GrahaShantiRecommendation;
   isError?: boolean;
   renderGraha: GrahaSlot;
   /** App scroll helper. The website scrolls the detail block itself. */
-  scrollIntoView?: (node: unknown) => void;
+  scrollIntoView?: (node: MeasurableNode | null) => void;
+  /** Open a yantra's own page. The drawings still show when this is omitted. */
+  onOpenYantra?: (id: string) => void;
 };
 
 export type BhavaDetailDialogProps = {
@@ -558,7 +587,7 @@ export type KundaliSectionNavProps = {
   renderIcon?: (name: KundaliNavIcon) => ReactNode;
 };
 
-export type KundaliSidebarLinkArgs = {
+type KundaliSidebarLinkArgs = {
   hash: string;
   label: string;
   active: boolean;
@@ -608,6 +637,7 @@ export type JyotishKit = {
   RashifalComponents: ComponentType<RashifalComponentsProps>;
   RashifalGocharChips: ComponentType<RashifalGocharChipsProps>;
   RashifalSignCard: ComponentType<RashifalSignCardProps>;
+  RashiWheel: ComponentType<RashiWheelProps>;
   RashifalPersonalCard: ComponentType<RashifalPersonalCardProps>;
   RashifalProfilePicker: ComponentType<RashifalProfilePickerProps>;
   SaitDayCard: ComponentType<SaitDayCardProps>;

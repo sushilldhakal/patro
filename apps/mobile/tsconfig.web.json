@@ -1,0 +1,9 @@
+{
+  // The app's web build (expo web): every `.web` file, resolved the way Metro resolves it for the browser.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "moduleSuffixes": [".web", ""]
+  },
+  "include": ["*.d.ts", "**/*.web.ts", "**/*.web.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"],
+  "exclude": ["node_modules"]
+}

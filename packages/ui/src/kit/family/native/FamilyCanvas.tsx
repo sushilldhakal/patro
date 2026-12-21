@@ -163,6 +163,7 @@ export function FamilyCanvas({ width, height, lines, items, rows, target, home, 
 
   // Bring the asked-for card into the middle, once its place is known.
   const done = useRef(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs after every render on purpose; the done ref lets it act once per target
   useEffect(() => {
     const item = target ? places.get(target.key) : undefined;
     if (!size || !target || !item || done.current === target.n) return;

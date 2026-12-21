@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useAuthDialog, type AuthDialogMode } from "@vedic-patro/features/account";
 import { AuthDialog as AuthDialogView } from "@vedic-patro/ui/kit/shell";
 import { SocialSignInButtons } from "./SocialSignInButtons";
+import { appPath } from "@/lib/routes";
 
 /** Sign-in dialog. Social sign-in stays here; the sheet is `@vedic-patro/ui/kit/shell`. */
 export function AuthDialog({
@@ -19,23 +20,29 @@ export function AuthDialog({
   const router = useRouter();
   const auth = useAuth();
   // Signed out with Face ID on: tapping sign in asks for Face ID first, and the
-  // password form only shows if the reader cancels it.
-  const [tryingBiometric, setTryingBiometric] = useState(false);
+  // password form only shows if the reader cancels it. The dialog waits for that answer instead of
+  // opening and closing again: iOS drops a sheet presented again while it is still closing, and
+  // the app then takes no taps.
+  const [biometricDone, setBiometricDone] = useState(false);
   const triedThisOpen = useRef(false);
   useEffect(() => {
     if (!open) {
       triedThisOpen.current = false;
+      setBiometricDone(false);
       return;
     }
-    if (triedThisOpen.current || initialMode !== "login") return;
+    if (triedThisOpen.current) return;
     triedThisOpen.current = true;
-    setTryingBiometric(true);
+    if (initialMode !== "login") {
+      setBiometricDone(true);
+      return;
+    }
     void auth
       .resumeWithBiometrics()
       .then((ok) => {
         if (ok) onOpenChange(false);
       })
-      .finally(() => setTryingBiometric(false));
+      .finally(() => setBiometricDone(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   const d = useAuthDialog({
@@ -48,11 +55,11 @@ export function AuthDialog({
   });
   const openLegal = (path: string) => {
     d.close();
-    router.push(path as never);
+    router.push(appPath(path));
   };
   return (
     <AuthDialogView
-      open={open && !tryingBiometric}
+      open={open && biometricDone}
       onClose={d.close}
       title={d.copy.title}
       description={d.copy.description}

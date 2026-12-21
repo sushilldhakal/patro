@@ -46,7 +46,8 @@ import ketuIconUrl from "@/assets/graha/ketu.svg?url";
 import earthToonUrl from "@/assets/graha/earth-orig.png";
 import { KATHMANDU } from "@vedic-patro/domain/astronomy/sky3d/horizon";
 import { makeEarthMaterial } from "@vedic-patro/domain/astronomy/sky3d/earth-material";
-import { atLonInto } from "@/lib/sky3d/ecliptic-position";
+import { atLonInto } from "@vedic-patro/domain/astronomy/sky3d/ecliptic-position";
+import { NakshatraStars } from "@vedic-patro/ui/sky3d/NakshatraStars";
 import {
   BELT_MID,
   BELT_OUTER,
@@ -56,7 +57,7 @@ import {
   NAK_INNER,
   NAK_MID,
   NAK_OUTER,
-} from "@/components/learn/EclipticWheel";
+} from "@vedic-patro/ui/sky3d/EclipticWheel";
 import {
   equationOfTime,
   euclideanModulo,
@@ -79,19 +80,19 @@ import type {
   CameraState,
   PlaygroundGlobe,
 } from "@vedic-patro/domain/learn/sim-types";
-import { PI2, AXIS_Y, ellipseGeometry, focalEllipseGeometry, makeLine, composeMoonPlane } from "@vedic-patro/drawing/learn/day-sim-geometry";
+import { PI2, AXIS_Y, ellipseGeometry, focalEllipseGeometry, framedDistance, makeLine, composeMoonPlane } from "@vedic-patro/drawing/learn/day-sim-geometry";
+import { ARC_SEGMENTS, useArcGeometry } from "@vedic-patro/ui/sphere3d/sim/use-sphere";
 
 export type {
   CameraTarget,
   SimClock,
-  SimParams,
   SimToggles,
   CameraState,
   PlaygroundGlobe,
 };
 
 /** Radius of the mean orbit. Everything else is scaled against this. */
-export const MEAN_DISTANCE = 10;
+const MEAN_DISTANCE = 10;
 const PLANET_R = 1;
 /** काठमाडौँ's longitude in radians — the spin phase that puts it at noon. */
 const KATHMANDU_LON = KATHMANDU.lon * (Math.PI / 180);
@@ -109,6 +110,8 @@ const MEAN_SUN_R = 0.42;
  * doing the work of saying which rashi the Sun is *seen* in.
  */
 const MOON_R = 0.27;
+/** How much larger the Moon is drawn when a tour is showing its phase. */
+const MOON_PHASE_SCALE = 2.6;
 /** Shadow grahas — points, not discs, but they still have to read at this scale. */
 const NODE_R = 0.16;
 /**
@@ -196,7 +199,6 @@ const LAP_SEGMENTS = 240;
    mount that same wheel. */
 
 /** Ring segment count — arcs quantise to this, so 2° steps. */
-const ARC_SEGMENTS = 180;
 const WEDGE_SEGMENTS = 48;
 
 /** Shared empty array, so non-sampling frames allocate nothing. */
@@ -224,22 +226,6 @@ function quadInOut(k: number): number {
   if ((k *= 2) < 1) return 0.5 * k * k;
   return -0.5 * (--k * (k - 2) - 1);
 }
-
-/**
- * The width:height every chapter's `cam()` distance was tuned against — this
- * scene's canvas on a normal desktop article width.
- *
- * A perspective camera's `fov` is its *vertical* field of view, so a fixed
- * `distance` frames the same vertical slice of the scene on any aspect —
- * portrait or landscape. On a tall phone canvas that slice is almost all
- * empty sky above and below two small, distant bodies, because the extra
- * *height* a portrait canvas has over the reference is height the scene was
- * never asked to fill. Scaling distance down by how much narrower the canvas
- * is than this reference pulls the camera in until the content fills the
- * short dimension the same way it does at the reference aspect, in both
- * axes — a dolly, not a stretch.
- */
-const REFERENCE_ASPECT = 1.6;
 
 export type SceneLabel = {
   id: string;
@@ -311,13 +297,6 @@ export type SceneSample = {
  * — which is what an arc whose length changes every frame would otherwise
  * need — into a single integer write.
  */
-function useArcGeometry(inner: number, outer: number) {
-  return useMemo(
-    () => new THREE.RingGeometry(inner, outer, ARC_SEGMENTS, 1, 0, PI2),
-    [inner, outer],
-  );
-}
-
 /**
  * Truncate a full ring to `angle`, by index count rather than by rebuilding.
  *
@@ -412,7 +391,7 @@ function ShadowGraha({
 /* Scene                                                               */
 /* ------------------------------------------------------------------ */
 
-export interface SceneProps {
+interface SceneProps {
   clock: MutableRefObject<SimClock>;
   camera: MutableRefObject<CameraState>;
   /**
@@ -427,6 +406,8 @@ export interface SceneProps {
   cameraGrabbed?: MutableRefObject<boolean>;
   params: SimParams;
   toggles: SimToggles;
+  /** Which नक्षत्र's real stars to light (0 = अश्विनी); -1 lights the Moon's, or all of them with no Moon. */
+  starGroup?: number;
   cameraTarget: CameraTarget;
   cameraFollow: boolean;
   /** The twelve राशि, in the reader's language. */
@@ -491,6 +472,7 @@ function DaySimScene({
   cameraGrabbed,
   params,
   toggles,
+  starGroup = -1,
   cameraTarget,
   cameraFollow,
   rashiNames,
@@ -545,9 +527,9 @@ function DaySimScene({
   ]);
   /* Raw texels: the globe's own shader writes final pixels and does no
      colour-space conversion of its own. See `makeEarthMaterial`. */
-  earthMap.colorSpace = THREE.NoColorSpace;
-  earthMap.anisotropy = 4;
-  const earthMat = useMemo(() => makeEarthMaterial(earthMap), [earthMap]);
+  earthMap!.colorSpace = THREE.NoColorSpace;
+  earthMap!.anisotropy = 4;
+  const earthMat = useMemo(() => makeEarthMaterial(earthMap!), [earthMap]);
   useEffect(() => () => earthMat.dispose(), [earthMat]);
 
   /* Only Earth carries a Moon (and therefore Rāhu / Ketu). A borrowed
@@ -560,7 +542,7 @@ function DaySimScene({
 
   useEffect(() => {
     if (planetBody === "earth") {
-      earthMat.uniforms.map.value = earthMap;
+      earthMat.uniforms.map.value = earthMap!;
       return;
     }
     let cancelled = false;
@@ -579,7 +561,7 @@ function DaySimScene({
     return () => {
       cancelled = true;
       if (earthMat.uniforms.map.value === tex) {
-        earthMat.uniforms.map.value = earthMap;
+        earthMat.uniforms.map.value = earthMap!;
       }
       tex.dispose();
     };
@@ -602,6 +584,8 @@ function DaySimScene({
   const moonPlane = useRef<THREE.Group>(null!);
   const nodeAxis = useRef<THREE.Group>(null!);
   const beltRoot = useRef<THREE.Group>(null!);
+  /** The नक्षत्र whose real stars blaze: the Moon's, or -1 to light them all. */
+  const nakStarsLit = useRef(-1);
   const gridRoot = useRef<THREE.Group>(null!);
   /**
    * The whole moving world, slid so the focused body sits on the origin.
@@ -1167,8 +1151,8 @@ function DaySimScene({
      * and, worse, it already carries the frame shift that `push` is about to
      * add again. See the label block.
      */
-    const moonAt = (out: THREE.Vector3, lonDeg: number) =>
-      atLonInto(out, lonDeg, MOON_ORBIT).applyQuaternion(moonPlaneQ.current).add(planetPos);
+    const moonAt = (out: THREE.Vector3, lonDeg: number, radius = MOON_ORBIT) =>
+      atLonInto(out, lonDeg, radius).applyQuaternion(moonPlaneQ.current).add(planetPos);
     /** Rāhu at +MOON_ORBIT along the node line, Ketu at −, lifted clear for the name. */
     const nodeAt = (out: THREE.Vector3, signedRadius: number) => {
       out
@@ -1388,6 +1372,7 @@ function DaySimScene({
       Math.floor((euclideanModulo(moonEclLon - beltZeroDeg, 360) * 27) / 360) % 27;
     moonNakHighlight.rotation.z = moonNak * (PI2 / 27);
     moonNakHighlight.visible = toggles.nakshatraBelt && showMoonSight && geocentric;
+    nakStarsLit.current = starGroup >= 0 ? starGroup : showMoon ? moonNak : -1;
     moonSightline.visible = showMoonSight && geocentric;
 
     if (moonSightline.visible) {
@@ -1467,9 +1452,7 @@ function DaySimScene({
       Math.min(1, delta * 3);
     const yaw = v.yaw + followYaw.current;
     const cosPitch = Math.cos(v.pitch);
-    const canvasAspect = size.width / size.height;
-    const aspectDistance =
-      canvasAspect < REFERENCE_ASPECT ? v.distance * (canvasAspect / REFERENCE_ASPECT) : v.distance;
+    const aspectDistance = framedDistance(v.distance, size.width / Math.max(1, size.height));
     cam.position.set(
       aspectDistance * cosPitch * Math.sin(yaw),
       aspectDistance * Math.sin(v.pitch),
@@ -1636,9 +1619,15 @@ function DaySimScene({
        * ten units off at any other. The matrix is also one frame stale, since
        * nothing has committed this frame's transforms yet.
        */
-      push("b-moon", "body", bodyNames.moon, moonAt(anchor, moonLonAt(day)).setY(MOON_R * 3.4), false);
-      push("b-rahu", "body", bodyNames.rahu, nodeAt(anchor, MOON_ORBIT), false);
-      push("b-ketu", "body", bodyNames.ketu, nodeAt(anchor, -MOON_ORBIT), false);
+      /* Phase view: the Moon is large and seen from above, so its name sits outside it, away from the Earth. */
+      const moonLabel = toggles.moonPhases
+        ? moonAt(anchor, moonLonAt(day), MOON_ORBIT + MOON_R * MOON_PHASE_SCALE + 0.45)
+        : moonAt(anchor, moonLonAt(day)).setY(MOON_R * 3.4);
+      push("b-moon", "body", bodyNames.moon, moonLabel, false);
+      if (!toggles.moonPhases) {
+        push("b-rahu", "body", bodyNames.rahu, nodeAt(anchor, MOON_ORBIT), false);
+        push("b-ketu", "body", bodyNames.ketu, nodeAt(anchor, -MOON_ORBIT), false);
+      }
     }
     /* Names sit a fixed clearance off the *surface*, not a multiple of the
        radius: scaled by radius the mean sun's name crowded its disc while the
@@ -1796,6 +1785,7 @@ function DaySimScene({
               it also depends on which body the belt is hung around, which only
               it knows. A `visible` prop here would fight it on every render. */}
           <primitive object={moonNakHighlight} position={[0, -0.02, 0]} />
+          <NakshatraStars visible={!!toggles.nakshatraStars} litRef={nakStarsLit} />
         </group>
       </group>
       </group>
@@ -1889,12 +1879,12 @@ function DaySimScene({
           <primitive object={lapArc.first} visible={showMoonLap} />
           <primitive object={lapArc.over} visible={showMoonLap} />
           <primitive object={monthStartTick} visible={showMoonLap} />
-          <mesh ref={moonMesh} visible={showMoon}>
+          <mesh ref={moonMesh} visible={showMoon} scale={toggles.moonPhases ? MOON_PHASE_SCALE : 1}>
             <sphereGeometry args={[MOON_R, 32, 24]} />
             <meshStandardMaterial map={moonMap} roughness={1} metalness={0} />
           </mesh>
           {/* Rāhu at +X, Ketu at −X of this axis; the axis itself is Ω. */}
-          <group ref={nodeAxis} visible={showMoon}>
+          <group ref={nodeAxis} visible={showMoon && !toggles.moonPhases}>
             <primitive object={nodeLine} />
             <group position={[MOON_ORBIT, 0, 0]}>
               <ShadowGraha color={COLOR.rahu} map={rahuIcon} />

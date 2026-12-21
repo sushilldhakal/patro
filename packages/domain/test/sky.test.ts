@@ -1,4 +1,4 @@
-// The files the apps carry (BS 1950-2150, apps/web/public/sky) against each other and against the
+// The files the apps carry (BS 1950-2150, packages/domain/sky-data) against each other and against the
 // two built-in fallbacks. Nothing here is mocked: the Chebyshev file, the Surya
 // formulas and our own Drik series are all read or run for real, and they must agree.
 import { test } from "node:test";
@@ -12,7 +12,7 @@ import { tithiAt } from "../src/astronomy/siddhanta-offline";
 import { suryaFormulaSource } from "../src/astronomy/surya-formulas";
 
 const file = (name: string) =>
-  new Uint8Array(readFileSync(new URL(`../../../apps/web/public/sky/${name}.bin`, import.meta.url)));
+  new Uint8Array(readFileSync(new URL(`../sky-data/${name}.bin`, import.meta.url)));
 
 const JD_2026 = 2_461_041.5;
 const SUN = 0;
@@ -148,4 +148,40 @@ test("sky: bundled years need no network; years outside fall back to the formula
   const failed = requests.length;
   await sky.ensure(farJd, farJd + 10);
   assert.equal(requests.length, failed, "does not hammer a server that just failed");
+});
+
+test("sky: a bad batch is never cached, and a bad cached copy is fetched again", async () => {
+  const writes: string[] = [];
+  let served = new Uint8Array([1, 2, 3]);
+  const io: SkyIo = {
+    bundled: async () => null,
+    readCache: async () => new Uint8Array([9, 9, 9]),
+    writeCache: async (name) => {
+      writes.push(name);
+    },
+    fetchBytes: async () => served,
+  };
+  const farJd = 2_500_000;
+  const bad = new Sky("drik", io);
+  await bad.ensure(farJd, farJd + 10);
+  assert.deepEqual(writes, [], "a download that does not parse is not stored");
+  assert.equal(bad.originAt(farJd), "approximate");
+
+  served = file("drik.cheb");
+  const good = new Sky("drik", io);
+  await good.ensure(JD_2026, JD_2026 + 10);
+  assert.ok(writes.length >= 1, "the unreadable cached copy was replaced by a good download");
+  assert.equal(good.originAt(JD_2026), "server");
+});
+
+test("Drik asks the server only for days past its built-in series; Surya never", async () => {
+  const io: SkyIo = { bundled: async () => null, readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("offline"); } };
+  const drik = new Sky("drik", io);
+  assert.equal(drik.needsServer(JD_2026, JD_2026 + 30), false, "inside 3000 BCE-3000 CE the series answers");
+  assert.equal(drik.originAt(JD_2026), "approximate");
+  const past = 2_900_000; // about 3229 CE
+  assert.equal(drik.needsServer(past, past + 30), true);
+  assert.equal(drik.originAt(past), "server");
+  assert.equal(drik.positionsAt(past), null, "no made-up positions past the series");
+  assert.equal(new Sky("surya", io).needsServer(past, past + 30), false);
 });

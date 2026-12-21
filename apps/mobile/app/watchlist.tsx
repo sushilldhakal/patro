@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
-import { __iconNode as ArrowUpDownNode } from "lucide-react/dist/esm/icons/arrow-up-down";
-import { __iconNode as PlusNode } from "lucide-react/dist/esm/icons/plus";
-import { __iconNode as Trash2Node } from "lucide-react/dist/esm/icons/trash-2";
+import { __iconNode as ArrowUpDownNode } from "lucide-react/dist/esm/icons/arrow-up-down.mjs";
+import { __iconNode as PlusNode } from "lucide-react/dist/esm/icons/plus.mjs";
+import { __iconNode as Trash2Node } from "lucide-react/dist/esm/icons/trash-2.mjs";
 import { LucideNative } from "@/components/icons/LucideNative";
 import { MarketListPage } from "@/components/market/MarketListPage";
 import { OptionSheet, SearchField } from "@/components/market/MarketParts";
@@ -91,3 +91,5 @@ export default function WatchlistScreen() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

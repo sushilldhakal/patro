@@ -20,7 +20,7 @@ export function ProfilesSection({ page }: { page: ReturnType<typeof useAccountPa
         )}
       </div>
 
-      {page.loadError && <p className={accountClasses.errorText}>{page.loadError}</p>}
+      {(page.loadError ?? page.actionError) && <p role="alert" className={accountClasses.errorText}>{page.loadError ?? page.actionError}</p>}
 
       {editing !== null ? (
         <ProfileForm
@@ -59,14 +59,14 @@ export function ProfilesSection({ page }: { page: ReturnType<typeof useAccountPa
               </div>
               <div className={cn("flex", accountClasses.profileActions)}>
                 {!isDefault && (
-                  <Button variant="ghost" size="icon-sm" title={copy.makeDefault} onClick={() => void page.makeDefault(p)}>
+                  <Button variant="ghost" size="icon-sm" title={copy.makeDefault} disabled={page.busy} onClick={() => void page.makeDefault(p)}>
                     <Star className="size-4" />
                   </Button>
                 )}
                 <Button variant="ghost" size="icon-sm" title={copy.edit} onClick={() => page.startEdit(p)}>
                   <Pencil className="size-4" />
                 </Button>
-                <Button variant="ghost" size="icon-sm" title={copy.delete}
+                <Button variant="ghost" size="icon-sm" title={copy.delete} disabled={page.busy}
                   onClick={() => {
                     if (confirm(copy.deleteProfileConfirm)) void page.removeProfile(p);
                   }}>

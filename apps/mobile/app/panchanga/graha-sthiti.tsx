@@ -4,3 +4,5 @@ import { Redirect } from "expo-router";
 export default function GrahaSthitiAlias() {
   return <Redirect href="/gochar" />;
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

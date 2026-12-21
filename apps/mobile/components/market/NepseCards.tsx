@@ -266,14 +266,14 @@ export function WatchlistCard() {
   // Starred but no prices (offline with nothing cached, or still loading): no card, not the "start a watchlist" offer.
   if (starred && !rows.length) return null;
   return (
-    <MarketSection title={t("market.watchlist")} onPress={() => router.push("/watchlist" as never)}>
+    <MarketSection title={t("market.watchlist")} onPress={() => router.push("/watchlist")}>
       {rows.length ? (
         <>
           {rows.slice(0, 5).map((r) => (
             <WatchQuoteRow key={r.entry} row={r} />
           ))}
           {rows.length > 5 ? (
-            <Pressable onPress={() => router.push("/watchlist" as never)} accessibilityRole="button" className="items-center py-2 active:opacity-70">
+            <Pressable onPress={() => router.push("/watchlist")} accessibilityRole="button" className="items-center py-2 active:opacity-70">
               <Text className="text-base font-semibold text-foreground">{t("market.see_all")}</Text>
             </Pressable>
           ) : null}
