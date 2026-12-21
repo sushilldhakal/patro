@@ -15,7 +15,8 @@
 // each listed in manifest.json under "files" (path → version); a bigger change sends the whole
 // folder under "dirs" (folder → version) and drops that folder's "files" entries. The client
 // looks up files[path] → dirs[folder] → version. Unchanged files keep their URL, so their year-long
-// Cloudflare cache survives. FULL=1 (or no live manifest) uploads every file as a fresh base
+// Cloudflare cache survives; copies no live manifest entry points at are deleted afterwards
+// (scripts/prune-static.mjs), so R2 never keeps two copies of a file. FULL=1 (or no live manifest) uploads every file as a fresh base
 // version with no "dirs"/"files": do that when the manifest warns it has grown past ~200 KB.
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -171,3 +172,5 @@ rclone(
   "--header-upload", "Cache-Control: public, max-age=300",
 );
 console.log(`==> Live: https://static.vedicpatro.com/manifest.json (base v${manifest.version}, ${Object.keys(manifest.dirs ?? {}).length} folders, ${Object.keys(manifest.files ?? {}).length} files republished)`);
+// The copies this publish replaced go now, so every file is kept once (scripts/prune-static.mjs).
+execFileSync("node", [join(import.meta.dirname, "prune-static.mjs")], { stdio: "inherit" });

@@ -5,7 +5,8 @@
 # - The server's SQLite stores that git cannot rebuild: cards.sqlite (Lock Screen push tokens),
 #   nepse.sqlite (share-price history) and documents.db (published library text; a reseed renumbers
 #   verses). Copied with SQLite's backup API, so the running server can keep writing.
-# 7 days stay in /var/backups/patro; every file is copied to R2 under backups/ and kept 30 days.
+# 7 days stay in /var/backups/patro and in R2 under backups/. A SQLite file that is byte-for-byte the
+# last copy is not copied again, so the newest copy of each file is never pruned, however old.
 # R2: the BACKUP_R2_* settings when set (a bucket and key of their own, never used to sign links),
 # else the R2_* ones the API uses. Without keys the unit fails, so a box with no off-site copy shows
 # in `systemctl --failed` instead of logging a warning nobody reads.
@@ -16,7 +17,7 @@ DB=patro
 DIR=/var/backups/patro
 ENV_FILE=/home/ubuntu/patro/.env
 KEEP_LOCAL_DAYS=7
-KEEP_REMOTE_DAYS=30
+KEEP_REMOTE_DAYS=7
 SQLITE=(
   /home/ubuntu/patro-rust/cards.sqlite
   /home/ubuntu/patro-rust/nepse.sqlite
@@ -47,8 +48,14 @@ src.backup(dst)
 dst.close()
 src.close()
 PY
-  gzip -6 -c "$out.db" > "$out.tmp"
+  gzip -6 -n -c "$out.db" > "$out.tmp"
   rm -f "$out.db"
+  last=$(ls -1 "$DIR"/"$name"-*.sqlite.gz 2>/dev/null | grep -vxF "$out" | sort | tail -1 || true)
+  if [[ -n "$last" ]] && cmp -s "$out.tmp" "$last"; then
+    rm -f "$out.tmp"
+    logger -t patro-pg-backup "$name unchanged since $(basename "$last"): not copied again"
+    continue
+  fi
   mv -f "$out.tmp" "$out"
   chmod 600 "$out"
   files+=("$out")
@@ -72,16 +79,25 @@ for f in "${files[@]}"; do
 done
 logger -t patro-pg-backup "copied ${#files[@]} files to R2 backups/"
 
-# Everything under backups/ dated before the cutoff goes, so a missed night is pruned later too.
+# From a list of dated names, the newest of each file (the name without its date).
+newest() { sort -r | awk '{ k = $0; sub(/-[0-9]{8}\./, ".", k) } !(k in seen) { seen[k] = 1; print }'; }
+
+# Everything under backups/ dated before the cutoff goes, so a missed night is pruned later too,
+# except the newest copy of each file.
 cutoff=$(date -u -d "$KEEP_REMOTE_DAYS days ago" +%Y%m%d)
 listing=$(s3 "$base?list-type=2&prefix=backups%2F&max-keys=1000")
+objects=$(grep -oE '<Key>[^<]+</Key>' <<< "$listing" | sed -E 's#</?Key>##g' || true)
+keep=$(newest <<< "$objects")
 while read -r object; do
   [[ -n "$object" ]] || continue
+  grep -qxF "$object" <<< "$keep" && continue
   dated=$(grep -oE '[0-9]{8}' <<< "$object" | tail -1 || true)
   if [[ -n "$dated" && "$dated" < "$cutoff" ]]; then
     s3 -X DELETE "$base/$object" > /dev/null || logger -t patro-pg-backup -p user.warning "could not delete $object"
   fi
-done < <(grep -oE '<Key>[^<]+</Key>' <<< "$listing" | sed -E 's#</?Key>##g' || true)
+done <<< "$objects"
 
-# Local copies are pruned only once tonight's reached R2.
-find "$DIR" -maxdepth 1 -type f \( -name 'patro-*.dump' -o -name '*.sqlite.gz' \) -mtime +$((KEEP_LOCAL_DAYS - 1)) -delete
+# Local copies are pruned only once tonight's reached R2, keeping the newest of each file.
+keep=$(ls -1 "$DIR" | grep -E '^patro-.*\.dump$|\.sqlite\.gz$' | newest || true)
+find "$DIR" -maxdepth 1 -type f \( -name 'patro-*.dump' -o -name '*.sqlite.gz' \) -mtime +$((KEEP_LOCAL_DAYS - 1)) -printf '%f\n' |
+  while read -r old; do grep -qxF "$old" <<< "$keep" || rm -f "$DIR/$old"; done

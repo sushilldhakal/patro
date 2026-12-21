@@ -59,7 +59,8 @@ drops a month; purge the URL it returns from Cloudflare too. The folder is outsi
   to 20 a minute per visitor, burst 20, then 429. `/auth/me` and `/auth/refresh` are not counted.
 - `patro-pg-backup.timer` runs `scripts/pg-backup.sh` nightly (03:15 Nepal): `pg_dump -Fc` of
   `patro`, plus copies of `cards.sqlite`, `nepse.sqlite` and `documents.db`, to
-  `/var/backups/patro` (7 days) and to R2 under `backups/` (30 days). Set `BACKUP_R2_BUCKET`
+  `/var/backups/patro` and to R2 under `backups/`, both kept 7 days. A SQLite file that has not
+  changed since the last copy is not copied again; the newest copy of each file is never pruned. Set `BACKUP_R2_BUCKET`
   (and `BACKUP_R2_ACCESS_KEY_ID` / `BACKUP_R2_SECRET_ACCESS_KEY` / `BACKUP_R2_S3_ENDPOINT`) in
   `.env` to keep backups in a bucket of their own; without any R2 keys the unit fails.
   Restore with `pg_restore --clean --if-exists -d patro <file>`; gunzip a SQLite copy over the

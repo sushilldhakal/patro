@@ -14,8 +14,8 @@
 #
 # Only files that differ from the live ones are uploaded (scripts/publish-static.mjs); manifest.json
 # maps them to the new version under "files" (a few files) or "dirs" (whole folders) and goes up last (5-minute cache), so a
-# client never sees a manifest naming files that are not there yet. Old versions stay for clients
-# that read the previous manifest; prune them by hand when you like.
+# client never sees a manifest naming files that are not there yet. Then every copy the new manifest
+# no longer points at is deleted (scripts/prune-static.mjs), so R2 keeps each file once.
 #
 # The verse ids in the files come from the documents.db the export reads: export from a copy of
 # production's documents.db (PATRO_RS__DATA_DIR), not the local one, or every file differs.

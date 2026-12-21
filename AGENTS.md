@@ -30,6 +30,7 @@ its own when only `documents_source` changed); `scripts/deploy.sh` runs
 `apps/api/scripts/reseed_document.py`, an offline seeder, not the retired API),
 exports, uploads only changed files to R2 (`scripts/publish-static.mjs`:
 manifest `files` → `dirs` → base `version`) and purges nginx + Cloudflare for
-`/api/v1/documents` and `/api/v1/veda`. Run it by hand over ssh with `PLAN=1`
+`/api/v1/documents` and `/api/v1/veda`; it then deletes every R2 copy the manifest
+no longer points at (`scripts/prune-static.mjs`), so R2 never holds two copies of a file. Run it by hand over ssh with `PLAN=1`
 to preview. Secrets live root-only in `/etc/patro/` on the VM, never in git.
 Old app builds read only the manifest's base `version`.
