@@ -25,9 +25,17 @@ if (EXPO_GO) {
   console.log("Expo Go mode: Worklets/Reanimated JS from .expo-go/ (dev builds: start with --dev-client)");
 }
 
+// Inline requires: a module's imports run when first used, not at launch. Expo Router loads every
+// route file at start on native, so without this each page's imports (3D sky, charts, weather
+// animations…) ran before home showed: 42% of Android cold starts were slow (Play vitals, Dec 2026).
+const expoTransformOptions = config.transformer.getTransformOptions;
 config.transformer = {
   ...config.transformer,
   babelTransformerPath: require.resolve("react-native-svg-transformer/expo"),
+  getTransformOptions: async (...args) => {
+    const options = expoTransformOptions ? await expoTransformOptions(...args) : { transform: {} };
+    return { ...options, transform: { ...options.transform, inlineRequires: true } };
+  },
 };
 config.resolver = {
   ...config.resolver,
