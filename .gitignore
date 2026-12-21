@@ -35,3 +35,6 @@ graphify-out/
 apps/web/public/learn/audio/**/*.m4a
 apps/web/public/learn/audio/**/*.mp3
 apps/web/public/learn/audio/**/*.ogg
+
+# Local Rust server data (ephemeris, shared months, dev Postgres): large, never committed
+apps/rust/data/
