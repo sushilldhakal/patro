@@ -456,7 +456,8 @@ function RootLayout() {
               onSuccess={logQueryCacheRestore}
             >
               <LanguageQueryRefresh />
-              <WidgetRefresher />
+              {/* Not before onboarding: it computes months of panchanga, which froze the language screen. */}
+              {onboarded ? <WidgetRefresher /> : null}
               <AppDayTracker />
               <CalculationSystemQueryReset />
               <OfflineDataProvider>
@@ -530,8 +531,11 @@ function RootShell({
 
   return (
     <NavigationThemeProvider value={navigationTheme}>
-      {ready && onboarded === false ? (
-        <OnboardingScreen onComplete={onOnboarded} />
+      {/* The pages mount only once onboarding is known to be done: mounted under the splash on a new
+          install, home started computing months of panchanga and kept the JS thread busy for seconds
+          after the language screen replaced it, so its taps did nothing. */}
+      {onboarded !== true ? (
+        ready && onboarded === false ? <OnboardingScreen onComplete={onOnboarded} /> : null
       ) : (
         <View style={styles.navRow}>
         {navMode === "sidebar" || navMode === "rail" ? <AppSidebar mode={navMode} /> : null}
