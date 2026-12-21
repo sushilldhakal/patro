@@ -7,7 +7,7 @@
 #   ALL=1  …   # every slug (sync only writes verses that differ)
 #   PLAN=1 …   # change a copy and export it, then list what would go to R2; documents.db, R2 untouched
 #
-# Steps: back up documents.db (VACUUM INTO, last 3 kept) → change a copy of it: copy verse text
+# Steps: back up documents.db (VACUUM INTO, last 3 kept, none past 7 days but the newest) → change a copy of it: copy verse text
 # (scripts/sync-document-text.mjs, verse ids kept) or reseed a new / reshaped slug
 # (apps/api/scripts/reseed_document.py, new ids for that slug only) or drop a deleted one →
 # export_static from the copy → scripts/publish-static.mjs (only changed files under documents/
@@ -124,4 +124,6 @@ else
 fi
 # Pruned only now: failed retries never push the copy from before the change out of the last three.
 ls -1t "${backups}"/documents-*.db | tail -n +4 | xargs -r rm -f
+# Nothing older than 7 days either, except the newest copy.
+ls -1t "${backups}"/documents-*.db | tail -n +2 | xargs -r -I{} find {} -mtime +6 -delete
 echo "==> Published ${slugs[*]}"
