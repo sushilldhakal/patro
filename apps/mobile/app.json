@@ -230,7 +230,7 @@
       },
       "package": "com.vedicpatro.mobile",
       "softwareKeyboardLayoutMode": "resize",
-      "predictiveBackGestureEnabled": true,
+      "predictiveBackGestureEnabled": false,
       "allowBackup": false,
       "permissions": [
         "android.permission.INTERNET",

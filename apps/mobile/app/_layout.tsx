@@ -76,7 +76,7 @@ import * as Updates from "expo-updates";
 import { Observe, ObserveRoot } from "@/lib/observe";
 import { BAR_ONLY_ROUTES, BarOnlyChrome, PAGE_CHROME_ROUTES, PageChrome } from "@/components/navigation/PageChrome";
 import { useRailPageAnimation } from "@/components/panchanga/PanchangaSplitShell";
-import { useAndroidBack, useDropPagesBehindTabs } from "@/lib/root-stack";
+import { useDropPagesBehindTabs } from "@/lib/root-stack";
 // Starts registering Android's SVG font aliases at launch (not waited for).
 import "@/lib/svg-fonts";
 // Loads the reader's 12 / 24-hour clock before the first times are drawn.
@@ -512,7 +512,6 @@ function RootShell({
   const router = useRouter();
   const navState = useRootNavigationState();
   useDropPagesBehindTabs();
-  useAndroidBack();
 
   // Someone who chose "offline" at onboarding lands on the Offline Data screen
   // once, to pick their years and see the size before anything downloads.
