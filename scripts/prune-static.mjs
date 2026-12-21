@@ -25,8 +25,11 @@ const dirs = live.dirs ?? {};
 const files = live.files ?? {};
 const liveAt = (file) => files[file] ?? dirs[folderOf(file)] ?? live.version;
 
-const unused = [];
+// version → its unused copies; a version with no live (or fresh) file at all goes in one purge.
+const unused = new Map();
+const busy = new Set();
 let kept = 0;
+let count = 0;
 let bytes = 0;
 const now = Date.now();
 for (const line of rclone("lsf", "-R", "--files-only", "--fast-list", "--format", "pst", "--separator", "\t", "--time-format", "RFC3339", "--use-server-modtime", remote).split("\n")) {
@@ -35,17 +38,27 @@ for (const line of rclone("lsf", "-R", "--files-only", "--fast-list", "--format"
   const slash = path.indexOf("/");
   const top = path.slice(0, slash);
   if (slash < 0 || !top.startsWith("v") || !VERSION_RE.test(top.slice(1))) continue; // manifest.json, learn/, news/…
-  if (liveAt(path.slice(slash + 1)) === top.slice(1)) kept++;
-  else if (now - Date.parse(time) > FRESH_MS) {
-    unused.push(path);
+  const file = path.slice(slash + 1);
+  if (liveAt(file) === top.slice(1)) {
+    kept++;
+    busy.add(top);
+  } else if (now - Date.parse(time) > FRESH_MS) {
+    unused.set(top, [...(unused.get(top) ?? []), file]);
+    count++;
     bytes += Number(size);
-  }
+  } else busy.add(top);
 }
 // A manifest that points at nothing means something is wrong with it, not that everything is unused.
 if (kept === 0) throw new Error("no live file found for the manifest: nothing pruned");
-console.log(`==> prune: ${kept} live files; ${unused.length} unused copies (${(bytes / 1e6).toFixed(0)} MB)`);
-if (process.env.PLAN || unused.length === 0) process.exit(0);
-const list = join(mkdtempSync(join(tmpdir(), "prune-")), "files.txt");
-writeFileSync(list, unused.join("\n") + "\n");
-execFileSync("rclone", ["delete", remote, "--files-from-raw", list, "--no-traverse", "--checkers", "64", "--s3-no-check-bucket"], { stdio: "inherit" });
-console.log(`==> prune: deleted ${unused.length} unused copies`);
+console.log(`==> prune: ${kept} live files; ${count} unused copies (${(bytes / 1e6).toFixed(0)} MB) in ${unused.size} versions`);
+if (process.env.PLAN || count === 0) process.exit(0);
+const dir = mkdtempSync(join(tmpdir(), "prune-"));
+for (const [top, files] of unused) {
+  const args = busy.has(top)
+    ? ["delete", `${remote}/${top}`, "--files-from-raw", join(dir, `${top}.txt`)]
+    : ["purge", `${remote}/${top}`];
+  if (busy.has(top)) writeFileSync(join(dir, `${top}.txt`), files.join("\n") + "\n");
+  console.log(`  ${top}/ ${busy.has(top) ? `${files.length} unused files` : "whole version"}`);
+  execFileSync("rclone", [...args, "--fast-list", "--checkers", "64", "--transfers", "64", "--s3-no-check-bucket", "-q"], { stdio: "inherit" });
+}
+console.log(`==> prune: deleted ${count} unused copies`);
