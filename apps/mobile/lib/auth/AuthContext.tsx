@@ -101,7 +101,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     fetchMe: apiMe,
     hasSession: () => Boolean(tokenStore.access || tokenStore.refresh),
     login: (email, password) => startSession(async () => tokenStore.set(await apiLogin(email, password))),
-    signup: (email, password) => startSession(async () => tokenStore.set(await apiSignup(email, password))),
+    signup: async (email, password) => {
+      await apiSignup(email, password);
+    },
     google: (idToken) => startSession(async () => tokenStore.set(await apiGoogle(idToken))),
     facebook: (accessToken) => startSession(async () => tokenStore.set(await apiFacebook(accessToken))),
     apple: (identityToken, email) => startSession(async () => tokenStore.set(await apiApple(identityToken, email))),

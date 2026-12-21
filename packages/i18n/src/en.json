@@ -3386,7 +3386,7 @@
     "passwords_mismatch": "Passwords do not match",
     "password_min": "Password must be at least 8 characters",
     "password_max": "Password is too long (up to 72 English letters)",
-    "signup_notice": "Account created! Check your email to verify your address.",
+    "signup_notice": "Check your email: open the link there to finish your account, then sign in.",
     "forgot_notice": "If that email exists, a reset link has been sent",
     "generic_error": "Something went wrong. Try again.",
     "google_error": "Google sign-in failed",
@@ -3414,7 +3414,7 @@
     "verify_missing_token": "This verification link is missing its token.",
     "verify_failed": "Verification failed.",
     "verify_ok_title": "Email verified",
-    "verify_ok_body": "Your account is now fully active.",
+    "verify_ok_body": "Your account is ready. Sign in with your email and password.",
     "verify_fail_title": "Verification failed",
     "go_to_account": "Go to my account",
     "back_to_account": "Back to account"

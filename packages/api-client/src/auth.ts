@@ -223,8 +223,9 @@ export function hasStoredSession(): boolean {
 
 // ─── Account ──────────────────────────────────────────────────────────────────
 
+/** Starts a sign-up: the server mails a link that makes the account (or, for a taken address, a reset link). No session. */
 export const apiSignup = (email: string, password: string) =>
-  postJson<TokenPair>("/auth/signup", { email, password });
+  postJson<{ message: string }>("/auth/signup", { email, password });
 
 export const apiLogin = (email: string, password: string) =>
   postJson<TokenPair>("/auth/login", { email, password });
