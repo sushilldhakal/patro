@@ -28471,7 +28471,7 @@
     "name": "Dakshinayana",
     "name_ne": "दक्षिणायण",
     "name_sanskrit": "Dakshinayana",
-    "sun_rashi": 7,
+    "sun_rashi": 6,
     "basis": "tropical",
     "kranti_mark": "द"
    },
@@ -28701,7 +28701,7 @@
     "name_ne": "शरद",
     "season": "Autumn",
     "solar_slot": 3,
-    "sun_rashi": 7,
+    "sun_rashi": 6,
     "basis": "tropical"
    },
    "ritu_vedic": {
@@ -34068,7 +34068,7 @@
     "name": "Uttarayana",
     "name_ne": "उत्तरायण",
     "name_sanskrit": "Uttarayana",
-    "sun_rashi": 1,
+    "sun_rashi": 12,
     "basis": "tropical",
     "kranti_mark": "उ"
    },
@@ -34276,7 +34276,7 @@
     "name_ne": "शरद",
     "season": "Autumn",
     "solar_slot": 0,
-    "sun_rashi": 1,
+    "sun_rashi": 12,
     "basis": "tropical_southern"
    },
    "ritu_vedic": {
@@ -53396,7 +53396,7 @@
     "name": "Dakshinayana",
     "name_ne": "दक्षिणायण",
     "name_sanskrit": "Dakshinayana",
-    "sun_rashi": 8,
+    "sun_rashi": 7,
     "basis": "tropical",
     "kranti_mark": "द"
    },
@@ -53620,13 +53620,13 @@
     "name_ne": "मूल"
    },
    "ritu": {
-    "number": 5,
-    "name": "Hemanta",
-    "name_sanskrit": "Hemanta",
-    "name_ne": "हेमन्त",
-    "season": "Pre-winter",
-    "solar_slot": 4,
-    "sun_rashi": 8,
+    "number": 4,
+    "name": "Sharad",
+    "name_sanskrit": "Sharad",
+    "name_ne": "शरद",
+    "season": "Autumn",
+    "solar_slot": 3,
+    "sun_rashi": 7,
     "basis": "tropical"
    },
    "ritu_vedic": {
@@ -67290,7 +67290,7 @@
     "name": "Dakshinayana",
     "name_ne": "दक्षिणायण",
     "name_sanskrit": "Dakshinayana",
-    "sun_rashi": 8,
+    "sun_rashi": 7,
     "basis": "tropical",
     "kranti_mark": "द"
    },
@@ -67504,13 +67504,13 @@
     "name_ne": "ज्येष्ठा"
    },
    "ritu": {
-    "number": 5,
-    "name": "Hemanta",
-    "name_sanskrit": "Hemanta",
-    "name_ne": "हेमन्त",
-    "season": "Pre-winter",
-    "solar_slot": 4,
-    "sun_rashi": 8,
+    "number": 4,
+    "name": "Sharad",
+    "name_sanskrit": "Sharad",
+    "name_ne": "शरद",
+    "season": "Autumn",
+    "solar_slot": 3,
+    "sun_rashi": 7,
     "basis": "tropical"
    },
    "ritu_vedic": {
@@ -78374,7 +78374,7 @@
     "name": "Dakshinayana",
     "name_ne": "दक्षिणायण",
     "name_sanskrit": "Dakshinayana",
-    "sun_rashi": 6,
+    "sun_rashi": 5,
     "basis": "tropical",
     "kranti_mark": "द"
    },
@@ -78609,13 +78609,13 @@
     "name_ne": "चित्रा"
    },
    "ritu": {
-    "number": 4,
-    "name": "Sharad",
-    "name_sanskrit": "Sharad",
-    "name_ne": "शरद",
-    "season": "Autumn",
-    "solar_slot": 3,
-    "sun_rashi": 6,
+    "number": 3,
+    "name": "Varsha",
+    "name_sanskrit": "Varsha",
+    "name_ne": "वर्षा",
+    "season": "Monsoon",
+    "solar_slot": 2,
+    "sun_rashi": 5,
     "basis": "tropical"
    },
    "ritu_vedic": {
@@ -81168,7 +81168,7 @@
     "name": "Dakshinayana",
     "name_ne": "दक्षिणायण",
     "name_sanskrit": "Dakshinayana",
-    "sun_rashi": 8,
+    "sun_rashi": 7,
     "basis": "tropical",
     "kranti_mark": "द"
    },
@@ -81392,13 +81392,13 @@
     "name_ne": "ज्येष्ठा"
    },
    "ritu": {
-    "number": 5,
-    "name": "Hemanta",
-    "name_sanskrit": "Hemanta",
-    "name_ne": "हेमन्त",
-    "season": "Pre-winter",
-    "solar_slot": 4,
-    "sun_rashi": 8,
+    "number": 4,
+    "name": "Sharad",
+    "name_sanskrit": "Sharad",
+    "name_ne": "शरद",
+    "season": "Autumn",
+    "solar_slot": 3,
+    "sun_rashi": 7,
     "basis": "tropical"
    },
    "ritu_vedic": {
@@ -83982,7 +83982,7 @@
     "name": "Dakshinayana",
     "name_ne": "दक्षिणायण",
     "name_sanskrit": "Dakshinayana",
-    "sun_rashi": 6,
+    "sun_rashi": 5,
     "basis": "tropical",
     "kranti_mark": "द"
    },
@@ -84196,13 +84196,13 @@
     "name_ne": "हस्त"
    },
    "ritu": {
-    "number": 4,
-    "name": "Sharad",
-    "name_sanskrit": "Sharad",
-    "name_ne": "शरद",
-    "season": "Autumn",
-    "solar_slot": 3,
-    "sun_rashi": 6,
+    "number": 3,
+    "name": "Varsha",
+    "name_sanskrit": "Varsha",
+    "name_ne": "वर्षा",
+    "season": "Monsoon",
+    "solar_slot": 2,
+    "sun_rashi": 5,
     "basis": "tropical"
    },
    "ritu_vedic": {
@@ -106094,7 +106094,7 @@
     "name": "Uttarayana",
     "name_ne": "उत्तरायण",
     "name_sanskrit": "Uttarayana",
-    "sun_rashi": 2,
+    "sun_rashi": 1,
     "basis": "tropical",
     "kranti_mark": "उ"
    },
@@ -106318,13 +106318,13 @@
     "name_ne": "मृगशिरा"
    },
    "ritu": {
-    "number": 2,
-    "name": "Grishma",
-    "name_sanskrit": "Grishma",
-    "name_ne": "ग्रीष्म",
-    "season": "Summer",
-    "solar_slot": 1,
-    "sun_rashi": 2,
+    "number": 1,
+    "name": "Vasanta",
+    "name_sanskrit": "Vasanta",
+    "name_ne": "वसन्त",
+    "season": "Spring",
+    "solar_slot": 0,
+    "sun_rashi": 1,
     "basis": "tropical"
    },
    "ritu_vedic": {

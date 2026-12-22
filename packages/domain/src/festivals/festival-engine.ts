@@ -149,14 +149,6 @@ function adFixed(r: Rule, gregorianYear: number): number | null {
   return back.month === m && back.day === d ? jdn : null;
 }
 
-// The tropical Sun: the sidereal Sun plus the system's own ayanamsha. Drik's is the Lahiri one; the
-// Surya Siddhanta's is the text's own ayana-chalana (a libration of 27 degrees either way, about
-// 22.9 degrees in 2026), not a modern precession.
-function tropicalSun(sky: Sky, jd: number): number | null {
-  const p = sky.positionsAt(jd, 1);
-  return p ? p.longitude[0]! + p.ayanamsha : null;
-}
-
 const signedDiff = (deg: number) => ((((deg % 360) + 360) % 360) + 540) % 360 - 180;
 
 /** The first local day whose sunrise follows the solstice. */
@@ -175,7 +167,7 @@ function ayana(ctx: FestivalContext, r: Rule, gregorianYear: number): number | n
   let jd = guess; // 12:00 UT of the guessed day
   const rate = 360 / 365.2422;
   for (let i = 0; i < 16; i += 1) {
-    const sun = tropicalSun(sky, jd);
+    const sun = sky.tropicalSunAt(jd); // the Drik Sun for every system: the solstice is a Drik date
     if (sun === null) return null;
     jd -= signedDiff(sun - target) / rate;
   }

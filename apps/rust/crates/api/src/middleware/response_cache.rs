@@ -844,18 +844,18 @@ mod param_tests {
     #[test]
     fn junk_params_share_the_entry() {
         let h = HeaderMap::new();
-        let base = cache_key(&h, "/v1/panchanga/2083/8", "cv=6510&lat=27.7");
+        let base = cache_key(&h, "/v1/panchanga/2083/8", "cv=6511&lat=27.7");
         assert_eq!(
             base,
-            cache_key(&h, "/v1/panchanga/2083/8", "lat=27.7&junk=1&cv=6510")
+            cache_key(&h, "/v1/panchanga/2083/8", "lat=27.7&junk=1&cv=6511")
         );
         assert_eq!(
             base,
-            cache_key(&h, "/v1/panchanga/2083/8", "cv=6510&LAT=1&lat=27.7&zz=")
+            cache_key(&h, "/v1/panchanga/2083/8", "cv=6511&LAT=1&lat=27.7&zz=")
         );
         assert_ne!(
             base,
-            cache_key(&h, "/v1/panchanga/2083/8", "cv=6510&lat=27.8")
+            cache_key(&h, "/v1/panchanga/2083/8", "cv=6511&lat=27.8")
         );
         assert_ne!(
             cache_key(&h, "/v1/kundali/milan", "boy_lat=1"),
@@ -935,7 +935,7 @@ mod tests {
             Some(300)
         );
         assert_eq!(
-            ttl_for("/v1/panchanga/2026-03-12", &pairs("cv=6510"), Some(day)),
+            ttl_for("/v1/panchanga/2026-03-12", &pairs("cv=6511"), Some(day)),
             Some(400 * 24 * 3600)
         );
         assert_eq!(

@@ -174,8 +174,7 @@ function gridRows(skies: SkyMonthSkies, input: Pick<SkyMonthInput, "place" | "ex
     const krishna = day.tithi.paksha === "krishna";
     const tithiName = tithiIndex === 15 ? (krishna ? "Aausi" : "Purnima") : TITHI[tithiIndex - 1]!;
     const tithiNe = tithiIndex === 15 ? (krishna ? "औंसी" : "पूर्णिमा") : TITHI_NE[tithiIndex - 1]!;
-    const tropicalSun = (skies.sky.positionsAt(rise)?.longitude[0] ?? 0) + (skies.sky.positionsAt(rise)?.ayanamsha ?? 0);
-    const sunDeg = ((tropicalSun % 360) + 360) % 360;
+    const sunDeg = skies.sky.tropicalSunAt(rise) ?? 0;
     const uttara = !(sunDeg >= 90 && sunDeg < 270);
     const k = karanaName(day.karana.number);
     const row: SkyMonthRow = {

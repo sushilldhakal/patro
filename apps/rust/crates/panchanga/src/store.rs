@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::Value;
 
 /// Bump when a code change alters a daily payload.
-pub const PAYLOAD_VERSION: &str = "2";
+pub const PAYLOAD_VERSION: &str = "3";
 
 /// Most rows kept: every coordinate a reader sends is a new key, so past this the oldest written go
 /// (a row is ~4 KB gzipped, so this is ~400 MB at most).

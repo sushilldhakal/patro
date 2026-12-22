@@ -361,11 +361,11 @@ function ayanaFrom(lon: number, basis: NonNullable<SeasonBlock["basis"]>): Seaso
     kranti_mark: uttara ? "उ" : "द",
   };
 }
-/** The tropical Sun: the sidereal Sun plus the system's own ayanamsha (the text's ayana-chalana for Surya). */
+/** The real-sky (sayana) Sun: the Drik Sun for every system (`Sky.tropicalSunAt`). */
 export function tropicalSun(sky: Sky, jd: number): number {
-  const p = sky.positionsAt(jd, 1, false);
-  if (!p) throw new Error("no positions");
-  return pyMod(p.longitude[0]! + p.ayanamsha, 360);
+  const lon = sky.tropicalSunAt(jd);
+  if (lon === null) throw new Error("no positions");
+  return lon;
 }
 export const rituAt = (sky: Sky, jd: number, lat: number) => rituFrom(tropicalSun(sky, jd), lat, lat < 0 ? "tropical_southern" : "tropical");
 export const rituVedic = (sky: Sky, jd: number, lat: number) => rituFrom(pyMod(sunMoon(sky, jd)[0], 360), lat, "sidereal");

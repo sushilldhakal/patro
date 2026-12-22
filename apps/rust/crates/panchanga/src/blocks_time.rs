@@ -222,11 +222,15 @@ pub fn hora<I: PyInstant>(
     to_value(&hora_slot_list(sunrise, sunset, next_sunrise, vaara, zone))
 }
 
-/// The tropical (sayana) Sun: the system's own sidereal Sun plus its own ayanamsha. Drik's is the
-/// Lahiri one. The Surya Siddhanta's is the text's ayana-chalana (a libration of 27 degrees either
-/// way, about 22.9 degrees in 2026), never a modern precession.
+/// The real-sky (sayana) Sun. Drik uses its own data. A Surya request gets the Drik Sun too (the
+/// built-in series, no data needed), not the text's sidereal Sun plus its ayana-chalana: the solstices
+/// are a Drik date and time (owner ruling 2026-12-22). Past the series' span (beyond 3000 BCE/CE)
+/// the text's own ayana-chalana answers.
 pub(crate) fn tropical_sun(system: System, jd: f64) -> f64 {
-    py_mod(sun_longitude(system, jd) + system.ayanamsha(jd), 360.0)
+    let drik = matches!(system, System::SuryaSiddhanta)
+        .then(|| ephdata::analytic::tropical_sun(jd))
+        .flatten();
+    drik.unwrap_or_else(|| py_mod(sun_longitude(system, jd) + system.ayanamsha(jd), 360.0))
 }
 
 fn sidereal_sun(system: System, jd: f64) -> f64 {

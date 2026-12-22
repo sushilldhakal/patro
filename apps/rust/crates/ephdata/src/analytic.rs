@@ -71,6 +71,25 @@ pub fn series_at(poly: &[f64; 6], terms: &[Term], t: f64) -> f64 {
     value
 }
 
+/// The span the series was fitted over, 3000 BCE to 3000 CE (Julian Days UT), as
+/// `DRIK_ANALYTIC_SPAN` on the phones.
+pub const SPAN: (f64, f64) = (625_673.5, 2_816_787.5);
+
+/// The tropical (sayana) Sun at `jd_ut`, degrees in `[0, 360)`: the fitted sidereal Sun plus the
+/// fitted Lahiri ayanamsha (`drikAnalyticSource` on the phones gives the same number). `None`
+/// outside [`SPAN`].
+#[must_use]
+pub fn tropical_sun(jd_ut: f64) -> Option<f64> {
+    use crate::analytic_data::{AYANAMSHA_POLY, SUN};
+    if !(SPAN.0..=SPAN.1).contains(&jd_ut) {
+        return None;
+    }
+    let t = centuries(crate::deltat::ut_to_tt(jd_ut));
+    Some(
+        (series_at(&SUN.poly, SUN.terms, t) + series_at(&AYANAMSHA_POLY, &[], t)).rem_euclid(360.0),
+    )
+}
+
 /// Mean orbital elements: the value at J2000 and its change per century (Standish, JPL, valid
 /// 1800-2050, still within a degree or two for a few thousand years).
 #[derive(Debug, Clone, Copy)]

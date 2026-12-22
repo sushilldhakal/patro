@@ -313,7 +313,7 @@ const cell = (negative: string, positive: string, value: number) =>
   `${value < 0 ? negative : positive}${Math.abs(Math.round(value * 100))}`;
 
 /** Bump when a calculation fix changes month rows, so months stored by older versions are left alone. */
-const MONTH_ENGINE = "m3";
+const MONTH_ENGINE = "m4";
 
 /**
  * `{system}-{ayanamsha}.{bsYear}.{month}.{lat}.{lon}.{flags}.{zone}.{engine}`: letters, digits, `-`, `_` and

@@ -331,6 +331,17 @@ export class Sky {
     return { ...raw, longitude: raw.longitude.map((l) => wrap(l + shift)), ayanamsha };
   }
 
+  /**
+   * The real-sky (sayana) Sun, for the ayana and the tropical seasons. A Surya reader gets the Drik Sun
+   * here too, not the text's sidereal Sun plus its ayana-chalana: the solstices are a Drik date and time
+   * (owner ruling 2026-12-22). Drik keeps its stored data; past the series' span (beyond 3000 BCE/CE)
+   * Surya falls back to its own ayana-chalana.
+   */
+  tropicalSunAt(jd: number): number | null {
+    const p = (this.system === "surya" ? drikAnalyticSource.positionsAt(jd, 1, false) : null) ?? this.positionsAt(jd, 1, false);
+    return p ? wrap(p.longitude[0]! + p.ayanamsha) : null;
+  }
+
   private get fallback(): PositionSource {
     return this.system === "surya" ? suryaFormulaSource : drikAnalyticSource;
   }
