@@ -85,6 +85,10 @@ export type TodayWidgetProps = {
   /** "PM" / "साँझ": the part of the day beside the clock. */
   clockPart?: string;
   sunAt?: number;
+  /** The Clock widget's stacked hour, "1" to "12", for this entry's hour (its minutes are a timer). */
+  clockHour?: string;
+  /** The Clock widget's Sun curve: sunrise, sunset and this entry's time as fractions of the local day (0 to 1). */
+  sunDay?: [number, number, number];
   /** The Countdown widget's day as of this entry; missing: no day picked and no festival ahead. */
   count?: WidgetCount;
   /** Missing on snapshots from before Widget Studio's paper picks: auto and paper. */

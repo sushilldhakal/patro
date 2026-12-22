@@ -45,7 +45,7 @@ function contentFor(kind: WidgetKind, p: TodayWidgetProps, style: WidgetStyle): 
     const lean = { ...p, days: [], agenda: [], upcoming: [], cells: [], angas: [] };
     if (kind === "weather") return { ...lean, weather: p.weather && { ...p.weather, hours: show.has("hours") ? p.weather.hours : [], days: show.has("days") ? p.weather.days : [] } };
     const sun = show.has("sun");
-    return { ...lean, sunrise: sun ? p.sunrise : "", sunset: sun ? p.sunset : "", sunAt: sun ? p.sunAt : undefined, weather: show.has("weather") ? p.weather : undefined, tithi: show.has("tithi") ? p.tithi : "", tithiFull: show.has("tithi") ? p.tithiFull : "" };
+    return { ...lean, sunrise: sun ? p.sunrise : "", sunset: sun ? p.sunset : "", sunAt: sun ? p.sunAt : undefined, sunDay: sun ? p.sunDay : undefined, weather: show.has("weather") ? p.weather : undefined, tithi: show.has("tithi") ? p.tithi : "", tithiFull: show.has("tithi") ? p.tithiFull : "" };
   }
   if (kind === "today") return { ...p, days: days(show.has("tomorrow") ? p.days : p.days.slice(0, 1)), upcoming: items(p.upcoming) };
   if (kind === "agenda") return { ...p, days: days(p.days), agenda: days(p.agenda).filter((d, i) => i === 0 || d.items.length > 0) };

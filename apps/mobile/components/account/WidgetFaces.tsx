@@ -872,7 +872,50 @@ function WeatherFace({ p, size, look }: { p: P; size: HomeSize; look: WidgetLook
   );
 }
 
-/** The Clock widget: the time now, the BS date and tithi, the Sun on its arc (ClockWidget.ios.tsx). */
+/** The Sun's height over the local day, as the Clock widget draws it (ClockWidget.ios.tsx): day filled, night striped. */
+function SunCurve({ day, w, h }: { day: [number, number, number]; w: number; h: number }) {
+  const DAY = useContext(PaperCtx);
+  const [rise, set, now] = day;
+  const noon = (rise + set) / 2;
+  const c0 = Math.cos(2 * Math.PI * (rise - noon));
+  const alt = (f: number) => Math.cos(2 * Math.PI * (f - noon)) - c0;
+  const hz = Math.round(h * 0.64);
+  const up = (hz - 3) / Math.max(1 - c0, 0.01);
+  const down = (h - hz - 2) / Math.max(1 + c0, 0.01);
+  const yOf = (f: number) => {
+    const a = alt(f);
+    return hz - (a > 0 ? a * up : a * down);
+  };
+  const N = 72;
+  const cw = w / N;
+  const fill = DAY.bg === DAY_DARK.bg ? "#4A4232" : "#EDE3C6"; // design-ok: the curve's daylight fill, as in the widget
+  const nowY = yOf(now);
+  return (
+    <View style={{ width: w, height: h }}>
+      {Array.from({ length: N }, (_, i) => {
+        const y = yOf((i + 0.5) / N);
+        const ya = yOf(i / N);
+        const yb = yOf((i + 1) / N);
+        const isDay = y < hz;
+        const top = Math.min(ya, yb, y);
+        const bot = Math.max(ya, yb, y);
+        return (
+          <View key={i}>
+            {isDay || i % 2 === 0 ? (
+              <View style={{ position: "absolute", left: i * cw, top: Math.min(y, hz), width: isDay ? cw + 0.6 : cw * 0.8, height: Math.max(Math.abs(hz - y), 0.5), backgroundColor: isDay ? fill : DAY.faint }} />
+            ) : null}
+            <View style={{ position: "absolute", left: i * cw, top, width: cw + 0.6, height: Math.max(bot - top, 1.3), backgroundColor: isDay ? DAY.text : DAY.muted }} />
+          </View>
+        );
+      })}
+      <View style={{ position: "absolute", left: 0, width: w, top: hz, height: 1, backgroundColor: DAY.faint }} />
+      <View style={{ position: "absolute", left: now * w - 0.75, width: 1.5, top: 0, height: h, backgroundColor: DAY.red }} />
+      <View style={{ position: "absolute", left: now * w - 5, top: nowY - 5, width: 10, height: 10, borderRadius: 5, borderWidth: 1.8, borderColor: DAY.text, backgroundColor: DAY.bg }} /> {/* design-ok: the now marker's ring */}
+    </View>
+  );
+}
+
+/** The Clock widget: the hour over the minutes, the BS date, tithi and weather, the place, the Sun's day (ClockWidget.ios.tsx). */
 function ClockFace({ p, size }: { p: P; size: HomeSize }) {
   const DAY = useContext(PaperCtx);
   const box = [BOX[size], { backgroundColor: DAY.bg }];
@@ -880,72 +923,77 @@ function ClockFace({ p, size }: { p: P; size: HomeSize }) {
   // The place's time, as the widget counts it from this hour's 12-hour mark.
   const since = p.clockFrom ? Math.floor((Date.now() - p.clockFrom) / 60_000) : null;
   const now = new Date();
-  const time = since != null ? `${Math.floor(since / 60) % 12 || 12}:${String(since % 60).padStart(2, "0")}` : `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, "0")}`;
-  const part = p.clockPart ?? "";
-  const dateLine = `${p.weekday} · ${p.month} ${p.day}`;
-  const tithi = tithiOf(p);
-  const clock = (fs: number) => (
-    <View className="flex-row items-baseline gap-1">
-      <T s={time} size={fs} weight="semibold" color={DAY.text} />
-      <T s={part} size={Math.round(fs * 0.32)} weight="semibold" color={DAY.muted} />
+  const hh = since != null ? Math.floor(since / 60) % 12 || 12 : now.getHours() % 12 || 12;
+  const mm = since != null ? since % 60 : now.getMinutes();
+  const stack = (fs: number) => (
+    <View>
+      <T s={String(hh).padStart(2, "0")} size={fs} weight="semibold" color={DAY.text} />
+      <View style={{ marginTop: -Math.round(fs * 0.2) }}>
+        <T s={String(mm).padStart(2, "0")} size={fs} weight="semibold" color={DAY.text} />
+      </View>
     </View>
   );
-  const sunRow = p.sunrise ? (
-    <View className="flex-row gap-2.5">
-      <View className="flex-row items-center gap-0.5">
-        <Ionicons name="sunny" size={11} color={DAY.sun} />
-        <T s={p.sunrise} size={11} weight="medium" color={DAY.muted} />
+  const w0 = p.weather;
+  const temp = (fs: number) =>
+    w0 ? (
+      <View className="flex-row items-center gap-1">
+        <T s={w0.temp} size={fs} weight="semibold" color={DAY.text} />
+        <Ionicons name={ionOfSky(w0.sym)} size={fs} color={DAY.muted} />
       </View>
-      <View className="flex-row items-center gap-0.5">
-        <Ionicons name="moon" size={11} color={DAY.sun} />
-        <T s={p.sunset} size={11} weight="medium" color={DAY.muted} />
+    ) : null;
+  const sunRow = (wd?: number) =>
+    p.sunrise ? (
+      <View className="flex-row justify-between gap-2.5" style={wd ? { width: wd } : undefined}>
+        <View className="flex-row items-center gap-0.5">
+          <Ionicons name="sunny" size={11} color={DAY.sun} />
+          <T s={p.sunrise} size={11} weight="medium" color={DAY.muted} />
+        </View>
+        <View className="flex-row items-center gap-0.5">
+          <Ionicons name="moon" size={11} color={DAY.sun} />
+          <T s={p.sunset} size={11} weight="medium" color={DAY.muted} />
+        </View>
       </View>
-    </View>
-  ) : null;
+    ) : null;
+  const date = `${p.month} ${p.day}`;
   if (size === "small") {
     return (
       <View style={box}>
-        <T s={dateLine} size={12} weight="semibold" color={DAY.red} />
-        {clock(36)}
+        <View className="flex-row items-start justify-between">
+          {stack(40)}
+          <View className="items-end">
+            <T s={p.weekday} size={12} weight="semibold" color={DAY.red} />
+            <T s={date} size={12} weight="medium" color={DAY.text} />
+            {temp(12)}
+          </View>
+        </View>
         <Gap />
-        {sunRow}
-        <T s={tithi} size={12} color={DAY.muted} />
+        {p.sunrise ? sunRow() : <T s={tithiOf(p)} size={12} color={DAY.muted} />}
       </View>
     );
   }
-  const r = 52;
-  const up = p.sunAt != null && p.sunAt >= 0 && p.sunAt <= 1;
-  const at = (theta: number) => ({ left: r + 8 - r * Math.cos(theta), top: r + 8 - r * Math.sin(theta) });
-  const sun = at(Math.PI * Math.min(Math.max(p.sunAt ?? 0, 0), 1));
-  const arc = (
-    <View style={{ width: r * 2 + 16, height: r + 16 }}>
-      <View style={{ position: "absolute", left: 2, right: 2, top: r + 8, height: 1, backgroundColor: DAY.line }} />
-      {Array.from({ length: 13 }, (_, k) => {
-        const d = at(Math.PI * (k / 12));
-        return <View key={k} style={{ position: "absolute", left: d.left - 1.5, top: d.top - 1.5, width: 3, height: 3, borderRadius: 2, backgroundColor: DAY.faint }} />; // design-ok: an arc dot
-      })}
-      {up ? (
-        <View style={{ position: "absolute", left: sun.left - 8, top: sun.top - 8 }}>
-          <Ionicons name="sunny" size={16} color={DAY.sun} />
-        </View>
-      ) : (
-        <View style={{ position: "absolute", left: r + 1, top: r - 6 }}>
-          <Ionicons name="moon" size={13} color={DAY.muted} />
-        </View>
-      )}
-    </View>
-  );
+  const place = w0?.place || tithiOf(p);
   const top = (
-    <View className="flex-row items-center justify-between">
-      <View className="min-w-0 flex-1 gap-0.5">
-        <T s={dateLine} size={13} weight="semibold" color={DAY.red} />
-        {clock(40)}
-        <T s={tithi} size={13} color={DAY.muted} lines={2} />
+    <View className="flex-row items-center justify-between" style={{ height: 126 }}>
+      <View className="h-full min-w-0 flex-1 justify-between">
+        <View className="flex-row items-start gap-2">
+          {stack(44)}
+          <View style={{ height: 88 }} className="justify-between">
+            <View>
+              <T s={p.weekday} size={13} weight="semibold" color={DAY.red} />
+              <T s={date} size={13} weight="medium" color={DAY.text} />
+              {p.tithi && w0?.place ? <T s={p.tithi} size={12} color={DAY.muted} /> : null}
+            </View>
+            {temp(14)}
+          </View>
+        </View>
+        <T s={place} size={15} weight="medium" color={DAY.text} />
       </View>
-      <View className="items-center gap-1">
-        {p.sunrise ? arc : null}
-        {sunRow}
-      </View>
+      {p.sunDay ? (
+        <View className="items-center gap-1.5">
+          <SunCurve day={p.sunDay} w={146} h={80} />
+          {sunRow(146)}
+        </View>
+      ) : null}
     </View>
   );
   const w = p.weather;

@@ -2,7 +2,7 @@
 // The widget runtime has no react/compiler-runtime: React Compiler output (`_c(...)` memo caches in the
 // helper components below) throws there and the widget draws blank. Keep this file out of the compiler.
 
-import { Circle, Divider, HStack, Image, Spacer, Text, VStack, ZStack } from "@expo/ui/swift-ui";
+import { Circle, Divider, HStack, Image, Rectangle, Spacer, Text, VStack, ZStack } from "@expo/ui/swift-ui";
 import {
   clipped,
   containerBackground,
@@ -23,11 +23,12 @@ import { EMPTY_WIDGET_PROPS, type TodayWidgetProps } from "./today-widget-props"
 type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
 /**
  * "घडी" — a clock with the day's Sun (iOS):
- *  small   the BS date, the time, sunrise and sunset, the tithi
- *  medium  the date, time and tithi on the left; the Sun on its arc between sunrise and sunset on the right
+ *  small   the hour over the minutes, the weekday and BS date, sunrise and sunset (or the tithi)
+ *  medium  the stacked time, the date, tithi and weather beside it, the place under it; on the right the Sun's
+ *          height through the whole day (day filled, night hatched) with a red line at now, sunrise and sunset under it
  *  large   the medium widget, then the weather now, the next six hours and the next five days
- * The time is a timer from this hour's 12-hour mark with its seconds cut (WidgetKit has no ticking clock); the app
- * sends an entry each hour with the new mark and the Sun's place. Nothing from outside this function is used.
+ * WidgetKit has no ticking clock: the hour comes with each hourly entry, the minutes are a timer from ten hours before
+ * the hour mark ("10:MM:SS") cut down to "MM". Nothing from outside this function is used.
  */
 const ClockWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) => {
   "widget";
@@ -39,22 +40,25 @@ const ClockWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
     faint: dark ? "#5E5A53" : "#C9C2B6", // design-ok
     red: dark ? "#FF6B5E" : "#C62828", // design-ok
     sun: dark ? "#F2B640" : "#E0A21B", // design-ok
+    day: dark ? "#4A4232" : "#EDE3C6", // design-ok: the curve's daylight fill
     teal: dark ? "#5FB8B3" : "#0E5C5E", // design-ok
   };
   const back = props.backdrop === "clear" ? "clear" : props.backdrop === "glass" ? ({ type: "material", material: "ultraThin" } as const) : c.bg;
   const root = [containerBackground(back, "widget"), widgetURL(props.url || "vedicpatro://")];
   const family = environment.widgetFamily ?? "systemSmall";
-  const up = props.sunAt != null && props.sunAt >= 0 && props.sunAt <= 1;
 
   const T = ({ s, size, weight, color, lines }: { s: string; size: number; weight?: "regular" | "medium" | "semibold" | "bold"; color?: string; lines?: number }) => (
     <Text modifiers={[font({ size, weight: weight ?? "regular" }), foregroundStyle(color ?? c.text), lineLimit(lines ?? 1), minimumScaleFactor(0.7)]}>{s}</Text>
   );
-  // "H:MM" counted from the 12-hour mark, laid out whole and cut before the seconds (see PanchangaActivity's clockFrom).
-  const clock = (size: number) =>
-    props.clockFrom ? (
-      <HStack alignment="firstTextBaseline" spacing={4}>
+  // The hour over the minutes. The minutes timer runs from ten hours before this hour's mark, so it reads "10:MM:SS";
+  // laid out whole, cut after "10:MM", then only its last two digits kept (digit 0.6 em, colon 0.3 em, as the old clock).
+  const hour = Number(props.clockHour ?? 0);
+  const stack = (size: number) =>
+    props.clockFrom && hour ? (
+      <VStack alignment="leading" spacing={-Math.round(size * 0.2)}>
+        <Text modifiers={[font({ size, weight: "semibold" }), monospacedDigit(), foregroundStyle(c.text), lineLimit(1)]}>{String(hour).padStart(2, "0")}</Text>
         <Text
-          timerInterval={{ lower: new Date(props.clockFrom), upper: new Date(props.clockFrom + 14 * 3_600_000) }}
+          timerInterval={{ lower: new Date(props.clockFrom + (hour - 10) * 3_600_000), upper: new Date(props.clockFrom + (hour + 4) * 3_600_000) }}
           countsDown={false}
           modifiers={[
             font({ size, weight: "semibold" }),
@@ -62,24 +66,41 @@ const ClockWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
             foregroundStyle(c.text),
             lineLimit(1),
             frame({ width: Math.round(size * 4.6), alignment: "leading" }),
-            frame({ width: Math.round(size * (props.clockWide ? 2.7 : 2.1)), alignment: "leading" }),
+            frame({ width: Math.round(size * 2.7), alignment: "leading" }),
+            clipped(),
+            frame({ width: Math.round(size * 1.2), alignment: "trailing" }),
             clipped(),
           ]}
         />
-        <T s={props.clockPart ?? ""} size={Math.round(size * 0.32)} weight="semibold" color={c.muted} />
-      </HStack>
+      </VStack>
     ) : (
-      <T s="--:--" size={size} weight="semibold" />
+      <T s="--" size={size} weight="semibold" />
     );
-  const dateLine = `${props.weekday} · ${props.month} ${props.day}`;
-  const tithi = props.tithiFull || props.tithi;
-  const sunRow = (size: number) =>
+  const w0 = props.weather;
+  const tempRow = (size: number) =>
+    w0 ? (
+      <HStack spacing={4}>
+        <T s={w0.temp} size={size} weight="semibold" />
+        <Image systemName={w0.sym as Sym} size={size} color={c.muted} />
+      </HStack>
+    ) : null;
+  const dateCol = (h: number) => (
+    <VStack alignment="leading" spacing={1} modifiers={[frame({ height: h, alignment: "topLeading" })]}>
+      <T s={props.weekday} size={13} weight="semibold" color={c.red} />
+      <T s={`${props.month} ${props.day}`} size={13} weight="medium" />
+      {props.tithi && props.weather?.place ? <T s={props.tithi} size={12} color={c.muted} /> : null}
+      <Spacer />
+      {tempRow(14)}
+    </VStack>
+  );
+  const sunRow = (size: number, width?: number) =>
     props.sunrise ? (
-      <HStack spacing={10}>
+      <HStack spacing={6} modifiers={width ? [frame({ width })] : []}>
         <HStack spacing={3}>
           <Image systemName="sunrise.fill" size={size} color={c.sun} />
           <T s={props.sunrise} size={size} weight="medium" color={c.muted} />
         </HStack>
+        <Spacer />
         <HStack spacing={3}>
           <Image systemName="sunset.fill" size={size} color={c.sun} />
           <T s={props.sunset} size={size} weight="medium" color={c.muted} />
@@ -87,51 +108,92 @@ const ClockWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
       </HStack>
     ) : null;
 
-  // The Sun's arc: dots on a half circle over the horizon, the Sun where it is now (the Moon at the bottom by night).
-  const arc = (r: number) => {
-    const dots = Array.from({ length: 13 }, (_, k) => Math.PI * (k / 12));
-    const at = (theta: number) => ({ x: -r * Math.cos(theta), y: r / 2 - r * Math.sin(theta) });
-    const sun = at(Math.PI * Math.min(Math.max(props.sunAt ?? 0, 0), 1));
+  // (With no place name the line under the clock is the full tithi, so the date column leaves the short one out.)
+  // The Sun's height over the whole local day: a cosine through sunrise and sunset, drawn as thin columns
+  // (daylight filled above the horizon, night striped below), a stepped outline on top, a red line at now.
+  const curve = (W: number, H: number) => {
+    const [rise, set, now] = props.sunDay ?? [0.25, 0.75, 0.5];
+    const noon = (rise + set) / 2;
+    const c0 = Math.cos(2 * Math.PI * (rise - noon));
+    const alt = (f: number) => Math.cos(2 * Math.PI * (f - noon)) - c0;
+    const hz = Math.round(H * 0.64);
+    const up = (hz - 3) / Math.max(1 - c0, 0.01);
+    const down = (H - hz - 2) / Math.max(1 + c0, 0.01);
+    const yOf = (f: number) => {
+      const a = alt(f);
+      return hz - (a > 0 ? a * up : a * down);
+    };
+    const N = 72;
+    const cw = W / N;
+    const at = (x: number, y: number) => offset({ x: x - W / 2, y: y - H / 2 });
+    const cols = Array.from({ length: N }, (_, i) => {
+      const f = (i + 0.5) / N;
+      const y = yOf(f);
+      const ya = yOf(i / N);
+      const yb = yOf((i + 1) / N);
+      return { i, y, day: y < hz, capTop: Math.min(ya, yb, y), capBot: Math.max(ya, yb, y) };
+    });
+    const nowY = yOf(now);
     return (
-      <ZStack modifiers={[frame({ width: r * 2 + 16, height: r + 16 })]}>
-        <Divider modifiers={[frame({ width: r * 2 + 12 }), offset({ y: r / 2 })]} />
-        {dots.map((theta, k) => {
-          const p = at(theta);
-          return <Circle key={k} modifiers={[foregroundStyle(c.faint), frame({ width: 3, height: 3 }), offset({ x: p.x, y: p.y })]} />;
-        })}
-        {up ? (
-          <Image systemName="sun.max.fill" size={15} color={c.sun} modifiers={[offset({ x: sun.x, y: sun.y })]} />
-        ) : (
-          <Image systemName="moon.fill" size={13} color={c.muted} modifiers={[offset({ y: r / 2 - 9 })]} />
+      <ZStack modifiers={[frame({ width: W, height: H })]}>
+        {cols.map((k) =>
+          k.day || k.i % 2 === 0 ? (
+            <Rectangle
+              key={`f${k.i}`}
+              modifiers={[foregroundStyle(k.day ? c.day : c.faint), frame({ width: k.day ? cw + 0.6 : cw * 0.8, height: Math.max(Math.abs(hz - k.y), 0.5) }), at((k.i + 0.5) * cw, (hz + k.y) / 2)]}
+            />
+          ) : null,
         )}
+        <Rectangle modifiers={[foregroundStyle(c.faint), frame({ width: W, height: 1 }), at(W / 2, hz)]} />
+        {cols.map((k) => (
+          <Rectangle
+            key={`o${k.i}`}
+            modifiers={[foregroundStyle(k.day ? c.text : c.muted), frame({ width: cw + 0.6, height: Math.max(k.capBot - k.capTop, 1.3) }), at((k.i + 0.5) * cw, (k.capTop + k.capBot) / 2)]}
+          />
+        ))}
+        <Rectangle modifiers={[foregroundStyle(c.red), frame({ width: 1.5, height: H }), at(now * W, H / 2)]} />
+        <Circle modifiers={[foregroundStyle(c.text), frame({ width: 10, height: 10 }), at(now * W, nowY)]} />
+        <Circle modifiers={[foregroundStyle(c.bg), frame({ width: 6.5, height: 6.5 }), at(now * W, nowY)]} />
       </ZStack>
     );
   };
 
   if (family === "systemSmall") {
     return (
-      <VStack alignment="leading" spacing={2} modifiers={root}>
-        <T s={dateLine} size={12} weight="semibold" color={c.red} />
-        {clock(36)}
+      <VStack alignment="leading" spacing={0} modifiers={root}>
+        <HStack alignment="top">
+          {stack(40)}
+          <Spacer />
+          <VStack alignment="trailing" spacing={1}>
+            <T s={props.weekday} size={12} weight="semibold" color={c.red} />
+            <T s={`${props.month} ${props.day}`} size={12} weight="medium" />
+            {tempRow(12)}
+          </VStack>
+        </HStack>
         <Spacer />
-        {sunRow(11)}
-        <T s={tithi} size={12} color={c.muted} />
+        {props.sunrise ? sunRow(11) : <T s={props.tithiFull || props.tithi} size={12} color={c.muted} />}
       </VStack>
     );
   }
 
+  const place = props.weather?.place || props.tithiFull;
   const top = (
-    <HStack alignment="center">
-      <VStack alignment="leading" spacing={2}>
-        <T s={dateLine} size={13} weight="semibold" color={c.red} />
-        {clock(40)}
-        <T s={tithi} size={13} color={c.muted} lines={2} />
+    <HStack alignment="center" spacing={10}>
+      <VStack alignment="leading" spacing={0}>
+        <HStack alignment="top" spacing={8}>
+          {stack(44)}
+          {dateCol(88)}
+        </HStack>
+        <Spacer />
+        <T s={place} size={15} weight="medium" />
       </VStack>
       <Spacer />
-      <VStack spacing={4}>
-        {props.sunrise ? arc(52) : null}
-        {sunRow(11)}
-      </VStack>
+      {props.sunDay ? (
+        <VStack spacing={6}>
+          {curve(146, 80)}
+          {sunRow(11, 146)}
+        </VStack>
+      ) : null}
     </HStack>
   );
 
@@ -139,16 +201,14 @@ const ClockWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
   if (family === "systemMedium" || !w) {
     return (
       <VStack alignment="leading" modifiers={root}>
-        <Spacer />
         {top}
-        <Spacer />
       </VStack>
     );
   }
 
   return (
     <VStack alignment="leading" spacing={12} modifiers={root}>
-      {top}
+      <VStack modifiers={[frame({ height: 126 })]}>{top}</VStack>
       <Divider />
       <HStack spacing={8}>
         <Image systemName={w.sym as Sym} size={22} color={c.teal} />

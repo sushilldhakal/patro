@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Platform, Pressable, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -7,6 +7,7 @@ import { boxOf, FACE_KINDS, FACE_SIZES, LockFace, WidgetFace, type FaceKind, typ
 import { PhoneThumb, Scaled, SizeMarks, ThumbRow } from "@/components/account/WidgetPreviews";
 import { Text } from "@/components/ui/Text";
 import { WidgetHowTo } from "@/components/account/WidgetHowTo";
+import { TabPill } from "@/components/navigation/PageTabs";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { refreshWidgets } from "@/lib/notifications/sync";
@@ -117,11 +118,21 @@ export function WidgetStudio() {
 }
 
 /** Preferences → Widgets → How to add: an app can't place a widget itself, so the phone acts out the system's steps.
- *  `where`: the Home Screen or the Lock Screen (iOS); Android has its Home Screen only. */
+ *  iOS has a tab each for the Home Screen and the Lock Screen (`where` opens one); Android has its Home Screen only. */
 export function WidgetHelp({ where }: { where: "home" | "lock" }) {
   const { t } = useLocale();
+  const [tab, setTab] = useState(where);
   const n = [1, 2, 3, 4] as const;
-  const at = Platform.OS === "android" ? "android" : where;
+  const at = Platform.OS === "android" ? "android" : tab;
   const key = at === "android" ? "help_android" : at === "lock" ? "help_lock" : "help_home";
-  return <WidgetHowTo key={at} where={at} steps={n.map((i) => t(`ui.settings.${key}_${i}`))} />;
+  return (
+    <View className="gap-4">
+      {Platform.OS === "ios" ? (
+        <TabPill
+          options={(["home", "lock"] as const).map((k) => ({ key: k, label: t(`ui.settings.help_${k}`), ionicon: k === "home" ? "apps-outline" : "lock-closed-outline", active: tab === k, onPress: () => setTab(k) }))}
+        />
+      ) : null}
+      <WidgetHowTo key={at} where={at} steps={n.map((i) => t(`ui.settings.${key}_${i}`))} />
+    </View>
+  );
 }

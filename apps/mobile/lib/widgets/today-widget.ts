@@ -544,6 +544,8 @@ export async function refreshTodayWidget(options: {
   const [hNow = 0, mNow = 0] = isoToZoned(new Date().toISOString(), timezone).time.split(":").map(Number);
   now.clockFrom = Date.now() - (Date.now() % 60_000) - ((hNow % 12 || 12) * 60 + mNow) * 60_000;
   now.clockPart = dayPart(hNow, lang);
+  now.clockHour = String(hNow % 12 || 12);
+  now.sunDay = sunToday ? [dayFrac(sunToday.rise, timezone), dayFrac(sunToday.set, timezone), (hNow * 60 + mNow) / 1440] : undefined;
   last = { now, tomorrow, ahead, midnight, today: data.today, lang };
   previewListeners.forEach((fn) => fn());
   // The Lock Screen card: a week ahead, which the server sends at its times while the app is closed.
@@ -610,6 +612,12 @@ let last: {
 } | null = null;
 let hourly: { forecast: Forecast | null; zone: string; sun: Map<string, { rise: number; set: number } | null> } | null = null;
 
+/** An instant's place in its local day in `zone`, 0 at midnight to 1. */
+const dayFrac = (ms: number, zone: string) => {
+  const [h = 0, m = 0] = isoToZoned(new Date(ms).toISOString(), zone).time.split(":").map(Number);
+  return (h * 60 + m) / 1440;
+};
+
 /** The part of the day beside the clock: AM/PM in English, the Nepali day parts (morning to night) otherwise. */
 const dayPart = (h: number, lang: "ne" | "en") =>
   lang === "en" ? (h < 12 ? "AM" : "PM") : tFor("ne", `widgets.part_${h >= 4 && h < 12 ? "morning" : h >= 12 && h < 16 ? "afternoon" : h >= 16 && h < 20 ? "evening" : "night"}`);
@@ -640,6 +648,8 @@ function hourlyEntries(kind: WidgetKind, looks: Partial<TodayWidgetProps>, style
       clockWide: h12 >= 10,
       clockPart: dayPart(h, lang),
       sunAt: s ? (t - s.rise) / (s.set - s.rise) : undefined,
+      clockHour: String(h12),
+      sunDay: s ? [dayFrac(s.rise, zone), dayFrac(s.set, zone), (h * 60 + m) / 1440] : undefined,
       weather: forecast ? (widgetWeather(forecast, t, zone, lang) ?? undefined) : undefined,
     };
     return { date: new Date(t), props: shapeFor(kind, props, style) };
