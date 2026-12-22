@@ -35,8 +35,8 @@ export type WidgetLabels = {
   noEntries: string;
 };
 
-/** One square of the month grid. `k` holds flags: t today, h holiday, s Saturday, o outside the month, f festival, e the user's event. */
-export type WidgetCell = { d: string; a: string; k: string };
+/** One square of the month grid. `k` holds flags: t today, h holiday, s Saturday, o outside the month, f festival, e the user's event, p Purnima, n Aunsi. */
+export type WidgetCell = { d: string; a: string; k: string; /** The Moon's elongation at the day's sunrise, degrees (Moon month widget). */ m?: number };
 
 /** What the Today widget shows on the Lock Screen (iOS), picked in Preferences → Appearance → Widgets. */
 export const LOCK_STYLES = ["date", "tithi", "moon", "sun", "festival", "verse"] as const;
@@ -66,6 +66,13 @@ export type WidgetWeather = {
   days: { d: string; hi: string; lo: string; sym: string }[];
 };
 
+/** The Moon month widget's today: the elongation now (degrees), the lit share ("९७%"), and the next full or new moon
+ *  ("पूर्णिमा") with when it falls ("भोलि", "पुष १०"). */
+export type WidgetMoon = { e: number; lit: string; next: string; when: string };
+/** The Two clocks widget: one city's name, offset from UTC ("UTC+5:45"), this entry's hour ("1" to "12") with the
+ *  timer start for its minutes, as the Clock widget, and whether it is day there (by the hour). */
+export type WidgetClock = { label: string; off: string; hour: string; from: number; day: boolean; part: string };
+
 /** The Countdown widget: "२" "दिन" to the reader's day (or the next festival), its name, weekday and date. */
 export type WidgetCount = { title: string; n: string; unit: string; weekday: string; date: string };
 
@@ -89,6 +96,10 @@ export type TodayWidgetProps = {
   clockHour?: string;
   /** The Clock widget's Sun curve: sunrise, sunset and this entry's time as fractions of the local day (0 to 1). */
   sunDay?: [number, number, number];
+  /** The Moon month widget's today. */
+  moon?: WidgetMoon;
+  /** The Two clocks widget's cities, the reader's place first (missing outside its hourly entries). */
+  clocks?: WidgetClock[];
   /** The Countdown widget's day as of this entry; missing: no day picked and no festival ahead. */
   count?: WidgetCount;
   /** Missing on snapshots from before Widget Studio's paper picks: auto and paper. */

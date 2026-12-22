@@ -33,7 +33,8 @@ const VerseWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
     );
   }
   if (family.startsWith("system")) {
-    const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
+    // Glass is drawn by iOS in the phone's own light or dark, so the ink follows the phone there, not the paper pick.
+  const dark = props.backdrop === "glass" ? environment.colorScheme === "dark" : props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
     const c = dark ? { bg: "#1B1A18", ink: "#F3EFE8", muted: "#A39E94", teal: "#5FB8B3" } : { bg: "#FBF8F2", ink: "#1F1D1A", muted: "#7A7368", teal: "#0E5C5E" }; // design-ok: the widget runtime has no theme tokens
     const paper = props.backdrop === "clear" ? "clear" : props.backdrop === "glass" ? ({ type: "material", material: "ultraThin" } as const) : c.bg;
     const small = family === "systemSmall";

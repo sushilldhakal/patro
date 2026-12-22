@@ -54,6 +54,9 @@ export type WidgetStyle = {
   weatherShow: WidgetShow<"weather">[];
   clockShow: WidgetShow<"clock">[];
   countdownShow: WidgetShow<"countdown">[];
+  moonShow: WidgetShow<"moon">[];
+  tilesShow: WidgetShow<"tiles">[];
+  clocksShow: WidgetShow<"clocks">[];
   /** The Countdown widget's title and day (ISO AD date); "" counts to the next festival or holiday. */
   countTitle: string;
   countDate: string;
@@ -86,6 +89,9 @@ let current: WidgetStyle = {
   weatherShow: [...WIDGET_SHOW.weather],
   clockShow: [...WIDGET_SHOW.clock],
   countdownShow: [...WIDGET_SHOW.countdown],
+  moonShow: [...WIDGET_SHOW.moon],
+  tilesShow: [...WIDGET_SHOW.tiles],
+  clocksShow: [...WIDGET_SHOW.clocks],
   countTitle: "",
   countDate: "",
   verseDoc: null,
@@ -147,6 +153,9 @@ export function loadWidgetStyle(): Promise<WidgetStyle> {
         weatherShow: someOf(WIDGET_SHOW.weather, v.weatherShow, [...WIDGET_SHOW.weather]),
         clockShow: someOf(WIDGET_SHOW.clock, v.clockShow, [...WIDGET_SHOW.clock]),
         countdownShow: someOf(WIDGET_SHOW.countdown, v.countdownShow, [...WIDGET_SHOW.countdown]),
+        moonShow: someOf(WIDGET_SHOW.moon, v.moonShow, [...WIDGET_SHOW.moon]),
+        tilesShow: someOf(WIDGET_SHOW.tiles, v.tilesShow, [...WIDGET_SHOW.tiles]),
+        clocksShow: someOf(WIDGET_SHOW.clocks, v.clocksShow, [...WIDGET_SHOW.clocks]),
         countTitle: typeof v.countTitle === "string" ? v.countTitle.slice(0, 40) : "",
         countDate: typeof v.countDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.countDate) ? v.countDate : "",
         verseDoc: typeof v.verseDoc === "string" && v.verseDoc ? v.verseDoc : null,

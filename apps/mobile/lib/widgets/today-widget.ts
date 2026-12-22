@@ -29,9 +29,13 @@ import { requireOptionalNativeModule } from "expo";
 import { occurrences } from "@/lib/events/alerts";
 import type { CalendarEvent } from "@/lib/events/api";
 import { isoToZoned, shiftDate, todayIn, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
-import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem, WidgetVerse } from "@/widgets/today-widget-props";
+import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem, WidgetClock, WidgetMoon, WidgetVerse } from "@/widgets/today-widget-props";
+import { elongationAt, moonLitAt, nextPrincipalPhase } from "@vedic-patro/features/weather";
 import { dailyVerses } from "@/lib/widgets/daily-verse";
-import { loadWidgetStyle, setWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
+import { readStoredLocation } from "@/lib/use-panchanga-location";
+import { cardPlaces, loadWidgetStyle, setWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
+import { validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
+import type { CardPlace } from "@/widgets/panchanga-card-props";
 import { shapeFor, type WidgetKind } from "@/lib/widgets/widget-content";
 import { loadActivity, pushCard, type CardAgendaItem, type CardDay } from "@/lib/widgets/panchanga-card";
 import { forecastFor, widgetWeather, type Forecast } from "@/lib/widgets/forecast";
@@ -46,7 +50,7 @@ const widgets: Record<string, Widget | null | undefined> = {};
  * throw in builds made before the widget was added (app updates reach those too). A build that does
  * not list a widget kind simply never draws it; registering its layout there is harmless.
  */
-type WidgetName = "TodayWidget" | "MonthWidget" | "AgendaWidget" | "PanchangaWidget" | "WeatherWidget" | "ClockWidget" | "VerseWidget" | "CountdownWidget";
+type WidgetName = "TodayWidget" | "MonthWidget" | "AgendaWidget" | "PanchangaWidget" | "WeatherWidget" | "ClockWidget" | "VerseWidget" | "CountdownWidget" | "MoonWidget" | "TilesWidget" | "ClocksWidget";
 /** Each widget and the picks (Widget Studio) its content follows; the verse widget reads the Today picks' props. */
 const KIND_OF: Record<WidgetName, WidgetKind> = {
   TodayWidget: "today",
@@ -57,9 +61,12 @@ const KIND_OF: Record<WidgetName, WidgetKind> = {
   ClockWidget: "clock",
   VerseWidget: "today",
   CountdownWidget: "countdown",
+  MoonWidget: "moon",
+  TilesWidget: "tiles",
+  ClocksWidget: "clocks",
 };
 /** Widgets that get an entry every hour (the clock's mark, the Sun's place, that hour's weather). */
-const HOURLY = new Set<WidgetName>(["WeatherWidget", "ClockWidget"]);
+const HOURLY = new Set<WidgetName>(["WeatherWidget", "ClockWidget", "TilesWidget", "ClocksWidget"]);
 const NAMES = Object.keys(KIND_OF) as WidgetName[];
 function load(name: WidgetName): Widget | null {
   if (widgets[name] !== undefined) return widgets[name]!;
@@ -82,7 +89,13 @@ function load(name: WidgetName): Widget | null {
                   ? require("../../widgets/ClockWidget")
                   : name === "VerseWidget"
                     ? require("../../widgets/VerseWidget")
-                    : require("../../widgets/CountdownWidget");
+                    : name === "MoonWidget"
+                      ? require("../../widgets/MoonWidget")
+                      : name === "TilesWidget"
+                        ? require("../../widgets/TilesWidget")
+                        : name === "ClocksWidget"
+                          ? require("../../widgets/ClocksWidget")
+                          : require("../../widgets/CountdownWidget");
     /* eslint-enable @typescript-eslint/no-require-imports */
     widgets[name] = (mod as { default: Widget }).default;
   } catch {
@@ -178,6 +191,20 @@ function moonPhase(n: number | null): { symbol: string; emoji: string } {
   if (n <= 21) return { symbol: "moonphase.waning.gibbous", emoji: "🌖" };
   if (n <= 24) return { symbol: "moonphase.last.quarter", emoji: "🌗" };
   return { symbol: "moonphase.waning.crescent", emoji: "🌘" };
+}
+
+/** The Moon at `ms`, and the next full or new moon after it, named by its local day ("भोलि", "पुष १०"). */
+function moonFor(ms: number, today: string, lang: "ne" | "en", zone: string, bsShort: (iso: string) => string): WidgetMoon {
+  let next = nextPrincipalPhase(ms);
+  if (next.key !== "full" && next.key !== "new") next = nextPrincipalPhase(next.ms + 60_000);
+  const day = isoToZoned(new Date(next.ms).toISOString(), zone).date;
+  const when = day === today ? tFor(lang, "widgets.today") : day === shiftDate(today, 1) ? tFor(lang, "widgets.tomorrow") : bsShort(day);
+  return {
+    e: Math.round(elongationAt(ms)),
+    lit: `${formatDigits(String(Math.round(moonLitAt(ms) * 100)), lang)}%`,
+    next: tFor(lang, next.key === "full" ? "ui.learn.full_moon" : "ui.learn.new_moon"),
+    when,
+  };
 }
 
 async function gather(timezone: string, location: LocationParams | undefined): Promise<Built> {
@@ -333,7 +360,13 @@ function propsFor(today: string, data: Built, lang: "ne" | "en", timezone: strin
       if (outside) k += "o";
       if (!outside && festivalNames(dayAt(data.months, iso)).length > 0) k += "f";
       if (!outside && eventDates.has(iso)) k += "e";
-      cells.push({ d: digits(b.day), a: String(Number(iso.slice(8, 10))), k });
+      // Purnima and Aunsi as the calendar names the day's tithi (the Moon month widget marks them).
+      const tn = (dayAt(data.months, iso)?.tithi ?? "").toLowerCase();
+      if (!outside && tn.startsWith("purn")) k += "p";
+      if (!outside && (tn.startsWith("aaus") || tn.startsWith("amav") || tn.startsWith("ausi"))) k += "n";
+      // The Moon as the day's tithi is read: at sunrise (06:00 where the row has none).
+      const rise = data.panchanga[iso]?.rise ?? "06:00";
+      cells.push({ d: digits(b.day), a: String(Number(iso.slice(8, 10))), k, m: Math.floor(elongationAt(Date.parse(zonedToIso(iso, rise, timezone)))) });
     }
   }
   const firstAd = first ?? today;
@@ -460,6 +493,7 @@ function propsFor(today: string, data: Built, lang: "ne" | "en", timezone: strin
     tithi,
     tithiFull,
     tithiUntil: untilOf(pr?.tithi),
+    moon: moonFor(now, today, lang, timezone, bsShort),
     moonSymbol: phase.symbol,
     moonEmoji: phase.emoji,
     angas,
@@ -516,7 +550,7 @@ export async function refreshTodayWidget(options: {
   if (!NAMES.some((n) => load(n)) && !loadActivity() && !options.preview) return;
   const { lang, timezone, events, location } = options;
   // The weather and clock widgets' forecast, fetched beside the rest.
-  const forecastP = options.preview || load("WeatherWidget") || load("ClockWidget") ? forecastFor(location) : Promise.resolve(null);
+  const forecastP = options.preview || load("WeatherWidget") || load("ClockWidget") || load("TilesWidget") || load("ClocksWidget") ? forecastFor(location) : Promise.resolve(null);
   const data = await gatherShared(timezone, location);
   setFestivalsAhead(festivalsAhead(data, lang));
   const tomorrowIso = shiftDate(data.today, 1);
@@ -547,6 +581,8 @@ export async function refreshTodayWidget(options: {
   now.clockHour = String(hNow % 12 || 12);
   now.sunDay = sunToday ? [dayFrac(sunToday.rise, timezone), dayFrac(sunToday.set, timezone), (hNow * 60 + mNow) / 1440] : undefined;
   last = { now, tomorrow, ahead, midnight, today: data.today, lang };
+  placeLabel = (await readStoredLocation().catch(() => null))?.label?.split(",")[0]?.trim() || forecast?.place || "";
+  now.clocks = clocksAt(Date.now(), clockCities(await loadWidgetStyle(), placeLabel, timezone, lang), lang);
   previewListeners.forEach((fn) => fn());
   // The Lock Screen card: a week ahead, which the server sends at its times while the app is closed.
   // It goes up at once with the widgets' days; the days past them (only while the card is on) follow.
@@ -610,6 +646,8 @@ let last: {
   today: string;
   lang: "ne" | "en";
 } | null = null;
+/** The reader's place name, for the Two clocks widget's first city. */
+let placeLabel = "";
 let hourly: { forecast: Forecast | null; zone: string; sun: Map<string, { rise: number; set: number } | null> } | null = null;
 
 /** An instant's place in its local day in `zone`, 0 at midnight to 1. */
@@ -617,6 +655,35 @@ const dayFrac = (ms: number, zone: string) => {
   const [h = 0, m = 0] = isoToZoned(new Date(ms).toISOString(), zone).time.split(":").map(Number);
   return (h * 60 + m) / 1440;
 };
+
+/**
+ * The Two clocks widget's cities: the reader's place, then the Lock Screen card's second city if picked, else the
+ * phone's own time zone when it differs from the place's, else Kathmandu (London when the place is in Nepal).
+ */
+function clockCities(style: WidgetStyle, placeLabel: string, zone: string, lang: "ne" | "en"): CardPlace[] {
+  const phone = validTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const [a, b] = cardPlaces(style, { label: placeLabel, tz: zone }, lang);
+  const first = { ...a, label: a.label || placeLabel };
+  const own = !style.city2 && phone !== validTimeZone(a.tz) ? { label: phone.split("/").at(-1)!.replace(/_/g, " "), tz: phone } : null;
+  // Two clocks in one zone tell nothing: then the second is Kathmandu, or London from Nepal.
+  const second = own ?? (validTimeZone(b.tz) !== validTimeZone(a.tz) ? b : cardPlaces({ ...style, city2: null }, first, lang)[1]);
+  return [first, second];
+}
+
+/** Each city's clock at `t`: its hour and the 12-hour mark its minutes timer counts from, its UTC offset and day part. */
+function clocksAt(t: number, cities: CardPlace[], lang: "ne" | "en"): WidgetClock[] {
+  const minute = t - (t % 60_000);
+  return cities.map((city) => {
+    const local = isoToZoned(new Date(minute).toISOString(), city.tz);
+    const [h = 0, m = 0] = local.time.split(":").map(Number);
+    const h12 = h % 12 || 12;
+    const off = Math.round((Date.parse(`${local.date}T${local.time.slice(0, 5)}:00Z`) - minute) / 60_000);
+    const sign = off < 0 ? "-" : "+";
+    const a = Math.abs(off);
+    const label = `UTC${sign}${Math.floor(a / 60)}${a % 60 ? `:${String(a % 60).padStart(2, "0")}` : ""}`;
+    return { label: city.label, off: formatDigits(label, lang), hour: String(h12), from: minute - (h12 * 60 + m) * 60_000, day: h >= 6 && h < 18, part: dayPart(h, lang) };
+  });
+}
 
 /** The part of the day beside the clock: AM/PM in English, the Nepali day parts (morning to night) otherwise. */
 const dayPart = (h: number, lang: "ne" | "en") =>
@@ -631,9 +698,20 @@ function hourlyEntries(kind: WidgetKind, looks: Partial<TodayWidgetProps>, style
   const { zone, forecast, sun } = hourly;
   const { lang, midnight } = last;
   const t0 = Date.now();
-  const minute = Number(isoToZoned(new Date(t0).toISOString(), zone).time.slice(3, 5));
-  const next = t0 - (t0 % 60_000) - minute * 60_000 + 3_600_000;
-  const marks = [t0, ...Array.from({ length: 30 }, (_, k) => next + k * 3_600_000)];
+  // The hour marks of each zone shown: the place's, and for the Two clocks widget its second city's (Nepal's
+  // hour turns at :15 in most other zones), so every hour digit changes on time.
+  const cities = kind === "clocks" ? clockCities(style, placeLabel, zone, lang) : [];
+  const zones = [...new Set([zone, ...cities.map((c) => c.tz)])];
+  const marks = [
+    ...new Set([
+      t0,
+      ...zones.flatMap((z) => {
+        const minute = Number(isoToZoned(new Date(t0).toISOString(), z).time.slice(3, 5));
+        const next = t0 - (t0 % 60_000) - minute * 60_000 + 3_600_000;
+        return Array.from({ length: 30 }, (_, k) => next + k * 3_600_000);
+      }),
+    ]),
+  ].sort((a, b) => a - b);
   return marks.map((t) => {
     const local = isoToZoned(new Date(t).toISOString(), zone);
     const [h = 0, m = 0] = local.time.split(":").map(Number);
@@ -651,6 +729,7 @@ function hourlyEntries(kind: WidgetKind, looks: Partial<TodayWidgetProps>, style
       clockHour: String(h12),
       sunDay: s ? [dayFrac(s.rise, zone), dayFrac(s.set, zone), (h * 60 + m) / 1440] : undefined,
       weather: forecast ? (widgetWeather(forecast, t, zone, lang) ?? undefined) : undefined,
+      clocks: cities.length ? clocksAt(t, cities, lang) : undefined,
     };
     return { date: new Date(t), props: shapeFor(kind, props, style) };
   });

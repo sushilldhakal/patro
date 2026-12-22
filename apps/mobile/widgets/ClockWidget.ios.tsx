@@ -13,6 +13,7 @@ import {
   minimumScaleFactor,
   monospacedDigit,
   offset,
+  rotationEffect,
   widgetURL,
 } from "@expo/ui/swift-ui/modifiers";
 import type { ComponentProps } from "react";
@@ -32,7 +33,8 @@ type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
  */
 const ClockWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) => {
   "widget";
-  const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
+  // Glass is drawn by iOS in the phone's own light or dark, so the ink follows the phone there, not the paper pick.
+  const dark = props.backdrop === "glass" ? environment.colorScheme === "dark" : props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
   const c = {
     bg: dark ? "#1B1A18" : "#FBF8F2", // design-ok: the widget runtime has no theme tokens
     text: dark ? "#F3EFE8" : "#1F1D1A", // design-ok
@@ -109,51 +111,56 @@ const ClockWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
     ) : null;
 
   // (With no place name the line under the clock is the full tithi, so the date column leaves the short one out.)
-  // The Sun's height over the whole local day: a cosine through sunrise and sunset, drawn as thin columns
-  // (daylight filled above the horizon, night striped below), a stepped outline on top, a red line at now.
+  // The Sun's height over the whole local day: a cosine through sunrise and sunset. Daylight is filled above the
+  // horizon with thin columns, night striped below; the outline is short rotated segments (smooth, solid by day,
+  // dashed by night), a red line at now and the Sun on the curve.
   const curve = (W: number, H: number) => {
     const [rise, set, now] = props.sunDay ?? [0.25, 0.75, 0.5];
     const noon = (rise + set) / 2;
     const c0 = Math.cos(2 * Math.PI * (rise - noon));
     const alt = (f: number) => Math.cos(2 * Math.PI * (f - noon)) - c0;
     const hz = Math.round(H * 0.64);
-    const up = (hz - 3) / Math.max(1 - c0, 0.01);
-    const down = (H - hz - 2) / Math.max(1 + c0, 0.01);
+    const up = (hz - 4) / Math.max(1 - c0, 0.01);
+    const down = (H - hz - 3) / Math.max(1 + c0, 0.01);
     const yOf = (f: number) => {
       const a = alt(f);
       return hz - (a > 0 ? a * up : a * down);
     };
+    const at = (x: number, y: number) => offset({ x: x - W / 2, y: y - H / 2 });
     const N = 72;
     const cw = W / N;
-    const at = (x: number, y: number) => offset({ x: x - W / 2, y: y - H / 2 });
-    const cols = Array.from({ length: N }, (_, i) => {
-      const f = (i + 0.5) / N;
-      const y = yOf(f);
-      const ya = yOf(i / N);
-      const yb = yOf((i + 1) / N);
-      return { i, y, day: y < hz, capTop: Math.min(ya, yb, y), capBot: Math.max(ya, yb, y) };
+    const cols = Array.from({ length: N }, (_, i) => ({ i, y: yOf((i + 0.5) / N) }));
+    const S = 56;
+    const segs = Array.from({ length: S }, (_, i) => {
+      const x1 = (i / S) * W;
+      const x2 = ((i + 1) / S) * W;
+      const y1 = yOf(i / S);
+      const y2 = yOf((i + 1) / S);
+      return { i, x: (x1 + x2) / 2, y: (y1 + y2) / 2, len: Math.hypot(x2 - x1, y2 - y1), deg: (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI, day: (y1 + y2) / 2 < hz };
     });
     const nowY = yOf(now);
+    const sunUp = nowY < hz;
     return (
       <ZStack modifiers={[frame({ width: W, height: H })]}>
         {cols.map((k) =>
-          k.day || k.i % 2 === 0 ? (
-            <Rectangle
-              key={`f${k.i}`}
-              modifiers={[foregroundStyle(k.day ? c.day : c.faint), frame({ width: k.day ? cw + 0.6 : cw * 0.8, height: Math.max(Math.abs(hz - k.y), 0.5) }), at((k.i + 0.5) * cw, (hz + k.y) / 2)]}
-            />
+          k.y < hz ? (
+            <Rectangle key={`f${k.i}`} modifiers={[foregroundStyle(c.day), frame({ width: cw + 0.6, height: hz - k.y }), at((k.i + 0.5) * cw, (hz + k.y) / 2)]} />
+          ) : k.i % 3 === 0 ? (
+            <Rectangle key={`f${k.i}`} modifiers={[foregroundStyle(c.faint), frame({ width: 1, height: Math.max(k.y - hz, 0.5) }), at((k.i + 0.5) * cw, (hz + k.y) / 2)]} />
           ) : null,
         )}
         <Rectangle modifiers={[foregroundStyle(c.faint), frame({ width: W, height: 1 }), at(W / 2, hz)]} />
-        {cols.map((k) => (
-          <Rectangle
-            key={`o${k.i}`}
-            modifiers={[foregroundStyle(k.day ? c.text : c.muted), frame({ width: cw + 0.6, height: Math.max(k.capBot - k.capTop, 1.3) }), at((k.i + 0.5) * cw, (k.capTop + k.capBot) / 2)]}
-          />
-        ))}
+        {segs.map((g) =>
+          g.day || g.i % 2 === 0 ? (
+            <Rectangle
+              key={`o${g.i}`}
+              modifiers={[foregroundStyle(g.day ? c.text : c.muted), frame({ width: g.len + (g.day ? 0.6 : 0), height: g.day ? 1.6 : 1.2 }), rotationEffect(g.deg), at(g.x, g.y)]}
+            />
+          ) : null,
+        )}
         <Rectangle modifiers={[foregroundStyle(c.red), frame({ width: 1.5, height: H }), at(now * W, H / 2)]} />
-        <Circle modifiers={[foregroundStyle(c.text), frame({ width: 10, height: 10 }), at(now * W, nowY)]} />
-        <Circle modifiers={[foregroundStyle(c.bg), frame({ width: 6.5, height: 6.5 }), at(now * W, nowY)]} />
+        <Circle modifiers={[foregroundStyle(c.bg), frame({ width: 13, height: 13 }), at(now * W, nowY)]} />
+        <Circle modifiers={[foregroundStyle(sunUp ? c.sun : c.muted), frame({ width: 9, height: 9 }), at(now * W, nowY)]} />
       </ZStack>
     );
   };

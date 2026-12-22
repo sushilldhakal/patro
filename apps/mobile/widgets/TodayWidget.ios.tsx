@@ -34,7 +34,8 @@ type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
  */
 const TodayWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) => {
   "widget";
-  const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
+  // Glass is drawn by iOS in the phone's own light or dark, so the ink follows the phone there, not the paper pick.
+  const dark = props.backdrop === "glass" ? environment.colorScheme === "dark" : props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
   // The picked backdrop: the paper, the wallpaper itself, or frosted glass over it.
   const paperOf = (bg: string) => (props.backdrop === "clear" ? "clear" : props.backdrop === "glass" ? ({ type: "material", material: "ultraThin" } as const) : bg);
   const c = {

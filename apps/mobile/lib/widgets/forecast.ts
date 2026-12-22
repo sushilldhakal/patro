@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fetchWeatherForecast, type LocationParams } from "@vedic-patro/api-client";
 import { formatDigits, WEEKDAYS_SHORT, WEEKDAYS_SHORT_NE } from "@vedic-patro/domain/calendar/bs-calendar";
 import { isoToZoned } from "@vedic-patro/domain/calendar/event-time";
@@ -22,8 +23,28 @@ type Hour = { at: number; c: number; kind: WeatherKind; date: string };
 export type Forecast = { hours: Hour[]; days: Map<string, { max: number | null; min: number | null; kind: WeatherKind; rise: number; set: number }>; place: string; fahrenheit: boolean };
 
 /** The hourly forecast for the reader's place, as instants. */
-export async function forecastFor(location: LocationParams | undefined): Promise<Forecast | null> {
+/** The last forecast fetched, with its place: a failed fetch (offline, a slow network) falls back to it, so the
+ *  widgets keep their weather instead of losing it until the next refresh. */
+const CACHE_KEY = "widgets:forecast";
+type Fetched = Awaited<ReturnType<typeof fetchWeatherForecast>>;
+async function fetchOrCached(location: LocationParams | undefined): Promise<Fetched | null> {
+  const where = JSON.stringify(location ?? null);
   const res = await fetchWeatherForecast(location).catch(() => null);
+  if (res?.forecast?.hourly) {
+    void AsyncStorage.setItem(CACHE_KEY, JSON.stringify({ where, res })).catch(() => {});
+    return res;
+  }
+  const raw = await AsyncStorage.getItem(CACHE_KEY).catch(() => null);
+  try {
+    const kept = raw ? (JSON.parse(raw) as { where: string; res: Fetched }) : null;
+    return kept?.where === where ? kept.res : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function forecastFor(location: LocationParams | undefined): Promise<Forecast | null> {
+  const res = await fetchOrCached(location);
   const f = res?.forecast;
   if (!f?.hourly) return null;
   const raw = await Promise.resolve(placesStorage.read(WEATHER_UNITS_KEY)).catch(() => null);

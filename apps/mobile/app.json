@@ -606,6 +606,46 @@
                 "resizeMode": "both",
                 "initialLayout": "./widgets/CountdownWidget.android.tsx"
               }
+            },
+            {
+              "name": "MoonWidget",
+              "displayName": "Vedic Patro · Moon month",
+              "description": "The BS month by its Moon: each day's Moon shaded by its tithi, today's tithi and the next full or new moon.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ],
+                "initialLayout": "./widgets/MoonWidget.ios.tsx"
+              },
+              "android": null
+            },
+            {
+              "name": "TilesWidget",
+              "displayName": "Vedic Patro · Tiles",
+              "description": "The day in tiles: the BS date, the Moon and tithi, the weather, the Sun's day, and the time under the sky.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./widgets/TilesWidget.ios.tsx"
+              },
+              "android": null
+            },
+            {
+              "name": "ClocksWidget",
+              "displayName": "Vedic Patro · Two clocks",
+              "description": "Your place's time and a second city's (or your phone's own), as cards, with day or night and the weather.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./widgets/ClocksWidget.ios.tsx"
+              },
+              "android": null
             }
           ]
         }

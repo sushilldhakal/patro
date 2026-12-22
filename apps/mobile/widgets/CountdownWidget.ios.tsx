@@ -15,7 +15,8 @@ import { EMPTY_WIDGET_PROPS, type TodayWidgetProps } from "./today-widget-props"
  */
 const CountdownWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) => {
   "widget";
-  const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
+  // Glass is drawn by iOS in the phone's own light or dark, so the ink follows the phone there, not the paper pick.
+  const dark = props.backdrop === "glass" ? environment.colorScheme === "dark" : props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
   const c = {
     bg: dark ? "#1B1A18" : "#FBF8F2", // design-ok: the widget runtime has no theme tokens
     text: dark ? "#F3EFE8" : "#1F1D1A", // design-ok

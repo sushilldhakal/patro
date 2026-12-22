@@ -23,8 +23,10 @@ const WeatherWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) 
   const up = props.sunAt != null && props.sunAt >= 0 && props.sunAt < 1;
   const night = props.paper === "dark" || (props.paper !== "light" && !up);
   const sky = night ? ["#0F1B3D", "#2A3A6B"] : ["#2F7FD0", "#7DB9EC"]; // design-ok: the widget runtime has no theme tokens
-  const ink = "#FFFFFF"; // design-ok
-  const soft = night ? "#B8C2E0" : "#E1EEFB"; // design-ok
+  // On glass iOS draws the frost in the phone's light or dark: white ink only on the dark one.
+  const lightGlass = props.backdrop === "glass" && environment.colorScheme !== "dark";
+  const ink = lightGlass ? "#1F1D1A" : "#FFFFFF"; // design-ok
+  const soft = lightGlass ? "#5E5A53" : night ? "#B8C2E0" : "#E1EEFB"; // design-ok
   const back = props.backdrop === "clear" ? "clear" : props.backdrop === "glass" ? ({ type: "material", material: "ultraThin" } as const) : ({ type: "linearGradient", colors: sky, startPoint: { x: 0.5, y: 0 }, endPoint: { x: 0.5, y: 1 } } as const);
   const root = [containerBackground(back, "widget"), widgetURL(props.url || "vedicpatro://weather")];
   const family = environment.widgetFamily ?? "systemSmall";

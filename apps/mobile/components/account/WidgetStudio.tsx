@@ -31,11 +31,14 @@ export const FACE_TITLE: Record<FaceKind, string> = {
   month: "ui.settings.studio_month",
   agenda: "ui.settings.studio_agenda",
   countdown: "ui.settings.studio_countdown",
+  moon: "ui.settings.studio_moon",
+  tiles: "ui.settings.studio_tiles",
+  clocks: "ui.settings.studio_clocks",
 };
 /** The Today widget's content picks also shape its Lock Screen widgets (one widget, all its sizes) and the verse's. */
 export const contentOf = (kind: FaceKind) => (kind === "lock" || kind === "verse" ? "today" : kind);
 /** Lock Screen widgets, and the clock (Android widgets cannot tick), are iOS only. */
-const IOS_ONLY = new Set<FaceKind>(["lock", "verse", "clock"]);
+const IOS_ONLY = new Set<FaceKind>(["lock", "verse", "clock", "moon", "tiles", "clocks"]);
 const lockLike = (kind: FaceKind) => kind === "lock" || kind === "verse";
 
 /** A shelf of the studio: a widget's name, then its sizes side by side. */

@@ -11,10 +11,13 @@ export const WIDGET_SHOW = {
   weather: ["hours", "days"],
   clock: ["sun", "weather", "tithi"],
   countdown: ["weekday", "date"],
+  moon: ["tithi", "upcoming"],
+  tiles: ["weather", "sun"],
+  clocks: ["weather"],
 } as const;
 export type WidgetKind = keyof typeof WIDGET_SHOW;
 export type WidgetShow<K extends WidgetKind> = (typeof WIDGET_SHOW)[K][number];
-export const SHOW_KEY = { today: "todayShow", month: "monthShow", agenda: "agendaShow", panchanga: "panchangaShow", weather: "weatherShow", clock: "clockShow", countdown: "countdownShow" } as const;
+export const SHOW_KEY = { today: "todayShow", month: "monthShow", agenda: "agendaShow", panchanga: "panchangaShow", weather: "weatherShow", clock: "clockShow", countdown: "countdownShow", moon: "moonShow", tiles: "tilesShow", clocks: "clocksShow" } as const;
 
 const ITEM_KINDS: Record<string, WidgetItem["kind"][]> = {
   festivals: ["holiday", "festival"],
@@ -39,6 +42,17 @@ function contentFor(kind: WidgetKind, p: TodayWidgetProps, style: WidgetStyle): 
   if (kind === "countdown") {
     const c = p.count;
     return { ...p, days: [], agenda: [], upcoming: [], cells: [], angas: [], count: c && { ...c, weekday: show.has("weekday") ? c.weekday : "", date: show.has("date") ? c.date : "" } };
+  }
+  if (kind === "moon") {
+    const lean = { ...p, days: [], agenda: [], upcoming: [], angas: [] };
+    return { ...lean, tithi: show.has("tithi") ? p.tithi : "", tithiFull: show.has("tithi") ? p.tithiFull : "", moon: p.moon && (show.has("upcoming") ? p.moon : { ...p.moon, next: "", when: "" }) };
+  }
+  if (kind === "tiles" || kind === "clocks") {
+    // Hourly, like the clock: only today's first row (the tiles' festival) of the lists is read.
+    const lean = { ...p, days: p.days.slice(0, 1), agenda: [], upcoming: [], cells: p.cells.filter((x) => x.k.includes("t")), angas: [] };
+    if (kind === "clocks") return { ...lean, days: [], weather: show.has("weather") ? p.weather : undefined };
+    const sun = show.has("sun");
+    return { ...lean, sunrise: sun ? p.sunrise : "", sunset: sun ? p.sunset : "", sunDay: sun ? p.sunDay : undefined, weather: show.has("weather") ? p.weather : undefined };
   }
   if (kind === "weather" || kind === "clock") {
     // Lean: these widgets get an entry an hour, and read none of the lists.
