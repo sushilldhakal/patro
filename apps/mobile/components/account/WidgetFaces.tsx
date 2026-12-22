@@ -985,6 +985,54 @@ function ClockFace({ p, size }: { p: P; size: HomeSize }) {
   );
 }
 
+/** The Countdown widget: the days left and the title, the day's weekday and date (CountdownWidget.ios.tsx). */
+function CountdownFace({ p, size }: { p: P; size: HomeSize }) {
+  const DAY = useContext(PaperCtx);
+  const box = [BOX[size], { backgroundColor: DAY.bg }];
+  const k = p?.count;
+  if (!k) {
+    return (
+      <View style={box}>
+        <T s="—" size={40} weight="bold" color={DAY.text} />
+        <Gap />
+        <T s={p?.empty ?? ""} size={13} color={DAY.muted} lines={2} />
+      </View>
+    );
+  }
+  const small = size === "small";
+  const big = (
+    <View className="flex-row items-baseline gap-1">
+      <T s={k.n} size={small ? 46 : 52} weight="bold" color={DAY.text} />
+      <T s={k.unit} size={small ? 17 : 19} weight="semibold" color={DAY.text} />
+    </View>
+  );
+  const date = (fs: number) => (
+    <View>
+      {k.weekday ? <T s={k.weekday} size={12} color={DAY.muted} /> : null}
+      {k.date ? <T s={k.date} size={fs} weight="bold" color={DAY.red} /> : null}
+    </View>
+  );
+  if (small) {
+    return (
+      <View style={box}>
+        {big}
+        <T s={k.title} size={15} weight="semibold" color={DAY.text} lines={2} />
+        <Gap />
+        {date(14)}
+      </View>
+    );
+  }
+  return (
+    <View className="flex-row items-start gap-3" style={box}>
+      <View className="min-w-0 flex-1 gap-1">
+        {big}
+        <T s={k.title} size={17} weight="semibold" color={DAY.text} lines={2} />
+      </View>
+      {date(22)}
+    </View>
+  );
+}
+
 /** Every widget and the sizes it comes in: the Home Screen's three, the Lock Screen's round, wide and inline. */
 export const FACE_SIZES = {
   today: ["small", "medium", "large"],
@@ -995,6 +1043,7 @@ export const FACE_SIZES = {
   agenda: ["small", "medium", "large"],
   clock: ["small", "medium", "large"],
   weather: ["small", "medium", "large"],
+  countdown: ["small", "medium"],
 } as const satisfies Record<string, readonly (HomeSize | LockFamily)[]>;
 export type FaceKind = keyof typeof FACE_SIZES;
 export type FaceSize = HomeSize | LockFamily;
@@ -1012,7 +1061,7 @@ export function WidgetFace({ kind, size, p, home, lock, look = PLAIN_LOOK }: { k
   const bg = look.backdrop === "clear" ? "transparent" : look.backdrop === "glass" ? `${base.bg}99` : base.bg; // design-ok: 60% paper
   return (
     <PaperCtx.Provider value={{ ...base, bg }}>
-      {kind === "today" ? <TodayFace p={p} home={home} size={s} /> : kind === "clock" ? <ClockFace p={p} size={s} /> : kind === "panchanga" ? <PanchangaFace p={p} size={s} /> : kind === "month" ? <MonthFace p={p} size={s} /> : <AgendaFace p={p} size={s} />}
+      {kind === "today" ? <TodayFace p={p} home={home} size={s} /> : kind === "clock" ? <ClockFace p={p} size={s} /> : kind === "countdown" ? <CountdownFace p={p} size={s} /> : kind === "panchanga" ? <PanchangaFace p={p} size={s} /> : kind === "month" ? <MonthFace p={p} size={s} /> : <AgendaFace p={p} size={s} />}
     </PaperCtx.Provider>
   );
 }

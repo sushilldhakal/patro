@@ -10,10 +10,11 @@ export const WIDGET_SHOW = {
   panchanga: ["nakshatra", "yoga", "karana", "rashi", "times", "muhurta"],
   weather: ["hours", "days"],
   clock: ["sun", "weather", "tithi"],
+  countdown: ["weekday", "date"],
 } as const;
 export type WidgetKind = keyof typeof WIDGET_SHOW;
 export type WidgetShow<K extends WidgetKind> = (typeof WIDGET_SHOW)[K][number];
-export const SHOW_KEY = { today: "todayShow", month: "monthShow", agenda: "agendaShow", panchanga: "panchangaShow", weather: "weatherShow", clock: "clockShow" } as const;
+export const SHOW_KEY = { today: "todayShow", month: "monthShow", agenda: "agendaShow", panchanga: "panchangaShow", weather: "weatherShow", clock: "clockShow", countdown: "countdownShow" } as const;
 
 const ITEM_KINDS: Record<string, WidgetItem["kind"][]> = {
   festivals: ["holiday", "festival"],
@@ -35,6 +36,10 @@ function contentFor(kind: WidgetKind, p: TodayWidgetProps, style: WidgetStyle): 
   const off = new Set((WIDGET_SHOW[kind] as readonly string[]).filter((k) => !show.has(k)).flatMap((k) => ITEM_KINDS[k] ?? []));
   const items = (list: WidgetItem[]) => list.filter((i) => !off.has(i.kind));
   const days = (list: WidgetDay[]) => list.map((d) => ({ ...d, items: items(d.items) }));
+  if (kind === "countdown") {
+    const c = p.count;
+    return { ...p, days: [], agenda: [], upcoming: [], cells: [], angas: [], count: c && { ...c, weekday: show.has("weekday") ? c.weekday : "", date: show.has("date") ? c.date : "" } };
+  }
   if (kind === "weather" || kind === "clock") {
     // Lean: these widgets get an entry an hour, and read none of the lists.
     const lean = { ...p, days: [], agenda: [], upcoming: [], cells: [], angas: [] };

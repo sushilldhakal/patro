@@ -7515,6 +7515,10 @@
     "moonset": "Moonset",
     "shubh": "Auspicious",
     "ashubh": "Inauspicious",
-    "no_entries": "No upcoming events"
+    "no_entries": "No upcoming events",
+    "days": "days",
+    "day_one": "day",
+    "days_ago": "days ago",
+    "countdown_empty": "Pick a day in the app"
   }
 }

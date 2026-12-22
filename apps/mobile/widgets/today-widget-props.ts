@@ -66,6 +66,9 @@ export type WidgetWeather = {
   days: { d: string; hi: string; lo: string; sym: string }[];
 };
 
+/** The Countdown widget: "२" "दिन" to the reader's day (or the next festival), its name, weekday and date. */
+export type WidgetCount = { title: string; n: string; unit: string; weekday: string; date: string };
+
 export type TodayWidgetProps = {
   /** Bumps on every refresh; old snapshots without it draw the empty state. */
   v: number;
@@ -82,6 +85,8 @@ export type TodayWidgetProps = {
   /** "PM" / "साँझ": the part of the day beside the clock. */
   clockPart?: string;
   sunAt?: number;
+  /** The Countdown widget's day as of this entry; missing: no day picked and no festival ahead. */
+  count?: WidgetCount;
   /** Missing on snapshots from before Widget Studio's paper picks: auto and paper. */
   paper?: Paper;
   backdrop?: Backdrop;

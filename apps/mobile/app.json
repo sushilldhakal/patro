@@ -586,6 +586,26 @@
                 "initialLayout": "./widgets/VerseWidget.ios.tsx"
               },
               "android": null
+            },
+            {
+              "name": "CountdownWidget",
+              "displayName": "Vedic Patro · Countdown",
+              "description": "The days left to a day you pick, or to the next festival or holiday, with its BS date.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./widgets/CountdownWidget.ios.tsx"
+              },
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./widgets/CountdownWidget.android.tsx"
+              }
             }
           ]
         }

@@ -35,6 +35,7 @@ import { loadWidgetStyle, setWidgetStyle, type WidgetStyle } from "@/lib/widgets
 import { shapeFor, type WidgetKind } from "@/lib/widgets/widget-content";
 import { loadActivity, pushCard, type CardAgendaItem, type CardDay } from "@/lib/widgets/panchanga-card";
 import { forecastFor, widgetWeather, type Forecast } from "@/lib/widgets/forecast";
+import { countFor, setFestivalsAhead, type Festival } from "@/lib/widgets/countdown";
 
 type Entry = { date: Date; props: TodayWidgetProps };
 type Widget = { updateSnapshot(props: TodayWidgetProps): void; updateTimeline?(entries: Entry[]): void };
@@ -45,7 +46,7 @@ const widgets: Record<string, Widget | null | undefined> = {};
  * throw in builds made before the widget was added (app updates reach those too). A build that does
  * not list a widget kind simply never draws it; registering its layout there is harmless.
  */
-type WidgetName = "TodayWidget" | "MonthWidget" | "AgendaWidget" | "PanchangaWidget" | "WeatherWidget" | "ClockWidget" | "VerseWidget";
+type WidgetName = "TodayWidget" | "MonthWidget" | "AgendaWidget" | "PanchangaWidget" | "WeatherWidget" | "ClockWidget" | "VerseWidget" | "CountdownWidget";
 /** Each widget and the picks (Widget Studio) its content follows; the verse widget reads the Today picks' props. */
 const KIND_OF: Record<WidgetName, WidgetKind> = {
   TodayWidget: "today",
@@ -55,6 +56,7 @@ const KIND_OF: Record<WidgetName, WidgetKind> = {
   WeatherWidget: "weather",
   ClockWidget: "clock",
   VerseWidget: "today",
+  CountdownWidget: "countdown",
 };
 /** Widgets that get an entry every hour (the clock's mark, the Sun's place, that hour's weather). */
 const HOURLY = new Set<WidgetName>(["WeatherWidget", "ClockWidget"]);
@@ -78,7 +80,9 @@ function load(name: WidgetName): Widget | null {
                 ? require("../../widgets/WeatherWidget")
                 : name === "ClockWidget"
                   ? require("../../widgets/ClockWidget")
-                  : require("../../widgets/VerseWidget");
+                  : name === "VerseWidget"
+                    ? require("../../widgets/VerseWidget")
+                    : require("../../widgets/CountdownWidget");
     /* eslint-enable @typescript-eslint/no-require-imports */
     widgets[name] = (mod as { default: Widget }).default;
   } catch {
@@ -514,6 +518,7 @@ export async function refreshTodayWidget(options: {
   // The weather and clock widgets' forecast, fetched beside the rest.
   const forecastP = options.preview || load("WeatherWidget") || load("ClockWidget") ? forecastFor(location) : Promise.resolve(null);
   const data = await gatherShared(timezone, location);
+  setFestivalsAhead(festivalsAhead(data, lang));
   const tomorrowIso = shiftDate(data.today, 1);
   // Local midnight in the place's zone, as an instant.
   const offset = Date.parse(`${data.today}T12:00:00Z`) - Date.parse(`${isoToZoned(`${data.today}T12:00:00Z`, timezone).date}T${isoToZoned(`${data.today}T12:00:00Z`, timezone).time}:00Z`);
@@ -576,6 +581,20 @@ export async function refreshTodayWidget(options: {
   );
   setCard();
   await push(style);
+}
+
+/** The festivals and public holidays from today on, once each, for the countdown's "next festival". */
+function festivalsAhead(data: Built, lang: "ne" | "en"): Festival[] {
+  const out: Festival[] = [];
+  for (const d of data.months) {
+    const iso = d.ad_date ?? d.date ?? "";
+    if (iso < data.today) continue;
+    const holiday = holidayOn(data.holidays, iso);
+    const named = (d.festivals ?? []).map((f) => (typeof f === "string" ? f : ((lang === "en" ? (f.name_en ?? f.name) : f.name_ne) ?? f.name ?? ""))).filter(Boolean);
+    const title = (holiday ? (lang === "en" ? holiday.name_en : holiday.name_ne) : null) ?? named[0];
+    if (title && out.at(-1)?.title !== title) out.push({ iso, title });
+  }
+  return out;
 }
 
 /** Days of iOS timeline entries from today: what the widget can show with the app unopened. */
@@ -684,8 +703,10 @@ async function push(style: WidgetStyle): Promise<void> {
       }
       continue;
     }
-    const now = shapeFor(KIND_OF[name], { ...last.now, v: Date.now(), ...looks, verse: verses[0] }, style);
-    const tomorrow = shapeFor(KIND_OF[name], { ...last.tomorrow, ...looks, verse: verses[1] ?? verses[0] }, style);
+    // The countdown's days left, as of each entry's day.
+    const count = (k: number) => (name === "CountdownWidget" ? { count: countFor(shiftDate(last!.today, k), style, last!.lang), empty: tFor(last!.lang, "widgets.countdown_empty") } : {});
+    const now = shapeFor(KIND_OF[name], { ...last.now, v: Date.now(), ...looks, verse: verses[0], ...count(0) }, style);
+    const tomorrow = shapeFor(KIND_OF[name], { ...last.tomorrow, ...looks, verse: verses[1] ?? verses[0], ...count(1) }, style);
     try {
       w.updateSnapshot(now);
     } catch {
@@ -698,7 +719,7 @@ async function push(style: WidgetStyle): Promise<void> {
         w.updateTimeline([
           { date: new Date(), props: now },
           { date: midnight, props: tomorrow },
-          ...last.ahead.map((e, k) => ({ date: e.date, props: shapeFor(KIND_OF[name], { ...e.props, ...looks, verse: verses[k + 2] ?? verses.at(-1) }, style) })),
+          ...last.ahead.map((e, k) => ({ date: e.date, props: shapeFor(KIND_OF[name], { ...e.props, ...looks, verse: verses[k + 2] ?? verses.at(-1), ...count(k + 2) }, style) })),
         ]);
       } catch {
         /* keep the snapshot */

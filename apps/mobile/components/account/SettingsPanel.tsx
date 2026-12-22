@@ -357,8 +357,8 @@ export function WidgetStyleSettings() {
         <>
           <RowsLabel>{t("ui.settings.card_preview_lock")}</RowsLabel>
           <ThumbRow thumb={<PhoneThumb show="card" />} title={t("ui.settings.card_page")} subtitle={card} onPress={() => router.push("/account/lock-screen-card")} />
-          {/* Widget Studio holds the Lock Screen widgets (Today and Daily verse) too. */}
-          <ThumbRow thumb={<PhoneThumb show="lock" />} title={t("ui.settings.lock_widgets")} subtitle={t(`ui.settings.widgets_lock_${style.lock}`)} onPress={() => router.push("/account/widget-studio")} />
+          {/* Widget Studio (below) designs the Lock Screen widgets too; this row shows how to put one there. */}
+          <ThumbRow thumb={<PhoneThumb show="lock" />} title={t("ui.settings.help_lock")} subtitle={t("ui.settings.help_how")} onPress={() => router.push({ pathname: "/account/widget-help", params: { where: "lock" } })} />
         </>
       ) : null}
       <RowsLabel>{t("ui.settings.widgets")}</RowsLabel>
@@ -372,6 +372,7 @@ export function WidgetStyleSettings() {
         subtitle={looks}
         onPress={() => router.push("/account/widget-studio")}
       />
+      <ThumbRow thumb={<PhoneThumb show="apps" />} title={t("ui.settings.help_home")} subtitle={t("ui.settings.help_how")} onPress={() => router.push({ pathname: "/account/widget-help", params: { where: "home" } })} />
     </View>
   );
 }

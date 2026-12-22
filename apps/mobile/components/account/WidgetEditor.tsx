@@ -1,6 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { todayIn } from "@vedic-patro/domain/calendar/event-time";
+import { shiftDate, todayIn } from "@vedic-patro/domain/calendar/event-time";
+import { bsFromCivilIso, bsToCivilIso } from "@vedic-patro/domain/calendar/bs-calendar";
+import { IosMonthGrid } from "@vedic-patro/ui/kit/events";
+import { TitleField } from "@/components/events/SheetParts";
+import { countFor } from "@/lib/widgets/countdown";
 import { useDocumentLibraryOptions } from "@vedic-patro/features/documents";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
 import { Ionicons } from "@/components/icons/Ionicons";
@@ -70,7 +74,7 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
   const lockLike = kind === "lock" || kind === "verse";
   const versePick = kind === "verse" || (kind === "lock" && style.lock === "verse") || (kind === "today" && style.home === "verse");
   const verse = useDailyVerse(versePick ? (style.verseDoc ?? "bhagavad-gita") : null, style.verseFrom || day, day, style.verseText, lang === "en" ? "en" : "ne");
-  const p = today ? { ...shapeFor(content, today, style), verse: verse ?? undefined } : null;
+  const p = today ? { ...shapeFor(content, { ...today, count: countFor(day, style, lang === "en" ? "en" : "ne"), empty: t("widgets.countdown_empty") }, style), verse: verse ?? undefined } : null;
   const shows: readonly string[] = WIDGET_SHOW[content];
   const showKey = SHOW_KEY[content];
   const shown: readonly string[] = style[showKey];
@@ -108,6 +112,7 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
           {t("ui.settings.editor_size_note")}
         </Text>
       </Block>
+      {kind === "countdown" ? <CountdownPick day={day} title={style.countTitle} date={style.countDate} onChange={(next) => setDraft({ ...draft, ...next })} /> : null}
       {lockLike ? null : (
         <Block title={t("ui.settings.editor_content")}>
           <View className="flex-row flex-wrap gap-2">
@@ -161,6 +166,37 @@ export function WidgetEditor({ kind, size }: { kind: FaceKind; size: FaceSize })
       ) : null}
       <Button label={t("ui.settings.editor_save")} size="lg" onPress={save} />
     </View>
+  );
+}
+
+/** The Countdown widget's title and day: the next festival (the widget finds it), or a day picked on the BS month. */
+function CountdownPick({ day, title, date, onChange }: { day: string; title: string; date: string; onChange: (next: { countTitle?: string; countDate?: string }) => void }) {
+  const { t } = useLocale();
+  const bs = bsFromCivilIso(date || day);
+  const years = Array.from({ length: 6 }, (_, i) => bsFromCivilIso(day).year + i);
+  return (
+    <>
+      <Block title={t("ui.settings.countdown_title")}>
+        <TitleField value={title} onChange={(countTitle) => onChange({ countTitle })} placeholder={t("ui.settings.countdown_title_hint")} maxLength={40} />
+      </Block>
+      <Block title={t("ui.settings.countdown_day")}>
+        <Segmented
+          value={date ? "pick" : "next"}
+          options={[
+            { id: "next", label: t("ui.settings.countdown_next") },
+            { id: "pick", label: t("ui.settings.countdown_pick") },
+          ]}
+          onChange={(id) => onChange({ countDate: id === "next" ? "" : date || shiftDate(day, 7) })}
+        />
+        {date ? (
+          <IosMonthGrid year={bs.year} month={bs.month} day={bs.day} yearOptions={years} onSelect={(y, m, d) => onChange({ countDate: bsToCivilIso(y, m, d) })} />
+        ) : (
+          <Text className={accountClasses.settingsRowText} style={nepaliTextStyle(13)}>
+            {t("ui.settings.countdown_next_note")}
+          </Text>
+        )}
+      </Block>
+    </>
   );
 }
 

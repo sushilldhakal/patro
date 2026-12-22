@@ -6,6 +6,7 @@ import { accountClasses } from "@vedic-patro/design-tokens/classes/account-class
 import { boxOf, FACE_KINDS, FACE_SIZES, LockFace, WidgetFace, type FaceKind, type FaceSize } from "@/components/account/WidgetFaces";
 import { PhoneThumb, Scaled, SizeMarks, ThumbRow } from "@/components/account/WidgetPreviews";
 import { Text } from "@/components/ui/Text";
+import { WidgetHowTo } from "@/components/account/WidgetHowTo";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { refreshWidgets } from "@/lib/notifications/sync";
@@ -14,13 +15,10 @@ import { useWidgetStyle } from "@/lib/widgets/widget-style";
 import { useTodayPreview } from "@/lib/widgets/today-widget";
 import { useDailyVerse } from "@/lib/widgets/daily-verse";
 import { todayIn } from "@vedic-patro/domain/calendar/event-time";
+import { countFor } from "@/lib/widgets/countdown";
 
 // The gallery shows the widgets a little smaller, a large one at half size so a shelf stays short.
 const SCALE = { small: 0.78, medium: 0.78, large: 0.5 } as const; // design-ok
-const CLS = {
-  steps: "gap-4 rounded-3xl border border-border bg-card p-4",
-  num: "h-7 w-7 items-center justify-center rounded-full bg-secondary/15",
-} as const;
 /** Each widget's name in the studio and its editor. */
 export const FACE_TITLE: Record<FaceKind, string> = {
   today: "ui.settings.studio_today",
@@ -31,6 +29,7 @@ export const FACE_TITLE: Record<FaceKind, string> = {
   panchanga: "ui.settings.studio_panchanga",
   month: "ui.settings.studio_month",
   agenda: "ui.settings.studio_agenda",
+  countdown: "ui.settings.studio_countdown",
 };
 /** The Today widget's content picks also shape its Lock Screen widgets (one widget, all its sizes) and the verse's. */
 export const contentOf = (kind: FaceKind) => (kind === "lock" || kind === "verse" ? "today" : kind);
@@ -88,7 +87,7 @@ export function WidgetStudio() {
         {t("ui.settings.studio_body")}
       </Text>
       {FACE_KINDS.filter((kind) => !IOS_ONLY.has(kind) || Platform.OS === "ios").map((kind) => {
-        const p = today ? { ...shapeFor(contentOf(kind), today, style), verse: verse ?? today.verse } : null;
+        const p = today ? { ...shapeFor(contentOf(kind), { ...today, count: countFor(day, style, lang === "en" ? "en" : "ne"), empty: t("widgets.countdown_empty") }, style), verse: verse ?? today.verse } : null;
         return (
           <Shelf key={kind} title={t(FACE_TITLE[kind])}>
             {FACE_SIZES[kind].map((size, i) => (
@@ -112,43 +111,17 @@ export function WidgetStudio() {
           </Shelf>
         );
       })}
-      <ThumbRow thumb={<PhoneThumb show="apps" />} title={t("ui.settings.widget_help")} subtitle={t("ui.settings.widget_help_body")} onPress={() => router.push("/account/widget-help")} />
+      <ThumbRow thumb={<PhoneThumb show="apps" />} title={t("ui.settings.widget_help")} subtitle={t("ui.settings.widget_help_body")} onPress={() => router.push({ pathname: "/account/widget-help", params: { where: "home" } })} />
     </View>
   );
 }
 
-/** One way of adding a widget: where, then the steps in order. */
-function Steps({ title, steps }: { title: string; steps: string[] }) {
-  return (
-    <View className="gap-2">
-      <Text className="px-1 text-sm text-muted-foreground" style={nepaliTextStyle(14)}>
-        {title}
-      </Text>
-      <View className={CLS.steps}>
-        {steps.map((s, i) => (
-          <View key={i} className="flex-row items-start gap-3">
-            <View className={CLS.num}>
-              <Text className="text-sm font-semibold text-secondary">{String(i + 1)}</Text>
-            </View>
-            <Text className="min-w-0 flex-1 text-base text-foreground" style={nepaliTextStyle(15)}>
-              {s}
-            </Text>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-}
-
-/** Preferences → Widgets → How to add: an app can't place a widget itself, so these are the system's steps. */
-export function WidgetHelp() {
+/** Preferences → Widgets → How to add: an app can't place a widget itself, so the phone acts out the system's steps.
+ *  `where`: the Home Screen or the Lock Screen (iOS); Android has its Home Screen only. */
+export function WidgetHelp({ where }: { where: "home" | "lock" }) {
   const { t } = useLocale();
   const n = [1, 2, 3, 4] as const;
-  if (Platform.OS === "android") return <Steps title={t("ui.settings.help_home")} steps={n.map((i) => t(`ui.settings.help_android_${i}`))} />;
-  return (
-    <View className="gap-6">
-      <Steps title={t("ui.settings.help_home")} steps={n.map((i) => t(`ui.settings.help_home_${i}`))} />
-      <Steps title={t("ui.settings.help_lock")} steps={n.map((i) => t(`ui.settings.help_lock_${i}`))} />
-    </View>
-  );
+  const at = Platform.OS === "android" ? "android" : where;
+  const key = at === "android" ? "help_android" : at === "lock" ? "help_lock" : "help_home";
+  return <WidgetHowTo key={at} where={at} steps={n.map((i) => t(`ui.settings.${key}_${i}`))} />;
 }
