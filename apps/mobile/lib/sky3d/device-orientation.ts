@@ -9,9 +9,17 @@
  *
  * Now it is the same rotation the web reads, from expo-sensors `DeviceMotion.rotation` (CoreMotion's
  * yaw/pitch/roll on iOS, the rotation vector on Android: the W3C alpha/beta/gamma triple), composed
- * into one quaternion with the screen's rotation (packages/domain/.../device-attitude.ts). The
- * compass (expo-location's true heading of the top edge) does not drive the view; it calibrates
- * `alpha` to true north through a slow offset, as on the web.
+ * into one quaternion with the screen's rotation (packages/domain/.../device-attitude.ts). The view is
+ * where the back camera points — held up to the sky, the same way the top of the screen leans, in
+ * portrait or landscape.
+ *
+ * North comes from the motion sensor's own frame, never from the compass reading's axis. The compass
+ * (expo-location) is the bearing of the phone's top edge, which points at the sky when the phone is
+ * held up: noise that flips by half a turn, and calibrating against it spun the sky. Both platforms'
+ * `alpha` is already magnetic-north referenced: Android's rotation vector is, and iOS runs CoreMotion
+ * in `xMagneticNorthZVertical`, whose x axis points north — so the top edge points west at yaw 0, and
+ * W3C alpha (top edge, counter-clockwise from north) is yaw + 90°. The compass only gives the
+ * magnetic declination (true − magnetic), which is the same whatever edge it measured.
  *
  * The screen angle: `DeviceMotion`'s `orientation` is the W3C angle on Android but has the opposite
  * sign on iOS (landscapeLeft → −90), and reads 0 whenever the phone lies flat (face up / face down).
@@ -23,7 +31,7 @@ import { Dimensions, Platform } from "react-native";
 import * as Location from "expo-location";
 import { DeviceMotion } from "expo-sensors";
 import * as THREE from "three";
-import { cameraEulerFromQuaternion, deviceOrientationToCameraQuaternion, stepHeadingOffset, type HeadingOffset } from "@vedic-patro/domain/astronomy/sky3d/device-attitude";
+import { cameraEulerFromQuaternion, deviceOrientationToCameraQuaternion } from "@vedic-patro/domain/astronomy/sky3d/device-attitude";
 import { createSubscriptionScope } from "@vedic-patro/domain/subscription-scope";
 import { useScreenActive } from "@/lib/use-screen-active";
 
@@ -34,7 +42,7 @@ export type DeviceOrientation = {
   pitchDeg: number | null;
   /** Whether the motion sensor is live (it needs no permission). */
   available: boolean;
-  /** Location permission was refused, so there is no compass: north is wherever the phone's own frame puts it. */
+  /** Location permission was refused: north is magnetic north (a few degrees off true). */
   compassDenied: boolean;
   /**
    * The camera's target rotation (scene frame), updated on every sample without a re-render; the sky glides
@@ -65,8 +73,8 @@ export function useDeviceOrientation(active: boolean): DeviceOrientation {
       return;
     }
     const scope = createSubscriptionScope();
-    const offset: HeadingOffset = { deg: null, calibrated: false };
-    let compass: number | null = null;
+    /** True minus magnetic north, degrees; 0 until the compass reports both. */
+    let declination = 0;
     let landscapeAngle = 90;
     let shownHeading: number | null = null;
     let shownPitch: number | null = null;
@@ -83,11 +91,12 @@ export function useDeviceOrientation(active: boolean): DeviceOrientation {
     DeviceMotion.setUpdateInterval(MOTION_UPDATE_MS);
     const motion = DeviceMotion.addListener(({ rotation, orientation }) => {
       if (scope.closed || !rotation) return;
-      const alpha = rotation.alpha * RAD;
+      // Magnetic-north alpha (iOS: yaw + 90°, see above), then turned to true north: a bearing grows
+      // clockwise and alpha counter-clockwise, so the declination is subtracted.
+      const alpha = rotation.alpha * RAD + (Platform.OS === "ios" ? 90 : 0) - declination;
       const beta = rotation.beta * RAD;
       const gamma = rotation.gamma * RAD;
-      if (compass != null) stepHeadingOffset(offset, compass, alpha, beta);
-      deviceOrientationToCameraQuaternion(alpha + (offset.deg ?? 0), beta, gamma, screenAngle(orientation), q);
+      deviceOrientationToCameraQuaternion(alpha, beta, gamma, screenAngle(orientation), q);
       const e = cameraEulerFromQuaternion(q);
       const heading = (((-e.yaw * RAD) % 360) + 360) % 360;
       const pitch = e.pitch * RAD;
@@ -113,8 +122,7 @@ export function useDeviceOrientation(active: boolean): DeviceOrientation {
       // Subscriptions go through the scope so one that finishes starting after teardown removes itself.
       const heading = await Location.watchHeadingAsync((h) => {
         if (scope.closed) return;
-        const deg = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
-        if (deg >= 0) compass = deg;
+        if (h.trueHeading >= 0 && h.magHeading >= 0) declination = ((h.trueHeading - h.magHeading + 540) % 360) - 180;
       });
       scope.add(heading);
     })().catch(() => {
