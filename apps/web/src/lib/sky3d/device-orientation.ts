@@ -103,7 +103,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { dampHeading } from "@vedic-patro/domain/geography/compass-heading";
+import {
+  cameraEulerFromQuaternion,
+  deviceOrientationToCameraQuaternion,
+  normalizeDeg,
+  stepHeadingOffset,
+  type HeadingOffset,
+  type OrientationSample,
+} from "@vedic-patro/domain/astronomy/sky3d/device-attitude";
 import { needsIOSPermission, screenAngleDeg, type IOSOrientationEventConstructor } from "@/lib/compass-heading";
 
 type OrientationPermissionState =
@@ -139,89 +146,6 @@ type IOSOrientationEvent = DeviceOrientationEvent & {
   /** Degrees of slop, or negative when CoreLocation says the reading is junk. */
   webkitCompassAccuracy?: number;
 };
-const DEG = Math.PI / 180;
-
-/* Scratch objects the conversion below writes into every event — this runs
-   at sensor rate, not React's, so it must not allocate per call. */
-const deviceEuler = new THREE.Euler();
-const cameraEuler = new THREE.Euler(0, 0, 0, "YXZ");
-const screenTransform = new THREE.Quaternion();
-/**
- * −90° about x, post-multiplied: the spec's world is (east, north, up) and
- * its device frame has +z out of the *screen*; three.js wants y up with north
- * at −z, and the camera has to look out of the *back*. One quarter turn
- * reconciles both at once — `Rx(-90)·Rz(a)Rx(b)Ry(g)` is the same rotation as
- * `Ry(a)·Rx(b-90)·Ry(g)`, which is what this composes.
- */
-const cameraCorrection = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
-const zAxis = new THREE.Vector3(0, 0, 1);
-
-const normalizeDeg = (d: number) => ((d % 360) + 360) % 360;
-
-/**
- * `alpha`/`beta`/`gamma` (+ the screen's own rotation) → the world rotation
- * of a camera looking out of the phone's back lens, in the scene's frame
- * (−z north, +y zenith).
- *
- * `alphaDeg` is expected to be north-referenced; the hook folds its compass
- * offset in before calling. Everything else is the raw event.
- */
-function deviceOrientationToCameraQuaternion(
-  alphaDeg: number,
-  betaDeg: number,
-  gammaDeg: number,
-  screenAngleDeg: number,
-  out: THREE.Quaternion,
-): THREE.Quaternion {
-  deviceEuler.set(betaDeg * DEG, alphaDeg * DEG, -gammaDeg * DEG, "YXZ");
-  out.setFromEuler(deviceEuler);
-  out.multiply(cameraCorrection);
-  // The reader turns the phone sideways and the *screen's* up is no longer
-  // the phone's up; the camera has to roll with it or landscape renders on
-  // its side.
-  out.multiply(screenTransform.setFromAxisAngle(zAxis, -screenAngleDeg * DEG));
-  return out;
-}
-
-/**
- * The same rotation, split into what `cam.rotation.set(-pitch, yaw, roll)`
- * takes — the exact inverse of what the camera does with it, so the split
- * costs nothing even where the angles themselves are degenerate.
- */
-function cameraEulerFromQuaternion(q: THREE.Quaternion): OrientationSample {
-  cameraEuler.setFromQuaternion(q, "YXZ");
-  return { yaw: cameraEuler.y, pitch: -cameraEuler.x, roll: cameraEuler.z };
-}
-
-/**
- * How much of the phone's top edge — the axis `webkitCompassHeading` reports
- * the bearing of — survives being projected onto the horizontal plane, as a
- * fraction in [0, 1].
- *
- * `|cos beta|`: 1 with the phone flat on its face or its back, where the top
- * edge lies along the ground and its bearing is as sharp as the magnetometer
- * gets; 0 with the phone standing upright, where the edge points at the sky
- * and the bearing is noise. `gamma` cannot move it — a turn about the top
- * edge itself leaves the edge where it is — so `beta` is the whole of it.
- */
-function compassAxisHorizontality(betaDeg: number): number {
-  return Math.abs(Math.cos(betaDeg * DEG));
-}
-
-/**
- * Degrees to add to `alpha` to make it north-referenced, from one compass
- * reading — the derivation in the module doc comment, in one line.
- *
- * The `beta` term is the load-bearing half: the top edge's bearing is
- * `psi − alpha` with `psi` a half turn once `cos beta` goes negative, and
- * leaving it out is a 180° error over the entire half of the sphere where the
- * camera is raised above the horizon.
- */
-function headingOffsetDeg(compassDeg: number, alphaDeg: number, betaDeg: number): number {
-  const psi = Math.cos(betaDeg * DEG) >= 0 ? 0 : 180;
-  return normalizeDeg(psi - alphaDeg - compassDeg);
-}
-
 /**
  * Both event names, always. Chrome advertises `ondeviceorientationabsolute`
  * even when the Sensors panel (and some phones) only ever dispatch the
@@ -232,22 +156,6 @@ function headingOffsetDeg(compassDeg: number, alphaDeg: number, betaDeg: number)
 const ORIENTATION_EVENTS = ["deviceorientationabsolute", "deviceorientation"] as const;
 
 /**
- * Below this much horizontal projection ({@link compassAxisHorizontality}) the
- * compass is reading the bearing of an edge that is pointing at the sky —
- * noise, and noise that flips by 180°. The offset it feeds is held at its last
- * good value instead. 0.25 is the phone within about 15° of upright.
- */
-const HEADING_TRUST_HORIZONTALITY = 0.25;
-/**
- * How fast the compass offset is allowed to move per sample, at the posture
- * where the reading is sharpest — scaled down by
- * {@link compassAxisHorizontality} everywhere else. It corrects a reference
- * that drifts over minutes, not the reader's own turning (that is `alpha`, at
- * full rate), so it is deliberately slow enough that a bad magnetometer
- * sample cannot jerk the sky.
- */
-const HEADING_OFFSET_DAMP = 0.05;
-/**
  * Slerp toward each new reading rather than snapping to it. Quaternions,
  * because damping the angles one by one is the same mistake as reading them
  * one by one — at the zenith yaw and roll trade places and a per-angle blend
@@ -255,7 +163,7 @@ const HEADING_OFFSET_DAMP = 0.05;
  */
 const ORIENTATION_SMOOTHING = 0.45;
 
-export type OrientationSample = { yaw: number; pitch: number; roll: number };
+export type { OrientationSample };
 
 export function useDeviceOrientation(
   active: boolean,
@@ -273,10 +181,8 @@ export function useDeviceOrientation(
     onSampleRef.current = onSample;
   }, [onSample]);
 
-  /** Degrees added to `alpha` to make it north-referenced. Null until the first compass reading. */
-  const headingOffset = useRef<number | null>(null);
-  /** A compass reading has arrived from a posture where the bearing is worth something. */
-  const headingCalibrated = useRef(false);
+  /** Degrees added to `alpha` to make it north-referenced (null until the first compass reading), and whether a square-on reading has arrived. */
+  const headingOffset = useRef<HeadingOffset>({ deg: null, calibrated: false });
   /** An absolute source has spoken at least once — the relative twin is ignored from then on. */
   const sawAbsolute = useRef(false);
   const smoothed = useRef<THREE.Quaternion | null>(null);
@@ -290,8 +196,7 @@ export function useDeviceOrientation(
     listenerRef.current = null;
     // A fresh session recalibrates from scratch: the phone may well have been
     // put down and picked up facing somewhere else.
-    headingOffset.current = null;
-    headingCalibrated.current = false;
+    headingOffset.current = { deg: null, calibrated: false };
     sawAbsolute.current = false;
     smoothed.current = null;
   }, []);
@@ -334,33 +239,12 @@ export function useDeviceOrientation(
       const screenAngle = screenAngleDeg();
 
       if (compass != null) {
-        // The constant that turns this device's own `alpha` into the absolute,
-        // north-referenced one — from the bearing of the top edge, which is
-        // what the compass actually measures, so `beta` is in the sum.
-        const want = headingOffsetDeg(compass, alpha, beta);
-        const trust = compassAxisHorizontality(beta);
-        const trusted = trust >= HEADING_TRUST_HORIZONTALITY;
-        if (headingOffset.current == null) {
-          headingOffset.current = want;
-        } else if (trusted) {
-          // Weighted by how square-on the reading is, so the offset creeps
-          // toward a glancing one and locks onto a flat-on one.
-          headingOffset.current = dampHeading(headingOffset.current, want, HEADING_OFFSET_DAMP * trust);
-        } else if (!headingCalibrated.current) {
-          // Nothing square-on has arrived yet and the phone is being held
-          // upright, which is where AR mode lives — so this is all there is.
-          // Keep averaging it at full rate: the reading is noisy there, not
-          // biased, and a sky frozen on whichever single sample happened to
-          // land first is worse than one that settles over a third of a
-          // second. The weighted branch above takes over the moment the
-          // reader tips the phone far enough for the edge to mean something.
-          headingOffset.current = dampHeading(headingOffset.current, want, HEADING_OFFSET_DAMP);
-        }
-        if (trusted) headingCalibrated.current = true;
+        // The bearing of the top edge (what the compass measures) calibrates `alpha` through a slow offset.
+        stepHeadingOffset(headingOffset.current, compass, alpha, beta);
       }
 
       deviceOrientationToCameraQuaternion(
-        alpha + (headingOffset.current ?? 0),
+        alpha + (headingOffset.current.deg ?? 0),
         beta,
         gamma,
         screenAngle,

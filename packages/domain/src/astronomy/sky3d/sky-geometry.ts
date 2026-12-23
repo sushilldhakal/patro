@@ -127,6 +127,8 @@ export type GridTier = {
   maxFov: number;
   /** Rebuilt per frame over the visible patch instead of baked whole. */
   local?: boolean;
+  /** The almucantars' spacing when it differs from the verticals', arcminutes. */
+  altStep?: number;
 };
 
 /** One arcminute, in degrees. */
@@ -186,7 +188,9 @@ const STEPS_AZ_ARCMIN = [
  * rather than a truncated copy of it.
  */
 export const GRID_TIERS: readonly GridTier[] = [
-  { step: 900, maxFov: Infinity }, // 15° — also the floor: nothing coarser exists above fov=90
+  /* Stellarium rings the wide sky every 10° of altitude while its meridians stay 15° apart
+     (STEPS_DEG vs STEPS_AZ), so the coarsest tier carries the two spacings separately. */
+  { step: 900, maxFov: Infinity, altStep: 600 }, // 15° verticals, 10° almucantars — the floor
   { step: 300, maxFov: 30 }, // 5°
   { step: 60, maxFov: 6 }, // 1°
   { step: 20, maxFov: 2, local: true }, // 20′
@@ -241,6 +245,12 @@ export function gridStepForFov(fovDeg: number): number {
   return step;
 }
 
+/** The almucantars' spacing at this field of view, arcminutes (the labels' altitude ruler). */
+export function almucantarStepForFov(fovDeg: number): number {
+  const step = gridStepForFov(fovDeg);
+  return GRID_TIERS.find((t) => t.step === step)?.altStep ?? step;
+}
+
 /* Sanity check the table was built consistently with STEPS_AZ_ARCMIN, since
    the boundary values above are hand-derived from it. */
 if (GRID_TIERS.length !== STEPS_AZ_ARCMIN.length) {
@@ -288,24 +298,6 @@ export const CARDINAL_VERTICALS: HorizonPoint[] = [0, 90, 180, 270].flatMap(
 );
 
 /**
- * A small diagonal cross on the zenith, and its twin on the nadir.
- *
- * Altitude 90° is a *point*, not a ring — every vertical ends there — so it
- * gets a mark instead of a circle. Laid along the intercardinals so it never
- * sits on top of {@link CARDINAL_VERTICALS}, and stopped short of the pole
- * itself so the four strokes read as a cross rather than a blot.
- */
-export const POLE_MARKS: HorizonPoint[] = (() => {
-  const out: HorizonPoint[] = [];
-  for (const pole of [1, -1]) {
-    for (const az of [45, 135, 225, 315]) {
-      out.push({ alt: pole * 86, az }, { alt: pole * 89.4, az });
-    }
-  }
-  return out;
-})();
-
-/**
  * Disconnected segment pairs for the whole-sky azimuth cage, spacing in
  * arcminutes. Only one tier is ever on screen (see {@link GRID_TIERS}), so
  * this draws every line at its own step rather than leaving the round
@@ -345,7 +337,8 @@ export function buildAlmucantarPairs(stepMin: number): HorizonPoint[] {
  * Only the cardinal verticals ({@link CARDINAL_VERTICALS}) reach the poles.
  */
 export function verticalCapDeg(stepMin: number): number {
-  return 90 - stepMin * ARCMIN;
+  const ring = GRID_TIERS.find((t) => t.step === stepMin)?.altStep ?? stepMin;
+  return 90 - ring * ARCMIN;
 }
 
 /** The verticals — meridians from pole to pole, stopped at {@link verticalCapDeg} — at one spacing. */

@@ -97,6 +97,8 @@ import CompassNeedle from "@/assets/compass.svg";
 import CameraGlyph from "@/assets/camera.svg";
 import { COMPASS_DIAL_SIZE } from "@vedic-patro/features/sky3d";
 import { CompassControl } from "@vedic-patro/ui/kit/learn";
+import * as THREE from "three";
+import { cameraEulerFromQuaternion } from "@vedic-patro/domain/astronomy/sky3d/device-attitude";
 import { useDeviceOrientation } from "@/lib/sky3d/device-orientation";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { formatPoleYear } from "@vedic-patro/domain/astronomy/sky3d/pole-year";
@@ -445,30 +447,28 @@ export function AakashGocharSky({
     if (!sensorMode || !skyOnScreen) return;
     let raf = 0;
     let last = performance.now();
+    // The glide is a slerp of the whole rotation: damping yaw, pitch and roll one by one swings the
+    // sky through the long way round near the zenith, where yaw and roll trade places.
+    let smoothed: THREE.Quaternion | null = null;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      const k = 1 - Math.exp(-dt / SENSOR_GLIDE_TAU_S);
-      const { headingDeg, pitchDeg } = sensorLatest.current;
+      const target = sensorLatest.current.q;
+      if (!target) return;
+      if (!smoothed) smoothed = target.clone();
+      else smoothed.slerp(target, 1 - Math.exp(-dt / SENSOR_GLIDE_TAU_S));
+      const e = cameraEulerFromQuaternion(smoothed);
       const v = view.current;
-      if (headingDeg != null) {
-        // Negated for the same reason `onCompassHeadingChange` negates: camera
-        // yaw and true azimuth run opposite each other.
-        const target = -headingDeg * DEG_TO_RAD;
-        const d = Math.atan2(Math.sin(target - v.yaw), Math.cos(target - v.yaw));
-        // Kept in the same [-2π, 0] range the direct write used to give.
-        let yaw = v.yaw + d * k;
-        while (yaw > 0) yaw -= 2 * Math.PI;
-        while (yaw <= -2 * Math.PI) yaw += 2 * Math.PI;
-        v.yaw = yaw;
-      }
-      if (pitchDeg != null) {
-        // Same clamp the manual drag gesture uses in this view — short of true
-        // vertical, where the yaw axis degenerates.
-        const target = Math.min(1.45, Math.max(-1.45, pitchDeg * DEG_TO_RAD));
-        v.pitch += (target - v.pitch) * k;
-      }
+      // Kept in the same [-2π, 0] range the dial reads.
+      let yaw = e.yaw;
+      while (yaw > 0) yaw -= 2 * Math.PI;
+      while (yaw <= -2 * Math.PI) yaw += 2 * Math.PI;
+      v.yaw = yaw;
+      // Straight up and straight down are allowed, as on the web: the rotation is set whole, so the
+      // zenith is not the degenerate point it was when yaw and pitch were driven one at a time.
+      v.pitch = clampPitch(e.pitch, DOME_PITCH_MAX);
+      v.roll = e.roll;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

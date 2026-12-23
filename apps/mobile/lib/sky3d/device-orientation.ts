@@ -1,94 +1,59 @@
 /**
- * The phone's own compass heading and tilt — what AR mode points the sky at.
+ * The phone's whole attitude, for the sky's gyro and camera modes: where the back camera points, and
+ * how the phone (and its screen) is rolled about that line.
  *
- * Two different sensors, because they answer two different questions well:
+ * It used to be two numbers: the compass heading for yaw and the accelerometer's forward tilt for
+ * pitch. That has no roll, so the sky stayed level while the phone tipped sideways, and in landscape it
+ * was simply wrong: the tilt was read along the phone's long edge, which now lies flat, and the
+ * heading is the bearing of the phone's top edge, which now points sideways.
  *
- * - **Heading** (which way you're facing) comes from `expo-location`'s
- *   `watchHeadingAsync`, not the raw magnetometer. It already does the
- *   magnetometer/gyroscope fusion and — when a location fix is available —
- *   corrects magnetic north to **true** north, which is the frame the sky
- *   itself is drawn in (`altAzToVec3`'s az: 0=north, 90=east, clockwise).
- *   Falls back to `magHeading` when `trueHeading` isn't available yet
- *   (`-1`, per `expo-location`'s convention).
+ * Now it is the same rotation the web reads, from expo-sensors `DeviceMotion.rotation` (CoreMotion's
+ * yaw/pitch/roll on iOS, the rotation vector on Android: the W3C alpha/beta/gamma triple), composed
+ * into one quaternion with the screen's rotation (packages/domain/.../device-attitude.ts). The
+ * compass (expo-location's true heading of the top edge) does not drive the view; it calibrates
+ * `alpha` to true north through a slow offset, as on the web.
  *
- * - **Pitch** (how far the phone is tilted back from vertical, which is how
- *   far up the back camera is pointing) comes from the accelerometer's
- *   gravity vector instead of `DeviceMotion`'s Euler `rotation`, because a
- *   gravity vector's geometry is unambiguous where Euler-angle conventions
- *   vary by platform and library version.
- *
- * ## The pitch formula, and its one real assumption
- *
- * `expo-sensors`' axis convention (matching the W3C DeviceOrientation model
- * most mobile platforms share): +x is screen-right, +y is screen-up, +z is
- * out of the screen toward the person holding it. Held vertically — screen
- * facing you, back camera pointed at the horizon — gravity reads as
- * `(0, -1, 0)` in the phone's own frame. Tip the top of the phone away from
- * you, aiming the back camera up at the sky, and that same fixed
- * world-down vector rotates into the phone's frame as
- * `(0, -cos(pitch), -sin(pitch))` — so `pitch = atan2(-z, -y)` reads 0° at
- * the horizon and +90° at the zenith without needing to know which Euler
- * convention the platform happens to report.
- *
- * That derivation has not been checked against a physical device from this
- * session — there was none to check it against. If the sky tilts the wrong
- * way in AR mode, the fix is a one-line sign flip on `pitch` below, not a
- * rewrite.
+ * The screen angle: `DeviceMotion`'s `orientation` is the W3C angle on Android but has the opposite
+ * sign on iOS (landscapeLeft → −90), and reads 0 whenever the phone lies flat (face up / face down).
+ * So iOS is negated, and a 0 while the window is wider than tall keeps the last landscape side.
  */
 
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { Dimensions, Platform } from "react-native";
 import * as Location from "expo-location";
-import { Accelerometer } from "expo-sensors";
+import { DeviceMotion } from "expo-sensors";
+import * as THREE from "three";
+import { cameraEulerFromQuaternion, deviceOrientationToCameraQuaternion, stepHeadingOffset, type HeadingOffset } from "@vedic-patro/domain/astronomy/sky3d/device-attitude";
 import { createSubscriptionScope } from "@vedic-patro/domain/subscription-scope";
 import { useScreenActive } from "@/lib/use-screen-active";
 
 export type DeviceOrientation = {
-  /** Compass heading, degrees, 0 = true north, clockwise. Null until the first reading arrives. */
+  /** Where the back camera faces, degrees, 0 = true north, clockwise. Null until the first reading. */
   headingDeg: number | null;
-  /** Tilt of the back camera above the horizontal, degrees. 0 = horizon, +90 = zenith. */
+  /** How far above the horizon the back camera points, degrees: 0 horizon, +90 zenith, −90 the ground. */
   pitchDeg: number | null;
-  /** Whether the tilt sensor is live (it needs no permission). */
+  /** Whether the motion sensor is live (it needs no permission). */
   available: boolean;
-  /** Location permission was refused, so there is no compass heading: the sky follows tilt only. */
+  /** Location permission was refused, so there is no compass: north is wherever the phone's own frame puts it. */
   compassDenied: boolean;
   /**
-   * The smoothed heading and tilt, updated on every sample without a re-render. The camera reads
-   * this every frame; `headingDeg` / `pitchDeg` above only change by whole degrees, for the UI.
+   * The camera's target rotation (scene frame), updated on every sample without a re-render; the sky glides
+   * toward it every frame. `headingDeg` / `pitchDeg` above only change by whole degrees, for the UI.
    */
-  latest: MutableRefObject<{ headingDeg: number | null; pitchDeg: number | null }>;
+  latest: MutableRefObject<{ q: THREE.Quaternion | null; headingDeg: number | null; pitchDeg: number | null }>;
 };
 
-/*
- * Holding a phone up to the sky, the raw readings shake: the accelerometer picks up every tremor
- * of the hand, and the compass jitters by a degree or two. Fed straight into the camera that read
- * as a shaking sky. Star-map apps smooth both, and so does this:
- *
- * 1. Each sensor goes through a low-pass filter (the gravity vector component-wise, the heading as
- *    a unit vector so 359° → 1° doesn't swing the long way round). Hand tremor is 4–12 Hz; a
- *    time constant of ~0.2 s removes it and still follows a deliberate turn.
- * 2. The camera doesn't jump to each filtered sample; it glides toward it every frame
- *    (components/sky3d/AakashGocharSky.tsx), so the view moves at the display's rate.
- * 3. React only hears about whole-degree changes, so the screen isn't re-rendered per sample.
- */
-const ACCEL_UPDATE_MS = 40;
-/** Low-pass time constant for both sensors, seconds. */
-const SMOOTH_TAU_S = 0.2;
+const MOTION_UPDATE_MS = 40;
 /** `headingDeg` / `pitchDeg` (state) change only by at least this much. */
 const UI_STEP_DEG = 1;
-
 const RAD = 180 / Math.PI;
-
-/** Low-pass blend for a sample `dtMs` after the last one. */
-function blend(dtMs: number): number {
-  return 1 - Math.exp(-Math.max(1, Math.min(500, dtMs)) / 1000 / SMOOTH_TAU_S);
-}
 
 export function useDeviceOrientation(active: boolean): DeviceOrientation {
   const [headingDeg, setHeadingDeg] = useState<number | null>(null);
   const [pitchDeg, setPitchDeg] = useState<number | null>(null);
   const [available, setAvailable] = useState(false);
   const [compassDenied, setCompassDenied] = useState(false);
-  const latest = useRef<{ headingDeg: number | null; pitchDeg: number | null }>({ headingDeg: null, pitchDeg: null });
+  const latest = useRef<DeviceOrientation["latest"]["current"]>({ q: null, headingDeg: null, pitchDeg: null });
 
   // Sensors stop while the sky is out of sight or the app is in the background.
   const { active: screenActive } = useScreenActive();
@@ -100,41 +65,43 @@ export function useDeviceOrientation(active: boolean): DeviceOrientation {
       return;
     }
     const scope = createSubscriptionScope();
-    // Filter state: heading as a unit vector, gravity as a vector, and when each last arrived.
-    let hx = 0;
-    let hy = 0;
-    let hAt = 0;
-    let gx = 0;
-    let gy = 0;
-    let gz = 0;
-    let gAt = 0;
+    const offset: HeadingOffset = { deg: null, calibrated: false };
+    let compass: number | null = null;
+    let landscapeAngle = 90;
     let shownHeading: number | null = null;
     let shownPitch: number | null = null;
+    const q = new THREE.Quaternion();
 
-    // Tilt needs no permission: it starts first, so a refused compass still leaves the phone's tilt.
-    Accelerometer.setUpdateInterval(ACCEL_UPDATE_MS);
-    const accel = Accelerometer.addListener(({ x, y, z }) => {
-      if (scope.closed) return;
-      const now = Date.now();
-      if (gAt === 0) {
-        gx = x;
-        gy = y;
-        gz = z;
-      } else {
-        const k = blend(now - gAt);
-        gx += (x - gx) * k;
-        gy += (y - gy) * k;
-        gz += (z - gz) * k;
-      }
-      gAt = now;
-      const pitch = Math.atan2(-gz, -gy) * RAD;
-      latest.current.pitchDeg = pitch;
+    const screenAngle = (reported: number | undefined): number => {
+      const angle = Platform.OS === "ios" ? -(reported ?? 0) : (reported ?? 0);
+      const { width, height } = Dimensions.get("window");
+      if (width <= height) return angle === 180 ? 180 : 0;
+      if (angle === 90 || angle === -90) landscapeAngle = angle;
+      return landscapeAngle;
+    };
+
+    DeviceMotion.setUpdateInterval(MOTION_UPDATE_MS);
+    const motion = DeviceMotion.addListener(({ rotation, orientation }) => {
+      if (scope.closed || !rotation) return;
+      const alpha = rotation.alpha * RAD;
+      const beta = rotation.beta * RAD;
+      const gamma = rotation.gamma * RAD;
+      if (compass != null) stepHeadingOffset(offset, compass, alpha, beta);
+      deviceOrientationToCameraQuaternion(alpha + (offset.deg ?? 0), beta, gamma, screenAngle(orientation), q);
+      const e = cameraEulerFromQuaternion(q);
+      const heading = (((-e.yaw * RAD) % 360) + 360) % 360;
+      const pitch = e.pitch * RAD;
+      latest.current = { q, headingDeg: heading, pitchDeg: pitch };
       if (shownPitch == null || Math.abs(pitch - shownPitch) >= UI_STEP_DEG) {
         shownPitch = pitch;
         setPitchDeg(pitch);
       }
+      if (shownHeading == null || Math.abs(((heading - shownHeading + 540) % 360) - 180) >= UI_STEP_DEG) {
+        shownHeading = heading;
+        setHeadingDeg(heading);
+      }
     });
-    if (scope.add(accel)) setAvailable(true);
+    if (scope.add(motion)) setAvailable(true);
 
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
@@ -143,41 +110,20 @@ export function useDeviceOrientation(active: boolean): DeviceOrientation {
         setCompassDenied(true);
         return;
       }
-
-      /* Subscriptions go through the scope so one that finishes starting after
-         the effect was torn down removes itself — the cleanup below has already
-         run by then and could not have. */
+      // Subscriptions go through the scope so one that finishes starting after teardown removes itself.
       const heading = await Location.watchHeadingAsync((h) => {
         if (scope.closed) return;
         const deg = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
-        if (!(deg >= 0)) return;
-        const now = Date.now();
-        const ux = Math.cos(deg / RAD);
-        const uy = Math.sin(deg / RAD);
-        if (hAt === 0) {
-          hx = ux;
-          hy = uy;
-        } else {
-          const k = blend(now - hAt);
-          hx += (ux - hx) * k;
-          hy += (uy - hy) * k;
-        }
-        hAt = now;
-        const smooth = (Math.atan2(hy, hx) * RAD + 360) % 360;
-        latest.current.headingDeg = smooth;
-        if (shownHeading == null || Math.abs(((smooth - shownHeading + 540) % 360) - 180) >= UI_STEP_DEG) {
-          shownHeading = smooth;
-          setHeadingDeg(smooth);
-        }
+        if (deg >= 0) compass = deg;
       });
       scope.add(heading);
     })().catch(() => {
-      /* Compass failure: the sky keeps following tilt; no unhandled rejection. */
+      /* Compass failure: the sky keeps following the phone's own frame; no unhandled rejection. */
     });
 
     return () => {
       scope.close();
-      latest.current = { headingDeg: null, pitchDeg: null };
+      latest.current = { q: null, headingDeg: null, pitchDeg: null };
       // A stale reading from the last session must not count as the phone's posture now.
       setHeadingDeg(null);
       setPitchDeg(null);

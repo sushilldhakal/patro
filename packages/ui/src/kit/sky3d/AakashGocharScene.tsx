@@ -73,9 +73,8 @@ import {
   buildVerticalPairs,
   buildLocalGridPairs,
   CARDINAL_VERTICALS,
-  gridStepForFov,
+  almucantarStepForFov,
   verticalStepForFov,
-  POLE_MARKS,
   GRID_TIERS,
   GRID_OPACITY,
   LOCAL_GRID_CAPACITY,
@@ -1974,13 +1973,13 @@ export function AakashGocharScene({
     const local = dressGrid(makeDynamicSegments(LOCAL_GRID_CAPACITY, GRID, GRID_OPACITY));
     local.visible = false;
     group.add(local);
-    /* उ / पू / द / प, plus the mark on the zenith and the nadir. Baked once
+    /* उ / पू / द / प, the only lines that cross the polar caps. Baked once
        and never rebuilt: the four ribs of the dome do not depend on the lens,
        and every tier leaves them out so this is the only thing drawing them. */
     const frame = dressGrid(
-      makeDynamicSegments(CARDINAL_VERTICALS.length + POLE_MARKS.length, GRID, 0.62),
+      makeDynamicSegments(CARDINAL_VERTICALS.length, GRID, 0.62),
     );
-    [...CARDINAL_VERTICALS, ...POLE_MARKS].forEach((p, i) => {
+    CARDINAL_VERTICALS.forEach((p, i) => {
       setPoint(frame, i, altAzToVec3(p.alt, p.az, GRID_R));
     });
     flushLine(frame);
@@ -3939,7 +3938,7 @@ export function AakashGocharScene({
           width,
           height,
           radius: DOME * 0.995,
-          gridStep: gridStepForFov(field),
+          gridStep: almucantarStepForFov(field),
           azGridStep: verticalStepForFov(field, labelAlt),
           scratch: scratch.current,
         })) {
@@ -4394,7 +4393,7 @@ export function AakashGocharScene({
       const wantAz = i === azIndex && !tier.local;
       let altObject = grid.altTiers[i];
       if (wantAlt && !altObject) {
-        altObject = bakeHorizonGrid(buildAlmucantarPairs(tier.step));
+        altObject = bakeHorizonGrid(buildAlmucantarPairs(tier.altStep ?? tier.step));
         injectHorizonFisheyeIn(altObject, fisheye);
         grid.altTiers[i] = altObject;
       }
