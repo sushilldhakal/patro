@@ -23,7 +23,8 @@
  *
  * The screen angle: `DeviceMotion`'s `orientation` is the W3C angle on Android but has the opposite
  * sign on iOS (landscapeLeft → −90), and reads 0 whenever the phone lies flat (face up / face down).
- * So iOS is negated, and a 0 while the window is wider than tall keeps the last landscape side.
+ * So iOS is negated, a 0 while the window is wider than tall keeps the last landscape side, and on iOS
+ * a portrait window is always upright.
  */
 
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
@@ -83,7 +84,10 @@ export function useDeviceOrientation(active: boolean): DeviceOrientation {
     const screenAngle = (reported: number | undefined): number => {
       const angle = Platform.OS === "ios" ? -(reported ?? 0) : (reported ?? 0);
       const { width, height } = Dimensions.get("window");
-      if (width <= height) return angle === 180 ? 180 : 0;
+      // iOS reports the phone's physical posture: pointed at the zenith or the ground it can read
+      // "portrait upside down", but an iPhone app never turns over, so that half turn spun the whole sky.
+      // Android's value is the display's own rotation, so its 180 is real.
+      if (width <= height) return Platform.OS === "android" && angle === 180 ? 180 : 0;
       if (angle === 90 || angle === -90) landscapeAngle = angle;
       return landscapeAngle;
     };
