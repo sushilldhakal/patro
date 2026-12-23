@@ -10,8 +10,9 @@ import { EMPTY_WIDGET_PROPS, type TodayWidgetProps, type WidgetClock } from "./t
 /**
  * "दुई घडी" — two cities' time, as cards (iOS): the reader's place on a paper card (with the weather there), the second
  * city (the Lock Screen card's pick, or the phone's own time zone) on the widget's paper.
- *  small   the two cities stacked, each its name and time
- *  medium  a card per city: its offset from UTC, name, day or night, and the time large on the right
+ *  small   the first two cities stacked, each its name and time
+ *  medium  a card per city (three): its offset from UTC, name, day or night, and the time on the right
+ *  large   "World time" and the date, the first city on a big card, the other two under it
  * The app sends an entry at each city's hour; the minutes are a timer cut down to "MM", as in the Clock widget.
  * Nothing from outside this function is used.
  */
@@ -79,7 +80,7 @@ const ClocksWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =
   if (family === "systemSmall") {
     return (
       <VStack alignment="leading" spacing={10} modifiers={root}>
-        {clocks.map((k, i) => (
+        {clocks.slice(0, 2).map((k, i) => (
           <VStack key={i} alignment="leading" spacing={0}>
             <HStack spacing={4}>
               <T s={k.label} size={13} weight="semibold" color={i === 0 ? c.text : c.muted} />
@@ -95,6 +96,54 @@ const ClocksWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =
     );
   }
 
+  if (family === "systemLarge") {
+    const [k0, ...rest] = clocks;
+    return (
+      <VStack spacing={8} modifiers={root}>
+        <HStack>
+          <T s={props.labels.world ?? ""} size={22} weight="medium" color={c.text} />
+          <Spacer />
+          <T s={`${props.month} ${props.day}`} size={13} color={c.muted} />
+        </HStack>
+        {k0 ? (
+          <ZStack modifiers={[frame({ maxWidth: 1000, maxHeight: 1000 })]}>
+            <RoundedRectangle cornerRadius={18} modifiers={[foregroundStyle(c.card)]} />
+            <VStack alignment="leading" spacing={4} modifiers={[padding({ all: 16 })]}>
+              <Spacer />
+              <T s={k0.label} size={26} weight="medium" color={c.cardText} />
+              <HStack spacing={6}>
+                <T s={`${k0.off}  ${k0.part}`} size={12} color={c.cardMuted} />
+                {temp(0) ? <T s={temp(0)} size={12} color={c.cardMuted} /> : null}
+                {sky(k0, 13)}
+                <Spacer />
+              </HStack>
+              <HStack>
+                <Spacer />
+                {time(k0, 46, c.cardText)}
+              </HStack>
+            </VStack>
+          </ZStack>
+        ) : null}
+        {rest.map((k, i) => (
+          <ZStack key={i} modifiers={[frame({ maxWidth: 1000, minHeight: 64, maxHeight: 64 })]}>
+            <RoundedRectangle cornerRadius={14} modifiers={[foregroundStyle(c.rim)]} />
+            <HStack modifiers={[padding({ horizontal: 14 })]}>
+              <VStack alignment="leading" spacing={1}>
+                <HStack spacing={5}>
+                  <T s={`${k.off}  ${k.part}`} size={11} color={c.muted} />
+                  {sky(k, 12)}
+                </HStack>
+                <T s={k.label} size={17} weight="medium" color={c.text} />
+              </VStack>
+              <Spacer />
+              {time(k, 30, c.text)}
+            </HStack>
+          </ZStack>
+        ))}
+      </VStack>
+    );
+  }
+
   const row = (k: WidgetClock, i: number) => {
     const on = i === 0;
     const ink = on ? c.cardText : c.text;
@@ -102,23 +151,23 @@ const ClocksWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =
     return (
       <ZStack key={i} modifiers={[frame({ maxWidth: 1000, maxHeight: 1000 })]}>
         <RoundedRectangle cornerRadius={14} modifiers={[foregroundStyle(on ? c.card : c.rim)]} />
-        <HStack modifiers={[padding({ horizontal: 12, vertical: 6 })]}>
-          <VStack alignment="leading" spacing={1}>
-            <T s={`${k.off}  ${k.part}`} size={10} color={soft} />
+        <HStack modifiers={[padding({ horizontal: 12, vertical: 2 })]}>
+          <VStack alignment="leading" spacing={0}>
+            <T s={k.off} size={9} color={soft} />
             <HStack spacing={5}>
-              <T s={k.label} size={16} weight="medium" color={ink} />
-              {temp(i) ? <T s={temp(i)} size={11} color={soft} /> : null}
-              {sky(k, 12)}
+              <T s={k.label} size={14} weight="medium" color={ink} />
+              {temp(i) ? <T s={temp(i)} size={10} color={soft} /> : null}
+              {sky(k, 11)}
             </HStack>
           </VStack>
           <Spacer />
-          {time(k, 30, ink)}
+          {time(k, 24, ink)}
         </HStack>
       </ZStack>
     );
   };
   return (
-    <VStack spacing={6} modifiers={root}>
+    <VStack spacing={4} modifiers={root}>
       {clocks.map(row)}
     </VStack>
   );

@@ -1111,10 +1111,46 @@ function ClocksFace({ p, size }: { p: P; size: HomeSize }) {
   const cardText = dark ? "#1F1D1A" : "#F3EFE8"; // design-ok
   const cardMuted = dark ? "#6E685E" : "#B5AEA3"; // design-ok
   const sky = (day: boolean, s: number) => <Ionicons name={day ? "sunny" : "moon"} size={s} color={day ? DAY.sun : "#D9B44A"} />; // design-ok
+  if (size === "large") {
+    const [k0, ...rest] = clocks;
+    return (
+      <View className="gap-2" style={box}>
+        <View className="flex-row items-center justify-between">
+          <T s={p.labels.world ?? ""} size={22} weight="medium" color={DAY.text} />
+          <T s={`${p.month} ${p.day}`} size={13} color={DAY.muted} />
+        </View>
+        {k0 ? (
+          <View className="flex-1 justify-end rounded-2xl p-4" style={{ backgroundColor: card }}>
+            <T s={k0.label} size={26} weight="medium" color={cardText} />
+            <View className="flex-row items-center gap-1.5">
+              <T s={`${k0.off}  ${k0.part}`} size={12} color={cardMuted} />
+              {p.weather ? <T s={p.weather.temp} size={12} color={cardMuted} /> : null}
+              {sky(k0.day, 13)}
+            </View>
+            <View className="items-end">
+              <T s={clockOf(k0.from, k0.hour)} size={46} weight="medium" color={cardText} />
+            </View>
+          </View>
+        ) : null}
+        {rest.map((k, i) => (
+          <View key={i} className="flex-row items-center rounded-2xl px-3.5" style={{ height: 64, backgroundColor: DAY.line }}>
+            <View className="flex-1">
+              <View className="flex-row items-center gap-1">
+                <T s={`${k.off}  ${k.part}`} size={11} color={DAY.muted} />
+                {sky(k.day, 12)}
+              </View>
+              <T s={k.label} size={17} weight="medium" color={DAY.text} />
+            </View>
+            <T s={clockOf(k.from, k.hour)} size={30} weight="medium" color={DAY.text} />
+          </View>
+        ))}
+      </View>
+    );
+  }
   if (size === "small") {
     return (
       <View className="gap-2.5" style={box}>
-        {clocks.map((k, i) => (
+        {clocks.slice(0, 2).map((k, i) => (
           <View key={i}>
             <View className="flex-row items-center gap-1">
               <T s={k.label} size={13} weight="semibold" color={i === 0 ? DAY.text : DAY.muted} />
@@ -1129,20 +1165,20 @@ function ClocksFace({ p, size }: { p: P; size: HomeSize }) {
     );
   }
   return (
-    <View className="gap-1.5" style={box}>
+    <View className="gap-1" style={box}>
       {clocks.map((k, i) => {
         const on = i === 0;
         return (
           <View key={i} className="flex-1 flex-row items-center rounded-2xl px-3" style={{ backgroundColor: on ? card : DAY.line }}>
             <View className="flex-1">
-              <T s={`${k.off}  ${k.part}`} size={10} color={on ? cardMuted : DAY.muted} />
+              <T s={k.off} size={9} color={on ? cardMuted : DAY.muted} />
               <View className="flex-row items-center gap-1.5">
-                <T s={k.label} size={16} weight="medium" color={on ? cardText : DAY.text} />
-                {on && p.weather ? <T s={p.weather.temp} size={11} color={cardMuted} /> : null}
-                {sky(k.day, 12)}
+                <T s={k.label} size={14} weight="medium" color={on ? cardText : DAY.text} />
+                {on && p.weather ? <T s={p.weather.temp} size={10} color={cardMuted} /> : null}
+                {sky(k.day, 11)}
               </View>
             </View>
-            <T s={clockOf(k.from, k.hour)} size={30} weight="medium" color={on ? cardText : DAY.text} />
+            <T s={clockOf(k.from, k.hour)} size={24} weight="medium" color={on ? cardText : DAY.text} />
           </View>
         );
       })}
@@ -1231,35 +1267,239 @@ function ClockFace({ p, size }: { p: P; size: HomeSize }) {
     </View>
   );
   const w = p.weather;
-  if (size === "medium" || !w) return <View className="justify-center" style={box}>{top}</View>;
+  if (size === "medium") return <View className="justify-center" style={box}>{top}</View>;
+  const where = [p.region, p.clocks?.[0]?.off].filter(Boolean).join(" · ");
   return (
-    <View className="gap-3" style={box}>
-      {top}
-      <Divider />
-      <View className="flex-row items-center gap-2">
-        <Ionicons name={ionOfSky(w.sym)} size={22} color={DAY.teal} />
-        <T s={w.temp} size={22} weight="semibold" color={DAY.text} />
-        <View>
-          <T s={w.label} size={13} weight="semibold" color={DAY.text} />
-          <T s={`${w.place}  ↑${w.hi} ↓${w.lo}`} size={12} color={DAY.muted} />
+    <View className="gap-2" style={box}>
+      <View className="flex-row items-start gap-2">
+        {stack(54)}
+        <View style={{ height: 104 }} className="justify-between">
+          <View>
+            <T s={p.weekday} size={13} weight="semibold" color={DAY.red} />
+            <T s={date} size={13} weight="medium" color={DAY.text} />
+          </View>
+          {temp(14)}
+        </View>
+        <Gap />
+        <View className="items-end">
+          <T s={p.clocks?.[0]?.label || place} size={20} weight="medium" color={DAY.text} />
+          {where ? <T s={where} size={12} color={DAY.muted} /> : null}
         </View>
       </View>
-      <View className="flex-row">
-        {w.hours.map((hr, i) => (
-          <View key={i} className="flex-1 items-center gap-1">
-            <T s={hr.t} size={11} weight="medium" color={DAY.muted} />
-            <Ionicons name={ionOfSky(hr.sym)} size={16} color={DAY.teal} />
-            <T s={hr.c} size={13} weight="semibold" color={DAY.text} />
+      {p.sunDay ? (
+        <View className="items-center gap-1.5">
+          <SunCurve day={p.sunDay} w={300} h={w ? 112 : 150} />
+          {sunRow(300)}
+        </View>
+      ) : null}
+      <Divider />
+      {w && w.hours.length ? (
+        <View className="flex-row">
+          {w.hours.map((hr, i) => (
+            <View key={i} className="flex-1 items-center gap-1">
+              <T s={hr.t} size={12} weight="medium" color={DAY.muted} />
+              <Ionicons name={ionOfSky(hr.sym)} size={17} color={DAY.teal} />
+              <T s={hr.c} size={14} weight="semibold" color={DAY.text} />
+            </View>
+          ))}
+        </View>
+      ) : (
+        <T s={tithiOf(p)} size={14} color={DAY.muted} />
+      )}
+    </View>
+  );
+}
+
+// The city widgets' day bar and sky tile, as StatusWidget.ios.tsx draws them.
+const CITY_BAR: Record<string, string> = { n: "#5B5FA8", m: "#E8B64A", w: "#7DB3E8", e: "#E58A5C" }; // design-ok
+const CITY_SKY: Record<string, [string, string]> = { n: ["#141C44", "#3A417C"], m: ["#F6C77A", "#8EC1EA"], w: ["#4F97DE", "#B6DAF5"], e: ["#F09A6B", "#5B5FA8"] }; // design-ok
+const CITY_ICON: Record<string, IonName> = { n: "moon", m: "partly-sunny", w: "sunny", e: "cloudy-night" };
+const CITY_TILE = { borderRadius: 10, alignItems: "center", justifyContent: "center" } as const; // design-ok
+
+/** The City status widget (StatusWidget.ios.tsx): a card per city with its sky tile, date, time and day bar. */
+function StatusFace({ p, size }: { p: P; size: HomeSize }) {
+  const DAY = useContext(PaperCtx);
+  const box = [BOX[size], { backgroundColor: DAY.bg }];
+  const clocks = p?.clocks ?? [];
+  if (!p || !clocks.length) return <View style={box} />;
+  const big = size === "large";
+  const card = (k: (typeof clocks)[number], i: number) => {
+    const bar = k.bar ?? "n".repeat(24);
+    const h = k.h ?? 12;
+    const part = bar[h] ?? "n";
+    const tile = big ? 40 : 30;
+    return (
+      <View key={i} className="rounded-2xl px-2.5" style={{ height: big ? 92 : 60, justifyContent: "center", gap: big ? 7 : 4, backgroundColor: DAY.edge }}>
+        <View className="flex-row items-center gap-2.5">
+          <LinearGradient colors={CITY_SKY[part] ?? CITY_SKY.n!} style={[CITY_TILE, { width: tile, height: tile }]}>
+            <Ionicons name={CITY_ICON[part] ?? "moon"} size={big ? 18 : 14} color={INK.full} />
+          </LinearGradient>
+          <View className="flex-1">
+            <T s={k.label} size={big ? 16 : 14} weight="medium" color={DAY.text} />
+            <T s={k.date ?? k.part} size={11} color={DAY.muted} />
           </View>
-        ))}
+          <T s={clockOf(k.from, k.hour)} size={big ? 30 : 24} color={DAY.text} />
+        </View>
+        <View>
+          <View className="flex-row" style={{ height: 4 }}>
+            {bar.split("").map((x, j) => (
+              <View key={j} className="flex-1" style={{ backgroundColor: CITY_BAR[x] ?? CITY_BAR.n }} />
+            ))}
+          </View>
+          <View className="absolute rounded-sm" style={{ left: `${((h + 0.5) / 24) * 100}%`, top: -1, width: 8, height: 6, marginLeft: -4, backgroundColor: DAY.red }} />
+        </View>
       </View>
+    );
+  };
+  if (big) {
+    return (
+      <View className="gap-2" style={box}>
+        <View className="flex-row items-center justify-between">
+          <T s={p.labels.world ?? ""} size={22} weight="medium" color={DAY.text} />
+          <T s={`${p.month} ${p.day}`} size={13} color={DAY.muted} />
+        </View>
+        {clocks.slice(0, 3).map(card)}
+      </View>
+    );
+  }
+  return (
+    <View className="justify-center gap-1" style={box}>
+      {clocks.slice(0, 2).map(card)}
+    </View>
+  );
+}
+
+/** The Two-city calendar (TwoCityWidget.ios.tsx): the second city's time, a twelve-hour ruler in both zones, your next entries. */
+function TwoCityFace({ p }: { p: P }) {
+  const DAY = useContext(PaperCtx);
+  const box = [BOX.medium, { backgroundColor: DAY.bg }];
+  const [me, there] = p?.clocks ?? [];
+  if (!p || !me || !there) return <View style={box} />;
+  const scale = (k: typeof me, bold: boolean) => (
+    <View className="flex-row items-center">
+      {(k.marks ?? []).slice(0, 3).map((m, i) => (
+        <View key={i} className="flex-1">
+          <T s={m} size={12} weight={bold ? "medium" : "regular"} color={bold ? DAY.text : DAY.muted} />
+        </View>
+      ))}
+      <View className="flex-1" />
+      <View className="absolute right-0">
+        <T s={k.label} size={12} color={DAY.muted} />
+      </View>
+    </View>
+  );
+  const items = p.agenda.flatMap((d) => d.items.map((it) => ({ ...it, day: d.title }))).slice(0, 2);
+  return (
+    <View className="gap-1" style={box}>
+      <View className="flex-row items-baseline gap-1.5">
+        <T s={there.label} size={17} weight="medium" color={DAY.text} />
+        <T s={there.rel ?? ""} size={12} color={DAY.muted} />
+        <Gap />
+        <T s={clockOf(there.from, there.hour)} size={20} weight="semibold" color={DAY.text} />
+      </View>
+      {scale(me, true)}
+      <View className="flex-row items-center justify-between rounded px-0" style={{ height: 14, backgroundColor: DAY.line }}>
+        {Array.from({ length: 12 }, (_, i) => (
+          <View key={i} style={{ width: 1, height: i % 3 === 0 ? 8 : 4, backgroundColor: DAY.faint }} />
+        ))}
+        <View className="absolute" style={{ left: 8, top: -1, width: 2, height: 16, backgroundColor: DAY.red }} />
+      </View>
+      {scale(there, false)}
+      <Gap />
+      {items.length ? (
+        items.map((it, i) => (
+          <View key={i} className="flex-row items-center gap-1.5">
+            <Ionicons name="calendar" size={11} color={DAY.teal} />
+            <T s={`${it.day} ${it.time}`} size={11} color={DAY.muted} />
+            <T s={it.title} size={12} weight="medium" color={DAY.text} />
+          </View>
+        ))
+      ) : (
+        <View className="flex-row items-center gap-1.5">
+          <Ionicons name="calendar" size={12} color={DAY.muted} />
+          <T s={p.labels.noEvents ?? ""} size={12} color={DAY.muted} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** The Hour line widget (HourLineWidget.ios.tsx): the globe with the red hour line, the place's card; large adds the clock and the Sun's day. */
+function HourLineFace({ p, size }: { p: P; size: HomeSize }) {
+  const DAY = useContext(PaperCtx);
+  const box = [BOX[size], { backgroundColor: DAY.bg }];
+  if (!p) return <View style={box} />;
+  const dark = DAY.bg === DAY_DARK.bg;
+  const land = dark ? "#F3EFE8B3" : "#3A3833B3"; // design-ok: the globe's land, as in the widget
+  const card = dark ? "#F3EFE8" : "#1F1D1A"; // design-ok
+  const cardText = dark ? "#1F1D1A" : "#F3EFE8"; // design-ok
+  const cardMuted = dark ? "#6E685E" : "#B5AEA3"; // design-ok
+  const place = p.clocks?.[0]?.label || p.weather?.place || "";
+  const map = (w: number, h: number, g: number) => (
+    <View className="items-center overflow-hidden" style={{ width: w, height: h }}>
+      <View style={{ marginTop: h * 0.18 + (h - g) / 2 }}>
+        <Ionicons name="earth-outline" size={g} color={land} />
+      </View>
+      <View className="absolute" style={{ left: w / 2 - 0.75, top: 0, width: 1.5, height: h, backgroundColor: DAY.red }} />
+      <View className="absolute rounded-full" style={{ left: w / 2 - 4, top: h / 2 + h * 0.22 - 4, width: 8, height: 8, backgroundColor: DAY.red }} />
+    </View>
+  );
+  const temp = (fs: number, color: string) =>
+    p.weather ? (
+      <View className="flex-row items-center gap-1">
+        <T s={p.weather.temp} size={fs} weight="medium" color={color} />
+        <Ionicons name={ionOfSky(p.weather.sym)} size={fs} color={DAY.sun} />
+      </View>
+    ) : null;
+  const now = clockOf(p.clockFrom, p.clockHour);
+  if (size !== "large") {
+    return (
+      <View style={box}>
+        <View className="absolute inset-0 items-center justify-center">{map(SMALL, SMALL, 104)}</View>
+        <View className="rounded-2xl px-2.5 py-1.5" style={{ backgroundColor: card }}>
+          <View className="flex-row items-center justify-between">
+            <T s={place} size={12} color={cardMuted} />
+            {temp(12, cardText)}
+          </View>
+          <T s={now} size={30} weight="medium" color={cardText} />
+        </View>
+      </View>
+    );
+  }
+  const [hh, mm] = now.split(":");
+  const others = (p.clocks ?? []).slice(1, 3);
+  return (
+    <View className="gap-2" style={box}>
+      <View className="flex-row items-start gap-2">
+        <View>
+          <T s={hh ?? ""} size={54} weight="semibold" color={DAY.text} />
+          <View style={{ marginTop: -11 }}>
+            <T s={mm ?? ""} size={54} weight="semibold" color={DAY.text} />
+          </View>
+        </View>
+        <View style={{ height: 104 }} className="justify-between">
+          <View>
+            <T s={p.weekday} size={14} weight="semibold" color={DAY.red} />
+            <T s={`${p.month} ${p.day}`} size={14} weight="medium" color={DAY.text} />
+          </View>
+          {temp(15, DAY.text)}
+        </View>
+        <Gap />
+        <View className="rounded-xl" style={{ backgroundColor: DAY.edge }}>
+          {map(116, 84, 70)}
+        </View>
+      </View>
+      <View>
+        <T s={place} size={22} weight="medium" color={DAY.text} />
+        <T s={[p.region, p.clocks?.[0]?.off].filter(Boolean).join(" · ")} size={13} color={DAY.muted} />
+      </View>
+      {p.sunDay ? <SunCurve day={p.sunDay} w={300} h={96} /> : <Gap />}
       <Divider />
       <View className="flex-row">
-        {w.days.map((d, i) => (
-          <View key={i} className="flex-1 items-center gap-1">
-            <T s={d.d} size={12} weight="semibold" color={DAY.text} />
-            <Ionicons name={ionOfSky(d.sym)} size={16} color={DAY.teal} />
-            <T s={`${d.hi} ${d.lo}`} size={11} color={DAY.muted} />
+        {others.map((k, i) => (
+          <View key={i} className="flex-1 items-center">
+            <T s={k.label} size={13} color={DAY.muted} />
+            <T s={clockOf(k.from, k.hour)} size={17} weight="medium" color={DAY.text} />
           </View>
         ))}
       </View>
@@ -1328,7 +1568,10 @@ export const FACE_SIZES = {
   countdown: ["small", "medium"],
   moon: ["small", "medium", "large"],
   tiles: ["small", "medium"],
-  clocks: ["small", "medium"],
+  clocks: ["small", "medium", "large"],
+  status: ["medium", "large"],
+  twocity: ["medium"],
+  hourline: ["small", "large"],
 } as const satisfies Record<string, readonly (HomeSize | LockFamily)[]>;
 export type FaceKind = keyof typeof FACE_SIZES;
 export type FaceSize = HomeSize | LockFamily;
@@ -1347,7 +1590,7 @@ export function WidgetFace({ kind, size, p, home, lock, look = PLAIN_LOOK }: { k
   const bg = look.backdrop === "clear" ? "transparent" : look.backdrop === "glass" ? `${base.bg}99` : base.bg; // design-ok: 60% paper
   return (
     <PaperCtx.Provider value={{ ...base, bg }}>
-      {kind === "today" ? <TodayFace p={p} home={home} size={s} /> : kind === "clock" ? <ClockFace p={p} size={s} /> : kind === "moon" ? <MoonFace p={p} size={s} /> : kind === "tiles" ? <TilesFace p={p} size={s} /> : kind === "clocks" ? <ClocksFace p={p} size={s} /> : kind === "countdown" ? <CountdownFace p={p} size={s} /> : kind === "panchanga" ? <PanchangaFace p={p} size={s} /> : kind === "month" ? <MonthFace p={p} size={s} /> : <AgendaFace p={p} size={s} />}
+      {kind === "today" ? <TodayFace p={p} home={home} size={s} /> : kind === "clock" ? <ClockFace p={p} size={s} /> : kind === "moon" ? <MoonFace p={p} size={s} /> : kind === "tiles" ? <TilesFace p={p} size={s} /> : kind === "clocks" ? <ClocksFace p={p} size={s} /> : kind === "status" ? <StatusFace p={p} size={s} /> : kind === "twocity" ? <TwoCityFace p={p} /> : kind === "hourline" ? <HourLineFace p={p} size={s} /> : kind === "countdown" ? <CountdownFace p={p} size={s} /> : kind === "panchanga" ? <PanchangaFace p={p} size={s} /> : kind === "month" ? <MonthFace p={p} size={s} /> : <AgendaFace p={p} size={s} />}
     </PaperCtx.Provider>
   );
 }

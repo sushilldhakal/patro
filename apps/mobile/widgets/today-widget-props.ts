@@ -33,6 +33,9 @@ export type WidgetLabels = {
   moonrise: string;
   moonset: string;
   noEntries: string;
+  /** "World time" over the large Two clocks widget; "No events in the next two days" (Two-city calendar). */
+  world?: string;
+  noEvents?: string;
 };
 
 /** One square of the month grid. `k` holds flags: t today, h holiday, s Saturday, o outside the month, f festival, e the user's event, p Purnima, n Aunsi. */
@@ -71,7 +74,24 @@ export type WidgetWeather = {
 export type WidgetMoon = { e: number; lit: string; next: string; when: string };
 /** The Two clocks widget: one city's name, offset from UTC ("UTC+5:45"), this entry's hour ("1" to "12") with the
  *  timer start for its minutes, as the Clock widget, and whether it is day there (by the hour). */
-export type WidgetClock = { label: string; off: string; hour: string; from: number; day: boolean; part: string };
+export type WidgetClock = {
+  label: string;
+  off: string;
+  hour: string;
+  from: number;
+  day: boolean;
+  part: string;
+  /** Its hour, 0 to 23 (the City status bar's now mark). */
+  h?: number;
+  /** Its hours at now and 3, 6 and 9 hours on ("06:00"), for the Two-city calendar's ruler. */
+  marks?: string[];
+  /** Its day by the hour, 24 letters from midnight: n night, m morning, w working hours, e evening. */
+  bar?: string;
+  /** Its weekday and BS date there ("बुध, पुष ८"). */
+  date?: string;
+  /** Its hours from the first city ("-५:४५ घण्टा" style, "" for the first). */
+  rel?: string;
+};
 
 /** The Countdown widget: "२" "दिन" to the reader's day (or the next festival), its name, weekday and date. */
 export type WidgetCount = { title: string; n: string; unit: string; weekday: string; date: string };
@@ -100,6 +120,9 @@ export type TodayWidgetProps = {
   moon?: WidgetMoon;
   /** The Two clocks widget's cities, the reader's place first (missing outside its hourly entries). */
   clocks?: WidgetClock[];
+  /** The place's country or region ("NP"), and the SF Symbol globe its side of the world is on (Hour line). */
+  region?: string;
+  globe?: string;
   /** The Countdown widget's day as of this entry; missing: no day picked and no festival ahead. */
   count?: WidgetCount;
   /** Missing on snapshots from before Widget Studio's paper picks: auto and paper. */

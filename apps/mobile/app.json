@@ -568,7 +568,14 @@
                 ],
                 "initialLayout": "./widgets/ClockWidget.ios.tsx"
               },
-              "android": null
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./widgets/ClockWidget.android.tsx"
+              }
             },
             {
               "name": "VerseWidget",
@@ -585,7 +592,14 @@
                 ],
                 "initialLayout": "./widgets/VerseWidget.ios.tsx"
               },
-              "android": null
+              "android": {
+                "minWidth": 180,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./widgets/VerseWidget.android.tsx"
+              }
             },
             {
               "name": "CountdownWidget",
@@ -619,7 +633,14 @@
                 ],
                 "initialLayout": "./widgets/MoonWidget.ios.tsx"
               },
-              "android": null
+              "android": {
+                "minWidth": 180,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./widgets/MoonWidget.android.tsx"
+              }
             },
             {
               "name": "TilesWidget",
@@ -632,20 +653,94 @@
                 ],
                 "initialLayout": "./widgets/TilesWidget.ios.tsx"
               },
-              "android": null
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./widgets/TilesWidget.android.tsx"
+              }
             },
             {
               "name": "ClocksWidget",
-              "displayName": "Vedic Patro · Two clocks",
-              "description": "Your place's time and a second city's (or your phone's own), as cards, with day or night and the weather.",
+              "displayName": "Vedic Patro · World time",
+              "description": "Your place's time and two more cities' (your phone's own or the card's second city), as cards, with day or night and the weather.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
-                  "systemMedium"
+                  "systemMedium",
+                  "systemLarge"
                 ],
                 "initialLayout": "./widgets/ClocksWidget.ios.tsx"
               },
-              "android": null
+              "android": {
+                "minWidth": 180,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./widgets/ClocksWidget.android.tsx"
+              }
+            },
+            {
+              "name": "StatusWidget",
+              "displayName": "Vedic Patro · City status",
+              "description": "Each city's time and where it is in its day: night, morning, working hours or evening, with its BS date.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium",
+                  "systemLarge"
+                ],
+                "initialLayout": "./widgets/StatusWidget.ios.tsx"
+              },
+              "android": {
+                "minWidth": 250,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./widgets/StatusWidget.android.tsx"
+              }
+            },
+            {
+              "name": "TwoCityWidget",
+              "displayName": "Vedic Patro · Two-city calendar",
+              "description": "Your next entries in your time and a second city's, under a ruler of the next twelve hours.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ],
+                "initialLayout": "./widgets/TwoCityWidget.ios.tsx"
+              },
+              "android": {
+                "minWidth": 250,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./widgets/TwoCityWidget.android.tsx"
+              }
+            },
+            {
+              "name": "HourLineWidget",
+              "displayName": "Vedic Patro · Hour line",
+              "description": "Your place on its side of the world with the red hour line, its time and weather; large: the clock, the map and the Sun's day.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemLarge"
+                ],
+                "initialLayout": "./widgets/HourLineWidget.ios.tsx"
+              },
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./widgets/HourLineWidget.android.tsx"
+              }
             }
           ]
         }

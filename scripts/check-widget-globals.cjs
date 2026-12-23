@@ -1,4 +1,4 @@
-// Each iOS widget / Live Activity layout ("widget" directive) is turned into text and run on its own in the widget
+// Each iOS / Android widget and Live Activity layout ("widget" directive) is turned into text and run on its own in the widget
 // runtime: a name it uses from outside its own body (an import, a module constant) is missing there and blanks the
 // whole widget. This lists such names and fails if any is not a runtime global (@expo/ui or a JS built-in).
 const babel = require("@babel/core");
@@ -11,7 +11,7 @@ const path = require("path");
 const root = path.join(__dirname, "..");
 const mobile = path.join(root, "apps/mobile");
 const ui = new Set(
-  execSync("grep -rhoE 'export declare (function|const) [A-Za-z0-9_]+' node_modules/@expo/ui/build/swift-ui", { cwd: root })
+  execSync("grep -rhoE 'export declare (function|const) [A-Za-z0-9_]+' node_modules/@expo/ui/build/swift-ui node_modules/@expo/ui/build/jetpack-compose", { cwd: root })
     .toString()
     .split("\n")
     .map((l) => l.split(" ").pop())
@@ -22,7 +22,7 @@ const builtin = new Set([...Object.getOwnPropertyNames(globalThis), "undefined"]
 const helper = (n) => /^_[a-zA-Z]/.test(n);
 
 let bad = 0;
-const files = fs.readdirSync(path.join(mobile, "widgets")).filter((f) => f.endsWith(".ios.tsx"));
+const files = fs.readdirSync(path.join(mobile, "widgets")).filter((f) => f.endsWith(".ios.tsx") || f.endsWith(".android.tsx"));
 for (const f of files) {
   const file = path.join(mobile, "widgets", f);
   const code = babel.transformFileSync(file, {
@@ -30,7 +30,7 @@ for (const f of files) {
     babelrc: false,
     configFile: false,
     presets: [["babel-preset-expo", {}]],
-    caller: { name: "metro", platform: "ios", bundler: "metro" },
+    caller: { name: "metro", platform: f.endsWith(".android.tsx") ? "android" : "ios", bundler: "metro" },
   }).code;
   traverse(parser.parse(code, { sourceType: "module" }), {
     TemplateLiteral(p) {

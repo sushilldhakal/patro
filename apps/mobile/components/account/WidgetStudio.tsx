@@ -34,11 +34,14 @@ export const FACE_TITLE: Record<FaceKind, string> = {
   moon: "ui.settings.studio_moon",
   tiles: "ui.settings.studio_tiles",
   clocks: "ui.settings.studio_clocks",
+  status: "ui.settings.studio_status",
+  twocity: "ui.settings.studio_twocity",
+  hourline: "ui.settings.studio_hourline",
 };
 /** The Today widget's content picks also shape its Lock Screen widgets (one widget, all its sizes) and the verse's. */
-export const contentOf = (kind: FaceKind) => (kind === "lock" || kind === "verse" ? "today" : kind);
-/** Lock Screen widgets, and the clock (Android widgets cannot tick), are iOS only. */
-const IOS_ONLY = new Set<FaceKind>(["lock", "verse", "clock", "moon", "tiles", "clocks"]);
+export const contentOf = (kind: FaceKind) => (kind === "lock" || kind === "verse" ? "today" : kind === "status" || kind === "twocity" ? "clocks" : kind === "hourline" ? "clock" : kind);
+/** The Lock Screen shelves are iOS only; every Home Screen widget is on Android too. */
+const IOS_ONLY = new Set<FaceKind>(["lock", "verse"]);
 const lockLike = (kind: FaceKind) => kind === "lock" || kind === "verse";
 
 /** A shelf of the studio: a widget's name, then its sizes side by side. */

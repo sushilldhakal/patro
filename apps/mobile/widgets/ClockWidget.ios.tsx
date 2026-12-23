@@ -27,7 +27,8 @@ type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
  *  small   the hour over the minutes, the weekday and BS date, sunrise and sunset (or the tithi)
  *  medium  the stacked time, the date, tithi and weather beside it, the place under it; on the right the Sun's
  *          height through the whole day (day filled, night hatched) with a red line at now, sunrise and sunset under it
- *  large   the medium widget, then the weather now, the next six hours and the next five days
+ *  large   the stacked time and date, the place with its region and UTC offset, the Sun's day big with sunrise and
+ *          sunset, then the next six hours' weather (or the full tithi)
  * WidgetKit has no ticking clock: the hour comes with each hourly entry, the minutes are a timer from ten hours before
  * the hour mark ("10:MM:SS") cut down to "MM". Nothing from outside this function is used.
  */
@@ -204,8 +205,7 @@ const ClockWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
     </HStack>
   );
 
-  const w = props.weather;
-  if (family === "systemMedium" || !w) {
+  if (family === "systemMedium") {
     return (
       <VStack alignment="leading" modifiers={root}>
         {top}
@@ -213,38 +213,40 @@ const ClockWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
     );
   }
 
+  // Large: the time and date over the place with its region and offset, the whole day's Sun big, then the hours.
+  const w = props.weather;
+  const where = [props.region, props.clocks?.[0]?.off].filter(Boolean).join(" · ");
   return (
-    <VStack alignment="leading" spacing={12} modifiers={root}>
-      <VStack modifiers={[frame({ height: 126 })]}>{top}</VStack>
-      <Divider />
-      <HStack spacing={8}>
-        <Image systemName={w.sym as Sym} size={22} color={c.teal} />
-        <T s={w.temp} size={22} weight="semibold" />
-        <VStack alignment="leading" spacing={0}>
-          <T s={w.label} size={13} weight="semibold" />
-          <T s={`${w.place}  ↑${w.hi} ↓${w.lo}`} size={12} color={c.muted} />
-        </VStack>
+    <VStack alignment="leading" spacing={8} modifiers={root}>
+      <HStack alignment="top" spacing={8}>
+        {stack(54)}
+        {dateCol(104)}
         <Spacer />
+        <VStack alignment="trailing" spacing={2}>
+          <T s={props.clocks?.[0]?.label || place} size={20} weight="medium" />
+          {where ? <T s={where} size={12} color={c.muted} /> : null}
+        </VStack>
       </HStack>
-      <HStack spacing={0}>
-        {w.hours.map((h, i) => (
-          <VStack key={i} spacing={4} modifiers={[frame({ maxWidth: 1000 })]}>
-            <T s={h.t} size={11} weight="medium" color={c.muted} />
-            <Image systemName={h.sym as Sym} size={16} color={c.teal} />
-            <T s={h.c} size={13} weight="semibold" />
-          </VStack>
-        ))}
-      </HStack>
+      {props.sunDay ? (
+        <VStack spacing={6}>
+          {curve(300, w ? 112 : 150)}
+          {sunRow(12, 300)}
+        </VStack>
+      ) : null}
       <Divider />
-      <HStack spacing={0}>
-        {w.days.map((d, i) => (
-          <VStack key={i} spacing={4} modifiers={[frame({ maxWidth: 1000 })]}>
-            <T s={d.d} size={12} weight="semibold" />
-            <Image systemName={d.sym as Sym} size={16} color={c.teal} />
-            <T s={`${d.hi} ${d.lo}`} size={11} color={c.muted} />
-          </VStack>
-        ))}
-      </HStack>
+      {w && w.hours.length ? (
+        <HStack spacing={0}>
+          {w.hours.map((h, i) => (
+            <VStack key={i} spacing={4} modifiers={[frame({ maxWidth: 1000 })]}>
+              <T s={h.t} size={12} weight="medium" color={c.muted} />
+              <Image systemName={h.sym as Sym} size={17} color={c.teal} />
+              <T s={h.c} size={14} weight="semibold" />
+            </VStack>
+          ))}
+        </HStack>
+      ) : (
+        <T s={props.tithiFull || props.tithi} size={14} color={c.muted} />
+      )}
       <Spacer />
     </VStack>
   );

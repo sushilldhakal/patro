@@ -50,7 +50,8 @@ function contentFor(kind: WidgetKind, p: TodayWidgetProps, style: WidgetStyle): 
   if (kind === "tiles" || kind === "clocks") {
     // Hourly, like the clock: only today's first row (the tiles' festival) of the lists is read.
     const lean = { ...p, days: p.days.slice(0, 1), agenda: [], upcoming: [], cells: p.cells.filter((x) => x.k.includes("t")), angas: [] };
-    if (kind === "clocks") return { ...lean, days: [], weather: show.has("weather") ? p.weather : undefined };
+    // The Two-city calendar reads the next two days of the reader's entries.
+    if (kind === "clocks") return { ...lean, days: [], agenda: days(p.agenda.slice(0, 2)), weather: show.has("weather") ? p.weather : undefined };
     const sun = show.has("sun");
     return { ...lean, sunrise: sun ? p.sunrise : "", sunset: sun ? p.sunset : "", sunDay: sun ? p.sunDay : undefined, weather: show.has("weather") ? p.weather : undefined };
   }
