@@ -1,4 +1,4 @@
-import { validTimeZone } from "./zoned-time";
+import { dateTimeFormat, validTimeZone } from "./zoned-time";
 import drikTable from "./bs-calendar-data/drik.json"
 import drikRamanTable from "./bs-calendar-data/drik.raman.json"
 import drikKpTable from "./bs-calendar-data/drik.kp.json"
@@ -505,7 +505,7 @@ type ZonedParts = {
 
 /** Civil date + clock in an IANA timezone (for BS conversion). */
 export function getZonedParts(date: Date, timeZone?: string): ZonedParts {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = dateTimeFormat("en-US", {
     timeZone: timeZone ? validTimeZone(timeZone) : undefined,
     era: "short",
     year: "numeric",

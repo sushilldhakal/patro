@@ -550,14 +550,37 @@ function propsFor(today: string, data: Built, lang: "ne" | "en", timezone: strin
  * sync. On iOS a timeline entry for tomorrow flips the widget at midnight without the app running.
  * A failure only leaves the last snapshot in place.
  */
-export async function refreshTodayWidget(options: {
+type RefreshOptions = {
   lang: "ne" | "en";
   timezone: string;
   events: CalendarEvent[];
   location?: LocationParams;
   /** Build the Lock Screen card's preview even with no widget or Live Activity in this build (Expo Go). */
   preview?: boolean;
-}): Promise<void> {
+};
+
+/** A repeat with the same inputs inside this window is skipped. */
+const SAME_REFRESH_GAP_MS = 60_000;
+let refreshQueue: Promise<void> = Promise.resolve();
+let lastRefresh: { key: string; at: number } | null = null;
+
+/**
+ * One refresh at a time, and none repeated: opening the app asks three times with the same data (the widget
+ * refresher and two notification syncs), and each build of every widget's hourly timeline held the JS thread
+ * long enough to make taps feel ignored.
+ */
+export function refreshTodayWidget(options: RefreshOptions): Promise<void> {
+  const run = refreshQueue.then(async () => {
+    const key = JSON.stringify([calculationKey(), options.lang, options.timezone, options.location ?? null, options.events]);
+    if (!options.preview && lastRefresh?.key === key && Date.now() - lastRefresh.at < SAME_REFRESH_GAP_MS) return;
+    await buildTodayWidget(options);
+    lastRefresh = { key, at: Date.now() };
+  });
+  refreshQueue = run.catch(() => {});
+  return run;
+}
+
+async function buildTodayWidget(options: RefreshOptions): Promise<void> {
   if (!NAMES.some((n) => load(n)) && !loadActivity() && !options.preview) return;
   const { lang, timezone, events, location } = options;
   // The weather and clock widgets' forecast, fetched beside the rest.

@@ -34,6 +34,22 @@ function utcMsFromParts(
 
 const zoneCheck = new Map<string, boolean>();
 
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * One formatter per locale and options, kept: building an `Intl.DateTimeFormat` costs about a
+ * millisecond on Hermes, and a widget refresh asks for hundreds (it stalled every tap after launch).
+ */
+export function dateTimeFormat(locale: string | undefined, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = `${locale ?? ""}|${JSON.stringify(options)}`;
+  let format = formatters.get(key);
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, options);
+    formatters.set(key, format);
+  }
+  return format;
+}
+
 /**
  * `timeZone` if this device's Intl knows it, else the device's own zone (else UTC). Intl throws a
  * RangeError for a zone it doesn't know, and that crashed whatever was rendering. Phone calendars
@@ -66,7 +82,7 @@ export function getZonedTimeParts(
   date: Date,
   timeZone: string
 ): { hour: number; minute: number; second: number } {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = dateTimeFormat("en-US", {
     timeZone: validTimeZone(timeZone),
     hour: "numeric",
     minute: "numeric",
@@ -91,7 +107,7 @@ export function getZonedTimeParts(
  * It compares whole dates, not just clocks, so UTC+13/+14 come out right.
  */
 export function zoneOffsetMsAt(date: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = dateTimeFormat("en-US", {
     timeZone: validTimeZone(timeZone),
     era: "short",
     year: "numeric",
@@ -159,7 +175,7 @@ export function getZonedDateTimeParts(
   second: number;
 } {
   const t = getZonedTimeParts(date, timeZone);
-  const dtf = new Intl.DateTimeFormat("en-US", {
+  const dtf = dateTimeFormat("en-US", {
     timeZone: validTimeZone(timeZone),
     year: "numeric",
     month: "numeric",
@@ -216,7 +232,7 @@ export function clockStringInTimezone(
  * website calendar (Sentry PATRO-WEB-5).
  */
 export function todayAdStringInTimezone(date: Date, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = dateTimeFormat("en-US", {
     timeZone: validTimeZone(timeZone),
     year: "numeric",
     month: "2-digit",

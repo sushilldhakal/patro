@@ -1,4 +1,4 @@
-import { validTimeZone } from "./zoned-time";
+import { dateTimeFormat, validTimeZone } from "./zoned-time";
 
 /**
  * Wall-clock times in a named zone. An event is written as a date and a time in the place's zone
@@ -9,7 +9,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Offset of `zone` from UTC at `utcMs`, in minutes (Kathmandu: +345). */
 function zoneOffsetMinutes(utcMs: number, zone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = dateTimeFormat("en-US", {
     timeZone: validTimeZone(zone),
     hourCycle: "h23",
     year: "numeric",

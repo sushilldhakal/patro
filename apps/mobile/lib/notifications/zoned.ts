@@ -1,8 +1,8 @@
-import { todayAdStringInTimezone, validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
+import { dateTimeFormat, todayAdStringInTimezone, validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
 
 /** Milliseconds `timeZone` is ahead of UTC at `date` (minute precision). */
 function zoneOffsetMs(date: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = dateTimeFormat("en-US", {
     timeZone: validTimeZone(timeZone),
     hourCycle: "h23",
     year: "numeric",
