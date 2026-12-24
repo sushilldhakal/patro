@@ -774,7 +774,7 @@ fn parse_summary(
             let change = changes
                 .get(r.s.as_str())
                 .copied()
-                .unwrap_or_else(|| r.lp - r.lp / (1.0 + r.pc / 100.0));
+                .unwrap_or(r.lp - r.lp / (1.0 + r.pc / 100.0));
             Quote {
                 name: names.get(&r.s).cloned(),
                 symbol: r.s,
