@@ -751,7 +751,7 @@ impl Accounts {
                 })
                 .count();
             #[expect(clippy::cast_precision_loss, reason = "small counts")]
-            let rate = (!cohort.is_empty()).then(|| kept as f64 / cohort.len() as f64);
+            let rate = (!cohort.is_empty()).then_some(kept as f64 / cohort.len() as f64);
             out.insert(
                 format!("d{n}"),
                 json!({"rate": rate, "retained": kept, "cohort": cohort.len()}),
