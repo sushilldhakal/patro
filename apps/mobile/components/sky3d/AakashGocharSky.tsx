@@ -108,7 +108,7 @@ import { tFor } from "@vedic-patro/i18n/runtime";
 import { labelScaleFor, clampPitch, beltFontSize } from "@vedic-patro/domain/astronomy/sky3d/sky-zoom";
 
 /** Sensor mode: the camera closes 63% of the gap to the phone's direction in this many seconds. */
-const SENSOR_GLIDE_TAU_S = 0.12;
+const SENSOR_GLIDE_TAU_S = 0.045;
 
 const Scene = memo(AakashGocharScene);
 

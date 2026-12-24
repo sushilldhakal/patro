@@ -47,14 +47,16 @@ export type DeviceOrientation = {
   compassDenied: boolean;
   /**
    * The camera's target rotation (scene frame), updated on every sample without a re-render; the sky glides
-   * toward it every frame. `headingDeg` / `pitchDeg` above only change by whole degrees, for the UI.
+   * toward it every frame. `headingDeg` / `pitchDeg` above only change by UI_STEP_DEG, for the UI.
    */
   latest: MutableRefObject<{ q: THREE.Quaternion | null; headingDeg: number | null; pitchDeg: number | null }>;
 };
 
-const MOTION_UPDATE_MS = 40;
+// 60 a second: at 25 the camera trailed the phone by a visible beat.
+const MOTION_UPDATE_MS = 16;
 /** `headingDeg` / `pitchDeg` (state) change only by at least this much. */
-const UI_STEP_DEG = 1;
+// Coarse on purpose: each change re-renders the whole sky screen, and only the gyro handover reads them.
+const UI_STEP_DEG = 5;
 const RAD = 180 / Math.PI;
 
 export function useDeviceOrientation(active: boolean): DeviceOrientation {
