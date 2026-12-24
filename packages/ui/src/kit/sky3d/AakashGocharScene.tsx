@@ -2570,7 +2570,9 @@ export function AakashGocharScene({
     /* Locked, the sky keeps the sidereal time it had when the lock went on, so
        the belt stays put and only the grahas walk along it. */
     const liveLst = lstDeg(date, observer.lon);
-    if (!toggles.lockStars) lockedLst.current = null;
+    /* Never in क्षितिज: from the ground the Earth's turn *is* the sky moving, and the phone keeps
+       the lock on by default, so a frozen sidereal time stopped every graha rising or setting. */
+    if (!toggles.lockStars || horizon) lockedLst.current = null;
     else if (lockedLst.current == null) lockedLst.current = liveLst;
     const lst = lockedLst.current ?? liveLst;
 
