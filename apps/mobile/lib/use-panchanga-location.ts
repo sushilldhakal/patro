@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
+import { fetchNearestCity } from "@vedic-patro/api-client";
 import { searchCities } from "@/lib/api";
 import {
   DEFAULT_PANCHANGA_LOCATION as BASE_DEFAULT_LOCATION,
@@ -44,9 +45,9 @@ function healStoredLocation(loc: PanchangaLocation): PanchangaLocation {
   return healSharedLocation(loc);
 }
 
-/** A saved city missing its coordinates or its time zone: the phone cannot compute a place without a zone, so the server answers it. */
+/** A saved place missing its coordinates or its time zone: without a zone every clock on the page reads Nepal time. */
 function needsBackfill(loc: PanchangaLocation): boolean {
-  return loc.params.city_id != null && (!hasCoords(loc) || !loc.params.timezone);
+  return loc.params.city_id != null ? !hasCoords(loc) || !loc.params.timezone : hasCoords(loc) && !loc.params.timezone;
 }
 
 /**
@@ -56,8 +57,12 @@ function needsBackfill(loc: PanchangaLocation): boolean {
  * as-is — the API side of it works either way.
  */
 async function backfillCoords(loc: PanchangaLocation): Promise<PanchangaLocation> {
-  const id = loc.params.city_id;
-  if (!needsBackfill(loc) || id == null) return loc;
+  const { city_id: id, lat, lon } = loc.params;
+  if (!needsBackfill(loc)) return loc;
+  if (id == null) {
+    const timezone = await fetchNearestCity(lat!, lon!).then((r) => r.city.timezone, () => null);
+    return timezone ? { ...loc, params: { ...loc.params, timezone } } : loc;
+  }
 
   const name = loc.label.split(",")[0]?.trim();
   if (!name || name.length < 2) return loc;
@@ -127,9 +132,21 @@ function saveLocation(next: PanchangaLocation) {
   sharedLocation = next;
   SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
   locationListeners.forEach((fn) => fn(next));
+  repairLocation(next);
 }
 
 const BACKFILL_TIMEOUT_MS = 4000;
+
+/** Fills in what a place is missing in the background, with a deadline; dropped if another was picked meanwhile. */
+function repairLocation(place: PanchangaLocation) {
+  if (!needsBackfill(place)) return;
+  void Promise.race([
+    backfillCoords(place),
+    new Promise<PanchangaLocation>((resolve) => setTimeout(() => resolve(place), BACKFILL_TIMEOUT_MS)),
+  ]).then((healed) => {
+    if (healed !== place && !needsBackfill(healed) && sharedLocation === place) saveLocation(healed);
+  });
+}
 
 export function usePanchangaLocation(initial?: PanchangaLocation) {
   const [location, setLocationState] = useState<PanchangaLocation>(
@@ -144,17 +161,7 @@ export function usePanchangaLocation(initial?: PanchangaLocation) {
       if (!active) return;
       setLocationState(stored);
       setReady(true);
-      // Repair missing coordinates in the background, with a deadline.
-      if (needsBackfill(stored)) {
-        void Promise.race([
-          backfillCoords(stored),
-          new Promise<PanchangaLocation>((resolve) => setTimeout(() => resolve(stored), BACKFILL_TIMEOUT_MS)),
-        ]).then((healed) => {
-          if (!active || healed === stored) return;
-          setLocationState((cur) => (cur.label === stored.label ? healed : cur));
-          if (sharedLocation === stored) saveLocation(healed);
-        });
-      }
+      repairLocation(stored);
     });
     return () => {
       active = false;

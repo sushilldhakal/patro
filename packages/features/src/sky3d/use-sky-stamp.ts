@@ -26,13 +26,14 @@ function zoneMidnight(shifted: Date): Date {
 export function useSkyStamp({
   simDate,
   zoneOffsetMs,
-  timeZone,
+  placeName,
   sunLongitude,
   sunSpeed,
 }: {
   simDate: Date;
   zoneOffsetMs: number;
-  timeZone: string;
+  /** The city the sky is watched from, in the reader's language. */
+  placeName: string;
   sunLongitude?: number | null;
   sunSpeed?: number;
 }) {
@@ -47,7 +48,6 @@ export function useSkyStamp({
     // 1 Jan 1970 was a Thursday, and 0 is Sunday.
     const dayIndex = Math.floor((simDate.getTime() + zoneOffsetMs) / 86400000);
     const weekday = (((dayIndex + 4) % 7) + 7) % 7;
-    const place = timeZone.split("/").pop()?.replace(/_/g, " ") ?? timeZone;
     // Year 0 is 1 BC, so anything at or below it reads with the era spelled out.
     const adYear = y > 0 ? `${y}` : `${1 - y} BC`;
 
@@ -69,7 +69,7 @@ export function useSkyStamp({
         lang === "en"
           ? `${adYear}-${mo}-${d}`
           : `${y > 0 ? digits(y) : t("ui.sky3d.x_775bec8c", { v0: digits(1 - y) })}-${digits(mo)}-${digits(d)}`;
-      return { date: adDate, time: `${digits(wall)} · ${place}`, short };
+      return { date: adDate, time: `${digits(wall)} · ${placeName}`, short };
     }
 
     const adYearLabel = y > 0 ? t("ui.sky3d.x_87454780", { v0: digits(y) }) : t("ui.sky3d.x_775bec8c", { v0: digits(1 - y) });
@@ -84,9 +84,9 @@ export function useSkyStamp({
         v4: lang === "en" ? WEEKDAYS_SHORT[weekday] : WEEKDAYS_SHORT_NE[weekday],
       }),
       // Out past the table the AD year rides along, to check against a known calendar.
-      time: `${digits(wall)} · ${place}${bs.approximate ? ` · ${adYearLabel}` : ""}`,
+      time: `${digits(wall)} · ${placeName}${bs.approximate ? ` · ${adYearLabel}` : ""}`,
     };
-  }, [simDate, zoneOffsetMs, timeZone, lang, calendar, digits, sunLongitude, sunSpeed, t]);
+  }, [simDate, zoneOffsetMs, placeName, lang, calendar, digits, sunLongitude, sunSpeed, t]);
 }
 
 /** Bodies the camera can focus on / follow, with their catalogue keys. */

@@ -472,8 +472,8 @@ export type SceneToggles = {
    */
   tilt: boolean;
   /**
-   * काठमाडौँ's meridian, pole to pole on the Earth — the line noon is
-   * reckoned against. Same object as the Learn playground's काठमाडौँ रेखा.
+   * The observer's meridian, pole to pole on the Earth — the line noon is
+   * reckoned against. It follows the reader's place.
    */
   primeMeridian: boolean;
   /**

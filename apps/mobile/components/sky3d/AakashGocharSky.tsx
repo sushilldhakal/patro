@@ -199,6 +199,8 @@ export type AakashGocharSkyProps = {
   observer?: Observer;
   /** The place's timezone — the clock in the HUD reads on its wall, not UTC. */
   timeZone?: string;
+  /** The place's name in the reader's language: the meridian chip and the HUD clock carry it. */
+  placeLabel?: string;
   height?: number;
 };
 
@@ -212,6 +214,7 @@ export function AakashGocharSky({
   clock,
   observer = KATHMANDU,
   timeZone = "Asia/Kathmandu",
+  placeLabel,
   height = 460,
 }: AakashGocharSkyProps) {
   const { t, lang, pick, digits } = useLocale();
@@ -248,10 +251,7 @@ export function AakashGocharSky({
   );
 
   /** The place the scene is standing at, for anything named after it. */
-  const placeName = useMemo(
-    () => timeZone.split("/").pop()?.replace(/_/g, " ") ?? timeZone,
-    [timeZone],
-  );
+  const placeName = placeLabel?.split(",")[0]!.trim() || t("learn.diagrams.city_kathmandu");
 
   /* Opens on the space view, as on web. */
   const [mode, setMode] = useState<SkyMode>("space");
@@ -1327,7 +1327,7 @@ export function AakashGocharSky({
    * 2830. Hence UTC getters on a shifted instant, and a weekday counted in
    * days from the epoch.
    */
-  const simStamp = useSkyStamp({ simDate, zoneOffsetMs, timeZone, sunLongitude, sunSpeed });
+  const simStamp = useSkyStamp({ simDate, zoneOffsetMs, placeName, sunLongitude, sunSpeed });
   /* The selected graha's card in the HUD — one for all three views. */
   const planetInfo = useSkyPlanetInfo(selectedKey, selectedKey ? sample?.sky[selectedKey] : undefined);
   const focusTargets = useSkyFocusTargets();

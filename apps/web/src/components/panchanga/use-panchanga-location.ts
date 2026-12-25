@@ -1,5 +1,6 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getLocalStorageItem, isBrowser, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
+import { fetchNearestCity } from "@vedic-patro/api-client";
 import { sameLocationParams } from "@/lib/url-state";
 
 const STORAGE_KEY = "dhakalPatroLocation";
@@ -62,6 +63,22 @@ export function PanchangaLocationProvider({ children }: { children: ReactNode })
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
+
+  // A place saved or shared without its time zone would be read on Nepal's clock: take the nearest city's.
+  useEffect(() => {
+    const { lat, lon, timezone } = location.params;
+    if (timezone || lat == null || lon == null) return;
+    let live = true;
+    fetchNearestCity(lat, lon).then(
+      ({ city }) => {
+        if (live && city.timezone) setLocation({ ...location, params: { ...location.params, timezone: city.timezone } });
+      },
+      () => {}, // offline: tried again on the next visit
+    );
+    return () => {
+      live = false;
+    };
+  }, [location, setLocation]);
 
   const value = useMemo(
     () => ({ location, setLocation }),

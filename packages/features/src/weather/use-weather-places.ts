@@ -25,8 +25,8 @@ export type WeatherPlace = {
   label: string;
   params: LocationParams;
 };
-/** `here`: the GPS position's city name, kept so "here" is named at once next time (key = rounded lat,lon). */
-type Saved = { places: WeatherPlace[]; primaryId: string; here?: { key: string; label: string } };
+/** `here`: the GPS position's city name and time zone, kept so "here" is known at once next time (key = rounded lat,lon). */
+type Saved = { places: WeatherPlace[]; primaryId: string; here?: { key: string; label: string; timezone?: string } };
 
 /** The first page: GPS, or the app's place when GPS is refused. */
 export const HERE_ID = "here";
@@ -189,12 +189,12 @@ export function useWeatherPlaces({
   const savedRef = useRef(saved);
   savedRef.current = saved;
   useEffect(() => {
-    if (!gps || !gpsKey || !loaded || savedRef.current.here?.key === gpsKey) return;
+    if (!gps || !gpsKey || !loaded || (savedRef.current.here?.key === gpsKey && savedRef.current.here.timezone)) return;
     let live = true;
     fetchNearestCity(gps.lat, gps.lon)
       .then(({ city }) => {
         if (!live) return;
-        const next = { ...savedRef.current, here: { key: gpsKey, label: cityToLocation(city).label } };
+        const next = { ...savedRef.current, here: { key: gpsKey, label: cityToLocation(city).label, timezone: city.timezone } };
         setSaved(next);
         storage?.write(STORAGE_KEY, JSON.stringify(next));
       })
@@ -211,7 +211,8 @@ export function useWeatherPlaces({
     label: usingGps
       ? saved.here?.key === gpsKey ? saved.here.label : ""
       : gpsState === "trying" ? (saved.here?.label ?? "") : location.label,
-    params: usingGps ? gps : location.params,
+    // With its zone: chosen as the app's place (or a birth place) without one, it was read on Nepal's clock.
+    params: usingGps ? { ...gps, ...(saved.here?.key === gpsKey && saved.here.timezone ? { timezone: saved.here.timezone } : {}) } : location.params,
   };
   const pages = [here, ...saved.places];
   const at = Math.min(index, pages.length - 1);

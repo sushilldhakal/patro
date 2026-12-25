@@ -1562,7 +1562,7 @@ export function AakashGocharSky({
    * 2830. Hence UTC getters on a shifted instant, and a weekday counted in
    * days from the epoch.
    */
-  const simStamp = useSkyStamp({ simDate, zoneOffsetMs, timeZone, sunLongitude, sunSpeed });
+  const simStamp = useSkyStamp({ simDate, zoneOffsetMs, placeName, sunLongitude, sunSpeed });
   /* The selected graha's card in the HUD — one for all three views. */
   const planetInfo = useSkyPlanetInfo(selectedKey, selectedKey ? sample?.sky[selectedKey] : undefined);
   const focusTargets = useSkyFocusTargets();

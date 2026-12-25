@@ -86,6 +86,7 @@ export default function AakashGocharScreen() {
               todayAd={page.todayAd}
               observer={page.observer}
               timeZone={page.timeZone}
+              placeLabel={page.locationLabel}
               height={sceneHeight}
             />
           )}
