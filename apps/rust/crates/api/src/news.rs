@@ -77,7 +77,7 @@ const FEEDS: &[Feed] = &[
     },
     Feed {
         name: "Nagarik",
-        url: "https://nagariknews.nagariknetwork.com/feed",
+        url: "https://nagariknews.com/feeds",
         language: "ne",
     },
     Feed {

@@ -17,6 +17,7 @@ export const READER_SITES: readonly string[] = [
   "kathmandupost.com",
   "khabarhub.com",
   "nagariknetwork.com",
+  "nagariknews.com",
   "onlinekhabar.com",
   "ratopati.com",
   "risingnepaldaily.com",

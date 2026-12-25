@@ -3,7 +3,7 @@
 // Scoped to the calculation versions (the cache versions every engine change bumps) and the store build, not
 // the OTA update id: a fresh folder per update meant every page was worked out again after each update, seconds
 // of frozen taps per month on a phone. A new engine version starts a fresh folder and the old ones are deleted. The OS may clear the cache folder at any time; that only means
-// the answer is worked out again. Off in development builds.
+// the answer is worked out again. In memory only in development builds.
 import * as Application from "expo-application";
 import * as Crypto from "expo-crypto";
 import * as FileSystem from "expo-file-system/legacy";
@@ -16,8 +16,19 @@ const MAX_ENTRIES = 400;
 const PRUNE_EVERY = 25;
 
 function makeStore(): ResultStore | undefined {
+  // Development (Expo Go): kept in memory only, so a reload always runs the engine being edited, but moving
+  // between pages no longer works the same month out again on every visit (it made Expo Go feel frozen).
+  if (__DEV__) {
+    const memory = new Map<string, string>();
+    return {
+      get: async (key) => memory.get(key) ?? null,
+      put: async (key, value) => {
+        memory.set(key, value);
+      },
+    };
+  }
   const root = FileSystem.cacheDirectory;
-  if (__DEV__ || !root) return undefined;
+  if (!root) return undefined;
   const versions = `cv${PANCHANGA_CACHE_VERSION}-sv${SAIT_CACHE_VERSION}-gv${GRAHA_CACHE_VERSION}-kv${KUNDALI_ENGINE_VERSION}`;
   const build = `${versions}-b${Application.nativeBuildVersion ?? "0"}`.replace(/[^A-Za-z0-9-]/g, "");
   const parent = `${root}results/`;
@@ -60,5 +71,5 @@ function makeStore(): ResultStore | undefined {
   };
 }
 
-/** The phone's result store, or undefined in development and where there is no cache folder. */
+/** The phone's result store (in memory in development), or undefined where there is no cache folder. */
 export const phoneResultStore = makeStore();

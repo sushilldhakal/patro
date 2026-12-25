@@ -241,7 +241,8 @@ export function SharingSheet({ page }: Page) {
                 <SureButton label={t("banshabali.sharing.ask_public")} sure={t("banshabali.sharing.ask_public")} onPress={() => void page.setSharing({ visibility: "public" })} />
               </>
             ) : null}
-            {open || data.visibility === "requested" ? <PlainButton label={t("banshabali.sharing.make_private")} onPress={() => void page.setSharing({ visibility: "private" })} /> : null}
+            {/* Asks first: it takes the place of the button just pressed, so one tap too many withdrew a fresh request. */}
+            {open || data.visibility === "requested" ? <SureButton label={t("banshabali.sharing.make_private")} sure={t("banshabali.sharing.make_private")} onPress={() => void page.setSharing({ visibility: "private" })} /> : null}
           </Field>
           <Field label={t("banshabali.sharing.discoverable")} hint={t("banshabali.sharing.discoverable_note")}>
             <Check label={t("banshabali.sharing.discoverable")} checked={data.discoverable} onChange={(discoverable) => void page.setSharing({ discoverable })} />
