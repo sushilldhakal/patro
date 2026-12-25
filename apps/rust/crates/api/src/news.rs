@@ -212,7 +212,7 @@ struct Inner {
 }
 
 impl NewsService {
-    /// Builds the reader; nothing is fetched until the first request.
+    /// Builds the reader; nothing is fetched until [`Self::spawn_refresher`] or the first request.
     #[must_use]
     pub fn new() -> Self {
         let client = reqwest::Client::builder()
@@ -228,6 +228,18 @@ impl NewsService {
                 refreshing: AtomicBool::new(false),
             }),
         }
+    }
+
+    /// Reads the feeds every ten minutes for the life of the server, so the first reader after a
+    /// quiet spell gets current news.
+    pub fn spawn_refresher(&self) {
+        let service = self.clone();
+        tokio::spawn(async move {
+            loop {
+                service.refresh().await;
+                tokio::time::sleep(REFRESH_AFTER).await;
+            }
+        });
     }
 
     /// The current stories. The first call waits for the feeds; later calls get the

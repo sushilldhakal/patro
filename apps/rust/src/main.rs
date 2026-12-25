@@ -73,6 +73,7 @@ async fn serve() -> anyhow::Result<()> {
         tracing::warn!("PATRO_RS_DATABASE_URL not set — auth/profile routes are disabled");
     }
     state.nepse.spawn_recorder();
+    state.news.spawn_refresher();
     state.card.spawn_sender();
     let app = api::router(state);
     let listener = if let Some(inherited) = systemd_listener()? {
