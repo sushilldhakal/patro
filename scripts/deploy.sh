@@ -72,7 +72,7 @@ else
   echo "==> Rust API unchanged — skipping"
 fi
 
-# The box's other systemd units (backups, news, the watchdog, the daily post) are installed from
+# The box's other systemd units (backups, the watchdog, the daily post) are installed from
 # apps/rust/deploy when they differ, so an edit there takes effect instead of silently not.
 # deploy-rust.sh installs patro-rust.{service,socket} with the binary.
 changed_units=()

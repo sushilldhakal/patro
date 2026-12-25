@@ -69,7 +69,6 @@ export function staticShapeOk(file: string, v: unknown): boolean {
   if (file === "cities/popular.json") return list("cities");
   if (file.startsWith("festivals/")) return list("festivals");
   if (file.startsWith("holidays/")) return list("holidays");
-  if (file.startsWith("news/")) return list("stories");
   if (file.startsWith("metals/")) return list("days");
   return true;
 }
@@ -173,7 +172,7 @@ export async function staticJsonFor<T>(path: string): Promise<T | null> {
 }
 
 /**
- * A file the server republishes in place on a timer (`news/feed-ne.json`), outside the versioned
+ * A file republished in place on a timer (`metals/history.json`), outside the versioned
  * export: parsed, or null (static off, missing, offline) so the API answers.
  */
 export async function staticLiveJson<T>(file: string): Promise<T | null> {

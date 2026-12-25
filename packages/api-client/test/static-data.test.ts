@@ -24,7 +24,6 @@ test("a static file of the wrong shape is a miss, so the API answers", () => {
   assert.equal(staticShapeOk("documents/rigveda/3.json", []), false);
   assert.equal(staticShapeOk("festivals/bs/2082-ne.json", { festivals: [] }), true);
   assert.equal(staticShapeOk("holidays/ad/2026-en.json", null), false);
-  assert.equal(staticShapeOk("news/feed-ne.json", { stories: [] }), true);
   assert.equal(staticShapeOk("metals/history.json", { days: "x" }), false);
   // The reader's chapter files, the verse-detail files and the city table, shaped as published.
   assert.equal(staticShapeOk("documents/rigveda/1/index.json", { header: {}, total: 191, orders: [], labels: [], chunk: 200 }), true);

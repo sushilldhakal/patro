@@ -83,7 +83,7 @@ import type { InstantQuery } from "@vedic-patro/domain/calendar/instant";
 import { rememberCity, type LocalCalendar, type SharedMonthStore } from "@vedic-patro/domain/festivals/local-calendar";
 import { apiErrorFrom, fetchBuffered, fetchWithTimeout, NetworkError, requestBytes, requestJson, TimeoutError } from "./http";
 import { checkResponse } from "./response-shape";
-import { staticCitySearch, staticFestivalYear, staticLiveJson, staticNearestCity } from "./static-data";
+import { staticCitySearch, staticFestivalYear, staticNearestCity } from "./static-data";
 
 // ─── Cache versions ───────────────────────────────────────────────────────────
 // Appended to cacheable URLs so a backend/engine change mints fresh CDN objects
@@ -621,17 +621,8 @@ export const weatherKeys = {
   forecast: (location?: LocationParams) => ["weather", "forecast", locationCacheKey(location)] as const,
 };
 
-/** The published first page is refreshed every 10 minutes; older than this, the timer has stopped. */
-const NEWS_STATIC_MAX_AGE_S = 60 * 60;
-
 /** One page of grouped publisher headlines; `cursor` is the previous page's `next_cursor`. */
-export const fetchNewsFeed = async (params: NewsFeedParams = {}) => {
-  // The first page of each language is republished to Cloudflare every 10 minutes
-  // (scripts/publish-news.sh); categories and later pages still ask the server.
-  const firstPage = !params.cursor && !params.category && (params.limit ?? 30) === 30 && (params.lang === "ne" || params.lang === "en");
-  const published = firstPage ? await staticLiveJson<NewsFeedResponse>(`news/feed-${params.lang}.json`) : null;
-  // A copy the timer stopped refreshing (a failed upload left Dec 20's news up for days) goes to the server.
-  if (published && Date.now() / 1000 - published.fetched_at < NEWS_STATIC_MAX_AGE_S) return published;
+export const fetchNewsFeed = (params: NewsFeedParams = {}) => {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v != null && v !== "") q.set(k, String(v));
   const qs = q.toString();
