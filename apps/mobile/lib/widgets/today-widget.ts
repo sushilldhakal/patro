@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import { calculationKey } from "@vedic-patro/domain/calendar/calculation-system";
 import {
   fetchHolidays,
@@ -561,6 +561,12 @@ type RefreshOptions = {
 
 /** A repeat with the same inputs inside this window is skipped. */
 const SAME_REFRESH_GAP_MS = 60_000;
+/**
+ * No widget work in the app's first seconds: it works out months on the one JS thread, and at launch that is
+ * exactly when the reader is tapping. The Studio's previews (`preview`) do not wait.
+ */
+const LAUNCH_QUIET_MS = 10_000;
+const startedAt = Date.now();
 let refreshQueue: Promise<void> = Promise.resolve();
 let lastRefresh: { key: string; at: number } | null = null;
 
@@ -571,6 +577,9 @@ let lastRefresh: { key: string; at: number } | null = null;
  */
 export function refreshTodayWidget(options: RefreshOptions): Promise<void> {
   const run = refreshQueue.then(async () => {
+    const quiet = startedAt + LAUNCH_QUIET_MS - Date.now();
+    // A background redraw (the hourly task) has seconds to finish and no reader to wait for.
+    if (quiet > 0 && !options.preview && AppState.currentState === "active") await new Promise((resolve) => setTimeout(resolve, quiet));
     const key = JSON.stringify([calculationKey(), options.lang, options.timezone, options.location ?? null, options.events]);
     if (!options.preview && lastRefresh?.key === key && Date.now() - lastRefresh.at < SAME_REFRESH_GAP_MS) return;
     await buildTodayWidget(options);

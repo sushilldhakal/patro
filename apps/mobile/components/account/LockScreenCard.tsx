@@ -399,7 +399,10 @@ export function LockScreenCardSettings() {
   const chooseCity = (key: "city" | "city2") =>
     openLocationPlaces((p) => {
       const place = { label: p.label, tz: p.params.timezone ?? "Asia/Kathmandu" };
-      lockPick(key === "city" ? { city: place } : { city2: place });
+      // Picking the app's own place means "follow it": stored as no city, so the card moves when the place does
+      // (a fixed copy kept showing an old city after the primary place changed).
+      const own = key === "city" && p.label === location.label && place.tz === (location.params.timezone ?? "Asia/Kathmandu");
+      lockPick(key === "city" ? { city: own ? null : place } : { city2: place });
     });
   const two = style.layout === "cities";
   const showCities = two || [...style.left, ...style.right].includes("city");

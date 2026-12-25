@@ -7,7 +7,7 @@
 import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import { useState } from "react";
 import { parseHHMM } from "@vedic-patro/domain/panchanga/time-format";
-import { validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
+import { dateTimeFormat, validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
 import { useForegroundInterval } from "./app-foreground";
 
 type T = (key: string, values?: InterpolationValues) => string;
@@ -51,7 +51,7 @@ export function spanText(ms: number, t: T, digits: Digits): string {
 
 /** Minutes after midnight on the clock of `timeZone`. */
 export function clockMinutes(nowMs: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: validTimeZone(timeZone), hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(nowMs));
+  const parts = dateTimeFormat("en-GB", { timeZone: validTimeZone(timeZone), hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(nowMs));
   const h = Number(parts.find((p) => p.type === "hour")?.value ?? 0) % 24;
   const m = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
   return h * 60 + m;
