@@ -91,7 +91,7 @@ async function backfillCoords(loc: PanchangaLocation): Promise<PanchangaLocation
  * lookup here left the Panchanga screen on a spinner whenever the connection was
  * slow or down.
  */
-export async function readStoredLocation(): Promise<PanchangaLocation> {
+async function readStoredLocation(): Promise<PanchangaLocation> {
   try {
     const raw = await SecureStore.getItemAsync(STORAGE_KEY);
     if (!raw) return DEFAULT_PANCHANGA_LOCATION;
@@ -132,20 +132,28 @@ function saveLocation(next: PanchangaLocation) {
   sharedLocation = next;
   SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
   locationListeners.forEach((fn) => fn(next));
-  repairLocation(next);
+  void repairLocation(next);
 }
 
 const BACKFILL_TIMEOUT_MS = 4000;
 
-/** Fills in what a place is missing in the background, with a deadline; dropped if another was picked meanwhile. */
-function repairLocation(place: PanchangaLocation) {
-  if (!needsBackfill(place)) return;
-  void Promise.race([
+/** Fills in what a place is missing, with a deadline; dropped if another was picked meanwhile. Gives the place to use. */
+async function repairLocation(place: PanchangaLocation): Promise<PanchangaLocation> {
+  if (!needsBackfill(place)) return place;
+  const healed = await Promise.race([
     backfillCoords(place),
     new Promise<PanchangaLocation>((resolve) => setTimeout(() => resolve(place), BACKFILL_TIMEOUT_MS)),
-  ]).then((healed) => {
-    if (healed !== place && !needsBackfill(healed) && sharedLocation === place) saveLocation(healed);
-  });
+  ]);
+  if (healed !== place && !needsBackfill(healed) && sharedLocation === place) saveLocation(healed);
+  return sharedLocation ?? healed;
+}
+
+/**
+ * The saved place for work off the screen (widgets, the Lock Screen card, notifications), repaired first: without
+ * its zone the card measured Melbourne's sunrise and sunset on Nepal's clock.
+ */
+export async function loadRepairedLocation(): Promise<PanchangaLocation> {
+  return repairLocation(await loadStoredLocation());
 }
 
 export function usePanchangaLocation(initial?: PanchangaLocation) {
@@ -161,7 +169,7 @@ export function usePanchangaLocation(initial?: PanchangaLocation) {
       if (!active) return;
       setLocationState(stored);
       setReady(true);
-      repairLocation(stored);
+      void repairLocation(stored);
     });
     return () => {
       active = false;

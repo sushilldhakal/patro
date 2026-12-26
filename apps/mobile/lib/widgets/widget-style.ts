@@ -28,7 +28,7 @@ import { VERSE_TEXTS, type VerseText } from "@/lib/widgets/daily-verse";
  * The widgets' look, picked in Preferences → Appearance → Widgets. Sent with each widget snapshot. `card`: the
  * Panchanga card under the Lock Screen clock (iOS Live Activity), or off, with its text size, layout, parts and
  * when it is up; `left`/`right`: the Dynamic Island's picks in order (the first in `left`, the second and third in
- * `right`; see ISLAND_MAX); `city`/`city2`: the cities'
+ * `right`; see ISLAND_MAX); `firstCity`/`city2`: the cities'
  * clocks, picked from the reader's saved places (null: see cardPlaces); `todayShow`…: what each Home Screen widget
  * shows, picked in Widget Studio; `verseDoc`: the document whose verses the Lock Screen's verse style shows, one a
  * day in order from its first on `verseFrom` (ISO date), as the verse or its meaning (`verseText`); `looks`: each
@@ -45,7 +45,7 @@ export type WidgetStyle = {
   watch: WatchWeather[];
   left: IslandItem[];
   right: IslandItem[];
-  city: CardPlace | null;
+  firstCity: CardPlace | null;
   city2: CardPlace | null;
   todayShow: WidgetShow<"today">[];
   monthShow: WidgetShow<"month">[];
@@ -80,7 +80,7 @@ let current: WidgetStyle = {
   watch: ["rain"],
   left: ["moon"],
   right: ["date"],
-  city: null,
+  firstCity: null,
   city2: null,
   todayShow: [...WIDGET_SHOW.today],
   monthShow: [...WIDGET_SHOW.month],
@@ -115,7 +115,7 @@ const LONDON = { key: "ui.settings.card_city_london", tz: "Europe/London" };
  * when the first is in Nepal. Names are cut at the first comma ("Clayton, Victoria" → "Clayton") to fit the card.
  */
 export function cardPlaces(style: WidgetStyle, here: CardPlace, lang: "ne" | "en"): [CardPlace, CardPlace] {
-  const a = style.city ?? here;
+  const a = style.firstCity ?? here;
   const other = validTimeZone(a.tz) === KATHMANDU.tz ? LONDON : KATHMANDU;
   const b = style.city2 ?? { label: tFor(lang, other.key), tz: other.tz };
   const short = (p: CardPlace) => ({ label: p.label.split(",")[0]!.trim(), tz: validTimeZone(p.tz) });
@@ -144,7 +144,9 @@ export function loadWidgetStyle(): Promise<WidgetStyle> {
         watch: someOf(WATCH_WEATHER, v.watch, ["rain"]),
         left: picks.slice(0, 1),
         right: picks.slice(1),
-        city: placeOf(v.city),
+        // Stored as `city` until 2026-12-26, a fixed copy even when the reader picked their own place (Houston stayed
+        // after Melbourne became primary): those old copies are not read, so the clock follows the primary place.
+        firstCity: placeOf(v.firstCity),
         city2: placeOf(v.city2),
         todayShow: someOf(WIDGET_SHOW.today, v.todayShow, [...WIDGET_SHOW.today]),
         monthShow: someOf(WIDGET_SHOW.month, v.monthShow, [...WIDGET_SHOW.month]),

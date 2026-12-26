@@ -32,7 +32,7 @@ import { isoToZoned, shiftDate, todayIn, zonedToIso } from "@vedic-patro/domain/
 import type { TodayWidgetProps, WidgetCell, WidgetDay, WidgetItem, WidgetClock, WidgetMoon, WidgetVerse } from "@/widgets/today-widget-props";
 import { elongationAt, moonLitAt, nextPrincipalPhase } from "@vedic-patro/features/weather";
 import { dailyVerses } from "@/lib/widgets/daily-verse";
-import { readStoredLocation } from "@/lib/use-panchanga-location";
+import { loadStoredLocation } from "@/lib/use-panchanga-location";
 import { cardPlaces, loadWidgetStyle, setWidgetStyle, type WidgetStyle } from "@/lib/widgets/widget-style";
 import { validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
 import type { CardPlace } from "@/widgets/panchanga-card-props";
@@ -624,7 +624,7 @@ async function buildTodayWidget(options: RefreshOptions): Promise<void> {
   now.clockHour = String(hNow % 12 || 12);
   now.sunDay = sunToday ? [dayFrac(sunToday.rise, timezone), dayFrac(sunToday.set, timezone), (hNow * 60 + mNow) / 1440] : undefined;
   last = { now, tomorrow, ahead, midnight, today: data.today, lang };
-  const stored = await readStoredLocation().catch(() => null);
+  const stored = await loadStoredLocation().catch(() => null);
   placeLabel = stored?.label?.split(",")[0]?.trim() || forecast?.place || "";
   placeMeta = { region: stored?.label?.split(",").slice(1).join(",").trim() || undefined, globe: globeFor(location?.lon ?? stored?.params.lon) };
   Object.assign(now, placeMeta);

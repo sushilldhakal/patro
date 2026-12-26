@@ -13,7 +13,7 @@ import { moonLitAt, type WeatherKind } from "@vedic-patro/features/weather";
 import { forecastFor, WEATHER_SYMBOL } from "@/lib/widgets/forecast";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import { installationId } from "@/lib/install-analytics";
-import { readStoredLocation } from "@/lib/use-panchanga-location";
+import { loadStoredLocation } from "@/lib/use-panchanga-location";
 import { cardPlaces, type WidgetStyle } from "@/lib/widgets/widget-style";
 import { type CardLook, type IslandBit, type IslandItem, type PanchangaCardProps, type WatchWeather } from "@/widgets/panchanga-card-props";
 import type { TodayWidgetProps } from "@/widgets/today-widget-props";
@@ -282,7 +282,7 @@ async function buildEntries(
   // the seconds (to "H:MM" or, from 10 o'clock, "HH:MM"); the mark moves at 1:00 and 13:00 in that city and the
   // width at 10:00 and 22:00.
   const usesCities = style.layout === "cities" || island.has("city");
-  const here = usesCities ? await readStoredLocation().catch(() => null) : null;
+  const here = usesCities ? await loadStoredLocation().catch(() => null) : null;
   const [cityA, cityB] = cardPlaces(style, { label: here?.label ?? "", tz: zone }, lang);
   const clockOf = (tz: string, t: number) => {
     const [h = 0, m = 0] = isoToZoned(new Date(t).toISOString(), tz).time.split(":").map(Number);

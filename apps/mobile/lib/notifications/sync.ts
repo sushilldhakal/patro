@@ -5,7 +5,7 @@ import { planEventAlerts } from "@/lib/events/alerts";
 import { Platform } from "react-native";
 import { listProfiles, tokenStore, type Profile } from "@/lib/auth/client";
 import { isCurrentlyOnline } from "@/lib/offline/network-status";
-import { DEFAULT_PANCHANGA_LOCATION, readStoredLocation } from "@/lib/use-panchanga-location";
+import { loadRepairedLocation } from "@/lib/use-panchanga-location";
 import { fetchDailyGuidance, listReminders } from "./api";
 import { getNotificationPermission } from "./permissions";
 import { planNotifications } from "./plan";
@@ -92,7 +92,7 @@ async function runSync(options: Required<SyncOptions>): Promise<SyncResult> {
   }
 
   const online = await isCurrentlyOnline();
-  const location = await readStoredLocation().catch(() => DEFAULT_PANCHANGA_LOCATION);
+  const location = await loadRepairedLocation();
   const tz = location.params.timezone ?? "Asia/Kathmandu";
   const today = todayIn(tz);
 
@@ -207,7 +207,7 @@ async function guestEvents() {
 }
 
 async function refreshGuestWidget(lang: "ne" | "en") {
-  const location = await readStoredLocation().catch(() => DEFAULT_PANCHANGA_LOCATION);
+  const location = await loadRepairedLocation();
   await refreshTodayWidget({ lang, timezone: location.params.timezone ?? "Asia/Kathmandu", events: await guestEvents(), location: location.params });
 }
 
@@ -222,7 +222,7 @@ async function refreshGuestWidget(lang: "ne" | "en") {
  */
 export async function refreshWidgets(lang: "ne" | "en", { preview = false, offline = false }: { preview?: boolean; offline?: boolean } = {}): Promise<void> {
   if (Platform.OS === "web") return;
-  const location = await readStoredLocation().catch(() => DEFAULT_PANCHANGA_LOCATION);
+  const location = await loadRepairedLocation();
   const signedIn = Boolean(tokenStore.access || tokenStore.refresh);
   // Signed in: the account's events (the cache when offline); a guest's are saved on the phone.
   const since = new Date(Date.now() - 86_400_000).toISOString();
