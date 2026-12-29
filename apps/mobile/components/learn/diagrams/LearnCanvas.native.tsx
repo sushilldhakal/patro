@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { Canvas as R3FCanvas } from "@react-three/fiber/native";
+import { CanvasBoundary } from "@/components/CanvasBoundary";
 import { useScreenActive } from "@/lib/use-screen-active";
 
 type Props = ComponentProps<typeof R3FCanvas> & {
@@ -18,9 +19,11 @@ export function Canvas({ paused = false, frameloop = "always", dpr: _webOnly, ..
   const { active, released } = useScreenActive();
   if (released) return null;
   return (
-    <R3FCanvas
-      {...rest}
-      frameloop={active && !paused ? frameloop : "never"}
-    />
+    <CanvasBoundary>
+      <R3FCanvas
+        {...rest}
+        frameloop={active && !paused ? frameloop : "never"}
+      />
+    </CanvasBoundary>
   );
 }

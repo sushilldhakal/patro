@@ -14,7 +14,8 @@
  * platform session, which this doesn't touch.
  *
  * Native code: reaches phones with the next store build. npm ci wipes node_modules, so postinstall
- * applies it.
+ * applies it. expo-audio also ships a prebuilt .aar, which ignores this source: package.json's
+ * expo.autolinking.android.buildFromSource must list "expo-audio" (1.2.4 shipped without the guard).
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

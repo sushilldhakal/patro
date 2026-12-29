@@ -22,6 +22,9 @@ export function browserResultStore(bundleUrl: string): ResultStore | undefined {
     for (const old of await caches.keys()) if (old.startsWith(PREFIX) && old !== name) void caches.delete(old);
     return caches.open(name);
   });
+  // A browser that blocks site storage rejects here before any get or put is waiting (PATRO-WEB-P);
+  // those still reject, and the calendar works the answer out without a store.
+  ready.catch(() => {});
   const url = async (key: string) => `/__results/${await digest(key)}`;
   let puts = 0;
   // keys() lists entries in the order they were put (a re-put moves to the end), oldest first.
