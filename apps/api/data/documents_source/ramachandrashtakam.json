@@ -1,0 +1,116 @@
+{
+  "slug": "ramachandrashtakam",
+  "order_index": 139,
+  "category": "stotram",
+  "subcategory": "vishnu",
+  "title_sa": "श्रीरामचन्द्राष्टकम्",
+  "title_ne": "रामचन्द्राष्टक",
+  "title_en": "Ramachandrashtakam",
+  "subtitle_ne": "अमरदास रचित",
+  "subtitle_en": "By the poet Amaradasa",
+  "description_ne": "‘रमतु मम चित्ते तु सततम्’ मा टुङ्गिने श्रीरामको आठ श्लोक।",
+  "description_en": "Eight verses to Rama ending ‘ramatu mama citte tu satatam’.",
+  "source_ne": "अमरदास रचित",
+  "source_en": "By the poet Amaradasa",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "ॐ चिदाकारो धाता परमसुखदः पावनतनुर्\nमुनीन्द्रैर्योगीन्द्रैर्यतिपतिसुरेन्द्रैर्हनुमता ।\nसदा सेव्यः पूर्णो जनकतनयाङ्गः सुरगुरू\nरमानाथो रामो रमतु मम चित्ते तु सततम् ॥",
+          "transliteration": "oṃ cidākāro dhātā paramasukhadaḥ pāvanatanur\nmunīndrairyogīndrairyatipatisurendrairhanumatā\nsadā sevyaḥ pūrṇo janakatanayāṅgaḥ suragurū\nramānātho rāmo ramatu mama citte tu satatam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "मुकुन्दो गोविन्दो जनकतनयालालितपदः\nपदं प्राप्ता यस्याधमकुलभवा चापि शबरी ।\nगिरातीतोऽगम्यो विमलधिषणैर्वेदवचसा\nरमानाथो रामो रमतु मम चित्ते तु सततम् ॥",
+          "transliteration": "mukundo govindo janakatanayālālitapadaḥ\npadaṃ prāptā yasyādhamakulabhavā cāpi śabarī\ngirātīto'gamyo vimaladhiṣaṇairvedavacasā\nramānātho rāmo ramatu mama citte tu satatam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "धराधीशोऽधीशः सुरनरवराणां रघुपतिः\nकिरीटी केयूरी कनककपिशः शोभितवपुः ।\nसमासीनः पीठे रविशतनिभे शान्तमनसो\nरमानाथो रामो रमतु मम चित्ते तु सततम् ॥",
+          "transliteration": "dharādhīśo'dhīśaḥ suranaravarāṇāṃ raghupatiḥ\nkirīṭī keyūrī kanakakapiśaḥ śobhitavapuḥ\nsamāsīnaḥ pīṭhe raviśatanibhe śāntamanaso\nramānātho rāmo ramatu mama citte tu satatam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "वरेण्यः शारण्यः कपिपतिसखश्चान्तविधुरो\nललाटे काश्मीरो रुचिरगतिभङ्गः शशिमुखः ।\nनराकारो रामो यतिपतिनुतः संसृतिहरो\nरमानाथो रामो रमतु मम चित्ते तु सततम् ॥",
+          "transliteration": "vareṇyaḥ śāraṇyaḥ kapipatisakhaścāntavidhuro\nlalāṭe kāśmīro ruciragatibhaṅgaḥ śaśimukhaḥ\nnarākāro rāmo yatipatinutaḥ saṃsṛtiharo\nramānātho rāmo ramatu mama citte tu satatam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "विरूपाक्षः काश्यामुपदिशति यन्नाम शिवदं\nसहस्रं यन्नाम्नां पठति गिरिजा प्रत्युषसि वै ।\nस्वलोके गायन्तीश्वरविधिमुखा यस्य चरितं\nरमानाथो रामो रमतु मम चित्ते तु सततम् ॥",
+          "transliteration": "virūpākṣaḥ kāśyāmupadiśati yannāma śivadaṃ\nsahasraṃ yannāmnāṃ paṭhati girijā pratyuṣasi vai\nsvaloke gāyantīśvaravidhimukhā yasya caritaṃ\nramānātho rāmo ramatu mama citte tu satatam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "परो धीरोऽधीरोऽसुरकुलभवश्चासुरहरः\nपरात्मा सर्वज्ञो नरसुरगणैर्गीतसुयशाः ।\nअहल्याशापघ्नः शरकरऋजुःकौशिकसखो\nरमानाथो रामो रमतु मम चित्ते तु सततम् ॥",
+          "transliteration": "paro dhīro'dhīro'surakulabhavaścāsuraharaḥ\nparātmā sarvajño narasuragaṇairgītasuyaśāḥ\nahalyāśāpaghnaḥ śarakaraṛjuḥkauśikasakho\nramānātho rāmo ramatu mama citte tu satatam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "हृषीकेशः शौरिर्धरणिधरशायी मधुरिपुर्\nउपेन्द्रो वैकुण्ठो गजरिपुहरस्तुष्टमनसा ।\nबलिध्वंसी वीरो दशरथसुतो नीतिनिपुणो\nरमानाथो रामो रमतु मम चित्ते तु सततम् ॥",
+          "transliteration": "hṛṣīkeśaḥ śaurirdharaṇidharaśāyī madhuripur\nupendro vaikuṇṭho gajaripuharastuṣṭamanasā\nbalidhvaṃsī vīro daśarathasuto nītinipuṇo\nramānātho rāmo ramatu mama citte tu satatam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "कविः सौमित्रीड्यः कपटमृगघाती वनचरो\nरणश्लाघी दान्तो धरणिभरहर्ता सुरनुतः ।\nअमानी मानज्ञो निखिलजनपूज्यो हृदिशयो\nरमानाथो रामो रमतु मम चित्ते तु सततम् ॥",
+          "transliteration": "kaviḥ saumitrīḍyaḥ kapaṭamṛgaghātī vanacaro\nraṇaślāghī dānto dharaṇibharahartā suranutaḥ\namānī mānajño nikhilajanapūjyo hṛdiśayo\nramānātho rāmo ramatu mama citte tu satatam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "इदं रामस्तोत्रं वरममरदासेन रचितम्\nउषःकाले भक्त्या यदि पठति यो भावसहितम् ।\nमनुष्यः स क्षिप्रं जनिमृतिभयं तापजनकं\nपरित्यज्य श्रीष्ठं रघुपतिपदं याति शिवदम् ॥",
+          "transliteration": "idaṃ rāmastotraṃ varamamaradāsena racitam\nuṣaḥkāle bhaktyā yadi paṭhati yo bhāvasahitam\nmanuṣyaḥ sa kṣipraṃ janimṛtibhayaṃ tāpajanakaṃ\nparityajya śrīṣṭhaṃ raghupatipadaṃ yāti śivadam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "इति",
+          "sanskrit": "॥ इति श्रीमद्रामदासपूज्यपादशिष्यश्रीमद्धं\nसदासशिष्येणामरदासाख्यकविना विरचितं\nश्रीरामचन्द्राष्टकं समाप्तम्",
+          "transliteration": "iti śrīmadrāmadāsapūjyapādaśiṣyaśrīmaddhaṃ\nsadāsaśiṣyeṇāmaradāsākhyakavinā viracitaṃ\nśrīrāmacandrāṣṭakaṃ samāptam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

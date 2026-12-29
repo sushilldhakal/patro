@@ -1,0 +1,107 @@
+{
+  "slug": "gurvashtakam",
+  "order_index": 158,
+  "category": "stotram",
+  "subcategory": "ashtakam",
+  "title_sa": "गुर्वष्टकम्",
+  "title_ne": "गुर्वष्टक",
+  "title_en": "Gurvashtakam",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "‘ततः किं ततः किं’ — गुरुचरणमा मन नलागे सबै व्यर्थ भन्ने आठ श्लोक।",
+  "description_en": "‘tataḥ kiṃ tataḥ kiṃ’ — eight verses: without the guru's feet, all else is in vain.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "शरीरं सुरूपं तथा वा कलत्रम्\nयशश्चारु चित्रं धनं मेरु तुल्यम् ।\nमनश्चेन्न लग्नं गुरोरङ्घ्रिपद्मे,\nततः किं ततः किं ततः किं ततः किम् ॥",
+          "transliteration": "śarīraṃ surūpaṃ tathā vā kalatram\nyaśaścāru citraṃ dhanaṃ meru tulyam\nmanaścenna lagnaṃ guroraṅghripadme,\ntataḥ kiṃ tataḥ kiṃ tataḥ kiṃ tataḥ kim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "कलत्रं धनं पुत्र पौत्रादिसर्वम्\nगृहे बान्धवाः सर्वमेतद्धि जातम् ।\nमनश्चेन्न लग्नं गुरोरङ्घ्रिपद्मे,\nततः किं ततः किं ततः किं ततः किम् ॥",
+          "transliteration": "kalatraṃ dhanaṃ putra pautrādisarvam\ngṛhe bāndhavāḥ sarvametaddhi jātam\nmanaścenna lagnaṃ guroraṅghripadme,\ntataḥ kiṃ tataḥ kiṃ tataḥ kiṃ tataḥ kim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "षडङ्गादिवेदो मुखे शास्त्रविद्या,\nकवित्वादि गद्यं सुपद्यं करोति ।\nमनश्चेन्न लग्नं गुरोरङ्घ्रिपद्मे,\nततः किं ततः किं ततः किं ततः किम् ॥",
+          "transliteration": "ṣaḍaṅgādivedo mukhe śāstravidyā,\nkavitvādi gadyaṃ supadyaṃ karoti\nmanaścenna lagnaṃ guroraṅghripadme,\ntataḥ kiṃ tataḥ kiṃ tataḥ kiṃ tataḥ kim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "विदेशेषु मान्यः स्वदेशेषु धन्यः,\nसदाचारवृत्तेषु मत्तो न चान्यः ।\nमनश्चेन्न लग्नं गुरोरङ्घ्रिपद्मे,\nततः किं ततः किं ततः किं ततः किम् ॥",
+          "transliteration": "videśeṣu mānyaḥ svadeśeṣu dhanyaḥ,\nsadācāravṛtteṣu matto na cānyaḥ\nmanaścenna lagnaṃ guroraṅghripadme,\ntataḥ kiṃ tataḥ kiṃ tataḥ kiṃ tataḥ kim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "क्षमामण्डले भूपभूपालबृन्दैः,\nसदा सेवितं यस्य पादारविन्दम् ।\nमनश्चेन्न लग्नं गुरोरङ्घ्रिपद्मे,\nततः किं ततः किं ततः किं ततः किम् ॥",
+          "transliteration": "kṣamāmaṇḍale bhūpabhūpālabṛndaiḥ,\nsadā sevitaṃ yasya pādāravindam\nmanaścenna lagnaṃ guroraṅghripadme,\ntataḥ kiṃ tataḥ kiṃ tataḥ kiṃ tataḥ kim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "यशो मे गतं दिक्षु दानप्रतापात्,\nजगद्वस्तु सर्वं करे यत्प्रसादात् ।\nमनश्चेन्न लग्नं गुरोरङ्घ्रिपद्मे,\nततः किं ततः किं ततः किं ततः किम् ॥",
+          "transliteration": "yaśo me gataṃ dikṣu dānapratāpāt,\njagadvastu sarvaṃ kare yatprasādāt\nmanaścenna lagnaṃ guroraṅghripadme,\ntataḥ kiṃ tataḥ kiṃ tataḥ kiṃ tataḥ kim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "न भोगे न योगे न वा वाजिराजौ,\nन कन्तामुखे नैव वित्तेषु चित्तम् ।\nमनश्चेन्न लग्नं गुरोरङ्घ्रिपद्मे,\nततः किं ततः किं ततः किं ततः किम् ॥",
+          "transliteration": "na bhoge na yoge na vā vājirājau,\nna kantāmukhe naiva vitteṣu cittam\nmanaścenna lagnaṃ guroraṅghripadme,\ntataḥ kiṃ tataḥ kiṃ tataḥ kiṃ tataḥ kim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "अरण्ये न वा स्वस्य गेहे न कार्ये,\nन देहे मनो वर्तते मे त्वनर्ध्ये ।\nमनश्चेन्न लग्नं गुरोरङ्घ्रिपद्मे,\nततः किं ततः किं ततः किं ततः किम् ॥",
+          "transliteration": "araṇye na vā svasya gehe na kārye,\nna dehe mano vartate me tvanardhye\nmanaścenna lagnaṃ guroraṅghripadme,\ntataḥ kiṃ tataḥ kiṃ tataḥ kiṃ tataḥ kim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "गुरोरष्टकं यः पठेत्पुण्यदेही,\nयतिर्भूपतिर्ब्रह्मचारी च गेही ।\nलभेद्वाच्छितार्थं पदं ब्रह्मसंज्ञं,\nगुरोरुक्तवाक्ये मनो यस्य लग्नम् ॥",
+          "transliteration": "guroraṣṭakaṃ yaḥ paṭhetpuṇyadehī,\nyatirbhūpatirbrahmacārī ca gehī\nlabhedvācchitārthaṃ padaṃ brahmasaṃjñaṃ,\nguroruktavākye mano yasya lagnam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

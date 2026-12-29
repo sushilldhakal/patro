@@ -16,6 +16,12 @@ concurrency:
   group: deploy-vm
   cancel-in-progress: false
 
+# Read-only token: no step writes to the repo through GITHUB_TOKEN. `actions: read` lets a job see
+# earlier deploys and this commit's CI run.
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   # The Rust API binary, built on GitHub's ARM runner (same Ubuntu 24.04 / aarch64 as the VM) so the
   # VM never compiles. Runs beside the website build; the VM installs it only when apps/rust changed.
@@ -26,38 +32,62 @@ jobs:
     runs-on: ubuntu-24.04-arm
     outputs:
       changed: ${{ steps.changed.outputs.changed }}
+      docs: ${{ steps.changed.outputs.docs }}
     defaults:
       run:
         working-directory: apps/rust
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      # Build the server only when this push touched apps/rust (a manual run always builds).
+      # Build the server when apps/rust or the festival rules it compiles in from packages/domain
+      # changed since the last deploy that succeeded, not only in this push: a failed deploy is built
+      # again by the next push, even one that does not touch the server. A manual run always builds.
       - id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          before="${{ github.event.before }}"
-          if [[ "${{ github.event_name }}" != "push" || -z "${before}" || "${before}" =~ ^0+$ ]] \
+          before="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // empty' 2>/dev/null || true)"
+          echo "Last successful deploy: ${before:-none}"
+          if [[ "${{ github.event_name }}" != "push" || -z "${before}" ]] \
             || ! git cat-file -e "${before}^{commit}" 2>/dev/null \
-            || ! git diff --quiet "${before}" "${{ github.sha }}" -- .; then
+            || ! git diff --quiet "${before}" "${{ github.sha }}" -- . ../../packages/domain/src/festivals/rules ../../packages/api-client/contracts; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "apps/rust unchanged in this push: no server build"
+            echo "apps/rust unchanged since the last successful deploy: no server build"
           fi
-      - if: steps.changed.outputs.changed == 'true'
-        uses: dtolnay/rust-toolchain@stable
-      - if: steps.changed.outputs.changed == 'true'
+          # export_static publishes library documents on the VM (scripts/publish-documents.sh): build it
+          # with the server, and on its own when only documents_source changed.
+          if [[ "${{ github.event_name }}" != "push" || -z "${before}" ]] \
+            || ! git cat-file -e "${before}^{commit}" 2>/dev/null \
+            || ! git diff --quiet "${before}" "${{ github.sha }}" -- ../api/data/documents_source; then
+            echo "docs=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changed.outputs.changed == 'true' || steps.changed.outputs.docs == 'true'
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - if: steps.changed.outputs.changed == 'true' || steps.changed.outputs.docs == 'true'
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/rust
       - if: steps.changed.outputs.changed == 'true'
-        run: cargo build --release -p vedic-patro --locked
+        run: cargo build --release -p vedic-patro --locked --bin vedic-patro --bin export_static
+      - if: steps.changed.outputs.changed != 'true' && steps.changed.outputs.docs == 'true'
+        run: cargo build --release -p vedic-patro --locked --bin export_static
       - if: steps.changed.outputs.changed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vedic-patro
           path: apps/rust/target/release/vedic-patro
+          retention-days: 7
+      - if: steps.changed.outputs.changed == 'true' || steps.changed.outputs.docs == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: export-static
+          path: apps/rust/target/release/export_static
           retention-days: 7
 
   deploy:
@@ -67,8 +97,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -90,21 +120,31 @@ jobs:
           tar -czf "${GITHUB_WORKSPACE}/web-dist.tgz" -C dist .well-known redirects.map
 
       - if: needs.rust.outputs.changed == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: vedic-patro
+      - if: needs.rust.outputs.changed == 'true' || needs.rust.outputs.docs == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: export-static
+
+      # Nothing reaches the VM or Cloudflare unless CI passed on this commit.
+      - name: Wait for CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/wait-for-ci.sh
 
       - name: Copy the website files and the Rust binary to the VM
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_KEY }}
-          source: ${{ needs.rust.outputs.changed == 'true' && 'web-dist.tgz,vedic-patro' || 'web-dist.tgz' }}
+          source: ${{ needs.rust.outputs.changed == 'true' && 'web-dist.tgz,vedic-patro,export_static' || needs.rust.outputs.docs == 'true' && 'web-dist.tgz,export_static' || 'web-dist.tgz' }}
           target: /tmp/patro-web
 
       - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.2.0
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
@@ -114,6 +154,7 @@ jobs:
           script: |
             export WEB_DIST_TGZ=/tmp/patro-web/web-dist.tgz DEPLOY_REF=${{ github.sha }}
             if [[ "${{ needs.rust.outputs.changed }}" == "true" ]]; then export RUST_BIN=/tmp/patro-web/vedic-patro; fi
+            if [[ "${{ needs.rust.outputs.changed }}" == "true" || "${{ needs.rust.outputs.docs }}" == "true" ]]; then export EXPORT_BIN=/tmp/patro-web/export_static; fi
             bash /home/ubuntu/patro/scripts/deploy.sh
 
       # www.vedicpatro.com is served by the vedicpatro-web Worker (apps/web/wrangler.jsonc): every
@@ -122,4 +163,4 @@ jobs:
         working-directory: apps/web
         run: |
           npm run build:pages
-          npx --yes wrangler@4 deploy
+          npx --yes wrangler@4.176.0 deploy

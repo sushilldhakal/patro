@@ -16,7 +16,7 @@ let cached: Profile | null | undefined;
  * signed-out reader's birth details stay on this phone (one profile); signing in is for keeping
  * several and seeing them on any device.
  */
-export async function getGuestProfile(): Promise<Profile | null> {
+async function getGuestProfile(): Promise<Profile | null> {
   if (cached !== undefined) return cached;
   cached = await deviceStore.get<Profile>(KEY);
   return cached;

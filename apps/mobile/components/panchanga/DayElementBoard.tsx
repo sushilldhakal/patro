@@ -1,12 +1,7 @@
 import { useElementPage, type MuhurtaSlot } from "@vedic-patro/features/panchanga-element";
 import type { PanchangaLocation } from "@vedic-patro/read-models/geography/panchanga-location";
-import { MuhurtaBoardAccordion } from "@vedic-patro/ui/kit/panchanga";
+import { MuhurtaBoardAccordion, ElementDayRowIcon, NakshatraGlyphIcon, RashiGlyphIcon } from "@vedic-patro/ui/kit/panchanga";
 import { Ionicons } from "@/components/icons/Ionicons";
-import {
-  ElementDayRowIcon,
-  NakshatraGlyphIcon,
-  RashiGlyphIcon,
-} from "@/components/panchanga/element/ElementGlyphIcon";
 import { useThemeColors } from "@/lib/theme-context";
 
 /** A board row's glyph: its rashi or nakshatra, or the hora planet. */

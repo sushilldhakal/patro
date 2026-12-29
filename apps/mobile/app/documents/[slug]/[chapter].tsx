@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Redirect, useLocalSearchParams, usePathname, useRouter } from "expo-router";
-import { useDocumentChapter, useDocumentLibraryOptions } from "@vedic-patro/features/documents";
+import { useDocumentChapter, useDocumentLibraryOptions, usePlayOnArrival } from "@vedic-patro/features/documents";
 import { DocumentBackLink } from "@/components/documents/DocumentBackLink";
 import { DocumentGroupHeading, DocumentJumpForm } from "@vedic-patro/ui/kit/jyotish";
 import { DocumentReader } from "@/components/documents/DocumentReader";
 import { ErrorState, LoadingState } from "@/components/ui/States";
 import { Text } from "@/components/ui/Text";
-import { useDocumentAudioSession } from "@/lib/documents/document-audio-session";
+import { playFromPlaylist, useDocumentAudioSession } from "@/lib/documents/document-audio-session";
 import { useThemeColors } from "@/lib/theme-context";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -25,16 +25,19 @@ export default function DocumentChapterScreen() {
   const page = useDocumentChapter(slug, chapterNumber, { verse: initialVerse });
   const library = useDocumentLibraryOptions();
   const { copy } = page;
+  const pathname = usePathname();
   // The shared player: it keeps playing after the reader leaves this page.
   const audio = useDocumentAudioSession({
     key: `${slug}:${chapterParam}`,
-    route: usePathname(),
+    route: pathname,
     shlokas: page.shlokas,
     fullAudioUrl: page.fullAudioUrl,
     documentTitle: page.docTitle,
     complete: page.complete,
     chapterTitle: page.displayTitle,
   });
+  // A playlist row opened this page: play what it asked for once the verses are here.
+  usePlayOnArrival(pathname, page.shlokas.length > 0, (verse) => playFromPlaylist(audio, page.shlokas, verse));
   const waitingForPage = useRef(false);
   useEffect(() => {
     const id = audio.activeId;
@@ -46,6 +49,7 @@ export default function DocumentChapterScreen() {
     waitingForPage.current = at === page.shlokas.length - 1 && page.hasNextPage && !audio.hasNext;
     if (page.hasNextPage && at >= page.shlokas.length - 8) void page.fetchNextPage();
     if (page.hasPreviousPage && at <= 2) void page.fetchPreviousPage();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the members it reads are listed; the object itself is new every render
   }, [audio.activeId, audio.activePlaying, audio.hasNext, page.shlokas, page.hasNextPage, page.hasPreviousPage, page.fetchNextPage, page.fetchPreviousPage]);
   useEffect(() => {
     if (!waitingForPage.current || audio.activePlaying || audio.activeProgress > 0.02) return;
@@ -53,12 +57,13 @@ export default function DocumentChapterScreen() {
       waitingForPage.current = false;
       audio.nextVerse();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the members it reads are listed; the object itself is new every render
   }, [audio.activePlaying, audio.activeProgress, audio.hasNext, audio.nextVerse, page.shlokas]);
   const [jump, setJump] = useState<{ label: string; nonce: number } | null>(null);
   const phoneBar = useHeaderHasBack();
 
   if (page.redirectToDocument && slug) {
-    return <Redirect href={`/documents/${slug}` as never} />;
+    return <Redirect href={`/documents/${slug}`} />;
   }
 
   const backHref = slug ? `/documents/${slug}` : "/documents";
@@ -75,7 +80,7 @@ export default function DocumentChapterScreen() {
   if (page.status === "error") return frame(<ErrorState message={copy.loadError} onRetry={page.retry} />);
   if (page.status === "loading") return frame(<LoadingState />);
 
-  const go = (n: number) => router.replace(`/documents/${slug}/${n}` as never);
+  const go = (n: number) => router.replace(`/documents/${slug}/${n}`);
 
   const header = (
     <View className="gap-2 pb-3">
@@ -112,13 +117,13 @@ export default function DocumentChapterScreen() {
         currentChapter={chapterNumber}
         documents={library}
         currentSlug={slug}
-        onSelectDocument={(next) => router.push(`/documents/${next}` as never)}
+        onSelectDocument={(next) => router.push(`/documents/${next}`)}
         onJump={async (chapter, label) => {
           if (chapter !== chapterNumber) {
             router.push(
               (label
                 ? `/documents/${slug}/${chapter}?verse=${encodeURIComponent(label)}`
-                : `/documents/${slug}/${chapter}`) as never,
+                : `/documents/${slug}/${chapter}`),
             );
             return true;
           }
@@ -189,3 +194,5 @@ export default function DocumentChapterScreen() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

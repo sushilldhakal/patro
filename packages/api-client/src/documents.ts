@@ -5,7 +5,7 @@
  * them too.
  */
 import { get } from "./client";
-import { ApiError } from "./http";
+import { ApiError, fetchWithDeadline } from "./http";
 import { staticChapterPage, staticVedaDaily, staticVerseDetailPage } from "./static-data";
 import type { DocumentCategoryId } from "@vedic-patro/domain/learn/document-categories";
 
@@ -47,10 +47,12 @@ export interface DocumentSummary {
 
 /** One book's commentary on a verse, in Nepali and English. */
 export interface ShlokaCommentary {
-  /** "ranganatha" | "pandey" | "kapileshwar" | "mishra" | "padya" (a Nepali verse rendering) */
+  /** "ranganatha" | "pandey" | "kapileshwar" | "mishra" | "padya" (a Nepali verse rendering) | "shankara" (Shankara's bhashya) | "ramatirtha" | "shankarananda" | "narayana" (their Dipikas) */
   key: string;
   ne?: string | null;
   en?: string | null;
+  /** "example" only: the birth chart the example describes, rashis 1-12 (planet keys sun … ketu). */
+  chart?: { lagna: number; planets: [key: string, rashi: number][] } | null;
 }
 
 export interface Shloka {
@@ -235,7 +237,7 @@ export const fetchDocumentChapterPage = (
   params.set("limit", String(limit));
   if (verse) params.set("verse", verse);
   params.set("v", DOCUMENTS_LIST_CACHE_VERSION);
-  return staticChapterPage<DocumentChapterPage>(slug, chapterNumber, { cursor, direction, limit, verse }).then(
+  return staticChapterPage(slug, chapterNumber, { cursor, direction, limit, verse }).then(
     (r) => r ?? get<DocumentChapterPage>(`/documents/${encodeURIComponent(slug)}/chapters/${chapterNumber}?${params}`),
   );
 };
@@ -293,7 +295,7 @@ export const fetchVerseDetailPage = (
   value: string,
   { slug, offset = 0, limit = 50 }: { slug?: string; offset?: number; limit?: number } = {},
 ) =>
-  staticVerseDetailPage<VerseDetailPage>(kind, value, { slug, offset, limit }).then(
+  staticVerseDetailPage(kind, value, { slug, offset, limit }).then(
     (r) =>
       r ??
       get<VerseDetailPage>(
@@ -347,15 +349,19 @@ const audioAvailability = new Map<string, Promise<boolean>>();
 export function isAudioAvailable(url: string): Promise<boolean> {
   let known = audioAvailability.get(url);
   if (!known) {
-    known = fetch(url, { headers: { Range: "bytes=0-0" } })
-      .then((res) => {
+    // A check that hangs answers true after 10 s, like any other failed check.
+    known = fetchWithDeadline(
+      url,
+      10_000,
+      async (res) => {
         void res.body?.cancel().catch(() => undefined);
         // 403 is an expired or refused signature, not a missing file: the bucket is private, so a
         // file that is not there answers 404. Hiding the button on 403 would hide it for good
         // (the answer is kept per verse) after a reader opened a cached chapter hours later.
         return res.status !== 404 && res.status !== 410;
-      })
-      .catch(() => true);
+      },
+      { headers: { Range: "bytes=0-0" } },
+    ).catch(() => true);
     audioAvailability.set(url, known);
   }
   return known;

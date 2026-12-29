@@ -1,4 +1,5 @@
 [Unit]
+OnFailure=patro-alert@%n.service
 Description=Post the daily Kathmandu panchanga to Facebook at sunrise
 Documentation=https://github.com/sushilldhakal/patro
 After=network-online.target patro-rust.service

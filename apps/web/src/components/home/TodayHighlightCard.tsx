@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CalendarMoonPhaseIcon } from "@/components/panchanga/CalendarMoonPhaseIcon";
+import { CalendarMoonPhaseIcon } from "@vedic-patro/ui/kit/panchanga";
 import type { CalendarMonthContext } from "@/components/CalendarView";
 import type { CalendarDay, PanchangaDay } from "@/lib/api";
 import { TodayHighlightCard as TodayHighlightCardView } from "@vedic-patro/ui/kit/shell";

@@ -91,7 +91,7 @@ export function isNetworkError(error: unknown): boolean {
 export const DEFAULT_TIMEOUT_MS = 120_000;
 
 export interface RequestOptions extends RequestInit {
-  /** Milliseconds to wait for the response headers; `null` waits forever. */
+  /** Milliseconds to wait for the response (headers only for {@link fetchWithTimeout}); `null` waits forever. */
   timeoutMs?: number | null;
 }
 
@@ -118,7 +118,36 @@ export function withRequestCalculation(url: string, path: string): string {
  * {@link NetworkError}. A caller's own `signal` still aborts the request with
  * the usual `AbortError`, so cancelled queries stay cancelled, not failed.
  */
-export async function fetchWithTimeout(url: string, path: string, options: RequestOptions = {}): Promise<Response> {
+export function fetchWithTimeout(url: string, path: string, options: RequestOptions = {}): Promise<Response> {
+  return fetchWithin(url, path, options, async (res) => res);
+}
+
+const NULL_BODY_STATUS = new Set([101, 204, 205, 304]);
+
+/**
+ * {@link fetchWithTimeout} for a text or JSON answer, with the whole body read inside the timeout and
+ * handed back as a plain `Response`: a server that sends headers and then drips the body (or stalls)
+ * cannot hang the caller. Read as text, not bytes: React Native's `Response` decodes byte bodies as
+ * Latin-1, which would garble Devanagari. Only the content type is kept of the headers.
+ */
+export function fetchBuffered(url: string, path: string, options: RequestOptions = {}): Promise<Response> {
+  return fetchWithin(url, path, options, async (res) => {
+    const body = NULL_BODY_STATUS.has(res.status) ? null : await res.text();
+    const type = res.headers.get("content-type");
+    return new Response(body, { status: res.status, statusText: res.statusText, headers: type ? { "content-type": type } : {} });
+  });
+}
+
+/** GET a binary file (a `.cheb` sky file), its body inside the timeout. */
+export function requestBytes(url: string, path: string, options: RequestOptions = {}): Promise<Uint8Array> {
+  return fetchWithin(url, path, options, async (res) => {
+    if (!res.ok) throw await apiErrorFrom(res, path);
+    return new Uint8Array(await res.arrayBuffer());
+  });
+}
+
+/** The fetch, and `read` of its response, under one timeout (and the caller's `signal`). */
+async function fetchWithin<T>(url: string, path: string, options: RequestOptions, read: (res: Response) => Promise<T>): Promise<T> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, signal: callerSignal, ...init } = options;
   const controller = new AbortController();
   let timedOut = false;
@@ -135,7 +164,7 @@ export async function fetchWithTimeout(url: string, path: string, options: Reque
           controller.abort();
         }, timeoutMs);
   try {
-    return await fetch(withRequestCalculation(url, path), { ...init, signal: controller.signal });
+    return await read(await fetch(withRequestCalculation(url, path), { ...init, signal: controller.signal }));
   } catch (error) {
     if (timedOut && timeoutMs != null) throw new TimeoutError(path, timeoutMs);
     if (callerSignal?.aborted) throw error;
@@ -149,12 +178,27 @@ export async function fetchWithTimeout(url: string, path: string, options: Reque
   }
 }
 
+/**
+ * `fetch` of another host (no calculation parameters added) with `read` of its answer under one
+ * timeout: a stalled connection or a body that drips in rejects instead of hanging.
+ */
+export async function fetchWithDeadline<T>(url: string, ms: number, read: (res: Response) => Promise<T>, init: RequestInit = {}): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await read(await fetch(url, { ...init, signal: controller.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** GET (or any method) a JSON endpoint: timeout, error mapping and parsing in one. */
-export async function requestJson<T>(baseUrl: string, path: string, options: RequestOptions = {}): Promise<T> {
-  const res = await fetchWithTimeout(`${baseUrl}${path}`, path, options);
-  if (!res.ok) throw await apiErrorFrom(res, path);
-  if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
+export function requestJson<T>(baseUrl: string, path: string, options: RequestOptions = {}): Promise<T> {
+  return fetchWithin(`${baseUrl}${path}`, path, options, async (res) => {
+    if (!res.ok) throw await apiErrorFrom(res, path);
+    if (res.status === 204) return undefined as T;
+    return (await res.json()) as T;
+  });
 }
 
 // ─── Query strings ────────────────────────────────────────────────────────────

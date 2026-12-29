@@ -1,20 +1,20 @@
 /** Graha shanti of `/kundali/detail`, made on the device (`graha_shanti` in apps/rust `kundali_detail.rs`). */
+import type { GrahaShantiFinding, GrahaShantiRecommendation, GrahaShantiRemedy, GrahaShantiTier } from "../../api-types";
 import { aspects, DUSTHANA, EN, fact, NE, type Chart, type GrahaKey } from "./chart-facts";
 
-type Json = Record<string, unknown>;
-const finding = (step: number, title: [string, string], graha: GrahaKey, remedy: string, reasonNe: string, reasonEn: string, tier: string): Json => ({
+const finding = (step: GrahaShantiFinding["step"], title: [string, string], graha: GrahaKey, remedy: GrahaShantiRemedy, reasonNe: string, reasonEn: string, tier: GrahaShantiTier): GrahaShantiFinding => ({
   step, stepTitleNe: title[0], stepTitleEn: title[1], graha, grahaNe: NE[graha], remedy, reasonNe, reasonEn, tier,
 });
 
 /** The four classical steps, in order. `saturnRashi` is Saturn's 1-based sign now (its transit), or null. */
-export function grahaShanti(chart: Chart, saturnRashi: number | null): Json {
+export function grahaShanti(chart: Chart, saturnRashi: number | null): GrahaShantiRecommendation {
   const lordsOf = (houses: number[]) => [...new Set(houses.map((h) => chart.houseLord[h]))];
   const dusthana = lordsOf(DUSTHANA);
   const maraka = lordsOf([2, 7]);
   const benefic = lordsOf([1, 5, 9]);
   // A graha is never conjunct itself (Saturn as a Capricorn/Aquarius Lagnesha).
-  const conjunct = (a: GrahaKey, b: GrahaKey) => a !== b && fact(chart, a).house === fact(chart, b).house;
-  const findings: Json[] = [];
+  const conjunct = (a: GrahaKey, b: GrahaKey) => a !== b && fact(chart, a)!.house === fact(chart, b)!.house;
+  const findings: GrahaShantiFinding[] = [];
 
   const step1: [string, string] = ["महादशा/अन्तर्दशा स्वामी परीक्षण", "Dasha / Antardasha Lord Assessment"];
   if (chart.dasha) {
@@ -25,8 +25,8 @@ export function grahaShanti(chart: Chart, saturnRashi: number | null): Json {
       const reasons: [string, string][] = [];
       if (dusthana.includes(lord)) reasons.push(["६, ८ वा १२ भावको स्वामी", "owns house 6, 8 or 12"]);
       if (maraka.includes(lord)) reasons.push(["मारक (२ वा ७ भावको स्वामी)", "a maraka (owns house 2 or 7)"]);
-      if (pf.dignity === "debilitated") reasons.push(["नीच राशिमा", "debilitated"]);
-      if (pf.combust) reasons.push(["सूर्यसँग अस्त", "combust with the Sun"]);
+      if (pf!.dignity === "debilitated") reasons.push(["नीच राशिमा", "debilitated"]);
+      if (pf!.combust) reasons.push(["सूर्यसँग अस्त", "combust with the Sun"]);
       if (!reasons.length) continue;
       findings.push(finding(1, step1, lord, "shanti",
         `वर्तमान दशा/अन्तर्दशा स्वामी ${NE[lord]} ${reasons.map((r) => r[0]).join(" र ")} — यसको जप, दान र नवग्रह शान्ति अनिवार्य।`,
@@ -37,12 +37,12 @@ export function grahaShanti(chart: Chart, saturnRashi: number | null): Json {
 
   const step2: [string, string] = ["लग्नेश/योगकारक बल परीक्षण", "Lagnesha / Yogakaraka Strength Assessment"];
   for (const g of benefic) {
-    const pf = fact(chart, g);
-    const weak = (pf.shadbalaRatio !== null && pf.shadbalaRatio < 1) || pf.dignity === "debilitated" || pf.combust;
+    const pf = fact(chart, g!);
+    const weak = (pf!.shadbalaRatio !== null && pf!.shadbalaRatio < 1) || pf!.dignity === "debilitated" || pf!.combust;
     if (!weak) continue;
-    findings.push(finding(2, step2, g, "strengthen",
-      `${NE[g]} लग्नेश/पञ्चमेश/नवमेश भई कमजोर छ — रत्न धारण र मन्त्र पाठद्वारा सबल बनाउनुपर्छ (दान गरिँदैन)।`,
-      `${EN[g]}, a Lagnesha/5th/9th lord, is weak — strengthen with a gem and mantra japa (no daan for this planet).`,
+    findings.push(finding(2, step2, g!, "strengthen",
+      `${NE[g!]} लग्नेश/पञ्चमेश/नवमेश भई कमजोर छ — रत्न धारण र मन्त्र पाठद्वारा सबल बनाउनुपर्छ (दान गरिँदैन)।`,
+      `${EN[g!]}, a Lagnesha/5th/9th lord, is weak — strengthen with a gem and mantra japa (no daan for this planet).`,
       "core"));
   }
 
@@ -54,7 +54,7 @@ export function grahaShanti(chart: Chart, saturnRashi: number | null): Json {
   const seen = (a: GrahaKey, b: GrahaKey) => reported.includes(`${a}:${b}`);
   const mark = (a: GrahaKey, b: GrahaKey) => reported.push(`${a}:${b}`);
   for (const g of ["rahu", "ketu", "saturn"] as GrahaKey[]) {
-    const afflicted = benefic.find((b) => conjunct(g, b));
+    const afflicted = benefic.find((b) => conjunct(g, b!));
     if (!afflicted) continue;
     mark(g, afflicted);
     findings.push(finding(3, step3, g, "pacify",
@@ -63,7 +63,7 @@ export function grahaShanti(chart: Chart, saturnRashi: number | null): Json {
       afflicted === "sun" || afflicted === "moon" ? "critical" : "core"));
   }
   const moon = fact(chart, "moon");
-  if (conjunct("saturn", "moon") || aspects(chart, "saturn", moon.house)) {
+  if (conjunct("saturn", "moon") || aspects(chart, "saturn", moon!.house)) {
     if (!seen("saturn", "moon")) {
       mark("saturn", "moon");
       findings.push(finding(3, step3, "saturn", "pacify",

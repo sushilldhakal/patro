@@ -30,7 +30,7 @@ function subscribe(fn: () => void) {
   };
 }
 
-export function setKundaliSection(id: KundaliSectionId) {
+function setKundaliSection(id: KundaliSectionId) {
   store(id);
   scrollPageToTop();
   if (Platform.OS === "web" && typeof window !== "undefined") {

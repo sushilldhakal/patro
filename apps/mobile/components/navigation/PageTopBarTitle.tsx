@@ -19,6 +19,7 @@ export function PageTopBarTitle({ title, withPlace }: { title: string; withPlace
         {withPlace ? (
           <View className="flex-row" style={{ maxWidth: width * PLACE_SHARE }}>
             <PatroHeaderLocation
+              firstWord
               className="min-w-0 shrink"
               location={location}
               onLocationChange={setLocation}

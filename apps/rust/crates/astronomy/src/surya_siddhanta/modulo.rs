@@ -1,17 +1,6 @@
 //! Python's float `%`, so wrapped angles match the Python server bit for bit.
 
-/// `x % m` with Python's semantics: the result takes the divisor's sign, and an
-/// exact zero is `+0.0` for a positive divisor (Rust's `rem_euclid` can give `-0.0`).
-pub(crate) fn py_mod(x: f64, m: f64) -> f64 {
-    let r = x % m;
-    if r == 0.0 {
-        0.0_f64.copysign(m)
-    } else if (m < 0.0) != (r < 0.0) {
-        r + m
-    } else {
-        r
-    }
-}
+pub(crate) use crate::angles::py_mod;
 
 /// Into [0, 360).
 pub(crate) fn wrap(deg: f64) -> f64 {

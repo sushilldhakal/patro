@@ -47,6 +47,9 @@ async fn catalog_responses_match_fastapi() {
         } else {
             String::from_utf8(bytes.to_vec()).expect("utf8")
         };
+        if support::record::case("http_golden_catalog.json", case, status, &body, &headers) {
+            continue;
+        }
 
         assert_eq!(
             status,

@@ -50,7 +50,7 @@ export function getOfflineDb(): Promise<SQLite.SQLiteDatabase> {
   return dbPromise;
 }
 
-export async function readMeta(key: string): Promise<string | null> {
+async function readMeta(key: string): Promise<string | null> {
   if (!OFFLINE_STORE_SUPPORTED) return null;
   const db = await getOfflineDb();
   const row = await db.getFirstAsync<{ value: string }>(
@@ -60,7 +60,7 @@ export async function readMeta(key: string): Promise<string | null> {
   return row?.value ?? null;
 }
 
-export async function writeMeta(key: string, value: string): Promise<void> {
+async function writeMeta(key: string, value: string): Promise<void> {
   if (!OFFLINE_STORE_SUPPORTED) return;
   const db = await getOfflineDb();
   await db.runAsync(

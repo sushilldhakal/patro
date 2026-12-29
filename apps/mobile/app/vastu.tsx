@@ -416,3 +416,5 @@ function VastuScreen() {
 }
 
 export default VastuScreen;
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

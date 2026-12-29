@@ -5,6 +5,7 @@ import {
   NetworkError,
   TimeoutError,
   apiErrorFrom,
+  fetchBuffered,
   fetchWithTimeout,
   isNetworkError,
   queryParams,
@@ -79,6 +80,29 @@ test("a hung request times out with TimeoutError", async () => {
   assert.ok(err instanceof TimeoutError);
   assert.ok(err instanceof NetworkError);
   assert.equal(err.timeoutMs, 20);
+});
+
+test("a body that never finishes times out too, not only the headers", async () => {
+  globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+    const body = new ReadableStream<Uint8Array>({
+      start(c) {
+        c.enqueue(new TextEncoder().encode("{"));
+        init?.signal?.addEventListener("abort", () => c.error(new DOMException("aborted", "AbortError")));
+      },
+    });
+    return new Response(body, { status: 200, headers: { "content-type": "application/json" } });
+  }) as typeof fetch;
+  const err = await fetchBuffered("https://x/p", "/p", { timeoutMs: 20 }).catch((e) => e);
+  assert.ok(err instanceof TimeoutError);
+});
+
+test("a buffered answer keeps status, type and Devanagari text", async () => {
+  globalThis.fetch = (async () =>
+    new Response(JSON.stringify({ name: "काठमाडौं" }), { status: 201, headers: { "content-type": "application/json" } })) as typeof fetch;
+  const res = await fetchBuffered("https://x/p", "/p");
+  assert.equal(res.status, 201);
+  assert.equal(res.headers.get("content-type"), "application/json");
+  assert.deepEqual(await res.json(), { name: "काठमाडौं" });
 });
 
 test("a caller's abort stays an AbortError, not a failure", async () => {

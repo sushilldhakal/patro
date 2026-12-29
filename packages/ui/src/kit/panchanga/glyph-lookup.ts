@@ -42,3 +42,14 @@ export function grahaKeyFromLabel(raw?: string | null): GrahaKey | undefined {
   }
   return undefined;
 }
+
+/** What a per-day element row icon reads from a table row (hora planet, lagna rashi). */
+export type ElementIconRow = {
+  number?: number;
+  planet?: string;
+  planet_en?: string;
+  name?: string;
+  name_ne?: string;
+  lagna?: string;
+  lagna_ne?: string;
+};

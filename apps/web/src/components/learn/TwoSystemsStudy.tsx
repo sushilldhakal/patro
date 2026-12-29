@@ -22,7 +22,8 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useLoader } from "@react-three/fiber";
+import * as THREE from "three";
 import { ChevronDown, ChevronUp, Maximize2, Minimize2, Pause, Play, RotateCcw } from "lucide-react";
 import { useTranslation } from "@vedic-patro/i18n/react";
 
@@ -50,9 +51,9 @@ import Scene, {
   type CameraState,
   type Focus,
   type SceneClock,
-  type SceneLabel,
   type SceneSample,
-} from "./TwoSystemsScene";
+} from "@vedic-patro/ui/sky3d/TwoSystemsScene";
+import type { PlaygroundLabel } from "@vedic-patro/ui/sky3d/scene-labels";
 import { clampPitch } from "@vedic-patro/domain/learn/two-systems";
 
 import { effect, illustration, midnight } from "@vedic-patro/design-tokens";
@@ -84,6 +85,7 @@ export function TwoSystemsStudy() {
   const [speed, setSpeed] = useState(0);
   const [focus, setFocus] = useState<Focus>("both");
   const [sample, setSample] = useState<SceneSample | null>(null);
+  const [labels, setLabels] = useState<PlaygroundLabel[]>([]);
   /* A sankranti is one frame wide in the scene; the banner has to outlive it. */
   const [flash, setFlash] = useState<{ index: number } | null>(null);
 
@@ -265,6 +267,8 @@ export function TwoSystemsStudy() {
               focus={focus}
               anchorDt={year.yearStartDt}
               lunarMonthStarts={lunarMonthStarts}
+              useTextures={useSceneTextures}
+              onLabels={setLabels}
               onSample={onSample}
             />
           </Suspense>
@@ -273,7 +277,7 @@ export function TwoSystemsStudy() {
         {/* Labels ride over the canvas so they are real Devanagari type, placed
             from the scene's own projection of each anchor. */}
         <div className="pointer-events-none absolute inset-0">
-          {sample?.labels.map((l) => (
+          {labels.map((l) => (
             <Label key={l.id} label={l} />
           ))}
         </div>
@@ -448,7 +452,15 @@ function Chain({ tone, steps }: { tone: "sun" | "moon"; steps: string[] }) {
   );
 }
 
-function Label({ label }: { label: SceneLabel }) {
+const SCENE_TEXTURES = ["sun", "moon", "earth"].map((k) => `${import.meta.env.BASE_URL}sky3d/${k}.jpg`);
+
+/** The scene's Sun, Moon and Earth maps — plain static files under `public/sky3d`. */
+function useSceneTextures() {
+  const [sun, moon, earth] = useLoader(THREE.TextureLoader, SCENE_TEXTURES);
+  return { sun: sun!, moon: moon!, earth: earth! };
+}
+
+function Label({ label }: { label: PlaygroundLabel }) {
   const isRashi = label.kind === "rashi";
   return (
     <span
@@ -469,5 +481,3 @@ function Label({ label }: { label: SceneLabel }) {
     </span>
   );
 }
-
-export default TwoSystemsStudy;

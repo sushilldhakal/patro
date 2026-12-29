@@ -1,4 +1,4 @@
-import { getLocalStorageItem, setLocalStorageItem } from "@/lib/browser";
+import { getLocalStorageItem, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 import { LANGUAGE_STORAGE_KEY, parseStoredLanguage } from "@vedic-patro/domain/locale";
 import {
   CALENDAR_STORAGE_KEY,
@@ -24,7 +24,7 @@ import {
 } from "@vedic-patro/domain/calendar/calculation-system";
 
 /** Matches i18next LanguageDetector / our LanguageBootstrap (same key in the app). */
-export const LANG_STORAGE_KEY = LANGUAGE_STORAGE_KEY;
+const LANG_STORAGE_KEY = LANGUAGE_STORAGE_KEY;
 
 /** Matches next-themes default storage key. */
 export const THEME_STORAGE_KEY = "theme";
@@ -45,12 +45,12 @@ export function setStoredLanguage(lang: StoredLang): void {
 export const CALENDAR_PREF_EVENT = "patro-calendar-pref";
 
 /** Read the stored calendar system (BS/AD), or null when never chosen. */
-export function getStoredCalendar(): CalendarSystem | null {
+function getStoredCalendar(): CalendarSystem | null {
   return parseStoredCalendar(getLocalStorageItem(CALENDAR_STORAGE_KEY));
 }
 
 /** Persist the calendar system until the user switches again. */
-export function setStoredCalendar(calendar: CalendarSystem): void {
+function setStoredCalendar(calendar: CalendarSystem): void {
   setLocalStorageItem(CALENDAR_STORAGE_KEY, calendar);
 }
 

@@ -108,7 +108,7 @@ export function SuryaFigure({ figureKey, phase, controls, registerRef }: SuryaFi
   const frame = suryaFigure(figureKey, phase, language);
   const view = figureView(figureKey, language);
   return (
-    <figure ref={registerRef as ((node: HTMLElement | null) => void) | undefined} className={documentsClasses.figure}>
+    <figure ref={registerRef} className={documentsClasses.figure}>
       <figcaption className={documentsClasses.figureTitle}>{info.title}</figcaption>
       <svg viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} className="h-auto w-full max-w-xl" style={{ maxHeight: "28rem" }} role="img" aria-label={info.caption}>
         {frame.shapes.map((s, i) => (

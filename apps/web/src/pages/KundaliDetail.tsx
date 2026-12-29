@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useKundaliDetailPage, type KundaliMetaItem } from "@vedic-patro/features/kundali";
+import { useKundaliDetailPage, type KundaliMetaItem, PROFILES_QUERY_KEY, useProfilesQuery } from "@vedic-patro/features/kundali";
 import {
   ArrowLeft,
   Calendar,
@@ -15,8 +15,7 @@ import {
 } from "lucide-react";
 import { hasStoredSession } from "@/lib/auth/client";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { PROFILES_QUERY_KEY, useProfilesQuery } from "@/lib/kundali/profiles-query";
-import { AyanamshaSelector } from "@/components/kundali/AyanamshaSelector";
+import { AyanamshaSelector } from "@vedic-patro/ui/kit/jyotish";
 import { CalculationSystemSelector } from "@/components/kundali/CalculationSystemSelector";
 import { KundaliView } from "@/components/kundali/KundaliView";
 import {

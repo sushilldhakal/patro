@@ -14,7 +14,7 @@ import { EMPTY_WIDGET_PROPS, type TodayWidgetProps, type WidgetDay, type WidgetI
  */
 const AgendaWidget = (props: TodayWidgetProps, environment: { colorScheme?: string; widthDp?: number; heightDp?: number }) => {
   "widget";
-  const dark = environment.colorScheme === "dark";
+  const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
   const c = {
     bg: dark ? "#1B1A18" : "#FBF8F2", // design-ok: the widget runtime has no theme tokens
     text: dark ? "#F3EFE8" : "#1F1D1A", // design-ok

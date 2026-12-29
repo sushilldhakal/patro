@@ -60,7 +60,7 @@ export const HUBS: readonly Hub[] = [
           { href: "/dainikkranti", labelKey: "nav.dainikkranti", icon: "moon" },
         ],
       },
-      { id: "elements", titleKey: "ui.more.panchanga_elements", links: [...SPAN_IDS.filter((id) => !isJoinedAway(elementHref(id))).map((id) => element(id, SPAN_ICONS[id])), { href: "/suryakranti", labelKey: "ui.mobile_drawer_nav.sun_times", icon: "sunrise" }] },
+      { id: "elements", titleKey: "ui.more.panchanga_elements", links: [...SPAN_IDS.filter((id) => !isJoinedAway(elementHref(id))).map((id) => element(id, SPAN_ICONS[id]!)), { href: "/suryakranti", labelKey: "ui.mobile_drawer_nav.sun_times", icon: "sunrise" }] },
       {
         id: "calendar",
         titleKey: "ui.hubs.calendar_cycles",
@@ -96,7 +96,7 @@ export const HUBS: readonly Hub[] = [
         titleKey: "ui.hubs.today_muhurta",
         links: [
           { href: "/abhijit-muhurta", labelKey: "ui.sitemap_routes.abhijit", icon: "timer" },
-          ...SITEMAP_ELEMENT_IDS.filter((id) => id in TABLE_ICONS && !isJoinedAway(elementHref(id))).map((id) => element(id, TABLE_ICONS[id])),
+          ...SITEMAP_ELEMENT_IDS.filter((id) => id in TABLE_ICONS && !isJoinedAway(elementHref(id))).map((id) => element(id, TABLE_ICONS[id]!)),
           { href: "/panchak-patro", labelKey: "ui.sitemap_routes.panchak", icon: "calendar-x" },
           { href: "/shanti-vidhi", labelKey: "nav.shanti_vidhi", icon: "flower-2" },
         ],
@@ -131,6 +131,7 @@ export const HUBS: readonly Hub[] = [
           { href: "/converter", labelKey: "nav.converter", icon: "calendar-sync" },
           { href: "/market", labelKey: "market.title", ion: "stats-chart" },
           { href: "/watchlist", labelKey: "market.watchlist", ion: "star-outline" },
+          { href: "/playlists", labelKey: "playlists.title", ion: "headset-outline" },
         ],
       },
       {
@@ -158,7 +159,7 @@ const pathOf = (href: string) => href.split("?")[0];
 
 /** The hub a page belongs to: the hub page itself, or the card whose page is the longest match
  *  (so `/panchanga/surya-grahan` is jyotish's card, not under panchanga's `/panchanga`). */
-export function hubOfPath(path: string): HubId | null {
+function hubOfPath(path: string): HubId | null {
   const pathname = primaryHref(path);
   // A scrip, metal or currency opens from the market.
   if (/^\/(nepse|metals|forex)\//.test(pathname)) return "tools";
@@ -169,7 +170,7 @@ export function hubOfPath(path: string): HubId | null {
       for (const link of section.links) {
         const p = pathOf(link.href);
         const hit = pathname === p || pathname.startsWith(`${p}/`);
-        if (hit && (!best || p.length > best.len)) best = { id: hub.id, len: p.length };
+        if (hit && (!best || p!.length > best.len)) best = { id: hub.id, len: p!.length };
       }
     }
   }

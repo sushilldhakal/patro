@@ -19,7 +19,7 @@ export const sayanaNirayanaYear: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "वर्ष, महिना र ऋतु हामी कसरी तय गर्छौँ? यो पाठ त्यही प्रश्नबाट सुरु हुन्छ। पृथ्वीको परिक्रमा एउटै हो, तर त्यसलाई नाप्ने घडी तीन किसिमका छन् — र तीनवटा छुट्याएर बुझेपछि मात्र वि.सं. किन निरयन छ, बैशाख १ किन अप्रिलमा पर्छ, र माघे सङ्क्रान्ति र उत्तरायण किन फरक छन् भन्ने कुरा आफैँ खुल्छ।",
+            ne: "वर्ष, महिना र ऋतु हामी कसरी तय गर्छौँ? यो पाठ त्यही प्रश्नबाट सुरु हुन्छ। पृथ्वीको परिक्रमा एउटै हो, तर त्यसलाई नाप्ने घडी तीन किसिमका छन् — र तीनवटा छुट्याएर बुझेपछि मात्र वि.सं. किन निरयन छ, बैशाख १ किन विषुवको २४ दिनपछि पर्छ, र माघे सङ्क्रान्ति र उत्तरायण किन फरक छन् भन्ने कुरा आफैँ खुल्छ।",
             en: "How do we fix the year, the month and the seasons? This lesson starts from that question. The Earth's orbit is one, but there are three kinds of clock to measure it by — and only once the three are kept apart does it fall into place why BS is sidereal, why Baisakh 1 falls in April, and why Maghe Sankranti and Uttarayana differ.",
           },
         },
@@ -258,7 +258,7 @@ export const sayanaNirayanaYear: ArticleData = {
             {
               h: { ne: "राशि र नक्षत्र ठ्याक्कै मिल्छन्", en: "Rashi and nakshatra fit exactly" },
               p: {
-                ne: "२७ नक्षत्र × `१३°२०′` = `३६०°`, एक राशिमा `२¼` नक्षत्र। मेष = अश्विनी + भरणी + कृत्तिकाको पहिलो पाद। निरयनमा यो जोड कहिल्यै सर्दैन; सायन मेषको सुरु भने आज उत्तर भाद्रपदमा (निरयन मीन `~५°४८′`) पर्छ र हरेक ७२ वर्षमा `१°` थप सर्छ।",
+                ne: "२७ नक्षत्र × `१३°२०′` = `३६०°`, एक राशिमा `२¼` नक्षत्र। मेष = अश्विनी + भरणी + कृत्तिकाको पहिलो पद। निरयनमा यो जोड कहिल्यै सर्दैन; सायन मेषको सुरु भने आज उत्तर भाद्रपदमा (निरयन मीन `~५°४८′`) पर्छ र हरेक ७२ वर्षमा `१°` थप सर्छ।",
                 en: "27 nakshatras × `13°20′` = `360°`, `2¼` nakshatras to a rashi. Mesha = Ashvini + Bharani + the first pada of Krittika. In nirayana this fit never moves; the start of tropical Mesha already falls in Uttara Bhadrapada (sidereal Meena `~5°48′`) and slides `1°` more every 72 years.",
               },
             },
@@ -303,10 +303,10 @@ export const sayanaNirayanaYear: ArticleData = {
             { ne: "टिप्पणी", en: "Note" },
           ],
           rows: [
-            ["1950s–60s", { ne: "१३ अप्रिल", en: "13 April" }, { ne: "१० मा ७–८ वर्ष", en: "7–8 years in 10" }],
-            ["1970s–90s", { ne: "१३ वा १४ अप्रिल", en: "13 or 14 April" }, { ne: "झन्डै आधा–आधा", en: "About half and half" }],
-            ["2000s–20s", { ne: "१४ अप्रिल", en: "14 April" }, { ne: "१० मा ७–८ वर्ष", en: "7–8 years in 10" }],
-            ["2030s", { ne: "१५ अप्रिल", en: "15 April" }, { ne: "१४ र १६ पनि", en: "Some 14 and 16" }],
+            ["1950s–60s", { ne: "चौथो महिना १३", en: "13 April" }, { ne: "१० मा ७–८ वर्ष", en: "7–8 years in 10" }],
+            ["1970s–90s", { ne: "चौथो महिना १३ वा १४", en: "13 or 14 April" }, { ne: "झन्डै आधा–आधा", en: "About half and half" }],
+            ["2000s–20s", { ne: "चौथो महिना १४", en: "14 April" }, { ne: "१० मा ७–८ वर्ष", en: "7–8 years in 10" }],
+            ["2030s", { ne: "चौथो महिना १५", en: "15 April" }, { ne: "१४ र १६ पनि", en: "Some 14 and 16" }],
           ],
           highlightRow: 2,
         },
@@ -456,8 +456,8 @@ export const sayanaNirayanaYear: ArticleData = {
             {
               h: { ne: "सूर्योदयको लग्न = सूर्यको राशि", en: "Sunrise lagna = the Sun's rashi" },
               p: {
-                ne: "पूर्वी क्षितिजमा उदाउने राशि नै *लग्न* हो। एक नाक्षत्र दिनमा बाह्रै लग्न उदाउँछन् — औसत करिब २ घण्टा प्रति लग्न। सूर्योदयको क्षणमा सूर्य आफैँ पूर्वी क्षितिजमा हुन्छ, त्यसैले उदाउँदो बिन्दु सूर्यकै अंश हो — सूर्य जुन राशिमा छ, सूर्योदयमा त्यही राशि उदाउँछ: बैशाखभरि सूर्योदय लग्न मेष, साउनभरि कर्कट। उही घडी-समयको लग्न भने हरेक दिन ४ मिनेट चाँडो, महिनामा एक राशि सर्छ — मुहूर्त गणना यही नियममा चल्छ।",
-                en: "The rashi rising on the eastern horizon is the *lagna*. All twelve rise in one star day — about 2 hours each on average. At the moment of sunrise the Sun itself is on the eastern horizon, so the rising degree is the Sun's own — whatever rashi the Sun is in rises with it: the sunrise lagna is Mesha all through Baisakh, Karka all through Saun. The lagna at a fixed clock time comes 4 minutes earlier each day, a whole rashi in a month — the rule muhurta reckoning runs on.",
+                ne: "पूर्वी क्षितिजमा उदाउने राशि नै *लग्न* हो। एक नाक्षत्र दिनमा बाह्रै लग्न उदाउँछन् — औसत करिब २ घण्टा प्रति लग्न। सूर्योदयको क्षणमा सूर्य आफैँ पूर्वी क्षितिजमा हुन्छ, त्यसैले उदाउँदो बिन्दु सूर्यको अंशको धेरै नजिक हुन्छ — सूर्योदयको लग्न प्रायः सूर्यकै राशि: बैशाखमा प्रायः मेष, साउनमा प्रायः कर्कट। तर यो ठ्याक्कै बराबरी होइन: देखिने सूर्योदयमा सूर्यको केन्द्र अझै क्षितिजमुनि हुन्छ, त्यसैले उदाउँदो बिन्दु सूर्यभन्दा करिब १° पछाडि पर्छ (उत्तरी अक्षांशमा बढी) — सङ्क्रान्तिपछिको एक–दुई दिन सूर्योदयको लग्न अझै अघिल्लै राशिमा हुन्छ। उही घडी-समयको लग्न भने हरेक दिन ४ मिनेट चाँडो, महिनामा एक राशि सर्छ — मुहूर्त गणना यही नियममा चल्छ।",
+                en: "The rashi rising on the eastern horizon is the *lagna*. All twelve rise in one star day — about 2 hours each on average. At the moment of sunrise the Sun itself is on the eastern horizon, so the rising degree lies very close to the Sun's own — the sunrise lagna is mostly the Sun's rashi: mostly Mesha in Baisakh, mostly Karka in Saun. It is not an exact equality: at visible sunrise the Sun's centre is still below the horizon, so the rising point is about 1° behind the Sun (more at northern latitudes) — for a day or two after a sankranti the sunrise lagna is still the previous sign. The lagna at a fixed clock time comes 4 minutes earlier each day, a whole rashi in a month — the rule muhurta reckoning runs on.",
               },
             },
           ],
@@ -523,6 +523,25 @@ export const sayanaNirayanaYear: ArticleData = {
             ne: "वि.सं.को महिना ३२ दिनको हुनु गल्ती होइन, आकाशको सही प्रतिबिम्ब हो। ई.सं.ले महिनाका दिन नियमले तोक्छ; वि.सं.ले सूर्यलाई नै सोध्छ। यो पनि निरयन (सङ्क्रान्तिमा आधारित) पात्रोको एउटा राम्रो नतिजा हो।",
             en: "A 32-day month in BS is not an error but a faithful picture of the sky. AD fixes a month's days by rule; BS asks the Sun. This too is a good result of a sidereal, sankranti-based calendar.",
           },
+        },
+        {
+          kind: "keys",
+          items: [
+            {
+              h: { ne: "एउटै महिना वर्षैपिच्छे किन फरक?", en: "Why the same month changes from year to year" },
+              p: {
+                ne: "महिनाको लम्बाइ दिनमा होइन, दुई सङ्क्रान्तिको **क्षण**बीचको समय हो — जस्तै साउन करिब `३१.४` दिन। पात्रोले भने पूरा दिन गन्छ: सङ्क्रान्ति दिनको कुन बेला पर्‍यो भन्ने नियमले गते १ त्यही दिन कि भोलि भन्ने तय गर्छ। त्यो क्षण हरेक वर्ष करिब ६ घण्टा पछि सर्छ (सौर वर्ष ३६५ दिन र ६ घण्टाभन्दा अलि बढीको), त्यसैले एक वर्ष ३१ दिनको महिना अर्को वर्ष ३२ दिनको हुन सक्छ।",
+                en: "A month's true length is the time between two sankranti **instants**, not a count of days — Shrawan is about `31.4` days. The patro counts whole days: where in the day the sankranti falls decides whether gate 1 is that day or the next. That instant comes about 6 hours later each year (the solar year is a little over 365 days and 6 hours), so a month that has 31 days one year can have 32 the next.",
+              },
+            },
+            {
+              h: { ne: "वर्ष सधैँ ३६५ दिनको किन हुँदैन?", en: "Why the year is not always 365 days" },
+              p: {
+                ne: "एक निरयन वर्ष (मेष सङ्क्रान्तिदेखि अर्को मेष सङ्क्रान्तिसम्म) `३६५.२५६` दिनको हुन्छ। बाह्र महिनाका पूरा दिन जोड्दा त्यसैले कुनै वर्ष ३६५ र कुनै वर्ष ३६६ दिन हुन्छ — ई.सं.को जस्तो चार वर्षमा एक पटकको निश्चित नियम छैन; कुन वर्ष ३६६ हुन्छ भन्ने मेष सङ्क्रान्ति दिनको कुन बेला पर्छ भन्नेले नै तय गर्छ।",
+                en: "One sidereal year (Mesha Sankranti to the next) is `365.256` days. Adding up the twelve months' whole days therefore gives 365 days in some years and 366 in others — there is no fixed every-fourth-year rule as in AD; which years get 366 is decided by where in the day Mesha Sankranti falls.",
+              },
+            },
+          ],
         },
         {
           kind: "para",
@@ -669,10 +688,10 @@ export const sayanaNirayanaYear: ArticleData = {
             { ne: "सङ्क्रान्तिको मिति", en: "Sankranti date" },
           ],
           rows: [
-            [{ ne: "वसन्त विषुव", en: "Vernal equinox" }, { ne: "२०–२१ मार्च", en: "20–21 Mar" }, { ne: "मेष (बैशाख १)", en: "Mesha (Baisakh 1)" }, { ne: "१३–१५ अप्रिल", en: "13–15 Apr" }],
-            [{ ne: "ग्रीष्म अयनान्त", en: "Summer solstice" }, { ne: "२१ जुन", en: "21 Jun" }, { ne: "कर्कट (साउन १)", en: "Karka (Saun 1)" }, { ne: "१६–१७ जुलाई", en: "16–17 Jul" }],
-            [{ ne: "शरद विषुव", en: "Autumn equinox" }, { ne: "२२–२३ सेप्टेम्बर", en: "22–23 Sep" }, { ne: "तुला (कात्तिक १)", en: "Tula (Kartik 1)" }, { ne: "१७–१८ अक्टोबर", en: "17–18 Oct" }],
-            [{ ne: "शिशिर अयनान्त", en: "Winter solstice" }, { ne: "२१–२२ डिसेम्बर", en: "21–22 Dec" }, { ne: "मकर (माघ १)", en: "Makara (Magh 1)" }, { ne: "१४–१५ जनवरी", en: "14–15 Jan" }],
+            [{ ne: "वसन्त विषुव", en: "Vernal equinox" }, { ne: "तेस्रो महिना २०–२१", en: "20–21 Mar" }, { ne: "मेष (बैशाख १)", en: "Mesha (Baisakh 1)" }, { ne: "चौथो महिना १३–१५", en: "13–15 Apr" }],
+            [{ ne: "ग्रीष्म अयनान्त", en: "Summer solstice" }, { ne: "छैटौँ महिना २१", en: "21 Jun" }, { ne: "कर्कट (साउन १)", en: "Karka (Saun 1)" }, { ne: "सातौँ महिना १६–१७", en: "16–17 Jul" }],
+            [{ ne: "शरद विषुव", en: "Autumn equinox" }, { ne: "नवौँ महिना २२–२३", en: "22–23 Sep" }, { ne: "तुला (कात्तिक १)", en: "Tula (Kartik 1)" }, { ne: "दसौँ महिना १७–१८", en: "17–18 Oct" }],
+            [{ ne: "शिशिर अयनान्त", en: "Winter solstice" }, { ne: "बाह्रौँ महिना २१–२२", en: "21–22 Dec" }, { ne: "मकर (माघ १)", en: "Makara (Magh 1)" }, { ne: "पहिलो महिना १४–१५", en: "14–15 Jan" }],
           ],
         },
         {
@@ -765,8 +784,8 @@ export const sayanaNirayanaYear: ArticleData = {
             ],
             [
               { ne: "बैशाख १ गते", en: "Baisakh 1" },
-              { ne: "सधैँ २०–२१ मार्च, शताब्दीऔँसम्म नसर्ने", en: "Always 20–21 March, unmoving for centuries" },
-              { ne: "आज १३–१५ अप्रिल, ~७१ वर्षमा १ दिन पछि सर्दै", en: "13–15 April today, 1 day later every ~71 years" },
+              { ne: "सधैँ ई.सं. तेस्रो महिनाको २०–२१ गते, शताब्दीऔँसम्म नसर्ने", en: "Always 20–21 March, unmoving for centuries" },
+              { ne: "आज ई.सं. चौथो महिनाको १३–१५ गते, ~७१ वर्षमा १ दिन पछि सर्दै", en: "13–15 April today, 1 day later every ~71 years" },
             ],
             [
               { ne: "ऋतुसँग सम्बन्ध", en: "Tie to the seasons" },
@@ -780,8 +799,8 @@ export const sayanaNirayanaYear: ArticleData = {
             ],
             [
               { ne: "माघे सङ्क्रान्ति", en: "Maghe Sankranti" },
-              { ne: "२१–२२ डिसेम्बर — वास्तविक उत्तरायणकै दिन", en: "21–22 December — on the real turn north" },
-              { ne: "१४–१५ जनवरी — अयनान्तभन्दा ~२४ दिन पछि", en: "14–15 January — ~24 days after the solstice" },
+              { ne: "ई.सं. बाह्रौँ महिनाको २१–२२ गते — वास्तविक उत्तरायणकै दिन", en: "21–22 December — on the real turn north" },
+              { ne: "ई.सं. पहिलो महिनाको १४–१५ गते — अयनान्तभन्दा ~२४ दिन पछि", en: "14–15 January — ~24 days after the solstice" },
             ],
             [
               { ne: "चाडपर्व (दशैँ, तिहार…)", en: "Festivals (Dashain, Tihar…)" },
@@ -803,7 +822,7 @@ export const sayanaNirayanaYear: ArticleData = {
         {
           kind: "para",
           text: {
-            ne: "सायन सौर पात्रो काल्पनिक मात्र होइन। इरानको सौर पात्रोको नयाँ वर्ष (नौरोज) वसन्त विषुवमै पर्छ, र भारतले १९५७ मा अपनाएको राष्ट्रिय पात्रोको चैत्र १ सधैँ २२ मार्च (लीप वर्षमा २१) मा पर्छ। दुवैले ऋतु स्थिर राखे, तर ताराको सम्बन्ध छाडे।",
+            ne: "सायन सौर पात्रो काल्पनिक मात्र होइन। इरानको सौर पात्रोको नयाँ वर्ष (नौरोज) वसन्त विषुवमै पर्छ, र भारतले १९५७ मा अपनाएको राष्ट्रिय पात्रोको चैत्र १ सधैँ ई.सं. तेस्रो महिनाको २२ गते (लीप वर्षमा २१) पर्छ। दुवैले ऋतु स्थिर राखे, तर ताराको सम्बन्ध छाडे।",
             en: "A tropical solar calendar is not just hypothetical. Iran's solar calendar opens its year (Nowruz) at the vernal equinox, and the national calendar India adopted in 1957 puts Chaitra 1 on 22 March (21 in leap years) every year. Both fixed the seasons and let go of the stars.",
           },
         },
@@ -823,12 +842,12 @@ export const sayanaNirayanaYear: ArticleData = {
             { ne: "वसन्त विषुवदेखि", en: "After the vernal equinox" },
           ],
           rows: [
-            ["285", { ne: "२० मार्च वरिपरि", en: "about 20 March" }, { ne: "एकै दिन", en: "Same day" }],
-            ["2026", { ne: "१४ अप्रिल", en: "14 April" }, { ne: "~२४ दिन", en: "~24 days" }],
-            ["2500", { ne: "२०–२१ अप्रिल", en: "20–21 April" }, { ne: "~३१ दिन", en: "~31 days" }],
-            ["3000", { ne: "२७–२८ अप्रिल", en: "27–28 April" }, { ne: "~३८ दिन", en: "~38 days" }],
-            ["4200", { ne: "मे मध्य", en: "mid-May" }, { ne: "~५५ दिन — पूरा एक महिना थप", en: "~55 days — a whole month more" }],
-            ["~13,000", { ne: "सेप्टेम्बर–अक्टोबर", en: "September–October" }, { ne: "आधा वर्ष — बैशाख शरदमा", en: "Half a year — Baisakh in autumn" }],
+            ["285", { ne: "तेस्रो महिना २० वरिपरि", en: "about 20 March" }, { ne: "एकै दिन", en: "Same day" }],
+            ["2026", { ne: "चौथो महिना १४", en: "14 April" }, { ne: "~२४ दिन", en: "~24 days" }],
+            ["2500", { ne: "चौथो महिना २०–२१", en: "20–21 April" }, { ne: "~३१ दिन", en: "~31 days" }],
+            ["3000", { ne: "चौथो महिना २७–२८", en: "27–28 April" }, { ne: "~३८ दिन", en: "~38 days" }],
+            ["4200", { ne: "पाँचौँ महिनाको मध्य", en: "mid-May" }, { ne: "~५५ दिन — पूरा एक महिना थप", en: "~55 days — a whole month more" }],
+            ["~13,000", { ne: "नवौँ–दसौँ महिना", en: "September–October" }, { ne: "आधा वर्ष — बैशाख शरदमा", en: "Half a year — Baisakh in autumn" }],
           ],
           highlightRow: 1,
         },

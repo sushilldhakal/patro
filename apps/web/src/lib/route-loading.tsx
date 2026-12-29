@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { VedicPatroLoader } from "@/components/VedicPatroLoader";
-import { isBrowser } from "@/lib/browser";
+import { isBrowser } from "@vedic-patro/ui/browser-storage";
 import {
   isPanchangaShellNavigation,
   shouldShowPanchangaSidebar,

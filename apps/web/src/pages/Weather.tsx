@@ -6,7 +6,7 @@ import {
   type CSSProperties,
   type TouchEvent,
 } from "react";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   Check,
   ChevronDown,
@@ -27,7 +27,6 @@ import {
   type WeatherHourView,
   type WeatherHourlyRow,
   type WeatherPage,
-  type WeatherPlacesStorage,
 } from "@vedic-patro/features/weather";
 import { weatherInk, weatherSkyAt } from "@vedic-patro/design-tokens";
 import { cn } from "@vedic-patro/design-tokens/cn";
@@ -47,7 +46,7 @@ import {
 } from "@vedic-patro/ui/kit/weather";
 import { usePatroLocationUrlBrowse } from "@/hooks/use-patro-url-browse";
 import { useRouteLoading } from "@/lib/route-loading";
-import { getLocalStorageItem, setLocalStorageItem } from "@/lib/browser";
+import { PLACES_STORAGE } from "@/lib/places-device";
 import { LocationSearchPanel } from "@/components/panchanga/LocationSearchPanel";
 import { locateDevice } from "@/components/panchanga/locate-device";
 
@@ -451,11 +450,6 @@ function Daily({ page }: { page: WeatherPage }) {
   );
 }
 
-/** Saved weather places (localStorage). */
-const PLACES_STORAGE: WeatherPlacesStorage = {
-  read: getLocalStorageItem,
-  write: setLocalStorageItem,
-};
 
 /** Which place is showing; each dot is a button. Under the sky, centred. */
 function PlaceDots({ page }: { page: WeatherPage }) {
@@ -582,7 +576,7 @@ function PlaceCard({
                 <Star className="size-5 text-secondary dark:text-primary" />
               </button>
             )}
-            {p.here ? null : (
+            {!p.removable ? null : (
               <button
                 type="button"
                 aria-label={`${copy.remove}: ${p.name}`}
@@ -1046,3 +1040,56 @@ export function Weather() {
 }
 
 export default Weather;
+
+/**
+ * `/places`: the saved places (the weather page's list, same cards and search), as the app's place picker.
+ * Here a place is chosen for the whole site: picking a card, making one primary, or adding one from search.
+ */
+export function Places() {
+  const router = useRouter();
+  const { location, setLocation } = usePanchangaLocation();
+  const page = useWeatherPage({ location, locate: locateDevice, storage: PLACES_STORAGE });
+  const { places } = page;
+  useRouteLoading(false);
+
+  const close = () => (window.history.length > 1 ? router.history.back() : void router.navigate({ to: "/" }));
+  const choose = (p: WeatherPage["places"]["pages"][number] | undefined) => {
+    if (p) setLocation({ label: p.location.label || p.name, params: p.location.params });
+  };
+  // Open on arrival; closing the list (open → closed) leaves the page.
+  const { listOpen, setListOpen } = places;
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (listOpen) wasOpen.current = true;
+    else if (wasOpen.current) close();
+    else setListOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listOpen]);
+
+  const picked = useRef<PanchangaLocation | null>(null);
+  const pickerPage: WeatherPage = {
+    ...page,
+    places: {
+      ...places,
+      select: (i) => choose(places.pages[i]),
+      makePrimary: (id) => {
+        places.makePrimary(id);
+        choose(places.pages.find((x) => x.id === id));
+      },
+      pick: (next) => {
+        picked.current = next;
+        places.pick(next);
+      },
+      confirm: (primary) => {
+        places.confirm(primary);
+        if (picked.current) setLocation(picked.current);
+      },
+    },
+  };
+
+  return (
+    <PageShell showRelatedLinks={false}>
+      <PlacesDialogs page={pickerPage} location={location} />
+    </PageShell>
+  );
+}

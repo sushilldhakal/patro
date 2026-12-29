@@ -13,11 +13,13 @@ import { deviceStore } from "@/lib/device-store";
 import { OFFLINE_SETUP_PENDING_KEY } from "@/lib/offline/offline-setup";
 import { StatusBar } from "expo-status-bar";
 import { AppState, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useCalculationQueryReset } from "@vedic-patro/features/common";
+import { ACCOUNT_QUERY_ROOTS } from "@vedic-patro/features/account";
 import { setLanguage, tFor } from "@vedic-patro/i18n/runtime";
 import { useLanguage } from "@vedic-patro/i18n/react";
 import { getStoredLanguage } from "@/lib/language-storage";
 import { light, mobileTypeScale, radius, space } from "@vedic-patro/design-tokens";
-import { QueryClient, focusManager, onlineManager, useQueryClient } from "@tanstack/react-query";
+import { QueryClient, focusManager, onlineManager, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import NetInfo from "@react-native-community/netinfo";
 import { ApiError, TimeoutError } from "@vedic-patro/api-client";
 import { OfflineMissError } from "@/lib/offline/offline-http";
@@ -28,6 +30,7 @@ import {
   deserializeQueryCache,
   queryCacheRestoreStats,
   queryCacheStorage,
+  QUERY_CACHE_KEY,
   serializeQueryCache,
 } from "@/lib/query-cache-storage";
 import { Ionicons } from "@expo/vector-icons";
@@ -39,15 +42,18 @@ import * as SplashScreen from "expo-splash-screen";
 import { SplashIntro } from "@/components/branding/SplashIntro";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useDuoEdge, useNavMode } from "@/lib/responsive";
 import { AppSidebar } from "@/components/navigation/AppSidebar";
 import { DuoRail } from "@/components/navigation/DuoRail";
 import { AppOverlays } from "@/components/navigation/AppOverlays";
 import { GlobalAudioBar } from "@/components/documents/GlobalAudioBar";
+import { FullPlayerHost } from "@/components/documents/FullPlayerHost";
+import { usePlaylistsSync } from "@vedic-patro/features/documents";
 import { DocumentAudioHost } from "@/lib/documents/document-audio-session";
-import { LocaleProvider, useCalculationSystem } from "@/lib/i18n";
+import { LocaleProvider } from "@/lib/i18n";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
+import { screenStatusBar } from "@/lib/status-bar";
 import { AuthProvider, useAuth } from "@/lib/auth/AuthContext";
 import { useWatchlistSync } from "@/lib/watchlist";
 import { usePlacesSync } from "@/lib/places-sync";
@@ -94,7 +100,9 @@ export const unstable_settings = { anchor: "(tabs)" };
  * stays off. No personal data is attached.
  */
 const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
-const sentryNavigation = Sentry.reactNavigationIntegration({ enableTimeToInitialDisplay: true });
+// Time-to-initial-display is off: its async RNSentry.getNewScreenTimeToDisplay call crashed the JS
+// thread with EXC_BAD_ACCESS in RuntimeScheduler on iOS 27 (PATRO-1K). Screen-load timing is not worth a crash.
+const sentryNavigation = Sentry.reactNavigationIntegration();
 Sentry.init({
   dsn: SENTRY_DSN,
   enabled: Boolean(SENTRY_DSN) && !__DEV__ && Platform.OS !== "web",
@@ -194,7 +202,7 @@ onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((state) =
  * minutes (sooner on low-memory phones), and come back from the edge cache or the offline store.
  */
 const UNPERSISTED_GC_TIME = IS_LOW_MEMORY_DEVICE ? 2 * 60_000 : 15 * 60_000;
-for (const key of [["month"], ["panchanga", "year-wheel"], ["panchanga", "at-time"], ["bhava-reference"]]) {
+for (const key of [["month"], ["panchanga", "month"], ["panchanga", "year-wheel"], ["panchanga", "at-time"], ["bhava-reference"]]) {
   queryClient.setQueryDefaults(key, { gcTime: UNPERSISTED_GC_TIME });
 }
 
@@ -204,7 +212,7 @@ for (const key of [["month"], ["panchanga", "year-wheel"], ["panchanga", "at-tim
  * on purpose (4xx: unsupported year, bad date), or for data that is simply not
  * downloaded while offline.
  */
-function isWorthRetrying(error: unknown): boolean {
+function isWorthRetrying(error: Error): boolean {
   if (error instanceof TimeoutError || error instanceof OfflineMissError || error instanceof OfflineUnavailableError) {
     return false;
   }
@@ -217,9 +225,10 @@ function isWorthRetrying(error: unknown): boolean {
  * calendar system became independent of the language, so the same era is cached
  * in both languages (month / day keys carry the language); a Nepali payload
  * saved before must not be shown under English. 3: the उ/द ayana mark moved to the
- * real solstices, so days saved before carry the Makar Sankranti mark.
+ * real solstices, so days saved before carry the Makar Sankranti mark. account-off-disk: account
+ * data and birth charts are no longer written, so files that still hold them are dropped whole.
  */
-const QUERY_CACHE_BUSTER = "ritu-sun-path-1";
+const QUERY_CACHE_BUSTER = "account-off-disk-1";
 
 /**
  * The shared month query's key names the era but not the language, so on a language
@@ -245,15 +254,7 @@ function LanguageQueryRefresh() {
  * Query keys also name the system so a restored offline cache cannot mix them.
  */
 function CalculationSystemQueryReset() {
-  // The whole calculation: the system and drik's ayanamsha.
-  const { key } = useCalculationSystem();
-  const queryClient = useQueryClient();
-  const previous = useRef(key);
-  useEffect(() => {
-    if (previous.current === key) return;
-    previous.current = key;
-    void queryClient.resetQueries();
-  }, [key, queryClient]);
+  useCalculationQueryReset();
   return null;
 }
 
@@ -271,11 +272,12 @@ function logQueryCacheRestore() {
 const asyncStoragePersister = createAsyncStoragePersister({
   // A file on iOS/Android — AsyncStorage rows over ~2 MB are unreadable on Android.
   storage: queryCacheStorage,
-  key: "vedic-patro-query-cache",
+  key: QUERY_CACHE_KEY,
   serialize: serializeQueryCache,
   deserialize: deserializeQueryCache,
-  // Serializing the whole cache runs on the JS thread; batch writes while browsing.
-  throttleTime: 3000,
+  // Serializing the whole cache runs on the JS thread; batch writes while browsing (every 3 s showed up as a
+  // hitch in a scroll on Android).
+  throttleTime: 10_000,
 });
 
 // The bulk BS-year/month calendar payloads have their own dedicated, much more
@@ -283,14 +285,20 @@ const asyncStoragePersister = createAsyncStoragePersister({
 // SQLite) — keep them out of this general-purpose persister so it stays small
 // and fast for everything else the user has recently viewed (a day's
 // panchanga, gochar, rashifal, festivals, holidays…).
-function shouldPersistQuery(query: { queryKey: readonly unknown[]; state: { status: string } }): boolean {
+/** Answers worked out from someone's birth moment and place (they carry it in their key and body). */
+const BIRTH_CHART_ROOTS: ReadonlySet<string> = new Set(["kundali", "dasha", "shadbala"]);
+
+function shouldPersistQuery(query: { queryKey: QueryKey; state: { status: string } }): boolean {
   // Only settled data: a pending query is dehydrated with a promise that cannot be saved,
   // and restoring it fails with "promise.then is not a function" (the whole cache is then discarded).
   if (query.state.status !== "success") return false;
   const [scope, sub] = query.queryKey;
-  if (scope === "month") return false;
-  // A family tree is private: it is never written to the disk cache.
-  if (scope === "banshabali" || scope === "banshabali-invite") return false;
+  // Months: the browse page keys them ["month", …], the home grid and abhijit ["panchanga", "month", …].
+  // Both come back from the device's result store (or the offline store) without this cache.
+  if (scope === "month" || (scope === "panchanga" && sub === "month")) return false;
+  // An account's data (events and the secret calendar-feed link, birth profiles, personal rashifal,
+  // family trees) and birth charts are private: never written to the plain disk cache.
+  if (typeof scope === "string" && (ACCOUNT_QUERY_ROOTS.has(scope) || BIRTH_CHART_ROOTS.has(scope))) return false;
   if (scope === "panchanga" && sub === "year-wheel") return false;
   // The kundali bhava reference is 1.6 MB of fixed text and each at-time panchanga
   // ~120 KB for one instant: together they were 80% of a 2 MB cache that is read
@@ -318,30 +326,46 @@ const RUNTIME_NOTO_FONTS = {
    that finishes, and iOS keeps the fallback face on text laid out then: home's text stayed light until
    it remounted. Remount the stack once those fonts are in (still under the splash). Builds register
    the fonts at launch, so there the stack mounts once. */
+/** A font that fails or never answers must not keep the loader up: past this the app opens in the system font. */
+const FONT_WAIT_MS = 5_000;
+
 const NOTO_LOADS_AT_RUNTIME = Platform.OS === "web" || Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 function RootLayout() {
-  // Store and TestFlight builds: the splash stays up while a newer update is checked for, and a
-  // return to the foreground opens one at once (lib/use-auto-update.ts).
-  const updateSettled = useAutoUpdate();
+  // Store and TestFlight builds: updates are checked in the background (never holding the splash) and
+  // open on the next launch or a long return to the foreground (lib/use-auto-update.ts).
+  useAutoUpdate();
   // A build older than the store's current release is asked to update (lib/use-store-update-prompt.ts).
   useStoreUpdatePrompt();
   const navigationRef = useNavigationContainerRef();
   useEffect(() => {
     if (navigationRef) sentryNavigation.registerNavigationContainer(navigationRef);
   }, [navigationRef]);
-  const [loaded] = useFonts({
+  const [fontsDone, fontError] = useFonts({
     /* Noto (semi-condensed, see assets/fonts/README.md) is built into the iOS and Android apps by the
        expo-font plugin and registered by the OS at launch. Registered here at runtime instead, the
        weights could drop back to regular after the app reloaded into an update. Web loads them, and so
        does Expo Go, which has none of the build's fonts: there every Noto name was unknown and iOS drew
        the system font at one weight, so no text looked bold. */
     ...(NOTO_LOADS_AT_RUNTIME ? RUNTIME_NOTO_FONTS : {}),
+    ...Ionicons.font,
+  });
+  // Mantra text (below the grid) and the kundali's mono figures: loaded beside, never holding the
+  // splash. Text drawn before they land uses the system face for those first frames.
+  useFonts({
     [ADISHILA_VEDIC]: require("../assets/fonts/AdishilaVedic-Regular.ttf"),
     FiraCode_400Regular,
     FiraCode_700Bold,
-    ...Ionicons.font,
   });
+  const [fontWaitOver, setFontWaitOver] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setFontWaitOver(true), FONT_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (fontError) Sentry.captureException(fontError);
+  }, [fontError]);
+  const loaded = fontsDone || fontError != null || fontWaitOver;
 
   // "checking" until we know whether this install has been through onboarding
   // (theme/language/calendar/offline-or-online) — resolved once, before the
@@ -362,11 +386,18 @@ function RootLayout() {
       loadCalculationSystemPreference(),
       loadStoredLocation(),
       restoreLanguage.catch(() => undefined),
-    ]).then(([done]) => {
-      if (active) setOnboarded(done);
-    });
+    ])
+      // A preference that fails to load keeps its default; the app still opens.
+      .then(([done]) => done, () => isOnboardingComplete())
+      .then((done) => {
+        if (active) setOnboarded((was) => was ?? done);
+      });
+    // A keychain read can hang (an iPhone not yet unlocked since boot): open on the defaults rather
+    // than hold the splash for ever. Onboarding is skipped then; its choices all have defaults.
+    const stuck = setTimeout(() => active && setOnboarded((was) => was ?? true), 4000);
     return () => {
       active = false;
+      clearTimeout(stuck);
     };
   }, []);
 
@@ -396,7 +427,7 @@ function RootLayout() {
   // Android's SVG font aliases (lib/svg-fonts.ts) load in the background: the splash no longer
   // waits for them (up to 2.5 s). SVG labels read the alias at render time, so a chart drawn before
   // they land uses the real font names for those first draws and the aliases from the next one.
-  const ready = loaded && onboarded !== null && webFontReady && updateSettled;
+  const ready = loaded && onboarded !== null && webFontReady;
 
   useEffect(() => {
     if (!ready) return;
@@ -425,7 +456,8 @@ function RootLayout() {
               onSuccess={logQueryCacheRestore}
             >
               <LanguageQueryRefresh />
-              <WidgetRefresher />
+              {/* Not before onboarding: it computes months of panchanga, which froze the language screen. */}
+              {onboarded ? <WidgetRefresher /> : null}
               <AppDayTracker />
               <CalculationSystemQueryReset />
               <OfflineDataProvider>
@@ -499,8 +531,11 @@ function RootShell({
 
   return (
     <NavigationThemeProvider value={navigationTheme}>
-      {ready && onboarded === false ? (
-        <OnboardingScreen onComplete={onOnboarded} />
+      {/* The pages mount only once onboarding is known to be done: mounted under the splash on a new
+          install, home started computing months of panchanga and kept the JS thread busy for seconds
+          after the language screen replaced it, so its taps did nothing. */}
+      {onboarded !== true ? (
+        ready && onboarded === false ? <OnboardingScreen onComplete={onOnboarded} /> : null
       ) : (
         <View style={styles.navRow}>
         {navMode === "sidebar" || navMode === "rail" ? <AppSidebar mode={navMode} /> : null}
@@ -517,6 +552,9 @@ function RootShell({
             fullScreenGestureEnabled: true,
             gestureEnabled: true,
             freezeOnBlur: true,
+            // iOS takes the clock and battery colour from each page, not from <StatusBar>: without this a
+            // phone in dark mode shows white icons over the app's light theme.
+            ...screenStatusBar(isDark ? "light" : "dark"),
             ...(railFade ?? {}),
             contentStyle: { backgroundColor: colors.background },
           }}
@@ -537,9 +575,13 @@ function RootShell({
               tab page from a pushed page brings this instance back instead of stacking a copy. */}
           <Stack.Screen name="(tabs)" dangerouslySingular options={{ gestureEnabled: false }} />
           {/* A sideways swipe on weather changes place; a full-screen swipe-back would steal it. */}
-          <Stack.Screen name="weather" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="weather" options={{ gestureEnabled: false, ...screenStatusBar("light") }} />
           {/* Rashifal's wheel turns with a sideways drag: swipe-back only from the screen edge. */}
           <Stack.Screen name="rashifal" options={{ fullScreenGestureEnabled: false }} />
+          {/* A saved place swipes left for edit / delete: the full-screen back pan would claim that drag. */}
+          <Stack.Screen name="places" options={{ fullScreenGestureEnabled: false }} />
+          {/* Outside pages slide up like Facebook's link view; a sideways swipe is the page's own back. */}
+          <Stack.Screen name="reader" options={{ animation: "slide_from_bottom", gestureEnabled: false }} />
           {/* aakash-gochar zooms out of its home card natively on iOS 18+ (Link.AppleZoom); elsewhere a normal push. */}
         </Stack>
         {ready && onboarded ? <GlobalAudioBar /> : null}
@@ -548,6 +590,7 @@ function RootShell({
         </View>
       )}
       {ready && onboarded ? <AppOverlays /> : null}
+      {ready && onboarded ? <FullPlayerHost /> : null}
       {/* A document's recording plays on across pages; the mini player shows it everywhere else. */}
       {ready ? <DocumentAudioHost /> : null}
       {ready && onboarded ? <NotificationsRuntime /> : null}
@@ -608,8 +651,9 @@ const styles = StyleSheet.create({
 
 /** Keeps the market watchlist and the saved places on the signed-in account (lib/watchlist.ts, lib/places-sync.ts). */
 function WatchlistSync() {
-  const { isAuthenticated } = useAuth();
-  useWatchlistSync(isAuthenticated);
-  usePlacesSync(isAuthenticated);
+  const account = useAuth().user?.id ?? null;
+  useWatchlistSync(account);
+  usePlaylistsSync(account);
+  usePlacesSync(account);
   return null;
 }

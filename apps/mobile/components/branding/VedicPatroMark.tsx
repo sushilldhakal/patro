@@ -1,18 +1,16 @@
 import { type ReactNode } from "react";
-import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Animated, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import Svg, {
   Circle,
   G,
   LinearGradient,
   Mask,
-  Path,
   RadialGradient,
   Rect,
   Stop,
 } from "react-native-svg";
 import { Defs } from "@/lib/svg-defs";
-import { brand, illustration, midnight, neutral } from "@vedic-patro/design-tokens";
-import { useBrandMotionEnabled, useOpacityPulse, useRotate, useScalePulse } from "./svg-motion";
+import { illustration, midnight, neutral } from "@vedic-patro/design-tokens";
 
 /** Sun pivot in the inner 100×100 artboard — web `transform-origin: 63.4px 50px`. */
 export const PIVOT = { x: 63.4, y: 50 };
@@ -99,67 +97,5 @@ export function Layer({
         <G transform={ART}>{children}</G>
       </Svg>
     </Animated.View>
-  );
-}
-
-export function VedicPatroMark({ size = 42 }: { size?: number }) {
-  const motion = useBrandMotionEnabled();
-  const rays = useRotate(360, 26_000, motion);
-  const sun = useScalePulse(1.05, 1_700, motion);
-  const halo = useOpacityPulse(0.4, 0.85, 1_700, motion, 1);
-  const crescent = useOpacityPulse(0.92, 1, 3_000, motion, 1);
-  // Turn about the sun, not the view center: shift to the pivot, transform,
-  // shift back. (`transformOrigin` with a native-driven transform made these
-  // layers vanish on Android.)
-  const dx = PIVOT_DX * size;
-
-  return (
-    <View
-      accessible
-      accessibilityLabel="Vedic Patro"
-      pointerEvents="none"
-      style={{ width: size, height: size }}
-    >
-      <Svg width={size} height={size} viewBox="0 0 512 512">
-        <Defs>
-          <LinearGradient id="vpm-bg" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={illustration.teal25} />
-            <Stop offset="1" stopColor={brand.bluePressed} />
-          </LinearGradient>
-        </Defs>
-        <Rect width={512} height={512} rx={116} fill="url(#vpm-bg)" />
-      </Svg>
-
-      <Layer size={size} id="vpm-cres" fade style={{ opacity: crescent }}>
-        <Path
-          d="M46.3 8.5 A41.5 41.5 0 1 0 46.3 91.5 A41.5 41.5 0 1 0 46.3 8.5 Z"
-          mask="url(#vpm-cres-cres)"
-          fill="url(#vpm-cres-g)"
-        />
-      </Layer>
-
-      <Layer size={size} id="vpm-halo" fade style={{ opacity: halo }}>
-        <Circle cx={PIVOT.x} cy={PIVOT.y} r={29.3} fill="url(#vpm-halo-halo)" />
-      </Layer>
-
-      <Layer size={size} id="vpm-rays" style={{ transform: [{ translateX: dx }, { rotate: rays }, { translateX: -dx }] }}>
-        {RAYS.map((d, i) => (
-          <Path key={i} d={d} fill="url(#vpm-rays-g)" />
-        ))}
-      </Layer>
-
-      <Layer size={size} id="vpm-sun" style={{ transform: [{ translateX: dx }, { scale: sun }, { translateX: -dx }] }}>
-        <Circle cx={PIVOT.x} cy={PIVOT.y} r={17.7} fill="url(#vpm-sun-sun)" />
-        <Circle
-          cx={PIVOT.x}
-          cy={PIVOT.y}
-          r={17.7}
-          fill="none"
-          stroke={brand.bluePressed}
-          strokeWidth={1.2}
-          opacity={0.18}
-        />
-      </Layer>
-    </View>
   );
 }

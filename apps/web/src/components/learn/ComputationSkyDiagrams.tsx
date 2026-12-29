@@ -20,18 +20,6 @@ export function PrecessionSkyStudy() {
   );
 }
 
-/** @deprecated use EclipticBeltStudy + PrecessionSkyStudy in article */
-export function ComputationSkyDiagrams() {
-  return (
-    <>
-      <EclipticBeltStudy />
-      <div className="mt-8">
-        <PrecessionSkyStudy />
-      </div>
-    </>
-  );
-}
-
 export function ComputationReferenceTables() {
   return (
     <>

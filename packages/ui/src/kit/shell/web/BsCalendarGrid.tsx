@@ -38,7 +38,7 @@ export function BsCalendarGrid({
   className,
 }: BsCalendarGridProps) {
   const { t } = useLocale();
-  const grid = useBsCalendarGrid({ days, publicHolidayDates, selectedAdDate, todayAd, primaryDate, saitSource, events });
+  const grid = useBsCalendarGrid({ days, publicHolidayDates, selectedAdDate, todayAd: todayAd!, primaryDate, saitSource, events });
 
   return (
     <Box className={cn(cal.grid, cal.gridWide, cal.gridWeb, className)}>

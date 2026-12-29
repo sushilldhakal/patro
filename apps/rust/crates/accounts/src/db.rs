@@ -4,9 +4,12 @@
 //! `create_all` makes, so the Rust server and the Python app can share one
 //! database. Python's `_ensure_*` column patches become `ADD COLUMN IF NOT EXISTS`.
 
-use std::{str::FromStr, time::SystemTime};
+use std::{
+    str::FromStr,
+    time::{Duration, SystemTime},
+};
 
-use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod};
+use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod, Runtime};
 use jiff::Timestamp;
 use tokio_postgres::NoTls;
 
@@ -18,8 +21,13 @@ use crate::AccountError;
 ///
 /// The URL does not parse.
 pub fn pool(url: &str, size: usize) -> Result<Pool, AccountError> {
-    let config = tokio_postgres::Config::from_str(url)
+    let mut config = tokio_postgres::Config::from_str(url)
         .map_err(|e| AccountError::Database(format!("bad database URL: {e}")))?;
+    // A runaway query (an admin scan) is stopped by Postgres instead of holding a connection
+    // the sign-in routes need; a dropped request does not cancel its query otherwise.
+    if config.get_options().is_none() {
+        config.options("-c statement_timeout=20000");
+    }
     let manager = Manager::from_config(
         config,
         NoTls,
@@ -27,8 +35,13 @@ pub fn pool(url: &str, size: usize) -> Result<Pool, AccountError> {
             recycling_method: RecyclingMethod::Fast,
         },
     );
+    // Waiting for a connection is bounded too: a full pool answers an error, not a hang.
     Pool::builder(manager)
         .max_size(size)
+        .runtime(Runtime::Tokio1)
+        .wait_timeout(Some(Duration::from_secs(10)))
+        .create_timeout(Some(Duration::from_secs(10)))
+        .recycle_timeout(Some(Duration::from_secs(5)))
         .build()
         .map_err(|e| AccountError::Database(e.to_string()))
 }
@@ -45,6 +58,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_email ON users (email);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_user_id VARCHAR(128);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sessions_valid_after TIMESTAMP WITH TIME ZONE;
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_apple_user_id ON users (apple_user_id);
 
 CREATE TABLE IF NOT EXISTS refresh_tokens (
@@ -59,6 +73,13 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
 CREATE INDEX IF NOT EXISTS ix_refresh_tokens_user_id ON refresh_tokens (user_id);
 CREATE UNIQUE INDEX IF NOT EXISTS ix_refresh_tokens_token_hash ON refresh_tokens (token_hash);
 ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS replaced_by_id VARCHAR(36);
+-- One sign-in = one family across rotations; access tokens carry it, and signing out ends it.
+ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS family_id VARCHAR(36);
+ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS auth_time TIMESTAMP WITH TIME ZONE;
+ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS signed_out_at TIMESTAMP WITH TIME ZONE;
+CREATE INDEX IF NOT EXISTS ix_refresh_tokens_family_id ON refresh_tokens (family_id);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS facebook_user_id VARCHAR(64);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_users_facebook_user_id ON users (facebook_user_id);
 
 CREATE TABLE IF NOT EXISTS email_tokens (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -127,6 +148,18 @@ CREATE INDEX IF NOT EXISTS ix_reminders_user_id ON reminders (user_id);
 CREATE TABLE IF NOT EXISTS user_watchlists (
     user_id VARCHAR(36) NOT NULL PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
     items TEXT NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_sky_favourites (
+    user_id VARCHAR(36) NOT NULL PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+    ids TEXT NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_playlists (
+    user_id VARCHAR(36) NOT NULL PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+    data TEXT NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
 );
 
@@ -302,6 +335,9 @@ CREATE INDEX IF NOT EXISTS ix_family_invites_tree_id ON family_invites (tree_id)
 ALTER TABLE family_trees ADD COLUMN IF NOT EXISTS visibility VARCHAR(12) NOT NULL DEFAULT 'private';
 ALTER TABLE family_trees ADD COLUMN IF NOT EXISTS discoverable BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE family_members ADD COLUMN IF NOT EXISTS notices BOOLEAN NOT NULL DEFAULT TRUE;
+-- Who made each link and which link each member came in by: taking a member out cancels both.
+ALTER TABLE family_invites ADD COLUMN IF NOT EXISTS created_by VARCHAR(36);
+ALTER TABLE family_members ADD COLUMN IF NOT EXISTS invite_id VARCHAR(36);
 CREATE TABLE IF NOT EXISTS family_media (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     tree_id VARCHAR(36) NOT NULL REFERENCES family_trees (id) ON DELETE CASCADE,
@@ -317,6 +353,7 @@ CREATE TABLE IF NOT EXISTS family_media (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_family_media_tree_id ON family_media (tree_id, person_id);
+CREATE INDEX IF NOT EXISTS ix_family_media_user_id ON family_media (user_id);
 -- Files whose rows are gone and whose objects are still to be deleted.
 CREATE TABLE IF NOT EXISTS family_media_gone (object_key VARCHAR(200) NOT NULL PRIMARY KEY);
 CREATE OR REPLACE FUNCTION family_media_forget() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -398,6 +435,13 @@ CREATE TABLE IF NOT EXISTS family_pairs (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_family_pairs_link_id ON family_pairs (link_id);
+-- Accounts verified before Facebook stopped vouching for emails may carry a Facebook link made on the
+-- strength of that email alone: end their sessions and drop the link. No account can reach this state
+-- since (Facebook makes unverified accounts; verifying drops the link), so on later starts it matches nothing.
+UPDATE refresh_tokens SET revoked_at = now() WHERE revoked_at IS NULL
+    AND user_id IN (SELECT id FROM users WHERE is_verified AND facebook_user_id IS NOT NULL);
+UPDATE users SET facebook_user_id = NULL, sessions_valid_after = now()
+    WHERE is_verified AND facebook_user_id IS NOT NULL;
 ";
 
 /// Creates the tables if they are missing; safe on every start.

@@ -1,6 +1,7 @@
 /**
  * News page — the parts that need no React: relative times and the card view of a story.
  */
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import type { NewsCategorySlug, NewsStory } from "@vedic-patro/api-client";
 
 export const NEWS_CATEGORIES: readonly NewsCategorySlug[] = [
@@ -15,7 +16,7 @@ export const NEWS_CATEGORIES: readonly NewsCategorySlug[] = [
 ];
 
 type Text = {
-  t: (key: string, values?: Record<string, unknown>) => string;
+  t: (key: string, values?: InterpolationValues) => string;
   digits: (value: string | number) => string;
 };
 

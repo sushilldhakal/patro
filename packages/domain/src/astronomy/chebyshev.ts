@@ -151,11 +151,11 @@ export function clenshaw(
   let b1 = 0;
   let b2 = 0;
   for (let j = start + count - 1; j > start; j--) {
-    const b0 = 2 * x * b1 - b2 + coefficients[j];
+    const b0 = 2 * x * b1 - b2 + coefficients[j]!;
     b2 = b1;
     b1 = b0;
   }
-  return x * b1 - b2 + coefficients[start];
+  return x * b1 - b2 + coefficients[start]!;
 }
 
 /** A body's unwrapped longitude at `jdUt`, or null outside the range. */
@@ -175,9 +175,9 @@ export function chebLongitudeAt(
   const segmentCoeffs = chebSegmentBytes(table.degrees) / 4;
   let offset = segment * segmentCoeffs;
   for (let b = 0; b < body; b++) {
-    offset += table.degrees[b] + 1;
+    offset += table.degrees[b]! + 1;
   }
-  return clenshaw(table.coefficients, offset, table.degrees[body] + 1, x);
+  return clenshaw(table.coefficients, offset, table.degrees[body]! + 1, x);
 }
 
 /**

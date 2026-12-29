@@ -2,6 +2,7 @@
  * Nepal Rastra Bank's published exchange rates, read straight from NRB's open API
  * (https://www.nrb.org.np/api-docs-v1/): no key, CORS open, so neither app routes it through our server.
  */
+import { fetchWithDeadline } from "./http";
 
 export const NRB_FOREX_URL = "https://www.nrb.org.np/api/forex/v1/rates";
 
@@ -42,9 +43,10 @@ async function fetchForexDays(daysBack: number, now: number): Promise<ForexDay[]
   const days: NonNullable<NonNullable<NrbResponse["data"]>["payload"]> = [];
   for (let page = 1, pages = 1; page <= pages && page <= 10; page++) {
     const url = `${NRB_FOREX_URL}?page=${page}&per_page=100&from=${kathmanduDate(daysBack, now)}&to=${kathmanduDate(0, now)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`NRB forex answered ${res.status}`);
-    const body = (await res.json()) as NrbResponse;
+    const body = await fetchWithDeadline(url, 15_000, async (res) => {
+      if (!res.ok) throw new Error(`NRB forex answered ${res.status}`);
+      return (await res.json()) as NrbResponse;
+    });
     days.push(...(body.data?.payload ?? []));
     pages = body.pagination?.pages ?? 1;
   }

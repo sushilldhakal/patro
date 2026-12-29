@@ -1,13 +1,51 @@
-import { useEffect, useRef } from "react";
-import { Animated, Easing } from "react-native";
+import { useEffect, useRef, type ComponentRef } from "react";
+import { Animated, Easing, View, useWindowDimensions } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Reanimated, { interpolate, useAnimatedStyle, withSpring } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
+import { openFullPlayer } from "@vedic-patro/features/documents";
+import { OPEN_SPRING, SNAP_FRACTION, SNAP_VELOCITY, playerFrom, playerProgress } from "../../player/native/progress";
 import { DURATION, useReducedMotionPref } from "@vedic-patro/ui/motion";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
-import { usePlaybackBar, useShlokaCard } from "@vedic-patro/features/documents";
+import { useExampleChart, usePlaybackBar, useShlokaCard, type ExampleChart } from "@vedic-patro/features/documents";
 import { Box, Icon, Pressable, Text } from "@vedic-patro/ui";
 import { useLocale } from "@vedic-patro/i18n/react";
 import type { DocumentGroupHeadingProps, PlaybackBarProps, ShlokaCardProps } from "../contract";
+import { D1Chart } from "./D1Chart";
 import { iconChevronDown, iconChevronUp, iconHeadphones, iconListMusic, iconPause, iconPlay, iconSkipBack, iconSkipForward, iconX } from "../icons";
+
+/** A verse's worked example: always open, its birth chart built step by step on Play. */
+function VerseExample({ title, body, chart }: { title: string; body: string; chart: ExampleChart | null }) {
+  return (
+    <Box className={documentsClasses.example}>
+      <Text className={documentsClasses.exampleTitle}>{title}</Text>
+      {chart ? <ExampleChartView chart={chart} /> : null}
+      <Text className={documentsClasses.exampleBody}>{body}</Text>
+    </Box>
+  );
+}
+
+function ExampleChartView({ chart }: { chart: ExampleChart }) {
+  const view = useExampleChart(chart);
+  return (
+    <>
+      <Box className={documentsClasses.exampleChart}>
+        <D1Chart houses={view.houses} renderMarks={() => null} />
+      </Box>
+      <Box className={documentsClasses.exampleLines}>
+        {view.lines.map((line, i) => (
+          <Text key={i} className={i === view.activeLine ? documentsClasses.exampleLineActive : documentsClasses.exampleLine}>{line}</Text>
+        ))}
+      </Box>
+      {view.canPlay ? (
+        <Pressable onPress={view.onPlayToggle} label={view.playLabel} className={documentsClasses.examplePlay}>
+          <Text className={documentsClasses.examplePlayText}>{view.playLabel}</Text>
+        </Pressable>
+      ) : null}
+    </>
+  );
+}
 
 export function ShlokaCard({ shloka, isActive, isPlaying, progress, meaningOpen, playsFromFull, clip, onPlay, onToggleMeaning, onDetail }: ShlokaCardProps) {
   const card = useShlokaCard({ shloka, isActive, isPlaying, playsFromFull, progress, clip });
@@ -78,6 +116,7 @@ export function ShlokaCard({ shloka, isActive, isPlaying, progress, meaningOpen,
           <Box className={documentsClasses.verseProgressFill} widthPercent={card.progressPct} />
         </Box>
       ) : null}
+      {card.example ? <VerseExample {...card.example} /> : null}
       {meaning || card.sections.length ? (
         <Box className={documentsClasses.verseMeaningWrap}>
           <Pressable onPress={onToggleMeaning} className={documentsClasses.verseMeaningToggle} nativeClassName="flex-row items-center self-start">
@@ -128,10 +167,51 @@ function Dock({
     <Animated.View
       pointerEvents="box-none"
       onLayout={(e) => onHeight?.(e.nativeEvent.layout.height)}
-      style={{ position: "absolute", left: inset, right: inset, bottom: offset, alignItems: "center" }}
+      style={{ position: "absolute", left: inset, right: inset, bottom: offset }}
     >
       {children}
     </Animated.View>
+  );
+}
+
+/**
+ * A pull up on the bar raises the full player under the finger (kit/player PlayerShell); past a
+ * fifth of the screen, or with a flick, it opens. The bar fades as the player covers it.
+ */
+function PullUp({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
+  const { height } = useWindowDimensions();
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  // The player grows from the bar's top edge, so the bar's place on screen is noted for it.
+  const measure = () => ref.current?.measureInWindow((_x, y) => playerFrom.set(y));
+  const pan = Gesture.Pan()
+    .enabled(enabled)
+    .activeOffsetY([-8, 8])
+    .failOffsetX([-20, 20])
+    .onBegin(() => {
+      scheduleOnRN(measure);
+    })
+    .onUpdate((e) => {
+      // The panel's top edge stays under the finger: the whole way up is the bar's height from the top.
+      playerProgress.set(Math.min(1, Math.max(0, -e.translationY / (playerFrom.get() || height))));
+    })
+    .onEnd((e) => {
+      if (-e.translationY > height * SNAP_FRACTION || e.velocityY < -SNAP_VELOCITY) {
+        playerProgress.set(withSpring(1, { ...OPEN_SPRING, velocity: -e.velocityY / height }));
+        scheduleOnRN(openFullPlayer);
+        return;
+      }
+      playerProgress.set(withSpring(0, OPEN_SPRING));
+    });
+  // The width sits inside the animated style: a [plain, animated] array loses the plain half on the app.
+  const fade = useAnimatedStyle(() => ({ width: "100%", opacity: interpolate(playerProgress.get(), [0, 0.25], [1, 0], "clamp") }));
+  return (
+    <Reanimated.View style={fade}>
+      <GestureDetector gesture={pan}>
+        <View ref={ref} onLayout={measure} style={{ width: "100%" }}>
+          {children}
+        </View>
+      </GestureDetector>
+    </Reanimated.View>
   );
 }
 
@@ -154,11 +234,13 @@ export function PlaybackBar(props: PlaybackBarProps) {
   if (bar.face === "hidden") return null;
   const dock = (children: React.ReactNode) => (
     <Dock bottom={bottom} inset={props.dockInset} onHeight={props.onDockHeight}>
-      <Box className={documentsClasses.barShell}>
-        <Box className={cn(documentsClasses.barInner, documentsClasses.barRow)} nativeClassName="flex-row items-center">
-          {children}
+      <PullUp enabled={Boolean(props.open) && bar.face !== "idle"}>
+        <Box className={documentsClasses.barShell}>
+          <Box className={cn(documentsClasses.barInner, documentsClasses.barRow)} nativeClassName="flex-row items-center">
+            {children}
+          </Box>
         </Box>
-      </Box>
+      </PullUp>
     </Dock>
   );
   if (bar.face === "idle") {
@@ -189,6 +271,9 @@ export function PlaybackBar(props: PlaybackBarProps) {
           <TitleLink open={props.open}>
             <BarHead kicker={bar.full.kicker} title={bar.full.heading} />
           </TitleLink>
+          {props.fullError ? (
+            <Text className={documentsClasses.barTime}>{props.fullError}</Text>
+          ) : (
           <Box className={documentsClasses.barScrubRow} nativeClassName="flex-row items-center">
             <Text className={documentsClasses.barTime}>{bar.full.current}</Text>
             {props.renderSeek ? (
@@ -200,6 +285,7 @@ export function PlaybackBar(props: PlaybackBarProps) {
             )}
             <Text className={cn(documentsClasses.barTime, "text-right")}>{bar.full.total}</Text>
           </Box>
+          )}
         </Box>
         <CloseButton close={props.close} />
       </>,

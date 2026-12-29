@@ -1,4 +1,3 @@
-import type { DiagramId } from "@vedic-patro/domain/learn/diagram-ids";
 /**
  * Diagram slots available to data-driven articles.
  *
@@ -171,4 +170,3 @@ export const LEARN_DIAGRAMS: Record<string, ComponentType> = {
   "ss-eclipse-cone": EclipseCone,
 };
 
-export type { DiagramId };

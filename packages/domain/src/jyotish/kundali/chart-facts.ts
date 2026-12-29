@@ -4,6 +4,7 @@
  * navamsa, nakshatra, combustion and Shadbala standing, the house lords and occupants, and the
  * dasha running at a moment. The yoga checklist and graha shanti read these.
  */
+import type { ShadbalaResponse } from "../../api-types";
 import { pyFloorDiv, pyInt, pyMod } from "../../panchanga/engine/py";
 import { subPeriods, VIMSHOTTARI, type Mahadasha } from "./vimshottari-engine";
 
@@ -62,7 +63,7 @@ export function combustOrb(g: GrahaKey, retrograde: boolean): number | null {
 
 function signRelation(g: GrahaKey, sign: number): Dignity {
   if (OWN_SIGNS[g].includes(sign)) return "own";
-  const dispositor = SIGN_LORD[sign];
+  const dispositor = SIGN_LORD[sign]!;
   return dispositor === g ? "own" : FRIENDS[g].includes(dispositor) ? "friend" : ENEMIES[g].includes(dispositor) ? "enemy" : "neutral";
 }
 /** `_dignity(planet, longitude)`; null for the nodes. */
@@ -131,7 +132,7 @@ export interface Chart {
 export const fact = (c: Chart, g: GrahaKey) => c.planets[gi(g)];
 /** Whether `g` aspects `target` (whole-sign: Mars 4/7/8, Jupiter and the nodes 5/7/9, Saturn 3/7/10). */
 export function aspects(c: Chart, g: GrahaKey, target: number): boolean {
-  const house = fact(c, g).house;
+  const house = fact(c, g)!.house;
   const offsets = g === "mars" ? [4, 7, 8] : g === "jupiter" || g === "rahu" || g === "ketu" ? [5, 7, 9] : g === "saturn" ? [3, 7, 10] : [7];
   return offsets.some((off) => ((house - 1 + (off - 1)) % 12) + 1 === target);
 }
@@ -142,12 +143,12 @@ export interface ShadbalaFacts {
   ratio: number | null;
   dig: number | null;
 }
-export function shadbalaFacts(shadbala: Record<string, unknown>): ShadbalaFacts[] {
+export function shadbalaFacts(shadbala: ShadbalaResponse): ShadbalaFacts[] {
   const out: ShadbalaFacts[] = ALL.map(() => ({ status: null, ratio: null, dig: null }));
-  for (const row of (shadbala.planets as Record<string, unknown>[] | undefined) ?? []) {
-    const i = ALL.indexOf(row.key as GrahaKey);
+  for (const row of shadbala.planets) {
+    const i = ALL.findIndex((g) => g === row.key);
     if (i < 0) continue;
-    out[i] = { status: (row.status as string) ?? null, ratio: (row.ratio as number) ?? null, dig: ((row.breakdown as Record<string, number>)?.dig as number) ?? null };
+    out[i] = { status: row.status ?? null, ratio: row.ratio ?? null, dig: row.breakdown?.dig ?? null };
   }
   return out;
 }
@@ -163,27 +164,27 @@ export function buildChart(
   inputs: { lagnaLon: number; shadbala: ShadbalaFacts[]; timeline: { periods: Mahadasha[] } | null; now: number; isDay: boolean | null; gulikaLon: number | null; mandiLon: number | null },
 ): Chart {
   const lagnaSign = signOf(inputs.lagnaLon);
-  const sunLon = planets[0].longitude;
+  const sunLon = planets[0]!.longitude;
   const houseOccupants: GrahaKey[][] = Array.from({ length: 13 }, () => []);
   const facts = ALL.map((g, i): PlanetFact => {
-    const raw = planets[i];
+    const raw = planets[i]!;
     const lon = raw.longitude;
     const sign = signOf(lon);
     const house = houseFrom(sign, lagnaSign);
     const d9 = navamsaSign(lon);
     const [nakshatra, pada] = nakshatraOf(lon);
-    const sb = inputs.shadbala[i];
+    const sb = inputs.shadbala[i]!;
     const orb = combustOrb(g, raw.retrograde);
-    houseOccupants[house].push(g);
+    houseOccupants[house]!.push(g);
     return {
       key: g, longitude: lon, sign, house, retrograde: raw.retrograde, dignity: dignity(g, lon), navamsa: d9, vargottama: sign === d9,
       degInSign: pyMod(norm(lon), 30), nakshatra, pada, combust: orb !== null && angularSep(lon, sunLon) < orb,
       shadbalaStatus: sb.status, shadbalaRatio: sb.ratio, digBala: sb.dig,
     };
   });
-  const houseLord: GrahaKey[] = Array.from({ length: 13 }, (_, h) => (h === 0 ? "sun" : SIGN_LORD[(lagnaSign + h - 1) % 12]));
+  const houseLord: GrahaKey[] = Array.from({ length: 13 }, (_, h) => (h === 0 ? "sun" : SIGN_LORD[(lagnaSign + h - 1) % 12]!));
   return {
-    lagnaSign, lagnaLon: inputs.lagnaLon, moonSign: facts[1].sign, sunSign: facts[0].sign, planets: facts, houseOccupants, houseLord,
+    lagnaSign, lagnaLon: inputs.lagnaLon, moonSign: facts[1]!.sign, sunSign: facts[0]!.sign, planets: facts, houseOccupants, houseLord,
     dasha: inputs.timeline ? dashaNow(inputs.timeline.periods, inputs.now) : null,
     isDay: inputs.isDay,
     gulikaHouse: inputs.gulikaLon === null ? null : houseFrom(signOf(inputs.gulikaLon), lagnaSign),
@@ -195,9 +196,9 @@ export function buildChart(
 function dashaNow(periods: Mahadasha[], now: number): DashaNow | null {
   const index = periods.findIndex((p) => p.start <= now && now < p.end);
   if (index < 0) return null;
-  const cur = periods[index];
+  const cur = periods[index]!;
   const first = VIMSHOTTARI.keys.indexOf(cur.lord);
-  const bhuktis = subPeriods(VIMSHOTTARI, first, cur.start, cur.end, VIMSHOTTARI.years[first]).map(([i, start, end]) => ({ lord: VIMSHOTTARI.keys[i] as GrahaKey, start, end }));
+  const bhuktis = subPeriods(VIMSHOTTARI, first, cur.start, cur.end, VIMSHOTTARI.years[first]!).map(([i, start, end]) => ({ lord: VIMSHOTTARI.keys[i] as GrahaKey, start, end }));
   const antar = bhuktis.find((b) => b.start <= now && now < b.end) ?? bhuktis[0] ?? null;
   return {
     mahaLord: cur.lord as GrahaKey,

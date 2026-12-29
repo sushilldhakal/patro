@@ -43,10 +43,9 @@ export const SITEMAP_ENTRIES: SitemapEntry[] = dedupeByPath([
   ...DYNAMIC_ENTRIES,
 ]);
 
-export const PUBLIC_INDEXABLE_PATHS: string[] = SITEMAP_ENTRIES.map((e) => e.path);
+const PUBLIC_INDEXABLE_PATHS: string[] = SITEMAP_ENTRIES.map((e) => e.path);
 
 /** Build-time prerender: indexable pages plus auth screens (noindex in robots). */
-export { PRERENDER_EXTRA_PATHS };
 
 export const PRERENDER_PATHS: string[] = [
   ...PUBLIC_INDEXABLE_PATHS,

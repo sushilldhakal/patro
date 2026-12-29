@@ -3,7 +3,7 @@
 export function localizeItemLabel(label: string, isEnglish: boolean): string {
   if (isEnglish) return label;
   const paired = label.match(/^(.+?) \(([^)]+)\)$/);
-  if (paired) return paired[2].trim();
+  if (paired) return paired[2]!.trim();
   const house = label.match(/^House (\d+) \(([^)]+)\)$/i);
   if (house) return `${house[2]} भाव`;
   return label;

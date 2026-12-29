@@ -32,7 +32,14 @@ fn config() -> AppConfig {
 
 /// The scratch database, wiped; `None` when the test cannot run here.
 async fn scratch_accounts(outbox: accounts::Outbox) -> Option<accounts::Accounts> {
-    let url = std::env::var("PATRO_RS_TEST_DATABASE_URL").ok()?;
+    let Ok(url) = std::env::var("PATRO_RS_TEST_DATABASE_URL") else {
+        // CI sets PATRO_RS_REQUIRE_TEST_DATABASE: there a missing database fails instead of skipping.
+        assert!(
+            std::env::var_os("PATRO_RS_REQUIRE_TEST_DATABASE").is_none(),
+            "PATRO_RS_TEST_DATABASE_URL is required here"
+        );
+        return None;
+    };
     assert!(
         url.rsplit('/')
             .next()
@@ -233,6 +240,24 @@ async fn account_layer_matches_python() {
         eprintln!("PATRO_RS_TEST_DATABASE_URL not set: account goldens skipped");
         return;
     }
+    // Daily guidance resolves places through the GeoNames city database, which is not in git (CI has
+    // none): there only the account steps above run.
+    if !std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../api/data/cities.db"
+    ))
+    .exists()
+    {
+        eprintln!("cities.db missing: daily-guidance goldens skipped");
+        account_divergences().await;
+        assert!(
+            failures.is_empty(),
+            "{} mismatches:\n{}",
+            failures.len(),
+            failures.join("\n")
+        );
+        return;
+    }
     let now: timescale::UtcInstant = guidance["now"]
         .as_str()
         .expect("recorded now")
@@ -416,7 +441,16 @@ async fn account_divergences() {
             )
         }
     };
-    let long = "p".repeat(100);
+    // bcrypt reads 72 bytes: a longer new password is refused, the longest allowed works end to end.
+    let (status, _) = send(
+        "POST",
+        "/auth/signup",
+        None,
+        json!({"email": "longer@example.com", "password": "p".repeat(73)}),
+    )
+    .await;
+    assert_eq!(status, 422, "#16: a 73-byte password is refused");
+    let long = "p".repeat(72);
     let (status, tokens) = send(
         "POST",
         "/auth/signup",
@@ -424,7 +458,7 @@ async fn account_divergences() {
         json!({"email": "long@example.com", "password": long}),
     )
     .await;
-    assert_eq!(status, 201, "#16: a 100-byte password signs up");
+    assert_eq!(status, 201, "#16: a 72-byte password signs up");
     let (status, _) = send(
         "POST",
         "/auth/login",

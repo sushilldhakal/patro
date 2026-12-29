@@ -25,109 +25,145 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "फल, फूल, दूबो, अक्षता र द्रव्य लिएर नमस्कार गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Take fruit, flowers, durva grass, akshata rice and offerings, and offer salutations.",
+          "meaning_ne": "फल, फूल, दूबो, अक्षता र द्रव्य लिएर नमस्कार गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "1.1",
           "sanskrit": "हरि: ॐ आनो भद्रा: क्क्रतवो यन्तु व्विश्श्वतो दब्धासोऽ अपरीतासऽ उदि्भद: ।। देवानो यथा सदमिद्द्वृधेऽ असन्न प्प्रायुवो रक्क्षितारो दिवेदिवे ।।१।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Hari. Om. May auspicious thoughts come to us from all sides; may the gods, unhindered and undeceiving, be gracious to us. May they who watch over us day after day increase our life. (1)",
+          "meaning_ne": "हरि। ॐ। सबै दिशाबाट शुभ विचार हामीकहाँ आउन्; निर्विघ्न र अप्रतारित देवताहरू हामीप्रति प्रसन्न होऊन्। दिनदिनै हाम्रो रक्षा गर्ने उनीहरूले हाम्रो आयु बढाऊन्। (१)"
         },
         {
           "verse_number": 3,
           "verse_label": "1.2",
           "sanskrit": "देवानाम् भद्द्रा सुमति र्ॠजू यतान्देवानाᳩ राति रभिनो निवर्तताम् ।। देवानाᳩ सक्ख्य मुपसे दिमा व्वयन्देवानऽ आयु: प्प्रतिरन्तु जिवसे ।।२।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "May the gracious goodwill of the gods, which is straight and ordered, turn toward us; may the gift of the gods come to us. May we attain the friendship of the gods; may the gods prolong our life for living. (2)",
+          "meaning_ne": "देवताहरूको शुभ र सोझो सद्भाव हामीतिर फर्कियोस्; देवताहरूको दान हामीलाई प्राप्त होस्। हामी देवताहरूको मित्रता प्राप्त गरौं; देवताहरूले हाम्रो जीवनका लागि आयु लम्ब्याऊन्। (२)"
         },
         {
           "verse_number": 4,
           "verse_label": "1.3",
           "sanskrit": "तान्न्पूर्व्वया निविदा हूमहे व्वयम् भगम्मित्र मदितिन्दक्क्ष मस्रिधम् ।। अर्य्यमणं व्वरुणغ सोम मश्श्विना सरस्वतीन: सुभगा मयस्क्करत् ।।३।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "We invoke them with the ancient invitation: Bhaga, Mitra, Aditi, Daksha, Asridh. May Aryaman, Varuna, Soma, the Ashvins and Sarasvati, the gracious one, bring us happiness. (3)",
+          "meaning_ne": "हामी पुरानो निमन्त्रणासहित उनीहरूलाई बोलाउँछौं: भग, मित्र, अदिति, दक्ष, अस्रिध। अर्यमन, वरुण, सोम, अश्विनीकुमार र कृपालु सरस्वतीले हामीलाई सुख दिऊन्। (३)"
         },
         {
           "verse_number": 5,
           "verse_label": "1.4",
           "sanskrit": "तन्नो व्वातो मयो भुव्वातु भेषजन् तन्न्माता प्पृथिवी तत्त्पिता द्द्यौ:।। तद्द्ग्रावाण: सोमसुतो मयो भुवस्त्त द्श्श्विना श्रृणुतन्धिष्ण्ण्या युवम्।।४।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "May the wind bring us healing and happiness; may mother Earth and father Heaven do so; may the pressing stones and the pressed Soma bring us happiness; may you two, the Ashvins, hear us, O you who are wise. (4)",
+          "meaning_ne": "वायुले हामीलाई औषधि र सुख ल्याओस्; पृथ्वी माता र द्यौ पिताले पनि त्यसै गरून्; सोमलाई निचोर्ने ढुंगा र निचोरिएको सोमले हामीलाई सुख दिऊन्; हे बुद्धिमान् अश्विनीकुमार दुईजना, हाम्रो कुरा सुन्नुहोस्। (४)"
         },
         {
           "verse_number": 6,
           "verse_label": "1.5",
           "sanskrit": "तमीशानञ् जगतस्त्तस्त्थुषस्प्पतिन् धियञ्जिन्न्वमवसे हूमहेव्वयम् ।। पूषानो यथाव्वेद सामसद्द्वृधे रक्क्षिता पायुरदब्ध: स्वस्त्तये ।।५।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "We invoke him, the lord of the world, the lord of what stands firm, who grants understanding, for his help. May Pushan, who knows the path, protect our way and be our unhindered guardian for well-being. (5)",
+          "meaning_ne": "हामी उहाँलाई, संसारका स्वामी, स्थिर रहेका वस्तुका प्रभु, जसले बुद्धि दिनुहुन्छ, सहयोगका लागि बोलाउँछौं। मार्ग जान्ने पूषाले हाम्रो बाटोको रक्षा गरून् र कल्याणका लागि निर्विघ्न रक्षक होऊन्। (५)"
         },
         {
           "verse_number": 7,
           "verse_label": "1.6",
           "sanskrit": "स्वस्त्तिनऽ इन्द्रो व्वृद्धश्श्रवा: स्वस्त्तिन: पूषा व्विश्श्ववेदा: ।। स्वस्त्ति नस्त्तार्क्ष्यो ऽ अरिष्टनेमि: स्वस्त्तिनो बृहस्प्पति र्दधातु ।।६।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "May Indra of growing fame give us well-being; may Pushan, knower of all, give well-being; may the eagle with unbroken rim give well-being; may Brihaspati grant us well-being. (6)",
+          "meaning_ne": "बढ्दो कीर्ति भएका इन्द्रले हामीलाई कल्याण दिऊन्; सबै जान्ने पूषाले कल्याण दिऊन्; अटुट घेरा भएको गरुडले कल्याण दिऊन्; बृहस्पतिले हामीलाई कल्याण प्रदान गरून्। (६)"
         },
         {
           "verse_number": 8,
           "verse_label": "1.7",
           "sanskrit": "पृषदश्श्वा मरुत: पृश्न्नि मातर: शुभँ य्यावानो व्विदथे षुजगग्मय: ।। अग्ग्नि जिह्व्वा मनव: सुर चक्क्षसो व्विश्श्वेनो देवाऽ अवसा गमन्निह ।।७।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The Maruts whose horses are dappled, whose mother is Prishni, who are fair and who have come together to the assembly — may they come here with all their help, they whose tongue is Agni, who are men with good sight. (7)",
+          "meaning_ne": "चित्रवर्णी घोडा भएका, पृश्नि माता भएका, शुभ र सभामा एकत्र भएका मरुतहरू — अग्नि जिह्वा भएका, असल दृष्टि भएका ती मानवहरू आफ्नो सम्पूर्ण सहयोग लिएर यहाँ आऊन्। (७)"
         },
         {
           "verse_number": 9,
           "verse_label": "1.8",
           "sanskrit": "भद्द्रङ्कर्णेभि: श्रृणुया मदेवा भद्द्रम्पश्श्येमा क्क्षभिर्य्यजत्र्त्रा: ।। स्थिरैरङ्गै स्त्तुष्ट्टुवा ᳩ सस्त्तनू भिर्व्व्यशे महिदेव हितं य्यदायु: ।।८।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O gods, may we hear with our ears what is auspicious; may we see with our eyes what is auspicious, O you who are worthy of worship. May we, praising you with steady limbs and bodies, live a long life granted by the gods. (8)",
+          "meaning_ne": "हे देवताहरू, हामी कानले शुभ सुनौं; हे पूजनीयहरू, हामी आँखाले शुभ देखौं। स्थिर अंग र शरीरले तपाईंहरूको स्तुति गर्दै, देवताहरूले दिएको दीर्घ आयु बाँचौं। (८)"
         },
         {
           "verse_number": 10,
           "verse_label": "1.9",
           "sanskrit": "शतमिन्नु शरदोऽ अन्तिदेवा यत्रा नश्च्चक्रा जरसन्तनू नाम् ।। पुत्र्त्रासो यत्र्त्र पितरो भवन्तिमानो मध्द्या रीरिषता युर्ग्गन्तो: ।।९।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O gods, may we live a hundred autumns before old age reaches our bodies; may our children and fathers be present, and may our middle years not be cut short before we reach the end of life. (9)",
+          "meaning_ne": "हे देवताहरू, वृद्धावस्थाले हाम्रो शरीर छुनुअघि हामी सय शरद ऋतु बाँचौं; हाम्रा छोराछोरी र पिताहरू उपस्थित होऊन्, र जीवनको अन्त्यमा पुग्नुअघि हाम्रा मध्य वर्षहरू छोटो नहोऊन्। (९)"
         },
         {
           "verse_number": 11,
           "verse_label": "1.10",
           "sanskrit": "अदितिर्द् द्यौ रदिति रन्तरिक्क्ष मदिति र्म्माता सपिता सपुत्र: । व्विश्श्वेदेवा ऽअदिती: पञ्चजनाऽ अदिति र्ज्जातमदिति र्ज्जनित्त्वम् ।।१०।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Aditi is the sky, Aditi is the atmosphere, Aditi is the mother, the father, the son. Aditi is all the gods, Aditi is the five peoples; Aditi is what is born and Aditi is what is to be born.",
+          "meaning_ne": "अदिति आकाश हुन्, अदिति अन्तरिक्ष हुन्, अदिति आमा, बुबा र छोरा हुन्। अदिति सबै देवता हुन्, अदिति पाँच जनसमूह हुन्; अदिति जन्मेको हो र अदिति जन्मनु पर्ने हो।"
         },
         {
           "verse_number": 12,
           "verse_label": "1.11",
           "sanskrit": "द्यौ: शान्ति रन्तरिक्क्षغ शान्ती: पृथिवी शान्तिराप: शान्ति रोषधय: शान्ती: ।। व्वनस्प्पतय: शान्ति र्व्विश्श्वेदेवा: शान्ति र्ब्ब्रह्म्म शान्ती: सर्व्वغ शान्ति: शान्तिरेव शान्ती: सामा शान्ति रेधि ।।११।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Peace be in the sky, peace in the atmosphere, peace on the earth, peace in the waters, peace in the herbs. Peace in the plants, peace in all the gods, peace in Brahman, peace in all, peace itself is peace; may that peace be mine.",
+          "meaning_ne": "आकाशमा शान्ति होस्, अन्तरिक्षमा शान्ति होस्, पृथ्वीमा शान्ति होस्, जलमा शान्ति होस्, औषधिमा शान्ति होस्। वनस्पतिमा शान्ति होस्, सबै देवतामा शान्ति होस्, ब्रह्ममा शान्ति होस्, सबैमा शान्ति होस्, शान्ति नै शान्ति हो; त्यो शान्ति मेरो होस्।"
         },
         {
           "verse_number": 13,
           "verse_label": "1.12",
           "sanskrit": "यतो यत: समीहसे ततोनोऽ अभयङ् कुरु ।। शन्न: कुरु प्प्रजाब्भ्यो भयन्न: पशुब्भ्य: ।।१२।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Wherever I seek, there make me free from fear. Make peace for our offspring, peace for our cattle.",
+          "meaning_ne": "जहाँ जहाँ म खोज्छु, त्यहाँ त्यहाँ मलाई निर्भय बनाउनुहोस्। हाम्रा सन्तानका लागि शान्ति बनाउनुहोस्, हाम्रा पशुका लागि शान्ति बनाउनुहोस्।"
         },
         {
           "verse_number": 14,
           "verse_label": "1.13",
           "sanskrit": "गणानान्त्वा गणपतिغ हवामहे प्रियाणान्त्त्वा प्रियपतिغ हवामहे निधीनान्त्वा निधिपतिغ हवामहे व्वसो मम । आहमजानि गर्भधमा  त्वमजासि गर्भधम् ।।१३।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "We call on you, lord of hosts, lord of the hosts; we call on you, lord of the dear ones, lord of the dear ones; we call on you, lord of treasures, lord of treasures; you are mine. I know the womb-bearer; you are the womb-bearer.",
+          "meaning_ne": "हे गणका स्वामी, हामी तपाईंलाई पुकार्छौं; हे प्रियका स्वामी, हामी तपाईंलाई पुकार्छौं; हे निधिका स्वामी, हामी तपाईंलाई पुकार्छौं; तपाईं मेरो हुनुहुन्छ। म गर्भधारण गर्नेलाई चिन्छु; तपाईं गर्भधारण गर्ने हुनुहुन्छ।"
         },
         {
           "verse_number": 15,
           "verse_label": "1.14",
           "sanskrit": "अम्बेऽ अम्बिके म्बालिके नमा नयति कश्चन । स सस्त्यश्वक: सुभद्रिकाङ् काम्पील वासिनीम् ।।१४।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O Amba, O Ambika, O Balika, no one leads you away. That man with a good horse and good fortune, may he reach the lady who dwells in Kampila.",
+          "meaning_ne": "हे अम्बा, हे अम्बिका, हे बालिका, कसैले तपाईंलाई लैजाँदैन। असल घोडा र असल भाग्य भएको त्यो मानिस कम्पिलामा बस्ने देवीलाई प्राप्त गरोस्।"
         },
         {
           "verse_number": 16,
           "verse_label": "1.15",
           "sanskrit": "ॐ श्रीमन्महागणाधिपतये नम: ।\nॐ उमामहेश्वराभ्यां नम: ।\nॐ लक्ष्मीनारायणाभ्यां नम: ।\nॐ वाणिहिरण्यगर्भाभ्यां नम: ।\nॐ शचीपुरन्दराभ्यां नम: ।\nॐ मातृपितृ चरणकमलेभ्यो नम: ।\nॐ इष्टदेवताभ्यो नम: ।\nॐ कुलदेवताभ्यो नम: ।\nॐ स्थानदेवताभ्यो नम: ।\nॐ ग्रामदेवताभ्यो नम: ।\nॐ वास्तुदेवताभ्यो नम: ।\nॐ सर्वेभ्यो देवेभ्यो नम: ।\nॐ एतत्कर्म प्रधानदेवताभ्यो नम: ।\nॐ सर्वेभ्यो ब्राह्मणेभ्यो नम: ।\nॐ सिद्धिवुद्धिसहिताय श्रीमन्महा गणाधि पतये नम: ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to the glorious great lord of hosts. Om, salutation to Uma and Maheshvara. Om, salutation to Lakshmi and Narayana. Om, salutation to Vani and Hiranyagarbha. Om, salutation to Shachi and Purandara. Om, salutation to the lotus feet of mother and father. Om, salutation to the chosen deities. Om, salutation to the family deities. Om, salutation to the deities of the place. Om, salutation to the deities of the village. Om, salutation to the deities of the dwelling. Om, salutation to all the gods. Om, salutation to the chief deities of this rite. Om, salutation to all the brahmins. Om, salutation to the glorious great lord of hosts together with Siddhi and Buddhi.",
+          "meaning_ne": "ॐ, श्रीमान् महागणाधिपतिलाई नमस्कार। ॐ, उमा र महेश्वरलाई नमस्कार। ॐ, लक्ष्मी र नारायणलाई नमस्कार। ॐ, वाणी र हिरण्यगर्भलाई नमस्कार। ॐ, शची र पुरन्दरलाई नमस्कार। ॐ, आमा र बुबाका चरणकमललाई नमस्कार। ॐ, इष्टदेवतालाई नमस्कार। ॐ, कुलदेवतालाई नमस्कार। ॐ, स्थानदेवतालाई नमस्कार। ॐ, ग्रामदेवतालाई नमस्कार। ॐ, वास्तुदेवतालाई नमस्कार। ॐ, सबै देवतालाई नमस्कार। ॐ, यस कर्मका प्रधान देवतालाई नमस्कार। ॐ, सबै ब्राह्मणलाई नमस्कार। ॐ, सिद्धि र बुद्धिसहित श्रीमान् महागणाधिपतिलाई नमस्कार।"
         },
         {
           "verse_number": 17,
           "verse_label": "1.16",
           "sanskrit": "ॐ सुमुखश्चैकदन्तश्च कपिलो गजकर्णक: ।\nलम्बोदरश्च विकटो विघ्ननाशो गणाधिप:।।\nधूम्रकेतुर्गणाध्यक्षो भालचन्द्रो गजानन:।\nद्वादशैतानि नामानि य: पठेच्छृणुयादपि।।\nविद्यारम्भे विवाहे च प्रवेशे निर्गमे तथा।\nसंग्रामे संकटे चैव विघ्नस्तस्य न जायते।।\nशुक्लाम्बरधरं देवं शशिवर्णं चतर्भुजम्।\nप्रसन्न्वदनं ध्यायेत्सर्वविघ्नोपशान्तये।।\nअभीप्सितार्थसिद्ध्यर्थं पूजितो य: सुरासुरै:।\nसर्वविघ्नहरस्तस्मै गणाधिपतये नम: ।।\nसर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके ।\nशरण्ये त्र्यम्बके गौरि नारायणि नमोस्तु ते।।\nसर्वदा सर्वकार्येषु नास्ति तेषाममङ्गलम्।\nयेषां हृदिस्थो भगवान्मङ्गलायतनो हरि:।।\nतदेव लग्नं सुदिनं तदेव\nताराबलं चन्द्रबलं तदेव ।\nविद्याबलं दैवबलं तदेव\nलक्ष्मीपते तेऽङ्घ्रियुगं स्मरामि।।\nलाभस्तेषां जयस्तेषां कुतस्तेषां पराजय:।\nयेषामिन्दीवरश्यामो हृदयस्थो जनार्दन:।।\nविनायकं गुरुं भानुं ब्रह्मविष्णुमहेश्वरान्।\nसरस्वतीं प्रणम्यादौ सर्वकामार्थसिद्धये।।\nयत्र योगेश्वर: कृष्णो यत्र पार्थो धनुर्धर:।\nतत्र श्रीर्विजयो भूतिर्ध्रुवा नीतिर्मतिर्मम।।\nसर्वेष्वारम्भकार्येषु त्रयस्त्रिभुवनेश्वरा:।\nदेवादिशन्तु तत्सिद्धिं ब्रह्मेशानजनार्दना:।।\nवक्रतुण्ड महाकाय सूर्यकोटि समप्रभ:।\nनिर्विघ्नं कुरुमे देव सर्वकार्येषु सर्वदा: ।।\n।।इति।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Sumukha, Ekadanta, Kapila, Gajakarnaka, Lambodara, Vikata, Vighnanasha, Ganadhipa, Dhumraketu, Ganadhyaksha, Bhalachandra, Gajanana — these twelve names, whoever recites or hears them, at the beginning of learning, at marriage, at entering or leaving, in battle or in danger, no obstacle arises for him. I meditate on the shining white-clad god, moon-colored, four-armed, with a pleased face, for the pacification of all obstacles. To him who is worshipped by gods and demons for the fulfillment of desired aims, the remover of all obstacles, to that lord of the ganas, salutation. O Shiva, auspiciousness of all that is auspicious, accomplisher of all aims, refuge of all, three-eyed one, Gauri, Narayani, salutation to you. For those whose heart holds the blessed Hari, abode of auspiciousness, there is never any inauspiciousness in any undertaking. That alone is the auspicious moment, that alone the good day; that alone the strength of stars, that alone the strength of the moon; that alone the strength of learning, that alone the strength of destiny — O lord of Lakshmi, I remember your pair of feet. For those whose heart holds Janardana, dark as the blue lotus, there is gain, there is victory — how can there be defeat for them? Having first bowed to Vinayaka, the guru, the sun, Brahma, Vishnu and Maheshvara, and to Sarasvati, for the fulfillment of all desires — wherever Krishna, the lord of yoga, is, and wherever Partha, the wielder of the bow, is, there are prosperity, victory, glory, firm policy, and my resolve. In all undertakings begun, the three lords of the three worlds — Brahma, Ishana and Janardana — grant success. O curved-trunked one, great-bodied, radiant as a crore of suns, O god, make all my tasks free of obstacles always. Thus.",
+          "meaning_ne": "ॐ। सुमुख, एकदन्त, कपिल, गजकर्णक, लम्बोदर, विकट, विघ्ननाश, गणाधिप, धूम्रकेतु, गणाध्यक्ष, भालचन्द्र र गजानन — यी बाह्र नाम जसले पाठ गर्छ वा सुन्छ, विद्यारम्भमा, विवाहमा, प्रवेश र निर्गममा, संग्राममा वा संकटमा, उसलाई कुनै विघ्न आउँदैन। सबै विघ्नको शान्तिका लागि शुक्ल वस्त्रधारी, चन्द्रवर्ण, चतुर्भुज, प्रसन्न मुख भएका देवताको ध्यान गर्छु। इच्छित अर्थको सिद्धिका लागि देवता र असुरले पूजा गरेका, सबै विघ्न हरण गर्ने, त्यो गणाधिपतिलाई नमस्कार। हे शिवे, सबै मंगलमध्ये मंगल, सबै अर्थ साधन गर्ने, शरण दिने, त्र्यम्बके, गौरी, नारायणी, तपाईंलाई नमस्कार। जसको हृदयमा मंगलको निवास भगवान हरि छन्, तिनका सबै कार्यमा सधैं अमंगल हुँदैन। त्यही नै शुभ लग्न हो, त्यही नै शुभ दिन हो, त्यही नै ताराबल हो, त्यही नै चन्द्रबल हो, त्यही नै विद्याबल हो, त्यही नै दैवबल हो — हे लक्ष्मीपति, तपाईंका चरणयुगलको स्मरण गर्छु। जसको हृदयमा नीलकमलसमान श्याम जनार्दन छन्, तिनलाई लाभ हुन्छ, तिनलाई जय हुन्छ, तिनको पराजय कसरी हुन्छ? पहिले विनायक, गुरु, सूर्य, ब्रह्मा, विष्णु र महेश्वर तथा सरस्वतीलाई प्रणाम गरेर सबै कामनाको सिद्धिका लागि — जहाँ योगेश्वर कृष्ण छन्, जहाँ धनुर्धर पार्थ छन्, त्यहाँ श्री, विजय, भूति, स्थिर नीति र मेरो मति हुन्छ। सबै आरम्भ कार्यमा तीनै लोकका तीन ईश्वर — ब्रह्मा, ईशान र जनार्दन — त्यसको सिद्धि दिन्छन्। हे वक्रतुण्ड, महाकाय, करोड सूर्यसमान प्रभावाली, हे देव, सधैं सबै कार्यमा मलाई निर्विघ्न गर्नुहोस्। यति।"
         },
         {
           "verse_number": 18,
           "verse_label": "टीका",
           "sanskrit": "सामग्री गणेशलाई अर्पण गरी कुलपरम्पराअनुसार धूपदीप गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Offer the materials to Ganesha and perform the incense and lamp ritual according to the family tradition.",
+          "meaning_ne": "सामग्री गणेशलाई अर्पण गरी कुलपरम्पराअनुसार धूपदीप गर्नुहोस्।"
         }
       ]
     },
@@ -140,13 +176,17 @@
           "verse_number": 1,
           "verse_label": "2.1",
           "sanskrit": "ॐ तिथिर्विष्णुस्तथा वारो नक्षत्रं विष्णुरेव च ।\nयोगश्च करणं विष्णु: सर्वं विष्णु मयं जगत् ।।\nजले विष्णुस्थले विष्णु विष्णु पर्वत मस्तके ।\nज्वाला माला कुले विष्णु सर्वं विष्णु मयं जगत् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The lunar day is Vishnu, the weekday is Vishnu, the star is Vishnu indeed; the yoga is Vishnu, the karana is Vishnu — the whole world is made of Vishnu. In water Vishnu, on land Vishnu, Vishnu on the mountain top; in flame, in garland, in family — Vishnu; the whole world is made of Vishnu.",
+          "meaning_ne": "ॐ। तिथि विष्णु हुन्, वार विष्णु हुन्, नक्षत्र विष्णु नै हुन्; योग विष्णु हुन्, करण विष्णु हुन् — सम्पूर्ण जगत् विष्णुमय छ। जलमा विष्णु, स्थलमा विष्णु, पर्वतको शिखरमा विष्णु; ज्वालामा, मालामा, कुलमा विष्णु — सम्पूर्ण जगत् विष्णुमय छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "2.2",
           "sanskrit": "हरि ॐ तत्सत् तत्सत् तत्सत् विष्णुः विष्णुः विष्णुः स्वस्ति श्रीमद्भगवतो महा पुरुषस्य विष्णो राज्ञया प्रवर्तमानस्य सकलजगत् सृष्टिकारिणो ब्रह्मणोऽन्हि द्वितीयपरार्धे एक पञ्चा सत्तमे वर्षे रथन्तरादि द्वात्रिंशत् कल्पानां मध्ये श्री श्वेतवराहकल्पे वैवश्वत मन्वन्तरे अष्टाविंशति तमे कलियुगे कलि प्रथमचरणे भुवादीनां अतलादिनां च लोकानां मध्यभागे सप्तद्विप मध्यवर्तिनी जम्बुद्विपे आर्यावर्तैक पुण्यतमे हिमवत्खण्डे श्रीमद्विष्णु प्रजापतिक्षेत्रे मुक्तिनाथ स्वर्गद्वारी पुलस्त्य वराहक्षेत्रादि मानसरोवर दामोदर नीलकण्ठ नागकुण्डादि पाविते सप्तगण्डकी, श्वेतगण्डकी, कृष्णगण्डकी, माहेन्द्री नारायणी, त्रिशुली गंगा सुवर्ण कौशिकी सप्तकौशिकी बागमती विष्णुमत्यादिनां परम पवित्र जल पाविते देवघट्ट गजेन्द्रमोक्ष जनकपुर धामादि विराजिते सिद्धनाथ मत्क्षेन्द्रनाथ गोरखनाथ वैद्यनाथ चन्दननाथ स्वयम्भूनाथादि संरक्षिते गोकर्णेश्वर डोलेश्वरादि महालिङ्ग विराजिते अन्नपूर्ण गणेश मत्स्यपुच्छ  गौरीशंकर धवलागिरी सगरमाथादि हिमशैल विराजिते शालग्राम बाणलिङ्गादि प्रतिष्ठे गुह्येश्वरी दक्षिणकाली मनकामना गोरखकाली त्रिपुरासुन्दरी छिन्नमस्ता पाथिभरा विन्ध्यवासिनी तालवाराही मालिकादी शक्तिपीठ विराजिते ने मुनिना पालिते नेपालदेशान्तर्गत ......प्रदेशे ....... मण्डले ...... ग्रामान्तर्गत...... क्षेत्रे इह पुण्यभूमौ विक्रमशके वौद्धावतारे प्रभवादि षष्ठी सम्वत्सरान्तर्गतः ....... सम्बत्सरे श्रीसूर्ये ...... अयने........ ॠतौ.........मासे.......… पक्षे...… तिथौ .........वासरे........नक्षेत्रे.........योगे......करणे...…राशिस्थिते श्रीसूर्ये.......... राशिस्थिते देवगुरौ......... राशिस्थिते चन्द्रमसी अन्येषु शेषेषु ग्रहेषु यथा यथा राशिस्थानस्थितेषु सत्सु एवं ग्रह गण गुण विशेषेण विशिष्टान्वितायां शुभपुण्य तिथौ - अद्येह ...... गोत्रोत्पन्नस्य ....... वेदाध्यायी.........- शर्मणोहं / वर्मणोहं / गुप्तोहं / दाशोहं / देव्याहं मम सपत्नी पुत्रपौत्रादी सकुटुम्भ वन्धुवर्गादी शकुलपूजित सद्गुरुसहितोहं मम श्रुतिस्मृती पुराणोक्त फलप्राप्तये कायिक वाचिक मानसिक सांसार्गिक ज्ञात अज्ञात सकल पापक्षयपुर्वक आयुआरोग्य ऐश्वर्योत्तरोत्तर हर्ष विजयो दयपूर्वक दारिद्र्य दुःख दुर्भिक्ष्य दौर्मनस्य दौर्भाग्य पसर्ग महामारी त्रासोल्का भुकम्पादी सूचित सकलदोशो पशान्त्यर्थं दुःस्वप्न सुस्वप्नता वाप्ती पुर्वक मम जन्मकुण्डल्यां द्वादशभाव मध्ये अशुभ स्थानस्थित सम्पुर्ण अरिष्ट अरिष्टादी क्रूर ग्रह शात्यर्थम् ग्रह शुभानुकुल सिध्यर्थं बाह्याभ्यन्तर ज्वराति सारा पस्मार श्वासकासादि समस्त रोगाणां झटिती निबृती पूर्वक आरोग्यता प्राप्तये - समस्त चौर भय शस्त्र भय अस्त्र भय अकाल मृत्यु भय जलभय अग्निभय रोगभय राजभय सम्पुर्ण दुख कस्ट भयपीडा निबृती कामनार्थम् अप्राप्त लक्ष्मी प्राप्त्यर्थम् प्राप्त लक्ष्मी चिरकाल पर्यन्त संरक्षणार्थं अविच्छिन्न श्रीबृद्धिद्वारा सर्वसुख प्राप्त्यर्थंविशेषतः आध्यात्मिक आदिदैविक आदि भौतिकादी तापत्रयो पशमन पुर्वक धर्मार्थ काममोक्ष्यादी चतुर्विध पुरुषार्थ सिद्धये इहलोके सुख सौभाग्य ऐश्वर्य फलप्राप्तये परलोके भुत्तिमुक्ती प्राप्तये (.......देवता ) प्रीतये अद्यदिने -- (थापना गरेको देवता हरु हेर्दै भन्ने-) दिप कलश गणेश पूजन पूर्वकं ब्रह्मा विष्णु प्राजापती, चतुर्वेद पुजन पुर्वकं श्रीसाम्बसदाशिवोपरी अविच्छिन्न जलधारासाङ्ख्यक ब्राह्मण द्वारा (अमुक) रुद्राभिषेक कर्मणी तथा नवग्रह अरिष्टतो शान्त्यर्थम् नवग्रह पूजन तथा (षडङ्ग) ग्रहसूक्त पाठ कर्मण, श्रीमहाकाली महालक्ष्मी महासरस्वती श्रीदुर्गादेव्या पूजनपूर्वकं मार्कण्डेय पुराणान्तर्गत \"दुर्गासप्तसति\" (साङ्गोपाङ्ग) (पुटिक) (संपुटिक) (अमुक) आबृती पाठ कर्मणी तथा (अमुक अमुक) वेद पाठ कर्मणी तथा च श्रीमद्भागवत पाठ कर्मणी - श्रीरमासहित सत्यनारायण पुजन पुर्वक राधा दामोदर तुलसीदेवता पुजन कर्मण तथातत् दशाम्श हवन कर्मण सिद्ध्यर्थविशेषतः (अमुक) देवता कृपाप्रसाद प्राप्त्यर्थं श्रीदेवब्राह्मण श्रीसूर्यनारायण सन्निधौ (अमुक) यज्ञ कर्मणी प्रतिज्ञा संकल्प (अहं करिस्ये) (आवां करिस्यावहे) (वयं करिस्यामहे ) ।\nॐ यज्जाग्रतो दूरमुदैति दैवन्तदु सुप्प्तस्य तथैवैती । दूरङ्ग मञ्ज्योतिषाञ् ज्योतिरेकन् तन्मे मन: शिव सङ्कल्प मस्तु।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Hari Om Tatsat Tatsat Tatsat. Vishnu, Vishnu, Vishnu. Auspiciousness. By the command of the illustrious Lord, the great being Vishnu, the creator of the whole world, in the second half of the day of Brahma, in the twenty-eighth year of the first half, among the thirty-two kalpas beginning with Rathantara, in the auspicious Shvetavaraha Kalpa, in the Vaivasvata Manvantara, in the twenty-eighth Kali Yuga, in the first quarter of Kali, in the middle region of the worlds beginning with Bhu and Atala, in Jambudvipa, which lies in the middle of the seven continents, in the most meritorious Aryavarta, in the Himalaya region, in the holy field of the illustrious Vishnu Prajapati, in Muktinath, Swargadwari, Pulastya, Varahakshetra and other places made sacred by Manasarovar, Damodar, Nilakantha, Nagakunda and others, made holy by the supremely pure waters of the Sapta Gandaki, Shveta Gandaki, Krishna Gandaki, Mahendri, Narayani, Trishuli, Ganga, Suvarna Kaushiki, Sapta Kaushiki, Bagmati, Vishnumati and others, adorned by Devaghatta, Gajendramoksha, Janakpur Dham and other places, protected by Siddhanath, Matsyendranath, Gorakhnath, Vaidyanath, Chandannath, Swayambhunath and others, graced by great lingas such as Gokarneshwar, Doleshwar and others, graced by the Himalayan peaks such as Annapurna, Ganesh, Matsyapuchchha, Gaurishankar, Dhaulagiri, Sagarmatha and others, established with Shalagrama, Banalinga and others, graced by Shakti Peethas such as Guhyeshwari, Dakshinkali, Manakamana, Gorakhkali, Tripurasundari, Chhinnamasta, Pathibhara, Vindhyavasini, Talbarahi, Malika and others, protected by the sage Ne, within the country of Nepal, in the province of ......, in the district of ......, in the village of ......, in the field of ......, on this sacred land, in the Vikrama Shaka, in the Buddhist avatara, in the year ...... beginning with Prabhava and ending with the sixth samvatsara, in the samvatsara ......, with the Sun in ......, in the ayana ......, in the season ......, in the month ......, in the fortnight ......, on the tithi ......, on the day ......, in the nakshatra ......, in the yoga ......, in the karana ......, with the Sun in the sign ......, with the guru of the gods in the sign ......, with the Moon in the sign ......, and with the other remaining planets situated in their respective signs, thus on an auspicious and meritorious tithi distinguished by the special qualities of the planetary host — today, here, I, born of the gotra ......, a student of the Vedas, ...... Sharma / Varma / Gupta / Dasha / Devi, together with my wife, sons, grandsons and all my family, relatives and friends, together with my good guru worshipped by the family, for the attainment of the fruit declared in the Shruti, Smriti and Puranas, for the destruction of all sins — bodily, verbal, mental, worldly, known and unknown — for the increase of life, health and ever-growing prosperity, for joy and victory, for the removal of all faults indicated by poverty, sorrow, famine, dejection, misfortune, epidemics, great pestilence, fear, meteors, earthquakes and the like, for the attainment of good dreams after bad dreams, for the pacification of all inauspicious and cruel planets situated in inauspicious places among the twelve houses of my birth chart, for the fulfilment of favourable planetary conditions, for the swift relief and attainment of health from all diseases such as fever, tuberculosis, epilepsy, asthma, cough and the like, for the removal of all fear of thieves, fear of weapons, fear of missiles, fear of untimely death, fear of water, fear of fire, fear of disease, fear of the king, and all sorrow, hardship, fear and pain, for the fulfilment of desires, for the attainment of unattained Lakshmi, for the protection of attained Lakshmi for a long time, for the attainment of all happiness through uninterrupted growth of prosperity, and especially for the pacification of the threefold afflictions — spiritual, divine and material — for the accomplishment of the four aims of human life: dharma, artha, kama and moksha, for the attainment of happiness, good fortune and prosperity in this world, for the attainment of enjoyment and liberation in the next world, and for the pleasure of the deity ...... — today, saying while looking at the deities installed: — having first worshipped the lamp, the kalasha and Ganesha, having worshipped Brahma, Vishnu, Prajapati and the four Vedas, by a Brahmin who performs the uninterrupted water-stream ritual upon Shri Samba Sadashiva, the Rudrabhisheka rite for ......, and for the pacification of the evil influences of the nine planets, the worship of the nine planets and the recitation of the Graha Sukta with the six limbs, and having worshipped Shri Mahakali, Mahalakshmi, Mahasaraswati and Shri Durga Devi, the recitation of the Durga Saptashati from the Markandeya Purana with its limbs, with putika and samputika, for ...... repetitions, and the recitation of the Vedas ......, and the recitation of the Shrimad Bhagavata — having worshipped Shri Satyanarayan together with Shri Rama, the worship of Radha Damodar and Tulasi Devi, and thereafter the homa rite of one tenth portion for success, and especially for receiving the grace and favour of the deity ......, in the presence of Shri Deva Brahmin and Shri Surya Narayan, the vow and resolve for the sacrifice rite for ......: I shall perform it, we two shall perform it, we shall perform it.\nOm. That divine light which rises far beyond the waking state and likewise comes in deep sleep, far beyond and shining as the one light of lights — may my mind be of auspicious resolve.",
+          "meaning_ne": "हरि ॐ तत्सत् तत्सत् तत्सत्। विष्णु, विष्णु, विष्णु। कल्याण होस्। श्रीमान् भगवान् महापुरुष विष्णुको आज्ञाबाट सारा जगत्को सृष्टि गर्ने ब्रह्माको दिनको दोस्रो परार्धमा, पहिलो परार्धको अठ्ठाइसौं वर्षमा, रथन्तर आदि बत्तीस कल्पहरूमध्ये श्री श्वेतवराह कल्पमा, वैवस्वत मन्वन्तरमा, अठ्ठाइसौं कलियुगमा, कलिको पहिलो चरणमा, भु आदि र अतल आदि लोकहरूको मध्यभागमा, सात द्वीपको मध्यमा रहेको जम्बुद्वीपमा, अत्यन्त पुण्यमय आर्यावर्तमा, हिमवत् खण्डमा, श्रीमान् विष्णु प्रजापतिको क्षेत्रमा, मुक्तिनाथ, स्वर्गद्वारी, पुलस्त्य, वराहक्षेत्र आदि मानसरोवर, दामोदर, नीलकण्ठ, नागकुण्ड आदिले पवित्र बनाइएको, सप्तगण्डकी, श्वेतगण्डकी, कृष्णगण्डकी, माहेन्द्री, नारायणी, त्रिशुली, गंगा, सुवर्ण कौशिकी, सप्तकौशिकी, बागमती, विष्णुमती आदिको परम पवित्र जलले पवित्र बनाइएको, देवघट्ट, गजेन्द्रमोक्ष, जनकपुर धाम आदिले सुशोभित, सिद्धनाथ, मत्स्येन्द्रनाथ, गोरखनाथ, वैद्यनाथ, चन्दननाथ, स्वयम्भूनाथ आदिले संरक्षित, गोकर्णेश्वर, डोलेश्वर आदि महालिङ्गले सुशोभित, अन्नपूर्ण, गणेश, मत्स्यपुच्छ, गौरीशंकर, धवलागिरी, सगरमाथा आदि हिमशैलले सुशोभित, शालग्राम, बाणलिङ्ग आदिले प्रतिष्ठित, गुह्येश्वरी, दक्षिणकाली, मनकामना, गोरखकाली, त्रिपुरासुन्दरी, छिन्नमस्ता, पाथिभरा, विन्ध्यवासिनी, तालबाराही, मालिका आदि शक्तिपीठले सुशोभित, ने मुनिले पालन गरेको नेपालदेशभित्र ...... प्रदेशमा, ...... मण्डलमा, ...... गाउँभित्रको ...... क्षेत्रमा, यही पुण्यभूमिमा, विक्रम शकमा, बौद्ध अवतारमा, प्रभव आदिबाट सुरु भई छैटौं सम्वत्सरसम्म जाने ...... सम्वत्सरमा, श्रीसूर्य ...... अयनमा, ...... ऋतुमा, ...... महिनामा, ...... पक्षमा, ...... तिथिमा, ...... वासरमा, ...... नक्षत्रमा, ...... योगमा, ...... करणमा, श्रीसूर्य ...... राशिमा स्थित हुँदा, देवगुरु ...... राशिमा स्थित हुँदा, चन्द्रमा ...... राशिमा स्थित हुँदा, अन्य शेष ग्रहहरू यथायथ आ-आफ्नो राशिमा स्थित हुँदा, यसरी ग्रहगणको गुण विशेषले विशिष्ट बनेको शुभ पुण्य तिथिमा — आज यहाँ ...... गोत्रमा जन्मेको, वेद अध्ययन गर्ने ...... शर्मा / वर्मा / गुप्त / दाश / देवी, मेरी पत्नी, छोरा, नाति आदि सबै परिवार, बन्धुवर्ग आदि, कुलद्वारा पूजित सद्गुरुसहित म, श्रुति, स्मृति र पुराणमा भनिएको फल प्राप्त गर्नका लागि, कायिक, वाचिक, मानसिक, सांसारिक, जानिएको र नजानिएको सबै पापको क्षयपूर्वक आयु, आरोग्य, ऐश्वर्य उत्तरोत्तर वृद्धि, हर्ष, विजय र दयापूर्वक दारिद्र्य, दुःख, दुर्भिक्ष, दौर्मनस्य, दुर्भाग्य, उपद्रव, महामारी, त्रास, उल्का, भूकम्प आदिले सूचित सबै दोषको शान्तिका लागि, दुःस्वप्नपछि सुस्वप्न प्राप्तिपूर्वक मेरो जन्मकुण्डलीका बाह्र भावमध्ये अशुभ स्थानमा स्थित सम्पूर्ण अरिष्ट र अरिष्ट आदि क्रूर ग्रहको शान्तिका लागि, ग्रहको शुभ अनुकूलता सिद्धिका लागि, बाह्य र आभ्यन्तर ज्वर, अतिसार, अपस्मार, श्वास, कास आदि समस्त रोगको झट्ट निवृत्तिपूर्वक आरोग्यता प्राप्त गर्नका लागि — समस्त चोर भय, शस्त्र भय, अस्त्र भय, अकाल मृत्यु भय, जल भय, अग्नि भय, रोग भय, राज भय, सम्पूर्ण दुःख कष्ट भय र पीडाको निवृत्ति कामनाका लागि, अप्राप्त लक्ष्मीको प्राप्तिका लागि, प्राप्त लक्ष्मीको चिरकालसम्म संरक्षणका लागि, अविच्छिन्न श्रीवृद्धिद्वारा सर्वसुख प्राप्तिका लागि, विशेषतः आध्यात्मिक, आदिदैविक र आदिभौतिक तापत्रयको उपशमनपूर्वक धर्म, अर्थ, काम र मोक्ष आदि चतुर्विध पुरुषार्थ सिद्धिका लागि, इहलोकमा सुख, सौभाग्य र ऐश्वर्यको फल प्राप्तिका लागि, परलोकमा भुक्ति र मुक्ति प्राप्तिका लागि, ...... देवताको प्रीतिका लागि — आजको दिनमा, स्थापना गरेका देवताहरू हेर्दै भन्ने: — दीप, कलश र गणेश पूजनपूर्वक ब्रह्मा, विष्णु, प्रजापति र चार वेदको पूजनपूर्वक श्री साम्ब सदाशिवमाथि अविच्छिन्न जलधारासहित ब्राह्मणद्वारा ...... रुद्राभिषेक कर्म, तथा नवग्रहको अरिष्ट शान्तिका लागि नवग्रह पूजन तथा षडङ्ग ग्रहसूक्त पाठ कर्म, श्रीमहाकाली, महालक्ष्मी, महासरस्वती र श्री दुर्गादेवीको पूजनपूर्वक मार्कण्डेय पुराणभित्रको दुर्गासप्तशती साङ्गोपाङ्ग, पुटिक, सम्पुटिकसहित ...... आवृत्ति पाठ कर्म, तथा ...... वेद पाठ कर्म, तथा श्रीमद्भागवत पाठ कर्म — श्रीरामसहित सत्यनारायण पूजनपूर्वक राधा दामोदर र तुलसीदेवताको पूजन कर्म, तथा त्यसको दशांश हवन कर्म सिद्धिका लागि, विशेषतः ...... देवताको कृपाप्रसाद प्राप्तिका लागि, श्री देव ब्राह्मण र श्री सूर्यनारायणको सन्निधिमा ...... यज्ञ कर्मको प्रतिज्ञा संकल्प: म गर्नेछु, हामी दुई गर्नेछौं, हामी सबै गर्नेछौं।\nॐ जाग्रत अवस्थाबाट टाढा उदाउने त्यो दैवी ज्योति सुप्त अवस्थामा पनि त्यसै गरी आउँछ। टाढा रहेको, ज्योतिहरूको एक ज्योति — मेरो मन शुभ संकल्पको होस्।"
         }
       ]
     },
@@ -159,7 +199,9 @@
           "verse_number": 1,
           "verse_label": "3.1",
           "sanskrit": "हरि: ॐ तत्सत् ३ ॐ विष्णुर्विष्णुर्विष्णु: स्वस्ति श्रीसमस्त जगदुत्पत्ति- स्थिति- लय कारणस्य रक्षा शिक्षा विचक्षणस्य, प्रणत पारिजातस्य, अशेष पराक्रमस्य श्रीमदनन्तविर्यस्यादि नारायणस्य, अचिन्त्या परिमित शक्त्या ध्रीयमाणानां महा जलौघ मध्ये परिभ्रमताम् अनेक कोटि ब्रह्माण्डानाम् एकतमे अव्यक्त- महदहङ्कार पृथिव्यप्तेजो वाय्वा काशाद्या वरणैरावृते अस्मिन् महति ब्रह्माण्ड खण्डमध्ये आधारशक्ति श्रीमदादि वाराह द्रंष्ट्राग्र विराजिते, कूर्मानन्त- वासुकि- तक्षक- कुलिक- कर्कोटक- पद्म- महापद्म- शंखाद्यष्ट- महानागै र्धृयमाणे ऐरावत- पुण्डरिक- वामन- कुमुदाञ्जन- पुष्पदन्त- सार्वभौम- सुप्रतिकाष्ट- दिग्गजो परि प्रतिष्ठितानाम् अतल- वितल - सुतल - तलातल- रसातल- महातल- पातालाख्या- सप्तलोकाना मुपरिभागे पुण्यकृन् निवासभूत भूर्लोक- भुवर्लोक- स्वर्लोक- महर्लोक- जनोलोक- तपोलोक- सत्य लोकाख्य- सप्त लोकानां मध्ये, चक्रवालशैल महावलयनां, मध्यवर्तिनो महाकाल महाफणि राजशेषस्य सहस्र फणामणि मण्डल मण्डिते दिग्दन्ति शुण्डा दण्डो द्दण्डिते, अमरावत्य शोकवति- भोगवति- सिद्धवति- गान्धर्ववति- काञ्चि- अवन्ति- अलकावति- यशोवतिति पुण्य पूरि प्रतिष्ठिते लोकालोका चलवलयिते लवणेक्षु-सुरा - सर्पि- र्दधि- क्षिरो दकार्णव परिवृते  जम्बु- प्लक्ष- कुश- क्रौञ्च- शाक- शाल्मलि- पुष्कराख्य- सप्तद्विपयुते इन्द्र- कांस्य- ताम्र- गभस्ति- नाग- सौम्य- गन्धर्व- चारण भारतेति नवखण्ड मण्डिते, सुवर्णगिरि- कर्णिकोपेत - महा सरोरूहाकार- पञ्चाशत्कोटि योजन विस्तिर्णे, भूमण्डले अयोध्या- मधुरा- माया - काशि- काञ्चि- अवन्तिका - पुरि द्वारावतिति मोक्षदायक सप्तपुरि प्रतिष्ठिते, सुमेरु- निषिध- त्रिकुट- रजत कूटाम्रकुट - चित्रकुट- हिमवद् विन्ध्या चलादि महापर्वत प्रतिष्ठिते नवहस्र- योजनविस्तीर्णे, मलयाचल- सह्याचल- विन्ध्याचलाना मुत्तरे, स्वर्णप्रस्थ- चण्डप्रस्थ- चान्द्र सुक्तावन्तक- रमणक- महारमणक- पाञ्चजन्य- सिंहललङ्केति- नव खण्डमण्डिते, गङ्गा- भागिरथि- गोदावरि- क्षिप्रा- यमुना- सरस्वती - नर्मदा- ताप्ति- कर्णालि- चन्द्रभागा- कावेरि- पयोष्णि- कृष्णा- वेणि- भिमरथि- तुङ्गभद्रा- ताम्रपर्णि- विशालाक्षि- चर्मण्वति- वेत्रावति- कौशिकि- गण्डकि- विश्वामित्री- वाग्मति- सरयू- करतोया- ब्रह्मानन्देत्यनेक पुण्यनदी विराजिते, दण्डक- विन्ध्यक- चम्पक- बदरिक- महिलाङ्गुलेक्षुक- नैमिष- कदलिक- देवदार्वाख्य दशरण्ययुते, भारतवर्षे- भरतखण्डे जम्बूद्विपे आर्यावर्तैक देशान्तर्गत - हिमवत्खण्डैकदेशे मेरो: पूर्वदिग्भागे, शिवधाम, सगरमाथा - कैलाश- गौरिशङ्करादि हिमगिरि विराजिते, नेपाल देशे श्रीवैद्यनाथ- मुक्तिनाथ- पशुपतिनाथ - वराह नाथाख्य चतुर्धामाख्य क्षेत्रमध्ये पुण्य क्षेत्रे ............. प्रदेशस्य, ........... मण्डले, ............ नगरे, .................. ग्रामे सकल देवतानां निवासभूमौ तपोभूमौ वेदभुमौ श्रीभगवतो महापुरुषस्य नाभि सरोरुहात् प्रवर्तमानस्य सकलजगत्स्रष्टु: परार्ध द्वयजीविनो ब्रह्मणो द्वितिये परार्धे रथन्तरादि- द्वात्रींशत् कल्पानां मध्ये अष्टमे श्वेतवाराह कल्पे, स्वायम्भुव स्वारोचिषोत्तम- तामस- रैवत- चाक्षु षाख्येषु षट्सु मनुषु व्यतितेषु सप्तमे वैवश्वत मन्वन्तरे, कृत सत्य- त्रेता- द्वापर कलि संज्ञकानां चतुर्णां युगानां मध्ये, वर्तमाने अष्टाविंशतितमे कलियुगे कलि प्रथमचरणे चान्द्र- सौर सावन मानानां प्रभवादि षष्टि सम्वत्सराणां मध्ये ........... नाम्नि- सम्वत्सरे, श्रीसूर्ये........... अयने, ................ ॠतौ, ............... मासे ............... पक्षे, ................. तिथौ, .................... वासरे, .................. नक्षत्रे, ............... योगे, ....................करणे, ................. राशिस्थिते चन्द्रमसि, ................ राशिस्थिते श्रीसूर्ये, ................ देवगुरौ, अन्येषु शेषेषु ग्रहेषु यथायथा राशिस्थितानस्थितेषु सत्सु एवं ग्रह गण गुण विशेषेण विशिष्टायां पुण्यायां माहापुण्य तिथौ, अद्येह ...... गोत्रोत्पन्नस्य ....... वेदाध्यायी.........- शर्मणोहं / वर्मणोहं / गुप्तोहं / दाशोहं / देव्याहं मम सपत्नी पुत्रपौत्रादी सकुटुम्भ वन्धुवर्गादी शकुलपूजित सद्गुरुसहितोहं मम  श्रुति स्मृति पुराणोक्त फलप्राप्त्यर्थं मम क्षेम- स्थैर्य - धैर्य - विर्य- विजयाभय- आयु आयोग्य आनन्दोल्लास प्राप्त्यर्थं आध्यात्मिक आदिदैविक आदि भौतिकादि तापत्रय निवारण पूर्वकं धर्मार्थ काममोक्षादि चतुर्विध पुरुषार्थ सिध्यर्थं, श्रीसाम्बसदा शिवस्य पूर्णानुग्रह प्राप्त्यर्थं समस्त कल्याणकारी मनोरथानां परिपूर्तये चेतना सत्वगुण सम्बर्धन पूर्वकं मम गृहं श्री (अमुक) प्रधान देवता कृपाप्रसादात् उत्तरोत्तर समुद्बोधन योग्यता ऽजयेता भिवृध्यर्थं सर्वतो मुख सर्वाङ्गिण सर्वविध विकास विस्तार सफलता पूर्वकोत्तर कर्मणि, निर्बिध्नता प्राप्त्यर्थं सर्वारिष्ट निरसन पूर्वक सुर्यादि नवग्रह शान्त्यर्थं सर्वश्रेय लाभार्थं (अमुक कर्मणि) इति संकल्प सिध्यर्थं शुद्धब्रह्म परात्पर श्री (अमुक) देवता प्रीतिकामा: अहं/आवा/ वयं - आदौ दीपकलश गणेश - अर्घ्य शंख घन्टादि (प्रधानदेवतादि) नवदुर्गा, शालग्राम, नवग्रह शिव परिवाराणां पुर्वानुकल्पेन तत्तदेवता पूजनपुर्वकं अमुक अमुक पाठं तथा च तत्तद्दशांशहोमं - अमुक सांख्यक ब्राह्मणद्वारा कर्मसाक्षि दीपनारायण, श्रीसूर्यनारायण, तथा देवब्राह्मण सन्निधौ अहं करिस्ये ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Hari. Om. That is the truth, recited three times. Om Vishnu, Vishnu, Vishnu. Hail. Of the blessed Narayana, the first Narayana of unending strength, cause of the origin, continuance and dissolution of the whole world, skilled in protection and instruction, a wish-granting tree to those who bow, and of unbounded prowess: among the many crores of universes held by his inconceivable measureless power and wandering in the great flood of waters, in one such universe, wrapped in the sheaths of the unmanifest, the great principle, the ego, earth, water, fire, air and space; set upon the tip of the tusk of the blessed primal Boar, the supporting power; borne by the eight great serpents Kurma, Ananta, Vasuki, Takshaka, Kulika, Karkotaka, Padma, Mahapadma and Shankha; established about by the eight elephants of the directions, Airavata, Pundarika, Vamana, Kumuda, Anjana, Pushpadanta, Sarvabhauma and Supratika; above the seven lower worlds Atala, Vitala, Sutala, Talatala, Rasatala, Mahatala and Patala; among the seven worlds that are the home of the meritorious, Bhurloka, Bhuvarloka, Svarloka, Maharloka, Janoloka, Tapoloka and Satyaloka; inside the great ring of Mount Chakravala; in the middle, adorned by the jewelled circle of the thousand hoods of Shesha, the great serpent king, and struck by the trunk-rods of the elephants of the directions; established in the holy cities Amaravati, Ashokavati, Bhogavati, Siddhavati, Gandharvavati, Kanchi, Avanti, Alakavati and Yashovati; ringed by the mountain wall of Lokaloka; surrounded by the oceans of salt, sugarcane juice, liquor, ghee, curd and milk; joined with the seven continents Jambu, Plaksha, Kusha, Krauncha, Shaka, Shalmali and Pushkara; adorned with the nine divisions Indra, Kamsya, Tamra, Gabhasti, Naga, Saumya, Gandharva, Charana and Bharata; on the earth, shaped like a great lotus with a golden mountain as its seed-pod, fifty crore yojanas wide; established with the seven cities that grant liberation, Ayodhya, Mathura, Maya, Kashi, Kanchi, Avanti and Dvaravati; established with the great mountains Sumeru, Nishadha, Trikuta, Rajatakuta, Amrakuta, Chitrakuta, Himavat, the Vindhya and the rest, nine thousand yojanas wide; north of Malaya, Sahya and the Vindhya; adorned with the nine divisions Svarnaprastha, Chandraprastha, Chandra, Suktavat, Antaka, Ramanaka, Maharamanaka, Panchajanya and Simhala-Lanka; shining with many holy rivers, the Ganga, Bhagirathi, Godavari, Kshipra, Yamuna, Sarasvati, Narmada, Tapti, Karnali, Chandrabhaga, Kaveri, Payoshni, Krishna, Veni, Bhimarathi, Tungabhadra, Tamraparni, Vishalakshi, Charmanvati, Vetravati, Kaushiki, Gandaki, Vishvamitri, Bagmati, Sarayu, Karatoya and Brahmananda; joined with the ten forests Dandaka, Vindhyaka, Champaka, Badarika, Mahilangulekshuka, Naimisha, Kadalika, Devadaru and the rest; in Bharatavarsha, in Bharatakhanda, in Jambudvipa, inside one region of Aryavarta, in one part of the Himavat country, on the eastern side of Meru; in the abode of Shiva, shining with the snow mountains, Sagarmatha, Kailasa, Gaurishankara and the rest; in the country of Nepal, in the holy field among the four sacred abodes Vaidyanatha, Muktinatha, Pashupatinatha and Varahanatha; in such-and-such a province, such-and-such a district, such-and-such a town, such-and-such a village, the dwelling of all the gods, a land of austerity and of the Veda; in the second half of the life of Brahma, who lives for two parardhas and who came forth from the lotus of the navel of the blessed great Person, creator of the whole world; among the thirty-two kalpas beginning with Rathantara, in the eighth, the Shvetavaraha kalpa; the six Manus Svayambhuva, Svarochisha, Uttama, Tamasa, Raivata and Chakshusha having passed, in the seventh, the Vaivasvata manvantara; among the four ages Krita, Treta, Dvapara and Kali, in the present twenty-eighth Kali age, in the first quarter of Kali; among the sixty years beginning with Prabhava, in the lunar, solar and savana reckonings, in the year named so-and-so; the sun being in such-and-such an ayana, in such-and-such a season, month, fortnight, lunar day, weekday, lunar mansion, yoga and karana; the moon standing in such-and-such a sign, the sun in such-and-such a sign, the teacher of the gods in such-and-such a place, and the other planets standing in whatever signs they occupy; by this quality of the planets, on this holy and greatly holy lunar day; today I, born in such-and-such a gotra, a student of the Veda, Sharma, or Varma, or Gupta, or Dasa, or Devi, together with my wife, sons, grandsons and household, my kinsmen, the honoured family and my true teacher; for the fruit told in Shruti, Smriti and the Puranas; for welfare, steadiness, courage, vigour, victory, fearlessness, long life, health, joy and delight; for the removal of the three pains, the spiritual, the divine and the worldly, and for the four aims of life, dharma, wealth, desire and liberation; for the full grace of Shri Sambasada Shiva; for the fulfilment of every auspicious wish; having first fostered awareness and the quality of clarity, so that by the grace of the household's principal deity this house may grow ever more fit to awaken; for the later rite, successful in every direction and complete in every limb, with every kind of growth; for freedom from obstacles, having first removed every misfortune, for the pacification of the nine planets beginning with the sun, for the gain of every good, and for this named rite; desiring the pleasure of the pure supreme Brahman, the deity Shri so-and-so, I, or we two, or we, shall perform, by the earlier rite, the worship of the lamp, the kalasha, Ganesha, the arghya, the conch, the bell and the rest, and of the principal deity, the nine Durgas, the Shalagrama, the nine planets and the family of Shiva, and then such-and-such a recitation and the fire offering of one tenth of it, through such-and-such a number of brahmins, in the presence of Dipa Narayana, Shri Surya Narayana, and the gods and brahmins who witness the rite.",
+          "meaning_ne": "हरि। ॐ तत्सत्, तीन पटक। ॐ विष्णु, विष्णु, विष्णु। स्वस्ति। सम्पूर्ण जगत्को उत्पत्ति, स्थिति र लयका कारण, रक्षा र शिक्षामा निपुण, प्रणतहरूका पारिजात, असीम पराक्रम भएका, अनन्त वीर्यका आदि नारायण श्रीमान् नारायणका; उनको अचिन्त्य र अपरिमित शक्तिले धानिएका, महाजलको बीचमा घुमिरहेका अनेक कोटि ब्रह्माण्डमध्ये एकमा, अव्यक्त, महत्, अहङ्कार, पृथ्वी, जल, तेज, वायु र आकाशका आवरणले ढाकिएको यस महान् ब्रह्माण्डखण्डमा; आधारशक्तिका आदि वराहको दाँतको अग्रमा विराजमान, कूर्म, अनन्त, वासुकि, तक्षक, कुलिक, कर्कोटक, पद्म, महापद्म र शङ्ख गरी आठ महानागले धानेको; ऐरावत, पुण्डरीक, वामन, कुमुद, अञ्जन, पुष्पदन्त, सार्वभौम र सुप्रतीक गरी आठ दिग्गजले घेरेको; अतल, वितल, सुतल, तलातल, रसातल, महातल र पाताल यी सात लोकभन्दा माथि; पुण्य गर्नेहरूको बास भूर्लोक, भुवर्लोक, स्वर्लोक, महर्लोक, जनोलोक, तपोलोक र सत्यलोक यी सात लोकको बीचमा; चक्रवाल पर्वतको महावलयभित्र, महाकाल महाफणिराज शेषका हजार फणाका मणिमण्डलले सजिएको, दिग्गजका सुँडले ठोकिएको मध्यमा; अमरावती, अशोकवती, भोगवती, सिद्धवती, गान्धर्ववती, काञ्ची, अवन्ती, अलकावती र यशोवती यी पुण्यपुरीमा प्रतिष्ठित, लोकालोक पर्वतले घेरिएको; लवण, इक्षु, सुरा, सर्पि, दधि र क्षीरका सागरले वरिपरि घेरिएको, जम्बु, प्लक्ष, कुश, क्रौञ्च, शाक, शाल्मलि र पुष्कर यी सात द्वीपसँग जोडिएको; इन्द्र, कांस्य, ताम्र, गभस्ति, नाग, सौम्य, गन्धर्व, चारण र भारत यी नौ खण्डले सजिएको; सुवर्णगिरि कर्णिका भएको, पचास कोटि योजन फैलिएको महासरोरुह आकारको भूमण्डलमा; अयोध्या, मथुरा, माया, काशी, काञ्ची, अवन्तिका र द्वारावती यी मोक्ष दिने सात पुरीमा प्रतिष्ठित; सुमेरु, निषध, त्रिकूट, रजतकूट, आम्रकूट, चित्रकूट, हिमवान्, विन्ध्य आदि महापर्वत रहेको, नौ हजार योजन फैलिएको; मलायाचल, सह्याचल र विन्ध्याचलको उत्तरमा, स्वर्णप्रस्थ, चन्द्रप्रस्थ, चन्द्र, सुक्तावन्त, अन्तक, रमणक, महारमणक, पाञ्चजन्य र सिंहललङ्का यी नौ खण्डले सजिएको; गङ्गा, भागीरथी, गोदावरी, क्षिप्रा, यमुना, सरस्वती, नर्मदा, ताप्ती, कर्णाली, चन्द्रभागा, कावेरी, पयोष्णी, कृष्णा, वेणी, भीमरथी, तुङ्गभद्रा, ताम्रपर्णी, विशालाक्षी, चर्मण्वती, वेत्रावती, कौशिकी, गण्डकी, विश्वामित्री, वाग्मती, सरयू, करतोया र ब्रह्मानन्दा आदि अनेक पुण्यनदीले सुशोभित; दण्डक, विन्ध्यक, चम्पक, बदरीक, महिलाङ्गुलेक्षुक, नैमिष, कदलिक र देवदारु आदि दश अरण्यसँग जोडिएको; भारतवर्ष, भरतखण्ड, जम्बूद्वीप, आर्यावर्तको एक देशभित्र, हिमवत्खण्डको एक देशमा, मेरुको पूर्व दिशामा; शिवधाममा, सगरमाथा, कैलाश, गौरीशङ्कर आदि हिमगिरिले सुशोभित नेपाल देशमा, श्रीवैद्यनाथ, मुक्तिनाथ, पशुपतिनाथ र वराहनाथ यी चार धाममध्येको पुण्यक्षेत्रमा; अमुक प्रदेश, अमुक मण्डल, अमुक नगर, अमुक ग्राममा, सबै देवताको निवास, तपोभूमि र वेदभूमिमा; श्रीभगवान् महापुरुषको नाभिकमलबाट निस्केका, दुई परार्ध बाँच्ने, सकल जगत्का स्रष्टा ब्रह्माको दोस्रो परार्धमा; रथन्तर आदि बत्तीस कल्पमध्ये आठौं श्वेतवाराह कल्पमा; स्वायम्भुव, स्वारोचिष, उत्तम, तामस, रैवत र चाक्षुष यी छ मनु बितेपछि सातौं वैवस्वत मन्वन्तरमा; कृत, त्रेता, द्वापर र कलि यी चार युगमध्ये अहिलेको अठ्ठाइसौं कलियुगको पहिलो चरणमा; चन्द्र, सौर र सावन मानका प्रभव आदि साठी संवत्सरमध्ये अमुक नामको संवत्सरमा; सूर्य अमुक अयनमा, अमुक ऋतु, अमुक महिना, अमुक पक्ष, अमुक तिथि, अमुक वार, अमुक नक्षत्र, अमुक योग र अमुक करणमा; चन्द्र अमुक राशिमा, सूर्य अमुक राशिमा, देवगुरु अमुक स्थानमा, र बाँकी ग्रह जुन राशिमा छन् त्यहीँ रहेका बेला; ग्रहहरूको यस गुणले विशिष्ट यस पुण्य र महापुण्य तिथिमा; आज अमुक गोत्रमा जन्मेका, वेद पढ्ने, शर्मा अथवा वर्मा अथवा गुप्त अथवा दास अथवा देवी, म, पत्नी, छोरा, नाति र परिवार, बन्धुवर्ग, कुल र सद्गुरुसहित; श्रुति, स्मृति र पुराणमा भनिएको फलका लागि, क्षेम, स्थिरता, धैर्य, वीर्य, विजय, अभय, आयु, आरोग्य, आनन्द र उल्लासका लागि; आध्यात्मिक, आधिदैविक र आधिभौतिक ताप हटाएर धर्म, अर्थ, काम र मोक्ष यी चार पुरुषार्थ सिद्ध होऊन् भनी; श्रीसाम्बसदाशिवको पूर्ण अनुग्रहका लागि, सबै कल्याणकारी मनोरथ पूरा होऊन् भनी; चेतना र सत्त्वगुण बढाएर, घरका प्रधान देवता श्री अमुकको कृपाले घर उत्तरोत्तर जागोस् भनी; पछिको कर्म सबै दिशामा, सबै अङ्गमा, सबै प्रकारको विकास र सफलतासहित होस् भनी; विघ्न नहोस् भनी, सबै अरिष्ट हटाएर, सूर्य आदि नवग्रहको शान्तिका लागि, सबै श्रेयका लागि, र अमुक कर्मको यो सङ्कल्प सिद्ध होस् भनी; शुद्ध ब्रह्म, परात्पर, श्री अमुक देवता प्रसन्न होऊन् भन्ने चाहनाले म, अथवा हामी दुई, अथवा हामी, दीप, कलश, गणेश, अर्घ्य, शङ्ख, घण्टा आदि र प्रधान देवता, नवदुर्गा, शालग्राम, नवग्रह र शिवपरिवारको पूजा पहिलेको विधिले गरेर, अमुक पाठ र त्यसको दशांश होम, अमुक सङ्ख्याका ब्राह्मणद्वारा, कर्मका साक्षी दीपनारायण, श्रीसूर्यनारायण, र देवब्राह्मणको सामुन्ने गर्नेछु।"
         }
       ]
     },
@@ -172,163 +214,217 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "गाई वा गौरूप द्रव्य राखी पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place a cow or a substance in the form of a cow and perform the worship.",
+          "meaning_ne": "गाई वा गाईको रूपको द्रव्य राखेर पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "4.1",
           "sanskrit": "ॐ नमो गोभ्य:श्रीमतीभ्य: सौरभेयिभ्य एव च ।\nनमो ब्रह्मसुताभ्यश्च पवित्राभ्यो नमो नम: ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the cows, to the auspicious ones, and to those of the fair bovine kind. Salutations to the daughters of Brahma, to the pure ones, salutations again and again.",
+          "meaning_ne": "ॐ गाईहरूलाई नमस्कार, श्रीमतीहरूलाई, सौरभेयीहरूलाई पनि। ब्रह्माका छोरीहरूलाई नमस्कार, पवित्रहरूलाई नमस्कार, नमस्कार।"
         },
         {
           "verse_number": 3,
           "verse_label": "4.2",
           "sanskrit": "ॐ इरावती धेनुमतीहि भूतग सुयवसिनी मनवे दशस्या । व्यस्कभ्ना रोदसी विष्णवे ते दाधर्थ पृथिवीमभितो मयूखै: स्वाहा ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, O Iravati, O cow rich in milk, you who have good pasture, you were given to man as a gift. You spread out the two worlds; for Vishnu you upheld the earth on all sides with your rays. Svaha.",
+          "meaning_ne": "ॐ हे इरावती, दूधले भरिपूर्ण गाई, राम्रो घाँस भएकी, तिमी मानिसलाई दान गरिएकी। तिमीले दुई लोकलाई फैलाइदियौ; विष्णुका लागि तिमीले आफ्ना किरणले पृथ्वीलाई चारैतिर धारण गर्यौ। स्वाहा।"
         },
         {
           "verse_number": 4,
           "verse_label": "4.3",
           "sanskrit": "ॐ गवे नम: गौरुपद्रव्येभ्यो नम: गन्धाक्षतपुष्पाणि समर्पयामि नमस्करोमि ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the cow; salutations to substances in the form of a cow; I offer fragrant powder, unbroken rice and flowers; I bow down.",
+          "meaning_ne": "ॐ गाईलाई नमस्कार, गाईको रूपका द्रव्यहरूलाई नमस्कार, गन्ध, अक्षता र फूलहरू अर्पण गर्छु, नमस्कार गर्छु।"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "ब्राह्मणलाई तिलक लगाइदिनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Apply a tilak to the Brahmin.",
+          "meaning_ne": "ब्राह्मणलाई तिलक लगाइदिनुहोस्।"
         },
         {
           "verse_number": 6,
           "verse_label": "4.4",
           "sanskrit": "ॐ आ कृष्णेन रजसा वर्तमानो निवेशयन्नमृतं मर्त्यञ्च । हिरण्ययेन सविता रथेना देवो याति भुवनानि पश्यन् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, moving forward with the dark radiance, settling down the immortal and the mortal, the god Savitar goes with his golden chariot, beholding the worlds.",
+          "meaning_ne": "ॐ कृष्ण वर्णको तेजले अगाडि बढ्दै, अमृत र मर्त्यलाई स्थापित गर्दै, देवता सविता सुनौलो रथमा लोकहरूलाई देख्दै जानुहुन्छ।"
         },
         {
           "verse_number": 7,
           "verse_label": "4.5",
           "sanskrit": "ॐ नमो ब्रह्मण्यदेवाय गोब्राह्मणहिताय च ।\nजगद्धिताय कृष्णाय गोविन्दाय नमो नम: ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the god who is devoted to Brahma, who is for the welfare of cows and Brahmins, who is for the welfare of the world, to Krishna, to Govinda, salutations again and again.",
+          "meaning_ne": "ॐ ब्रह्मण्य देवतालाई नमस्कार, गाई र ब्राह्मणको हित गर्नेलाई पनि। संसारको हित गर्ने कृष्णलाई, गोविन्दलाई नमस्कार, नमस्कार।"
         },
         {
           "verse_number": 8,
           "verse_label": "टीका",
           "sanskrit": "तर्पण गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Perform tarpana.",
+          "meaning_ne": "तर्पण गर्नुहोस्।"
         },
         {
           "verse_number": 9,
           "verse_label": "4.6",
           "sanskrit": "ॐ मनो मे तर्पयत, वाचं मे तर्पयत, प्राणं मे तर्पयत, चक्षुर्म्मे तर्पयत, श्रोत्रं मे तर्पयतात्मानं मे तर्पयत, प्रजां मे तर्पयत पशून्मे तर्पयत,, गणान्मे तर्पयत गणा मे मा व्वितृषन् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, satisfy my mind, satisfy my speech, satisfy my breath, satisfy my eye, satisfy my ear, satisfy my self, satisfy my offspring, satisfy my animals, satisfy my attendants; may my attendants not thirst.",
+          "meaning_ne": "ॐ मेरो मनलाई तृप्त गर्नुहोस्, मेरो वाणीलाई तृप्त गर्नुहोस्, मेरो प्राणलाई तृप्त गर्नुहोस्, मेरो आँखालाई तृप्त गर्नुहोस्, मेरो कानलाई तृप्त गर्नुहोस्, मेरो आत्मालाई तृप्त गर्नुहोस्, मेरा सन्तानलाई तृप्त गर्नुहोस्, मेरा पशुहरूलाई तृप्त गर्नुहोस्, मेरा गणहरूलाई तृप्त गर्नुहोस्; मेरा गणहरू तिर्खाएर नरहून्।"
         },
         {
           "verse_number": 10,
           "verse_label": "टीका",
           "sanskrit": "मार्जनका लागि जल छर्कनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sprinkle water for sprinkling purification.",
+          "meaning_ne": "मार्जनका लागि जल छर्कनुहोस्।"
         },
         {
           "verse_number": 11,
           "verse_label": "4.7",
           "sanskrit": "ॐ आपो हिष्ठा मयो भुव ।। ॐ स्तानऽउर्जे दधातन ।। ॐ महेरणाय चक्षसे ।। ॐ यो व: शिवतमो रस: ।। ॐ स्तस्य भाजयतेह न: ।। ॐ उशतीरिव मातर: ।। ॐ तस्माऽ अरं गमाम वो यस्यक्षयाय जिन्वथ ।। ॐ आपो जनयथा च न: ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Waters, you are pleasant and bring joy. Om. Give us strength. Om. For great insight. Om. Whatever is the most auspicious essence in you. Om. Let us share in that. Om. Like eager mothers. Om. May we attain that, for which you hasten us to your dwelling. Om. Waters, give us life.",
+          "meaning_ne": "ॐ। जलहरू, तपाईंहरू प्रिय हुनुहुन्छ र आनन्द दिनुहुन्छ। ॐ। हामीलाई शक्ति दिनुहोस्। ॐ। ठूलो अन्तर्दृष्टिका लागि। ॐ। तपाईंभित्र जो सबैभन्दा शुभ सार छ। ॐ। हामी त्यसमा सहभागी हुन्छौं। ॐ। उत्सुक आमाहरूजस्तै। ॐ। हामी त्यो प्राप्त गरौं, जसका लागि तपाईं हामीलाई आफ्नो निवासतर्फ हतार गर्नुहुन्छ। ॐ। जलहरू, हामीलाई जीवन दिनुहोस्।"
         },
         {
           "verse_number": 12,
           "verse_label": "टीका",
           "sanskrit": "कुश र जल लिएर गाईको पुच्छर वा दुना छुनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Take kusha grass and water and touch the cow's tail or the udder.",
+          "meaning_ne": "कुश र जल लिएर गाईको पुच्छर वा दुना छुनुहोस्।"
         },
         {
           "verse_number": 13,
           "verse_label": "4.8",
           "sanskrit": "ॐ तत्सत् ३ ॐ विष्णु ३ इत्यादि देशकालौ स्मृत्वा (अमुक) गोत्र: (अमुक) प्रवर: (अमुक) शाखान्तर्गत (अमुक वेदाध्यायी) (अमुक) शर्मा (वर्मा/गुप्तो) अहं मम इह जन्मनि कायिक, वाचिक, मानसिक, सांसर्गिक ज्ञाताज्ञात स्पर्शास्पर्श आसन शयन भोज्याभोज्य गम्यागम्य चोष्याचोष्य लेह्यलेह्यादि नि:शेष दोष परिहार पूर्वक करिष्यमाण कर्माधिकार प्राप्तये इमां गां रुद्रदैवतां तत्प्रत्याम्नायिभूतं द्रव्यं रजतं चन्द्रदैवतं, ताम्रं सूर्य दैवतम् यथा नामगोत्राय (अमुक) शर्मणे ब्राह्मणाय इदं प्रायश्चित्तं गोदानत्वेन तुभ्यं अहं सम्प्रददे ( आवां सम्प्रदावहे, वयं सम्प्रदामहे ) ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om tat sat, three times. Om Vishnu, three times, and so on. Having remembered the place and time, I, of such-and-such gotra, of such-and-such pravara, a student of such-and-such Veda within such-and-such shakha, such-and-such Sharma (or Varma or Gupta), in this my birth, for the attainment of the right to perform the karma about to be done, after setting aside without remainder all faults — bodily, verbal, mental, those from contact, known and unknown, touch and non-touch, sitting and lying down, food that may be eaten and may not be eaten, that may be approached and may not be approached, that may be chewed and may not be chewed, that may be licked and may not be licked, and so on — I give this cow, whose deity is Rudra, and the substance that stands in its place, silver whose deity is the Moon, and copper whose deity is the Sun, as a gift of a cow to you, such-and-such Sharma, a brahmin of such-and-such name and gotra, as this expiation. I give it to you. We two give it. We give it.",
+          "meaning_ne": "ॐ तत् सत्, तीन पटक। ॐ विष्णु, तीन पटक, यसै गरी। देश र काल सम्झेर, म यस्तो गोत्रको, यस्तो प्रवरको, यस्तो शाखाभित्र यस्तो वेद पढ्ने, यस्तो शर्मा (वा वर्मा वा गुप्त), यस जन्ममा, गर्न लागेको कर्मको अधिकार प्राप्तिका लागि, शरीर, वाणी, मन, सम्पर्कबाट भएका, जानिएका र नजानिएका, छोइएका र नछोइएका, बसेका र सुतेका, खान योग्य र अखाद्य, गमन योग्य र अगम्य, चपाउन योग्य र अचोस्य, चाट्न योग्य र अलेह्य आदि सम्पूर्ण दोष हटाएर, रुद्रदेवता भएको यो गाई र त्यसको प्रतिनिधि भूत द्रव्य, चन्द्रदेवता भएको चाँदी, सूर्यदेवता भएको तामा, यस्तो नाम र गोत्र भएका यस्तो शर्मा ब्राह्मणलाई यो प्रायश्चित्त रूपमा गोदान दिन्छु। म तपाईंलाई दिन्छु। हामी दुई दिन्छौं। हामी दिन्छौं।"
         },
         {
           "verse_number": 14,
           "verse_label": "टीका",
           "sanskrit": "फूल लिएर नमस्कार गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Take flowers and offer salutation.",
+          "meaning_ne": "फूल लिएर नमस्कार गर्नुहोस्।"
         },
         {
           "verse_number": 15,
           "verse_label": "4.9",
           "sanskrit": "ॐ कपिले सर्वदेवानां पूजनीयासि रोहिणि ।\nतीर्थदेवमयी यस्मात् तस्मात् शान्तिं प्रयच्छ मे ।।\nॐ गावो मे अग्रत:सन्तु गावो मे सन्तु पृष्ठत: ।\nगावो मे हृदय सन्तु गवां मध्ये वसाम्यहम् ।।\nया लक्ष्मी: सर्वभूतानां या च देवे प्रतीष्ठिता ।\nधेनुरूपेण सा देवी मम पापं व्यपोहतु ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O Kapila, you are worthy of worship by all the gods, O Rohini. Because you are made of the gods of the sacred places, therefore grant me peace. Om. May cows be before me, may cows be behind me. May cows be in my heart, may I dwell among cows. The Lakshmi who is in all beings, and who is established among the gods, may that goddess in the form of a cow remove my sin.",
+          "meaning_ne": "ॐ। हे कपिला, तपाईं सबै देवताहरूद्वारा पूजनीय हुनुहुन्छ, हे रोहिणी। तपाईं तीर्थका देवताहरूले बनेकी हुनाले, मलाई शान्ति दिनुहोस्। ॐ। गाईहरू मेरो अगाडि रहून्, गाईहरू मेरो पछाडि रहून्। गाईहरू मेरो हृदयमा रहून्, म गाईहरूको बीचमा बसौं। सबै प्राणीहरूमा जो लक्ष्मी छिन्, र देवताहरूमा जो प्रतिष्ठित छिन्, ती देवी गाईको रूपमा मेरो पाप हटाउन्।"
         },
         {
           "verse_number": 16,
           "verse_label": "टीका",
           "sanskrit": "फूलमाथि द्रव्य राखी दानप्रतिष्ठाको पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the substance on the flowers and perform the worship of the establishment of the gift.",
+          "meaning_ne": "फूलमाथि द्रव्य राखी दानप्रतिष्ठाको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 17,
           "verse_label": "4.10",
           "sanskrit": "ॐ स्वर्ण धर्म: स्वाहा स्वर्णार्क: स्वाहा स्वर्ण शुक्र: स्वाहा स्वर्ण ज्योति: स्वाहा स्वर्ण सूर्य स्वाहा ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Gold is dharma, svaha. Gold is the sun, svaha. Gold is Venus, svaha. Gold is light, svaha. Gold is the Sun, svaha.",
+          "meaning_ne": "ॐ। सुन धर्म हो, स्वाहा। सुन सूर्य हो, स्वाहा। सुन शुक्र हो, स्वाहा। सुन ज्योति हो, स्वाहा। सुन सूर्य हो, स्वाहा।"
         },
         {
           "verse_number": 18,
           "verse_label": "टीका",
           "sanskrit": "फूलमाथिको द्रव्य कुश र जलसहित लिएर सङ्कल्प गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Take the substance on the flowers together with kusha grass and water and make the resolve.",
+          "meaning_ne": "फूलमाथिको द्रव्य कुश र जलसहित लिएर सङ्कल्प गर्नुहोस्।"
         },
         {
           "verse_number": 19,
           "verse_label": "4.11",
           "sanskrit": "ॐ अद्यकृतैतत् गोप्रत्याम्नायी भूत द्रव्यदान प्रतिष्ठार्थं द्रव्यं रजतखण्डं चन्द्रदैवतम् (अमुक) शर्मणे ब्राह्मणाय तुभ्यमहं सम्प्रददे ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Today, for the establishment of the gift of the substance that stands in place of the cow, I give to you, such-and-such Sharma, a brahmin, this substance, a piece of silver whose deity is the Moon.",
+          "meaning_ne": "ॐ। आज, गाईको प्रतिनिधि भूत द्रव्यको दान प्रतिष्ठाका लागि, म तपाईंलाई, यस्तो शर्मा ब्राह्मणलाई, यो द्रव्य, चन्द्रदेवता भएको चाँदीको टुक्रा दिन्छु।"
         },
         {
           "verse_number": 20,
           "verse_label": "टीका",
           "sanskrit": "गाईको प्रदक्षिणा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Circumambulate the cow.",
+          "meaning_ne": "गाईको प्रदक्षिणा गर्नुहोस्।"
         },
         {
           "verse_number": 21,
           "verse_label": "4.12",
           "sanskrit": "ॐ यानि कानि च पापानि जन्मान्तर कृतानि च ।\nतानि सर्वाणि नश्यन्तु प्रदक्षिण: पदे पदे ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whatever sins there may be, and those committed in other births, may all of them be destroyed; salutation at every step of the circumambulation.",
+          "meaning_ne": "ॐ। जुनसुकै पाप होस् वा अर्को जन्ममा गरिएका पाप होस्, ती सबै नष्ट होऊन्; परिक्रमाको प्रत्येक पाइलामा नमस्कार।"
         },
         {
           "verse_number": 22,
           "verse_label": "टीका",
           "sanskrit": "गाई वा दुना अलि पर सारेर नमस्कार गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Move the cow or the sacred thread a little aside and offer salutation.",
+          "meaning_ne": "गाई वा जनै अलि पर सारेर नमस्कार गर्नुहोस्।"
         },
         {
           "verse_number": 23,
           "verse_label": "4.13",
           "sanskrit": "ॐ नमस्ते लपिले देवि संसारार्ण वतारिणि ।\nद्विजेन्द्राय ददामि त्वाम् प्रसन्नो भव सर्वदा ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Salutation to you, O goddess Lopamudra, who carries beings across the ocean of worldly existence. I give you to the chief of the twice-born; be always pleased.",
+          "meaning_ne": "ॐ। संसारको समुद्र पार गराउने देवी लोपामुद्रालाई तपाईंलाई नमस्कार। द्विजहरूका इन्द्रलाई म तपाईंलाई दिन्छु; सधैं प्रसन्न हुनुहोस्।"
         },
         {
           "verse_number": 24,
           "verse_label": "टीका",
           "sanskrit": "‘ॐ स्वस्ति’ भनेर गाई ग्रहण गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Saying 'Om svasti', receive the cow.",
+          "meaning_ne": "'ॐ स्वस्ति' भनेर गाई ग्रहण गर्नुहोस्।"
         },
         {
           "verse_number": 25,
           "verse_label": "4.14",
           "sanskrit": "ॐ कोदात् कस्माऽ अदात् कामोऽ दात्कामायादात् । कामो दाता काम: प्रति ग्रहीता कामैतत्ते ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. From whom did he give? From what did he give? Desire gave; for desire he gave. Desire is the giver, desire is the receiver; this is for desire.",
+          "meaning_ne": "ॐ। कसबाट दियो? केबाट दियो? कामले दियो; कामका लागि दियो। काम नै दाता हो, काम नै ग्रहीता हो; यो कामका लागि हो।"
         },
         {
           "verse_number": 26,
           "verse_label": "टीका",
           "sanskrit": "अभिषेक गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Perform the consecration.",
+          "meaning_ne": "अभिषेक गर्नुहोस्।"
         },
         {
           "verse_number": 27,
           "verse_label": "4.15",
           "sanskrit": "ॐ द्यौ: शान्ति रन्तरिक्क्षग शान्ती: पृथिवी शान्ति राप: शान्ति रोषधय: शान्ती: । व्वनस्प्पतय: शान्तिर्व्विश्श्वे देवा: शान्ति र्ब्ब्रह्म्म शान्ती: सर्व्वग शान्ति: शान्तिरेव शान्ती: सा मा शान्तिरेधि ।\nयतो यत: समीहसे ततो नोग अभयं कुरु ।। शन्न: कुरु प्रजाभ्यो भयन्न: पशुब्भ्य: ।।\nसुशान्तिर्भवतु ।।\nसर्वारिष्टशान्तिरस्तु ।।\nउत्तरोत्तरवृद्धिरस्तु ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Peace in heaven, peace in the mid-region, peace on earth, peace in the waters, peace in the herbs. Peace in the plants, peace in all the gods, peace in Brahman, peace everywhere, peace indeed is peace; that peace be mine. Wherever we seek, there give us freedom from fear. Make peace for our people, freedom from fear for our cattle. May there be good peace. May all misfortune be pacified. May there be ever-increasing prosperity.",
+          "meaning_ne": "ॐ। स्वर्गमा शान्ति, अन्तरिक्षमा शान्ति, पृथ्वीमा शान्ति, जलमा शान्ति, ओषधिमा शान्ति। वनस्पतिमा शान्ति, सबै देवतामा शान्ति, ब्रह्ममा शान्ति, सर्वत्र शान्ति, शान्ति नै शान्ति हो; त्यो शान्ति मलाई होस्। जहाँ जहाँ हामी खोज्छौं, त्यहाँ हामीलाई निर्भय बनाउनुहोस्। हाम्रा प्रजाका लागि शान्ति बनाउनुहोस्, हाम्रा पशुका लागि निर्भयता। राम्रो शान्ति होस्। सबै अरिष्टको शान्ति होस्। उत्तरोत्तर वृद्धि होस्।"
         }
       ]
     },
@@ -341,73 +437,97 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "पूजन विधि — पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Method of worship — perform the worship.",
+          "meaning_ne": "पूजन विधि — पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "5.1",
           "sanskrit": "ॐ कारः प्रथमे तन्तौ द्वितीयेऽनिस्तथैव च ।।\nतृतीये नागदैवत्यं चतुर्थे सोमदेवता ।।\nपञ्चमे पितृदैवत्यं षष्ठे चैव प्रजापतिः ।\nसप्तमे मारुतश्चैव अष्टमे सूर्य एव च ।।\nसर्वे देवास्तु नवमे इत्येतास्तन्तुदेवता ।\nब्रह्मणोत्पादितं सूत्रं विष्णुना त्रिगुणीकृतम् ।।\nरुद्रेण दत्तो ग्रन्थिर्वै सावित्र्या चाभिमन्त्रितम् ।\nकृते पद्ममयं सूत्रं त्रेतायां कनकोद्भवम् ।।\nद्वापरे राजतं प्रोक्तं कलौ कार्पाससम्भवम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. In the first thread is the syllable Om, in the second likewise Agni. In the third the serpent deity, in the fourth the moon deity. In the fifth the deity of the ancestors, in the sixth Prajapati. In the seventh the wind god, in the eighth the sun. All the gods are in the ninth; these are the deities of the threads. The thread was produced by Brahma, made threefold by Vishnu. The knot was given by Rudra, and it was consecrated by Savitri. In the Krita age the thread was of lotus, in the Treta age of gold. In the Dvapara age it is said to be of silver, in the Kali age of cotton.",
+          "meaning_ne": "ॐ। पहिलो तन्तुमा ॐकार छ, दोस्रोमा अग्नि त्यस्तै छ। तेस्रोमा नागदेवता, चौथोमा सोमदेवता। पाँचौंमा पितृदेवता, छैटौंमा प्रजापति। सातौंमा मरुत्, आठौंमा सूर्य। नवौंमा सबै देवता छन्; यी तन्तुका देवता हुन्। सूत्र ब्रह्माले उत्पादन गरे, विष्णुले त्रिगुणी बनाए। ग्रन्थि रुद्रले दिए, सावित्रीले अभिमन्त्रण गरिन्। कृत युगमा सूत्र कमलको थियो, त्रेता युगमा सुनको। द्वापर युगमा चाँदीको भनिएको छ, कलि युगमा कपासको।"
         },
         {
           "verse_number": 3,
           "verse_label": "5.2",
           "sanskrit": "-हरिहरभाष्ये",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "— in the Harihara commentary.",
+          "meaning_ne": "— हरिहरभाष्यमा।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "धारण विधि\nजनै जलमा भिजाई गायत्रीले दसपटक अभिमन्त्रण गर्नुहोस्। दुवै हातले मिलाई विनियोग गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Method of wearing the sacred thread. Soak the sacred thread in water and consecrate it ten times with the Gayatri mantra. Join both hands and make the resolve of use.",
+          "meaning_ne": "धारण विधि। जनैलाई जलमा भिजाई गायत्री मन्त्रले दसपटक अभिमन्त्रण गर्नुहोस्। दुवै हात जोडेर विनियोग गर्नुहोस्।"
         },
         {
           "verse_number": 5,
           "verse_label": "5.3",
           "sanskrit": "ॐ यज्ञोपवीतमिति मन्त्रस्य परमेष्ठी ऋषिः लिङ्गोग्ता देवता त्रिष्टुप्छन्दः यज्ञोपवीतधारणे विनियोगः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. For the mantra of the sacred thread, the sage is Parameshthi, the deity is Lingodgata, the metre is Trishtup, and the application is the wearing of the sacred thread.",
+          "meaning_ne": "ॐ। यज्ञोपवीतको मन्त्रको ऋषि परमेष्ठी हुन्, देवता लिङ्गोगता हुन्, छन्द त्रिष्टुप हो, र यसको विनियोग यज्ञोपवीत धारण गर्नु हो।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "जनै धारण गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Wear the sacred thread.",
+          "meaning_ne": "जनै धारण गर्नुहोस्।"
         },
         {
           "verse_number": 7,
           "verse_label": "5.4",
           "sanskrit": "ॐ यज्ञोपवीतं परमं पवित्रं,\nप्रजापतेर्यत्सहजं पुरस्तात् ।\nआयुष्यमग्र्यं प्रतिमुञ्च शुभ्रं,\nयग्योपवीतं बलमस्तु तेजः ।।\nॐ यज्ञोपवीतमसी यज्ञस्य त्वा यज्ञोपवितेनोपनह्यामी ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The sacred thread is the supreme purifier, which was born with Prajapati in the beginning. O radiant one, may you bestow on me long life and foremost strength; may the sacred thread give me power and brilliance. Om. You are the sacred thread; with the sacred thread I bind you to the sacrifice.",
+          "meaning_ne": "ॐ। यज्ञोपवीत परम पवित्र हो, जो सुरुमा प्रजापतिसँगै उत्पन्न भयो। हे शुभ्र, मलाई दीर्घ आयु र श्रेष्ठ बल प्रदान गर्नुहोस्; यज्ञोपवीतले मलाई बल र तेज दियोस्। ॐ। तिमी यज्ञोपवीत हौ; यज्ञोपवीतले म तिमीलाई यज्ञमा बाँध्छु।"
         },
         {
           "verse_number": 8,
           "verse_label": "टीका",
           "sanskrit": "पुरानो जनै त्याग\nनयाँ जनै धारण गरेपछि पुरानो निकाल्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Discarding the old sacred thread. After wearing the new sacred thread, remove the old one.",
+          "meaning_ne": "पुरानो जनै त्याग। नयाँ जनै धारण गरेपछि पुरानो निकाल्नुहोस्।"
         },
         {
           "verse_number": 9,
           "verse_label": "5.5",
           "sanskrit": "एतावद्दिनपर्यन्तं ब्रह्मत्वं धारितं मया ।\nजीर्णत्वात्त्वत्परित्यागो गच्छ सूत्र यथासुखम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "For so many days I have worn this sacred thread as Brahma. Because it is worn out, I discard you; go, O thread, as you please.",
+          "meaning_ne": "यति दिनसम्म मैले ब्रह्मत्वका रूपमा यो जनै धारण गरें। यो जीर्ण भएकोले म तिमीलाई त्याग्छु; हे सूत्र, तिमी जहाँ सुख पाउँछौ त्यहाँ जाऊ।"
         },
         {
           "verse_number": 10,
           "verse_label": "टीका",
           "sanskrit": "दिइएको विधिअनुसार जन्माशौच, मृताशौच वा चार महिनापछि नयाँ जनै धारण गरी पुरानो त्याग गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "According to the given procedure, after birth impurity, death impurity, or four months, wear a new sacred thread and discard the old one.",
+          "meaning_ne": "दिइएको विधिअनुसार जन्माशौच, मृताशौच वा चार महिनापछि नयाँ जनै धारण गरी पुरानो त्याग गर्नुहोस्।"
         },
         {
           "verse_number": 11,
           "verse_label": "5.6",
           "sanskrit": "सूतके मृतके चैव गते मासे चतुष्टये ।\nनवयज्ञोपवीतानि धृत्वा जीर्णानि सन्त्यजेत् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "After birth impurity, death impurity, or when four months have passed, wear new sacred threads and discard the worn-out ones.",
+          "meaning_ne": "सूतक, मृतक वा चार महिना बितेपछि नयाँ यज्ञोपवीत धारण गरी जीर्ण भएका त्याग गर्नुपर्छ।"
         },
         {
           "verse_number": 12,
           "verse_label": "5.7",
           "sanskrit": "।। इति यज्ञोपवित धारण विधिः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus ends the method of wearing the sacred thread.",
+          "meaning_ne": "।। यसरी यज्ञोपवीत धारण विधि समाप्त हुन्छ। ।।"
         }
       ]
     },
@@ -420,127 +540,169 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "पञ्चगव्य मिश्रण\nदिइएको विधिमा गोमूत्र, गोबर, दूध, दही, घिउ र कुशजल प्रयोग हुन्छ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Mixing of panchagavya. In the given procedure, cow urine, cow dung, milk, curd, ghee, and kusha water are used.",
+          "meaning_ne": "पञ्चगव्य मिश्रण। दिइएको विधिमा गोमूत्र, गोबर, दूध, दही, घिउ र कुशजल प्रयोग हुन्छ।"
         },
         {
           "verse_number": 2,
           "verse_label": "6.1",
           "sanskrit": "गोमूत्रं गोमयं क्षीरं दधि सर्पिः कुशोदकम् ।\nइदृशं पञ्चगव्यं पवित्रं कायशोधनम् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Cow urine, cow dung, milk, curd, and ghee with kusha grass water — this five-product mixture of the cow is purifying and cleanses the body.",
+          "meaning_ne": "गोमूत्र, गोबर, दूध, दही र कुश घाँसे पानीसहितको घिउ — गाईका यी पाँच वस्तुको मिश्रण पवित्र गर्ने र शरीर शुद्ध गर्ने हो।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "गोमूत्र राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Keep the cow urine.",
+          "meaning_ne": "गोमूत्र राख्नुहोस्।"
         },
         {
           "verse_number": 4,
           "verse_label": "6.2",
           "sanskrit": "ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्ण्यम्भर्गो देवस्य धीमहि ।। धियो यो नः प्रचोदयात् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Earth, atmosphere, heaven. We meditate on the excellent splendour of that divine Savitri. May that light inspire our thoughts.",
+          "meaning_ne": "ॐ। भूः, भुवः, स्वः। हामी त्यो दिव्य सवित्रीको उत्कृष्ट तेजको ध्यान गर्छौं। त्यो ज्योतिले हाम्रा बुद्धिलाई प्रेरित गरोस्।"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "गोबर राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Keep the cow dung.",
+          "meaning_ne": "गोबर राख्नुहोस्।"
         },
         {
           "verse_number": 6,
           "verse_label": "6.3",
           "sanskrit": "ॐ गन्धद्वारान्दुराधर्षांनित्यपुष्टाङ्करीषिणीम्।\nईश्वरीं सर्वभूतानां तामिहोपह्वये श्रियम् ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. She who is reached through the doorway of fragrance, ever nourishing, dwelling in the dung — I call here that goddess Lakshmi, the mistress of all beings.",
+          "meaning_ne": "ॐ। सुगन्धको ढोकाबाट पुगिने, सधैं पुष्टि दिने, गोबरमा बस्ने — सबै प्राणीकी ईश्वरी त्यो लक्ष्मीलाई म यहाँ बोलाउँछु।"
         },
         {
           "verse_number": 7,
           "verse_label": "टीका",
           "sanskrit": "दूध राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Keep the milk.",
+          "meaning_ne": "दूध राख्नुहोस्।"
         },
         {
           "verse_number": 8,
           "verse_label": "6.4",
           "sanskrit": "ॐ आप्यायस्व समेतु ते विश्वतः सोमवृष्ण्यम् । भवा वाजस्य सङ्गथे ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May the strength of Soma, which is everywhere, come to you and increase you. Be present for the gathering of strength.",
+          "meaning_ne": "ॐ। सर्वत्र रहेको सोमको शक्ति तपाईंकहाँ आओस् र तपाईंलाई बढाओस्। शक्तिको सङ्गतिमा उपस्थित हुनुहोस्।"
         },
         {
           "verse_number": 9,
           "verse_label": "टीका",
           "sanskrit": "दही राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Keep the curd.",
+          "meaning_ne": "दही राख्नुहोस्।"
         },
         {
           "verse_number": 10,
           "verse_label": "6.5",
           "sanskrit": "ॐ दधिक्राव्णोऽ अकारिषञ्जिष्णोरश्वस्य व्वाजिनः । सुरभि नो मुखा करत्प्रणऽ आयू गुँ षि तारिषत् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. We have made offering to the curd-drinker, the victorious, the swift horse. May he make our faces fragrant; may he carry us across to long life.",
+          "meaning_ne": "ॐ। दही पिउने, विजयी, वेगवान् अश्वलाई हामीले अर्पण गरेका छौं। उनले हाम्रा मुखहरू सुगन्धित बनाऊन्; उनले हामीलाई दीर्घ आयुतर्फ पार गराऊन्।"
         },
         {
           "verse_number": 11,
           "verse_label": "टीका",
           "sanskrit": "घिउ राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Keep the ghee.",
+          "meaning_ne": "घिउ राख्नुहोस्।"
         },
         {
           "verse_number": 12,
           "verse_label": "6.6",
           "sanskrit": "ॐ तेजोसि शुक्रमस्य घृतमसि धामनामासि प्रियन्देवानामनाधृष्टन्देवयजनमसि ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. You are light, you are brightness, you are ghee, you are the abode, you are dear to the gods, you are not to be despised, you are the seat of the gods.",
+          "meaning_ne": "ॐ। तपाईं तेज हुनुहुन्छ, तपाईं शुक्र हुनुहुन्छ, तपाईं घ्यू हुनुहुन्छ, तपाईं धाम हुनुहुन्छ, तपाईं देवताहरूका प्रिय हुनुहुन्छ, तपाईं अनादर गर्न नहुने हुनुहुन्छ, तपाईं देवताहरूको यजनस्थल हुनुहुन्छ।"
         },
         {
           "verse_number": 13,
           "verse_label": "टीका",
           "sanskrit": "कुशजल वा पवित्र राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Keep kusha grass water or holy water ready.",
+          "meaning_ne": "कुशजल वा पवित्र जल तयार राख्नुहोस्।"
         },
         {
           "verse_number": 14,
           "verse_label": "6.7",
           "sanskrit": "ॐ देवस्यत्वा सवितुः प्प्रसवेश्श्विनोर्बाहुब्भ्याम्पूष्ष्णो हस्ताब्भ्याम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. I take you by the arms of the Ashvins, by the hands of Pushan, at the impulse of the god Savitar.",
+          "meaning_ne": "ॐ। देवता सविताको प्रेरणाबाट अश्विनीकुमारहरूका बाहुले र पूषणका हातले तपाईंलाई ग्रहण गर्छु।"
         },
         {
           "verse_number": 15,
           "verse_label": "टीका",
           "sanskrit": "दूबो",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Durva grass.",
+          "meaning_ne": "दूबो।"
         },
         {
           "verse_number": 16,
           "verse_label": "6.8",
           "sanskrit": "ॐ काण्डात् काण्डात् प्ररो हन्ति परुषः परुषस्परि । एवानो दूर्वे प्रतनुं सहस्रेण शतेन च।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. From joint to joint the man grows forth, from limb to limb. Thus may this durva grass grow for us a hundredfold and a thousandfold.",
+          "meaning_ne": "ॐ। मानिस गाँठो गाँठोबाट र अङ्ग अङ्गबाट बढ्छ। यसैगरी यो दूबो हाम्रा लागि सय गुणा र हजार गुणा बढोस्।"
         },
         {
           "verse_number": 17,
           "verse_label": "टीका",
           "sanskrit": "कुश र दूबोले पञ्चगव्य चलाउँदै गायत्री दसपटक जप्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Stirring the panchagavya with kusha grass and durva grass, chant the Gayatri ten times.",
+          "meaning_ne": "कुश र दूबोले पञ्चगव्य चलाउँदै गायत्री दस पटक जप्नुहोस्।"
         },
         {
           "verse_number": 18,
           "verse_label": "6.9",
           "sanskrit": "ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्ण्यम्भर्गो देवस्य धीमहि ।। धियो यो नः प्रचोदयात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Earth, sky, heaven. May we meditate on the excellent glory of the god Savitar. May he inspire our thoughts.",
+          "meaning_ne": "ॐ। भूः, भुवः, स्वः। हामी देवता सविताको उत्तम तेजको ध्यान गरौं। उहाँले हाम्रा बुद्धिलाई प्रेरित गरून्।"
         },
         {
           "verse_number": 19,
           "verse_label": "टीका",
           "sanskrit": "पञ्चगव्य प्राशन",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Drinking the panchagavya.",
+          "meaning_ne": "पञ्चगव्य प्राशन।"
         },
         {
           "verse_number": 20,
           "verse_label": "6.10",
           "sanskrit": "ॐ यत्वगस्थिगतं पापं देहे तिष्ठति मामके ।\nप्राशन पञ्चगव्यस्य दहत्यग्निरिवेन्धनम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whatever sin dwells in my body, in my skin and bones, the drinking of panchagavya burns it away as fire burns fuel.",
+          "meaning_ne": "ॐ। मेरो शरीरमा, छालामा र हड्डीमा जुन पाप बसेको छ, पञ्चगव्यको प्राशनले आगोले इन्धन जलाएझैं त्यसलाई जलाइदिन्छ।"
         },
         {
           "verse_number": 21,
           "verse_label": "6.11",
           "sanskrit": "।। इति पञ्चगव्य निर्माण विधिः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus ends the method of preparing the panchagavya.",
+          "meaning_ne": "यसरी पञ्चगव्य निर्माण विधि सम्पन्न हुन्छ।"
         }
       ]
     },
@@ -553,181 +715,241 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "कर्मपात्र\nताम्रपात्रमा मन्त्रअनुसार कुश, पवित्र, गङ्गाजल, चन्दन, अक्षता, जौ, तिल र फूल राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Karmapatra. In a copper vessel, place kusha grass, pavitra, Ganga water, sandalwood, akshata, barley, sesame and flowers according to the mantra.",
+          "meaning_ne": "कर्मपात्र। ताम्रपात्रमा मन्त्रअनुसार कुश, पवित्र, गङ्गाजल, चन्दन, अक्षता, जौ, तिल र फूल राख्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "पात्र छुनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Touch the vessel.",
+          "meaning_ne": "पात्र छुनुहोस्।"
         },
         {
           "verse_number": 3,
           "verse_label": "7.1",
           "sanskrit": "ॐ यद्देवा देव हेडनन्देवा सश्चकृमा व्वयम् । अग्निर्मा तस्मादेनसो विश्वान्मुञ्चत्व गुँ हसः ।। ॐ ज्यदि दिवा येदि नक्तमेना गुँ सि चकृमा व्वयम्। वायुर्मा तस्मादेनसो विश्वान्मुञ्चत्व गुँ हसः।। ॐ ज्यदि जाग्र द्यदिस्वप्न एना गुँ सिचकृमाव्वयम्। सूर्यो मातस्मा देनसो विश्वान्मुञ्चत्व गुँ हसः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whatever sins we have committed against the gods, O gods, and against the twice-born, may Agni release us from all that guilt. Om. Whatever sins we have committed by day or by night, may Vayu release us from all that guilt. Om. Whatever sins we have committed while awake or while asleep, may Surya release us from all that guilt.",
+          "meaning_ne": "ॐ देवताहरूप्रति र द्विजहरूप्रति हामीले जुन पाप गरेका छौं, हे देवताहरू, अग्निले हामीलाई त्यो सम्पूर्ण पापबाट मुक्त गरून्। ॐ दिनमा वा रातमा हामीले जुन पाप गरेका छौं, वायुले हामीलाई त्यो सम्पूर्ण पापबाट मुक्त गरून्। ॐ जाग्रमा वा सुत्दा हामीले जुन पाप गरेका छौं, सूर्यले हामीलाई त्यो सम्पूर्ण पापबाट मुक्त गरून्।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "पात्रमा कुश वा पवित्र राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place kusha grass or pavitra in the vessel.",
+          "meaning_ne": "पात्रमा कुश वा पवित्र राख्नुहोस्।"
         },
         {
           "verse_number": 5,
           "verse_label": "7.2",
           "sanskrit": "ॐ पवित्रेस्थो वैष्णव्यौ सवितुव्र्वः प्रसवऽ उत्पुनाम्य च्छिद्रेण पवित्रेण सूर्यस्य रश्मिभिः । तस्य ते पवित्त्रपते पवित्त्र पूतस्य ज्यत्कामः पुनेतच्छके यम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O pavitra, you are the two Vishnu-related purifiers, established by Savitri's command; I purify with the pure, with the rays of the sun. O lord of the pavitra, may the purifier purify the pure one whose desire is fulfilled.",
+          "meaning_ne": "ॐ हे पवित्र, तपाईं सविताको आदेशले स्थापित दुई विष्णुसम्बन्धी पवित्रक हुनुहुन्छ; म सूर्यका किरणले शुद्ध पवित्रद्वारा शुद्ध गर्छु। हे पवित्रका स्वामी, पवित्रकले शुद्ध भएको र जसको कामना पूर्ण भएको छ, त्यसलाई शुद्ध गरून्।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "जल राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place water.",
+          "meaning_ne": "जल राख्नुहोस्।"
         },
         {
           "verse_number": 7,
           "verse_label": "7.3",
           "sanskrit": "ॐ शन्नो देवी रभिष्टयऽ आपो भवन्तु पीतये । शंयो रभिस्रवन्तुनः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May the goddess waters be auspicious to us for drinking; may they flow auspiciously for us.",
+          "meaning_ne": "ॐ जलरूपी देवीहरू हामीलाई पिउनका लागि शुभ होऊन्; तिनीहरू हाम्रा लागि शुभ रूपमा बगून्।"
         },
         {
           "verse_number": 8,
           "verse_label": "टीका",
           "sanskrit": "चन्दन चढाउनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Offer sandalwood.",
+          "meaning_ne": "चन्दन चढाउनुहोस्।"
         },
         {
           "verse_number": 9,
           "verse_label": "7.4",
           "sanskrit": "ॐ गन्धद्वारान्दुराधर्षांनित्यपुष्टाङ्करीषिणीम् ।\nईश्वरीं सर्वभूतानांतामिहोपह्वये श्रियम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. She whose doorway is fragrance, who is ever nourished and holds the form of the earth, the goddess who is the ruler of all beings, I invoke that Lakshmi here.",
+          "meaning_ne": "ॐ जसको द्वार सुगन्ध हो, जो नित्य पुष्ट छिन् र पृथ्वीको रूप धारण गर्छिन्, जो सबै प्राणीहरूकी ईश्वरी हुन्, त्यो श्रीलाई म यहाँ आह्वान गर्छु।"
         },
         {
           "verse_number": 10,
           "verse_label": "टीका",
           "sanskrit": "अक्षता राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place akshata.",
+          "meaning_ne": "अक्षता राख्नुहोस्।"
         },
         {
           "verse_number": 11,
           "verse_label": "7.5",
           "sanskrit": "ॐ अक्षन्न मीमदन्तह्यव प्रियाऽ अधूषत । अस्तोषत स्वभानवो विप्रान्नविष्ठया मती योजान्विन्द्रते हरी ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The priests have praised with their mouths; the dear one has been satisfied. The good people have praised the wise ones with new thought. The two bay horses of Indra are yoked by the hymn.",
+          "meaning_ne": "ॐ। ऋत्विजहरूले मुखले प्रशंसा गरे; प्रियलाई सन्तुष्ट पारियो। सज्जनहरूले नयाँ विचारले बुद्धिमान्हरूको प्रशंसा गरे। इन्द्रका दुई बयाँ घोडा स्तोत्रले जोडिएका छन्।"
         },
         {
           "verse_number": 12,
           "verse_label": "टीका",
           "sanskrit": "जौ राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the barley.",
+          "meaning_ne": "जौ राख्नुहोस्।"
         },
         {
           "verse_number": 13,
           "verse_label": "7.6",
           "sanskrit": "ॐ यवोसि यवयास्मद्वेषो यवया रातीर्दिवेऽ त्वान्त रिक्षायत्वा । पृथिव्यैत्वा शुन्धन्ताँ ल्लोकाः पितृ षदनाः पितृ षदनमसि ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. You are barley; by barley drive away hatred from us, by barley drive away misfortune. For the day I place you, for the night I place you, for the earth I place you. May the worlds be purified; you are the seat of the fathers, you are the seat of the fathers.",
+          "meaning_ne": "ॐ। तपाईं जौ हुनुहुन्छ; जौले हामीबाट द्वेष भगाउनुहोस्, जौले विपत्ति भगाउनुहोस्। दिनका लागि तपाईंलाई राख्छु, रातका लागि तपाईंलाई राख्छु, पृथ्वीका लागि तपाईंलाई राख्छु। लोकहरू पवित्र होऊन्; तपाईं पितृहरूको आसन हुनुहुन्छ, तपाईं पितृहरूको आसन हुनुहुन्छ।"
         },
         {
           "verse_number": 14,
           "verse_label": "टीका",
           "sanskrit": "तिल राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the sesame seeds.",
+          "meaning_ne": "तिल राख्नुहोस्।"
         },
         {
           "verse_number": 15,
           "verse_label": "7.7",
           "sanskrit": "ॐ तिलोसि सोमदैवत्यो गोसवो देव निर्मितः । प्रक्त्नमद्भिः पृक्तः स्वधया पितृल्लोकान् पृणाहिनः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. You are sesame, belonging to Soma, born of the cow, made by the gods. Mixed with water, mixed with the offering, you fill the worlds of the fathers, O one who does not perish.",
+          "meaning_ne": "ॐ। तपाईं तिल हुनुहुन्छ, सोमका देवताको, गाईबाट उत्पन्न, देवताहरूद्वारा निर्मित। जलले मिसिएको, स्वधाले मिसिएको, तपाईं पितृलोकहरू भर्नुहुन्छ, हे नष्ट नहुने।"
         },
         {
           "verse_number": 16,
           "verse_label": "टीका",
           "sanskrit": "फूल राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the flowers.",
+          "meaning_ne": "फूल राख्नुहोस्।"
         },
         {
           "verse_number": 17,
           "verse_label": "7.8",
           "sanskrit": "ॐ श्रीश्चते लक्ष्मीश्च पत्क्न्या वहोरात्रे पार्श्वे नक्षत्राणि रुपमश्विनौ व्यात्तम् । इष्णनिषाणा मुम्मऽ इषाण सर्वलोकम्मऽ इषाण ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Shri and Lakshmi are your consorts; day and night are your two sides; the stars are your form; the Ashvins are your extension. O you who rule, you rule over all worlds, you rule.",
+          "meaning_ne": "ॐ। श्री र लक्ष्मी तपाईंका पत्नी हुन्; दिन र रात तपाईंका दुई पक्ष हुन्; नक्षत्रहरू तपाईंको रूप हुन्; अश्विनीहरू तपाईंको विस्तार हुन्। हे शासक, तपाईं सबै लोकहरूमा शासन गर्नुहुन्छ, तपाईं शासन गर्नुहुन्छ।"
         },
         {
           "verse_number": 18,
           "verse_label": "टीका",
           "sanskrit": "पवित्र र फूलले पूजास्थल, सामग्री र आफूमा जल छर्कनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sprinkle water with the sacred grass and flowers on the place of worship, the materials, and yourself.",
+          "meaning_ne": "पवित्र र फूलले पूजास्थल, सामग्री र आफूमा जल छर्कनुहोस्।"
         },
         {
           "verse_number": 19,
           "verse_label": "7.9",
           "sanskrit": "ॐ अपवित्रः पवित्रो वा सर्वावस्थाङ्गतोऽपि वा ।\nयः स्मरेत् पुण्डरीकाक्षं स बाह्याभ्यान्तरः शुचिः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whether impure or pure, or in any condition whatsoever, whoever remembers the lotus-eyed one becomes pure, both outside and inside.",
+          "meaning_ne": "ॐ। अपवित्र होस् वा पवित्र, वा जुनसुकै अवस्थामा होस्, जसले कमलनयनको स्मरण गर्छ, त्यो बाहिर र भित्र दुवैतर्फ शुद्ध हुन्छ।"
         },
         {
           "verse_number": 20,
           "verse_label": "7.10",
           "sanskrit": "ॐ पुण्डरीकाक्षः पुनातु ।।\nॐ पुण्डरीकाक्षः पुनातु ।।\nॐ पुण्डरीकाक्षः पुनातु ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May the lotus-eyed one purify.\nOm. May the lotus-eyed one purify.\nOm. May the lotus-eyed one purify.",
+          "meaning_ne": "ॐ। कमलनयनले पवित्र गरून्।\nॐ। कमलनयनले पवित्र गरून्।\nॐ। कमलनयनले पवित्र गरून्।"
         },
         {
           "verse_number": 21,
           "verse_label": "टीका",
           "sanskrit": "पवित्र धारण गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Hold the sacred thread.",
+          "meaning_ne": "पवित्र धागो धारण गर्नुहोस्।"
         },
         {
           "verse_number": 22,
           "verse_label": "7.11",
           "sanskrit": "ॐ पवित्रेस्थो वैष्णव्यौ सवितुव्र्वः प्रसवऽ उत्पुनाम्य च्छिद्रेण पवित्रेण सूर्यस्य रश्मिभिः । तस्य ते पवित्त्रपते पवित्त्र पूतस्य ज्यत्कामः पुनेतच्छके यम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O sacred one, you who are established in purity, O Vaishnavi, by the impulse of Savitri I purify you again with the pure, faultless rays of the sun. O lord of purity, may the desire of the purified one be purified; may that which is dear to you be purified.",
+          "meaning_ne": "ॐ। हे पवित्रतामा स्थित वैष्णवी, सविताको प्रेरणाले म तिमीलाई सूर्यका पवित्र र निर्दोष किरणहरूले फेरि शुद्ध गर्छु। हे पवित्रताका स्वामी, शुद्ध भएको व्यक्तिको इच्छा शुद्ध होस्; तिमीलाई प्रिय लाग्ने वस्तु पनि शुद्ध होस्।"
         },
         {
           "verse_number": 23,
           "verse_label": "टीका",
           "sanskrit": "आसनशुद्धि",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Purification of the seat.",
+          "meaning_ne": "आसनको शुद्धि।"
         },
         {
           "verse_number": 24,
           "verse_label": "7.12",
           "sanskrit": "ॐ ह्रीं आधारशक्ति कमलासनाय नमः",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om Hrim. Salutation to the lotus seat of the power of the foundation.",
+          "meaning_ne": "ॐ ह्रीं। आधारशक्तिको कमलासनलाई नमस्कार।"
         },
         {
           "verse_number": 25,
           "verse_label": "7.13",
           "sanskrit": "ॐ पृथिवीति मन्त्रस्य मेरुपृष्ठ ऋषि सुतलं छन्द कूर्मो देवता आशनशोधने विनियोगः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. For the mantra beginning with 'Prithivi', the sage is Meruprishtha, the metre is Sutala, the deity is Kurma, and the application is the purification of the seat.",
+          "meaning_ne": "ॐ। 'पृथिवी' बाट सुरु हुने मन्त्रका ऋषि मेरुपृष्ठ, छन्द सुतल, देवता कूर्म हुन्, र यसको प्रयोग आसन शुद्ध गर्नका लागि हो।"
         },
         {
           "verse_number": 26,
           "verse_label": "7.14",
           "sanskrit": "ॐ पृथिवीत्वया धृता लोका\nदेवि त्वं विष्णुना धृता ।\nत्वं च धारय मां नित्यं\nपवित्रं कुरु चासनम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O Earth, by you the worlds are upheld; O goddess, you are upheld by Vishnu. You too uphold me always and make this seat pure.",
+          "meaning_ne": "ॐ। हे पृथ्वी, तिमीले लोकहरूलाई धारण गरेकी छौ; हे देवी, तिमीलाई विष्णुले धारण गर्नुहुन्छ। तिमीले पनि मलाई सधैं धारण गर र यो आसनलाई पवित्र बनाऊ।"
         },
         {
           "verse_number": 27,
           "verse_label": "टीका",
           "sanskrit": "भूतोत्सारण",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Driving away the spirits.",
+          "meaning_ne": "भूतहरूलाई हटाउने।"
         },
         {
           "verse_number": 28,
           "verse_label": "7.15",
           "sanskrit": "ॐ अपसर्पन्तु ये भूता ये भूता भूमिसंस्थिताः ।\nये भूता विघ्नकर्तारस्ते नश्यन्तु शिवाज्ञया ।।\nअपक्रामन्तु भूतानि पिशाचाः सर्वतो दिशम् ।\n'सर्वेषामविरोधेन पूजाकर्म समारभे ।।\n'यदत्र संस्थितं भूतं स्थानमाश्रित्य सर्वतः ।\n'स्थानं त्यक्त्वा तु तत्सर्वं यत्रस्थं तत्र गच्छतु ।।\nॐ वेतालाश्च पिशाचाश्च राक्षसाश्च सरीसृपाः ।\nअपसर्पन्तु ते सर्वे (अमुक)पूजां करोम्यहम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Let those spirits depart, the spirits that dwell on the earth. Let those spirits that create obstacles perish by the command of Shiva. Let the spirits and ghouls go away in every direction. Without opposition to anyone, I begin the act of worship. Whatever spirit is present here, having taken refuge in this place from all sides, let it leave this place and go wherever it belongs. Om. Let the vetala spirits, the ghouls, the rakshasas and the serpents all depart; I perform the worship of (such-and-such).",
+          "meaning_ne": "ॐ। जो भूतहरू पृथ्वीमा बस्छन्, ती भूतहरू हटून्। जो भूतहरू विघ्न गर्छन्, ती शिवको आज्ञाले नष्ट होऊन्। भूत र पिशाचहरू सबै दिशामा हटून्। कसैसँग पनि विरोध नगरी म पूजाको कर्म सुरु गर्छु। यहाँ जो भूत सबैतिरबाट यो स्थानमा आश्रय लिएर बसेको छ, त्यसले यो स्थान छोडेर जहाँको हो त्यहीं जाओस्। ॐ। वेताल, पिशाच, राक्षस र सर्पहरू सबै हटून्; म (अमुक) को पूजा गर्छु।"
         },
         {
           "verse_number": 29,
           "verse_label": "टीका",
           "sanskrit": "बताइएका दिशामा सर्स्युँ छर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sprinkle mustard seeds in the directions indicated.",
+          "meaning_ne": "बताइएका दिशाहरूमा सर्स्युँ छर्नुहोस्।"
         },
         {
           "verse_number": 30,
           "verse_label": "7.16",
           "sanskrit": "ॐ प्राच्यै नमः । ॐ अवाच्यै नमः । ॐ प्रतिच्यै नमः । ॐ उदिच्यै नमः । ॐ अन्तरिक्षाय नमः । ॐ भूम्यै नमः ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Salutation to the east. Om. Salutation to the south. Om. Salutation to the west. Om. Salutation to the north. Om. Salutation to the sky. Om. Salutation to the earth.",
+          "meaning_ne": "ॐ। पूर्वलाई नमस्कार। ॐ। दक्षिणलाई नमस्कार। ॐ। पश्चिमलाई नमस्कार। ॐ। उत्तरलाई नमस्कार। ॐ। आकाशलाई नमस्कार। ॐ। पृथ्वीलाई नमस्कार।"
         }
       ]
     },
@@ -740,217 +962,289 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "अर्घ्यका सामग्री",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Materials for the arghya offering.",
+          "meaning_ne": "अर्घ्यका सामग्री।"
         },
         {
           "verse_number": 2,
           "verse_label": "8.1",
           "sanskrit": "आपः क्षीरं कुशाग्राणि दधि सर्पिश्च तण्डूलान् ।\nयव सिद्धार्थकश्चैव अष्टाङ्गार्घ्य प्रकीर्तितः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Water, milk, the tips of kusha grass, curd, ghee, and rice grains; barley and white mustard seed as well — this is declared the eight-limbed arghya.",
+          "meaning_ne": "जल, दूध, कुशको टुप्पो, दही, घिउ र चामलका दाना; जौ र सिद्धार्थक पनि — यसलाई आठ अङ्गको अर्घ्य भनिएको हो।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "अगाडि चन्दनले त्रिकोणमाथि चौकोर मण्डल बनाउनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "In front, with sandalwood, draw a square mandala over a triangle.",
+          "meaning_ne": "अगाडि चन्दनले त्रिकोणमाथि चौकोर मण्डल बनाउनुहोस्।"
         },
         {
           "verse_number": 4,
           "verse_label": "8.2",
           "sanskrit": "ॐ आधारशक्तये कमलासनाय नमः ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, to the power of the foundation, to the lotus seat, salutation.",
+          "meaning_ne": "ॐ आधारशक्तिलाई, कमलासनलाई नमस्कार।"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "भूमिपूजा गरी अर्घ्यपात्र राख्नुहोस्। जल, कुश, चन्दन, अक्षता, जौ, तिल, दूबो, सर्स्युँ, फूल, द्रव्य, दही, फल र सुपारी राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having worshipped the ground, place the arghya vessel. Place water, kusha grass, sandalwood, akshata, barley, sesame, durva grass, mustard seed, flowers, the offering substance, curd, fruit, and betel nut.",
+          "meaning_ne": "भूमिपूजा गरी अर्घ्यपात्र राख्नुहोस्। जल, कुश, चन्दन, अक्षता, जौ, तिल, दूबो, सर्स्युँ, फूल, द्रव्य, दही, फल र सुपारी राख्नुहोस्।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "जल राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place water.",
+          "meaning_ne": "जल राख्नुहोस्।"
         },
         {
           "verse_number": 7,
           "verse_label": "8.3",
           "sanskrit": "ॐ गङ्गे च यमुने चैव गोदावरि सरस्वति ।\nनर्मदे सिन्धु काबेरी जलेऽस्मिन्सन्निधीं कुरु ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, Ganga and Yamuna, Godavari, Saraswati, Narmada, Sindhu, Kaveri — be present in this water.",
+          "meaning_ne": "ॐ गङ्गा र यमुना, गोदावरी, सरस्वती, नर्मदा, सिन्धु, काबेरी — यस जलमा उपस्थित हुनुहोस्।"
         },
         {
           "verse_number": 8,
           "verse_label": "टीका",
           "sanskrit": "कुश राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place kusha grass.",
+          "meaning_ne": "कुश राख्नुहोस्।"
         },
         {
           "verse_number": 9,
           "verse_label": "8.4",
           "sanskrit": "ॐ पवित्त्रेस्थो वैष्णव्यौ सवितुर्वः प्रसवऽ उत्पुनाम्य च्छिद्रेण पवित्रेण सूर्यस्य रश्मिभिः । तस्य ते पवित्रपते पवित्र पूतस्य ज्यत्कामः पुने तच्छकेयम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, you two who are holy and belong to Vishnu, by the impulse of Savitri I purify you; with the pure, faultless sieve, with the rays of the sun. O lord of the pure, of you who are purified, as far as my desire reaches, may I attain that.",
+          "meaning_ne": "ॐ हे पवित्र र वैष्णवी, सविताको प्रेरणाले तिमीहरूलाई शुद्ध पार्छु; पवित्र र निर्दोष चाल्नीले, सूर्यका किरणले। हे पवित्रपति, शुद्ध भएका तिमीहरूको, मेरो कामना जति पुग्छ, त्यति मै पाउन सकूँ।"
         },
         {
           "verse_number": 10,
           "verse_label": "टीका",
           "sanskrit": "चन्दन चढाउनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Offer sandalwood.",
+          "meaning_ne": "चन्दन चढाउनुहोस्।"
         },
         {
           "verse_number": 11,
           "verse_label": "8.5",
           "sanskrit": "ॐ गन्धद्वारान्दुराधर्षान्नित्यपुष्टाङ्करीषिणीम्।\nईश्वरीं सर्वभूतानां तामिहोपह्वये श्रियम् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. I invoke here that Lakshmi, whose doorway is fragrance, whom the unyielding cannot assail, who is ever nourished and who makes the dust of the earth fruitful, the goddess of all beings.",
+          "meaning_ne": "ॐ। म यहाँ त्यो लक्ष्मीलाई आह्वान गर्छु, जसको द्वार सुगन्ध हो, जसलाई कठोरले आक्रमण गर्न सक्दैन, जो सधैं पोषित छ र जसले पृथ्वीको धुलोलाई फलदायी बनाउँछ, जो सबै प्राणीहरूकी ईश्वरी हुन्।"
         },
         {
           "verse_number": 12,
           "verse_label": "टीका",
           "sanskrit": "अक्षता राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the unbroken rice grains.",
+          "meaning_ne": "अक्षता राख्नुहोस्।"
         },
         {
           "verse_number": 13,
           "verse_label": "8.6",
           "sanskrit": "ॐ अक्षन्न मीमदन्त ह्यवप्रियाऽ अधूषत । अस्तोषत स्वभा नवो विप्रान्न विष्ठयामती ज्योजान्विन्द्रते हरी ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The grains have eaten, they have not murmured; they have become dear, they have been purified. They have been praised by their own nature. The wise ones have joined the swift horses to the chariot.",
+          "meaning_ne": "ॐ। अन्नले खाए, तिनीहरूले गुनगुनाएनन्; तिनीहरू प्रिय भए, तिनीहरू शुद्ध भए। तिनीहरू आफ्नै स्वभावले प्रशंसित भए। बुद्धिमान्हरूले छिटो घोडाहरूलाई रथमा जोडे।"
         },
         {
           "verse_number": 14,
           "verse_label": "टीका",
           "sanskrit": "जौ राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the barley.",
+          "meaning_ne": "जौ राख्नुहोस्।"
         },
         {
           "verse_number": 15,
           "verse_label": "8.7",
           "sanskrit": "ॐ ज्यवोसि ज्यवया स्मद्वेषो ज्यवया राती र्दिवेऽ त्वान्त रिक्षायत्वा । पृथिव्यैत्वा शुन्धन्ताँ ल्लोकाः पितृ षदनाः पितृ षदनमसि।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. You are barley; through barley may our hatred pass away, through barley may our enemies pass away. To the sky you belong, to the atmosphere you belong, to the earth you belong. May the worlds of the fathers purify you. You are the seat of the fathers, you are the seat of the fathers.",
+          "meaning_ne": "ॐ। तपाईं जौ हुनुहुन्छ; जौद्वारा हाम्रो द्वेष टाढा होस्, जौद्वारा हाम्रा शत्रुहरू टाढा होऊन्। तपाईं आकाशका हुनुहुन्छ, तपाईं अन्तरिक्षका हुनुहुन्छ, तपाईं पृथ्वीका हुनुहुन्छ। पितृहरूका लोकहरूले तपाईंलाई शुद्ध गरून्। तपाईं पितृहरूको आसन हुनुहुन्छ, तपाईं पितृहरूको आसन हुनुहुन्छ।"
         },
         {
           "verse_number": 16,
           "verse_label": "टीका",
           "sanskrit": "तिल राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the sesame seeds.",
+          "meaning_ne": "तिल राख्नुहोस्।"
         },
         {
           "verse_number": 17,
           "verse_label": "8.8",
           "sanskrit": "ॐ तिलोसि सोम दैवत्यो गोसवो देव निर्मितः। प्रक्त्न मद्भिः पृक्तः स्वधया पितृ ल्लोकान् पृणाहि नः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. You are sesame, belonging to Soma, born of the gods, produced by the gods. Mixed by us with reverence, mixed with the offering, fill for us the worlds of the fathers.",
+          "meaning_ne": "ॐ। तपाईं तिल हुनुहुन्छ, सोमका, देवताहरूबाट उत्पन्न, देवताहरूद्वारा निर्मित। हामीले श्रद्धाले मिसाएको, अर्पणले मिसाएको, हाम्रा लागि पितृहरूका लोकहरू भर्नुहोस्।"
         },
         {
           "verse_number": 18,
           "verse_label": "टीका",
           "sanskrit": "दही राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the curd.",
+          "meaning_ne": "दही राख्नुहोस्।"
         },
         {
           "verse_number": 19,
           "verse_label": "8.9",
           "sanskrit": "ॐ दधिक्राव्णोऽ अकारिषञ् जिष्णो रश्वस्य वाजिनः । सुरभिनो मुखा करत्प्रणऽ आयू गुँ षि तारिषत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. We have made ready the curd-bearing one, the victorious, the swift horse. May he make our faces fragrant; may he carry our life to the gods.",
+          "meaning_ne": "ॐ। हामीले दही बोक्ने, विजयी, छिटो घोडालाई तयार पारेका छौं। उसले हाम्रा मुखहरू सुगन्धित बनाओस्; उसले हाम्रो आयु देवताहरूकहाँ पुर्‍याओस्।"
         },
         {
           "verse_number": 20,
           "verse_label": "टीका",
           "sanskrit": "दूबो राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the durva grass.",
+          "meaning_ne": "दूबो राख्नुहोस्।"
         },
         {
           "verse_number": 21,
           "verse_label": "8.10",
           "sanskrit": "ॐ काण्डात् काण्डात् प्ररो हन्ती परुषः परुषस्परि । एवानो दूर्वे प्रतनु सहस्रेण शतेन च ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. From joint to joint the stalk grows, from knot to knot. O Durva grass, may you grow for us with a thousand and a hundred shoots.",
+          "meaning_ne": "ॐ। गाँठोदेखि गाँठोसम्म यो डाँठ बढ्छ, जोडदेखि जोडसम्म। हे दूर्वा घाँस, तपाईं हाम्रा लागि हजार र सय टुसाबाट बढ्नुहोस्।"
         },
         {
           "verse_number": 22,
           "verse_label": "टीका",
           "sanskrit": "फूल राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the flowers.",
+          "meaning_ne": "फूलहरू राख्नुहोस्।"
         },
         {
           "verse_number": 23,
           "verse_label": "8.11",
           "sanskrit": "ॐ श्रीश्चते लक्ष्मीश्च पत्क्न्या वहोरात्रे पार्श्वे नक्षत्राणि रुप मश्विनौ व्यात्तम् । इष्णन्निषाणा मुम्मऽ इषाण सर्व लोकम्मऽ इषाण ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Shri and Lakshmi, day and night at your sides, the stars as your form, the Ashvins spread out. Ruling, commanding, ruling over all the worlds, commanding.",
+          "meaning_ne": "ॐ। श्री र लक्ष्मी, दिन र रात तपाईंका छेउमा, नक्षत्रहरू तपाईंको रूप, अश्विनीहरू फैलिएका। शासन गर्दै, आदेश दिँदै, सबै लोकहरूमाथि शासन गर्दै, आदेश दिँदै।"
         },
         {
           "verse_number": 24,
           "verse_label": "टीका",
           "sanskrit": "फल र सुपारी राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place the fruit and betel nut.",
+          "meaning_ne": "फल र सुपारी राख्नुहोस्।"
         },
         {
           "verse_number": 25,
           "verse_label": "8.12",
           "sanskrit": "ॐ ज्याः फलिनी र्ज्याऽ अफला अपुष्पा ज्याश्च पुष्पिणीः । बृहस्पति प्रसूतास्ता नो मुञ्चन्त्वं हसः ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The fruitful grains, the unfruitful, the flowerless grains and the flowering ones. Produced by Brihaspati, may they release us from harm.",
+          "meaning_ne": "ॐ। फलवाला दाना, फल नभएका, फूल नभएका दाना र फूल फुलेका। बृहस्पतिबाट उत्पन्न भएका, तिनले हामीलाई हानिबाट मुक्त गरून्।"
         },
         {
           "verse_number": 26,
           "verse_label": "टीका",
           "sanskrit": "सबै सामग्री राखेपछि",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "After placing all the materials",
+          "meaning_ne": "सबै सामग्री राखेपछि"
         },
         {
           "verse_number": 27,
           "verse_label": "8.13",
           "sanskrit": "ॐ दशकलात्मने वह्निमण्डलाय नमः ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Salutation to the fire mandala, whose form is the ten kalas.",
+          "meaning_ne": "ॐ। दश कलाको रूप भएको अग्नि मण्डललाई नमस्कार।"
         },
         {
           "verse_number": 28,
           "verse_label": "टीका",
           "sanskrit": "भनी धेनु मुद्रा देखाउने",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Saying this, show the cow mudra.",
+          "meaning_ne": "यसो भनी गाई मुद्रा देखाउने।"
         },
         {
           "verse_number": 29,
           "verse_label": "8.14",
           "sanskrit": "ॐ द्वादशकलात्मने सूर्यमण्डलाय नमः ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Salutation to the sun mandala, whose form is the twelve kalas.",
+          "meaning_ne": "ॐ। बाह्र कलाको रूप भएको सूर्य मण्डललाई नमस्कार।"
         },
         {
           "verse_number": 30,
           "verse_label": "टीका",
           "sanskrit": "भनी मत्स्यमुद्राले ढाकी",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Saying this, cover with the fish mudra.",
+          "meaning_ne": "यसो भनी माछा मुद्राले ढाक्ने।"
         },
         {
           "verse_number": 31,
           "verse_label": "टीका",
           "sanskrit": "अङ्कुश मुद्राले छुनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Touch with the ankusha mudra.",
+          "meaning_ne": "अङ्कुश मुद्राले छुनुहोस्।"
         },
         {
           "verse_number": 32,
           "verse_label": "8.15",
           "sanskrit": "ॐ षोडशकलात्मने चन्द्रमण्डलाय नमः ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, to the one whose form is the sixteen phases, to the orb of the moon, salutation.",
+          "meaning_ne": "ॐ षोडशकलात्मने चन्द्रमण्डलाय नमः।"
         },
         {
           "verse_number": 33,
           "verse_label": "टीका",
           "sanskrit": "सूर्यार्घ्यदान\nआसनबाट उठी सूर्यनारायणको स्मरण गर्दै अर्घ्य दिनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Offering of arghya to the sun. Rise from the seat, remember Suryanarayan, and offer arghya.",
+          "meaning_ne": "सूर्यार्घ्यदान। आसनबाट उठी सूर्यनारायणको स्मरण गर्दै अर्घ्य दिनुहोस्।"
         },
         {
           "verse_number": 34,
           "verse_label": "8.16",
           "sanskrit": "ॐ एहि सूर्य ! सहस्रांशो तेजोराशे ! जगत्पते ।\nअनुकम्पय मां भक्त्या गृहाणार्घ्यं दिवाकर! ।\nॐ ब्रह्म स्वरुपिणे श्री सूर्य नारायणाय नमः\nइदमर्घ्यं दत्तं न मम ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, come, O Sun, O thousand-rayed one, O mass of light, O lord of the world. Have compassion on me; out of devotion accept this arghya, O maker of day. Om, to the one whose form is Brahman, to Shri Surya Narayana, salutation. This arghya is offered, not mine.",
+          "meaning_ne": "ॐ एहि सूर्य! सहस्रांशो तेजोराशे! जगत्पते। अनुकम्पय मां भक्त्या गृहाणार्घ्यं दिवाकर!। ॐ ब्रह्म स्वरूपिणे श्री सूर्य नारायणाय नमः। इदमर्घ्यं दत्तं न मम।।"
         },
         {
           "verse_number": 35,
           "verse_label": "टीका",
           "sanskrit": "फूलअक्षता लिएर सूर्यप्रार्थना गरी अर्घ्य दिएको स्थानमा फूल चढाउनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Take flowers and akshata, pray to the sun, and offer flowers at the place where arghya was given.",
+          "meaning_ne": "फूल र अक्षता लिएर सूर्यप्रार्थना गरी अर्घ्य दिएको स्थानमा फूल चढाउनुहोस्।"
         },
         {
           "verse_number": 36,
           "verse_label": "8.17",
           "sanskrit": "ॐ ध्येयः सदा सवृत्तिमण्डलमध्यवर्ति,\nनारायण सरसिजासरसन्निविष्ट ।\nकेयूरवान्मकरकुण्डलवान् किरीटि\nहारिहिरण्मयवपु र्धृतशङ्ख चक्र ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Always to be meditated upon is the one dwelling in the middle of the orb of the sun, Narayana, seated on a lotus. Adorned with armlets, with shark-shaped earrings, wearing a crown, wearing a garland, of golden body, holding conch and discus.",
+          "meaning_ne": "ॐ ध्येयः सदा सवृत्तिमण्डलमध्यवर्ति, नारायण सरसिजासरसन्निविष्ट। केयूरवान्मकरकुण्डलवान् किरीटि हारिहिरण्मयवपु र्धृतशङ्ख चक्र।।"
         }
       ]
     },
@@ -963,49 +1257,65 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "दियो बाल्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Light the lamp.",
+          "meaning_ne": "दियो बाल्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "ततः स्थिरो भवेती दिपं प्रज्वालयेत्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, saying 'Be steady', light the lamp.",
+          "meaning_ne": "ततः स्थिरो भवेती दिपं प्रज्वालयेत्।"
         },
         {
           "verse_number": 3,
           "verse_label": "9.1",
           "sanskrit": "ॐ स्थिरोभव विड्वङ्गऽ आशुर्भव वाज्यर्वन् । पृथुर्भव सुषदस्त्वमग्ने: पुरिष वाहण: ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, be steady, O flame; be swift, O bearer; be broad, O Agni, well-seated; carry the offerings.",
+          "meaning_ne": "ॐ स्थिरोभव विड्वङ्गऽ आशुर्भव वाज्यर्वन्। पृथुर्भव सुषदस्त्वमग्नेः पुरिष वाहणः।।"
         },
         {
           "verse_number": 4,
           "verse_label": "9.2",
           "sanskrit": "ॐ नमोऽस्त्वनन्ताय सहस्रमूर्तये\nसहस्र पादाक्षि शिरोरुवाहवे ।\nसहस्रनाम्ने पूरुषाय शाश्वते\nसहस्रकोटि युगधारिणे नम: ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutation to the infinite one, of a thousand forms, with a thousand feet, eyes, and heads, who carries the offerings; to the thousand-named Purusha, the eternal, who sustains a thousand crore ages, salutation.",
+          "meaning_ne": "ॐ नमोऽस्त्वनन्ताय सहस्रमूर्तये सहस्र पादाक्षि शिरोरुवाहवे। सहस्रनाम्ने पूरुषाय शाश्वते सहस्रकोटि युगधारिणे नमः।।"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "मन्त्रसहित दीपपूजा\nपञ्चोपचारले पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Lamp worship with mantras. Worship with the five offerings.",
+          "meaning_ne": "मन्त्रसहित दीपपूजा। पञ्चोपचारले पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 6,
           "verse_label": "9.3",
           "sanskrit": "ॐ पृष्टो दिवि पृष्टोऽ अग्नि: पृथिब्यां पृष्टो बिश्वाऽ ओषधि राविवेश । वैश्वानर: सहसा पृष्टो ऽ अग्नि: स नो दिवा सरिषस्पातु नक्त्तम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Praised in heaven, praised on earth, praised among all plants, Agni has entered. Vaisvanara, the mighty Agni, is praised; may he protect us by day and by night.",
+          "meaning_ne": "ॐ। स्वर्गमा प्रशंसित, पृथ्वीमा प्रशंसित, सम्पूर्ण ओषधिहरूमा प्रशंसित अग्नि प्रवेश गर्नुभयो। वैश्वानर, शक्तिशाली अग्नि, प्रशंसित हुनुहुन्छ; उहाँले हामीलाई दिनमा र रातमा रक्षा गर्नुहोस्।"
         },
         {
           "verse_number": 7,
           "verse_label": "टीका",
           "sanskrit": "फूल र अक्षता लिएर नमस्कार गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Take flowers and akshata and offer salutation.",
+          "meaning_ne": "फूल र अक्षता लिएर नमस्कार गर्नुहोस्।"
         },
         {
           "verse_number": 8,
           "verse_label": "9.4",
           "sanskrit": "ॐ नम: कमलनाभाय नमस्ते जलशायिने ।\nनमस्ते केशवानन्त वासुदेव नमो ऽस्तु ते ।।\nबासनाद्वासुदेवस्य वासितं भुवनत्रयम्\nसर्वभूतनिवासोऽसि वासुदेव नमोऽस्तु ते ।।\nॐ शुभं भवतु कल्याण मारोग्यं सुख सम्पद:\nआत्मज्योति प्रकाशाय दिपज्योतिर्नमोऽ स्तु ते ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Salutation to the lotus-naveled one; salutation to you who rest on the waters. Salutation to you, Keshava, Ananta, Vasudeva; salutation to you. The three worlds are perfumed by the fragrance of Vasudeva. You are the dwelling place of all beings; salutation to you, Vasudeva. Om. May there be auspiciousness and welfare, freedom from disease, happiness and prosperity. For the shining of the light of the self, salutation to you, O lamp flame.",
+          "meaning_ne": "ॐ। कमलनाभलाई नमस्कार; जलमा शयन गर्ने तपाईंलाई नमस्कार। हे केशव, अनन्त, वासुदेव, तपाईंलाई नमस्कार। वासुदेवको सुगन्धले तीनै लोक सुगन्धित छन्। तपाईं सम्पूर्ण प्राणीहरूको निवास हुनुहुन्छ; हे वासुदेव, तपाईंलाई नमस्कार। ॐ। शुभ र कल्याण होस्, रोगमुक्ति, सुख र सम्पत्ति होस्। आत्मज्योतिको प्रकाशका लागि, हे दीपज्योति, तपाईंलाई नमस्कार।"
         }
       ]
     },
@@ -1018,235 +1328,313 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "भूमिशोधन\nकलशनजिकको भूमि छुनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Purification of the ground. Touch the ground near the kalasha.",
+          "meaning_ne": "भूमिशोधन। कलशनजिकको भूमि छुनुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "10.1",
           "sanskrit": "ॐ भूरसि भूमिरस्य दितिरसि विश्वधाया विश्वस्य भुवनस्य धर्त्री । पृथिवीं यच्छ पृथिवीन्दृ ᳮ ह पृथिवीं मा हिंᳮ सीः ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. You are the earth, you are the ground, you are the giver; you are the supporter of all, the holder of the whole world. Grant us the earth; do not harm the earth for us.",
+          "meaning_ne": "ॐ। तपाईं पृथ्वी हुनुहुन्छ, तपाईं भूमि हुनुहुन्छ, तपाईं दाता हुनुहुन्छ; तपाईं सबैका धारक, सम्पूर्ण जगत्का धर्ती हुनुहुन्छ। हामीलाई पृथ्वी दिनुहोस्; हाम्रा लागि पृथ्वीलाई हानि नगर्नुहोस्।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "धान्य स्थापना",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Establishing the grain.",
+          "meaning_ne": "धान्य स्थापना।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "धान छुनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Touch the rice grain.",
+          "meaning_ne": "धान छुनुहोस्।"
         },
         {
           "verse_number": 5,
           "verse_label": "10.2",
           "sanskrit": "ॐ धान्यमसि धिनुहि देवान् प्राणाय त्वोदानाय त्वा व्यानाय त्वा। दीर्घामनु प्रसीति मायुषे धान्देवो वः सविता हिरण्यपाणिः प्रतिगृभ्णात्व च्छिद्रेण पाणिना चक्षुषे त्वा महीनां पयोऽसि।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. You are the grain; strengthen the gods. For prana, for apana, for vyana. Follow the long course for life. May Savitar, the golden-handed god, receive you with a flawless hand. For the eye you are the milk of the great ones.",
+          "meaning_ne": "ॐ। तपाईं धान्य हुनुहुन्छ; देवताहरूलाई बलियो बनाउनुहोस्। प्राणका लागि, अपानका लागि, व्यानका लागि। आयुका लागि दीर्घ मार्गको अनुसरण गर्नुहोस्। स्वर्णहस्त देवता सविताले निर्दोष हातले तपाईंलाई ग्रहण गर्नुहोस्। आँखाका लागि तपाईं महान्हरूको दूध हुनुहुन्छ।"
         },
         {
           "verse_number": 6,
           "verse_label": "टीका",
           "sanskrit": "कलश स्थापना",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Establishing the kalasha.",
+          "meaning_ne": "कलश स्थापना।"
         },
         {
           "verse_number": 7,
           "verse_label": "टीका",
           "sanskrit": "कलश छुनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Touch the water vessel.",
+          "meaning_ne": "कलश छुनुहोस्।"
         },
         {
           "verse_number": 8,
           "verse_label": "10.3",
           "sanskrit": "आ जिघ्र कलशं मह्या त्वा विशन्त्विन्दवः । पुनरुर्जा निवर्तस्व सा नः सहस्रं धुक्ष्वोरुधारा पयस्वती पुना विशताद्रयिः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O fragrant one, come; may the drops of soma enter you. Return again with strength; grant us a thousand streams of abundant, milk-bearing wealth. May riches enter you again.",
+          "meaning_ne": "हे सुगन्धित, आउनुहोस्; सोमका थोपाहरू तपाईंमा प्रवेश गरून्। बलका साथ फेरि फर्कनुहोस्; हामीलाई दूधले भरिएका हजारौं प्रचुर धाराहरू प्रदान गर्नुहोस्। धन फेरि तपाईंमा प्रवेश गरोस्।"
         },
         {
           "verse_number": 9,
           "verse_label": "टीका",
           "sanskrit": "कलशमा तीर्थजल\nकलशमा तीर्थजल राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sacred water in the water vessel. Place sacred water in the water vessel.",
+          "meaning_ne": "कलशमा तीर्थजल। कलशमा तीर्थजल राख्नुहोस्।"
         },
         {
           "verse_number": 10,
           "verse_label": "10.4",
           "sanskrit": "ॐ वरुणस्योत्तम्भनमसि वरुणस्य स्कम्भसर्जनी स्थो वरुणस्य ऋतसदन्यसि वरुणस्य ऋतसदनमसि वरुणस्य ऋतसदनमासीद ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. You are the support of Varuna; you are the pillar of Varuna; you are the seat of Varuna's truth; you are the seat of Varuna's truth; you were the seat of Varuna's truth.",
+          "meaning_ne": "ॐ। तपाईं वरुणको आधार हुनुहुन्छ; तपाईं वरुणको स्तम्भ हुनुहुन्छ; तपाईं वरुणको सत्यको आसन हुनुहुन्छ; तपाईं वरुणको सत्यको आसन हुनुहुन्छ; तपाईं वरुणको सत्यको आसन हुनुहुन्थ्यो।"
         },
         {
           "verse_number": 11,
           "verse_label": "टीका",
           "sanskrit": "सर्वौषधि\nसर्वौषधि राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "All medicinal herbs. Place all medicinal herbs.",
+          "meaning_ne": "सर्वौषधि। सर्वौषधि राख्नुहोस्।"
         },
         {
           "verse_number": 12,
           "verse_label": "10.5",
           "sanskrit": "ॐ या ओषधीः पूर्वा जाता देवेभ्यस्त्रियुगं पुरा। मनैनु बभ्रूणामहᳮ शतंधामानि सप्त च।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The herbs that were born first, in ancient times, for the gods three ages ago; I know their hundred and seven powers.",
+          "meaning_ne": "ॐ। प्राचीन समयमा, तीन युग अघि देवताहरूका लागि पहिले जन्मेका औषधिहरू; तिनका सय सात शक्तिहरू म जान्दछु।"
         },
         {
           "verse_number": 13,
           "verse_label": "टीका",
           "sanskrit": "पञ्चरत्न\nपञ्चरत्न राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Five gems. Place the five gems.",
+          "meaning_ne": "पञ्चरत्न। पञ्चरत्न राख्नुहोस्।"
         },
         {
           "verse_number": 14,
           "verse_label": "10.6",
           "sanskrit": "ॐ हिरण्यगर्भः समवर्तताग्रे भूतस्य जातः पतिरेकऽ आसीत् । स दाधार पृथिवीं द्यामुतेमाङ्कस्मै देवाय हविषा विधेम ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The golden womb existed first; it was the one lord of all that is born. It upheld the earth and the sky. To that god we offer oblation with reverence.",
+          "meaning_ne": "ॐ। स्वर्णगर्भ पहिले विद्यमान थियो; त्यो जन्मेका सम्पूर्णको एकमात्र स्वामी थियो। त्यसले पृथ्वी र आकाशलाई धारण गर्यो। त्यस देवतालाई हामी श्रद्धापूर्वक हवि अर्पण गर्दछौं।"
         },
         {
           "verse_number": 15,
           "verse_label": "टीका",
           "sanskrit": "फल\nफल राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Fruit. Place the fruit.",
+          "meaning_ne": "फल। फल राख्नुहोस्।"
         },
         {
           "verse_number": 16,
           "verse_label": "10.7",
           "sanskrit": "ॐ याः फलिनीर्या अफला अपुष्पा याश्च पुष्पिणीः । बृहस्पति प्रसूतास्ता नो मुञ्चन्त्वंहसः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The fruit-bearing ones, the fruitless ones, the flowerless ones, and those that bear flowers — may Brihaspati, who has produced them, release us from sin.",
+          "meaning_ne": "ॐ। फल दिनेहरू, फल नदिनेहरू, फूल नदिनेहरू, फूल दिनेहरू — तिनलाई उत्पन्न गर्ने बृहस्पतिले हामीलाई पापबाट मुक्त गरून्।"
         },
         {
           "verse_number": 17,
           "verse_label": "टीका",
           "sanskrit": "जौ\nजौ राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Barley. Place the barley.",
+          "meaning_ne": "जौ। जौ राख्नुहोस्।"
         },
         {
           "verse_number": 18,
           "verse_label": "10.8",
           "sanskrit": "ॐ ओषधयः समवदन्त सोमेन सह राज्ञा । यस्मै कृणोति ब्राह्मणस्तं राजन्पारयामसि ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The herbs have spoken together with King Soma. O King, we carry across him for whom the Brahmin performs this rite.",
+          "meaning_ne": "ॐ। औषधिहरूले राजा सोमसँगै बोले। हे राजा, ब्राह्मणले जसका लागि यो कर्म गर्छ, हामी उसलाई पार गराउँछौं।"
         },
         {
           "verse_number": 19,
           "verse_label": "टीका",
           "sanskrit": "चन्दन\nचन्दन चढाउनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sandalwood. Offer the sandalwood.",
+          "meaning_ne": "चन्दन। चन्दन चढाउनुहोस्।"
         },
         {
           "verse_number": 20,
           "verse_label": "10.9",
           "sanskrit": "ॐ गन्धद्वारां दुराधर्षां नित्यपुष्टां करीषिणीम् ।\nईश्वरीं सर्वभूतानां तामिहोपह्वये श्रियम् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Her door is fragrance, she is hard to overcome, ever nourished, abiding in the dung of the field. She is the mistress of all beings; I call here that goddess of fortune.",
+          "meaning_ne": "ॐ। उनको द्वार सुगन्ध हो, उनी दुर्धर्ष हुन्, नित्य पुष्ट हुन्, खेतको गोबरमा बस्ने गर्छिन्। उनी सम्पूर्ण प्राणीहरूकी ईश्वरी हुन्; त्यो श्रीदेवीलाई म यहाँ आह्वान गर्छु।"
         },
         {
           "verse_number": 21,
           "verse_label": "टीका",
           "sanskrit": "दूबो\nदूबो राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Durva grass. Place the durva grass.",
+          "meaning_ne": "दूबो। दूबो राख्नुहोस्।"
         },
         {
           "verse_number": 22,
           "verse_label": "10.10",
           "sanskrit": "ॐ काण्डात्काण्डात्प्ररोहन्ती परुषः परुषस्परि । एवा नो दूर्वे प्रतनु सहस्रेण शतेन च ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Sprouting from joint to joint, from knot to knot, O Durva, grow thou a hundredfold and a thousandfold for us.",
+          "meaning_ne": "ॐ। गाँठो-गाँठोबाट, पर्व-पर्वबाट उम्रने हे दूर्वे, हाम्रा लागि सय गुणा र हजार गुणा बढ।"
         },
         {
           "verse_number": 23,
           "verse_label": "टीका",
           "sanskrit": "सप्तमृत्तिका\nसप्तमृत्तिका राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Seven clays. Place the seven clays.",
+          "meaning_ne": "सात माटा। सात माटा राख्नुहोस्।"
         },
         {
           "verse_number": 24,
           "verse_label": "10.11",
           "sanskrit": "ॐ स्योना पृथिवि नो भवानृक्षरा निवेशनी । यच्छा नः शर्म सप्रथाः ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Be gracious to us, O Earth, free of thorns, a place to dwell. Grant us wide shelter and peace.",
+          "meaning_ne": "ॐ। हे पृथ्वी, हामीप्रति कृपालु होऊ, काँडारहित, बस्नयोग्य। हामीलाई फराकिलो शरण र शान्ति दिनु।"
         },
         {
           "verse_number": 25,
           "verse_label": "टीका",
           "sanskrit": "पञ्चपल्लव\nपञ्चपल्लव राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Five leaves. Place the five leaves.",
+          "meaning_ne": "पाँच पल्लव। पाँच पल्लव राख्नुहोस्।"
         },
         {
           "verse_number": 26,
           "verse_label": "10.12",
           "sanskrit": "ॐ अश्वत्थे वो निषदनं पर्णे वो वसतिष्कृता । गोभाज इत्किलासथ यत्सनवथ पूरुषम् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. In the ashvattha tree is your seat, on its leaf is your resting place. Born of the cow, they dwelt there, as they aid the man.",
+          "meaning_ne": "ॐ। पिपलको रुखमा तिम्रो आसन छ, त्यसको पातमा तिम्रो बास छ। गाईबाट उत्पन्न भएकाहरू त्यहाँ बसे, जसरी तिनले मानिसलाई सहयोग गर्छन्।"
         },
         {
           "verse_number": 27,
           "verse_label": "टीका",
           "sanskrit": "कलशमा वस्त्र\nकलशमा कपडा बेर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Cloth on the kalasha. Wrap a cloth around the kalasha.",
+          "meaning_ne": "कलशमा वस्त्र। कलशमा कपडा बेर्नुहोस्।"
         },
         {
           "verse_number": 28,
           "verse_label": "10.13",
           "sanskrit": "ॐ बृहस्पतेऽति यदर्योऽर्हाद्युमद्विभाति क्रतुमज्जनेषु । यद्दीदयच्छ वस ऋत प्रजात तदस्मासु द्रविणं धेहि चित्रम् ॥ उपयामगृहीतोसि बृहस्पतये त्वेषते योनिर्बृहस्पतये त्वा ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O Brihaspati, that which shines among the people as the most excellent, bright, and wise—that radiance which you have shown, O truthful one, O well-born one—bestow upon us that wonderful wealth. You are taken up by the Upayamagraha for Brihaspati; this is your place for Brihaspati; you are for Brihaspati.",
+          "meaning_ne": "ॐ। हे बृहस्पति, जनहरूका बीचमा सर्वोत्तम, उज्यालो र बुद्धिमान्का रूपमा जुन चम्किन्छ—त्यो तेज जुन तपाईंले देखाउनुभयो, हे सत्यवादी, हे सुजन्मा—त्यो अद्भुत धन हामीलाई प्रदान गर्नुहोस्। तपाईं बृहस्पतिका लागि उपयामग्रहद्वारा ग्रहण गरिनुभएको छ; यो बृहस्पतिका लागि तपाईंको स्थान हो; तपाईं बृहस्पतिका लागि हुनुहुन्छ।"
         },
         {
           "verse_number": 29,
           "verse_label": "टीका",
           "sanskrit": "आम्रपल्लव\nआँप, वर र पीपलका पात राख्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Mango sprouts. Place leaves of mango, banyan, and peepal.",
+          "meaning_ne": "आँपका पल्लव। आँप, वर र पीपलका पात राख्नुहोस्।"
         },
         {
           "verse_number": 30,
           "verse_label": "10.14",
           "sanskrit": "ॐ अम्बेऽम्बिकेऽम्बालिके न मा नयति कश्चन । ससस्त्यश्वकः सुभद्रिकां काम्पीलवासिनीम् ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O Ambe, Ambike, Ambalike, no one leads me astray. With horses and a good chariot, to the auspicious Subhadrika, the dweller of Kampila.",
+          "meaning_ne": "ॐ। हे अम्बे, अम्बिके, अम्बालिके, कसैले पनि मलाई भ्रममा पार्दैन। घोडा र राम्रो रथसहित, शुभ सुभद्रिका, कम्पिलाकी निवासीतर्फ।"
         },
         {
           "verse_number": 31,
           "verse_label": "टीका",
           "sanskrit": "वरुण आवाहन र पूजा\nवरुणको आवाहन गरी पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Invocation and worship of Varuna. Invoke Varuna and perform worship.",
+          "meaning_ne": "वरुणको आवाहन र पूजा। वरुणको आवाहन गरी पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 32,
           "verse_label": "10.15",
           "sanskrit": "ॐ तत्त्वा यामि ब्रह्मणा वन्दमानस्तदाशास्ते यजमानो हविर्भिः । अहेडमानो वरुणेह बोध्युरुशंस्मान आयुः प्र मोषीः ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O Varuna, I come to you with a prayer, praising you; the sacrificer prays to you with offerings. O Varuna, being without anger, understand this; do not take away our long life, O you of wide fame.",
+          "meaning_ne": "ॐ। हे वरुण, म तपाईंकहाँ प्रार्थनासहित आउँछु, तपाईंको प्रशंसा गर्दै; यजमानले हविले तपाईंसँग प्रार्थना गर्छ। हे वरुण, क्रोधरहित भई यो बुझ्नुहोस्; हे विस्तृत कीर्तिवाला, हाम्रो दीर्घ आयु हरण नगर्नुहोस्।"
         },
         {
           "verse_number": 33,
           "verse_label": "टीका",
           "sanskrit": "तीर्थ आवाहन\nतीर्थहरूको आवाहन गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Invocation of the tirthas. Invoke the tirthas.",
+          "meaning_ne": "तीर्थ आवाहन। तीर्थहरूको आवाहन गर्नुहोस्।"
         },
         {
           "verse_number": 34,
           "verse_label": "10.16",
           "sanskrit": "ॐ सर्वे समुद्राः सरितस्तीर्थानि जलदा नदाः ।\nआयान्तु यजमानस्य दुरितक्षयकारकाः ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May all the oceans, rivers, tirthas, and flowing streams come—destroyers of the sins of the sacrificer.",
+          "meaning_ne": "ॐ। सबै समुद्र, नदी, तीर्थ र बग्ने जलधाराहरू आउन्—यजमानका पाप नाश गर्ने।"
         },
         {
           "verse_number": 35,
           "verse_label": "टीका",
           "sanskrit": "कलश स्पर्श र अभिमन्त्रण\nकलशको मुख छुनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Touching and consecrating the kalasha. Touch the mouth of the kalasha.",
+          "meaning_ne": "कलश स्पर्श र अभिमन्त्रण। कलशको मुख छुनुहोस्।"
         },
         {
           "verse_number": 36,
           "verse_label": "10.17",
           "sanskrit": "कलशस्य मुखे विष्णुः कण्ठे रुद्रः समाश्रितः ।\nमूलेत्वस्यस्थितो ब्रह्मा मध्ये मातृगणाः स्मृताः ॥\nकुक्षौ तु सागराः सप्त सप्तद्वीपा वसुन्धरा ।\nऋग्वेदोऽथ यजुर्वेदः सामवेदोऽप्यथर्वणः ।\nअङ्गैश्च सहिताः सर्वे कलशं तु समाश्रिताः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Vishnu dwells at the mouth of the kalasha, Rudra at its neck; Brahma stands at its base, and the hosts of mothers are remembered in its middle. In its belly are the seven oceans and the earth with its seven islands. The Rig Veda, the Yajur Veda, the Sama Veda, and the Atharva Veda, together with all their limbs, have taken refuge in the kalasha.",
+          "meaning_ne": "कलशको मुखमा विष्णु, कण्ठमा रुद्र समाश्रित छन्; यसको मूलमा ब्रह्मा स्थित छन्, मध्यमा मातृगणहरू स्मरण गरिन्छन्। यसको कुक्षिमा सात समुद्र र सात द्वीपयुक्त पृथ्वी छन्। ऋग्वेद, यजुर्वेद, सामवेद र अथर्ववेद, सबै अङ्गहरूसहित, कलशमा समाश्रित छन्।"
         },
         {
           "verse_number": 37,
           "verse_label": "टीका",
           "sanskrit": "कलशप्रार्थना",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Prayer to the kalasha.",
+          "meaning_ne": "कलशको प्रार्थना।"
         },
         {
           "verse_number": 38,
           "verse_label": "टीका",
           "sanskrit": "पञ्चोपचार आदि चढाई प्रार्थना गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Offer the five offerings and so on, then say the prayer.",
+          "meaning_ne": "पञ्चोपचार आदि चढाई प्रार्थना गर्नुहोस्।"
         },
         {
           "verse_number": 39,
           "verse_label": "10.18",
           "sanskrit": "ॐ देवदानवसंवादे मथ्यमाने महोदधौ ।\nउत्पन्नोऽसि तदा कुम्भ विधृतो विष्णुना स्वयम् ।\nत्वतोये सर्वतीर्थानि देवाः सर्वे त्वयि स्थिताः ।\nत्वयि तिष्ठन्ति भूतानि त्वयि प्राणाः प्रतिष्ठिताः ।\nशिवः स्वयं त्वमेवासि विष्णुस्त्वं च प्रजापतिः ।\nआदित्या वसवो रुद्रा विश्वेदेवाः सपैतृकाः ।\nत्वयि तिष्ठन्ति सर्वेऽपि यतः कामफलप्रदाः ।\nत्वत्प्रसादादिमं यज्ञं कर्तुमीहे जलोद्भव ।\nसान्निध्यं कुरु देवेश प्रसन्नो भव सर्वदा ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. When the great ocean was being churned in the dialogue of the gods and demons, O kalasha, you were born then, and Vishnu himself held you. All sacred places are in your water; all the gods dwell in you. All beings rest in you; the breaths of life are established in you. You yourself are Shiva; you are Vishnu and the lord of creatures. The Adityas, the Vasus, the Rudras, all the gods together with the ancestors — all of them dwell in you, since you grant the fruits of desire. By your grace, O one born of water, I wish to perform this sacrifice. Grant your presence, O lord of the gods; be pleased always.",
+          "meaning_ne": "ॐ देवता र दानवको संवादमा महासागर मथिँदा हे कलश, तिमी त्यसबेला उत्पन्न भयो, विष्णुले स्वयं तिमीलाई धारण गरे। तिम्रो जलमा सबै तीर्थ छन्, सबै देवता तिमीमा स्थित छन्। सबै प्राणी तिमीमा टिक्छन्, प्राणहरू तिमीमा प्रतिष्ठित छन्। तिमी स्वयं शिव हौ, तिमी विष्णु र प्रजापति हौ। आदित्य, वसु, रुद्र, सबै विश्वेदेव र पितृहरू सबै तिमीमा स्थित छन्, किनकि तिमी कामनाको फल दिने हो। हे जलबाट उत्पन्न हुने, तिम्रो प्रसादले म यो यज्ञ गर्न चाहन्छु। हे देवताका ईश्वर, आफ्नो उपस्थिति दिनुहोस्, सधैं प्रसन्न रहनुहोस्।"
         }
       ]
     }

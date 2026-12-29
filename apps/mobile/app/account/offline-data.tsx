@@ -402,3 +402,5 @@ function ProgressBlock({ label, detail, fraction }: { label: string; detail: str
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

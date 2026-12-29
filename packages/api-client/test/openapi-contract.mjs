@@ -26,10 +26,7 @@ const spec = JSON.parse(readFileSync(join(here, "../contracts/openapi.json"), "u
  * Requests the apps make on purpose that the API does not serve yet. Each is
  * written to fail soft (see the caller) — listed so a typo cannot hide here.
  */
-const NOT_YET_SERVED = new Map([
-  ["GET /profiles/sky-favourites", "apps/*/lib/sky3d/sky-bookmarks.ts — local copy until the route exists"],
-  ["PUT /profiles/sky-favourites", "apps/*/lib/sky3d/sky-bookmarks.ts — local copy until the route exists"],
-]);
+const NOT_YET_SERVED = new Map([]);
 
 /** The URL prefix nginx strips before the request reaches FastAPI. */
 const API_PREFIX = /^(?:https?:\/\/[^/]+)?\/api(?=\/)/;

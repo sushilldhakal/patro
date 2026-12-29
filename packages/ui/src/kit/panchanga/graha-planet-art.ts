@@ -1,8 +1,8 @@
 import type { GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
 import { grahaArt as c } from "@vedic-patro/design-tokens";
 
-export type GrahaStop = { offset: string; color: string };
-export type GrahaSpot = {
+type GrahaStop = { offset: string; color: string };
+type GrahaSpot = {
   cx: number;
   cy: number;
   r?: number;

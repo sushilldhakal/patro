@@ -36,6 +36,7 @@ import {
   RashifalSignCard,
   RashifalWhyButton,
 } from "./Rashifal";
+import { RashiWheel } from "./RashiWheel";
 import { SaitAsidePanel, SaitCeremonyLayout, SaitDayCard, SaitProfilePicker } from "./Sait";
 import { SaitRulesSection } from "./SaitRulesSection";
 import { SaitSources } from "./SaitSources";
@@ -54,6 +55,8 @@ export type {
   RashifalPersonalCardProps,
   RashifalProfilePickerProps,
   RashifalSignCardProps,
+  RashiWheelItem,
+  RashiWheelProps,
   RashifalWhyButtonProps,
   PlaybackBarProps,
   PlaybackSeekArgs,
@@ -103,6 +106,7 @@ export {
   RashifalPersonalCard,
   RashifalProfilePicker,
   RashifalSignCard,
+  RashiWheel,
   RashifalWhyButton,
   PlaybackBar,
   SaitAsidePanel,
@@ -160,6 +164,7 @@ export const jyotishKit = {
   RashifalComponents,
   RashifalGocharChips,
   RashifalSignCard,
+  RashiWheel,
   RashifalPersonalCard,
   RashifalProfilePicker,
   SaitDayCard,

@@ -1,4 +1,4 @@
-import { RashiGlyphIcon } from "@/components/panchanga/element/ElementGlyphIcon";
+import { RashiGlyphIcon } from "@vedic-patro/ui/kit/panchanga";
 import type { RashifalPersonal } from "@/lib/api";
 import { RashifalPersonalCard as Shared } from "@vedic-patro/ui/kit/jyotish";
 

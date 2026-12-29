@@ -122,3 +122,6 @@ data/documents.db-*
 # must not be committed either — checking such a commit out deleted the real folder once.
 data/vedcom_source
 data/meanings_progress
+
+# Local batch translator. The verse text it writes lives in documents_source.
+scripts/translate_openrouter_meanings.py

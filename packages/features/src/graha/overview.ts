@@ -3,13 +3,14 @@
  * the year with its asta (or vakri) stretches marked, a tick at today, and a
  * line saying whether it is in one now or when the next begins.
  */
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import type { GrahaAstaPeriod, GrahaVakriEvent } from "@vedic-patro/api-client";
 import { AD_MONTH_NAMES, AD_MONTH_NAMES_NE, BS_MONTH_NAMES, BS_MONTHS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
 import { isGregorianEra, type Era } from "@vedic-patro/domain/calendar/era";
 import { formatLocaleDigits, type Lang } from "@vedic-patro/domain/locale";
 import { eraDayLabel, stampDate } from "./model";
 
-type T = (key: string, values?: Record<string, unknown>) => string;
+type T = (key: string, values?: InterpolationValues) => string;
 
 const DAY_MS = 86_400_000;
 const jdMs = (jd: number) => (jd - 2440587.5) * DAY_MS;

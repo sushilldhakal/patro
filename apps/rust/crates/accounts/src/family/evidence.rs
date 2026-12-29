@@ -24,6 +24,9 @@ use crate::{
 const MAX_FILES: i64 = 2_000;
 /// Most files one member may have waiting.
 const MAX_WAITING: i64 = 50;
+/// Stored bytes one tree may hold, and one uploader across all trees.
+const TREE_BYTES: i64 = 1 << 30;
+const USER_BYTES: i64 = 2 << 30;
 const SOURCE_KINDS: [&str; 6] = ["banshabali", "book", "record", "photo", "oral", "other"];
 /// Someone younger has no profile of their own.
 const CLAIM_AGE: i16 = 18;
@@ -104,6 +107,36 @@ impl Answer {
 
 fn rule(code: &str) -> AccountError {
     AccountError::Unprocessable(code.to_owned())
+}
+
+/// Refuses a file of `size` bytes the tree or the uploader has no room for: file count, files
+/// waiting for review, and stored bytes (per tree and per uploader across trees).
+async fn room(
+    tx: &Transaction<'_>,
+    tree: &str,
+    user: &str,
+    role: Role,
+    size: i32,
+) -> Result<(), AccountError> {
+    let row = tx
+        .query_one(
+            "SELECT count(*),
+                    count(*) FILTER (WHERE user_id = $2 AND status = 'pending'),
+                    COALESCE(sum(bytes), 0)::BIGINT,
+                    (SELECT COALESCE(sum(bytes), 0)::BIGINT FROM family_media WHERE user_id = $2)
+             FROM family_media WHERE tree_id = $1",
+            &[&tree, &user],
+        )
+        .await?;
+    let size = i64::from(size);
+    if row.get::<_, i64>(0) >= MAX_FILES
+        || (role != Role::Owner && row.get::<_, i64>(1) >= MAX_WAITING)
+        || row.get::<_, i64>(2) + size > TREE_BYTES
+        || row.get::<_, i64>(3) + size > USER_BYTES
+    {
+        return Err(rule("too_many_files"));
+    }
+    Ok(())
 }
 
 /// The caller, able to send something about `person` (who must be in the tree and seen by them).
@@ -300,22 +333,17 @@ impl Accounts {
         {
             let tx = c.transaction().await?;
             let me = sender(&tx, tree, user, new.person.as_deref(), &new.my_name).await?;
-            let row = tx
-                .query_one(
-                    "SELECT count(*), count(*) FILTER (WHERE user_id = $2 AND status = 'pending') FROM family_media WHERE tree_id = $1",
-                    &[&tree, &user],
-                )
-                .await?;
-            if row.get::<_, i64>(0) >= MAX_FILES
-                || (me.role != Role::Owner && row.get::<_, i64>(1) >= MAX_WAITING)
-            {
-                return Err(rule("too_many_files"));
-            }
+            room(&tx, tree, user, me.role, size).await?;
         }
         storage.put(self.http(), &key, clean).await?;
         let kept = async {
             let tx = c.transaction().await?;
+            // Uploads to one tree take turns from here to commit, so each recounts what the
+            // others kept: the check before the upload only spares a refused file the trip.
+            tx.execute("SELECT 1 FROM family_trees WHERE id = $1 FOR UPDATE", &[&tree])
+                .await?;
             let me = sender(&tx, tree, user, new.person.as_deref(), &new.my_name).await?;
+            room(&tx, tree, user, me.role, size).await?;
             let direct = me.role == Role::Owner || me.person == new.person && me.person.is_some();
             let first = !direct && Self::first_waiting(&tx, tree).await?;
             let status = if direct { "approved" } else { "pending" };

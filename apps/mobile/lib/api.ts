@@ -2,28 +2,21 @@ import { Platform } from "react-native";
 import * as Sentry from "@sentry/react-native";
 import { isCapturing, offlineAwareGet } from "@/lib/offline/offline-http";
 import Constants from "expo-constants";
-import {
-  appendBirthInstantParams,
-  appendInstantParams,
-  instantCacheKey,
-} from "@vedic-patro/domain/calendar/instant-query";
 import type { Era } from "@vedic-patro/domain/calendar/era";
 import { getRequestedLanguage } from "@vedic-patro/i18n/runtime";
 import type { InstantQuery } from "@vedic-patro/domain/calendar/instant";
 
 import {
   withPlaceZone,
-  appendLocation,
   configureApiClient,
   sharedMonthStore,
   fetchFestivals as fetchFestivalsFor,
   fetchMonthCalendarRaw,
   fetchPersonalRashifalForDay,
   fetchRashifalForDay,
-  get,
   setCalculationResolver,
 } from "@vedic-patro/api-client";
-import { getCalculation, withCalculation } from "@vedic-patro/domain/calendar/calculation-system";
+import { calculationKey, getCalculation, withCalculation } from "@vedic-patro/domain/calendar/calculation-system";
 
 // Requests shared with the other app — see packages/api-client/src/client.ts.
 import {
@@ -31,101 +24,45 @@ import {
   SAIT_CACHE_VERSION,
   apiErrorFrom,
   DEFAULT_TIMEOUT_MS,
-  fetchWithTimeout,
+  fetchBuffered,
   configureStaticData,
   STATIC_DATA_BASE,
   staticResponseFor,
+  switchedOff,
   apiBases,
   DEFAULT_API_VERSION,
   PRODUCTION_API_BASE,
 } from "@vedic-patro/api-client";
 export {
-  withPanchangaCacheVersion,
-  withSaitCacheVersion,
-  withGrahaCacheVersion,
-  GRAHA_CACHE_VERSION,
   PANCHANGA_CACHE_VERSION,
-  SAIT_CACHE_VERSION,
-  KUNDALI_ENGINE_VERSION,
-  BHAVA_REFERENCE_VERSION,
-  YOGA_REFERENCE_VERSION,
-  excludeParam,
-  ApiError,
   locationCacheKey,
-  fetchNearestCity,
-  fetchJanmaRashi,
   fetchPanchangaAtTime,
-  seasonsKeys,
-  fetchTropicalSeasons,
-  vimshottariKeys,
-  fetchVimshottari,
   fetchSait,
-  saitDetailKey,
-  saitPersonalizeKey,
-  fetchSaitPersonalize,
-  fetchElementDay,
   fetchAdToBs,
   fetchBsToAd,
   fetchSpecialMonths,
-  shadbalaKeys,
-  fetchShadbala,
   fetchYogaReference,
   fetchBhavaReference,
-  kundaliDetailKeys,
-  fetchKundaliDetail,
-  fetchDashaChildren,
-  milanKeys,
-  fetchKundaliMilan,
   fetchGrahaAstaYear,
   fetchGrahaVakriYear,
   fetchEclipseYear,
   fetchPanchakYear,
   fetchYearSunTimes,
-  cityKeys,
   searchCities,
   fetchSaitDetail,
   fetchSaitMonthAll,
   fetchGocharIngress,
-  fetchPatroCapabilities,
   fetchCivilTimeline,
-  gocharKeys,
   fetchGochar,
-  grahaDetailKeys,
-  fetchGrahaSthiti,
-  panchakKeys,
-  saitKeys,
   fetchHolidays,
-  elementKeys,
   fetchElementSpans,
-  fetchVastuSketch,
-  streamKundaliReport,
-  yearWheelKeys,
   fetchYearWheelCalendar,
   yearWheelRequestPath,
   fetchPopularCities,
-  fetchNepalPanchanga,
-  fetchGocharJd,
-  fetchPanchangaAtTimeJd,
-  fetchCalendarHeader,
-  patroKeys,
-  fetchPatroMonth,
-  holidayKeys,
-  fetchUpcomingFestivals,
   fetchSaitYears,
-  saitMonthAllKey,
   fetchSaitAbout,
   fetchSaitAboutCategory,
-  fetchElements,
-  fetchElementMonth,
-  convertorKeys,
-  kundaliKeys,
-  fetchKundali,
-  SUN_YEAR_DATA_VERSION,
-  sunYearKeys,
-  grahaSthitiRequestForDisplay,
   fetchPanchanga,
-  timeShort,
-  rashifalKeys,
 } from "@vedic-patro/api-client";
 
 // Shared with the other app — see packages/api-client.
@@ -136,223 +73,46 @@ import type {
   CalendarDay,
   MonthBrowseEra,
 } from "@vedic-patro/api-client";
+import { phoneResultStore } from "@/lib/result-store";
 import { makeLocalCalendar, skyChoiceOf } from "@vedic-patro/domain/festivals/local-calendar";
+import { IS_LOW_MEMORY_DEVICE } from "@/lib/device-memory";
 export type {
   LocationParams,
-  JanmaRashi,
-  RashifalDashaPeriod,
-  RashifalDasha,
   RashifalPersonal,
-  CivilTimelineSeg,
-  CivilTimelineBand,
-  CivilTimelineHora,
-  CivilTimelineLagna,
-  TropicalSeasonBoundary,
-  VimshottariPeriod,
-  VimshottariResponse,
-  GocharNextEntry,
   VedicStarPosition,
-  GrahaVakriEvent,
-  SunYearDay,
-  SunYearMonth,
-  SaitMonthEntry,
-  SaitResponse,
   BratabandhaNakshatraMode,
   SaitSuitability,
-  SaitShuddhiTone,
-  SaitShuddhiPlanet,
-  SaitShuddhi,
-  SaitKumbha,
-  SaitAgniMukha,
-  SaitAnnaMonth,
   SaitPersonalizeDay,
-  SaitPersonalizeResponse,
-  SaitMonthAllResponse,
-  ElementKind,
-  ElementStamp,
-  ElementSpan,
-  ElementSpansResponse,
-  SpecialMonthsResponse,
-  ShadbalaStatus,
-  ShadbalaBreakdown,
-  ShadbalaSubBalas,
-  ShadbalaSummaryRef,
-  DmsParts,
-  GrahaRelation,
-  GrahaDignity,
   VargaChartEntry,
   VargaCharts,
-  AshtakavargaSignRow,
-  ShodhyaPindaRow,
   AshtakavargaData,
-  BhavaBalaHouse,
   BhavaBalaData,
-  YuddhaWar,
   YuddhaData,
   KundaliYoga,
-  YogaReferenceEntry,
-  YogaReferenceResponse,
-  BhavaReferenceGrahaDrishti,
-  BhavaReferenceHouseInfo,
-  BhavaReferenceHouseDetail,
-  BhavaReferenceGrahaKarakatva,
-  BhavaReferenceRating,
-  BhavaReferenceHouseSaravaliEntry,
-  BhavaReferenceHouseSaravali,
-  BhavaReferenceYuti,
-  BhavaReferenceNaadiSutra,
-  BhavaReferenceBhaveshEntry,
-  BhavaReferenceBhaveshSupplementaryEntry,
-  BhavaReferenceLalKitabYuti,
-  BhavaReferencePhaladeepikaKarakatva,
-  BhavaReferenceDusthaSusthaRule,
-  BhavaReferenceRashiClassification,
-  BhavaReferenceExaltationDebilitation,
-  BhavaReferenceNaturalFriendship,
-  BhavaReferenceGrahaAnimalBird,
-  BhavaReferenceGrahaGrainMetalTaste,
-  BhavaReferenceGrahaRemedy,
-  BhavaReferencePayload,
   BilingualValue,
-  JanmaAvakahadaData,
-  GhadiPalaVipala,
-  KundaliBirthMeta,
-  DashaTreeNode,
   DashaTreeResponse,
   UpagrahaDetailRow,
-  VimshopakaGrade,
-  VimshopakaClassification,
-  VimshopakaPlanet,
   VimshopakaData,
-  GrahaShantiRemedy,
-  GrahaShantiTier,
-  GrahaShantiFinding,
   GrahaShantiRecommendation,
   DashaSystem,
-  KutaId,
-  KutaRow,
-  MilanDoshaRow,
-  AshtakutaResult,
-  MilanPerson,
-  KundaliMilanResponse,
-  ReportConfidence,
-  ReportItem,
-  ReportSection,
-  ReportRashiRef,
-  ReportMeta,
-  ReportHeader,
-  ReportRecord,
-  PushkaraNavamshaHit,
-  LagnaSpan,
-  RashiSpan,
-  NakshatraPadaSpan,
-  BalamChip,
-  BalamTill,
-  BalamBlock,
-  NavataraTone,
-  NavataraRow,
-  NavataraTableBlock,
   RashifalPeriod,
-  RashifalDomainKey,
-  RashifalComponent,
-  RashifalDomain,
-  RashifalGocharRow,
-  RashifalLordBlock,
-  RashifalHoraWindow,
-  RashifalDayMarker,
-  RashifalFrame,
-  ApiHoraSlot,
-  UdayaLagnaRow,
-  MuhurtaNowBlock,
-  PlanetInfo,
-  Festival,
-  LunarLayer,
-  Holiday,
   ConvertAdToBs,
   ConvertBsToAd,
   VastuSketchRequest,
-  VastuAyadi,
   PatroApiLimits,
-  City,
-  CitiesSearchResponse,
-  NearestCityResponse,
-  CivilTimeline,
-  TropicalSeasonsResponse,
-  GocharIngressEvent,
-  GocharIngressResponse,
   GocharGraha,
-  GocharResponse,
-  GrahaSthitiRow,
-  GrahaSthitiResponse,
-  AstaStamp,
-  GrahaAstaPeriod,
-  GrahaAstaResponse,
-  GrahaVakriResponse,
-  EclipseEvent,
-  EclipseYearResponse,
-  PanchakMomentResponse,
-  PanchakPeriodResponse,
-  PanchakYearResponse,
-  RawMonthDay,
-  SunYearResponse,
-  UpcomingFestival,
-  UpcomingFestivalsResponse,
   SaitDetailDay,
-  SaitDetailResponse,
-  SaitRuleItem,
-  SaitAboutCategory,
-  SaitAboutResponse,
-  ElementInfo,
-  ElementMonthDay,
-  ElementMonthResponse,
-  ElementDayResponse,
-  ElementSpanRange,
-  ShadbalaPlanet,
   ShadbalaResponse,
   KundaliDetailResponse,
-  MilanPersonQuery,
-  SuryaNakshatra,
   RashifalSignBlock,
-  RashifalIngress,
   RashifalBlock,
-  PanchakaSegment,
-  NivasShoolDirection,
-  NivasShoolSegment,
-  NivasShoolBlock,
-  PanchangaAtTime,
-  EraDateSpelling,
-  EraDateParts,
   PanchangaDay,
   MonthCalendar,
-  YearCalendar,
-  CalendarDayAnga,
-  CalendarDayDetail,
   CalendarDay,
-  PatroMonth,
-  PatroDay,
-  HolidaysResponse,
-  FestivalsResponse,
-  KundaliResponse,
-  CalendarHeader,
   VastuSketchResponse,
-  PatroSolarCorrection,
-  PanchangaAnga,
-  PlanetBlock,
-  SolarCorrection,
   MonthBrowseEra,
-  YearWheelMonth,
   YearWheelCalendarDay,
   YearWheelCalendar,
-  TropicalSeasonSegment,
-} from "@vedic-patro/api-client";
-
-export {
-  patroCapabilitiesKey,
-  specialMonthsKeys,
-  bhavaReferenceKeys,
-  dashaExpandKeys,
-  RASHIFAL_PERIODS,
-  RASHIFAL_DOMAINS,
 } from "@vedic-patro/api-client";
 
 const extra = Constants.expoConfig?.extra ?? {};
@@ -364,13 +124,15 @@ const CONFIGURED_API_BASE = (extra.apiBaseUrl as string) ?? PRODUCTION_API_BASE;
 // cross-origin browser fetch is blocked. Route through the same-origin `/api`
 // Metro dev proxy instead (see metro.config.js). Native and web-production hit
 // the real host directly.
-export const API_VERSION = (extra.apiVersion as string) ?? DEFAULT_API_VERSION;
-export const { baseUrl: API_BASE, dataBaseUrl: DATA_BASE } = apiBases(
+// The server serves /v1 only; app.json's extra.apiVersion is not read (a wrong value 404'd every data call).
+const API_VERSION = DEFAULT_API_VERSION;
+const { baseUrl, dataBaseUrl: DATA_BASE } = apiBases(
   Platform.OS === "web" && __DEV__ ? "/api" : CONFIGURED_API_BASE,
   API_VERSION,
 );
+export const API_BASE = baseUrl;
 
-export const DEFAULT_LOCATION: LocationParams = {
+const DEFAULT_LOCATION: LocationParams = {
   city_id: 1283240,
   timezone: "Asia/Kathmandu",
 };
@@ -460,7 +222,7 @@ async function offlineAwareJson<T>(rawPath: string): Promise<T> {
     path,
     async () =>
       (await staticResponseFor(path)) ??
-      fetchWithTimeout(`${DATA_BASE}${networkPath(path)}`, path, {
+      fetchBuffered(`${DATA_BASE}${networkPath(path)}`, path, {
         timeoutMs: isCapturing() ? DEFAULT_TIMEOUT_MS : SCREEN_TIMEOUT_MS,
       }),
     (res) => apiErrorFrom(res, path),
@@ -490,13 +252,41 @@ function reportLocalMiss(method: string, error?: unknown) {
   missReasons.delete(method);
   const key = `${method}:${error ? "error" : "null"}${reason ? `:${reason}` : ""}`;
   if (!reportLocalMisses || reportedLocalMisses.has(key)) return;
+  const system = skyChoiceOf(getCalculation())?.system ?? "none";
+  // Planned, not a miss: the phone computes only the Surya text's eclipses; Drik ones come from the server.
+  if (!error && method === "eclipse" && system !== "surya") return;
   reportedLocalMisses.add(key);
   Sentry.withScope((scope) => {
     scope.setTag("local_calendar", method);
     if (reason) scope.setTag("miss_reason", reason);
-    scope.setTag("sky_system", skyChoiceOf(getCalculation())?.system ?? "none");
+    scope.setTag("sky_system", system);
     if (error) Sentry.captureException(error);
     else Sentry.captureMessage(`Device calendar answered nothing: ${method}`, "warning");
+  });
+}
+
+/**
+ * React Native runs the calendar on its one JS thread (no workers for ordinary modules), so each
+ * solve starts once the thread is idle: after the tap, scroll or screen transition that asked for
+ * it, never more than 120 ms late. The web build runs the same calendar in a worker instead.
+ */
+function afterIdle<T extends object>(calendar: T): T {
+  const idle = () => new Promise<void>((resolve) => requestIdleCallback(() => resolve(), { timeout: 120 }));
+  const wrappers = new Map<PropertyKey, unknown>();
+  return new Proxy(calendar, {
+    get(target, key) {
+      const method: unknown = Reflect.get(target, key);
+      if (typeof method !== "function") return method;
+      let wrapper = wrappers.get(key);
+      if (!wrapper) {
+        wrapper = async (...args: unknown[]) => {
+          await idle();
+          return Reflect.apply(method, target, args);
+        };
+        wrappers.set(key, wrapper);
+      }
+      return wrapper;
+    },
   });
 }
 
@@ -508,14 +298,18 @@ configureApiClient({
   locationKey,
   // Festival lists and holidays from the sky the app carries; the server answers what it cannot.
   // An update can turn it off with EXPO_PUBLIC_SKY_LOCAL=off.
-  local: withPlaceZone(makeLocalCalendar({
+  local: withPlaceZone(afterIdle(makeLocalCalendar({
     shared: sharedMonthStore,
+    // Phones that carry the sky files work a month out before asking the shared store; low-memory
+    // phones (no bundled sky) still ask it first.
+    localFirst: () => !IS_LOW_MEMORY_DEVICE,
+    results: phoneResultStore,
     loadSky: async (system) => (await import("@/lib/sky")).getSky(system),
     system: () => skyChoiceOf(getCalculation()),
-    enabled: () => process.env.EXPO_PUBLIC_SKY_LOCAL !== "off",
+    enabled: () => !switchedOff(process.env.EXPO_PUBLIC_SKY_LOCAL),
     onError: (error) => reportLocalMiss("engine", error),
     onMiss: (method, reason) => missReasons.set(method, reason),
-  })),
+  }))),
   onLocalMiss: ({ method, error }) => reportLocalMiss(method, error),
 });
 
@@ -526,29 +320,31 @@ configureApiClient({
  */
 const LANGUAGE_KEY_VERSION = `${PANCHANGA_CACHE_VERSION}.l1`;
 
+// Every key names the calculation (system and ayanamsha), so a cache restored after a switch
+// (the reset clears memory, not a persisted copy written before it) cannot serve another system's days.
 export const panchangaKeys = {
-  today: (loc?: LocationParams) => ["panchanga", "today", locationKey(loc)] as const,
+  today: (loc?: LocationParams) => ["panchanga", "today", calculationKey(), locationKey(loc)] as const,
   day: (date: string, era: string, loc?: LocationParams) =>
-    ["panchanga", "day", LANGUAGE_KEY_VERSION, date, era, uiLanguage(), locationKey(loc)] as const,
+    ["panchanga", "day", LANGUAGE_KEY_VERSION, calculationKey(), date, era, uiLanguage(), locationKey(loc)] as const,
   atTime: (datetime: string, loc?: LocationParams) =>
-    ["panchanga", "at-time", PANCHANGA_CACHE_VERSION, datetime, locationKey(loc)] as const,
+    ["panchanga", "at-time", PANCHANGA_CACHE_VERSION, calculationKey(), datetime, locationKey(loc)] as const,
   civil: (date: string, loc?: LocationParams) =>
-    ["panchanga", "civil", PANCHANGA_CACHE_VERSION, date, locationKey(loc)] as const,
+    ["panchanga", "civil", PANCHANGA_CACHE_VERSION, calculationKey(), date, locationKey(loc)] as const,
 };
 
 export const apiKeys = {
   month: (y: number, m: number, loc?: LocationParams, era: MonthBrowseEra = "bs") =>
-    ["month", LANGUAGE_KEY_VERSION, era, uiLanguage(), y, m, locationKey(loc)] as const,
+    ["month", LANGUAGE_KEY_VERSION, calculationKey(), era, uiLanguage(), y, m, locationKey(loc)] as const,
   /** Same request as `panchangaKeys.day`, so the same key: the home panel's day is the panchanga page's. */
   panchanga: (date: string, era: string, loc?: LocationParams) => panchangaKeys.day(date, era, loc),
-  today: (loc?: LocationParams) => ["panchanga", "today", locationKey(loc)] as const,
-  holidays: (year: number) => ["holidays", year] as const,
-  convertAd: (d: string) => ["convert", "ad", d] as const,
-  convertBs: (d: string) => ["convert", "bs", d] as const,
+  today: (loc?: LocationParams) => panchangaKeys.today(loc),
+  holidays: (year: number) => ["holidays", calculationKey(), year] as const,
+  convertAd: (d: string) => ["convert", "ad", calculationKey(), d] as const,
+  convertBs: (d: string) => ["convert", "bs", calculationKey(), d] as const,
   saitMonthAll: (y: number, m: number, loc?: LocationParams) =>
-    ["sait", "month-all", SAIT_CACHE_VERSION, y, m, locationKey(loc)] as const,
+    ["sait", "month-all", SAIT_CACHE_VERSION, calculationKey(), y, m, locationKey(loc)] as const,
   festivals: (year: number, language: "ne" | "en" = uiLanguage()) =>
-    ["festivals", "bs", year, language] as const,
+    ["festivals", "bs", calculationKey(), year, language] as const,
 };
 
 export const fetchMonthCalendar = async (
@@ -569,16 +365,6 @@ export const fetchFestivals = (
 
 function normalizeMonthDay(day: CalendarDay): CalendarDay {
   const nested = day.panchanga;
-  const nestedRashi =
-    typeof nested?.chandra_rashi === "object"
-      ? {
-          en: (nested.chandra_rashi as { name?: string }).name,
-          ne: (nested.chandra_rashi as { name_ne?: string }).name_ne ?? nested.chandra_rashi_ne,
-        }
-      : {
-          en: typeof nested?.chandra_rashi === "string" ? nested.chandra_rashi : undefined,
-          ne: nested?.chandra_rashi_ne,
-        };
 
   return {
     ...day,
@@ -590,8 +376,8 @@ function normalizeMonthDay(day: CalendarDay): CalendarDay {
     karana_ne: day.karana_ne ?? nested?.karana?.name_ne,
     moonrise: day.moonrise ?? nested?.moon?.rise,
     moonset: day.moonset ?? nested?.moon?.set,
-    chandra_rashi: day.chandra_rashi ?? nestedRashi.en,
-    chandra_rashi_ne: day.chandra_rashi_ne ?? nestedRashi.ne,
+    chandra_rashi: day.chandra_rashi ?? nested?.chandra_rashi,
+    chandra_rashi_ne: day.chandra_rashi_ne ?? nested?.chandra_rashi_ne,
   };
 }
 

@@ -10,7 +10,7 @@ import { patroElementLinkSearch, patroRouteLinkSearch } from "@/lib/url-state";
 import { isRelatedLinksExcludedPath, normalizeSitePath, resolveSitePageIdForPath } from "@vedic-patro/domain/panchanga/related-page-links";
 
 /** Static route for a site link id (dynamic ids use `element:` / `sait:` prefixes). */
-export const SITE_LINK_PATH: Record<string, string> = {
+const SITE_LINK_PATH: Record<string, string> = {
   panchanga: "/panchanga",
   "aakash-gochar": "/aakash-gochar",
   holidays: "/holidays",

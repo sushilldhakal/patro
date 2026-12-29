@@ -27,7 +27,7 @@ function adIso(d: Date): string {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
 
-export function localAdToBs(adDate: string): ConvertAdToBs | null {
+function localAdToBs(adDate: string): ConvertAdToBs | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(adDate);
   if (!m) return null;
   const date = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
@@ -47,7 +47,7 @@ export function localAdToBs(adDate: string): ConvertAdToBs | null {
   };
 }
 
-export function localBsToAd(bsDate: string): ConvertBsToAd | null {
+function localBsToAd(bsDate: string): ConvertBsToAd | null {
   const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(bsDate);
   if (!m) return null;
   const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];

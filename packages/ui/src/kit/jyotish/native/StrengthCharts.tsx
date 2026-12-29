@@ -1,16 +1,16 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { View } from "react-native";
 import Svg, { G, Line, Polygon, Rect, Text as SvgText } from "react-native-svg";
-import { useColorScheme } from "nativewind";
 import { Box, Icon, Pressable, Text } from "@vedic-patro/ui";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { brand, mobileRoles } from "@vedic-patro/design-tokens";
+import { brand } from "@vedic-patro/design-tokens";
 import { kundaliDetailClasses as k } from "@vedic-patro/design-tokens/classes/kundali-detail-classes";
 import { clampPct, type StrengthBand } from "@vedic-patro/drawing/jyotish/kundali/bhava-bala-chart";
 import { useBhavaBalaChart, useShadbalaChart, type BhavaBalaTone, type ShadbalaMeterRow } from "@vedic-patro/features/kundali";
 import { columnStack } from "../column-stack";
 import type { BhavaBalaChartProps, ShadbalaChartProps } from "../contract";
 import { iconCheck, iconChevronLeft, iconChevronRight, iconX } from "../icons";
+import { useRoles } from "../../../native/text-style";
 
 const BRAND_FILL: Record<string, string> = {
   "var(--brand-saffron)": brand.saffron,
@@ -39,14 +39,10 @@ const BAND_DOT: Record<StrengthBand, string> = {
   weak: "bg-destructive",
 };
 
-function useRoles() {
-  const { colorScheme } = useColorScheme();
-  return mobileRoles(colorScheme === "dark" ? "dark" : "light");
-}
-
 /** react-native-svg's web typings (what app `tsc` resolves) reject `onPress`. */
-function svgPress(handler: () => void): any {
-  return handler;
+function svgPress(handler: () => void): ComponentProps<typeof Polygon>["onPress"] {
+  // Returning the event satisfies both halves of that type; react-native-svg ignores the result.
+  return (event: object) => (handler(), event);
 }
 
 function ColorMeter({ value, max, color }: { value: number; max: number; color: string }) {

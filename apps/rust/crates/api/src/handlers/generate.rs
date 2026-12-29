@@ -4,6 +4,9 @@
 //! fill the persistent day store (`panchanga::store`, `PATRO_RS_PANCHANGA_CACHE`)
 //! for every day of a BS year; `/v1/generate/{year}` builds the year's festival and
 //! holiday lists (kept in memory). Response shapes are Python's.
+//!
+//! Admins only (the admin key or an admin account): a forced year for 20 cities held a CPU lane
+//! for minutes, and any coordinates wrote a year of rows to the store, which never evicts.
 #![expect(
     clippy::result_large_err,
     reason = "a rejected request is answered with its axum Response, built once"
@@ -21,7 +24,11 @@ use serde_json::{Value, json};
 use timescale::CivilDay;
 
 use crate::{
-    handlers::panchanga::{location, path_int},
+    handlers::{
+        account::layer,
+        analytics::admin,
+        panchanga::{location, path_int},
+    },
     respond::{Query, detail, flag, json_plain_payload},
     state::AppState,
 };
@@ -94,6 +101,11 @@ fn force_of(q: &Query) -> Result<Precompute, Response> {
     })
 }
 
+/// The caller is an admin, or the answer to send instead.
+async fn admin_only(state: &AppState, headers: &HeaderMap) -> Result<(), Response> {
+    admin(layer(state)?, headers).await
+}
+
 fn blocking(work: impl FnOnce() -> Result<Value, Response>) -> Result<Value, Response> {
     // The handlers already run on the cpu_pool blocking thread, so a nested
     // spawn_blocking here only cost a second thread per request.
@@ -109,6 +121,7 @@ pub(crate) async fn panchanga_year(
 ) -> Response {
     let started = std::time::Instant::now();
     let result = async {
+        admin_only(&state, &headers).await?;
         let bs_year = signed_year(&raw, "bs_year")?;
         let location = location(&q, &state)?;
         let force = force_of(&q)?;
@@ -144,6 +157,7 @@ pub(crate) async fn panchanga_popular(
 ) -> Response {
     let started = std::time::Instant::now();
     let result = async {
+        admin_only(&state, &headers).await?;
         let bs_year = signed_year(&raw, "bs_year")?;
         let force = force_of(&q)?;
         let mut locations = Vec::new();
@@ -191,6 +205,7 @@ pub(crate) async fn holiday_year(
 ) -> Response {
     let started = std::time::Instant::now();
     let result = async {
+        admin_only(&state, &headers).await?;
         let bs_year = signed_year(&raw, "year")?;
         let location = location(&q, &state)?;
         blocking(move || {

@@ -2,15 +2,46 @@ import { wheelFitScreen } from "@vedic-patro/design-tokens/classes/wheel-classes
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { edScrub } from "@/lib/diagram-classes";
-import { motSliderLabel, motSliderRow, tmCardCap, tmCardPadLg, edControls, edPlayBtn, edPresets, edPreset, edReadout, edRo, edRoK, edRoV, edScrubWrap, edSvg } from "@/lib/learn-classes";
+import {
+  motSliderLabel,
+  motSliderRow,
+  tmCardCap,
+  tmCardPadLg,
+  edControls,
+  edPlayBtn,
+  edPresets,
+  edPreset,
+  edReadout,
+  edRo,
+  edRoK,
+  edRoV,
+  edScrubWrap,
+  edSvg,
+} from "@/lib/learn-classes";
 import { Pause, Play } from "lucide-react";
-import { useTranslation } from "@vedic-patro/i18n/react";
-import { useLocaleDigits } from "@/i18n/digits";
+import { useTranslation, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { useLocale } from "@/i18n/locale";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { BS_MONTHS_NE, BS_MONTH_NAMES } from "@vedic-patro/domain/calendar/bs-calendar";
 import { flattenSkyCulture } from "@vedic-patro/domain/astronomy/sky3d/sky-culture";
 import { illustration } from "@vedic-patro/design-tokens";
+import {
+  clamp01,
+  norm,
+  VB,
+  CX,
+  CY,
+  R_ECL,
+  LAT_SCALE,
+  R_SLICE_IN,
+  R_SLICE_OUT,
+  R_SPAN_IN,
+  R_SPAN_OUT,
+  R_OUTER_LABEL,
+  R_INNER_LABEL,
+  polar,
+  sectorPath,
+} from "@vedic-patro/drawing/learn/figures/rashi-from-stars";
 
 /**
  * How a राशि comes out of the stars — the same wheel as [[AyanamshaWheel]],
@@ -40,44 +71,6 @@ const STEP_START = [0, 4, 9, 14] as const;
 const T_END = 28;
 const T_INITIAL = STEP_START[1]; // all stars already drawn — never open on an empty wheel
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const norm = (lon: number) => ((lon % 360) + 360) % 360;
-
-/* ---- geometry ---------------------------------------------------------- */
-const VB = 640;
-const CX = 320;
-const CY = 320;
-const R_ECL = 190; // the ecliptic itself — latitude 0
-const LAT_SCALE = 2.8; // px per degree of ecliptic latitude
-const R_SLICE_IN = 100;
-const R_SLICE_OUT = 276;
-const R_SPAN_IN = 262;
-const R_SPAN_OUT = 270;
-const R_OUTER_LABEL = 290;
-const R_INNER_LABEL = 116;
-
-/** longitude (deg, CCW, 0 = 3 o'clock) → screen point at radius r */
-function polar(r: number, lonDeg: number): [number, number] {
-  const a = (lonDeg * Math.PI) / 180;
-  return [CX + r * Math.cos(a), CY - r * Math.sin(a)];
-}
-
-/** annular sector from a0 → a1 (CCW, a1 > a0). */
-function sectorPath(rIn: number, rOut: number, a0: number, a1: number): string {
-  const large = a1 - a0 > 180 ? 1 : 0;
-  const [x1, y1] = polar(rOut, a0);
-  const [x2, y2] = polar(rOut, a1);
-  const [x3, y3] = polar(rIn, a1);
-  const [x4, y4] = polar(rIn, a0);
-  return [
-    `M${x1.toFixed(2)},${y1.toFixed(2)}`,
-    `A${rOut},${rOut} 0 ${large} 0 ${x2.toFixed(2)},${y2.toFixed(2)}`,
-    `L${x3.toFixed(2)},${y3.toFixed(2)}`,
-    `A${rIn},${rIn} 0 ${large} 1 ${x4.toFixed(2)},${y4.toFixed(2)}`,
-    "Z",
-  ].join(" ");
-}
-
 type Figure = {
   stars: { x: number; y: number; r: number }[];
   links: [number, number][];
@@ -90,13 +83,13 @@ function buildFigures(): Figure[] {
   const { stars, figures } = flattenSkyCulture();
   return RASHI_FIGURE_IDS.map((id) => {
     const f = figures.find((g) => g.figure.id === id)!;
-    const lons = f.starIndices.map((i) => norm(stars[i].lon - AYANAMSHA_J2000));
-    const ref = lons[0];
+    const lons = f.starIndices.map((i) => norm(stars[i]!.lon - AYANAMSHA_J2000));
+    const ref = lons[0]!;
     const unwrapped = lons.map((l) => ref + ((l - ref + 540) % 360) - 180);
     return {
       stars: f.starIndices.map((i, k) => {
-        const s = stars[i];
-        const [x, y] = polar(R_ECL + s.lat * LAT_SCALE, lons[k]);
+        const s = stars[i]!;
+        const [x, y] = polar(R_ECL + s.lat * LAT_SCALE, lons[k]!);
         return { x, y, r: Math.max(1.1, 3.6 - 0.55 * s.mag) };
       }),
       links: f.figure.links,
@@ -136,7 +129,7 @@ export function RashiFromStars() {
   /* each step reveals its twelve items one after another */
   const reveal = (k: number, i: number) => {
     const end = STEP_START[k + 1] ?? T_END;
-    return clamp01(((time - STEP_START[k]) / (end - STEP_START[k])) * 12 - i);
+    return clamp01(((time - STEP_START[k]!) / (end - STEP_START[k]!)) * 12 - i);
   };
   const starOp = (i: number) => reveal(0, i);
   const spanOp = (i: number) => reveal(1, i);
@@ -147,7 +140,7 @@ export function RashiFromStars() {
 
   /* the figure step 2 is currently drawing, for the readout */
   const spanIdx = Math.min(11, Math.max(0, Math.ceil(((time - STEP_START[1]) / (STEP_START[2] - STEP_START[1])) * 12) - 1));
-  const spanFig = FIGURES[spanIdx];
+  const spanFig = FIGURES[spanIdx]!;
 
   const ink = "var(--tm-ink)";
   const dim = "var(--tm-ink-dim)";
@@ -158,7 +151,7 @@ export function RashiFromStars() {
 
   const jump = (k: number) => {
     setPlaying(false);
-    setTime(k === 0 ? 0.001 : STEP_START[k] + 0.001);
+    setTime(k === 0 ? 0.001 : STEP_START[k]! + 0.001);
     setPlaying(true);
   };
 
@@ -250,7 +243,7 @@ export function RashiFromStars() {
           return (
             <g key={i} opacity={op * (step >= 2 ? 0.75 : 1)}>
               {f.links.map(([a, b], k) => (
-                <line key={k} x1={f.stars[a].x} y1={f.stars[a].y} x2={f.stars[b].x} y2={f.stars[b].y} stroke={teal} strokeWidth={1} opacity={0.7} />
+                <line key={k} x1={f.stars[a]!.x} y1={f.stars[a]!.y} x2={f.stars[b]!.x} y2={f.stars[b]!.y} stroke={teal} strokeWidth={1} opacity={0.7} />
               ))}
               {f.stars.map((s, k) => (
                 <circle key={k} cx={s.x} cy={s.y} r={s.r} fill={ink} />

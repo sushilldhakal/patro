@@ -3,7 +3,7 @@ import { adToBS, shiftBsMonth, bsToAD, getBSMonthLength } from "../calendar/bs-c
 
 export function parseAdStr(s: string): Date {
   const [y, m, d] = s.split("-").map(Number);
-  return new Date(y, (m ?? 1) - 1, d ?? 1);
+  return new Date(y!, (m ?? 1) - 1, d ?? 1);
 }
 
 export function shiftAnchorMonths(centre: Date, delta: number): Date {

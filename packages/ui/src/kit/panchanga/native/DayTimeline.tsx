@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Platform, ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent, type TextStyle, type ViewStyle } from "react-native";
+import { ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { DURATION, EASE_OUT, SPRING_SETTLE, useReducedMotionPref } from "@vedic-patro/ui/motion";
 import Svg, { G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
@@ -11,8 +11,8 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { SUNRISE_ICON_PATH, SUNRISE_ICON_VIEWBOX } from "@vedic-patro/domain/astronomy/sunrise-icon-art";
 import type { GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
 import { formatDegreeInRashi, getPlanetsAnchorLabel } from "@vedic-patro/read-models/panchanga/panchanga-format";
-import { badgeByLabel } from "@vedic-patro/drawing/panchanga/day-timeline-layout";
-import { dualTimeAtGhati, type TimelineRowData } from "@vedic-patro/domain/panchanga/day-timeline-data";
+import { assignLanes, badgeByLabel, segmentsFromRow, type ChartSegment } from "@vedic-patro/drawing/panchanga/day-timeline-layout";
+import { dualTimeAtGhati } from "@vedic-patro/domain/panchanga/day-timeline-data";
 import { useLocale } from "@vedic-patro/i18n/react";
 import type { CivilTimeline, PanchangaDay } from "@vedic-patro/api-client";
 import { useDayTimeline } from "@vedic-patro/features/panchanga-drawing";
@@ -23,14 +23,12 @@ import { patroSecBand } from "@vedic-patro/design-tokens/classes/patro-classes";
 import { panchangaPageClasses } from "@vedic-patro/design-tokens/classes/panchanga-page-classes";
 import { GrahaPlanetIcon } from "./GrahaPlanetIcon";
 import { svgFonts } from "../../../native/svg-font";
+import { nepaliTextStyle } from "../../../native/text-style";
 
 type DayCycleMode = "Day-Night" | "Calendar Day";
 const FONT = fontFamily.native.semibold;
 const PAGE_HORIZONTAL_PADDING = 16;
 const nepaliSvgTextCenter = { alignmentBaseline: "central" as const };
-function nepaliTextStyle(): TextStyle {
-  return { fontFamily: fontFamily.native.regular, ...(Platform.OS === "android" ? { includeFontPadding: true } : {}) };
-}
 function fillGridCell(rowWidth: number, cols: number, gap: number): ViewStyle {
   if (rowWidth <= 0) return { flexBasis: `${Math.floor(100 / cols) - 4}%`, flexGrow: 1, minWidth: 0 };
   const share = (rowWidth - gap * (cols - 1)) / cols;
@@ -80,7 +78,6 @@ const SUNSET_TIME_Y = SUNLINE_Y - 7;
 const SUN_R = 6;
 const GHATI_TICKS = Array.from({ length: 16 }, (_, i) => i * 4);
 
-
 function isGrahaKey(key: string): key is GrahaKey {
   return (
     key === "sun" ||
@@ -96,11 +93,9 @@ function isGrahaKey(key: string): key is GrahaKey {
 }
 const SECTION_H_PAD = 16;
 const PERIOD_CARD_GAP = 8;
-const PLANET_CARD_GAP = 6;
 
 /** Narrowest a card still reads at: label + "05:12 – 06:48" / name + position + नक्षत्र. */
 const PERIOD_CARD_MIN = 132;
-const PLANET_CARD_MIN = 128;
 const MAX_GRID_COLS = 8;
 
 /** As many cards as fit the row — iPad portrait and landscape both take more than a fixed tier. */
@@ -111,11 +106,6 @@ function gridColsThatFit(inner: number, minCell: number, gap: number): number {
 function periodGridCols(width: number, inner: number): number {
   const tier = width >= breakpoints.lg ? 5 : width >= breakpoints.md ? 4 : width >= 420 ? 3 : 2;
   return Math.max(tier, gridColsThatFit(inner, PERIOD_CARD_MIN, PERIOD_CARD_GAP));
-}
-
-function planetGridCols(width: number, inner: number): number {
-  const tier = width >= breakpoints.md ? 4 : width >= 380 ? 3 : 2;
-  return Math.max(tier, gridColsThatFit(inner, PLANET_CARD_MIN, PLANET_CARD_GAP));
 }
 
 const TRACK_CLS: Record<string, string> = {
@@ -232,60 +222,12 @@ function useTimelineColors() {
   };
 }
 
-interface ChartSegment {
-  ne: string;
-  en: string;
-  fromG: number;
-  toG: number;
-  bad?: boolean;
-  cut?: boolean;
-  transitionLocal?: string;
-  badge?: number;
-  lane?: number;
-  laneCount?: number;
-}
-
 function gx(g: number) {
   return X0 + (Math.max(0, Math.min(60, g)) / 60) * (X1 - X0);
 }
 
 function clampX(x: number, pad: number) {
   return Math.max(X0 + pad, Math.min(X1 - pad, x));
-}
-
-function assignLanes(segs: ChartSegment[]): ChartSegment[] {
-  const laneEnds: number[] = [];
-  for (const seg of segs) {
-    let lane = laneEnds.findIndex((end) => seg.fromG >= end - 0.001);
-    if (lane === -1) {
-      lane = laneEnds.length;
-      laneEnds.push(seg.toG);
-    } else {
-      laneEnds[lane] = seg.toG;
-    }
-    seg.lane = lane;
-  }
-  const laneCount = Math.max(1, laneEnds.length);
-  for (const seg of segs) seg.laneCount = laneCount;
-  return segs;
-}
-
-function segmentsFromRow(row: TimelineRowData): ChartSegment[] {
-  let prev = 0;
-  return row.items.map((it) => {
-    const toG = it.endG != null ? Math.min(it.endG, 60) : 60;
-    const seg: ChartSegment = {
-      ne: it.name,
-      en: it.nameEn ?? it.name,
-      fromG: prev,
-      toG,
-      bad: it.bad,
-      cut: it.endG != null && it.endG < 60,
-      transitionLocal: it.transitionLocal,
-    };
-    prev = toG;
-    return seg;
-  });
 }
 
 function segFill(
@@ -635,10 +577,7 @@ export function DayTimeline({
   const sectionInner = Math.max(0, measuredWidth - SECTION_H_PAD * 2);
   const periodCols = periodGridCols(measuredWidth, sectionInner);
   const periodCell = fillGridCell(sectionInner, periodCols, PERIOD_CARD_GAP);
-  const planetCols = planetGridCols(measuredWidth, sectionInner);
-  const planetCell = fillGridCell(sectionInner, planetCols, PLANET_CARD_GAP);
   const tLabel = (g: number) => dualTimeAtGhati(g, data.sunriseMin).clock;
-
 
   /* Midnight→midnight puts the night at both ends and sunrise/sunset inside
      the frame, instead of a single night band running off the right. */

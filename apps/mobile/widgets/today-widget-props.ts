@@ -38,9 +38,53 @@ export type WidgetLabels = {
 /** One square of the month grid. `k` holds flags: t today, h holiday, s Saturday, o outside the month, f festival, e the user's event. */
 export type WidgetCell = { d: string; a: string; k: string };
 
+/** What the Today widget shows on the Lock Screen (iOS), picked in Preferences → Appearance → Widgets. */
+export const LOCK_STYLES = ["date", "tithi", "moon", "sun", "festival", "verse"] as const;
+export type LockStyle = (typeof LOCK_STYLES)[number];
+/** How the Today widget looks on the Home Screen. */
+export const HOME_STYLES = ["classic", "night", "minimal", "verse"] as const;
+export type HomeStyle = (typeof HOME_STYLES)[number];
+/** A Home Screen widget's paper: the phone's light or dark, or always one; and what is behind it (iOS): its paper,
+ *  nothing (the wallpaper), or frosted glass. Picked per widget in Widget Studio. */
+export const PAPERS = ["auto", "light", "dark"] as const;
+export type Paper = (typeof PAPERS)[number];
+export const BACKDROPS = ["paper", "clear", "glass"] as const;
+export type Backdrop = (typeof BACKDROPS)[number];
+export const PLAIN_LOOK = { paper: "auto", backdrop: "paper" } as const;
+
+/** The day's verse of the reader's picked document: "भगवद्गीता ४.११" and the verse or its meaning. */
+export type WidgetVerse = { title: string; text: string; /** The verse's number alone ("२.४७"), for the round widget. */ label?: string };
+/** The Weather and Clock widgets' forecast, already in the reader's units and digits; `sym` is an SF Symbol. */
+export type WidgetWeather = {
+  place: string;
+  temp: string;
+  sym: string;
+  label: string;
+  hi: string;
+  lo: string;
+  hours: { t: string; c: string; sym: string }[];
+  days: { d: string; hi: string; lo: string; sym: string }[];
+};
+
 export type TodayWidgetProps = {
   /** Bumps on every refresh; old snapshots without it draw the empty state. */
   v: number;
+  lockStyle: LockStyle;
+  /** The day's verse, for the "verse" Lock Screen style; missing = no document picked yet (or not readable). */
+  verse?: WidgetVerse;
+  homeStyle: HomeStyle;
+  /** The Weather and Clock widgets: the forecast from this entry's hour (missing until one is fetched). */
+  weather?: WidgetWeather;
+  /** The Clock widget: a timer from this hour's 12-hour mark (the seconds are cut, as on the Lock Screen card), "HH"
+   *  wide from 10 o'clock, and the Sun's place in its day, 0 at sunrise to 1 at sunset (missing or outside: night). */
+  clockFrom?: number;
+  clockWide?: boolean;
+  /** "PM" / "साँझ": the part of the day beside the clock. */
+  clockPart?: string;
+  sunAt?: number;
+  /** Missing on snapshots from before Widget Studio's paper picks: auto and paper. */
+  paper?: Paper;
+  backdrop?: Backdrop;
   /** "कार्तिक २५, २०८३" (kept for builds that still run the first widget layout) */
   bsDate: string;
   weekday: string;
@@ -100,6 +144,8 @@ export type TodayWidgetProps = {
 
 export const EMPTY_WIDGET_PROPS: TodayWidgetProps = {
   v: 0,
+  lockStyle: "date",
+  homeStyle: "classic",
   bsDate: "",
   weekday: "",
   tithi: "",

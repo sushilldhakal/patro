@@ -30,9 +30,18 @@ cp -f "${NEW}" "${BIN}.new"
 chmod +x "${BIN}.new"
 mv -f "${BIN}.new" "${BIN}"
 
+# Ready, not just alive: /ready fails while the account database is unreachable or the city
+# database is missing. Every try is capped, since systemd's socket accepts connections even
+# while the binary crash-loops and an uncapped curl then waits forever.
 healthy() {
+  local code
   for _ in $(seq 1 30); do
-    if curl -fsS -o /dev/null "http://127.0.0.1:${PORT}/health"; then return 0; fi
+    code="$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/ready" 2>/dev/null || true)"
+    [[ "${code}" == "200" ]] && return 0
+    # 404: a binary from before /ready existed (a rollback); its /health is all it can say.
+    if [[ "${code}" == "404" ]] && curl -fs --max-time 2 -o /dev/null "http://127.0.0.1:${PORT}/health"; then
+      return 0
+    fi
     sleep 1
   done
   return 1
@@ -63,7 +72,9 @@ if healthy; then
 else
   echo "Rust API did not come up; restoring the previous binary." >&2
   if [[ -f "${BIN}.prev" ]]; then
-    cp -f "${BIN}.prev" "${BIN}"
+    # Renamed into place: copying over the running binary fails (text file busy).
+    cp -f "${BIN}.prev" "${BIN}.new"
+    mv -f "${BIN}.new" "${BIN}"
     # A binary from before socket activation binds the port itself: free it first.
     sudo systemctl stop "${SERVICE}.socket" "${SERVICE}"
     sudo systemctl start "${SERVICE}"

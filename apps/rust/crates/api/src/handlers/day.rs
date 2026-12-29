@@ -430,7 +430,7 @@ pub(crate) async fn nepal_panchanga_month(
     if !errors.is_empty() {
         return detail_json(StatusCode::UNPROCESSABLE_ENTITY, &Value::Array(errors));
     }
-    let signed = match signed_browse_year("bs", year) {
+    let signed = match signed_browse_year(&super::panchanga::query_era(&q), year) {
         Ok(y) => y,
         Err(r) => return r,
     };

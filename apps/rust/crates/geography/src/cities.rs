@@ -1,10 +1,12 @@
 //! The GeoNames `cities` table.
 
+use panchanga::pyfloat::py_round;
 use std::{
     path::{Path, PathBuf},
-    sync::{Arc, OnceLock},
+    sync::Arc,
 };
 
+use common::retry::Retry;
 use rusqlite::{Connection, OpenFlags, Row, params_from_iter, types::Value as SqlValue};
 use serde_json::{Value, json};
 
@@ -57,8 +59,8 @@ impl City {
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum CitiesError {
-    /// The database file is missing.
-    #[error("Cities database not found at {0}. Run: python scripts/import_cities.py")]
+    /// The database file is missing. The path stays out of the message: it reaches API answers.
+    #[error("Cities database is not available")]
     Missing(PathBuf),
     /// `SQLite` failed.
     #[error(transparent)]
@@ -93,7 +95,7 @@ pub struct Cities {
     /// Loaded on the first nearest-city search (about 5 MB for 120k cities): a search
     /// is then a binary search and a short scan, where the database built a full row
     /// for every city in the latitude band, worldwide.
-    points: Arc<OnceLock<Option<Points>>>,
+    points: Arc<Retry<Points>>,
 }
 
 fn haversine_km(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
@@ -104,11 +106,6 @@ fn haversine_km(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
     let a = (dphi / 2.0).sin() * (dphi / 2.0).sin()
         + p1.cos() * p2.cos() * ((dlmb / 2.0).sin() * (dlmb / 2.0).sin());
     2.0 * r * a.sqrt().asin()
-}
-
-/// Python's `round(x, n)`.
-pub(crate) fn py_round(x: f64, n: usize) -> f64 {
-    format!("{x:.n$}").parse().unwrap_or(x)
 }
 
 fn aliases(query: &str) -> &'static [&'static str] {
@@ -141,12 +138,12 @@ impl Cities {
     pub fn new(path: impl AsRef<Path>) -> Self {
         Self {
             path: path.as_ref().to_path_buf(),
-            points: Arc::new(OnceLock::new()),
+            points: Arc::new(Retry::new()),
         }
     }
 
     fn points(&self) -> Option<&Points> {
-        self.points.get_or_init(|| self.load_points().ok()).as_ref()
+        self.points.get_or_try(|| self.load_points().ok())
     }
 
     fn load_points(&self) -> Result<Points, CitiesError> {
@@ -212,10 +209,12 @@ impl Cities {
         if !self.path.is_file() {
             return Err(CitiesError::Missing(self.path.clone()));
         }
-        Ok(Connection::open_with_flags(
+        let conn = Connection::open_with_flags(
             &self.path,
             OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
-        )?)
+        )?;
+        conn.busy_timeout(std::time::Duration::from_secs(5))?;
+        Ok(conn)
     }
 
     fn cols(conn: &Connection) -> Result<Cols, CitiesError> {
@@ -321,7 +320,9 @@ impl Cities {
             return Ok(Vec::new());
         }
         let exact = q.to_lowercase();
-        let (like, prefix) = (format!("%{q}%"), format!("{q}%").to_lowercase());
+        // The reader's text is matched literally: `%` or `_` in it is not a wildcard.
+        let lit = escape_like(q);
+        let (like, prefix) = (format!("%{lit}%"), format!("{lit}%").to_lowercase());
         let conn = self.connect()?;
         let admin = Self::cols(&conn)?;
         let cols = Self::select_cols(&conn)?;
@@ -332,7 +333,7 @@ impl Cities {
             "GROUP BY lower(ascii_name), country"
         };
         let mut params: Vec<SqlValue> = vec![like.clone().into(), like.into()];
-        let mut filter = String::from("(ascii_name LIKE ? OR name LIKE ?)");
+        let mut filter = String::from(r"(ascii_name LIKE ? ESCAPE '\' OR name LIKE ? ESCAPE '\')");
         if let Some(c) = country {
             filter.push_str(" AND country = ?");
             params.push(c.to_uppercase().into());
@@ -351,7 +352,7 @@ impl Cities {
         };
         params.push(SqlValue::Integer(i64::try_from(limit).unwrap_or(i64::MAX)));
         let sql = format!(
-            "SELECT {cols} FROM (SELECT {inner} FROM cities WHERE {filter} {group}) ORDER BY CASE WHEN lower(ascii_name) = ? THEN 0 WHEN lower(name) = ? THEN 1 WHEN lower(ascii_name) LIKE ? THEN 2 WHEN lower(name) LIKE ? THEN 3 ELSE 4 END, {priority} population DESC LIMIT ?"
+            "SELECT {cols} FROM (SELECT {inner} FROM cities WHERE {filter} {group}) ORDER BY CASE WHEN lower(ascii_name) = ? THEN 0 WHEN lower(name) = ? THEN 1 WHEN lower(ascii_name) LIKE ? ESCAPE '\\' THEN 2 WHEN lower(name) LIKE ? ESCAPE '\\' THEN 3 ELSE 4 END, {priority} population DESC LIMIT ?"
         );
         let mut stmt = conn.prepare(&sql)?;
         let mut results: Vec<City> = stmt
@@ -495,5 +496,20 @@ impl Cities {
             }
         }
         Ok(best)
+    }
+}
+
+/// `text` with SQL LIKE's wildcards (and the escape character) escaped for `ESCAPE '\'`.
+fn escape_like(text: &str) -> String {
+    text.replace('\\', "\\\\")
+        .replace('%', "\\%")
+        .replace('_', "\\_")
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn like_wildcards_match_literally() {
+        assert_eq!(super::escape_like(r"50%_a\b"), r"50\%\_a\\b");
     }
 }

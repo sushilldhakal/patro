@@ -48,7 +48,7 @@ export const bsVsAd: ArticleData = {
             [
               { ne: "वर्षारम्भ", en: "Year begins" },
               { ne: "मेष सङ्क्रान्ति — बैशाख १ गते", en: "Mesha Sankranti — Baisakh 1" },
-              { ne: "१ जनवरी — खगोलीय अर्थ नभएको मिति", en: "1 January — a date with no astronomical meaning" },
+              { ne: "पहिलो महिनाको १ गते — खगोलीय अर्थ नभएको मिति", en: "1 January — a date with no astronomical meaning" },
             ],
             [
               { ne: "महिनाको लम्बाइ", en: "Month length" },
@@ -58,7 +58,7 @@ export const bsVsAd: ArticleData = {
             [
               { ne: "महिनाको लम्बाइ स्थिर?", en: "Month length stable?" },
               { ne: "हुँदैन — हरेक वर्ष फरक पर्न सक्छ", en: "No — it can differ year to year" },
-              { ne: "हुन्छ — फेब्रुअरी बाहेक सधैँ उस्तै", en: "Yes — the same every year except February" },
+              { ne: "हुन्छ — दोस्रो महिनाबाहेक सधैँ उस्तै", en: "Yes — the same every year except February" },
             ],
             [
               { ne: "दिनको सीमा", en: "Day boundary" },
@@ -86,7 +86,7 @@ export const bsVsAd: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "ग्रेगोरियन पात्रोमा *जुलाईमा ३१ दिन* भन्ने कुरा नियम हो — कुनै गणना चाहिँदैन। वि.सं.मा *जेठमा कति दिन* भन्ने प्रश्नको उत्तर सूर्य वृषभ राशिमा कति बेर बस्छ भन्नेमा निर्भर छ।",
+            ne: "ग्रेगोरियन पात्रोमा *सातौँ महिनामा ३१ दिन* भन्ने कुरा नियम हो — कुनै गणना चाहिँदैन। वि.सं.मा *जेठमा कति दिन* भन्ने प्रश्नको उत्तर सूर्य वृषभ राशिमा कति बेर बस्छ भन्नेमा निर्भर छ।",
             en: "In the Gregorian calendar, *July has 31 days* is a rule — nothing to compute. In BS, *how many days Jestha has* depends on how long the Sun actually lingers in Vrishabha.",
           },
         },

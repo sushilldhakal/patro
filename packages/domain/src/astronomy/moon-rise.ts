@@ -60,7 +60,7 @@ function drikLatitudeDistance(jdUt: number): { lat: number; distance: number } {
 function altitude(source: PositionSource, jdUt: number, latitude: number, longitude: number): number | null {
   const p = source.positionsAt(jdUt);
   if (!p) return null;
-  const sidereal = p.longitude[1];
+  const sidereal = p.longitude[1]!;
   const sayana = sidereal + p.ayanamsha;
   const drik = source.frame !== undefined;
   let eclLat: number;
@@ -73,7 +73,7 @@ function altitude(source: PositionSource, jdUt: number, latitude: number, longit
     obliquity = source.frame!.obliquityAt(jdUt);
   } else {
     // Rahu is the stored mean node (sidereal): the text's latitude follows the Moon's distance from it.
-    eclLat = MOON_MAX_LATITUDE * Math.sin((sidereal - p.longitude[7]) * RAD);
+    eclLat = MOON_MAX_LATITUDE * Math.sin((sidereal - p.longitude[7]!) * RAD);
     horizon = 0;
     obliquity = SURYA_OBLIQUITY;
   }

@@ -155,6 +155,18 @@ impl Zone {
         }
     }
 
+    /// Whether `day` happens on this zone's clock: false for a day the clock skipped
+    /// whole (Samoa's 2011-12-30, Kiritimati's 1994-12-31), whose midnight resolves to the
+    /// next day's. Days outside the database's range are taken as they come.
+    #[must_use]
+    pub fn has_day(&self, day: CivilDay) -> bool {
+        if !day.is_datetime_range() {
+            return true;
+        }
+        self.local_to_utc(day, 0, 0, 0, 0)
+            .is_none_or(|midnight| self.local_day(Moment::Utc(midnight)) == day)
+    }
+
     /// The local civil day of a moment (`astimezone(tz).date()`, or the reference
     /// offset applied to the Julian Day for pre-`datetime` moments).
     #[must_use]
@@ -189,5 +201,40 @@ mod tests {
             5 * 3600 + 30 * 60
         );
         assert!(Zone::get("Mars/Olympus").is_err());
+    }
+}
+
+#[cfg(test)]
+mod skipped_day_tests {
+    use super::Zone;
+    use crate::CivilDay;
+
+    #[test]
+    fn a_skipped_day_does_not_exist() {
+        let apia = Zone::get("Pacific/Apia").expect("zone");
+        assert!(!apia.has_day(CivilDay::new(2011, 12, 30)));
+        assert!(apia.has_day(CivilDay::new(2011, 12, 29)));
+        assert!(apia.has_day(CivilDay::new(2011, 12, 31)));
+        // A spring-forward day still exists.
+        let new_york = Zone::get("America/New_York").expect("zone");
+        assert!(new_york.has_day(CivilDay::new(2026, 3, 8)));
+        assert!(Zone::kathmandu().has_day(CivilDay::new(1986, 1, 1)));
+    }
+
+    /// The client's `wallClockJd` pins the same answers.
+    #[test]
+    fn a_gap_or_fold_takes_the_offset_from_before() {
+        let at = |zone: &str, (y, m, d): (i32, u32, u32), h: u32, min: u32| {
+            Zone::get(zone)
+                .expect("zone")
+                .local_to_utc(CivilDay::new(y, m, d), h, min, 0, 0)
+                .expect("instant")
+                .to_string()
+        };
+        let ny = "America/New_York";
+        assert!(at(ny, (2026, 3, 8), 2, 30).starts_with("2026-03-08T07:30:00"));
+        assert!(at(ny, (2026, 11, 1), 1, 30).starts_with("2026-11-01T05:30:00"));
+        assert!(at("Europe/Berlin", (2026, 10, 25), 2, 30).starts_with("2026-10-25T00:30:00"));
+        assert!(at("America/Santiago", (2026, 9, 6), 0, 0).starts_with("2026-09-06T04:00:00"));
     }
 }

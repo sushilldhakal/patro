@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { adToBS, bsToAD, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
+import { addCivilDays, civilIsoWeekday, civilPartsFromPickerDate, toAdStr } from "@vedic-patro/domain/calendar/patro-day";
+import { adToBS, bsToAdOrNull, getBSMonthLength } from "@vedic-patro/domain/calendar/bs-calendar";
 import type { PanchangaDay } from "@/lib/api";
 import { PatroDateNav } from "@/components/patro-date/PatroDateNav";
 import { usePanchangaLocation } from "@/lib/use-panchanga-location";
@@ -11,14 +12,7 @@ import {
 } from "@vedic-patro/domain/calendar/patro-headline-subtitle";
 import { isGregorianEra, type Era } from "@vedic-patro/domain/calendar/era";
 import { formatBsDate } from "@vedic-patro/domain/calendar/bs-date-format";
-import type { PatroHeaderTab } from "@/components/patro-date/PatroHeaderTabs";
-
-function toAdStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
+import type { PatroHeaderTab } from "@vedic-patro/ui/kit/shell";
 
 type Props = {
   date: Date;
@@ -86,11 +80,16 @@ export function PanchangaDateNav({
   const bsYear = vikram?.year ?? fallbackBs.year;
   const bsMonth = vikram?.month ?? fallbackBs.month;
   const bsDay = vikram?.day ?? fallbackBs.day;
-  const navYear = ad ? date.getFullYear() : bsYear;
-  const navMonth = ad ? date.getMonth() + 1 : bsMonth;
-  const navDay = ad ? date.getDate() : bsDay;
+  const civil = civilPartsFromPickerDate(date);
+  const navYear = ad ? civil.year : bsYear;
+  const navMonth = ad ? civil.month : bsMonth;
+  const navDay = ad ? civil.day : bsDay;
   const monthLength = (y: number, m: number) => (ad ? new Date(y, m, 0).getDate() : getBSMonthLength(y, m));
-  const toDate = (y: number, m: number, d: number) => (ad ? new Date(y, m - 1, d, 12) : bsToAD(y, m, d));
+  // Moves to a date; a BS date past the table's end (browsing reaches far beyond it) is ignored, not a crash.
+  const go = (y: number, m: number, d: number) => {
+    const next = ad ? new Date(y, m - 1, d, 12) : bsToAdOrNull(y, m, d);
+    if (next) onDateChange(next);
+  };
 
   const adDateStr = adDateStrProp ?? toAdStr(date);
 
@@ -105,9 +104,7 @@ export function PanchangaDateNav({
   }, [ad, bsYear, bsMonth, bsDay, gregorian, wheelData?.date_ad, adDateStr, date, lang, digitFn]);
 
   const stepDay = (delta: number) => {
-    const next = new Date(date);
-    next.setDate(next.getDate() + delta);
-    onDateChange(next);
+    onDateChange(addCivilDays(date, delta));
   };
 
   const shared = {
@@ -115,7 +112,7 @@ export function PanchangaDateNav({
     era: browseEra,
     onEraChange: handleEraChange,
     year: navYear,
-    onYearChange: (y: number) => onDateChange(toDate(y, navMonth, Math.min(navDay, monthLength(y, navMonth)))),
+    onYearChange: (y: number) => go(y, navMonth, Math.min(navDay, monthLength(y, navMonth))),
     location,
     onLocationChange,
     onToday: () => onDateChange(new Date(`${todayAd}T12:00:00`)),
@@ -125,7 +122,7 @@ export function PanchangaDateNav({
   };
   if (precision === "year") return <PatroDateNav {...shared} mode="year" />;
   if (precision === "month") {
-    const browse = (y: number, m: number) => onDateChange(toDate(y, m, Math.min(navDay, monthLength(y, m))));
+    const browse = (y: number, m: number) => go(y, m, Math.min(navDay, monthLength(y, m)));
     return (
       <PatroDateNav
         {...shared}
@@ -148,14 +145,14 @@ export function PanchangaDateNav({
       month={navMonth}
       onMonthChange={(m) => {
         const safeDay = Math.min(navDay, monthLength(navYear, m));
-        onDateChange(toDate(navYear, m, safeDay));
+        go(navYear, m, safeDay);
       }}
       day={navDay}
-      weekday={date.getDay()}
-      onDayChange={(d) => onDateChange(toDate(navYear, navMonth, d))}
+      weekday={civilIsoWeekday(toAdStr(date))}
+      onDayChange={(d) => go(navYear, navMonth, d)}
       onSelectDate={(y, m, d) => {
         const safeDay = Math.min(d, monthLength(y, m));
-        onDateChange(toDate(y, m, safeDay));
+        go(y, m, safeDay);
       }}
       clock={clock}
       onClockChange={onClockChange}

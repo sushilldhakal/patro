@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert, Pressable, TextInput, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { cssInterop } from "nativewind";
-import { Button } from "@/components/ui/Button";
-import { NativeStringSelect } from "@/components/ui/NativeStringSelect";
+import { Divider, Group, Option, RoundButton, Row, TitleField } from "@/components/events/SheetParts";
 import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
@@ -69,11 +68,15 @@ type Props = {
   initialKey?: string;
   /** A line under the title, e.g. the window's time today. */
   subtitle?: string;
+  onClose: () => void;
   onCreated: () => Promise<void>;
 };
 
-/** New शुभ / अशुभ window reminder: its name and note, which window, how early, which days. */
-export function AddReminderForm({ active, online, initialKey, subtitle, onCreated }: Props) {
+/**
+ * New शुभ / अशुभ window reminder, drawn as the new-appointment sheet: ✕, the title and ✓ on top, the name,
+ * a note, then rows that open their choices under them (which window, how early, which days).
+ */
+export function AddReminderForm({ active, online, initialKey, subtitle, onClose, onCreated }: Props) {
   const { t, pick, lang } = useLocale();
   const l = lang === "en" ? "en" : "ne";
   const colors = useThemeColors();
@@ -83,12 +86,14 @@ export function AddReminderForm({ active, online, initialKey, subtitle, onCreate
   const [windowKey, setWindowKey] = useState("rahu_kalam");
   const [lead, setLead] = useState<number>(10);
   const [weekdays, setWeekdays] = useState<number[]>([]);
+  const [panel, setPanel] = useState<"window" | "lead" | "days" | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (active) {
       setName("");
       setNote("");
+      setPanel(null);
     }
     const opt = WINDOW_OPTIONS.find((o) => o.key === initialKey);
     if (active && opt) {
@@ -97,19 +102,14 @@ export function AddReminderForm({ active, online, initialKey, subtitle, onCreate
     }
   }, [active, initialKey]);
 
-  const selectOptions = WINDOW_OPTIONS.map((o) => ({
-    value: o.key,
-    label: `${o.kind === "shubh" ? t("ui.reminders.shubh") : t("ui.reminders.ashubh")} · ${pick(o.ne, o.en)}`,
-  }));
-
-  const pickWindow = (key: string) => {
-    const opt = WINDOW_OPTIONS.find((o) => o.key === key);
-    if (!opt) return;
-    setWindowKey(opt.key);
-    setKind(opt.kind);
-  };
+  const windowName = (o: (typeof WINDOW_OPTIONS)[number]) => `${o.kind === "shubh" ? t("ui.reminders.shubh") : t("ui.reminders.ashubh")} · ${pick(o.ne, o.en)}`;
+  const chosen = WINDOW_OPTIONS.find((o) => o.key === windowKey);
+  const leadName = (m: number) => (m === 0 ? t("ui.reminders.at_start_2") : t("ui.reminders.m_min", { m }));
+  const dayNames = l === "ne" ? WEEKDAYS_NE : WEEKDAYS_EN;
+  const toggle = (p: NonNullable<typeof panel>) => setPanel((cur) => (cur === p ? null : p));
 
   const save = async () => {
+    if (saving) return;
     if (!online) {
       Alert.alert(t("ui.reminders.connection_needed"), t("ui.reminders.creating_a_reminder_needs_a_connection"));
       return;
@@ -139,32 +139,23 @@ export function AddReminderForm({ active, online, initialKey, subtitle, onCreate
     setWeekdays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort()));
 
   return (
-    <View className="gap-4 p-4">
-      <View className="gap-0.5">
-        <Text className="text-title font-bold text-foreground" style={nepaliTextStyle(18)}>
+    <View className="gap-4 px-4 pb-6 pt-3">
+      <View className="flex-row items-center justify-between">
+        <RoundButton icon="close" label={t("events.cancel")} onPress={onClose} />
+        <Text className="text-title font-semibold text-foreground" style={nepaliTextStyle(17)}>
           {t("ui.reminders.new_reminder")}
         </Text>
-        {subtitle ? (
-          <Text className="text-body text-muted-foreground" style={nepaliTextStyle(14)}>
-            {subtitle}
-          </Text>
-        ) : null}
+        <RoundButton icon="checkmark" label={t("ui.reminders.create_reminder")} onPress={() => void save()} filled={online} busy={saving} />
       </View>
+      {subtitle ? (
+        <Text className="-mt-2 text-center text-caption text-muted-foreground" style={nepaliTextStyle(13)}>
+          {subtitle}
+        </Text>
+      ) : null}
 
-      {/* Name and description share one rounded card, like the new-event sheet in Apple Calendar. */}
-      <View className={msc.reminderFieldCard}>
-        <TextInput
-          value={name}
-          onChangeText={setName}
-          maxLength={REMINDER_NAME_MAX}
-          placeholder={t("ui.reminders.name_placeholder")}
-          placeholderTextColor={colors.mutedForeground}
-          accessibilityLabel={t("ui.reminders.name")}
-          returnKeyType="next"
-          className={msc.reminderNameInput}
-          style={nepaliTextStyle(17)}
-        />
-        <View className="h-px bg-border" />
+      <TitleField value={name} onChange={setName} placeholder={t("ui.reminders.name_placeholder")} maxLength={REMINDER_NAME_MAX} />
+
+      <Group>
         <TextInput
           value={note}
           onChangeText={setNote}
@@ -174,50 +165,54 @@ export function AddReminderForm({ active, online, initialKey, subtitle, onCreate
           accessibilityLabel={t("ui.reminders.description")}
           multiline
           textAlignVertical="top"
-          className={msc.reminderNoteInput}
-          style={nepaliTextStyle(15)}
+          className="min-h-20 py-3 text-body text-foreground"
+          style={nepaliTextStyle(16)}
         />
-      </View>
+      </Group>
 
-      <View>
-        <Text className="text-caption mb-1.5 text-muted-foreground">{t("ui.reminders.list")}</Text>
-        <NativeStringSelect
-          value={windowKey}
-          options={selectOptions}
-          onChange={pickWindow}
-          ariaLabel={t("ui.reminders.choose_a_window")}
-          minWidth={240}
+      <Group>
+        <Row label={t("ui.reminders.window")} value={chosen ? pick(chosen.ne, chosen.en) : ""} onPress={() => toggle("window")} updown />
+        {panel === "window"
+          ? WINDOW_OPTIONS.map((o) => (
+              <Option
+                key={o.key}
+                label={windowName(o)}
+                tone={o.kind === "shubh" ? "good" : "bad"}
+                active={windowKey === o.key}
+                onPress={() => {
+                  setWindowKey(o.key);
+                  setKind(o.kind);
+                  setPanel(null);
+                }}
+              />
+            ))
+          : null}
+      </Group>
+
+      <Group>
+        <Row label={t("ui.reminders.remind_me")} value={leadName(lead)} onPress={() => toggle("lead")} updown />
+        {panel === "lead"
+          ? LEAD_MINUTE_OPTIONS.map((m) => (
+              <Option key={m} label={leadName(m)} active={lead === m} onPress={() => { setLead(m); setPanel(null); }} />
+            ))
+          : null}
+        <Divider />
+        {/* No day picked means every day; the list stays open while days are ticked. */}
+        <Row
+          label={t("ui.reminders.days")}
+          value={weekdays.length === 0 || weekdays.length === 7 ? t("ui.reminders.every_day") : weekdays.map((d) => dayNames[d]).join(" ")}
+          onPress={() => toggle("days")}
+          updown
         />
-      </View>
-
-      <View>
-        <Text className="text-caption mb-1.5 text-muted-foreground">{t("ui.reminders.remind_me")}</Text>
-        <View className="flex-row flex-wrap gap-2">
-          {LEAD_MINUTE_OPTIONS.map((m) => (
-            <Chip
-              key={m}
-              label={m === 0 ? t("ui.reminders.at_start_2") : t("ui.reminders.m_min", { m })}
-              active={lead === m}
-              onPress={() => setLead(m)}
-            />
-          ))}
-        </View>
-      </View>
-
-      <View>
-        <Text className="text-caption mb-1.5 text-muted-foreground">{t("ui.reminders.days_none_every_day")}</Text>
-        <View className="flex-row flex-wrap gap-2">
-          {(l === "ne" ? WEEKDAYS_NE : WEEKDAYS_EN).map((label, d) => (
-            <Chip key={label} label={label} active={weekdays.includes(d)} onPress={() => toggleDay(d)} />
-          ))}
-        </View>
-      </View>
-
-      <Button
-        label={saving ? t("ui.common.saving") : t("ui.reminders.create_reminder")}
-        disabled={saving}
-        onPress={save}
-      />
+        {panel === "days" ? (
+          <>
+            <Option label={t("ui.reminders.every_day")} active={weekdays.length === 0} onPress={() => setWeekdays([])} />
+            {dayNames.map((label, d) => (
+              <Option key={label} label={label} active={weekdays.includes(d)} onPress={() => toggleDay(d)} />
+            ))}
+          </>
+        ) : null}
+      </Group>
     </View>
   );
 }

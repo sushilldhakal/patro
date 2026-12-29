@@ -1,0 +1,134 @@
+{
+  "slug": "shani-stotram",
+  "order_index": 122,
+  "category": "stotram",
+  "subcategory": "navagraha",
+  "title_sa": "शनैश्चरस्तोत्रम्",
+  "title_ne": "शनि स्तोत्र",
+  "title_en": "Shani Stotram",
+  "subtitle_ne": "राजा दशरथद्वारा गाइएको",
+  "subtitle_en": "As sung by King Dasharatha",
+  "description_ne": "राजा दशरथले शनिदेवलाई प्रसन्न पार्न गाएको स्तोत्र।",
+  "description_en": "The hymn King Dasharatha sang to please Shani.",
+  "source_ne": "दशरथ प्रोक्त",
+  "source_en": "Spoken by Dasharatha",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "श्री: ॥ अस्य श्रीशनैश्चरस्तोत्रस्य दशरथ ऋषि: शनैश्चरो देवत त्रिष्टुपछंद: शनैश्चरप्रीत्यर्थे जपे विनियोग: ॥\nदशरथ उवाच ॥\nकोणाऽन्तको रौद्रयमोऽथ बभ्रु: कृष्ण: शनि: पिंगलमंद सौरि: ॥ नित्यं स्मृतो यो हरते च पीडां तस्मै नम: श्रीरविनंदनाय ॥",
+          "transliteration": "śrī: asya śrīśanaiścarastotrasya daśaratha ṛṣi: śanaiścaro devata triṣṭupachaṃda: śanaiścaraprītyarthe jape viniyoga:\ndaśaratha uvāca\nkoṇā'ntako raudrayamo'tha babhru: kṛṣṇa: śani: piṃgalamaṃda sauri: nityaṃ smṛto yo harate ca pīḍāṃ tasmai nama: śrīravinaṃdanāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "सुरासुर: किंपुरूषा गणेंद्रा गन्धर्वविद्याधरपन्नगाश्च ॥ पीड्यंति सर्वे विषमस्थितेन तस्मै नाम: श्रीरविनंदनाय ॥",
+          "transliteration": "surāsura: kiṃpurūṣā gaṇeṃdrā gandharvavidyādharapannagāśca pīḍyaṃti sarve viṣamasthitena tasmai nāma: śrīravinaṃdanāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "नरा नरेंद्रा: पशवो मृगेंद्रा वन्याश्च ये कीटपतंगभृंगा ॥ पीड्यंति सर्वे विषमस्थितेन तस्मै नम: श्रीरविनंदनाय ॥",
+          "transliteration": "narā nareṃdrā: paśavo mṛgeṃdrā vanyāśca ye kīṭapataṃgabhṛṃgā pīḍyaṃti sarve viṣamasthitena tasmai nama: śrīravinaṃdanāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "देशाश्च दुर्गाणि वनानि यत्र सेनानिवेशा: पुरपत्तनाति ॥ पीड्यंति सर्वे विषमस्थितेन तस्मै नम: श्रीरविनंदनाय ॥",
+          "transliteration": "deśāśca durgāṇi vanāni yatra senāniveśā: purapattanāti pīḍyaṃti sarve viṣamasthitena tasmai nama: śrīravinaṃdanāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "तिलैर्यवैर्माषगुडन्नदानैर्लोहे​न नीलांबरदानतो वा ॥ प्रीणाति मंत्रैर्निजवासरे च तस्मै नम: श्रीरविनंदनाय ॥",
+          "transliteration": "tilairyavairmāṣaguḍannadānairlohe​na nīlāṃbaradānato vā prīṇāti maṃtrairnijavāsare ca tasmai nama: śrīravinaṃdanāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "प्रयाकूले यमुनातटे च सरस्वती पुण्यजले गुहायाम्‌ ॥ यो योगिनां ध्यानगतोऽपि सूक्ष्मस्तस्मै नम: श्रीरविनंदनाय ॥",
+          "transliteration": "prayākūle yamunātaṭe ca sarasvatī puṇyajale guhāyām‌ yo yogināṃ dhyānagato'pi sūkṣmastasmai nama: śrīravinaṃdanāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "अन्यप्रदेशात्स्वगृहं प्रविष्टस्तदीयवारे स नर: सूखी स्यात्‌ ॥ गृहाद्‌ गतो यो न पुन: प्रयाति तस्मै नम: श्रीरविनंदनाय नम: ॥",
+          "transliteration": "anyapradeśātsvagṛhaṃ praviṣṭastadīyavāre sa nara: sūkhī syāt‌ gṛhād‌ gato yo na puna: prayāti tasmai nama: śrīravinaṃdanāya nama:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "स्रष्टा स्यंभूर्भुवनतरस्य त्राता हरि: संहरते पिनाकी ॥ एकस्त्रिधा ऋग्यजु:साममूर्तितस्मै नम: श्रीरविनंदनाय नम: ॥",
+          "transliteration": "sraṣṭā syaṃbhūrbhuvanatarasya trātā hari: saṃharate pinākī ekastridhā ṛgyaju:sāmamūrtitasmai nama: śrīravinaṃdanāya nama:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "शन्यष्टकं य: प्रयत: प्रभाते नित्यं सुपुत्रै: पशुबांधवैश्च ॥ पठेच्च सौख्यं भुवि भोगयुक्तं प्राप्नोति निर्वाणपदं परं स: ॥",
+          "transliteration": "śanyaṣṭakaṃ ya: prayata: prabhāte nityaṃ suputrai: paśubāṃdhavaiśca paṭhecca saukhyaṃ bhuvi bhogayuktaṃ prāpnoti nirvāṇapadaṃ paraṃ sa:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "कोणस्थ: पिंगलो बभ्र: कृष्णा रौद्राऽन्तको यम: ॥ सौरि:शनेश्चरो मंद: पिप्पलादेन संस्तुत: ॥",
+          "transliteration": "koṇastha: piṃgalo babhra: kṛṣṇā raudrā'ntako yama: sauri:śaneścaro maṃda: pippalādena saṃstuta:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "11",
+          "sanskrit": "एतानि दश नामानि प्रातरुत्थाप य: पठेत् ॥ शनैश्चरकृता पीडा न कदाचिद्‍भविष्यति ॥",
+          "transliteration": "etāni daśa nāmāni prātarutthāpa ya: paṭhet śanaiścarakṛtā pīḍā na kadācid‍bhaviṣyati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "इति",
+          "sanskrit": "इति श्रीदशरथप्रोक्तं शनैश्चरस्तोत्रं संपूर्णम्",
+          "transliteration": "iti śrīdaśarathaproktaṃ śanaiścarastotraṃ saṃpūrṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

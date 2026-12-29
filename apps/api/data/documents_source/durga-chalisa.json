@@ -1,0 +1,386 @@
+{
+  "slug": "durga-chalisa",
+  "order_index": 164,
+  "category": "stotram",
+  "subcategory": "chalisa",
+  "title_sa": "श्रीदुर्गाचालीसा",
+  "title_ne": "दुर्गा चालीसा",
+  "title_en": "Durga Chalisa",
+  "subtitle_ne": "चालीस चौपाई",
+  "subtitle_en": "Forty chaupais",
+  "description_ne": "‘नमो नमो दुर्गे सुख करनी’ बाट सुरु हुने दुर्गा माताको चालीसा।",
+  "description_en": "The forty-verse prayer to Mother Durga beginning ‘namo namo durge sukha karanī’.",
+  "source_ne": "देवी भक्ति परम्परा",
+  "source_en": "Devi bhakti tradition",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "नमो नमो दुर्गे सुख करनी। नमो नमो दुर्गे दुःख हरनी ॥",
+          "transliteration": "namo namo durge sukha karanī namo namo durge duḥkha haranī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "निरंकार है ज्योति तुम्हारी। तिहूँ लोक फैली उजियारी ॥",
+          "transliteration": "niraṃkāra hai jyoti tumhārī tihū~ loka phailī ujiyārī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "शशि ललाट मुख महाविशाला। नेत्र लाल भृकुटि विकराला ॥",
+          "transliteration": "śaśi lalāṭa mukha mahāviśālā netra lāla bhṛkuṭi vikarālā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "रूप मातु को अधिक सुहावे। दरश करत जन अति सुख पावे ॥",
+          "transliteration": "rūpa mātu ko adhika suhāve daraśa karata jana ati sukha pāve",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "तुम संसार शक्ति लै कीना। पालन हेतु अन्न धन दीना ॥",
+          "transliteration": "tuma saṃsāra śakti lai kīnā pālana hetu anna dhana dīnā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "अन्नपूर्णा हुई जग पाला। तुम ही आदि सुन्दरी बाला ॥",
+          "transliteration": "annapūrṇā huī jaga pālā tuma hī ādi sundarī bālā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "प्रलयकाल सब नाशन हारी। तुम गौरी शिवशंकर प्यारी ॥",
+          "transliteration": "pralayakāla saba nāśana hārī tuma gaurī śivaśaṃkara pyārī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "शिव योगी तुम्हरे गुण गावें। ब्रह्मा विष्णु तुम्हें नित ध्यावें ॥",
+          "transliteration": "śiva yogī tumhare guṇa gāveṃ brahmā viṣṇu tumheṃ nita dhyāveṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "रूप सरस्वती को तुम धारा। दे सुबुद्धि ऋषि मुनिन उबारा ॥",
+          "transliteration": "rūpa sarasvatī ko tuma dhārā de subuddhi ṛṣi munina ubārā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "धरयो रूप नरसिंह को अम्बा। परगट भई फाड़कर खम्बा ॥",
+          "transliteration": "dharayo rūpa narasiṃha ko ambā paragaṭa bhaī phār̤akara khambā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "11",
+          "sanskrit": "रक्षा करि प्रह्लाद बचायो। हिरण्याक्ष को स्वर्ग पठायो ॥",
+          "transliteration": "rakṣā kari prahlāda bacāyo hiraṇyākṣa ko svarga paṭhāyo",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "12",
+          "sanskrit": "लक्ष्मी रूप धरो जग माहीं। श्री नारायण अंग समाहीं ॥",
+          "transliteration": "lakṣmī rūpa dharo jaga māhīṃ śrī nārāyaṇa aṃga samāhīṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "13",
+          "sanskrit": "क्षीरसिन्धु में करत विलासा। दयासिन्धु दीजै मन आसा ॥",
+          "transliteration": "kṣīrasindhu meṃ karata vilāsā dayāsindhu dījai mana āsā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 14,
+          "verse_label": "14",
+          "sanskrit": "हिंगलाज में तुम्हीं भवानी। महिमा अमित न जात बखानी ॥",
+          "transliteration": "hiṃgalāja meṃ tumhīṃ bhavānī mahimā amita na jāta bakhānī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 15,
+          "verse_label": "15",
+          "sanskrit": "मातंगी अरु धूमावति माता। भुवनेश्वरी बगला सुख दाता ॥",
+          "transliteration": "mātaṃgī aru dhūmāvati mātā bhuvaneśvarī bagalā sukha dātā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 16,
+          "verse_label": "16",
+          "sanskrit": "श्री भैरव तारा जग तारिणी। छिन्न भाल भव दुःख निवारिणी ॥",
+          "transliteration": "śrī bhairava tārā jaga tāriṇī chinna bhāla bhava duḥkha nivāriṇī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 17,
+          "verse_label": "17",
+          "sanskrit": "केहरि वाहन सोह भवानी। लांगुर वीर चलत अगवानी ॥",
+          "transliteration": "kehari vāhana soha bhavānī lāṃgura vīra calata agavānī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 18,
+          "verse_label": "18",
+          "sanskrit": "कर में खप्पर खड्ग विराजै। जाको देख काल डर भाजै ॥",
+          "transliteration": "kara meṃ khappara khaḍga virājai jāko dekha kāla ḍara bhājai",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 19,
+          "verse_label": "19",
+          "sanskrit": "सोहै अस्त्र और त्रिशूला। जाते उठत शत्रु हिय शूला ॥",
+          "transliteration": "sohai astra aura triśūlā jāte uṭhata śatru hiya śūlā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 20,
+          "verse_label": "20",
+          "sanskrit": "नगरकोट में तुम्हीं विराजत। तिहुँलोक में डंका बाजत ॥",
+          "transliteration": "nagarakoṭa meṃ tumhīṃ virājata tihu~loka meṃ ḍaṃkā bājata",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 21,
+          "verse_label": "21",
+          "sanskrit": "शुम्भ निशुम्भ दानव तुम मारे। रक्तबीज शंखन संहारे ॥",
+          "transliteration": "śumbha niśumbha dānava tuma māre raktabīja śaṃkhana saṃhāre",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 22,
+          "verse_label": "22",
+          "sanskrit": "महिषासुर नृप अति अभिमानी। जेहि अघ भार मही अकुलानी ॥",
+          "transliteration": "mahiṣāsura nṛpa ati abhimānī jehi agha bhāra mahī akulānī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 23,
+          "verse_label": "23",
+          "sanskrit": "रूप कराल कालिका धारा। सेन सहित तुम तिहि संहारा ॥",
+          "transliteration": "rūpa karāla kālikā dhārā sena sahita tuma tihi saṃhārā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 24,
+          "verse_label": "24",
+          "sanskrit": "परी गाढ़ सन्तन पर जब जब। भई सहाय मातु तुम तब तब ॥",
+          "transliteration": "parī gār̤ha santana para jaba jaba bhaī sahāya mātu tuma taba taba",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 25,
+          "verse_label": "25",
+          "sanskrit": "अमरपुरी अरु बासव लोका। तब महिमा सब रहें अशोका ॥",
+          "transliteration": "amarapurī aru bāsava lokā taba mahimā saba raheṃ aśokā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 26,
+          "verse_label": "26",
+          "sanskrit": "ज्वाला में है ज्योति तुम्हारी। तुम्हें सदा पूजें नर-नारी ॥",
+          "transliteration": "jvālā meṃ hai jyoti tumhārī tumheṃ sadā pūjeṃ nara-nārī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 27,
+          "verse_label": "27",
+          "sanskrit": "प्रेम भक्ति से जो यश गावें। दुःख दारिद्र निकट नहिं आवें ॥",
+          "transliteration": "prema bhakti se jo yaśa gāveṃ duḥkha dāridra nikaṭa nahiṃ āveṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 28,
+          "verse_label": "28",
+          "sanskrit": "ध्यावे तुम्हें जो नर मन लाई। जन्म-मरण ताकौ छुटि जाई ॥",
+          "transliteration": "dhyāve tumheṃ jo nara mana lāī janma-maraṇa tākau chuṭi jāī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 29,
+          "verse_label": "29",
+          "sanskrit": "जोगी सुर मुनि कहत पुकारी।योग न हो बिन शक्ति तुम्हारी ॥",
+          "transliteration": "jogī sura muni kahata pukārīyoga na ho bina śakti tumhārī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 30,
+          "verse_label": "30",
+          "sanskrit": "शंकर आचारज तप कीनो। काम अरु क्रोध जीति सब लीनो ॥",
+          "transliteration": "śaṃkara ācāraja tapa kīno kāma aru krodha jīti saba līno",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 31,
+          "verse_label": "31",
+          "sanskrit": "निशिदिन ध्यान धरो शंकर को। काहु काल नहिं सुमिरो तुमको ॥",
+          "transliteration": "niśidina dhyāna dharo śaṃkara ko kāhu kāla nahiṃ sumiro tumako",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 32,
+          "verse_label": "32",
+          "sanskrit": "शक्ति रूप का मरम न पायो। शक्ति गई तब मन पछितायो ॥",
+          "transliteration": "śakti rūpa kā marama na pāyo śakti gaī taba mana pachitāyo",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 33,
+          "verse_label": "33",
+          "sanskrit": "शरणागत हुई कीर्ति बखानी। जय जय जय जगदम्ब भवानी ॥",
+          "transliteration": "śaraṇāgata huī kīrti bakhānī jaya jaya jaya jagadamba bhavānī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 34,
+          "verse_label": "34",
+          "sanskrit": "भई प्रसन्न आदि जगदम्बा। दई शक्ति नहिं कीन विलम्बा ॥",
+          "transliteration": "bhaī prasanna ādi jagadambā daī śakti nahiṃ kīna vilambā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 35,
+          "verse_label": "35",
+          "sanskrit": "मोको मातु कष्ट अति घेरो। तुम बिन कौन हरै दुःख मेरो ॥",
+          "transliteration": "moko mātu kaṣṭa ati ghero tuma bina kauna harai duḥkha mero",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 36,
+          "verse_label": "36",
+          "sanskrit": "आशा तृष्णा निपट सतावें। मोह मदादिक सब बिनशावें ॥",
+          "transliteration": "āśā tṛṣṇā nipaṭa satāveṃ moha madādika saba binaśāveṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 37,
+          "verse_label": "37",
+          "sanskrit": "शत्रु नाश कीजै महारानी। सुमिरौं इकचित तुम्हें भवानी ॥",
+          "transliteration": "śatru nāśa kījai mahārānī sumirauṃ ikacita tumheṃ bhavānī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 38,
+          "verse_label": "39",
+          "sanskrit": "करो कृपा हे मातु दयाला। ऋद्धि-सिद्धि दै करहु निहाला।३८ ॥\nजब लगि जिऊँ दया फल पाऊँ। तुम्हरो यश मैं सदा सुनाऊँ ॥",
+          "transliteration": "karo kṛpā he mātu dayālā ṛddhi-siddhi dai karahu nihālā38\njaba lagi jiū~ dayā phala pāū~ tumharo yaśa maiṃ sadā sunāū~",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 39,
+          "verse_label": "40",
+          "sanskrit": "श्री दुर्गा चालीसा जो कोई गावै। सब सुख भोग परमपद पावै ॥",
+          "transliteration": "śrī durgā cālīsā jo koī gāvai saba sukha bhoga paramapada pāvai",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 40,
+          "verse_label": "फलश्रुति 1",
+          "sanskrit": "देवीदास शरण निज जानी। करहु कृपा जगदम्ब भवानी",
+          "transliteration": "devīdāsa śaraṇa nija jānī karahu kṛpā jagadamba bhavānī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

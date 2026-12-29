@@ -18,13 +18,13 @@
  * origins" the GSI button uses.
  */
 
-import { isBrowser } from "@/lib/browser";
+import { isBrowser } from "@vedic-patro/ui/browser-storage";
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const AUTH_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
 
 /** Where Google returns the id_token. Registered as an Authorized redirect URI. */
-export const GOOGLE_REDIRECT_PATH = "/auth/google/callback";
+const GOOGLE_REDIRECT_PATH = "/auth/google/callback";
 
 const STATE_KEY = "googleOauthState";
 const NONCE_KEY = "googleOauthNonce";
@@ -46,9 +46,9 @@ function randomToken(): string {
 }
 
 /** Decode a JWT payload without verifying the signature (the server does that). */
-function decodeJwtPayload(token: string): Record<string, unknown> | null {
+function decodeJwtPayload(token: string): { nonce?: string; aud?: string } | null {
   try {
-    const part = token.split(".")[1];
+    const part = token.split(".")[1]!;
     const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
     const binary = atob(base64);
     const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
@@ -71,11 +71,6 @@ export function prefersRedirectSignIn(): boolean {
   // iPadOS 13+ reports a desktop Safari UA but exposes touch points.
   if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return true;
   return false;
-}
-
-/** Whether the redirect flow can run (client ID configured, in a browser). */
-export function googleRedirectEnabled(): boolean {
-  return isBrowser && Boolean(CLIENT_ID);
 }
 
 /** Kick off the full-page redirect to Google. Navigates away from the app. */
@@ -101,6 +96,14 @@ export function startGoogleRedirect(): void {
   window.location.assign(`${AUTH_ENDPOINT}?${params.toString()}`);
 }
 
+/**
+ * `path` when it stays on this site, else "/": a page address like `//evil.example/x` (or with a
+ * backslash, which browsers read as `/`) would send the signed-in reader off-site.
+ */
+function sameSitePath(path: string | null | undefined): string {
+  return path && path.startsWith("/") && !/^\/[/\\]/.test(path) && !path.includes("\\") ? path : "/";
+}
+
 export interface GoogleRedirectResult {
   /** Present on success — the Google ID token to POST to /auth/google. */
   idToken?: string;
@@ -121,7 +124,7 @@ export function consumeGoogleRedirect(): GoogleRedirectResult | null {
   const store = session();
   const expectedState = store?.getItem(STATE_KEY) ?? null;
   const expectedNonce = store?.getItem(NONCE_KEY) ?? null;
-  const returnTo = store?.getItem(RETURN_KEY) || "/";
+  const returnTo = sameSitePath(store?.getItem(RETURN_KEY));
   store?.removeItem(STATE_KEY);
   store?.removeItem(NONCE_KEY);
   store?.removeItem(RETURN_KEY);

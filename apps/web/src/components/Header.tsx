@@ -246,14 +246,13 @@ export function Header() {
           <AccountMenu />
         </div>
 
-        {/* Mobile (< 768px) — menu left, brand center, account right; sheet from left */}
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center w-full md:hidden">
-          <div />
+        {/* Mobile (< 768px) — brand left; the page's own control (view menu, paksha swap) and account right */}
+        <div className="flex items-center justify-between gap-2 w-full md:hidden">
+          <BrandMark />
 
-          <BrandMark className="justify-center" />
-
-          <div className="flex justify-end items-center shrink-0">
-          <AccountMenu />
+          <div className="flex items-center gap-2 shrink-0">
+            <div id="header-page-actions" className="flex items-center empty:hidden" />
+            <AccountMenu />
           </div>
         </div>
 

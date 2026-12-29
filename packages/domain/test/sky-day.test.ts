@@ -9,7 +9,7 @@ import { Sky, type SkyIo } from "../src/astronomy/sky";
 import { julianDayNumber, localClock, skyDay } from "../src/astronomy/sky-day";
 
 const file = (name: string) =>
-  new Uint8Array(readFileSync(new URL(`../../../apps/web/public/sky/${name}.bin`, import.meta.url)));
+  new Uint8Array(readFileSync(new URL(`../sky-data/${name}.bin`, import.meta.url)));
 const fixture = JSON.parse(
   readFileSync(new URL("./fixtures/sky-day-mangsir-2083.json", import.meta.url), "utf8"),
 ) as {
@@ -80,31 +80,15 @@ test("julianDayNumber and localClock", () => {
   assert.equal(localClock(null, 345), "");
 });
 
-test("safeSkyDay never throws: a failing loader, a switch set to off, and a good day", async () => {
-  const { safeSkyDay } = await import("../src/astronomy/sky-safe");
-  const place = { latitude: 27.7172, longitude: 85.324, utcOffsetMinutes: 345 };
-  const input = { year: 2026, month: 11, day: 24, ...place };
-  let reported: unknown = null;
-  const broken = await safeSkyDay(
-    async () => {
-      throw new Error("native module missing");
-    },
-    input,
-    { enabled: true, onError: (e) => (reported = e) },
-  );
-  assert.equal(broken, null);
-  assert.ok(reported instanceof Error);
-
-  const off = await safeSkyDay(async () => assert.fail("must not load when off"), input, { enabled: false });
-  assert.equal(off, null);
-
-  const sky = new Sky("surya", io);
+test("a zone a day off its longitude reads its own date (Kiritimati, UTC+14 at 157° W)", async () => {
+  const sky = new Sky("drik", io);
   await sky.open();
-  const good = await safeSkyDay(async () => sky, input, { enabled: true });
-  assert.ok(good && good.origin === "bundled");
-
-  // a date outside the bundled years with no server: the formulas answer, and nothing throws
-  const far = await safeSkyDay(async () => sky, { ...input, year: 2400 }, { enabled: true });
-  assert.ok(far, "the built-in fallback answers");
-  assert.equal(far.origin, "formulas");
+  const utcOffsetMinutes = 840;
+  for (const d of [18, 19, 20]) {
+    const day = skyDay(sky, { year: 2026, month: 11, day: d, latitude: 1.87, longitude: -157.47, utcOffsetMinutes });
+    assert.ok(day?.sunriseJd != null && day.sunsetJd != null);
+    const civil = (jd: number) => Math.floor(jd + 0.5 + utcOffsetMinutes / 1440);
+    assert.equal(civil(day.sunriseJd), julianDayNumber(2026, 11, d), `sunrise of the ${d}th on the ${d}th`);
+    assert.equal(civil(day.sunsetJd), julianDayNumber(2026, 11, d), `sunset of the ${d}th on the ${d}th`);
+  }
 });

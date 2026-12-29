@@ -17,8 +17,8 @@ import { SaitRulesSection } from "./SaitRulesSection";
  * held the screen blank, so the first months draw at once and the rest follow
  * once the JS thread is idle (or after a short cap, if it never is).
  */
-function useStagedMonths<T>(months: T[], first: number, ceremony: unknown): T[] {
-  const [shownFor, setShownFor] = useState<{ ceremony: unknown } | null>(null);
+function useStagedMonths<T, K>(months: T[], first: number, ceremony: K): T[] {
+  const [shownFor, setShownFor] = useState<{ ceremony: K } | null>(null);
   const all = shownFor !== null && shownFor.ceremony === ceremony;
   useEffect(() => {
     let done = false;

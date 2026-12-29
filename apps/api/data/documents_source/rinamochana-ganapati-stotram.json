@@ -1,0 +1,116 @@
+{
+  "slug": "rinamochana-ganapati-stotram",
+  "order_index": 125,
+  "category": "stotram",
+  "subcategory": "ganesha",
+  "title_sa": "ऋणमोचनमहागणपतिस्तोत्रम्",
+  "title_ne": "ऋणमोचन महागणपति स्तोत्र",
+  "title_en": "Rinamochana Mahaganapati Stotram",
+  "subtitle_ne": "ऋणबाट मुक्तिका लागि",
+  "subtitle_en": "For release from debt",
+  "description_ne": "ऋणबाट मुक्ति माग्दै महागणपतिको स्तुति।",
+  "description_en": "A prayer to Mahaganapati for release from debts.",
+  "source_ne": "गणेश स्तोत्र परम्परा",
+  "source_en": "Ganesha stotra tradition",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "ॐ अस्य श्रीॠणमोचन महागणपतिस्त्रोत्र मंत्रस्य भगवान् शुक्राचार्याॠषि: ॠणमोचनगणपतिर्देवता ॠणमोचनार्थे जपे विनियोगः ॐ स्मरामि देवदेवेशं वक्रतुण्डं महाबलं ॥\nमहाविध्नहरं सौम्यं नमामि ॠणमुक्तये ॥",
+          "transliteration": "oṃ asya śrīṝṇamocana mahāgaṇapatistrotra maṃtrasya bhagavān śukrācāryāṝṣi: ṝṇamocanagaṇapatirdevatā ṝṇamocanārthe jape viniyogaḥ oṃ smarāmi devadeveśaṃ vakratuṇḍaṃ mahābalaṃ\nmahāvidhnaharaṃ saumyaṃ namāmi ṝṇamuktaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "महागणपतिं देवं महासत्यं महाबलं ॥ महाविध्नहरं सौम्यं नमामि ॠणामुक्तये ॥",
+          "transliteration": "mahāgaṇapatiṃ devaṃ mahāsatyaṃ mahābalaṃ mahāvidhnaharaṃ saumyaṃ namāmi ṝṇāmuktaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "एकाक्षरं एकदंतं एकब्रह्मसनातनं ॥ एकमेवारव्दितीयं च नममि ॠणामुक्तये ॥",
+          "transliteration": "ekākṣaraṃ ekadaṃtaṃ ekabrahmasanātanaṃ ekamevāravditīyaṃ ca namami ṝṇāmuktaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "रक्तांबरं रक्तवर्णं रक्तंगधानुलेपनं ॥ रक्तपुष्पै: पूजामानं नमामि ॠणामुक्तये ॥",
+          "transliteration": "raktāṃbaraṃ raktavarṇaṃ raktaṃgadhānulepanaṃ raktapuṣpai: pūjāmānaṃ namāmi ṝṇāmuktaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "कृष्णांबरं कृष्णवर्णं कृष्णगंधानुलेपनं ॥ कृष्णपुष्पै: पूज्यमानं नमामि ॠणमुक्तये ॥",
+          "transliteration": "kṛṣṇāṃbaraṃ kṛṣṇavarṇaṃ kṛṣṇagaṃdhānulepanaṃ kṛṣṇapuṣpai: pūjyamānaṃ namāmi ṝṇamuktaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "पीतांबरं पीतवर्णं पीतगंधानुलेपनं ॥ पीतपुष्पै: पूज्यमानं नमामि ॠणमुक्तये ॥",
+          "transliteration": "pītāṃbaraṃ pītavarṇaṃ pītagaṃdhānulepanaṃ pītapuṣpai: pūjyamānaṃ namāmi ṝṇamuktaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "धूम्रांबारं धूम्रवर्णं धूम्रगंधानुलेपनं ॥ धूम्रपष्पै: पूज्यमानं नमामि ॠणमुक्तये ॥",
+          "transliteration": "dhūmrāṃbāraṃ dhūmravarṇaṃ dhūmragaṃdhānulepanaṃ dhūmrapaṣpai: pūjyamānaṃ namāmi ṝṇamuktaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "सर्वांबरं सर्ववर्णं सर्वगंधानुलेपनं ॥ सर्वपुष्पै: पूज्यमानं नमामि ॠणमुक्तये ॥",
+          "transliteration": "sarvāṃbaraṃ sarvavarṇaṃ sarvagaṃdhānulepanaṃ sarvapuṣpai: pūjyamānaṃ namāmi ṝṇamuktaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "भद्रजातं च रुपं च पाशांकुशधरं शुभं ॥ सर्वविघ्नहरं देवं नमामि ॠणमुक्तये ॥",
+          "transliteration": "bhadrajātaṃ ca rupaṃ ca pāśāṃkuśadharaṃ śubhaṃ sarvavighnaharaṃ devaṃ namāmi ṝṇamuktaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "यः पठेत् ॠणहरस्तोत्रं प्रातःकाले शुचिर्नरः ॥ षण्मासाभ्यंतरे चैव ॠणच्छेदो भविष्यति ॥",
+          "transliteration": "yaḥ paṭhet ṝṇaharastotraṃ prātaḥkāle śucirnaraḥ ṣaṇmāsābhyaṃtare caiva ṝṇacchedo bhaviṣyati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
  * "none" option first. Each page passes its own copy; each app draws it (a
  * website select, an app dropdown or sheet).
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Profile } from "@vedic-patro/api-client";
 import { useProfilesQuery } from "../kundali/use-profiles-query";
 
@@ -31,7 +31,7 @@ export function useSavedProfilePicker({
   copy: SavedProfilePickerCopy;
 }) {
   const query = useProfilesQuery(isAuthenticated);
-  const profiles: Profile[] | null = query.data ?? (query.isError ? [] : null);
+  const profiles = useMemo<Profile[] | null>(() => query.data ?? (query.isError ? [] : null), [query.data, query.isError]);
   const [authOpen, setAuthOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 

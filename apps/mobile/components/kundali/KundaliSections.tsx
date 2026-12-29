@@ -1,12 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { kundaliDetailClasses } from "@vedic-patro/design-tokens/classes/kundali-detail-classes";
-import { Pressable, ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@/components/icons/Ionicons";
 import type { Column } from "@/components/ui/DataTable";
 import { DataTable } from "@/components/ui/DataTable";
 import { Text } from "@/components/ui/Text";
 import type {
-  JanmaAvakahadaData,
   KundaliYoga,
   UpagrahaDetailRow,
   VargaChartEntry,
@@ -26,11 +25,8 @@ import {
   RashiInline,
 } from "@/components/kundali/KundaliGlyphLabels";
 import { GRAHA_NAME, type GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
-import { kundaliLabel, type KundaliI18nKey } from "@/lib/kundali/kundali-i18n";
 import { useLocale } from "@/lib/i18n";
-import { NAKSHATRA_ICONS } from "@vedic-patro/domain/panchanga/nakshatra-icons";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import { formatRashiByNumber } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { colorWithAlpha } from "@/lib/theme";
 import { useThemeColors } from "@/lib/theme-context";
 import {
@@ -41,7 +37,7 @@ import {
 import { cn } from "@vedic-patro/design-tokens/cn";
 
 import { tFor } from "@vedic-patro/i18n/runtime";
-export function grahaName(key: string, lang: "ne" | "en"): string {
+function grahaName(key: string, lang: "ne" | "en"): string {
   const meta = GRAHA_NAME[key as GrahaKey];
   if (key === "lagna") return tFor(lang, "ui.kundali.ascendant");
   if (!meta) return key;
@@ -81,15 +77,6 @@ export function KundaliSection({
 
 /* ── generic scrollable table ──────────────────────────────────────────── */
 
-export type { Column, TableColumn } from "@/components/ui/DataTable";
-export { DataTable } from "@/components/ui/DataTable";
-
-function nakshatraLabel(index: number, lang: "ne" | "en"): string {
-  const icon = NAKSHATRA_ICONS[index];
-  if (!icon) return "—";
-  return lang === "en" ? icon.en : icon.ne;
-}
-
 /* ── graha positions (D1) ──────────────────────────────────────────────── */
 
 export function GrahaAstroTable({
@@ -101,7 +88,7 @@ export function GrahaAstroTable({
   points: VargaCharts["points"];
   combustion: Record<string, boolean | null>;
 }) {
-  const { lang, pick, digits } = useLocale();
+  const { lang, digits } = useLocale();
   const colors = useThemeColors();
 
   const columns: Column[] = [
@@ -337,47 +324,6 @@ export function YogaList({ yogas }: { yogas: KundaliYoga[] }) {
           </View>
         );
       })}
-    </View>
-  );
-}
-
-/* ── avakahada (janma) ─────────────────────────────────────────────────── */
-
-export function AvakahadaCard({ data }: { data: JanmaAvakahadaData }) {
-  const { lang, digits } = useLocale();
-  const t = (key: KundaliI18nKey) => kundaliLabel(key, lang);
-
-  const rows: { label: string; value: string }[] = [
-    {
-      label: t("nakshatra"),
-      value: `${lang === "en" ? data.nakshatra.en : data.nakshatra.ne} · ${t("pada")} ${digits(data.pada)}`,
-    },
-    { label: t("rashi_paya"), value: lang === "en" ? data.rashiPaya.en : data.rashiPaya.ne },
-    { label: t("nakshatra_paya"), value: lang === "en" ? data.nakshatraPaya.en : data.nakshatraPaya.ne },
-    { label: t("tattva"), value: lang === "en" ? data.tattva.en : data.tattva.ne },
-    { label: t("yunja"), value: lang === "en" ? data.yunja.en : data.yunja.ne },
-    { label: t("vashya"), value: lang === "en" ? data.vashya.en : data.vashya.ne },
-    { label: t("tara"), value: lang === "en" ? data.tara.en : data.tara.ne },
-    { label: t("gana"), value: lang === "en" ? data.gana.en : data.gana.ne },
-    { label: t("akshara"), value: lang === "en" ? data.akshara.en : data.akshara.ne },
-    { label: t("nadi"), value: lang === "en" ? data.nadi.en : data.nadi.ne },
-    { label: t("asana"), value: lang === "en" ? data.asana.en : data.asana.ne },
-    { label: t("yoni"), value: lang === "en" ? data.yoni.en : data.yoni.ne },
-    { label: t("jati"), value: lang === "en" ? data.jati.en : data.jati.ne },
-  ];
-
-  return (
-    <View className="flex-row flex-wrap">
-      {rows.map((r) => (
-        <View key={r.label} style={{ width: "50%" }} className="gap-0.5 pb-3 pr-3">
-          <Text className="text-caption text-muted-foreground" style={nepaliTextStyle(11)}>
-            {r.label}
-          </Text>
-          <Text className="text-body font-semibold text-foreground" style={nepaliTextStyle(13)}>
-            {r.value}
-          </Text>
-        </View>
-      ))}
     </View>
   );
 }

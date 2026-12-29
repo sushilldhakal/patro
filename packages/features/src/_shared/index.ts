@@ -2,7 +2,7 @@
  * Pieces several page hooks share. Not a page: `check:shared` skips folders
  * that start with `_`.
  */
-import { keepPreviousData, useQuery, type QueryKey, type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type QueryKey, type UseQueryResult } from "@tanstack/react-query";
 import type { LocationParams } from "@vedic-patro/api-client";
 import type { Era } from "@vedic-patro/domain/calendar/era";
 import { useCalculationSystem, useLocale } from "@vedic-patro/i18n/react";
@@ -39,19 +39,21 @@ export function useYearData<T>(
     subject?: string;
   },
 ): UseQueryResult<T> {
+  const subject = config.subject;
   return useQuery<T>({
     queryKey: config.queryKey(scope.year, scope.location, scope.era),
     queryFn: () => config.queryFn(scope.year, scope.location, scope.era),
     enabled: config.enabled ?? true,
     staleTime: YEAR_DATA_STALE_TIME,
-    placeholderData: config.subject ? keepPreviousOf<T>(config.subject) as never : keepPreviousData,
+    // Keep the last year on screen while the next loads; with a subject, only while the subject is the same.
+    placeholderData: (previous, previousQuery) => (!subject || previousQuery?.queryKey.includes(subject) ? previous : undefined),
   });
 }
 
 export type PageStatus = "loading" | "error" | "ready";
 
 /** One status for a page from its query: loading only until the first data, then the data stays. */
-export function statusOf(query: { isLoading: boolean; isError: boolean; data?: unknown }): PageStatus {
+export function statusOf<T>(query: { isLoading: boolean; isError: boolean; data?: T }): PageStatus {
   if (query.data !== undefined) return "ready";
   if (query.isError) return "error";
   return "loading";

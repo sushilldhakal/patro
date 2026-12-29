@@ -1,0 +1,107 @@
+{
+  "slug": "vindhyeshwari-stotram",
+  "order_index": 118,
+  "category": "stotram",
+  "subcategory": "devi",
+  "title_sa": "श्री विन्ध्येश्वरी स्तोत्रम्",
+  "title_ne": "श्री विन्ध्येश्वरी स्तोत्रम्",
+  "title_en": "Shri Vindhyeshwari Stotram",
+  "subtitle_ne": "विन्ध्यवासिनी देवीको आठ श्लोक",
+  "subtitle_en": "Eight verses to the goddess Vindhyavasini",
+  "description_ne": "विन्ध्य पर्वतमा वास गर्ने देवी विन्ध्यवासिनीको स्तोत्र। प्रत्येक श्लोकको अन्त्यमा ‘भजामि विन्ध्यवासिनीम्’।",
+  "description_en": "A hymn to Vindhyavasini, the goddess who dwells in the Vindhya mountains. Each verse ends with ‘bhajāmi vindhyavāsinīm’.",
+  "source_ne": "देवी स्तोत्र परम्परा",
+  "source_en": "Devi stotra tradition",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "निशुम्भशुम्भमर्दिनीं प्रचण्डमुण्डखण्डिनीम्। वने रणे प्रकाशिनीं भजामि विन्ध्यवासिनीम्॥1॥",
+          "transliteration": "niśumbha-śumbha-mardinīṃ pracaṇḍa-muṇḍa-khaṇḍinīm | vane raṇe prakāśinīṃ bhajāmi vindhyavāsinīm || 1 ||",
+          "meaning_ne": "निशुम्भ र शुम्भलाई मर्दन गर्ने, प्रचण्ड मुण्डलाई खण्डन गर्ने, वन र रणमा प्रकाशित हुने विन्ध्यवासिनीलाई म भज्दछु।",
+          "meaning_en": "I worship Vindhyavasini, who crushes Nishumbha and Shumbha, who shatters the fierce Munda, and who shines in the forest and in battle.",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "त्रिशूलमुण्डधारिणीं धराविघातहारिणीम्। गृहे गृहे निवासिनीं भजामि विन्ध्यवासिनीम्॥2॥",
+          "transliteration": "triśūla-muṇḍa-dhāriṇīṃ dharā-vighāta-hāriṇīm | gṛhe gṛhe nivāsinīṃ bhajāmi vindhyavāsinīm || 2 ||",
+          "meaning_ne": "त्रिशूल र मुण्ड धारण गर्ने, पृथ्वीका विपत्ति हरण गर्ने, घरघरमा वास गर्ने विन्ध्यवासिनीलाई म भज्दछु।",
+          "meaning_en": "I worship Vindhyavasini, who bears the trident and the severed head, who removes the calamities of the earth, and who dwells in every home.",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "दरिद्रदुःखहारिणीं सदा विभूतिकारिणीम्। वियोगशोकहारिणीं भजामि विन्ध्यवासिनीम्॥3॥",
+          "transliteration": "daridra-duḥkha-hāriṇīṃ sadā vibhūti-kāriṇīm | viyoga-śoka-hāriṇīṃ bhajāmi vindhyavāsinīm || 3 ||",
+          "meaning_ne": "दरिद्रताको दुःख हरण गर्ने, सधैं ऐश्वर्य दिने, वियोगको शोक हरण गर्ने विन्ध्यवासिनीलाई म भज्दछु।",
+          "meaning_en": "I worship Vindhyavasini, who removes the misery of poverty, who always bestows prosperity, and who removes the grief of separation.",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "लसत्सुलोललोचनीं जने सदा वरप्रदाम्। कपालशूलधारिणीं भजामि विन्ध्यवासिनीम्॥4॥",
+          "transliteration": "lasat-sulola-locanīṃ jane sadā vara-pradām | kapāla-śūla-dhāriṇīṃ bhajāmi vindhyavāsinīm || 4 ||",
+          "meaning_ne": "चम्किला, मनोहर चञ्चल आँखा भएकी, मानिसलाई सधैं वर दिने, कपाल र त्रिशूल धारण गर्ने विन्ध्यवासिनीलाई म भज्दछु।",
+          "meaning_en": "I worship Vindhyavasini, she of shining, beautifully restless eyes, who always grants boons to people, and who bears the skull and the trident.",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "करे मुदा गदाधरां शिवां शिवप्रदायिनीम्। वरावराननां शुभां भजामि विन्ध्यवासिनीम्॥5॥",
+          "transliteration": "kare mudā gadā-dharāṃ śivāṃ śiva-pradāyinīm | varā-varānanāṃ śubhāṃ bhajāmi vindhyavāsinīm || 5 ||",
+          "meaning_ne": "हातमा आनन्दसाथ गदा धारण गर्ने, कल्याणमयी र कल्याण दिने, उत्तम सुन्दर मुख भएकी शुभ विन्ध्यवासिनीलाई म भज्दछु।",
+          "meaning_en": "I worship Vindhyavasini, who joyfully holds a mace in her hand, the auspicious one who bestows what is auspicious, she of a most beautiful face.",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "कपीन्द्रजामिनीप्रदां त्रिधास्वरूपधारिणीम्। जले स्थले निवासिनीं भजामि विन्ध्यवासिनीम्॥6॥",
+          "transliteration": "kapīndra-jāminī-pradāṃ tridhā-svarūpa-dhāriṇīm | jale sthale nivāsinīṃ bhajāmi vindhyavāsinīm || 6 ||",
+          "meaning_ne": "कपीन्द्रलाई रात्रि दिने, तीन रूप धारण गर्ने, जल र स्थलमा वास गर्ने विन्ध्यवासिनीलाई म भज्दछु।",
+          "meaning_en": "I worship Vindhyavasini, who bestows the night of the lord of monkeys, who bears a threefold form, and who dwells in water and on land.",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "विशिष्टशिष्टकारिणीं विशालरूपधारिणीम्। महोदरे विलासिनीं भजामि विन्ध्यवासिनीम्॥7॥",
+          "transliteration": "viśiṣṭa-śiṣṭa-kāriṇīṃ viśāla-rūpa-dhāriṇīm | mahodare vilāsinīṃ bhajāmi vindhyavāsinīm || 7 ||",
+          "meaning_ne": "विशिष्ट र शिष्ट कर्म गर्ने, विशाल रूप धारण गर्ने, महान् उदरमा विलास गर्ने विन्ध्यवासिनीलाई म भज्दछु।",
+          "meaning_en": "I worship Vindhyavasini, who does what is distinguished and proper, who bears a vast form, and who sports in the great womb.",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "पुरन्दरादिसेवितां सुरारिवंशखण्डिताम्। विशुद्धबुद्धिकारिणीं भजामि विन्ध्यवासिनीम्॥8॥",
+          "transliteration": "purandarādi-sevitāṃ surāri-vaṃśa-khaṇḍitām | viśuddha-buddhi-kāriṇīṃ bhajāmi vindhyavāsinīm || 8 ||",
+          "meaning_ne": "इन्द्र आदि देवताले सेवित, देवताका शत्रुको वंश खण्डन गर्ने, शुद्ध बुद्धि दिने विन्ध्यवासिनीलाई म भज्दछु।",
+          "meaning_en": "I worship Vindhyavasini, served by Indra and the other gods, she who has cut down the lineage of the enemies of the gods, and who gives pure understanding.",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "इति",
+          "sanskrit": "इति श्रीविन्ध्येश्वरीस्तोत्रं सम्पूर्णम्।",
+          "transliteration": "iti śrī-vindhyeśvarī-stotraṃ sampūrṇam |",
+          "meaning_ne": "यसरी श्री विन्ध्येश्वरी स्तोत्र पूरा हुन्छ।",
+          "meaning_en": "Thus the hymn to Shri Vindhyeshwari is complete.",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

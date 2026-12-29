@@ -29,6 +29,7 @@ export function DayEvents({ events, onOpen }: DayEventsProps) {
               <Text className="text-caption text-muted-foreground">{t(`events.kind_${kind}`)} · {eventTimeText(e, lang, t("events.all_day_short"))}</Text>
               {e.location ? <Text className="text-caption text-muted-foreground" numberOfLines={1}>{e.location}</Text> : null}
               {e.notes ? <Text className="text-caption text-foreground" numberOfLines={2}>{e.notes}</Text> : null}
+              {e.upload_error ? <Text className="text-caption text-destructive">{t("events.not_saved_to_account")}</Text> : null}
             </View>
           </Pressable>
         );

@@ -114,7 +114,8 @@ export function wrap360(degrees: number): number {
   return r < 0 ? r + 360 : r;
 }
 
-function pyMod(x: number, m: number): number {
+/** Python's float `%`: the result takes the divisor's sign. */
+export function pyMod(x: number, m: number): number {
   const r = x % m;
   if (r === 0) return 0;
   return (m < 0) !== (r < 0) ? r + m : r;
@@ -323,7 +324,7 @@ export function displaySpeedAt(
   const after = source.positionsAt( jdUt + 0.5);
   if (before === null || after === null) return null;
   const b = SIDDHANTA_BODY_INDEX[body];
-  let diff = after.longitude[b] - before.longitude[b];
+  let diff = after.longitude[b]! - before.longitude[b]!;
   diff -= 360 * Math.round(diff / 360);
   return diff;
 }
@@ -490,7 +491,7 @@ function sunAltitude(
   if (positions === null) return null;
   // RA/Dec are tropical: the stored longitude is sidereal, so add the
   // ayanamsha first — as `equation_of_time_days` does on the server.
-  const sayana = positions.longitude[SIDDHANTA_BODY_INDEX.sun] + positions.ayanamsha;
+  const sayana = positions.longitude[SIDDHANTA_BODY_INDEX.sun]! + positions.ayanamsha;
   const [ra, dec] = equatorial(sayana, obliquityAt(source, jdUt));
   const ramc = siderealDegrees(source, positions, jdUt, longitude);
   let hourAngle = wrap360(ramc - ra);
@@ -547,9 +548,22 @@ function refineCrossing(
   return c;
 }
 
+/** Nearer the poles than this, a day the Sun does not rise or set is reckoned at this latitude. */
+export const POLAR_DAY_LATITUDE = 65;
+
 export interface SunriseSunset {
   sunriseJd: number | null;
   sunsetJd: number | null;
+}
+
+/**
+ * The `dayStartJd` that makes `sunriseSunset` read civil day `jdn` at a place `utcOffsetMinutes` ahead of
+ * UT: the place's mean solar midnight nearest its civil midnight. That is the same day everywhere except
+ * where the zone sits a day off the longitude (Kiritimati UTC+14 at 157° W, Samoa, Tonga), which read
+ * the next day's sunrise, and so the next day's tithi, without it.
+ */
+export function civilDayStart(jdn: number, longitude: number, utcOffsetMinutes: number): number {
+  return jdn - 0.5 + Math.round(longitude / 360 - utcOffsetMinutes / 1440);
 }
 
 /**
@@ -562,6 +576,10 @@ export interface SunriseSunset {
  * Surya source, the upper limb (−0.833°) for a Drik one. Scans the day in
  * two-hour steps (finer near the poles) and refines the crossings, so the Sun's motion during
  * the day is accounted for.
+ *
+ * Beyond `POLAR_DAY_LATITUDE`, a crossing the Sun does not make that day (midnight sun, polar night) is
+ * taken from the same longitude at that latitude, so the panchanga day still has bounds; the server
+ * does the same (apps/rust astronomy::engine::day_rise_set).
  */
 export function sunriseSunset(
   source: PositionSource,
@@ -598,6 +616,10 @@ export function sunriseSunset(
     previousAlt = alt;
     if (sunriseJd !== null && sunsetJd !== null) break;
   }
+  if ((sunriseJd === null || sunsetJd === null) && absLat > POLAR_DAY_LATITUDE) {
+    const reckoned = sunriseSunset(source, dayStartJd + longitude / 360, Math.sign(latitude) * POLAR_DAY_LATITUDE, longitude);
+    return { sunriseJd: sunriseJd ?? reckoned.sunriseJd, sunsetJd: sunsetJd ?? reckoned.sunsetJd };
+  }
   return { sunriseJd, sunsetJd };
 }
 
@@ -628,8 +650,8 @@ export function nextTithiBoundary(source: PositionSource, jdUt: number): number 
     const positions = source.positionsAt( jd);
     if (positions === null) return null;
     return tithiAt(
-      positions.longitude[SIDDHANTA_BODY_INDEX.sun],
-      positions.longitude[SIDDHANTA_BODY_INDEX.moon],
+      positions.longitude[SIDDHANTA_BODY_INDEX.sun]!,
+      positions.longitude[SIDDHANTA_BODY_INDEX.moon]!,
     ).number;
   };
   let previous = indexAt(jdUt);
@@ -650,7 +672,7 @@ export function nextNakshatraBoundary(source: PositionSource, jdUt: number): num
   const indexAt = (jd: number): number | null => {
     const positions = source.positionsAt( jd);
     if (positions === null) return null;
-    return grahaAt(positions.longitude[SIDDHANTA_BODY_INDEX.moon]).nakshatra;
+    return grahaAt(positions.longitude[SIDDHANTA_BODY_INDEX.moon]!).nakshatra;
   };
   let previous = indexAt(jdUt);
   if (previous === null) return null;

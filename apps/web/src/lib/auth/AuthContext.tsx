@@ -1,5 +1,13 @@
-import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { useAuthSession } from "@vedic-patro/features/account";
+import { useEffect, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  clearAccountQueries,
+  createAuthContext,
+  settleDeviceData,
+  type AuthContextBase,
+  type DeviceOwnerStore,
+  useAuthSession,
+} from "@vedic-patro/features/account";
 import {
   apiDeleteAccount,
   apiFacebook,
@@ -11,7 +19,24 @@ import {
   tokenStore,
   type AuthUser,
 } from "./client";
-import { isBrowser } from "@/lib/browser";
+import { getLocalStorageItem, isBrowser, removeLocalStorageItem, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
+// Every list kept in this browser registers itself with settleDeviceData at import, so all are known
+// before the first account answer, whether or not their page has been opened.
+import "@/lib/watchlist";
+import "@/lib/guest-events";
+import "@/lib/sky3d/sky-bookmarks";
+import "@/lib/places-device";
+
+/** The account this browser's lists belong to (features/account/device-data.ts). */
+const DATA_OWNER_KEY = "vp:data-owner";
+const dataOwner: DeviceOwnerStore = {
+  get: () => getLocalStorageItem(DATA_OWNER_KEY),
+  set: (owner) => (owner === null ? removeLocalStorageItem(DATA_OWNER_KEY) : setLocalStorageItem(DATA_OWNER_KEY, owner)),
+  parked: {
+    get: (id) => getLocalStorageItem(`vp:parked:${id}`),
+    set: (id, value) => (value === null ? removeLocalStorageItem(`vp:parked:${id}`) : setLocalStorageItem(`vp:parked:${id}`, value)),
+  },
+};
 import {
   clearFacebookAutoLoginSkip,
   facebookLogout,
@@ -19,28 +44,22 @@ import {
 } from "./facebook-sdk";
 import { consumeGoogleRedirect } from "./google-redirect";
 
-interface AuthContextValue {
-  user: AuthUser | null;
-  loading: boolean;
-  isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string) => Promise<void>;
-  loginWithGoogle: (idToken: string) => Promise<void>;
-  loginWithFacebook: (accessToken: string) => Promise<void>;
-  logout: () => Promise<void>;
-  deleteAccount: () => Promise<void>;
-  refreshUser: () => Promise<void>;
-}
+type AuthContextValue = AuthContextBase<AuthUser>;
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+const { AuthContext, useAuth } = createAuthContext<AuthContextValue>();
+export { useAuth };
 
 export function AuthProvider({ children, ssr = false }: { children: ReactNode; ssr?: boolean }) {
+  const queryClient = useQueryClient();
   const session = useAuthSession<AuthUser>({
+    onAccountChange: () => clearAccountQueries(queryClient),
     initialLoading: !ssr && isBrowser,
     fetchMe: apiMe,
     hasSession: () => Boolean(tokenStore.access || tokenStore.refresh),
     login: async (email, password) => tokenStore.set(await apiLogin(email, password)),
-    signup: async (email, password) => tokenStore.set(await apiSignup(email, password)),
+    signup: async (email, password) => {
+      await apiSignup(email, password);
+    },
     google: async (idToken) => tokenStore.set(await apiGoogle(idToken)),
     facebook: async (accessToken) => {
       clearFacebookAutoLoginSkip();
@@ -50,6 +69,8 @@ export function AuthProvider({ children, ssr = false }: { children: ReactNode; s
       await Promise.all([apiLogout(), facebookLogout()]);
     },
     deleteAccount: apiDeleteAccount,
+    // Runs before the list syncs see the new account: another account's copies in this browser go first.
+    onUser: (me) => void settleDeviceData(me?.id ?? null, dataOwner),
     onSignedOut: skipFacebookAutoLogin,
     afterDelete: facebookLogout,
   });
@@ -109,8 +130,3 @@ export function AuthProvider({ children, ssr = false }: { children: ReactNode; s
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within <AuthProvider>");
-  return ctx;
-}

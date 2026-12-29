@@ -1,0 +1,116 @@
+{
+  "slug": "saraswati-stotram",
+  "order_index": 131,
+  "category": "stotram",
+  "subcategory": "saraswati",
+  "title_sa": "सरस्वतीस्तोत्रम्",
+  "title_ne": "सरस्वती स्तोत्र",
+  "title_en": "Saraswati Stotram",
+  "subtitle_ne": "ब्रह्माद्वारा गाइएको",
+  "subtitle_en": "As sung by Brahma",
+  "description_ne": "प्रत्येक श्लोक ‘तव नौमि सरस्वति पादयुगम्’ मा टुङ्गिने सरस्वतीको स्तुति।",
+  "description_en": "A hymn to Saraswati whose verses end ‘tava naumi sarasvati pādayugam’.",
+  "source_ne": "सरस्वती स्तोत्र परम्परा",
+  "source_en": "Saraswati stotra tradition",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "रविरुद्रपितामहविष्णुनुतं हरिचन्दनकुङ्कुमपङ्कयुतम्।\nमुनिवृन्दगजेन्द्रसमानयुतं तव नौमि सरस्वति पादयुगम् ॥",
+          "transliteration": "ravirudrapitāmahaviṣṇunutaṃ haricandanakuṅkumapaṅkayutam\nmunivṛndagajendrasamānayutaṃ tava naumi sarasvati pādayugam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "शशिशुद्धसुधाहिमधामयुतं शरदम्बरबिम्बसमानकरम्।\nबहुरत्नमनोहरकान्तियुतं तव नौमि सरस्वति पादयुगम् ॥",
+          "transliteration": "śaśiśuddhasudhāhimadhāmayutaṃ śaradambarabimbasamānakaram\nbahuratnamanoharakāntiyutaṃ tava naumi sarasvati pādayugam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "कनकाब्जविभूषितभूतिभवं भवभावविभाषितभिन्नपदम्।\nप्रभुचित्तसमाहितसाधुपदं तव नौमि सरस्वति पादयुगम् ॥",
+          "transliteration": "kanakābjavibhūṣitabhūtibhavaṃ bhavabhāvavibhāṣitabhinnapadam\nprabhucittasamāhitasādhupadaṃ tava naumi sarasvati pādayugam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "भवसागरमज्जनभीतिनुतं प्रतिपादितसन्ततिकारमिदम्।\nविमलादिकशुद्धविशुद्धपदं तव नौमि सरस्वति पादयुगम् ॥",
+          "transliteration": "bhavasāgaramajjanabhītinutaṃ pratipāditasantatikāramidam\nvimalādikaśuddhaviśuddhapadaṃ tava naumi sarasvati pādayugam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "मतिहीनजनाश्रयपादमिदं सकलागमभाषितभिन्नपदम्।\nपरिपूरितविश्वमनेकभवं तव नौमि सरस्वति पादयुगम् ॥",
+          "transliteration": "matihīnajanāśrayapādamidaṃ sakalāgamabhāṣitabhinnapadam\nparipūritaviśvamanekabhavaṃ tava naumi sarasvati pādayugam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "परिपूर्णमनोरथधामनिधिं परमार्थविचारविवेकनिधिम्।\nसुरयोषितसेवितपादतलं तव नौमि सरस्वति पादयुगम् ॥",
+          "transliteration": "paripūrṇamanorathadhāmanidhiṃ paramārthavicāravivekanidhim\nsurayoṣitasevitapādatalaṃ tava naumi sarasvati pādayugam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "सुरमौलिमणिद्युतिशुभ्रकरं विषयादिमहाभयवर्णहरम्।\nनिजकान्तिविलेपितचन्द्रशिवं तव नौमि सरस्वति पादयुगम् ॥",
+          "transliteration": "suramaulimaṇidyutiśubhrakaraṃ viṣayādimahābhayavarṇaharam\nnijakāntivilepitacandraśivaṃ tava naumi sarasvati pādayugam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "गुणनैककुलस्थितिभीतपदं गुणगौरवगर्वितसत्यपदम्।\nकमलोदरकोमलपादतलं तव नौमि सरस्वति पादयुगम् ॥",
+          "transliteration": "guṇanaikakulasthitibhītapadaṃ guṇagauravagarvitasatyapadam\nkamalodarakomalapādatalaṃ tava naumi sarasvati pādayugam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "त्रिसन्ध्यं यो जपेन्नित्यं जले वापि स्थलेस्थितः\nपाठमात्रद्भवेत्प्राज्ञो ब्रह्मनिष्ठः पुनः पुनः ॥",
+          "transliteration": "trisandhyaṃ yo japennityaṃ jale vāpi sthalesthitaḥ\npāṭhamātradbhavetprājño brahmaniṣṭhaḥ punaḥ punaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "इदं स्तवं महापुण्यं ब्रह्मणा च प्रकिर्तितम् ।\nय: पठेत् प्रातरुत्थ्याय तस्य कण्ठे सरस्वती ॥",
+          "transliteration": "idaṃ stavaṃ mahāpuṇyaṃ brahmaṇā ca prakirtitam\nya: paṭhet prātarutthyāya tasya kaṇṭhe sarasvatī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

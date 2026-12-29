@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { PanchangaSplitShell, useShowPanchangaSidebar } from "@/components/panchanga/PanchangaSplitShell";
 import type { KundaliSectionId } from "@vedic-patro/features/kundali";
 import { PageBackBar } from "@/components/navigation/PageBackBar";

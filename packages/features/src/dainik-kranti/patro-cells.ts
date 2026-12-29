@@ -31,7 +31,7 @@ export function rashiColumns(lang: string) {
 
 export type PatroTableState = { loading?: boolean; empty?: boolean };
 
-export function usePatroTableStatus(rows: unknown[], { loading, empty }: PatroTableState) {
+export function usePatroTableStatus<T>(rows: readonly T[], { loading, empty }: PatroTableState) {
   const { t } = useLocale();
   const status: "loading" | "empty" | "ready" = loading ? "loading" : empty || rows.length === 0 ? "empty" : "ready";
   return {

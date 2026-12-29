@@ -116,11 +116,18 @@ pub fn yoga_reference(
             vec![id.to_owned()],
         ),
         YogaQuery::Search(q) => (
-            "SELECT * FROM yoga_combinations WHERE name LIKE ?1 COLLATE NOCASE
-             OR definition LIKE ?1 COLLATE NOCASE OR result LIKE ?1 COLLATE NOCASE
-             OR name_ne LIKE ?1 OR definition_ne LIKE ?1 OR result_ne LIKE ?1
+            r"SELECT * FROM yoga_combinations WHERE name LIKE ?1 ESCAPE '\' COLLATE NOCASE
+             OR definition LIKE ?1 ESCAPE '\' COLLATE NOCASE OR result LIKE ?1 ESCAPE '\' COLLATE NOCASE
+             OR name_ne LIKE ?1 ESCAPE '\' OR definition_ne LIKE ?1 ESCAPE '\' OR result_ne LIKE ?1 ESCAPE '\'
              ORDER BY sort_order",
-            vec![format!("%{}%", q.trim())],
+            // The reader's text is matched literally: `%` or `_` in it is not a wildcard.
+            vec![format!(
+                "%{}%",
+                q.trim()
+                    .replace('\\', "\\\\")
+                    .replace('%', "\\%")
+                    .replace('_', "\\_")
+            )],
         ),
     };
     let mut stmt = conn.prepare(sql).map_err(load)?;

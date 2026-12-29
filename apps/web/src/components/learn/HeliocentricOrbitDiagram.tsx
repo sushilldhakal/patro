@@ -4,7 +4,7 @@ import { useTranslation } from "@vedic-patro/i18n/react";
 import { edBodyLabel, edRay, hoCalloutNe, hoEarthGroup, hoEquator, hoFocusAphelion, hoFocusLabel, hoFocusLine, hoMarkerDetail, hoMarkerDot, hoMarkerNe, hoMarkerTag, hoNorthPole, hoOrbitDir, hoOrbitEllipse, hoOrbitGuide, hoPoleAxis, hoPoleLabel, hoSunRay, hoSweep, hoTiltArc, hoTiltRef } from "@/lib/diagram-classes";
 import { toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
 import { edSvg } from "@/lib/learn-classes";
-import { EarthGlobeImage, EARTH_AXIAL_TILT } from "./EarthGlobeImage";
+import { EarthGlobeImage } from "./EarthGlobeImage";
 import {
   ORBIT,
   ORBIT_B,
@@ -16,30 +16,9 @@ import {
 } from "@vedic-patro/features/_learn-math/orbit-math";
 
 import { illustration } from "@vedic-patro/design-tokens";
-const TILT = EARTH_AXIAL_TILT;
+import { tiltArcPathAtOrigin, earthAxis } from "@vedic-patro/drawing/learn/figures/heliocentric-orbit";
+import { TILT } from "@vedic-patro/drawing/learn/figures/heliocentric-orbit";
 const HO = { W: 1200, H: 880, sunR: 70, earthR: 60, axisLen: 128 };
-
-/**
- * Spin axis is fixed in space (it always points at the same distant star,
- * Polaris). Its absolute direction therefore does NOT change as Earth orbits —
- * the seasons come from where Earth sits relative to the Sun. We lean the axis
- * a constant 23.5° toward +x: at perihelion (right, winter) the North pole
- * leans away from the Sun, while half an orbit later at aphelion (left, summer)
- * the very same axis leans toward the Sun.
- */
-function earthAxis() {
-  const lean = (TILT * Math.PI) / 180;
-  const ux = Math.sin(lean);
-  const uy = -Math.cos(lean);
-  return { ux, uy, lean };
-}
-
-function tiltArcPathAtOrigin(r: number, lean: number) {
-  const ax = Math.sin(lean) * r;
-  const ay = -Math.cos(lean) * r;
-  const large = lean > Math.PI ? 1 : 0;
-  return `M 0 ${-r} A ${r} ${r} 0 ${large} 1 ${ax.toFixed(1)} ${ay.toFixed(1)}`;
-}
 
 function markerLabelLayout(pos: { ex: number; ey: number }, nu: number) {
   const dx = pos.ex - ORBIT.cx;

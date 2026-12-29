@@ -11,9 +11,55 @@ import { KARANA_NAMES } from "../panchanga/engine/tables.generated";
 import { CEREMONY_RULES } from "./ceremony-rules.generated";
 import type { CeremonyWindows } from "./festival-saits";
 
-type Rules = typeof CEREMONY_RULES;
-/** A ceremony rule: the generated lists as plain arrays. */
-export type Rule = { [K in keyof Rules["vivah"]]: Rules["vivah"][K] extends readonly (infer T)[] ? readonly (T extends number ? number : string)[] : Rules["vivah"][K] extends boolean ? boolean : Rules["vivah"][K] extends number ? number : string };
+/** One ceremony's muhurta rule, as the rule book (`ceremony-rules.generated.ts`) spells it. */
+export interface Rule {
+  key: string;
+  lunarMonths: readonly string[];
+  sunRashis: readonly number[];
+  avoidSunRashis: readonly number[];
+  avoidGuruRashis: readonly number[];
+  blockChaturmas: boolean;
+  blockSankranti: boolean;
+  blockKshayaPaksha: boolean;
+  requireGuruUdaya: boolean;
+  requireShukraUdaya: boolean;
+  rejectGuruShukraBalaVriddha: boolean;
+  requireUttarayana: boolean;
+  tithis: readonly number[];
+  shuklaTithis: readonly number[];
+  krishnaTithis: readonly number[];
+  avoidTithis: readonly number[];
+  nakshatras: readonly number[];
+  shuklaOnly: boolean;
+  avoidVaras: readonly number[];
+  daytimeOnly: boolean;
+  endAtMadhyahna: boolean;
+  avoidKaranas: readonly string[];
+  avoidYogas: readonly number[];
+  blockDurMuhurta: boolean;
+  sankrantiBufferHours: number;
+  majorSankrantiBufferHours: number;
+  majorSankrantiRashis: readonly number[];
+  eclipsePadDays: number;
+  dayKillOnMajorDosha: boolean;
+  lagnas: readonly number[];
+  avoidMoonHouses: readonly number[];
+  avoidMaleficHouses: readonly number[];
+  grahaVedhaPlanets: readonly string[];
+  checkDagdha: boolean;
+  checkShunya: boolean;
+  godhuliOverridesDagdhaShunya: boolean;
+  /** The wider nakshatra list a thin year falls back to, and the day count below which it does. */
+  fallbackNakshatras: readonly number[];
+  fallbackMinDays: number;
+}
+
+/** The rule book, checked against `Rule` by the compiler. */
+const RULE_BOOK: Record<keyof typeof CEREMONY_RULES, Rule> = CEREMONY_RULES;
+const RULES_BY_ID = new Map<string, Rule>(Object.entries(RULE_BOOK));
+/** The muhurta rule of a ceremony id, or undefined for one that has none (the jurne days). */
+export const ceremonyRule = (id: string): Rule | undefined => RULES_BY_ID.get(id);
+
 const STEP = (30 * 60) / 86400;
 const MIN_WINDOW = (5 * 60) / 86400;
 const REFINE_TOLERANCE = 1 / 86400;
@@ -30,7 +76,7 @@ const BODY = { sun: 0, moon: 1, mars: 2, mercury: 3, jupiter: 4, venus: 5, satur
 function lon(sky: Sky, body: keyof typeof BODY, jd: number): number {
   const p = sky.positionsAt(jd, 8, false);
   if (!p) throw new Error("no positions");
-  return pyMod(p.longitude[BODY[body]], 360);
+  return pyMod(p.longitude[BODY[body]]!, 360);
 }
 
 export interface DayPanchanga {
@@ -154,7 +200,7 @@ function durIntervals(sunrise: number, sunset: number, nextSunrise: number, vaar
   if (dayS <= 0 || nightS <= 0) return [];
   const dayPart = dayS / 15 / 86400;
   const nightPart = nightS / 15 / 86400;
-  return DUR_MUHURTA[(vaara - 1) % 7].map((i): Interval => (i < 15 ? [sunrise + i * dayPart, sunrise + (i + 1) * dayPart] : [sunset + (i - 15) * nightPart, sunset + (i - 14) * nightPart]));
+  return DUR_MUHURTA[(vaara - 1) % 7]!.map((i): Interval => (i < 15 ? [sunrise + i * dayPart, sunrise + (i + 1) * dayPart] : [sunset + (i - 15) * nightPart, sunset + (i - 14) * nightPart]));
 }
 
 function sankrantiVetoes(sky: Sky, rule: Rule, sunrise: number, end: number): Interval[] {
@@ -202,7 +248,7 @@ function majorDoshaAt(sky: Sky, rule: Rule, at: number, vaara: number, pierced: 
 
 function karanaName(sky: Sky, jd: number): string {
   const i = karanaAt(sky, jd).number - 1;
-  return KARANA_NAMES[i === 0 ? 10 : i >= 57 ? 7 + (i - 57) : (i - 1) % 7];
+  return KARANA_NAMES[i === 0 ? 10 : i >= 57 ? 7 + (i - 57) : (i - 1) % 7]!;
 }
 
 interface Ctx {
@@ -332,7 +378,7 @@ export function ceremonyWindows(sky: Sky, jdn: number, place: Place): CeremonyWi
   return (["vivah", "bratabandha", "griha-pravesh"] as const).map((category) => {
     let windows: Window[] = [];
     try {
-      windows = windowsFor(sky, CEREMONY_RULES[category] as unknown as Rule, jdn, place);
+      windows = windowsFor(sky, RULE_BOOK[category], jdn, place);
     } catch {
       windows = [];
     }

@@ -10,7 +10,7 @@ import type { StatCardProps } from "../contract";
  */
 export function StatCard({ label, value, sub, highlight, className, width }: StatCardProps) {
   return (
-    <View style={width ? { width: width as never } : undefined} className={cn(spec.statCard, highlight && spec.statCardHighlight, className)}>
+    <View style={width ? { width: width } : undefined} className={cn(spec.statCard, highlight && spec.statCardHighlight, className)}>
       <Text className={spec.label}>{label}</Text>
       <Text className={spec.statValue}>{value ?? "—"}</Text>
       {sub ? <Text className={spec.caption}>{sub}</Text> : null}

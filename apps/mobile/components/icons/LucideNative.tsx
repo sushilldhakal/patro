@@ -1,3 +1,4 @@
+import { View, type StyleProp, type ViewStyle } from "react-native";
 import Svg, {
   Circle,
   Ellipse,
@@ -31,10 +32,10 @@ export function LucideNative({
   strokeWidth?: number;
   /** Solid glyphs (a filled star, flame…). */
   fill?: string;
-  style?: object;
+  style?: StyleProp<ViewStyle>;
 }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style as never}>
+  const svg = (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <G
         stroke={color}
         strokeWidth={strokeWidth}
@@ -42,23 +43,23 @@ export function LucideNative({
         strokeLinejoin="round"
         fill={fill ?? "none"}
       >
-        {node.map(([tag, attrs], i) => {
-          const { key: _key, ...p } = attrs as Record<string, string | number>;
+        {node.map(([tag, a], i) => {
+          // Lucide's node data: one SVG element and its attributes (numbers or numeric strings) per entry.
           switch (tag) {
             case "path":
-              return <Path key={i} {...(p as object)} />;
+              return <Path key={i} d={String(a.d ?? "")} />;
             case "circle":
-              return <Circle key={i} {...(p as object)} />;
+              return <Circle key={i} cx={a.cx} cy={a.cy} r={a.r} {...(a.fill === "currentColor" ? { fill: color } : null)} />;
             case "ellipse":
-              return <Ellipse key={i} {...(p as object)} />;
+              return <Ellipse key={i} cx={a.cx} cy={a.cy} rx={a.rx} ry={a.ry} />;
             case "rect":
-              return <Rect key={i} {...(p as object)} />;
+              return <Rect key={i} x={a.x} y={a.y} width={a.width} height={a.height} rx={a.rx} ry={a.ry} />;
             case "line":
-              return <Line key={i} {...(p as object)} />;
+              return <Line key={i} x1={a.x1} y1={a.y1} x2={a.x2} y2={a.y2} />;
             case "polyline":
-              return <Polyline key={i} {...(p as object)} />;
+              return <Polyline key={i} points={String(a.points ?? "")} />;
             case "polygon":
-              return <Polygon key={i} {...(p as object)} />;
+              return <Polygon key={i} points={String(a.points ?? "")} />;
             default:
               return null;
           }
@@ -66,4 +67,6 @@ export function LucideNative({
       </G>
     </Svg>
   );
+  // The caller's style (margins, transforms) goes on a wrapper: react-native-svg's web typings refuse a style object.
+  return style ? <View style={style}>{svg}</View> : svg;
 }

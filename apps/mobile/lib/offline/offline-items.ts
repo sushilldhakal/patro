@@ -14,7 +14,7 @@ export interface SavedItem {
   bytes: number;
 }
 
-export function itemForKey(key: string): SavedItemId {
+function itemForKey(key: string): SavedItemId {
   if (key.startsWith("/nepal/sait/")) return "sait";
   if (key.startsWith("/kundali/yogas/reference") || key.startsWith("/kundali/reference/")) return "kundali";
   if (key.startsWith("/nepal/cities/popular")) return "cities";

@@ -14,7 +14,6 @@ import {
 import type { Era } from "@vedic-patro/domain/calendar/era";
 import { getAdMonthLength } from "@vedic-patro/domain/calendar/patro-day";
 
-export { getAdMonthLength };
 import {
   bbsFromSigned,
   getPatroLimits,
@@ -24,18 +23,6 @@ import {
 } from "@vedic-patro/domain/calendar/patro-year-axis";
 
 const AD_BOUNDS = getSupportedAdBounds();
-
-export function buildBsDayOptions(
-  year: number,
-  month: number,
-  digitFn: (n: number) => string,
-): { value: number; label: string }[] {
-  const len = getBSMonthLength(year, month);
-  return Array.from({ length: len }, (_, i) => ({
-    value: i + 1,
-    label: digitFn(i + 1),
-  }));
-}
 
 /** Step one Vikram year on month rollover (BS +1 forward; BBS uses the signed axis). */
 function stepSignedAcrossVikramYear(signed: number, monthDelta: number): number {
@@ -113,20 +100,6 @@ export function pickBrowseVikramDate(
   });
 }
 
-/** @deprecated Prefer {@link pickBrowseVikramDate} with the URL browse era (BS or BBS). */
-export function pickBsDate(
-  onDateChange: (
-    d: Date,
-    bsParts?: { year: number; month: number; day: number },
-  ) => void,
-  year: number,
-  month: number,
-  day: number,
-  location?: LocationParams,
-): void {
-  pickBrowseVikramDate(onDateChange, "bs", year, month, day, location);
-}
-
 export function isAtMinBsDay(year: number, month: number, day: number): boolean {
   return year === getPatroLimits().signedYearMin && month === 1 && day === 1;
 }
@@ -137,18 +110,6 @@ export function isAtMaxBsDay(year: number, month: number, day: number): boolean 
     month === 12 &&
     day === getBSMonthLength(year, month)
   );
-}
-
-export function buildAdDayOptions(
-  year: number,
-  month: number,
-  digitFn: (n: number) => string,
-): { value: number; label: string }[] {
-  const len = getAdMonthLength(year, month);
-  return Array.from({ length: len }, (_, i) => ({
-    value: i + 1,
-    label: digitFn(i + 1),
-  }));
 }
 
 export function pickAdDate(
@@ -189,7 +150,7 @@ let cachedBbsKey = 0;
 /**
  * CE Gregorian years in the AD browse picker (aligned with BS ephemeris max).
  */
-export function buildPatroAdYearOptions(): number[] {
+function buildPatroAdYearOptions(): number[] {
   const { adBrowseYearMin, adBrowseYearMax } = getPatroLimits();
   const key = adBrowseYearMax * 100_000 + adBrowseYearMin;
   if (cachedAdBrowseYears && cachedAdKey === key) return cachedAdBrowseYears;
@@ -202,7 +163,7 @@ export function buildPatroAdYearOptions(): number[] {
 }
 
 /** BCE Gregorian years in the BC browse picker (aligned with BBS ephemeris depth). */
-export function buildPatroBcYearOptions(): number[] {
+function buildPatroBcYearOptions(): number[] {
   const { bcBrowseYearMin, bcBrowseYearMax } = getPatroLimits();
   const key = bcBrowseYearMax * 100_000 + bcBrowseYearMin;
   if (cachedBcBrowseYears && cachedBcKey === key) return cachedBcBrowseYears;

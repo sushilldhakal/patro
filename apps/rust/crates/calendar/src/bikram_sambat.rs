@@ -16,8 +16,8 @@ use std::fmt;
 
 use astronomy::{
     System,
-    engine::{Observer, rise_set_on_day},
-    surya_siddhanta::{Body, Crossing},
+    engine::{Observer, day_rise_set},
+    surya_siddhanta::Crossing,
 };
 use timescale::{CivilDay, Moment, Zone};
 
@@ -126,7 +126,7 @@ fn crossing_jd(day: CivilDay, crossing: Crossing, kathmandu: &Zone) -> Option<f6
         longitude: KATHMANDU_LONGITUDE,
         zone: kathmandu.clone(),
     };
-    rise_set_on_day(Body::Sun, day, &observer, crossing).map(timescale::Moment::to_jd)
+    day_rise_set(day, &observer, crossing).map(timescale::Moment::to_jd)
 }
 
 /// Kathmandu, the patro's place for the punya-kala sunrise and sunset.

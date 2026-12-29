@@ -23,8 +23,11 @@ export const skyRotation: ArticleData = {
           },
         },
         {
-          kind: "diagram",
-          id: "earth-rotation",
+          kind: "note",
+          text: {
+            ne: "पृथ्वीको एक फन्को (`२३` घण्टा `५६` मिनेट) को चित्र [[earth-rotation-day|पृथ्वी र यसको गति]] मा छ।",
+            en: "The picture of one turn of Earth (`23`h `56`m) is in [[earth-rotation-day|Earth and Its Motion]].",
+          },
         },
       ],
     },

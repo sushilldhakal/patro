@@ -39,36 +39,47 @@ concurrency:
   group: testflight-build
   cancel-in-progress: false
 
+# Read-only token: no step writes to the repo through GITHUB_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   build:
     # A push whose last commit says [skip mobile] (a web/API-only release) builds and publishes nothing for the apps.
     if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip mobile]') }}
-    runs-on: macos-latest
+    # Xcode 27.1 (27A9275), the toolchain of build 57, which App Store Connect accepted. Builds 59–61 came
+    # from macos-latest's Xcode 26.6 (17F113): they uploaded, then failed Apple's processing.
+    runs-on: xcode-27
     timeout-minutes: 90
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: "27.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
-      - uses: expo/expo-github-action@v8
+      - uses: expo/expo-github-action@v9
         with:
-          eas-version: latest
+          eas-version: 28.5.0
           token: ${{ secrets.EXPO_TOKEN }}
 
       - run: npm ci --no-audit --no-fund
 
       - name: Build on this runner
         working-directory: apps/mobile
+        # /var/folders is a symlink to /private/var/folders: expo-widgets writes its widget imports
+        # under one spelling and Metro looks under the other, so the widgets "don't exist".
+        # Build in the runner's temp folder, which has no symlink in its path.
+        env:
+          EAS_LOCAL_BUILD_WORKINGDIR: ${{ runner.temp }}/eas-build
         run: >
           eas build
           --platform ios
@@ -87,7 +98,7 @@ jobs:
           --non-interactive
           --wait
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ios-testflight-${{ github.run_number }}

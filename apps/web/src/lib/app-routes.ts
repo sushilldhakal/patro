@@ -14,15 +14,16 @@
 import { PANCHANGA_SHELL_PATHS } from "@vedic-patro/domain/panchanga/panchanga-shell-paths";
 import { RETIRED_SLUG_REDIRECTS } from "@vedic-patro/domain/learn/merged-pages";
 import { isKundaliRoute } from "@vedic-patro/domain/jyotish/kundali/kundali-routes";
+import { matchesTemplate } from "@vedic-patro/domain/path-template";
 
 export type SitemapChangefreq = "daily" | "weekly" | "monthly";
 
-export interface SitemapConfig {
+interface SitemapConfig {
   changefreq: SitemapChangefreq;
   priority: string;
 }
 
-export interface RouteMeta {
+interface RouteMeta {
   id: string;
   path: string;
   /** i18n key prefix, e.g. "seo.routes.gochar" → seo.routes.gochar.title/.description/.keywords */
@@ -33,7 +34,7 @@ export interface RouteMeta {
   noindex?: boolean;
 }
 
-export const ROUTES: RouteMeta[] = [
+const ROUTES: RouteMeta[] = [
   { id: "home", path: "/", seoKey: "seo.routes.home", sitemap: { changefreq: "daily", priority: "1.0" }, prerender: true },
   { id: "panchanga-og-preview", path: "/panchanga/og-preview", noindex: true },
   { id: "panchanga", path: "/panchanga", seoKey: "seo.routes.panchanga", sitemap: { changefreq: "daily", priority: "0.9" }, prerender: true },
@@ -85,6 +86,17 @@ export const ROUTES: RouteMeta[] = [
   { id: "history-legacy", path: "/history" },
   { id: "element", path: "/panchanga/element/$name" },
   { id: "sait", path: "/sait/$category" },
+  { id: "sait-hub", path: "/sait", noindex: true },
+  { id: "places", path: "/places", noindex: true },
+  { id: "account-events", path: "/account/events", noindex: true },
+  { id: "market", path: "/market", noindex: true },
+  { id: "watchlist", path: "/watchlist", noindex: true },
+  { id: "playlists", path: "/playlists", noindex: true },
+  { id: "nepse-movers", path: "/nepse/movers", noindex: true },
+  { id: "nepse-most-traded", path: "/nepse/most-traded", noindex: true },
+  { id: "nepse-stock", path: "/nepse/$symbol", noindex: true },
+  { id: "metal", path: "/metals/$metal", noindex: true },
+  { id: "forex", path: "/forex/$code", noindex: true },
   { id: "account", path: "/account", seoKey: "seo.routes.account", noindex: true, prerender: true },
   { id: "settings", path: "/account/settings", seoKey: "seo.routes.settings", noindex: true, prerender: true },
   { id: "verify-email", path: "/verify-email", seoKey: "seo.routes.verify_email", noindex: true, prerender: true },
@@ -116,8 +128,6 @@ export function isNoindexPath(pathname: string): boolean {
 // tab highlighting, and the panchanga sidebar shell all read from here so
 // there's one definition of "is this pathname a panchanga/jyotish page."
 
-export { isKundaliRoute };
-
 /** Header's "पञ्चाङ्ग" dropdown + broad panchanga-domain check (includes dainikkranti). */
 export function isPanchangaRoute(pathname: string): boolean {
   return (
@@ -138,16 +148,6 @@ export function isJyotishRoute(pathname: string): boolean {
   return isKundaliRoute(pathname) || pathname.startsWith("/jyotish/");
 }
 
-/** True if `template`'s static segments match `pathname` (dynamic "$param" segments match anything). */
-function matchesTemplate(pathname: string, template: string): boolean {
-  const pathSegments = pathname.split("/");
-  const templateSegments = template.split("/");
-  if (pathSegments.length !== templateSegments.length) return false;
-  return templateSegments.every(
-    (segment, i) => segment.startsWith("$") || segment === pathSegments[i],
-  );
-}
-
 /**
  * Routes that show the left panchanga sidebar on desktop (≥992px). Derived
  * from PANCHANGA_SHELL_PATHS (router.tsx), not hand-listed here — reads it
@@ -163,7 +163,6 @@ export function isPanchangaShellNavigation(from: string, to: string): boolean {
   return shouldShowPanchangaSidebar(from) && shouldShowPanchangaSidebar(to);
 }
 
-
 // ---------------------------------------------------------------------------
 // Server-side redirects. Old addresses the router still answers with a client-side
 // <Navigate> (kept for links clicked inside the app). Before JS runs, nginx would
@@ -171,7 +170,7 @@ export function isPanchangaShellNavigation(from: string, to: string): boolean {
 // Google filed them as duplicates of the home page. The build writes these to
 // dist/redirects.map, and nginx answers them with one 301 before any HTML.
 
-export interface LegacyRedirect {
+interface LegacyRedirect {
   from: string;
   to: string;
   /** Carry the query string over (search pages whose state lives in it). */
@@ -179,7 +178,7 @@ export interface LegacyRedirect {
 }
 
 /** Old page paths. Retired learn slugs are added from the learn data by `redirectMapLines`. */
-export const LEGACY_REDIRECTS: LegacyRedirect[] = [
+const LEGACY_REDIRECTS: LegacyRedirect[] = [
   { from: "/chandrakranti", to: "/dainikkranti", keepQuery: true },
   { from: "/दैनिकक्रान्ति", to: "/dainikkranti", keepQuery: true }, // copy-ok: legacy Nepali URL
   { from: "/sun-times", to: "/suryakranti" },
@@ -188,7 +187,7 @@ export const LEGACY_REDIRECTS: LegacyRedirect[] = [
 ];
 
 /** Every server-side redirect, chains collapsed so each old address takes one hop. */
-export function allRedirects(): LegacyRedirect[] {
+function allRedirects(): LegacyRedirect[] {
   const learn: LegacyRedirect[] = Object.entries(RETIRED_SLUG_REDIRECTS).map(([slug, target]) => ({
     from: `/learn/${slug}`,
     to: `/learn/${target}`,

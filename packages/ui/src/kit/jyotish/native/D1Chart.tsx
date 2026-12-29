@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type ComponentProps } from "react";
 import { Pressable as RNPressable, type GestureResponderEvent } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { cssInterop, useColorScheme } from "nativewind";
@@ -20,8 +20,9 @@ const KUNDALI_CHART_FADE_MS = 240;
 const CHART_FADE = FadeIn.duration(KUNDALI_CHART_FADE_MS).easing(EASE_OUT);
 
 /** react-native-svg's web types (picked up through `moduleSuffixes`) describe `onPress` with an unsatisfiable type; the cast is the narrow workaround. */
-function svgPress(handler: (() => void) | undefined): any {
-  return handler;
+function svgPress(handler: (() => void) | undefined): ComponentProps<typeof Polygon>["onPress"] {
+  // Returning the event satisfies both halves of that type; react-native-svg ignores the result.
+  return handler && ((event: object) => (handler(), event));
 }
 
 function pointInPolygon(x: number, y: number, pts: ReadonlyArray<readonly [number, number]>): boolean {

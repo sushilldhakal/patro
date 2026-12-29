@@ -565,7 +565,7 @@ export function flattenAsterisms(): { stars: FlatStar[]; links: [number, number]
   for (const nak of NAKSHATRA_ASTERISMS) {
     const base = stars.length;
     for (let i = 0; i < nak.stars.length; i += 1) {
-      const s = nak.stars[i];
+      const s = nak.stars[i]!;
       const { lon, lat } = equatorialToeclipticJ2000(s.ra, s.dec);
       stars.push({
         lon,

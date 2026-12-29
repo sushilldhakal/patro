@@ -2,8 +2,8 @@
 
 use astronomy::{
     System,
-    engine::{Observer, is_nepal_observer, rise_set_on_day},
-    surya_siddhanta::{Body, Crossing},
+    engine::{Observer, day_rise_set, is_nepal_observer},
+    surya_siddhanta::Crossing,
 };
 use serde_json::{Map, Value, json};
 use timescale::{CivilDay, Moment, PyInstant, UtcInstant, Zone};
@@ -70,7 +70,7 @@ fn sunrise_at(
         longitude: lon,
         zone: zone.clone(),
     };
-    match rise_set_on_day(Body::Sun, day, &observer, Crossing::Rise)? {
+    match day_rise_set(day, &observer, Crossing::Rise)? {
         Moment::Utc(t) => Some(t),
         Moment::Jd(_) => None,
     }
@@ -141,7 +141,7 @@ pub(crate) fn solar_corrections<I: PyInstant>(
     out.insert("sunrise_includes_corrections".into(), json!(true));
     out.insert(
         "timezone_era".into(),
-        if is_nepal_observer(lat, lon) {
+        if is_nepal_observer(lat, lon) && zone.name() == "Asia/Kathmandu" {
             timezone_era(day)
         } else {
             Value::Null

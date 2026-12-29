@@ -2,14 +2,14 @@
 import type { FamilyChange, FamilyDetails, FamilyOp, FamilyRole, FamilyTreeData, MarkedFact, PastDate, Sex } from "@vedic-patro/domain/family/family-tree";
 import { AuthError, authFetch } from "./auth";
 import { apiBaseUrl } from "./client";
-import { errorDetail, fetchWithTimeout } from "./http";
+import { errorDetail, fetchBuffered } from "./http";
 
 export type FamilyTreeSummary = { id: string; name: string; role: FamilyRole; people: number; pending: number };
 export type FamilyInvitePreview = { tree: string; by: string };
 export type FamilyInvite = { id: string; role: FamilyRole; by: string; uses_left: number; expires_at: string };
 export type FamilyChangeAction = "approve" | "reject" | "undo" | "withdraw";
 
-const send = <T>(method: string, path: string, body?: unknown) =>
+const send = <T>(method: string, path: string, body?: object) =>
   authFetch<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 
 export const listFamilyTrees = () => authFetch<FamilyTreeSummary[]>("/banshabali");
@@ -45,7 +45,7 @@ export const deleteFamilyInvite = (tree: string, invite: string) => send<void>("
 
 /** A request that works signed out. */
 async function open<T>(path: string): Promise<T> {
-  const res = await fetchWithTimeout(`${apiBaseUrl()}${path}`, path);
+  const res = await fetchBuffered(`${apiBaseUrl()}${path}`, path);
   if (!res.ok) throw new AuthError(res.status, await errorDetail(res), path);
   return res.json() as Promise<T>;
 }

@@ -17,17 +17,7 @@ pub(crate) const NAKSHATRA_SPAN: f64 = 360.0 / 27.0;
 /// Degrees of elongation per karana.
 pub(crate) const KARANA_SPAN: f64 = 6.0;
 
-/// Python's float `%`: the result takes the divisor's sign (+0.0 for exact zero).
-pub(crate) fn py_mod(x: f64, m: f64) -> f64 {
-    let r = x % m;
-    if r == 0.0 {
-        0.0_f64.copysign(m)
-    } else if (m < 0.0) != (r < 0.0) {
-        r + m
-    } else {
-        r
-    }
-}
+pub(crate) use crate::pyfloat::py_mod;
 
 /// `int(x)` of a non-negative angle ratio, as Python truncates it.
 #[expect(

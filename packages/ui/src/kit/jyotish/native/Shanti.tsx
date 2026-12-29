@@ -5,6 +5,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { kundaliDetailClasses } from "@vedic-patro/design-tokens/classes/kundali-detail-classes";
 import { useShantiVidhiPanel } from "@vedic-patro/features/shanti";
 import { Grid, Box, Icon, Pressable, Table, Text } from "@vedic-patro/ui";
+import { YantraDrawing } from "../../yantra/native/YantraDrawing";
 import type { ShantiVidhiPanelProps } from "../contract";
 import { iconBookOpen, iconCalendarClock, iconChevronDown, iconChevronUp, iconClock, iconCoins, iconCompass, iconFlame, iconSparkles, iconStar, iconUserRound } from "../icons";
 
@@ -18,7 +19,7 @@ const REMEDY = {
   soothe: cn(sh.remedySoothe, sh.remedySootheText),
 } as const;
 
-export function ShantiVidhiPanel({ grahaShanti, isError = false, renderGraha, scrollIntoView }: ShantiVidhiPanelProps) {
+export function ShantiVidhiPanel({ grahaShanti, isError = false, renderGraha, scrollIntoView, onOpenYantra }: ShantiVidhiPanelProps) {
   const detailRef = useRef<ComponentRef<typeof View>>(null);
   const panel = useShantiVidhiPanel({
     grahaShanti,
@@ -74,6 +75,7 @@ export function ShantiVidhiPanel({ grahaShanti, isError = false, renderGraha, sc
         ))}
       </Grid>
       <View ref={detailRef} className={cn(sh.detail, "scroll-mt-20")}>
+        <View className="h-1.5 w-full" style={{ backgroundColor: detail.colorHex }} />
         <Box className={sh.detailHead} webClassName="flex">
           {renderGraha({ graha: detail.key, size: 40 })}
           <Box>
@@ -95,26 +97,55 @@ export function ShantiVidhiPanel({ grahaShanti, isError = false, renderGraha, sc
             </Box>
           </Box>
         </Box>
-        <Box className={sh.mantraBox}>
-          <Text className={sh.mantraLabel}>{copy.beejaHeading}</Text>
-          <Text className={sh.mantraBig}>{detail.beejMantra}</Text>
-          <Text className={sh.japa}><Trans i18nKey={detail.japaLine.i18nKey} values={detail.japaLine.values} components={{ v: <Text className={sh.japaValue} /> }} /></Text>
-          <Text className={sh.mantraLabel}>{copy.vedicHeading}</Text>
-          <Text className={sh.vedic}>{detail.vedicMantra}</Text>
-          <Text className={sh.mantraLabel}>{copy.tantrikHeading}</Text>
-          <Text className={sh.mantraBig}>{detail.tantrikMantra}</Text>
-        </Box>
-        <Box className={sh.stotramBox}>
-          <Box className={sh.stotramHead}>
-            <Icon node={iconBookOpen} size={16} tone="secondary" />
-            <Text className={sh.tileLabel}>{copy.stotramHeading}</Text>
+        <Box className={sh.detailBody}>
+        <Grid cols={{ base: 1, lg: 2 }} gap={16}>
+          <Box className={sh.yantraStage}>
+            <Text className={sh.yantraLabel}>{copy.yantraHeading}</Text>
+            <Box className={sh.yantraFrame}>
+              <YantraDrawing frame={detail.ankFrame} label={detail.title} />
+            </Box>
           </Box>
-          <Text className={sh.stotram}>{detail.stotram}</Text>
-        </Box>
-        <Text className={sh.yantraLabel}>{copy.yantraHeading}</Text>
-        <Grid cols={3} gap={4} className="w-32">
-          {detail.yantra.map((n, i) => <Text key={i} className={cn(sh.yantraCell, sh.yantraText)}>{n}</Text>)}
+          <Box className="flex flex-col gap-4">
+            <Box className={sh.mantraBox}>
+              <Text className={sh.mantraLabel}>{copy.beejaHeading}</Text>
+              <Text className={sh.mantraBig}>{detail.beejMantra}</Text>
+              <Text className={sh.japa}><Trans i18nKey={detail.japaLine.i18nKey} values={detail.japaLine.values} components={{ v: <Text className={sh.japaValue} /> }} /></Text>
+              <Text className={sh.mantraLabel}>{copy.vedicHeading}</Text>
+              <Text className={sh.vedic}>{detail.vedicMantra}</Text>
+              <Text className={sh.mantraLabel}>{copy.tantrikHeading}</Text>
+              <Text className={sh.mantraBig}>{detail.tantrikMantra}</Text>
+            </Box>
+            <Box className={sh.stotramBox}>
+              <Box className={sh.stotramHead}>
+                <Icon node={iconBookOpen} size={16} tone="secondary" />
+                <Text className={sh.tileLabel}>{copy.stotramHeading}</Text>
+              </Box>
+              <Text className={sh.stotram}>{detail.stotram}</Text>
+            </Box>
+          </Box>
         </Grid>
+        {detail.figures.length > 0 ? (
+          <Box className="flex flex-col gap-2">
+            <Text className={sh.figureHeading}>{copy.relatedYantras}</Text>
+            <Grid cols={{ base: 2, sm: 3 }} gap={12}>
+              {detail.figures.map((fig) => {
+                const picture = (
+                  <>
+                    <YantraDrawing frame={fig.frame} label={fig.label} />
+                    <Text className={sh.figureLabel}>{fig.label}</Text>
+                  </>
+                );
+                return onOpenYantra ? (
+                  <Pressable key={fig.id} onPress={() => onOpenYantra(fig.id)} label={fig.label} className={sh.figureCard}>
+                    {picture}
+                  </Pressable>
+                ) : (
+                  <Box key={fig.id} className={sh.figureCard}>{picture}</Box>
+                );
+              })}
+            </Grid>
+          </Box>
+        ) : null}
         <Grid cols={{ base: 1, sm: 2, lg: 3 }} gap={12}>
           {detail.tiles.map((tile) => (
             <Box key={tile.key} className={sh.tile} webClassName="flex">
@@ -133,6 +164,7 @@ export function ShantiVidhiPanel({ grahaShanti, isError = false, renderGraha, sc
           {detail.daan.map((item, idx) => <Text key={`${item}-${idx}`} className={cn(sh.donationChip, sh.donationChipText)}>{item}</Text>)}
         </Box>
         <Text className={cn(sh.noteBox, sh.noteText)}><Text className={sh.noteLabel}>{copy.useLabel}</Text> {detail.remedy}</Text>
+        </Box>
       </View>
       <Text as="h3" className={sh.refTitle}>{copy.referenceTitle}</Text>
       <Table

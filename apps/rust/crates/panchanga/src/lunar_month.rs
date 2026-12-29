@@ -7,8 +7,8 @@
 
 use std::sync::{Arc, LazyLock};
 
-use astronomy::engine::{Observer, rise_set_on_day, sun_longitude};
-use astronomy::surya_siddhanta::{Body, Crossing};
+use astronomy::engine::{Observer, day_rise_set, sun_longitude};
+use astronomy::surya_siddhanta::Crossing;
 use astronomy::{System, angles::Anga, events::next_entry};
 use serde_json::{Value, json};
 use timescale::{
@@ -202,10 +202,7 @@ fn find_aausi(system: System, after: Stamp) -> Option<Stamp> {
 /// days come from the observer's sunrise, not Kathmandu's.
 fn udaya_day_on_or_after(instant: Stamp, observer: &Observer) -> CivilDay {
     let day = instant.local_day(&observer.zone);
-    match (
-        rise_set_on_day(Body::Sun, day, observer, Crossing::Rise),
-        instant,
-    ) {
+    match (day_rise_set(day, observer, Crossing::Rise), instant) {
         (Some(Moment::Utc(sunrise)), Stamp::Utc(at)) if sunrise < at => day.add_days(1),
         (Some(Moment::Utc(_)), Stamp::Utc(_)) | (None, _) => day,
         (Some(sunrise), at) if sunrise.to_jd() < at.jd() => day.add_days(1),
@@ -595,7 +592,7 @@ pub fn calendar_layers(day: CivilDay, paksha: Paksha, observer: &Observer) -> Va
 /// (display tithi 1–15, paksha) at the observer's sunrise on `day` (`get_udaya_tithi`).
 #[must_use]
 pub fn udaya_tithi(day: CivilDay, observer: &Observer) -> Option<(u32, Paksha)> {
-    match rise_set_on_day(Body::Sun, day, observer, Crossing::Rise)? {
+    match day_rise_set(day, observer, Crossing::Rise)? {
         Moment::Utc(sunrise) => {
             let number = tithi_number(observer.system, sunrise.to_jd());
             Some(if number <= 15 {
@@ -662,7 +659,7 @@ impl DateSelection {
 }
 
 fn sunrise_sunset(day: CivilDay, observer: &Observer, crossing: Crossing) -> Option<UtcInstant> {
-    match rise_set_on_day(Body::Sun, day, observer, crossing)? {
+    match day_rise_set(day, observer, crossing)? {
         Moment::Utc(t) => Some(t),
         Moment::Jd(_) => None,
     }
@@ -908,6 +905,55 @@ pub fn find_festival_in_lunar_month(
         }
     }
     let kshaya = kshaya_drops(system, name, gregorian_year);
+    lunar_month_candidates(name, display, paksha, gregorian_year, selection, observer)
+        .into_iter()
+        .min_by_key(|(day, exact)| {
+            (
+                i32::from(day.year != gregorian_year),
+                (day.year - gregorian_year).abs(),
+                i32::from(day.year < gregorian_year),
+                i32::from(!exact),
+                *day,
+            )
+        })
+        .map(|(day, _)| day)
+        .filter(|day| kshaya.is_empty() || !swallowed_by_kshaya(*day, gregorian_year, &kshaya))
+}
+
+/// Every day of `name`'s `display`/`paksha` that falls in `gregorian_year`, earliest first: two
+/// when a 354-day lunar year puts the festival in both January and December.
+#[must_use]
+pub fn festival_days_in_lunar_month(
+    name: &str,
+    display: u32,
+    paksha: Paksha,
+    gregorian_year: i32,
+    selection: DateSelection,
+    observer: &Observer,
+) -> Vec<CivilDay> {
+    let kshaya = kshaya_drops(observer.system, name, gregorian_year);
+    let mut days: Vec<CivilDay> =
+        lunar_month_candidates(name, display, paksha, gregorian_year, selection, observer)
+            .into_iter()
+            .map(|(day, _)| day)
+            .filter(|day| day.year == gregorian_year)
+            .filter(|day| kshaya.is_empty() || !swallowed_by_kshaya(*day, gregorian_year, &kshaya))
+            .collect();
+    days.sort();
+    days.dedup();
+    days
+}
+
+/// The festival's day in each non-adhik lunation named `name` of the observed years around
+/// `gregorian_year`, with whether its tithi was found exactly.
+fn lunar_month_candidates(
+    name: &str,
+    display: u32,
+    paksha: Paksha,
+    gregorian_year: i32,
+    selection: DateSelection,
+    observer: &Observer,
+) -> Vec<(CivilDay, bool)> {
     let mut candidates: Vec<(CivilDay, bool)> = Vec::new();
     for search_year in [gregorian_year - 1, gregorian_year] {
         let year = observed_year(search_year, observer);
@@ -928,18 +974,6 @@ pub fn find_festival_in_lunar_month(
         }
     }
     candidates
-        .into_iter()
-        .min_by_key(|(day, exact)| {
-            (
-                i32::from(day.year != gregorian_year),
-                (day.year - gregorian_year).abs(),
-                i32::from(day.year < gregorian_year),
-                i32::from(!exact),
-                *day,
-            )
-        })
-        .map(|(day, _)| day)
-        .filter(|day| kshaya.is_empty() || !swallowed_by_kshaya(*day, gregorian_year, &kshaya))
 }
 
 /// What a festival of the month a kshaya lunation swallowed does that year.
@@ -975,7 +1009,8 @@ pub fn find_festival_with_kshaya_rule(
 
 /// The day in the lunation after a kshaya lunation that swallowed `name`, when it falls in
 /// `gregorian_year`.
-fn kshaya_following_day(
+#[must_use]
+pub fn kshaya_following_day(
     name: &str,
     display: u32,
     paksha: Paksha,

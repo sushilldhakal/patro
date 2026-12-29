@@ -23,3 +23,5 @@ export default function BanshabaliJoinScreen() {
     </MarketListPage>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

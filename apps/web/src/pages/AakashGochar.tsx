@@ -12,6 +12,7 @@ import { PageShell } from "@/components/PageShell";
 import { PatroDayTimeNav } from "@/components/patro-date";
 import { VedicPatroLoader } from "@/components/VedicPatroLoader";
 import { AakashGocharSky } from "@/components/sky3d/AakashGocharSky";
+import { SceneBoundary } from "@/components/learn/SceneBoundary";
 import { GocharSkySection } from "@vedic-patro/ui/kit/panchanga";
 import { usePanchangaLocation } from "@/components/panchanga/use-panchanga-location";
 import { isGregorianEraBrowse } from "@vedic-patro/domain/calendar/patro-month-labels";
@@ -110,6 +111,8 @@ export function AakashGochar() {
           <VedicPatroLoader />
         </div>
       ) : (
+        // A browser that cannot open WebGL replaces the sky with a note, not the whole page with the error screen.
+        <SceneBoundary messageKey="ui.sky3d.view_unavailable">
         <AakashGocharSky
           gochar={page.gochar}
           gocharAt={page.gocharAt}
@@ -129,6 +132,7 @@ export function AakashGochar() {
           selectedKey={page.selectedKey}
           onSelectedKeyChange={page.setSelectedKey}
         />
+        </SceneBoundary>
       )}
 
       {page.isError ? (
@@ -159,5 +163,3 @@ export function AakashGochar() {
     </PageShell>
   );
 }
-
-export default AakashGochar;

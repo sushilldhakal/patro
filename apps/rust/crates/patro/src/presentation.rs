@@ -707,6 +707,11 @@ pub fn ad_month_patro(
     let mut days = Vec::new();
     let mut day = first;
     while day <= last {
+        // A day the zone's clock skipped (Samoa, 30 December 2011) has no row.
+        if !location.zone.has_day(day) {
+            day = day.add_days(1);
+            continue;
+        }
         let daily = panchanga::daily::build_daily(day, location).map_err(|e| match e {
             panchanga::daily::DailyError::BeforeGregorian(_) => {
                 MonthError::NotPorted("days before 1582-10-15")

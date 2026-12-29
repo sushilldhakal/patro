@@ -63,14 +63,7 @@ pub(crate) async fn planetary_positions(
     };
     let mut payload = panchanga::at_time::planetary_snapshot(loc.system, instant, loc.lat, loc.lon);
     if let Value::Object(fields) = &mut payload {
-        fields.insert(
-            "ayanamsha".into(),
-            json!(if loc.system.is_drik() {
-                "lahiri"
-            } else {
-                "surya_siddhanta"
-            }),
-        );
+        fields.insert("ayanamsha".into(), json!(loc.system.ayanamsha_label()));
         fields.insert("location".into(), loc.as_json());
         fields.insert("query_instant".into(), json!(observer_iso(instant, &loc)));
     }
@@ -156,7 +149,7 @@ pub(crate) async fn report_route(
     };
     let header = json!({
         "kind": "header",
-        "ayanamsha": "surya_siddhanta",
+        "ayanamsha": loc.system.ayanamsha_label(),
         "location": loc.as_json(),
         "birth_instant": observer_iso(instant, &loc),
     });
@@ -247,7 +240,7 @@ pub(crate) async fn vimshottari(
     // Vimshottari only reads the Moon: compute it alone, not all nine grahas.
     let moon = panchanga::moon_longitude(loc.system, instant.to_jd());
     let mut payload = json!({
-        "ayanamsha": "surya_siddhanta",
+        "ayanamsha": loc.system.ayanamsha_label(),
         "moon_longitude": moon,
         "location": loc.as_json(),
         "query_instant": observer_iso(instant, &loc),
@@ -427,7 +420,7 @@ pub(crate) async fn kundali_day(
     json_plain_payload(&payload, &q, &headers, started)
 }
 
-/// `GET /v1/kundali/dasha/expand?lord=&start=&end=&system=`.
+/// `GET /v1/kundali/dasha/expand?lord=&start=&end=&system=&full_years=`.
 pub(crate) async fn dasha_expand(
     State(state): State<AppState>,
     AxumQuery(q): AxumQuery<Query>,
@@ -461,7 +454,13 @@ pub(crate) async fn dasha_expand(
         (Err(e), _) | (_, Err(e)) => return day_error(e),
     };
     let lord = &q["lord"];
-    let Some(children) = sub_periods_aware(system, lord, start, end, None) else {
+    // The period's full length when birth cut it short: its children continue where birth found
+    // them rather than restarting at its own lord. Absent (or unreadable), the visible span is it.
+    let full_years = q
+        .get("full_years")
+        .and_then(|v| v.trim().parse::<f64>().ok())
+        .filter(|v| v.is_finite() && *v > 0.0);
+    let Some(children) = sub_periods_aware(system, lord, start, end, full_years) else {
         return detail(StatusCode::BAD_REQUEST, "tuple.index(x): x not in tuple");
     };
     let children: Vec<Value> = children
@@ -488,16 +487,13 @@ fn milan_partner(
     who: &str,
 ) -> Result<jyotish::milan::Partner, Response> {
     let get = |k: &str| q.get(&format!("{who}_{k}")).map(String::as_str);
-    let num = |k: &str| get(k).and_then(|v| v.trim().parse::<f64>().ok());
+    let num = |k: &str| get(k).and_then(|v| v.trim().parse::<f64>().ok().filter(|v| v.is_finite()));
     let int = |k: &str| get(k).and_then(|v| v.trim().parse::<i64>().ok());
     let tz = get("timezone").unwrap_or("Asia/Kathmandu");
     let (lat, lon) = (num("lat"), num("lon"));
-    let zone = if lat
-        .zip(lon)
-        .is_some_and(|(a, o)| astronomy::engine::is_nepal_observer(a, o))
-    {
-        timescale::Zone::kathmandu()
-    } else {
+    // The zone the birth place keeps, as the device reads it: Python forced Nepal's clock on
+    // any point in Nepal's box, which read a Gorakhpur birth (Asia/Kolkata) 15 minutes off.
+    let zone = {
         let name = if tz.is_empty() { "Asia/Kathmandu" } else { tz };
         timescale::Zone::get(name).map_err(|_| {
             detail(
@@ -555,7 +551,7 @@ fn milan_errors(q: &Query) -> Vec<Value> {
             v
         };
         if kind == "float" {
-            if raw.trim().parse::<f64>().is_err() {
+            if !raw.trim().parse::<f64>().is_ok_and(f64::is_finite) {
                 errors.push(item(
                     "float_parsing",
                     "Input should be a valid number, unable to parse string as a number".into(),
@@ -631,10 +627,8 @@ pub(crate) async fn milan(
         (Err(r), _) | (_, Err(r)) => return r,
     };
     let lang = q.get("lang").map_or("ne", String::as_str);
-    json_plain_payload(
-        &jyotish::milan::kundali_milan(&boy, &girl, lang),
-        &q,
-        &headers,
-        started,
-    )
+    let mut payload = jyotish::milan::kundali_milan(&boy, &girl, lang);
+    // The label follows the system the Moons were computed in, not a fixed Surya Siddhanta.
+    payload["ayanamsha"] = json!(system.ayanamsha_label());
+    json_plain_payload(&payload, &q, &headers, started)
 }

@@ -61,6 +61,24 @@ impl System {
         }
     }
 
+    /// The ayanamsha a payload names: `surya_siddhanta`, or the drik mode (`lahiri`, `kp`, ...).
+    #[must_use]
+    pub const fn ayanamsha_label(self) -> &'static str {
+        match self {
+            Self::SuryaSiddhanta => "surya_siddhanta",
+            Self::Drik(sky) => sky.mode().name(),
+        }
+    }
+
+    /// The ayanamsha's display name: `Surya Siddhanta`, or the drik mode's (`Lahiri`, `KP`, ...).
+    #[must_use]
+    pub const fn ayanamsha_title(self) -> &'static str {
+        match self {
+            Self::SuryaSiddhanta => "Surya Siddhanta",
+            Self::Drik(sky) => sky.mode().title(),
+        }
+    }
+
     /// The drik sky, when this is drik.
     #[must_use]
     pub const fn drik(self) -> Option<&'static DrikSky> {

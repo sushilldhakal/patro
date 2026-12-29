@@ -3,12 +3,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { edScrub } from "@/lib/diagram-classes";
 import { motSliderLabel, motSliderRow, tmCardCap, tmCardPadLg, edControls, edPlayBtn, edPresets, edPreset, edReadout, edRo, edRoK, edRoV, edScrubWrap, edSvg } from "@/lib/learn-classes";
 import { Pause, Play } from "lucide-react";
-import { useTranslation } from "@vedic-patro/i18n/react";
-import { useLocaleDigits } from "@/i18n/digits";
+import { useTranslation, useLocaleDigits } from "@vedic-patro/i18n/react";
 import { useLocale } from "@/i18n/locale";
 import { getRashiList } from "@vedic-patro/domain/panchanga/rashi-i18n";
 import { EarthGlobeImage } from "./EarthGlobeImage";
 import { RashiGlyph } from "./rashi-icons";
+import { CX, CY, K, proj } from "@vedic-patro/drawing/learn/figures/precession-cone";
 
 /**
  * Precession of the equinoxes (अयन चलन) — the 26,000-year wobble.
@@ -27,9 +27,7 @@ const D2R = Math.PI / 180;
 
 /* ---- 3D → 2D oblique projection (ecliptic plane = horizontal) ---------- */
 const VB = { W: 700, H: 580 };
-const CX = 350;
-const CY = 312;
-const K = 0.34; // vertical foreshorten of the horizontal plane
+ // vertical foreshorten of the horizontal plane
 const EARTH_R = 56;
 const DISK_RX = 258; // ecliptic disk radius
 const ZR = 292; // zodiac constellations radius
@@ -40,11 +38,6 @@ const CE = Math.cos(EPS);
 const RING_R = EARTH_R + 12; // celestial-equator ring radius
 
 type V3 = [number, number, number];
-/** project (x east, y up, z depth) → screen point.
- * Depth is mirrored (−z·K) so the zodiac runs anti-clockwise, as राशि always do. */
-function proj(x: number, y: number, z: number): [number, number] {
-  return [CX + x, CY - z * K - y];
-}
 const ps = (p: [number, number]) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
 
 /* axis unit direction at precession phase φ (top end) */

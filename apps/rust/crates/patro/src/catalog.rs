@@ -1,11 +1,12 @@
 //! Catalog routes: cities, documents, per-element views, and meta endpoints.
 
+use panchanga::pyfloat::py_round;
 use std::path::Path;
 
 use astronomy::{
     System,
-    engine::{moon_longitude, rise_set_after},
-    surya_siddhanta::{Body, Crossing},
+    engine::{day_rise_set, moon_longitude},
+    surya_siddhanta::Crossing,
 };
 use geography::{Cities, CitiesError};
 use panchanga::{
@@ -482,7 +483,8 @@ pub fn element_spans(
             lookback_hours: spec.lookback_hours,
         };
         let start = local_midnight_utc(start_day, location)?;
-        let end = local_midnight_utc(end_day, location)?.add_seconds(86_400);
+        // The next civil midnight, not 24 hours on: a DST day is 23 or 25 hours long.
+        let end = local_midnight_utc(end_day.add_days(1), location)?;
         span_rows(name, &fns, start, end, location)
     } else {
         // `local_wall_instant` of a `CivilDay`: midnight in the zone's modern offset.
@@ -1078,24 +1080,21 @@ fn tithi_udaya<I: PyInstant>(
 ) -> Option<Map<String, Value>> {
     let observer = location.observer();
     let mut days = Vec::new();
-    let mut rise = rise_set_after(Body::Sun, begins.moment(), &observer, Crossing::Rise)
-        .and_then(I::from_moment);
-    let mut last_rise = rise;
-    while let Some(r) = rise {
+    // Day by day with the panchanga day's own sunrise (the 65° rule past the polar circles), not the
+    // next crossing however far off: a polar night would otherwise put weeks of tithis on one sunrise.
+    let mut day = location.zone.local_day(begins.moment());
+    let mut last_rise = None;
+    for _ in 0..8 {
+        let rise = day_rise_set(day, &observer, Crossing::Rise).and_then(I::from_moment);
+        day = day.add_days(1);
+        let Some(r) = rise.filter(|r| *r > begins) else {
+            continue;
+        };
         if r >= ends || days.len() >= 3 {
             last_rise = Some(r);
             break;
         }
-        let local_day = r.astimezone(&location.zone).day.to_string();
-        days.push(Value::String(local_day));
-        rise = rise_set_after(
-            Body::Sun,
-            r.add_seconds(60).moment(),
-            &observer,
-            Crossing::Rise,
-        )
-        .and_then(I::from_moment);
-        last_rise = rise;
+        days.push(Value::String(r.astimezone(&location.zone).day.to_string()));
     }
     if days.is_empty() && last_rise.is_none() {
         return None;
@@ -1149,10 +1148,6 @@ fn weekday_index(day: CivilDay) -> usize {
         reason = "weekday index is 0..6 from a floored Julian day"
     )]
     usize::try_from(((day.to_jd_ut() + 1.5).floor() as i64).rem_euclid(7)).unwrap_or(0)
-}
-
-fn py_round(value: f64, digits: usize) -> f64 {
-    format!("{value:.digits$}").parse().unwrap_or(value)
 }
 
 const TITHI_NAMES_NE: [&str; 15] = [
@@ -1295,4 +1290,27 @@ fn today_nepal() -> CivilDay {
         UtcInstant::from_utc(CivilDay::new(2000, 1, 1), 0, 0, 0, 0).expect("valid fallback")
     });
     zone.local(instant).day()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_polar_night_tithi_is_seen_by_the_65_degree_sunrise() {
+        let location = Location {
+            lat: 78.22,
+            lon: 15.65,
+            zone: Zone::get("Arctic/Longyearbyen").expect("zone"),
+            name: "Longyearbyen".to_owned(),
+            city_id: None,
+            system: astronomy::System::SuryaSiddhanta,
+        };
+        let day = CivilDay::new(2026, 1, 10);
+        let begins = UtcInstant::from_utc(day, 0, 0, 0, 0).expect("instant");
+        let udaya = tithi_udaya(begins, begins.add_seconds(30 * 3600), &location).expect("udaya");
+        let days = udaya["udaya_days"].as_array().expect("days");
+        assert_eq!(days.len(), 1, "one sunrise in 30 hours: {udaya:?}");
+        assert_eq!(days[0], "2026-01-10");
+    }
 }

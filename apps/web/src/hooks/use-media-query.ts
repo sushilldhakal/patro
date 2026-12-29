@@ -22,6 +22,3 @@ export function useMediaQuery(query: string): boolean {
   }, [query]);
   return matches;
 }
-
-/** Below Tailwind's `md` — where the date nav switches to its stacked layout. */
-export const BELOW_MD_MQ = "(max-width: 767.98px)";

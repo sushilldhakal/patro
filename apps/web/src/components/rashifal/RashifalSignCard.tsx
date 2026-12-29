@@ -1,4 +1,4 @@
-import { RashiGlyphIcon } from "@/components/panchanga/element/ElementGlyphIcon";
+import { RashiGlyphIcon } from "@vedic-patro/ui/kit/panchanga";
 import type { RashifalPeriod, RashifalSignBlock } from "@/lib/api";
 import { RashifalSignCard as Shared } from "@vedic-patro/ui/kit/jyotish";
 

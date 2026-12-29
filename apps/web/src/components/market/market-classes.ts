@@ -1,0 +1,20 @@
+/** Class strings for the website's market page (apps/web/src/pages/Market.tsx). */
+export const marketClasses = {
+  noteLabel: "m-0 flex items-center gap-2 text-sm font-semibold text-muted-foreground",
+  noteBody: "mt-1 mb-0 text-base leading-relaxed text-muted-foreground",
+  notePill: "mt-3 mb-0 inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-sm",
+  card: "flex flex-col gap-3 rounded-3xl border border-border bg-card p-4",
+  cardTitle: "m-0 flex items-center gap-2 text-lg font-bold",
+  inputRow: "flex items-center gap-2 rounded-2xl border border-border bg-background px-4 py-3",
+  inputBare: "min-w-0 flex-1 bg-transparent text-xl font-bold outline-none",
+  resultBox: "flex flex-col gap-1 rounded-2xl border border-secondary/40 bg-secondary/10 p-4",
+  rowLink: "rounded-2xl border p-3 text-foreground no-underline hover:bg-muted/60",
+  inputBox: "rounded-2xl border border-border bg-background px-4 py-3 text-xl font-bold",
+  roundAction: "flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:opacity-90",
+  statBox: "min-w-0 flex-1 rounded-2xl border border-border bg-card p-3",
+  statValue: "block truncate text-base font-bold tabular-nums",
+  pillButton: "rounded-full border border-border py-2.5 text-base font-semibold hover:bg-muted",
+  iconLink: "flex flex-col items-center gap-0.5 py-1 text-foreground no-underline hover:opacity-80",
+  moverCard: "relative flex w-40 shrink-0 flex-col rounded-2xl border p-3 text-foreground no-underline hover:bg-muted/60",
+  moverRank: "absolute -top-1 right-2 text-5xl font-extrabold text-foreground/10",
+} as const;

@@ -1,7 +1,7 @@
 /** Graha-in-house classical phala — Purusha & Stree janma tables (static śāstra reference). */
 
 /** Minimal shape of react-i18next's `t`, so this data module stays hook-free. */
-type TFn = (key: string, opts?: Record<string, unknown>) => string;
+type TFn = (key: string, opts?: Record<string, string | number>) => string;
 
 export type JanmaPhalaGrahaCol = { id: string; /** Catalogue key for the column header. */ labelKey: string };
 

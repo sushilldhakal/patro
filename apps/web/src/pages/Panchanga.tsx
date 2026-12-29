@@ -9,7 +9,7 @@ import { fetchEphemerisPanchangaDay } from "@/lib/ephemeris-adapters";
 import { PatroDayTimeNav } from "@/components/patro-date";
 import { useCalendarEra } from "@/hooks/use-calendar-era";
 import { usePatroPanchangaUrlBrowse } from "@/hooks/use-patro-url-browse";
-import { DayTimeline, GhatiClock, PanchangaDayStrip } from "@vedic-patro/ui/kit/panchanga";
+import { DayTimeline, GhatiClock, PanchangaDayStrip, GocharPromoCard, PlanetEventsPanel, SunriseD1ChartPanel, GrahaStatusBadges, GrahaStatusLegend, DinVisheshSection } from "@vedic-patro/ui/kit/panchanga";
 import { useIsDarkTheme } from "@/components/auth/useIsDarkTheme";
 import { parseHHMM } from "@vedic-patro/domain/panchanga/time-format";
 import { getSunrise } from "@vedic-patro/read-models/panchanga/panchanga-format";
@@ -27,13 +27,10 @@ import { PanchangaWheel } from "@/components/panchanga/PanchangaWheel";
 import { SeoContentSection } from "@/components/seo/SeoContentSection";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { panchangaPageClasses } from "@vedic-patro/design-tokens/classes/panchanga-page-classes";
-import { GocharPromoCard, PlanetEventsPanel, SunriseD1ChartPanel } from "@vedic-patro/ui/kit/panchanga";
 import { D1Chart } from "@/components/kundali/D1Chart";
-import { GrahaStatusBadges, GrahaStatusLegend } from "@/components/graha/GrahaStatusBadges";
 import { RelatedPageLinks } from "@/components/related/RelatedPageLinks";
 import { usePanchangaLocation } from "@/components/panchanga/use-panchanga-location";
 import { currentPatroYearRangeLinkSearch, patroRouteLinkSearch, searchToLocation } from "@/lib/url-state";
-import { DinVisheshSection } from "@vedic-patro/ui/kit/panchanga";
 import { useRouteLoading } from "@/lib/route-loading";
 import { buildPatroBrowseYearOptions, pickAdDate, pickBrowseVikramDate } from "@/lib/patro-date-options";
 import type { Era } from "@vedic-patro/domain/calendar/era";
@@ -250,7 +247,7 @@ export function Panchanga() {
           onViewMore={() =>
             navigate({
               to: "/gochar",
-              search: patroRouteLinkSearch("/gochar", location, langEra) as never,
+              search: patroRouteLinkSearch("/gochar", location, langEra),
             })
           }
         />
@@ -318,7 +315,7 @@ export function Panchanga() {
         onPress={() =>
           navigate({
             to: "/gochar",
-            search: patroRouteLinkSearch("/gochar", location, langEra) as never,
+            search: patroRouteLinkSearch("/gochar", location, langEra),
           })
         }
       />

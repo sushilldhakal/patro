@@ -25,19 +25,25 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "कर्मपात्र तयार गरेर सङ्कल्प गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Prepare the ritual materials and make the resolve.",
+          "meaning_ne": "कर्मपात्र तयार गरेर सङ्कल्प गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "अथ कर्ता शुद्दासने उपविश्य आचम्य सङ्कल्पं कुर्यात्",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Now the performer, having sat on a pure seat and sipped water, should make the resolve.",
+          "meaning_ne": "अब कर्ताले शुद्ध आसनमा बसेर आचमन गरी सङ्कल्प गर्नुपर्छ।"
         },
         {
           "verse_number": 3,
           "verse_label": "1.1",
           "sanskrit": "ॐ अद्येत्यादि देशकालौ सङ्किर्त्य अमुकगोत्र ...... अहं अद्यकर्तव्य शिलान्यास कर्मणि दिपकलशगणेश- पूजनपूर्वक मेतद्गृहावासस्य स्थैर्य सिद्दये आयुआरोग्य पुत्रपौत्राद्विपदचतुष्पद धनधान्यादि समृद्धये श्रीसाम्बशिवस्य पूर्णानुग्रह प्राप्तिकामनार्थं च नन्दादी पन्चादेवता: पूजनं स्थापनं च करिष्ये ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Having stated today and so on, the place and time, I of such-and-such gotra, today for the rite of laying the foundation stone, having first worshipped the lamp, the pitcher and Ganesha, for the stability of this house, for long life, health, sons and grandsons, for the prosperity of two-footed and four-footed beings, wealth and grain, and for the wish to obtain the full grace of Shri Sambashiva, I shall worship and install the five deities beginning with Nanda.",
+          "meaning_ne": "ॐ। आज आदि भनी देश र कालको उल्लेख गरेर, अमुक गोत्रको म...... आज गर्नुपर्ने शिलान्यास कर्ममा दीप, कलश र गणेशको पूजा गरेर यस गृहवासको स्थिरताको सिद्धिका लागि, आयु, आरोग्य, छोरा र नाति, दुई खुट्टा र चार खुट्टा भएका प्राणी, धन र धान्य आदिको समृद्धिका लागि, श्रीसाम्बशिवको पूर्ण अनुग्रह प्राप्तिको कामनाका लागि नन्द आदि पाँच देवताको पूजन र स्थापन गर्नेछु।"
         }
       ]
     },
@@ -50,37 +56,49 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "सङ्कल्पको जल र कुश भूमिमा छोड्नुहोस्। ईशान, पूर्व वा उत्तरमा खाडल खन्ने ठाउँमा जल छर्कनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Release the water of the resolve and the kusha grass onto the ground. Sprinkle water at the place where the pit is to be dug, in the north-east, east or north.",
+          "meaning_ne": "सङ्कल्पको जल र कुश भूमिमा छोड्नुहोस्। ईशान, पूर्व वा उत्तरमा खाडल खन्ने ठाउँमा जल छर्कनुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "2.1",
           "sanskrit": "ॐ पृथ्वि त्वया धृतालोका देवित्वं  विष्णुना धृता।\nत्वं च धारय मां देवि पवित्रं कुरु चासनम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O Earth, the worlds are upheld by you; you are upheld by Vishnu. You too uphold me, O goddess; make this seat pure.",
+          "meaning_ne": "ॐ हे पृथ्वी, तिमीले लोकहरूलाई धारण गरेकी छौ; विष्णुले तिमीलाई धारण गरेका छन्। हे देवी, तिमीले पनि मलाई धारण गर; यो आसनलाई पवित्र गर।"
         },
         {
           "verse_number": 3,
           "verse_label": "2.2",
           "sanskrit": "ॐ मही द्यौः पृथिवि च न इमं मिमिक्षताम् । पितृतान्नो भरीमभिः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May heaven and earth, the wide earth, be favourable to us. Fill us with nourishment.",
+          "meaning_ne": "ॐ द्युलोक र पृथ्वी, विशाल पृथ्वी हाम्रा लागि अनुकूल होऊन्। हामीलाई पोषणले भर्नुहोस्।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "जमिनमा पञ्चगव्य छर्कनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sprinkle panchagavya on the ground.",
+          "meaning_ne": "जमिनमा पञ्चगव्य छर्कनुहोस्।"
         },
         {
           "verse_number": 5,
           "verse_label": "2.3",
           "sanskrit": "तत आपो हिष्ठेति मन्त्रेण  पन्चगव्येन सर्वां भुवं प्रोक्षेत् -",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then with the mantra beginning 'Apo hishtha' one should sprinkle the whole ground with panchagavya.",
+          "meaning_ne": "त्यसपछि 'आपो हिष्ठा' भन्ने मन्त्रले सारा भूमिमा पञ्चगव्य छर्कनुपर्छ।"
         },
         {
           "verse_number": 6,
           "verse_label": "2.4",
           "sanskrit": "ॐ आपो हिष्ठा मयोभुवास्ता न ऽउर्जे दधातन। महे रणाय चक्षसे। ॐ यो व: शिवतमो रसस्तस्य भाजयतेह न: उशतीरिव मातर:।। ॐ तस्माऽअरङ्गमामवो  यस्य क्षयाय जिन्वथ। आपो जन यथा च न:।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. The waters are most pleasant, bringing happiness; they grant us strength. They are great for our protection and sight. Om. Whatever is the most auspicious essence of you, may we share in that here, like loving mothers. Om. O waters, that refuge of yours to which we hasten, grant it to us as to our people.",
+          "meaning_ne": "ॐ जलहरू अत्यन्त प्रिय र सुखदायी छन्; तिनले हामीलाई शक्ति दिन्छन्। ती हाम्रो रक्षा र दृष्टिका लागि महान् छन्। ॐ तिमीहरूको जो सबैभन्दा शुभ सार छ, त्यसमा हामीले यहाँ स्नेही आमाहरूजस्तै भाग पाऊँ। ॐ हे जलहरू, तिमीहरूको जो शरणमा हामी दौडन्छौं, त्यो हाम्रा मानिसहरूलाई जस्तै हामीलाई पनि दिनुहोस्।"
         }
       ]
     },
@@ -93,31 +111,41 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "शिलान्यास गर्ने जमिनमा सर्स्युँ छर्कनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sprinkle mustard seeds on the ground where the foundation stone is to be laid.",
+          "meaning_ne": "शिलान्यास गर्ने जमिनमा सर्स्युँ छर्कनुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "3.1",
           "sanskrit": "ॐ यदत्र संस्थितं भूतं स्थानमाश्रीत्य सर्वदा ।\nस्थानं त्यक्त्वा तु तत्सर्वं यत्रत्यं तत्र गच्छतु ॥\nॐ अपक्रामन्तु भूतानि पिशाचाः सर्वतो दिशम् ।\nसर्वेषामविरोधेन ब्रह्मकर्म समारभे ॥\nभूतप्रेतपिशाचाद्या अपक्रामन्तु राक्षसाः ।\nस्थानादस्माद् व्रजन्त्वन्यत् स्वीकरोमि भुवं त्विमाम् ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whatever being dwells here, having always taken refuge in this place, may all of that belonging to this place depart to wherever it belongs after leaving this place. Om. May the beings, spirits and ghosts depart in every direction. Without opposition from anyone, I begin the sacred rite. May spirits, ghosts, spectres and demons depart. May they go from this place to another; I take possession of this ground.",
+          "meaning_ne": "ॐ यहाँ जो पनि प्राणी बसोबास गर्छ, सधैं यसै स्थानको आश्रय लिएर, त्यो सबैले यो स्थान छोडेर आफ्नो ठाउँतिर जाओस्। ॐ भूत, प्रेत र पिशाचहरू सबै दिशातिर हटून्। सबैको विरोध नगरी म ब्रह्मकर्म आरम्भ गर्छु। भूत, प्रेत, पिशाच आदि र राक्षसहरू हटून्। यो स्थानबाट अन्त जाऊन्; म यो भूमि ग्रहण गर्छु।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "शिलान्यास गर्ने ठाउँमा खाडल खन्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Dig a pit at the place where the foundation stone is to be laid.",
+          "meaning_ne": "शिलान्यास गर्ने ठाउँमा खाडल खन्नुहोस्।"
         },
         {
           "verse_number": 4,
           "verse_label": "3.2",
           "sanskrit": "ॐ आगच्छ सर्वकल्याणि वसुधे लोकधारिणि ।\nउद्धृतासि वराहेण सशैलवनकानने ॥\nकूर्मपृष्ठे प्रतिष्ठां च शुक्लवर्णां चतुर्भुजाम् ।\nशंखपद्मधरां चक्रशूलयुक्तां धरां भजे ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Come, O all-auspicious Earth, bearer of the worlds. You were lifted up by the Boar, together with mountains, forests and groves. I worship the Earth, established on the back of the Tortoise, white in colour, four-armed, holding conch and lotus, bearing discus and trident.",
+          "meaning_ne": "ॐ सबैको कल्याण गर्ने, लोकलाई धारण गर्ने पृथ्वीदेवी, आउनुहोस्। वराहले पर्वत, वन र काननसहित तपाईंलाई उचालेर निकाल्नुभयो। कछुवाको पीठमा प्रतिष्ठित, शुक्लवर्ण, चतुर्भुज, शंख र कमल धारण गर्ने, चक्र र शूलसहितको पृथ्वीलाई म भज्छु।"
         },
         {
           "verse_number": 5,
           "verse_label": "3.3",
           "sanskrit": "ॐ स्योना पृथिवि नो भवा नृक्षरा निवेशनी। यच्छा नः शर्म सप्रथाः॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O Earth, be auspicious to us, free of thorns, a place to dwell. Grant us shelter that is wide and spacious.",
+          "meaning_ne": "ॐ हे पृथ्वी, तपाईं हाम्रा लागि कल्याणकारी होउनुहोस्, काँडारहित र बसोबासयोग्य होउनुहोस्। हामीलाई फराकिलो र विस्तृत आश्रय दिनुहोस्।"
         }
       ]
     },
@@ -130,13 +158,17 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "दीप, कलश, गणेश र रक्षाबन्धनको पूजा गर्नुहोस्। ब्राह्मणवरण र पुण्याहवाचन आदि गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship the lamp, the water vessel, Ganesha and the protective thread. Perform the choosing of the Brahmin and the declaration of an auspicious day, and so on.",
+          "meaning_ne": "दीप, कलश, गणेश र रक्षाबन्धनको पूजा गर्नुहोस्। ब्राह्मणवरण र पुण्याहवाचन आदि गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "4.1",
           "sanskrit": "अथः ब्राह्मणवरणं पुण्याहवाचनं च विधाय दिपं कलशं गणेशं च यथाविधी पूजयेत्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, having performed the choosing of the Brahmin and the declaration of an auspicious day, one should worship the lamp, the water vessel and Ganesha according to the proper procedure.",
+          "meaning_ne": "त्यसपछि ब्राह्मणवरण र पुण्याहवाचन गरेर दीप, कलश र गणेशको विधिपूर्वक पूजा गर्नुपर्छ।"
         }
       ]
     },
@@ -149,13 +181,17 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "दीप, कलश र गणेशपूजा गरेको ठाउँको छेउमा दुनामा दही र अक्षताको बलि अर्पण गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Beside the place where the lamp, water vessel and Ganesha have been worshipped, offer a bali of curd and unbroken rice in a leaf cup.",
+          "meaning_ne": "दीप, कलश र गणेशपूजा गरेको ठाउँको छेउमा दुनामा दही र अक्षताको बलि अर्पण गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "5.1",
           "sanskrit": "ॐ अग्निभ्योऽप्यथ सर्पेभ्यो ये चान्ये तत्समाश्रिताः।\nबलिं तेभ्यः प्रयच्छामि पुण्यमोदनमुत्तमम्॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. To the fires and to the serpents, and to whatever others depend on them, I offer this bali of excellent sacred rice.",
+          "meaning_ne": "ॐ अग्निहरूलाई र सर्पहरूलाई, र तिनमा आश्रित अरू जसलाई पनि, म पवित्र र उत्तम अन्नको बलि अर्पण गर्छु।"
         }
       ]
     },
@@ -168,145 +204,193 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "पाँचवटा शिला वा इँटा राखेर नन्दा आदि पाँच शिलाको पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place five stones or bricks and worship the five stones beginning with Nanda.",
+          "meaning_ne": "पाँचवटा शिला वा इँटा राखेर नन्दा आदि पाँच शिलाको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "6.1",
           "sanskrit": "नन्दा भन्द्रा जया रिक्ता पूर्णा संज्ञाका: पन्चशिला: पन्चगव्येन स्नापयित्वा कुशश्य्यायां स्थापयित्वा कुङ्कुम चन्दनं लिप्त्वा, नन्दादिशिलासु क्रमेण - ब्रम्ह बिष्णु रुद्रेशान सदाशिवानावाह्य ॐ मनो जुतिरिती) प्रतिष्ठाप्य वस्त्रेणाच्छाद्य ( सतिसम्भवे सप्तमृतिका , पन्चकषाय , गोमूत्र, गोमय, समस्तपन्चगब्य, व्यस्तपन्चगव्य, व्यस्तपन्चामृत, फल, रत्न, सुवर्ण बृषशृङ्ग, तीर्थोदक ,गन्धोदकयुतै : कलशोदकै : सम्न्त्रपाठं ) नन्दाद्या: शिला: स्नापयेत् । ततो वस्त्रेण परिमार्ज्य सरलासने बिवेश्य केसरादियुतेन सुगन्धिना चन्दनेनानुलिप्य सुवर्णादि शलाकया कुङ्कुमादिना नन्दाशिलायां पद्म , भन्द्रशुलायां सिंहासनं जयाशिलायां तोरणं छत्रं च, रिक्ताशिलायां कूर्मं ,पूर्णशिलायां चतुर्भुजं ,विष्णु च टङ्कोत्किरण- मनुसृत्य लिखित्वा वस्त्रेणा च्छाद्याभिषिच्य-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The five stones named Nanda, Bhadra, Jaya, Rikta and Purna: bathe them with the five products of the cow, place them on a bed of kusha grass, smear them with saffron and sandalwood, and on the stones beginning with Nanda in order invoke Brahma, Vishnu, Rudra, Ishana and Sadashiva with the mantra Om Manojuti, establish them, cover them with cloth, and in the absence of that, bathe the stones beginning with Nanda with water from the vessel accompanied by the recitation of mantras, using the seven earths, the five astringents, cow urine, cow dung, all the five products of the cow, each of the five products separately, the five nectars separately, fruits, gems, gold, bull's horn, water from sacred places and scented water. Then wipe them with cloth, seat them on a mat of pine, anoint them with fragrant sandalwood mixed with saffron and so on, and with a golden needle and so on, using saffron and so on, draw on the Nanda stone a lotus, on the Bhadra stone a lion's seat, on the Jaya stone a gateway and an umbrella, on the Rikta stone a tortoise, and on the Purna stone the four-armed Vishnu, following the carving of the marks; then cover them with cloth and perform the bathing.",
+          "meaning_ne": "नन्दा, भद्रा, जया, रिक्ता र पूर्णा नामका पाँच शिलालाई पञ्चगव्यले स्नान गराएर कुशको शय्यामा राख्नुहोस्, केसर र चन्दनले लेप्नुहोस्, र नन्दा आदि शिलाहरूमा क्रमशः ब्रह्मा, विष्णु, रुद्र, ईशान र सदाशिवलाई ॐ मनोजुति मन्त्रले आवाहन गरेर प्रतिष्ठापित गर्नुहोस्, वस्त्रले ढाक्नुहोस्, र त्यो सम्भव नभए सात मृत्तिका, पाँच कषाय, गोमूत्र, गोमय, समस्त पञ्चगव्य, व्यस्त पञ्चगव्य, व्यस्त पञ्चामृत, फल, रत्न, सुवर्ण, बृषशृङ्ग, तीर्थोदक र गन्धोदकसहित कलशको जल र मन्त्रपाठद्वारा नन्दा आदि शिलालाई स्नापन गर्नुहोस्। त्यसपछि वस्त्रले पुछेर सरल आसनमा राख्नुहोस्, केसर आदिसहित सुगन्धित चन्दनले लेप्नुहोस्, सुवर्ण आदिको शलाकाले केसर आदिले नन्दा शिलामा कमल, भद्रा शिलामा सिंहासन, जया शिलामा तोरण र छत्र, रिक्ता शिलामा कूर्म, र पूर्णा शिलामा चतुर्भुज विष्णु टङ्कोत्किरणअनुसार लेखेर वस्त्रले ढाक्नुहोस् र अभिषेक गर्नुहोस्।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "प्राणप्रतिष्ठा",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Installation of the deity's life-breath.",
+          "meaning_ne": "देवताको प्राण स्थापना।"
         },
         {
           "verse_number": 4,
           "verse_label": "6.2",
           "sanskrit": "ॐ एतन्ते देव सवितर्यज्ञं प्राहुर्बृहस्पतये ब्रह्मणे। तेन यज्ञमव तेन यज्ञपतिं तेन मामव॥ ॐ मनोजूति र्जूषता माज्यस्य बृहस्पति॒ र्यज्ञमिमं तनो त्वरिष्टं। यज्ञᳮ समिमं दधातु विश्वेदेवास इह मादयन्तामों३॥ प्रतिष्ठ॥\nॐ भूर्भुवः स्वः आधारशिले सुप्रतिष्ठिता भव॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O God Savitar, the sages call this sacrifice yours, for Brihaspati, for Brahma. By it protect the sacrifice, by it protect the lord of the sacrifice, by it protect me. Om. O Brihaspati, accept the offering with a joyful mind; extend this sacrifice, make it free of harm. May all the gods establish this sacrifice here; may they rejoice here. Om. Installation. Om Bhur Bhuvah Svah. O foundation stone, be well established.",
+          "meaning_ne": "ॐ हे देव सविता, ऋषिहरूले यो यज्ञ तपाईंको भनी बृहस्पति र ब्रह्माका लागि भन्छन्। यसले यज्ञको रक्षा गरोस्, यसले यज्ञपतिको रक्षा गरोस्, यसले मेरो रक्षा गरोस्। ॐ हे बृहस्पति, प्रसन्न मनले अर्पण स्वीकार गर्नुहोस्; यो यज्ञ फैलाउनुहोस्, हानिरहित बनाउनुहोस्। सबै देवताले यो यज्ञ यहाँ स्थापित गरून्; उनीहरू यहाँ आनन्दित होऊन्। ॐ। प्रतिष्ठा। ॐ भूः भुवः स्वः। हे आधारशिला, राम्ररी स्थापित होऊ।"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "नन्दाशिलाको पूजा\nनन्दाशिलामा पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship of the Nanda stone. Worship the Nanda stone.",
+          "meaning_ne": "नन्दाशिलाको पूजा। नन्दाशिलाको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 6,
           "verse_label": "6.3",
           "sanskrit": "ॐ भूर्भुव: स्व: ब्रह्ममे नम:।\nॐ ब्रह्म जज्ञानं प्रथमं पुरस्ताद्विसीमतः सुरुचो व्वेनऽ आवः।। स बुध्न्याऽउपमाऽअस्य विष्ठाः सतश्च योनिमसतश्च व्विवः स्वाहा॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om Bhur Bhuvah Svah. Salutation to Brahma. Om. Brahma, the first-born, shone forth in the east beyond the horizon with radiant light. He is the foundation, the support of this world, the womb of the existent and the non-existent. Svaha.",
+          "meaning_ne": "ॐ भूः भुवः स्वः। ब्रह्मालाई नमस्कार। ॐ। ब्रह्मा, प्रथम जन्मेका, क्षितिजभन्दा पर पूर्वमा तेजस्वी प्रकाशसहित प्रकट भए। उनी यस संसारको आधार, अवलम्ब, सत् र असत्को गर्भ हुन्। स्वाहा।"
         },
         {
           "verse_number": 7,
           "verse_label": "6.4",
           "sanskrit": "नन्दे नन्दय वाशिष्ठे वशुभिः प्रजया सह।\nसमुद्र परिवारे त्वं देवि गर्भम् समाश्रय।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O Nanda, O Nandini, O Vasishtha, rejoice with the Vasus and with offspring. O goddess, surrounded by the ocean, take your place in the womb.",
+          "meaning_ne": "हे नन्दा, हे नन्दिनी, हे वशिष्ठ, वसुहरूसँग र सन्तानसँग आनन्दित होऊ। हे देवी, समुद्रले घेरिएकी, गर्भमा स्थान लेऊ।"
         },
         {
           "verse_number": 8,
           "verse_label": "6.5",
           "sanskrit": "।। इति ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus it is.",
+          "meaning_ne": "यसरी नै।"
         },
         {
           "verse_number": 9,
           "verse_label": "टीका",
           "sanskrit": "भद्राशिलाको पूजा\nभद्राशिलामा पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship of the Bhadra stone. Worship the Bhadra stone.",
+          "meaning_ne": "भद्राशिलाको पूजा। भद्राशिलाको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 10,
           "verse_label": "6.6",
           "sanskrit": "ॐ इदं विष्णुर्विचक्रमे त्रेधा निदधे पदम्। समूढमस्य पाᳩसुरे स्वाहा॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. This Vishnu strode; three times he set down his foot. Its dust is the sacred place. Svaha.",
+          "meaning_ne": "ॐ। यो विष्णुले पाइला चाले; तीन पटक आफ्नो पाइला राखे। यसको धूलो पवित्र स्थान हो। स्वाहा।"
         },
         {
           "verse_number": 11,
           "verse_label": "6.7",
           "sanskrit": "सर्ववीज समायुक्ते सर्वरत्नौषधीवृते ।\nभद्रे काश्यप दायादे कुरु भद्रां मतिं मम।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O Bhadra, endowed with all seeds, surrounded by all jewels and herbs, O descendant of Kashyapa, make my mind auspicious.",
+          "meaning_ne": "हे भद्रा, सबै बीजले युक्त, सबै रत्न र औषधिले घेरिएकी, हे कश्यपकी सन्तान, मेरो मन शुभ बनाऊ।"
         },
         {
           "verse_number": 12,
           "verse_label": "6.8",
           "sanskrit": "।। इति ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus it is.",
+          "meaning_ne": "यसरी नै।"
         },
         {
           "verse_number": 13,
           "verse_label": "टीका",
           "sanskrit": "जयाशिलामा रुद्रको आवाहन\nजयाशिलामा पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Invocation of Rudra on the Jayashila stone. Worship on the Jayashila stone.",
+          "meaning_ne": "जयशिलामा रुद्रको आवाहन। जयशिलामा पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 14,
           "verse_label": "6.9",
           "sanskrit": "ॐ नमस्ते रुद्द्र मन्न्यवऽ उतोतऽ इषवेनम:। बाहुब्भ्या मुतते नम:।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Salutations to you, O Rudra, the revered one, the one who is praised; salutations with the arms and with the whole body.",
+          "meaning_ne": "ॐ। हे रुद्र, तपाईंलाई नमस्कार, पूजनीयलाई; हातहरूले र सम्पूर्ण शरीरले नमस्कार।"
         },
         {
           "verse_number": 15,
           "verse_label": "6.10",
           "sanskrit": "प्रजापति सुते देवि चतुरस्रे महियसि।\nजये सुरुचिरे देवि वाशिष्ठे रम्यतामिह।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O goddess, daughter of Prajapati, four-cornered and mighty, O goddess Jaye, of beautiful form, O daughter of Vashishtha, may you take delight here.",
+          "meaning_ne": "हे देवी, प्रजापतिकी छोरी, चार कुनाहरू भएकी महान, हे देवी जये, सुन्दर रूप भएकी, हे वशिष्ठकी छोरी, यहाँ प्रसन्न हुनुहोस्।"
         },
         {
           "verse_number": 16,
           "verse_label": "6.11",
           "sanskrit": "।। इति ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus it is.",
+          "meaning_ne": "यसरी नै हो।"
         },
         {
           "verse_number": 17,
           "verse_label": "टीका",
           "sanskrit": "रिक्ताशिलामा ईश्वरको आवाहन\nरिक्ताशिलामा पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Invocation of Ishvara on the Riktashila stone. Worship on the Riktashila stone.",
+          "meaning_ne": "रिक्तशिलामा ईश्वरको आवाहन। रिक्तशिलामा पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 18,
           "verse_label": "6.12",
           "sanskrit": "ॐ तमीशान- ञ्जगतस्तस्थुषस्प- तिन्धियञ्जिन् वमवसे हूमहे वयम्। पूषा नो यथा वेदसाम सद्वृधे रक्षिता पायुरदब्धः स्वस्तये स्वाहा॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. We invoke that Ishvara, the lord of the moving and the still, the giver of wealth, for our protection. May Pusha, the guardian, the unassailable protector, keep us for true increase, for well-being. Svaha.",
+          "meaning_ne": "ॐ। चल र अचल संसारका स्वामी, धन दिने त्यो ईश्वरलाई हामी रक्षाका लागि आवाहन गर्छौं। पूषा, रक्षक, अभेद्य पालनकर्ताले हामीलाई साँचो वृद्धि र कल्याणका लागि रक्षा गरून्। स्वाहा।"
         },
         {
           "verse_number": 19,
           "verse_label": "6.13",
           "sanskrit": "पूजिते परमाचार्यः गन्धमाल्य रलंकृते।\nसभगे सुप्रभे रिक्ते गृहे काश्यपि रम्यताम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O goddess who is worshipped, adorned with sandalwood paste and garlands, O Rikta, who is auspicious and radiant, O daughter of Kashyapa, may you take delight in the house.",
+          "meaning_ne": "हे पूजित देवी, चन्दन र मालाले सुसज्जित, हे रिक्ते, शुभ र उज्ज्वल, हे कश्यपकी छोरी, घरमा प्रसन्न हुनुहोस्।"
         },
         {
           "verse_number": 20,
           "verse_label": "6.14",
           "sanskrit": "।। इति ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus it is.",
+          "meaning_ne": "यसरी नै हो।"
         },
         {
           "verse_number": 21,
           "verse_label": "टीका",
           "sanskrit": "पूर्णाशिलामा सदाशिवको आवाहन\nपूर्णाशिलामा पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Invocation of Sadashiva on the Purnashila stone. Worship on the Purnashila stone.",
+          "meaning_ne": "पूर्णशिलामा सदाशिवको आवाहन। पूर्णशिलामा पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 22,
           "verse_label": "6.15",
           "sanskrit": "ॐ नमः शम्भवाय च मयो भवाय च नमः शङ्कराय च मयस्कराय च नमः। शिवाय च शिवतराय च स्वाहा।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Salutations to Shambhu, salutations to the one who brings joy, salutations to Shankara, salutations to the one who brings happiness, salutations to Shiva, salutations to the most auspicious. Svaha.",
+          "meaning_ne": "ॐ। शम्भुलाई नमस्कार, आनन्द दिनेलाई नमस्कार, शङ्करलाई नमस्कार, सुख दिनेलाई नमस्कार, शिवलाई नमस्कार, अत्यन्त कल्याणकारीलाई नमस्कार। स्वाहा।"
         },
         {
           "verse_number": 23,
           "verse_label": "6.16",
           "sanskrit": "एकान्ते सर्वभूतेशे पर्वतासन मण्डिते ।\nभवभूतिकरेदेवि गृहे पूर्णेतु रम्यताम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O Goddess, who dwells on the mountain seat, who is the sole refuge of all beings, who grants worldly welfare, be pleased in this house that is full and lovely.",
+          "meaning_ne": "हे देवी, जो पर्वतको आसनमा विराजमान हुनुहुन्छ, जो सबै प्राणीहरूको एकान्त आश्रय हुनुहुन्छ, जो संसारको कल्याण गर्नुहुन्छ, यो पूर्ण र सुन्दर घरमा प्रसन्न हुनुहोस्।"
         },
         {
           "verse_number": 24,
           "verse_label": "6.17",
           "sanskrit": "।। इति ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus it is.",
+          "meaning_ne": "यसरी नै हो।"
         }
       ]
     },
@@ -319,43 +403,57 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "इन्द्र आदि दश दिक्पालको पूजा गर्नुहोस्। दही र अक्षताको बलि अर्पण गरेर बत्ती बाल्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship the ten guardians of the directions, beginning with Indra. Offer a bali of curd and unbroken rice, and light the lamp.",
+          "meaning_ne": "इन्द्रदेखि सुरु गरेर दश दिक्पालको पूजा गर्नुहोस्। दही र अक्षताको बलि अर्पण गरेर बत्ती बाल्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "7.1",
           "sanskrit": "तत इन्द्रादि दश दिक्पालानावाह्य, सम्पूज्य वलिं च दद्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then invoke the ten guardians of the directions, beginning with Indra, worship them, and offer the bali.",
+          "meaning_ne": "त्यसपछि इन्द्रदेखि सुरु गरेर दश दिक्पाललाई आवाहन गर्नुहोस्, सम्पूज्य गर्नुहोस्, र बलि दिनुहोस्।"
         },
         {
           "verse_number": 3,
           "verse_label": "7.2",
           "sanskrit": "ॐ इन्द्रादिदशदिक्पाल देवता साङ्गाय सायुधार सपरिवाराय सशक्तिकाय नमः, इमं सदीपबलिं समर्पयामि भो भो दिक्पाल देवता दिशं रक्ष रक्ष बलिं भक्ष भक्ष यजमानस्यायुष्कर्ता पुष्टिकर्ता क्षेमकर्ता वरो भव।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the ten guardians of the directions beginning with Indra, with their limbs, with their weapons, with their families, with their powers. I offer this bali with the lamp. O guardians of the directions, protect the direction, protect it; consume the bali, consume it. Be the giver of long life, of nourishment, and of well-being to the sacrificer.",
+          "meaning_ne": "ॐ इन्द्रदेखि सुरु गरेर दश दिक्पाल देवतालाई अङ्गसहित, शस्त्रसहित, परिवारसहित, शक्तिसहित नमस्कार। यो दीपसहितको बलि समर्पण गर्छु। हे दिक्पाल देवता, दिशाको रक्षा गर्नुहोस्, रक्षा गर्नुहोस्; बलि भक्षण गर्नुहोस्, भक्षण गर्नुहोस्। यजमानको आयु बढाउने, पुष्टि गर्ने, क्षेम गर्ने वरदाता हुनुहोस्।"
         },
         {
           "verse_number": 4,
           "verse_label": "7.3",
           "sanskrit": "इति बलिं दद्यात् तत-",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus offer the bali, then—",
+          "meaning_ne": "यसरी बलि दिनुहोस्, त्यसपछि—"
         },
         {
           "verse_number": 5,
           "verse_label": "टीका",
           "sanskrit": "उत्तरमा क्षेत्रपालको आवाहन\nउत्तरमा क्षेत्रपालको पूजा गरेर बलि अर्पण गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Invocation of Kshetrapala in the north. Worship Kshetrapala in the north and offer the bali.",
+          "meaning_ne": "उत्तरमा क्षेत्रपालको आवाहन। उत्तरमा क्षेत्रपालको पूजा गरेर बलि अर्पण गर्नुहोस्।"
         },
         {
           "verse_number": 6,
           "verse_label": "7.4",
           "sanskrit": "ॐ क्षत्रस्य ॺोनिरसि क्षत्रस्य नाभिरसि । मा त्वा हिᳮ सीन्मा माहिᳮसीः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, you are the womb of the kshatra, you are the navel of the kshatra. Do not harm us, do not injure us.",
+          "meaning_ne": "ॐ तिमी क्षत्रको गर्भ हौ, तिमी क्षत्रको नाभि हौ। हामीलाई हिंसा नगर्नु, हामीलाई पीडा नदिनु।"
         },
         {
           "verse_number": 7,
           "verse_label": "7.5",
           "sanskrit": "इति मन्त्रेण सम्पूज्य बलिं दद्यात् । ततो नैऋत्ये भूतादीन् सम्पूज्य बलिं दद्यात् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Having worshipped with this mantra, offer the bali. Then worship the beings and others in the south-west and offer the bali.",
+          "meaning_ne": "यो मन्त्रले सम्पूज्य गरेर बलि दिनुहोस्। त्यसपछि नैऋत्यमा भूतआदिको पूजा गरेर बलि दिनुहोस्।"
         }
       ]
     },
@@ -368,25 +466,33 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "भूमिमा वास्तुको पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship Vastu on the ground.",
+          "meaning_ne": "भूमिमा वास्तुको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "8.1",
           "sanskrit": "ॐ वास्तोष्पते प्रतिजानि ह्यस्मान्त्स्वावेशोऽ अनमीवो भवा न: यत्वेमहे प्रतितन्नो जुषस्व शन्नो भव द्विपदे भव द्विपदे शन्चतुष्पदे।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O Vastoshpati, be gracious to us; be free of illness and without harm to us. Whatever we ask of you, grant it to us. Be auspicious to us, auspicious to our two-footed beings and auspicious to our four-footed beings.",
+          "meaning_ne": "ॐ। हे वास्तोष्पति, हामीमाथि प्रसन्न हुनुहोस्। हामीलाई रोग र हानिबाट मुक्त राख्नुहोस्। हामीले तपाईंसँग जे माग्छौं, त्यो हामीलाई दिनुहोस्। हामीप्रति शुभ हुनुहोस्, दुई खुट्टा भएका प्राणीप्रति शुभ हुनुहोस् र चार खुट्टा भएका प्राणीप्रति शुभ हुनुहोस्।"
         },
         {
           "verse_number": 3,
           "verse_label": "8.2",
           "sanskrit": "ॐ वास्तोष्पते नमस्तेऽस्तु भूमिशय्यारत प्रभो ।\nमद्गृहं धनधान्यादि, समृद्धं कुरु सर्वदा।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O Vastoshpati, salutations to you, O Lord who rests on the earth as your bed. Make my home ever prosperous with wealth and grain.",
+          "meaning_ne": "ॐ। हे वास्तोष्पति, तपाईंलाई नमस्कार, हे प्रभु, जसको शय्या पृथ्वी हो। मेरो घरलाई धन र अन्नले सधैं समृद्ध बनाउनुहोस्।"
         },
         {
           "verse_number": 4,
           "verse_label": "8.3",
           "sanskrit": "।। इति ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus it is.",
+          "meaning_ne": "यसरी नै हो।"
         }
       ]
     },
@@ -399,139 +505,185 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "पाँच शिलाको अगाडि वा छेउमा पाँच कलश स्थापना गरेर प्रत्येकको पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Place five kalashas in front of or beside the five stones, and worship each one.",
+          "meaning_ne": "पाँच शिलाको अगाडि वा छेउमा पाँच कलश स्थापना गरेर प्रत्येकको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "9.1",
           "sanskrit": "ततो नन्दादि शिलानामग्रे कलशस्थापन विधिना उत्तरोतरक्रमेण पन्चकलशान् स्थापयित्वा तेषु सर्बेषु - आज्य , मधु, पारद, शैवालपन्चरत्नानी प्रक्षिप्य -",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Then, in front of the stones beginning with Nanda, having placed the five kalashas in due order according to the rule for establishing kalashas, into each of them put ghee, honey, mercury, and the five gems together with moss.",
+          "meaning_ne": "त्यसपछि नन्दा आदि शिलाको अगाडि कलश स्थापनाको विधिअनुसार क्रमैले पाँच कलश स्थापना गरेर ती सबैमा घ्यु, मह, पारो र शैवालसहित पञ्चरत्न हाल्नुहोस्।"
         },
         {
           "verse_number": 3,
           "verse_label": "9.2",
           "sanskrit": "ॐ पद्माय नम :। ॐ महापद्माय नम :। ॐ शङ्खाय नम:। ॐ विजयाय नम : । (ॐ मकराय नम :) । ॐ सर्वतोभद्राय नम: ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to Padma. Om, salutations to Mahapadma. Om, salutations to Shankha. Om, salutations to Vijaya. (Om, salutations to Makara.) Om, salutations to Sarvatobhadra.",
+          "meaning_ne": "ॐ पद्मलाई नमस्कार। ॐ महापद्मलाई नमस्कार। ॐ शङ्खलाई नमस्कार। ॐ विजयलाई नमस्कार। (ॐ मकरलाई नमस्कार।) ॐ सर्वतोभद्रलाई नमस्कार।"
         },
         {
           "verse_number": 4,
           "verse_label": "टीका",
           "sanskrit": "ईशानमा पद्मकलश र नन्दाशिला\nईशानमा पद्मकलश र नन्दाशिलाको पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The Padma kalasha and the Nanda stone in the north-east. Worship the Padma kalasha and the Nanda stone in the north-east.",
+          "meaning_ne": "ईशानमा पद्मकलश र नन्दाशिला। ईशानमा पद्मकलश र नन्दाशिलाको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 5,
           "verse_label": "9.3",
           "sanskrit": "ॐ नाभिर्मे चित्तं विज्ञानं पायुर्मेपचितिर्भषत्। आनन्दन्दावाण्डौ मे भगः सौभाग्यं पसः।। जङ्घाभ्यां पद्भ्यां धर्मोस्मि विशि राजा प्रतिष्ठितः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. May my navel, my mind, my wisdom, my anus and my digestive fire be pure. May my limbs and my generative organ be blessed with good fortune. Through my thighs and feet I am established as Dharma; the king is established in the people.",
+          "meaning_ne": "ॐ। मेरो नाभि, मन, ज्ञान, गुद र पाचनाग्नि शुद्ध होस्। मेरा अङ्ग र जननेन्द्रिय सौभाग्यले युक्त होस्। मेरा जङ्घा र पैतालाद्वारा म धर्ममा प्रतिष्ठित छु; राजा प्रजामा प्रतिष्ठित छ।"
         },
         {
           "verse_number": 6,
           "verse_label": "9.4",
           "sanskrit": "ॐ नन्दे त्वं नन्दनीं पुंसां त्वामत्र स्थापयाम्यहम् ।\nवेश्मनी त्विह सन्तिष्ठ यावच्चन्द्रार्कतारका:।।\nआयु: कामं श्रीयं देहि देववासिनी नन्दिनी ।\nअस्मिन् रक्षा त्वया कार्या सदा वेश्मनी यत्नत:।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O Nanda, you are the giver of joy to people; I establish you here. Stay in this house as long as the moon, sun and stars endure. O divine dweller, O giver of joy, grant long life, fulfilment of desire and prosperity. You must always carefully protect this house.",
+          "meaning_ne": "ॐ। हे नन्दा, तिमी मानिसहरूलाई आनन्द दिने हौ; म तिमीलाई यहाँ स्थापित गर्छु। चन्द्र, सूर्य र तारा जति बेर रहन्छन्, त्यति बेर यही घरमा बस। हे देववासिनी, हे नन्दिनी, दीर्घायु, इच्छापूर्ति र समृद्धि दिनु। तिमीले सधैं यत्नपूर्वक यो घरको रक्षा गर्नुपर्छ।"
         },
         {
           "verse_number": 7,
           "verse_label": "9.5",
           "sanskrit": "।।इति नन्दाशिलास्थापनम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus the establishment of the Nanda stone.",
+          "meaning_ne": "यसरी नन्दाशिला स्थापना सम्पन्न हुन्छ।"
         },
         {
           "verse_number": 8,
           "verse_label": "टीका",
           "sanskrit": "आग्नेयमा महापद्मकलश र भद्राशिला\nआग्नेयमा महापद्मकलश र भद्राशिलाको पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The great lotus pitcher and the auspicious stone in the south-east. Worship the great lotus pitcher and the auspicious stone in the south-east.",
+          "meaning_ne": "दक्षिण-पूर्वमा महापद्म कलश र भद्राशिला। दक्षिण-पूर्वमा महापद्म कलश र भद्राशिलाको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 9,
           "verse_label": "9.6",
           "sanskrit": "ॐ भद्रङ्कर्णेभी: शृणुयाम देवा भद्रं पश्येमा क्षभिर्यजत्रा:। स्थिरै रङ्गैस्तुष्टुवाᳩ सस्तनू भिर्व्यशेमही देवहितं यदायु:।। ॐ वरुणस्योत्तम्भनमसि बरुणस्य स्कम्भस र्जनीस्थो वरुणस्य ऽऋतसदन्यसि । बरुणस्यऽ ऋतसदनमसि बरुणस्यऽ ऋतसदनमासिद ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. O gods, may we hear auspicious words with our ears; may we see auspicious things with our eyes, O worthy ones. Praising the gods with steady limbs and bodies, may we live the full span of life allotted by the gods. Om, you are the support of Varuna, the pillar of Varuna, the one who is the seat of truth of Varuna. You are the seat of truth of Varuna, you are the seat of truth of Varuna.",
+          "meaning_ne": "ॐ। हे देवहरू, हामीले कानले शुभ वचन सुनौं; हे योग्यहरू, हामीले आँखाले शुभ वस्तु देखौं। स्थिर अङ्ग र शरीरले देवताहरूको स्तुति गर्दै, देवताहरूले दिएको पूरा आयु बाँचौं। ॐ, तपाईं वरुणको आधार हुनुहुन्छ, वरुणको स्तम्भ हुनुहुन्छ, वरुणको सत्यको आसन हुनुहुन्छ। तपाईं वरुणको सत्यको आसन हुनुहुन्छ, तपाईं वरुणको सत्यको आसन हुनुहुन्छ।"
         },
         {
           "verse_number": 10,
           "verse_label": "9.7",
           "sanskrit": "ॐ भद्रे त्वं सर्वदा भन्द्रं लोकानां कुरु काश्यपि।\nआयुर्दा कामदा देवि सुखदा च सदा भव।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, O auspicious one, O Kashyapi, always do good to the worlds. O goddess, giver of life, giver of desires, always be the giver of happiness.",
+          "meaning_ne": "ॐ, हे शुभे, हे काश्यपी, सधैं लोकहरूको भलो गर्नुहोस्। हे देवी, आयु दिने, कामना दिने, सधैं सुख दिने हुनुहोस्।"
         },
         {
           "verse_number": 11,
           "verse_label": "9.8",
           "sanskrit": "।। इति भद्राशिलास्थापनम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus the installation of the auspicious stone.",
+          "meaning_ne": "यसरी भद्राशिलाको स्थापना।"
         },
         {
           "verse_number": 12,
           "verse_label": "टीका",
           "sanskrit": "नैर्ऋत्यमा शङ्खकलश र जयाशिला\nनैर्ऋत्यमा शङ्खकलश र जयाशिलाको पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The conch pitcher and the stone of victory in the south-west. Worship the conch pitcher and the stone of victory in the south-west.",
+          "meaning_ne": "दक्षिण-पश्चिममा शङ्ख कलश र जयाशिला। दक्षिण-पश्चिममा शङ्ख कलश र जयाशिलाको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 13,
           "verse_label": "9.9",
           "sanskrit": "ॐ जातवेदसे सुनवाम सोममरातीयतो निदहाति वेदः स नः पर्षदती दुर्गाणी बिश्वा नावेव सिन्धुं दुरितात्यग्नीः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, we press the soma for the fire-knowing one; the knower destroys the hostile one. May he carry us across all difficulties, as a boat across the river, O Agni, across misfortune.",
+          "meaning_ne": "ॐ, हामी अग्निलाई जान्नेका लागि सोम राख्छौं; जान्नेले शत्रुलाई नष्ट गर्छ। उहाँले हामीलाई सबै कठिनाइहरू पार गराउनुहोस्, नदी पार गर्ने डुङ्गा जस्तै, हे अग्नि, विपत्ति पार।"
         },
         {
           "verse_number": 14,
           "verse_label": "9.10",
           "sanskrit": "ॐ गर्गगोत्रसमुद्भूतां त्रीनेत्रां च चतुर्भुजाम्।\nगृहेऽस्मिन् स्थापयाम्यद्य जयां चारुविलोचनम्।\nनित्यं जयाय भूत्यै च स्वामिनो भव भार्गवि।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, born of the Garga lineage, three-eyed and four-armed, today I install in this house Jaya of lovely eyes. O Bhargavi, be always for victory and for prosperity of the master.",
+          "meaning_ne": "ॐ, गर्ग गोत्रमा उत्पन्न, तीन आँखा र चार हात भएकी, आज म यस घरमा सुन्दर आँखा भएकी जयालाई स्थापित गर्छु। हे भार्गवी, सधैं विजय र स्वामीको समृद्धिका लागि हुनुहोस्।"
         },
         {
           "verse_number": 15,
           "verse_label": "9.11",
           "sanskrit": "।। इति जयाशिलास्थापनम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus the installation of the stone of victory.",
+          "meaning_ne": "यसरी जयाशिलाको स्थापना।"
         },
         {
           "verse_number": 16,
           "verse_label": "टीका",
           "sanskrit": "वायव्यमा विजय (मकर) कलश र रिक्ताशिला\nवायव्यमा विजय (मकर) कलश र रिक्ताशिलाको पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "The victorious (crocodile) pitcher and the empty stone in the north-west. Worship the victorious (crocodile) pitcher and the empty stone in the north-west.",
+          "meaning_ne": "उत्तर-पश्चिममा विजय (मकर) कलश र रिक्ताशिला। उत्तर-पश्चिममा विजय (मकर) कलश र रिक्ताशिलाको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 17,
           "verse_label": "9.12",
           "sanskrit": "त्र्यम्बकं य्यजामहे सुगन्धिम् पुष्ट्टिवर्द्धनम्। उर्व्वारुक मिवबन्धनान्न् मृत्योर्म्मुक्षीय मामृतात्। त्र्यम्बकं य्यजामहे सुगन्धिम् पतिवेदनम्। उर्व्वारुक मिव बन्धना दितोमुक्षीय मामुत:।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "We worship the three-eyed one, fragrant, increasing strength. As a cucumber is freed from its stalk, may we be freed from death, not from immortality. We worship the three-eyed one, fragrant, the knower of the path. As a cucumber is freed from its stalk, may we be freed from death, not from immortality.",
+          "meaning_ne": "हामी तीन आँखा भएका, सुगन्धित, बल बढाउनेको पूजा गर्छौं। काँक्रो आफ्नो डाँठबाट मुक्त हुनेछ जस्तै, हामी मृत्युबाट मुक्त होऔं, अमरत्वबाट होइन। हामी तीन आँखा भएका, सुगन्धित, मार्ग जान्नेको पूजा गर्छौं। काँक्रो आफ्नो डाँठबाट मुक्त हुनेछ जस्तै, हामी मृत्युबाट मुक्त होऔं, अमरत्वबाट होइन।"
         },
         {
           "verse_number": 18,
           "verse_label": "9.13",
           "sanskrit": "ॐ रिक्ते त्वं रिक्तदोषघ्नो सिद्दिभुक्त्तिप्रदे शुभे।\nसर्वदा सर्वदोषघ्नी तिष्ठास्मिंस्त्र नन्दिनी।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, you are the void, remover of the flaw of emptiness, giver of success and enjoyment, O auspicious one. Always removing all flaws, O daughter of delight, please dwell in this place.",
+          "meaning_ne": "ॐ, तपाईं शून्य हुनुहुन्छ, शून्यताको दोष हटाउने, सफलता र भोग दिने, हे शुभ। सधैं सबै दोष हटाउने, हे आनन्दकी छोरी, यही स्थानमा बस्नुहोस्।"
         },
         {
           "verse_number": 19,
           "verse_label": "9.14",
           "sanskrit": "।।इति  रिक्ताशिलास्थापनम्।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus the placing of the void stone.",
+          "meaning_ne": "यसरी शून्य शिलाको स्थापना।"
         },
         {
           "verse_number": 20,
           "verse_label": "टीका",
           "sanskrit": "बीचमा सर्वतोभद्रकलश र पूर्णाशिला\nबीचमा सर्वतोभद्रकलश र पूर्णाशिलाको पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "In the middle, the Sarvatobhadra kalasha and the full stone. Worship the Sarvatobhadra kalasha and the full stone in the middle.",
+          "meaning_ne": "बीचमा सर्वतोभद्र कलश र पूर्ण शिला। बीचमा सर्वतोभद्र कलश र पूर्ण शिलाको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 21,
           "verse_label": "9.15",
           "sanskrit": "ॐ पूर्णा दर्वि परापत सुपूर्णा पुनरापत। वास्नेव विक्रीणावहाऽइषमूर्जᳮ शतक्रतो।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, the full spoon has flown forth, the completely full one has flown back. Like a weaver, bring us food and strength, O hundred-powered one.",
+          "meaning_ne": "ॐ, पूर्ण दर्वी उडेर गई, पूर्ण रूपमा भरिएकी फेरि आई। जुलाहा जस्तै, हे सय शक्तिका, हामीलाई अन्न र बल ल्याउनुहोस्।"
         },
         {
           "verse_number": 22,
           "verse_label": "9.16",
           "sanskrit": "ॐ पूर्णे त्वं सर्वदा पूर्णं लोकानां कुरु काश्यपि।\nआयुर्दा कामदा देवि धनदा सुतदा तथा।।\nगृहाधारा वास्तुमयी वास्तुदीपेन संयुता।\n'त्वामृते नास्ति जगतामाधारश्च जगत्प्रीये।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, you are full, always make the worlds full, O Kashyapi. Giver of life, giver of desires, O goddess, giver of wealth and giver of sons. Support of the house, formed of the site, joined with the lamp of the site. Without you there is no support of the worlds, O beloved of the world.",
+          "meaning_ne": "ॐ, तपाईं पूर्ण हुनुहुन्छ, सधैं लोकहरूलाई पूर्ण बनाउनुहोस्, हे काश्यपी। आयु दिने, कामना दिने, हे देवी, धन दिने र पुत्र दिने। घरको आधार, वास्तुबाट बनेकी, वास्तुको दीपसँग जोडिएकी। तपाईंबिना लोकहरूको आधार छैन, हे जगतकी प्रिय।"
         },
         {
           "verse_number": 23,
           "verse_label": "9.17",
           "sanskrit": "।।इति पूर्णाशिलास्थापनम् ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus the placing of the full stone.",
+          "meaning_ne": "यसरी पूर्ण शिलाको स्थापना।"
         }
       ]
     },
@@ -544,13 +696,17 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "नागको पूजा गरेर स्थापना गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship the serpent and then install it.",
+          "meaning_ne": "नागको पूजा गरेर स्थापना गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "10.1",
           "sanskrit": "ॐ नमोस्तु सर्पेभ्यो येके च पृथिवीमनु। ये अन्तरिक्षे ये दिवितेभ्यः सर्पेभ्यो नमः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om, salutations to the serpents who are on the earth, who are in the sky, who are in heaven; salutations to those serpents.",
+          "meaning_ne": "ॐ, पृथ्वीमा रहेका, अन्तरिक्षमा रहेका, दिव्यलोकमा रहेका सर्पहरूलाई नमस्कार; ती सर्पहरूलाई नमस्कार।"
         }
       ]
     },
@@ -563,13 +719,17 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "कछुवाको पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship the tortoise.",
+          "meaning_ne": "कछुवाको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "11.1",
           "sanskrit": "यस्य कुर्मो गृहे हविस्तमग्ने वर्धया त्वम्। तस्मै देवा अधिब्रुवन् नयंच ब्रह्मणस्पतिः।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "O Agni, the tortoise whose house holds the offering, increase it. The gods spoke to him, and so did Brahma's lord.",
+          "meaning_ne": "हे अग्नि, जसको घरमा कछुवाले हवि राख्छ, त्यसलाई बढाउनुहोस्। देवताहरूले उसलाई भने, ब्रह्मणस्पतिले पनि भने।"
         }
       ]
     },
@@ -582,19 +742,25 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "भगवान् वराहको पूजा गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Worship Lord Varaha.",
+          "meaning_ne": "भगवान् वराहको पूजा गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "12.1",
           "sanskrit": "चिदानन्दघनं शुद्धं विश्वमङ्गलकारकम्।\nमोक्षहेतुं हि तं विष्णुं वन्दे वाराहरूपिणम्॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "I bow to that Vishnu, who is the embodiment of consciousness and bliss, pure, the cause of auspiciousness for the whole world, the cause of liberation, and who has the form of Varaha.",
+          "meaning_ne": "चेतना र आनन्दको मूर्ति, शुद्ध, सम्पूर्ण संसारको कल्याणको कारण, मुक्तिको कारण र वराहको रूप धारण गर्ने त्यो विष्णुलाई म प्रणाम गर्छु।"
         },
         {
           "verse_number": 3,
           "verse_label": "12.2",
           "sanskrit": "धूपदीपं च कारयेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "One should offer incense and a lamp.",
+          "meaning_ne": "धूप र दीप चढाउनुपर्छ।"
         }
       ]
     },
@@ -607,13 +773,17 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "केही ठाउँमा उत्तरतिर एउटा रड गाडेर त्यसमा चामल, द्रव्य, जनै र सुपारी आदि कपडामा पोको पारेर झुन्ड्याउने चलन छ। घर बनाउने कामदारले त्यो पोको पछि निकालेर लैजान्छन्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "In some places there is a custom of driving a rod into the ground on the north side and hanging a bundle of rice, grains, sacred thread, and betel nut etc. wrapped in cloth on it. The workers building the house later take that bundle away.",
+          "meaning_ne": "केही ठाउँमा उत्तरतिर एउटा रड गाडेर त्यसमा चामल, द्रव्य, जनै र सुपारी आदि कपडामा पोको पारेर झुन्ड्याउने चलन छ। घर बनाउने कामदारले त्यो पोको पछि निकालेर लैजान्छन्।"
         },
         {
           "verse_number": 2,
           "verse_label": "13.1",
           "sanskrit": "ॐ अज्ञानात् ज्ञानतो वापि दोषा स्युश्च यदुद्भवाः ।\nनाशयत्व हितान् सर्वान् विश्वकर्मन् नमोस्तुते।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Whatever faults arise from ignorance or from knowledge, may Vishvakarman destroy them all and grant what is beneficial. Salutations to you.",
+          "meaning_ne": "ॐ अज्ञानबाट वा ज्ञानबाट जुनसुकै दोष उत्पन्न भए पनि विश्वकर्माले ती सबै नष्ट गरून् र हित गरून्। तपाईंलाई नमस्कार छ।"
         }
       ]
     },
@@ -626,13 +796,17 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "सङ्कल्पअनुसार ब्राह्मण र दीनदुःखीलाई यथाशक्ति दक्षिणा दिनुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "As per the resolve, give dakshina to the Brahmin and the poor and distressed according to your capacity.",
+          "meaning_ne": "सङ्कल्पअनुसार ब्राह्मण र दीनदुःखीलाई यथाशक्ति दक्षिणा दिनुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "टीका",
           "sanskrit": "अद्येह..... गोत्र.... शर्माहं कृतस्य शिलान्यास कर्मणो न्युनातिरिक्त दोष परिहारार्थम् इमां भूयसी दक्षिणां अमुक गोत्राय अमुक शर्मणे ब्राह्मणाय दिनानाथेभ्यश्च यथाभागं विभज्य दातुं जले उत्सृजेत् ।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Today, I, of such and such gotra and named Sharma, in order to avert any deficiency or excess of fault in the shilanyasa rite performed, release into water this abundant dakshina, to be divided and given according to share to the Brahmin of such and such gotra named Sharma and to the poor and helpless.",
+          "meaning_ne": "आज म, अमुक गोत्रको शर्मा, गरिएको शिलान्यास कर्मको न्यून वा अधिक दोष परिहार गर्नका लागि यो प्रचुर दक्षिणा अमुक गोत्रका अमुक शर्मा ब्राह्मण र दीननाथहरूलाई यथाभाग बाँडेर दिनका लागि जलमा उत्सर्जन गर्छु।"
         }
       ]
     },
@@ -645,31 +819,41 @@
           "verse_number": 1,
           "verse_label": "टीका",
           "sanskrit": "घर बनाउने जमिनमा शान्तिकलश अर्थात् मूल कलशको जल छर्केर शान्त्यध्याय पाठ गर्दै शान्तिकर्म गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Sprinkle the water of the shanti kalash, that is the main kalash, on the land where the house is to be built, and perform the shanti rite while reciting the shantyadhyaya.",
+          "meaning_ne": "घर बनाउने जमिनमा शान्तिकलश अर्थात् मूल कलशको जल छर्केर शान्त्यध्याय पाठ गर्दै शान्तिकर्म गर्नुहोस्।"
         },
         {
           "verse_number": 2,
           "verse_label": "15.1",
           "sanskrit": "ॐ द्यौः शान्तिरन्तरिक्षᳮ शान्तिः पृथिवी शान्तिरापः शान्तिरोषधयः शान्तिः। वनस्पतयः शान्तिर्विश्वेदेवाः शान्तिर्बह्म शान्तिः सर्व ᳮ शान्तिः शान्तिरेव शान्तिः सा मा शान्ति रेधि स्वाहा।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Om. Peace in the heavens, peace in the atmosphere, peace on the earth, peace in the waters, peace in the herbs, peace in the plants, peace in the gods of the universe, peace in Brahman, peace in all, peace indeed is peace. May that peace dwell in me. Svaha.",
+          "meaning_ne": "ॐ स्वर्गमा शान्ति, अन्तरिक्षमा शान्ति, पृथ्वीमा शान्ति, जलमा शान्ति, ओषधिमा शान्ति, वनस्पतिमा शान्ति, विश्वेदेवामा शान्ति, ब्रह्ममा शान्ति, सबैमा शान्ति, शान्ति नै शान्ति हो। त्यो शान्ति ममा स्थिर होस्। स्वाहा।"
         },
         {
           "verse_number": 3,
           "verse_label": "टीका",
           "sanskrit": "देवताको विसर्जन गरेर कर्म ईश्वरलाई अर्पण गर्नुहोस् र प्रार्थना गर्नुहोस्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Perform the dismissal of the deities, offer the rite to Ishvara, and pray.",
+          "meaning_ne": "देवताको विसर्जन गरेर कर्म ईश्वरलाई अर्पण गर्नुहोस् र प्रार्थना गर्नुहोस्।"
         },
         {
           "verse_number": 4,
           "verse_label": "15.2",
           "sanskrit": "यान्तु देवेति देवान् विसृज्य कायेनवाचा इति कर्मेश्वरार्पणं कृत्वा यस्य स्मृत्येत्यादि प्रार्थयेत्।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Saying \"May the gods go,\" he dismisses the gods; having offered the action to the Lord of action with body and speech, he prays with the words beginning \"By whose remembrance.\"",
+          "meaning_ne": "“देवताहरू जाऊन्” भनी देवताहरूलाई विसर्जन गरेर, शरीर र वाणीले कर्मेश्वरलाई कर्म अर्पण गरेर, “जसको स्मरणले” भन्ने आदि वाक्यले प्रार्थना गर्नुपर्छ।"
         },
         {
           "verse_number": 5,
           "verse_label": "15.3",
           "sanskrit": "।। इति शिलान्यासविधिः ।।",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "Thus ends the rite of laying the foundation stone.",
+          "meaning_ne": "यसरी शिलान्यास विधि समाप्त हुन्छ।"
         }
       ]
     }

@@ -37,6 +37,12 @@ concurrency:
   group: eas-update-${{ inputs.channel || (contains(github.event.head_commit.message, '[ota production]') && 'production') || 'preview' }}
   cancel-in-progress: true
 
+# Read-only token: no step writes to the repo through GITHUB_TOKEN; `actions: read` lets the job
+# see this commit's CI run.
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   update:
     # A push whose last commit says [skip mobile] (a web/API-only release) builds and publishes nothing for the apps.
@@ -47,19 +53,25 @@ jobs:
       SENTRY_ORG: nagosi
       SENTRY_PROJECT: patro
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
-      - uses: expo/expo-github-action@v8
+      - uses: expo/expo-github-action@v9
         with:
-          eas-version: latest
+          eas-version: 28.5.0
           token: ${{ secrets.EXPO_TOKEN }}
 
       - run: npm ci --no-audit --no-fund
+
+      # No update reaches a phone unless CI passed on this commit.
+      - name: Wait for CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/wait-for-ci.sh
 
       - name: Publish update
         working-directory: apps/mobile

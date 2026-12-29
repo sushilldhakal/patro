@@ -1,0 +1,107 @@
+{
+  "slug": "krishnashtakam",
+  "order_index": 159,
+  "category": "stotram",
+  "subcategory": "vishnu",
+  "title_sa": "श्रीकृष्णाष्टकम्",
+  "title_ne": "कृष्णाष्टक",
+  "title_en": "Krishnashtakam",
+  "subtitle_ne": "‘कृष्णं वन्दे जगद्गुरुम्’",
+  "subtitle_en": "‘kṛṣṇaṃ vande jagadgurum’",
+  "description_ne": "प्रत्येक श्लोक ‘कृष्णं वन्दे जगद्गुरुम्’ मा टुङ्गिने श्रीकृष्णको स्तुति।",
+  "description_en": "Praise of Krishna, each verse ending ‘kṛṣṇaṃ vande jagadgurum’.",
+  "source_ne": "कृष्ण स्तोत्र परम्परा",
+  "source_en": "Krishna stotra tradition",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "वसुदेवसुतं देवं कंसचाणूर मर्दनं ।\nदेवकीपरमानंदं कृष्णं वंदे जगद्गुरूं ॥",
+          "transliteration": "vasudevasutaṃ devaṃ kaṃsacāṇūra mardanaṃ\ndevakīparamānaṃdaṃ kṛṣṇaṃ vaṃde jagadgurūṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "अतसीपुष्पसंकाशं हारनूपुर शोभितं ।\nरत्नकंकण केयूरं कृष्णं वंदे जगद्गुरूं ॥",
+          "transliteration": "atasīpuṣpasaṃkāśaṃ hāranūpura śobhitaṃ\nratnakaṃkaṇa keyūraṃ kṛṣṇaṃ vaṃde jagadgurūṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "कुटिलालक संयुक्तं पूर्णचंद्र निभाननं ।\nविलसत्कुंडलधरं देवं कृष्णं वंदे जगद्गुरूं ॥",
+          "transliteration": "kuṭilālaka saṃyuktaṃ pūrṇacaṃdra nibhānanaṃ\nvilasatkuṃḍaladharaṃ devaṃ kṛṣṇaṃ vaṃde jagadgurūṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "मंदारगंध संयुक्तं चारुहासं चतुर्भुजं ।\nबहिर्पिंछाव चूडांगं कृष्णं वंदे जगद्गुरूं ॥",
+          "transliteration": "maṃdāragaṃdha saṃyuktaṃ cāruhāsaṃ caturbhujaṃ\nbahirpiṃchāva cūḍāṃgaṃ kṛṣṇaṃ vaṃde jagadgurūṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "उत्फुल्लपद्म पत्राक्षं नीलजीमूत सन्निभं ।\nयादवानां शिरोरत्नं कृष्णं वंदे जगद्गुरूं ॥",
+          "transliteration": "utphullapadma patrākṣaṃ nīlajīmūta sannibhaṃ\nyādavānāṃ śiroratnaṃ kṛṣṇaṃ vaṃde jagadgurūṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "रुक्मिणीकेळि संयुक्तं पीतांबरं सुशोभितं ।\nअवाप्त तुळसीगंधं कृष्णं वंदे जगद्गुरूं ॥",
+          "transliteration": "rukmiṇīkeḻi saṃyuktaṃ pītāṃbaraṃ suśobhitaṃ\navāpta tuḻasīgaṃdhaṃ kṛṣṇaṃ vaṃde jagadgurūṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "गोपिकानां कुचद्वंदं कुंकुमांकित वक्षसं ।\nश्रीनिकेतं महेष्वासं कृष्णं वंदे जगद्गुरूं ॥",
+          "transliteration": "gopikānāṃ kucadvaṃdaṃ kuṃkumāṃkita vakṣasaṃ\nśrīniketaṃ maheṣvāsaṃ kṛṣṇaṃ vaṃde jagadgurūṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "श्रीवत्सांकं महोरस्कं वनमाला विराजितं ।\nशंखचक्रधरं देवं कृष्णं वंदे जगद्गुरूं ॥",
+          "transliteration": "śrīvatsāṃkaṃ mahoraskaṃ vanamālā virājitaṃ\nśaṃkhacakradharaṃ devaṃ kṛṣṇaṃ vaṃde jagadgurūṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "फलश्रुति 1",
+          "sanskrit": "कृष्णाष्टकमिदं प्रातरुत्थाय यः पठेत् ।\nकोटिजन्मकृतं पापं स्मरणेन विनश्यति ॥ फलश्रुति ॥ श्रीकृष्णार्पणमस्तु",
+          "transliteration": "kṛṣṇāṣṭakamidaṃ prātarutthāya yaḥ paṭhet\nkoṭijanmakṛtaṃ pāpaṃ smaraṇena vinaśyati phalaśruti śrīkṛṣṇārpaṇamastu",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

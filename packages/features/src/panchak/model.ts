@@ -1,4 +1,5 @@
 /** Panchak patro — turning the year's panchak windows into card text. */
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import type { Lang } from "@vedic-patro/domain/locale";
 import { formatLocaleDigits } from "@vedic-patro/domain/locale";
 import { PANCHAK_VARIETIES, panchakVarietyFromStartAd } from "@vedic-patro/domain/panchanga/panchak/panchak-types";
@@ -17,7 +18,7 @@ export const PANCHAK_PROHIBITED = ["south_travel", "roof", "bed", "fuel", "last_
 export type PanchakBoundaryView = { label: string; bs: string; ad: string };
 export type PanchakCardView = { key: string; title: string; variety?: string; start: PanchakBoundaryView; end: PanchakBoundaryView; duration: string };
 
-type T = (key: string, values?: Record<string, unknown>) => string;
+type T = (key: string, values?: InterpolationValues) => string;
 
 export function panchakCardView(period: PanchakPeriod, index: number, lang: Lang, t: T): PanchakCardView {
   const en = lang === "en";

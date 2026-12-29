@@ -1,4 +1,4 @@
-import { createContext, isValidElement, useContext } from "react";
+import { createContext, isValidElement, useContext, type ReactNode } from "react";
 import { Platform, StyleSheet, Text as RNText, type TextProps as RNTextProps } from "react-native";
 import {
   NOTO_DEVANAGARI_BOLD,
@@ -22,7 +22,7 @@ const TEXT_VARIANTS = [
   "statValue",
 ] as const;
 
-export type TextVariant = (typeof TEXT_VARIANTS)[number];
+type TextVariant = (typeof TEXT_VARIANTS)[number];
 
 type Props = RNTextProps & { className?: string; variant?: TextVariant };
 
@@ -89,7 +89,7 @@ const DEVANAGARI = /[\u0900-\u0965\u0970-\u097F]/;
 
 /* iOS spaces each glyph of a shaped Devanagari cluster, so `tracking-*` pulled
    conjuncts and matras apart. The browser keeps clusters whole. */
-function hasDevanagari(children: unknown): boolean {
+function hasDevanagari(children: ReactNode): boolean {
   if (typeof children === "string") return DEVANAGARI.test(children);
   if (Array.isArray(children)) return children.some((child) => typeof child === "string" && DEVANAGARI.test(child));
   return false;
@@ -160,4 +160,3 @@ export function Text({ className, style, variant, ...props }: Props) {
   );
 }
 
-export default Text;

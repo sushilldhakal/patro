@@ -5,7 +5,7 @@
  * trailing days), the festivals laid over them, the month's own days, the
  * grid, and the context the day panel reads.
  */
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import {
   fetchFestivals,
@@ -75,7 +75,8 @@ export function useHomeMonth({
   onLimits?: (limits: NonNullable<MonthCalendar["limits"]>) => void;
 }) {
   const { lang } = useLocale();
-  const { system } = useCalculationSystem();
+  // The whole calculation (system and ayanamsha): KP and Lahiri months differ.
+  const { key: calculation } = useCalculationSystem();
   const isGregorian = isGregorianEraBrowse(era);
 
   const prevBs = useMemo(() => shiftPatroBrowseMonth(era, year, month, -1), [era, year, month]);
@@ -93,12 +94,16 @@ export function useHomeMonth({
     return uniqueBsMonths(months, era);
   }, [panchangaView, isGregorian, year, month, prevBs, nextBs, canFetchPrev, canFetchNext, era]);
 
+  // The neighbours only fill the grid's leading and trailing days: they are asked for once the shown
+  // month is in and the thread is idle, so first paint waits on one month, not three. An AD month
+  // spans two BS months it needs whole, so it asks for all of them at once.
+  const [neighboursReady, setNeighboursReady] = useState(false);
   const monthQueries = useQueries({
-    queries: requiredMonths.map(({ year: y, month: m }) => ({
-      queryKey: ["panchanga", "month", system, era, lang, y, m, locationCacheKey(location), "lite", "intl"] as const,
+    queries: requiredMonths.map(({ year: y, month: m }, i) => ({
+      queryKey: ["panchanga", "month", calculation, era, lang, y, m, locationCacheKey(location), "lite", "intl"] as const,
       queryFn: () => fetchMonth(y, m, location, { full: false, era }),
       staleTime: HOUR,
-      enabled: !panchangaView && y !== 0,
+      enabled: !panchangaView && y !== 0 && (i === 0 || isGregorian || neighboursReady),
     })),
   });
   const monthsTick = monthQueries.map((q) => `${q.dataUpdatedAt ?? 0}:${q.status}`).join("|");
@@ -107,6 +112,18 @@ export function useHomeMonth({
   // stepping a month (which needs its neighbours for the week alignment) never waits.
   const queryClient = useQueryClient();
   const shownReady = monthQueries[0]?.status === "success";
+  // Settled either way: a failed shown month must not hold its neighbours back too.
+  const shownSettled = shownReady || monthQueries[0]?.status === "error";
+  useEffect(() => {
+    if (neighboursReady || !shownSettled) return;
+    const idle = globalThis.requestIdleCallback;
+    if (!idle) {
+      const timer = setTimeout(() => setNeighboursReady(true), 0);
+      return () => clearTimeout(timer);
+    }
+    const id = idle(() => setNeighboursReady(true), { timeout: 300 });
+    return () => globalThis.cancelIdleCallback?.(id);
+  }, [neighboursReady, shownSettled]);
   useEffect(() => {
     if (!shownReady || panchangaView || isGregorian) return;
     // Only where the neighbour itself was fetchable, so this never steps off the year axis.
@@ -123,7 +140,7 @@ export function useHomeMonth({
           if (cancelled) return;
           if (y === 0) continue;
           await queryClient.prefetchQuery({
-            queryKey: ["panchanga", "month", system, era, lang, y, m, locationCacheKey(location), "lite", "intl"] as const,
+            queryKey: ["panchanga", "month", calculation, era, lang, y, m, locationCacheKey(location), "lite", "intl"] as const,
             queryFn: () => fetchMonth(y, m, location, { full: false, era }),
             staleTime: HOUR,
           });
@@ -135,7 +152,7 @@ export function useHomeMonth({
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shownReady, system, era, lang, prevBs.year, prevBs.month, nextBs.year, nextBs.month, panchangaView, isGregorian, canFetchPrev, canFetchNext, locationCacheKey(location)]);
+  }, [shownReady, calculation, era, lang, prevBs.year, prevBs.month, nextBs.year, nextBs.month, panchangaView, isGregorian, canFetchPrev, canFetchNext, locationCacheKey(location)]);
   const at = (y: number, m: number) => monthQueries[requiredMonths.findIndex((r) => r.year === y && r.month === m)];
   const currentQ = at(year, month);
   const prevQ = isGregorian ? undefined : at(prevBs.year, prevBs.month);

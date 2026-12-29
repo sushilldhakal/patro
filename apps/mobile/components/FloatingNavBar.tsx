@@ -1,30 +1,27 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ActionSheetIOS, Animated as RNAnimated, Platform, Pressable, Share, View } from "react-native";
+import { Animated as RNAnimated, Platform, Pressable, View } from "react-native";
 import Animated, { interpolate, useAnimatedStyle } from "react-native-reanimated";
 import { cssInterop } from "nativewind";
 import { Text } from "@/components/ui/Text";
-import { usePathname, useRouter } from "expo-router";
+import { usePathname } from "expo-router";
 import { useNavPress } from "@/lib/use-nav-press";
 import { AppNavIcon } from "@/components/icons/AppNavIcon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocale } from "@/lib/i18n";
 import { FLOATING_NAV_FOLD_SHRINK, normalizeMobilePathname } from "@/lib/mobile-nav";
 import type { NavIconName } from "@vedic-patro/icons";
-import { IS_IPHONE_DUO } from "@/lib/iphone-duo";
 import { useBreakpoint, useNavMode } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/theme-context";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { requireOptionalNativeModule } from "expo";
 import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
-import { nativeShadow, radius, space, withAlpha } from "@vedic-patro/design-tokens";
+import { nativeShadow, radius, withAlpha } from "@vedic-patro/design-tokens";
 import { shellClasses } from "@vedic-patro/design-tokens/classes/shell-classes";
 import { CSS_EASE_OUT, DURATION, PRESS_SCALE, haptics, useReducedMotionPref } from "@vedic-patro/ui/motion";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { requestOpenMenu } from "@/lib/menu-request";
 import { navFold, resetNavCompact } from "@/lib/nav-compact";
-import { useBarAccessoryHeight } from "@/lib/bar-accessory";
-import { useTabletUi } from "@/lib/tablet-ui";
 import { HUB_BAR, isHubActive } from "@/lib/nav-hubs";
 
 /** One tab of the bar. */
@@ -76,7 +73,6 @@ function FloatingNavBarView() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const { isTablet } = useBreakpoint();
-  const tablet = useTabletUi();
   const reduced = useReducedMotionPref();
 
   // Scrolling a page down folds the bar to its icons, Revolut-style; back up (or a new page) unfolds it.

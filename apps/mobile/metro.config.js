@@ -15,13 +15,23 @@ const THREE_ENTRY = [
 
 const config = getSentryExpoConfig(__dirname);
 
+/* Expo Go on a phone over LAN: its Worklets/Reanimated natives are the SDK's (0.13 / 4.7), older than the
+   app's (0.14 / 4.8), so `expo start` serves matching JS from .expo-go/ (scripts/expo-go-deps.mjs).
+   Never for `expo export` / builds / `eas update`, nor `--dev-client` or EXPO_GO=0 (dev builds carry 0.14). */
+const { EXPO_GO, EXPO_GO_DIR } = require("./scripts/expo-go-mode");
+if (EXPO_GO) {
+  process.env.VP_EXPO_GO_WORKLETS = path.join(EXPO_GO_DIR, "react-native-worklets/plugin"); // read by babel.config.js in the workers
+  config.cacheVersion = `${config.cacheVersion ?? ""}expo-go`;
+  console.log("Expo Go mode: Worklets/Reanimated JS from .expo-go/ (dev builds: start with --dev-client)");
+}
+
 config.transformer = {
   ...config.transformer,
   babelTransformerPath: require.resolve("react-native-svg-transformer/expo"),
 };
 config.resolver = {
   ...config.resolver,
-  // `.bin` is not a Metro asset extension by default, so `require("@/assets/sky/*.cheb.bin")`
+  // `.bin` is not a Metro asset extension by default, so `require("@vedic-patro/domain/sky-data/*.cheb.bin")`
   // in `lib/sky.ts` failed to resolve even though the files are on disk. Register it.
   assetExts: [...config.resolver.assetExts.filter((ext) => ext !== "svg"), "bin"],
   sourceExts: [...config.resolver.sourceExts, "svg"],
@@ -112,6 +122,11 @@ finalConfig.resolver.resolveRequest = (context, moduleName, platform) => {
   ) {
     return { type: "sourceFile", filePath: path.resolve(__dirname, "lib/css-interop/render-component.js") };
   }
+  if (EXPO_GO && /^react-native-(worklets|reanimated)(\/|$)/.test(moduleName)) {
+    // Resolved as if imported from inside .expo-go, so those copies (and their own imports) win.
+    const from = { ...context, originModulePath: path.join(EXPO_GO_DIR, "index.js") };
+    return (defaultResolveRequest ?? context.resolveRequest)(from, moduleName, platform);
+  }
   if (moduleName === "three") {
     return { type: "sourceFile", filePath: THREE_ENTRY };
   }
@@ -120,6 +135,12 @@ finalConfig.resolver.resolveRequest = (context, moduleName, platform) => {
   }
   if (moduleName === "@vedic-patro/ui/motion") {
     return { type: "sourceFile", filePath: path.resolve(__dirname, "../../packages/ui/src/native/motion.ts") };
+  }
+  /* The Learn 3D scenes, one copy for both apps (packages/ui/src/kit/learn/sphere3d): `sim/*` are .ts, the parts .tsx. */
+  const sphere = /^@vedic-patro\/ui\/sphere3d\/((?:sim\/)?[\w-]+)$/.exec(moduleName);
+  if (sphere) {
+    const ext = sphere[1].startsWith("sim/") ? "ts" : "tsx";
+    return { type: "sourceFile", filePath: path.resolve(__dirname, `../../packages/ui/src/kit/learn/sphere3d/${sphere[1]}.${ext}`) };
   }
   const kit = /^@vedic-patro\/ui\/kit\/([\w-]+)$/.exec(moduleName);
   if (kit) {

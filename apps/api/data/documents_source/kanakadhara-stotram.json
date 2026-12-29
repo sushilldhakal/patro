@@ -1,0 +1,233 @@
+{
+  "slug": "kanakadhara-stotram",
+  "order_index": 127,
+  "category": "stotram",
+  "subcategory": "lakshmi",
+  "title_sa": "कनकधारास्तोत्रम्",
+  "title_ne": "कनकधारा स्तोत्र",
+  "title_en": "Kanakadhara Stotram",
+  "subtitle_ne": "आदि शङ्कराचार्य रचित",
+  "subtitle_en": "Traditionally attributed to Adi Shankaracharya",
+  "description_ne": "जसको पाठले सुनको वर्षा भएको कथा छ, त्यो लक्ष्मीको स्तुति।",
+  "description_en": "The hymn to Lakshmi which, the story goes, brought a shower of gold.",
+  "source_ne": "आदि शङ्कराचार्य रचित",
+  "source_en": "Traditionally attributed to Adi Shankaracharya",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "अङ्गं हरेः पुलकभूषणमाश्रयन्ती\nभृङ्गाङ्गनेव मुकुलाभरणं तमालम् ।\nअङ्गीकृताखिलविभूतिरपाङ्गलीला\nमाङ्गल्यदाऽस्तु मम मङ्गलदेवतायाः ॥",
+          "transliteration": "aṅgaṃ hareḥ pulakabhūṣaṇamāśrayantī\nbhṛṅgāṅganeva mukulābharaṇaṃ tamālam\naṅgīkṛtākhilavibhūtirapāṅgalīlā\nmāṅgalyadā'stu mama maṅgaladevatāyāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "मुग्धा मुहुर्विदधती वदने मुरारेः\nप्रेमत्रपाप्रणिहितानि गतागतानि ।\nमाला दृशोर्मधुकरीव महोत्पले या\nसा मे श्रियं दिशतु सागरसम्भवायाः ॥",
+          "transliteration": "mugdhā muhurvidadhatī vadane murāreḥ\nprematrapāpraṇihitāni gatāgatāni\nmālā dṛśormadhukarīva mahotpale yā\nsā me śriyaṃ diśatu sāgarasambhavāyāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "आमीलिताक्षमधिगम्य मुदा मुकुन्दम्–\nआनन्दकन्दमनिमेषमनङ्गतन्त्रम्।\nआकेकरस्थितकनीनिकपक्ष्मनेत्रं\nभूत्यै भवेन्मम भुजङ्गशयाङ्गनायाः ॥",
+          "transliteration": "āmīlitākṣamadhigamya mudā mukundam–\nānandakandamanimeṣamanaṅgatantram\nākekarasthitakanīnikapakṣmanetraṃ\nbhūtyai bhavenmama bhujaṅgaśayāṅganāyāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "बाह्वन्तरे मधुजितः श्रितकौस्तुभे या\nहारावलीव हरिनीलमयी विभाति ।\nकामप्रदा भगवतोऽपि कटाक्षमाला\nकल्याणमावहतु मे कमलालयायाः ॥",
+          "transliteration": "bāhvantare madhujitaḥ śritakaustubhe yā\nhārāvalīva harinīlamayī vibhāti\nkāmapradā bhagavato'pi kaṭākṣamālā\nkalyāṇamāvahatu me kamalālayāyāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "कालाम्बुदालिललितोरसि कैटाभारेर्–\nधाराधरे स्फुरति या तड़िदङ्गनेव ।\nमातुः समस्तजगतां महनीयमूर्तिर्–\nभद्राणि मे दिशतु भार्गवनन्दनायाः ॥",
+          "transliteration": "kālāmbudālilalitorasi kaiṭābhārer–\ndhārādhare sphurati yā tar̤idaṅganeva\nmātuḥ samastajagatāṃ mahanīyamūrtir–\nbhadrāṇi me diśatu bhārgavanandanāyāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "प्राप्तं पदं प्रथमतः खलु यत्प्रभावान्–\nमाङ्गल्यभाजि मधुमाथिनि मन्मथेन ।\nमय्यापतेत्तदिह मन्थरमीक्षणार्धं\nमन्दालसं च मकरालयकन्यकायाः ॥",
+          "transliteration": "prāptaṃ padaṃ prathamataḥ khalu yatprabhāvān–\nmāṅgalyabhāji madhumāthini manmathena\nmayyāpatettadiha mantharamīkṣaṇārdhaṃ\nmandālasaṃ ca makarālayakanyakāyāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "विश्वामरेन्द्रपदविभ्रमदानदक्षम्–\nआनन्दहेतुरधिकं मुरविद्विषोऽपि ।\nईषन्निषीदतु मयि क्षणमीक्षणार्धम्–\nइन्दीवरोदरसहोदरमिन्दिरायाः ॥",
+          "transliteration": "viśvāmarendrapadavibhramadānadakṣam–\nānandaheturadhikaṃ muravidviṣo'pi\nīṣanniṣīdatu mayi kṣaṇamīkṣaṇārdham–\nindīvarodarasahodaramindirāyāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "इष्टाविशिष्टमतयोऽपि यया दयार्द्र–\nदृष्ट्या त्रिविष्टपपदं सुलभं लभन्ते ।\nदृष्टिः प्रहृष्टकमलोदरदीप्तिरिष्टां\nपुष्टिं कृषीष्ट मम पुष्करविष्टरायाः ॥",
+          "transliteration": "iṣṭāviśiṣṭamatayo'pi yayā dayārdra–\ndṛṣṭyā triviṣṭapapadaṃ sulabhaṃ labhante\ndṛṣṭiḥ prahṛṣṭakamalodaradīptiriṣṭāṃ\npuṣṭiṃ kṛṣīṣṭa mama puṣkaraviṣṭarāyāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "दद्याद्दयानुपवनो द्रविणाम्बुधाराम्–\nअस्मिन्नकिञ्चनविहङ्गशिशौ विषण्णे ।\nदुष्कर्मधर्ममपनीय चिराय दूरं\nनारायणप्रणयिनीनयनाम्बुवाहः ॥",
+          "transliteration": "dadyāddayānupavano draviṇāmbudhārām–\nasminnakiñcanavihaṅgaśiśau viṣaṇṇe\nduṣkarmadharmamapanīya cirāya dūraṃ\nnārāyaṇapraṇayinīnayanāmbuvāhaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "गीर्देवतेति गरुड़ध्वजसुन्दरीति\nशाकम्भरीति शशिशेखरवल्लभेति ।\nसृष्टिस्थितिप्रलयकेलिषु संस्थितायै\nतस्यै नमस्त्रिभुवनैकगुरोस्तरुण्यै ॥",
+          "transliteration": "gīrdevateti garur̤adhvajasundarīti\nśākambharīti śaśiśekharavallabheti\nsṛṣṭisthitipralayakeliṣu saṃsthitāyai\ntasyai namastribhuvanaikagurostaruṇyai",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "11",
+          "sanskrit": "श्रुत्यै नमोऽस्तु शुभकर्मफलप्रसूत्यै\nरत्यै नमोऽस्तु रमणीयगुणार्णवायै ।\nशक्त्यै नमोऽस्तु शतपत्रनिकेतनायै\nपुष्ट्यै नमोऽस्तु पुरुषोत्तमवल्लभायै ॥",
+          "transliteration": "śrutyai namo'stu śubhakarmaphalaprasūtyai\nratyai namo'stu ramaṇīyaguṇārṇavāyai\nśaktyai namo'stu śatapatraniketanāyai\npuṣṭyai namo'stu puruṣottamavallabhāyai",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "12",
+          "sanskrit": "नमोऽस्तु नालीकनिभाननायै\nनमोऽस्तु दुग्धोदधिजन्मभूत्यै ।\nनमोऽस्तु सोमामृतसोदरायै\nनमोऽस्तु नारायणवल्लभायै ॥",
+          "transliteration": "namo'stu nālīkanibhānanāyai\nnamo'stu dugdhodadhijanmabhūtyai\nnamo'stu somāmṛtasodarāyai\nnamo'stu nārāyaṇavallabhāyai",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "13",
+          "sanskrit": "नमोऽस्तु हेमाम्बुजपीठिकायै\nनमोऽस्तु भूमण्डलनायिकायै ।\nनमोऽस्तु देवादिदयापरायै\nनमोऽस्तु शार्ङ्गायुधवल्लभायै ॥",
+          "transliteration": "namo'stu hemāmbujapīṭhikāyai\nnamo'stu bhūmaṇḍalanāyikāyai\nnamo'stu devādidayāparāyai\nnamo'stu śārṅgāyudhavallabhāyai",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 14,
+          "verse_label": "14",
+          "sanskrit": "नमोऽस्तु देव्यै भृगुनन्दनायै\nनमोऽस्तु विष्णोरुरसि स्थितायै ।\nनमोऽस्तु लक्ष्म्यै कमलालयायै\nनमोऽस्तु दामोदरवल्लभायै ॥",
+          "transliteration": "namo'stu devyai bhṛgunandanāyai\nnamo'stu viṣṇorurasi sthitāyai\nnamo'stu lakṣmyai kamalālayāyai\nnamo'stu dāmodaravallabhāyai",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 15,
+          "verse_label": "15",
+          "sanskrit": "नमोऽस्तु कान्त्यै कमलेक्षणायै\nनमोऽस्तु भूत्यै भुवनप्रसूत्यै ।\nनमोऽस्तु देवादिभिरर्चितायै\nनमोऽस्तु नन्दात्मजवल्लभायै ॥",
+          "transliteration": "namo'stu kāntyai kamalekṣaṇāyai\nnamo'stu bhūtyai bhuvanaprasūtyai\nnamo'stu devādibhirarcitāyai\nnamo'stu nandātmajavallabhāyai",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 16,
+          "verse_label": "16",
+          "sanskrit": "सम्पत्कराणि सकलेन्द्रियनन्दनानि\nसाम्राज्यदानविभवानि सरोरुहाक्षि ।\nत्वद्वन्दनानि दुरितोद्धरणोद्यतानि\nमामेव मातरनिशं कलयन्तु मान्ये ॥",
+          "transliteration": "sampatkarāṇi sakalendriyanandanāni\nsāmrājyadānavibhavāni saroruhākṣi\ntvadvandanāni duritoddharaṇodyatāni\nmāmeva mātaraniśaṃ kalayantu mānye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 17,
+          "verse_label": "17",
+          "sanskrit": "यत्कटाक्षसमुपासनाविधिः\nसेवकस्य सकलार्थसम्पदः ।\nसन्तनोति वचनाङ्गमानसैस्–\nत्वां मुरारिहृदयेश्वरीं भजे ॥",
+          "transliteration": "yatkaṭākṣasamupāsanāvidhiḥ\nsevakasya sakalārthasampadaḥ\nsantanoti vacanāṅgamānasais–\ntvāṃ murārihṛdayeśvarīṃ bhaje",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 18,
+          "verse_label": "18",
+          "sanskrit": "सरसिजनिलये सरोजहस्ते\nधवलतमांशुकगन्धमाल्यशोभे ।\nभगवति हरिवल्लभे मनोज्ञे\nत्रिभुवनभूतिकरि प्रसीद मह्यम् ॥",
+          "transliteration": "sarasijanilaye sarojahaste\ndhavalatamāṃśukagandhamālyaśobhe\nbhagavati harivallabhe manojñe\ntribhuvanabhūtikari prasīda mahyam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 19,
+          "verse_label": "19",
+          "sanskrit": "दिग्घस्तिभिः कनककुम्भमुखावसृष्ट–\nस्वर्वाहिनीविमलचारुजलप्लुताङ्गीम् ।\nप्रातर्नमामि जगतां जननीमशेष–\nलोकाधिनाथगृहिणीममृताब्धिपुत्रीम् ॥",
+          "transliteration": "digghastibhiḥ kanakakumbhamukhāvasṛṣṭa–\nsvarvāhinīvimalacārujalaplutāṅgīm\nprātarnamāmi jagatāṃ jananīmaśeṣa–\nlokādhināthagṛhiṇīmamṛtābdhiputrīm",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 20,
+          "verse_label": "20",
+          "sanskrit": "कमले कमलाक्षवल्लभे त्वं\nकरुणापूरतरङ्गितैरपाङ्गैः ।\nअवलोकय मामकिञ्चनानां\nप्रथमं पात्रमकृत्रिमं दयायाः ॥",
+          "transliteration": "kamale kamalākṣavallabhe tvaṃ\nkaruṇāpūrataraṅgitairapāṅgaiḥ\navalokaya māmakiñcanānāṃ\nprathamaṃ pātramakṛtrimaṃ dayāyāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 21,
+          "verse_label": "21",
+          "sanskrit": "देवि प्रसीद जगदीश्वरि लोकमातः\nकल्याणगात्रि कमलेक्षणजीवनाथे ।\nदारिद्र्यभीतिहृदयं शरणागतं माम्–\nआलोकय प्रतिदिनं सदयैरपाङ्गैः ॥",
+          "transliteration": "devi prasīda jagadīśvari lokamātaḥ\nkalyāṇagātri kamalekṣaṇajīvanāthe\ndāridryabhītihṛdayaṃ śaraṇāgataṃ mām–\nālokaya pratidinaṃ sadayairapāṅgaiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 22,
+          "verse_label": "22",
+          "sanskrit": "स्तुवन्ति ये स्तुतिभिरमूभिरन्वहं\nत्रयीमयीं त्रिभुवनमातरं रमाम् ।\nगुणाधिका गुरुतरभाग्यभागिनो\nभवन्ति ते भुवि बुधभाविताशयाः ॥",
+          "transliteration": "stuvanti ye stutibhiramūbhiranvahaṃ\ntrayīmayīṃ tribhuvanamātaraṃ ramām\nguṇādhikā gurutarabhāgyabhāgino\nbhavanti te bhuvi budhabhāvitāśayāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 23,
+          "verse_label": "इति",
+          "sanskrit": "॥ इति श्रीमच्छङ्कराचार्यकृतं श्रीकनकधारास्तोत्रं सम्पूर्णम्",
+          "transliteration": "iti śrīmacchaṅkarācāryakṛtaṃ śrīkanakadhārāstotraṃ sampūrṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

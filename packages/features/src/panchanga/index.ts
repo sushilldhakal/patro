@@ -10,3 +10,4 @@ export * from "./use-ghati-clock";
 export * from "./use-bs-date-time-picker";
 export * from "./use-panchanga-sidebar-nav";
 export * from "./use-muhurta-day";
+export * from "./use-panchanga-clock";

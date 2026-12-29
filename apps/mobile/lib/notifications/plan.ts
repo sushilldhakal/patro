@@ -19,7 +19,7 @@ import { tFor } from "@vedic-patro/i18n/runtime";
  * about; `scheduler.ts` is the thin layer that hands the result to the OS.
  */
 
-export type NotificationChannel = "daily-guidance" | "reminders" | "rashifal";
+type NotificationChannel = "daily-guidance" | "reminders" | "rashifal";
 
 export interface PlannedNotification {
   id: string;
@@ -30,7 +30,7 @@ export interface PlannedNotification {
   data: Record<string, string>;
 }
 
-export interface PlanProfile {
+interface PlanProfile {
   id: string;
   name: string;
 }
@@ -68,13 +68,13 @@ function localDigits(value: number, lang: "ne" | "en"): string {
  * The API sends it as `personal_*`; a copy cached before that has it as the last line of "do"
  * (good days) or "careful" (bad days), which is where the API has always appended it.
  */
-export function personalLine(day: GuidanceDay, lang: "ne" | "en"): string | null {
+function personalLine(day: GuidanceDay, lang: "ne" | "en"): string | null {
   const explicit = lang === "ne" ? day.personal_ne : day.personal_en;
-  if (explicit && explicit.length > 0) return explicit[0];
+  if (explicit && explicit.length > 0) return explicit[0]!;
   if (!day.personal_tone) return null;
   const field = day.personal_tone === "bad" || day.personal_tone === "worst" ? "careful" : "do";
   const lines = pickLines(day, lang, field);
-  return lines.length > 0 ? lines[lines.length - 1] : null;
+  return lines.length > 0 ? lines[lines.length - 1]! : null;
 }
 
 /** A stable small number from a string, so the pick is the same every time the schedule is rebuilt. */
@@ -118,10 +118,10 @@ function areasLine(day: GuidanceDay, lang: "ne" | "en"): string | null {
   );
   if (scored.length < 2) return null;
   const sorted = [...scored].sort((a, b) => b.percent - a.percent);
-  const best = sorted[0];
-  const worst = sorted[sorted.length - 1];
+  const best = sorted[0]!;
+  const worst = sorted[sorted.length - 1]!;
   if (best.percent === worst.percent) return null;
-  const area = (d: typeof best) => `${lang === "ne" ? d.label_ne : d.label_en} ${localDigits(d.percent, lang)}%`;
+  const area = (d: typeof best) => `${lang === "ne" ? d!.label_ne : d!.label_en} ${localDigits(d!.percent, lang)}%`;
   return `${tFor(lang, "ui.notifications.strong_area", { area: area(best) })} · ${tFor(lang, "ui.notifications.weak_area", { area: area(worst) })}`;
 }
 
@@ -134,7 +134,7 @@ function areasLine(day: GuidanceDay, lang: "ne" | "en"): string | null {
  * same, and the same as last Tuesday. Which shared line is shown is picked from the profile and the
  * date, so two profiles on one day, or one profile on two Tuesdays, usually get different ones.
  */
-export function briefingBody(day: GuidanceDay, lang: "ne" | "en", profileId = ""): string {
+function briefingBody(day: GuidanceDay, lang: "ne" | "en", profileId = ""): string {
   const labels =
     lang === "ne"
       ? { do: tFor("ne", "ui.reminders.do"), dont: tFor("ne", "ui.reminders.don_t"), careful: tFor("ne", "kundali.caution") }
@@ -164,7 +164,7 @@ export function briefingBody(day: GuidanceDay, lang: "ne" | "en", profileId = ""
         if (first) parts.push(first);
       }
     } else {
-      parts.push(shared[seedOf(`${profileId}|${day.date}`) % shared.length]);
+      parts.push(shared[seedOf(`${profileId}|${day.date}`) % shared.length]!);
     }
   }
   return clip(parts.length > 0 ? parts.join("\n") : lang === "ne" ? day.summary_ne : day.summary_en);

@@ -41,3 +41,5 @@ export default function VivahSaitScreen() {
     />
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

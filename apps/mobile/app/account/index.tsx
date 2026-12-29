@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Linking, Pressable, View } from "react-native";
+import { Linking, Platform, Pressable, View } from "react-native";
 import { useSiteFooter } from "@vedic-patro/features/common";
 import { Sheet } from "@vedic-patro/ui";
 import { runningBuildLine } from "@/lib/build-info";
@@ -10,24 +10,25 @@ import { accountClasses } from "@vedic-patro/design-tokens/classes/account-class
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { ListGroup, ListRow } from "@/components/account/AccountList";
-import { SupportGroup } from "@/components/account/SupportGroup";
 import { AppShell } from "@/components/AppShell";
 import { VedicPatroLoader } from "@/components/branding/VedicPatroLoader";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { useLocale } from "@/lib/i18n";
-import { requestLocationPicker, requestSignIn } from "@/lib/menu-request";
-import { usePanchangaLocation } from "@/lib/use-panchanga-location";
+import { useCalculationSystem, useLocale } from "@/lib/i18n";
+import { useAyanamshaMode, useAyanamshaSelector } from "@vedic-patro/features/kundali";
+import { requestSignIn } from "@/lib/menu-request";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { afterProfileDeleted } from "@/lib/notifications/triggers";
 import { useOfflineData } from "@/lib/offline/OfflineDataContext";
 import { useTheme, useThemeColors } from "@/lib/theme-context";
+import { appPath } from "@/lib/routes";
 
 /**
- * The profile page: who you are (opens My profile, where the details, Face ID and deleting the account
- * live) or the way in, then short groups of rows, each with a tinted round icon and a line saying what it
- * holds — General (saved places, notifications, preferences), calendar and profiles, data — About as a sheet.
+ * Settings: who you are (opens My profile, which holds Face ID and the account data) with calendar sync and sign-in
+ * methods under it, or the way in; then Calculation (the ayanamsha, with Drik only), Appearance & home,
+ * Notifications, Widgets & lock screen (its own page), My data, About, then sign out. The side menu holds BS | AD, the
+ * language, Drik | Surya Siddhanta, the place, birth profiles, rate, feedback and share: never repeated here.
  */
 export default function AccountScreen() {
   const { t, lang, digits } = useLocale();
@@ -36,15 +37,18 @@ export default function AccountScreen() {
   const router = useRouter();
   const auth = useAuth();
   const offline = useOfflineData();
-  const { location } = usePanchangaLocation();
   const page = useAccountPage({
     auth,
     onProfileDeleted: () => void afterProfileDeleted(lang === "en" ? "en" : "ne"),
   });
   const { status, user, copy, verification } = page;
   const signedIn = status !== "signed-out" && Boolean(user);
-  const go = (href: string) => () => router.push(href as never);
+  const go = (href: string) => () => router.push(appPath(href));
   const [aboutOpen, setAboutOpen] = useState(false);
+  const { system } = useCalculationSystem();
+  const [mode, setMode] = useAyanamshaMode();
+  const ayanamsha = useAyanamshaSelector({ mode, onModeChange: setMode });
+  const ayanamshaName = ayanamsha.chips.find((c) => c.active)?.label.replace(/\s*\(.*?\)/, "");
 
   if (status === "loading") {
     return (
@@ -65,8 +69,8 @@ export default function AccountScreen() {
       <View className={cn("w-full gap-5", accountClasses.column)}>
         <PageBackBar title={t("ui.settings.title")} fallback="/" />
 
-        {/* Who you are (opens My profile), with the two account links under it: calendar sync and
-            sign-in methods. Signed out: the way in. */}
+        {/* Who you are (opens My profile: the details, Face ID and deleting the account), with calendar sync and
+            sign-in methods under it. Signed out: the way in. */}
         <View className="overflow-hidden rounded-3xl border border-border bg-card">
           <Pressable
             onPress={signedIn ? go("/account/me") : requestSignIn}
@@ -120,39 +124,44 @@ export default function AccountScreen() {
           </View>
         ) : null}
 
+        {/* The side menu holds BS | AD, the language, Drik | Surya Siddhanta and the place: never repeated here. */}
+        {system === "drik" ? (
+          <ListGroup>
+            <ListRow icon="sparkles" tint="violet" title={ayanamsha.heading} value={ayanamshaName} onPress={go("/account/preferences?tab=calculation")} />
+          </ListGroup>
+        ) : null}
+
         <ListGroup>
-          <ListRow icon="map-pin" tint="teal" title={t("ui.settings.saved_places")} value={location.label} onPress={requestLocationPicker} />
-          <ListRow icon="calendar" tint="green" title={t("ui.account.events_and_sync")} onPress={go("/account/events")} />
+          <ListRow
+            icon="palette"
+            tint="indigo"
+            title={t("ui.settings.group_appearance_home")}
+            subtitle={t("ui.settings.appearance_home_body")}
+            onPress={go("/account/preferences?tab=appearance")}
+          />
+        </ListGroup>
+
+        <ListGroup>
           <ListRow
             icon="notifications"
             tint="amber"
             title={t("ui.settings.notifications_reminders")}
+            subtitle={t("ui.settings.notifications_body")}
             onPress={go("/account/notifications")}
-          />
-          <ListRow
-            icon="sliders"
-            tint="violet"
-            title={t("ui.settings.preferences")}
-            onPress={go("/account/preferences")}
           />
         </ListGroup>
 
-        {signedIn ? (
+        {Platform.OS === "web" ? null : (
           <ListGroup>
-            <ListRow
-              icon="people"
-              tint="indigo"
-              title={copy.profilesTitle}
-              value={page.profiles.length > 0 ? digits(page.profiles.length) : undefined}
-              onPress={go("/account/profiles")}
-            />
+            <ListRow icon="layout" tint="blue" title={t(Platform.OS === "ios" ? "ui.settings.group_widgets" : "ui.settings.widgets")} onPress={go("/account/widgets")} />
           </ListGroup>
-        ) : null}
-
-        {/* Rate, feedback and share live here and in the side menu. */}
-        <SupportGroup />
+        )}
 
         <ListGroup>
+          {/* Signed in, the header's calendar link opens this. */}
+          {signedIn ? null : (
+            <ListRow icon="calendar" tint="green" title={t("ui.account.events_and_sync")} subtitle={t("ui.account.events_body")} onPress={go("/account/events")} />
+          )}
           <ListRow
             icon="download"
             tint="orange"
@@ -160,7 +169,11 @@ export default function AccountScreen() {
             value={years > 0 ? digits(years) : undefined}
             onPress={go("/account/offline-data")}
           />
-          <ListRow icon="info" tint="gray" title={t("ui.settings.about_legal")} onPress={() => setAboutOpen(true)} />
+        </ListGroup>
+
+
+        <ListGroup>
+          <ListRow icon="info" tint="gray" title={t("ui.settings.about_legal")} subtitle={t("ui.settings.about_body")} onPress={() => setAboutOpen(true)} />
         </ListGroup>
 
         {signedIn ? (
@@ -209,7 +222,7 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
               title={link.label}
               onPress={() => {
                 onClose();
-                if (link.kind === "page") router.push(link.path as never);
+                if (link.kind === "page") router.push(appPath(link.path));
                 else void Linking.openURL(link.url);
               }}
             />
@@ -219,3 +232,5 @@ function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     </Sheet>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

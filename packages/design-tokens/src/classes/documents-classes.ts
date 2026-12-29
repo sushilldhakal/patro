@@ -49,7 +49,7 @@ export const documentsClasses = {
 
   // ── Category hub cards (grid on "all") ────────────────────────────────────
   hubHead: "flex flex-row flex-wrap items-end justify-between gap-2",
-  hubGrid: "grid grid-cols-1 phone:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4",
+  hubGrid: "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4",
   hubCard: "group flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 text-left",
   hubCardTop: "flex flex-row items-center gap-3.5",
   hubEmoji: "flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary/10 text-2xl",
@@ -133,7 +133,7 @@ export const documentsClasses = {
   /** Chapter pills stay pinned under the site header while reading a long page. */
   pillsSticky: "sticky top-14 z-20 -mx-1 flex flex-row gap-1.5 overflow-x-auto bg-background/95 px-1 py-2 [scrollbar-width:none] supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur",
   sectionLabel: "text-xs font-bold uppercase tracking-wider text-muted-foreground",
-  moreGrid: "grid grid-cols-1 phone:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2",
+  moreGrid: "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2",
   moreCard: "flex flex-row items-center gap-3 rounded-xl border border-border bg-card px-4 py-3",
 
   // ── Document card ─────────────────────────────────────────────────────────
@@ -175,7 +175,7 @@ export const documentsClasses = {
   chapterRowCount: "mt-0.5 text-xs text-muted-foreground/80",
 
   // ── Section title cards (multi-column picker) ─────────────────────────────
-  sectionColumns: "grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4",
+  sectionColumns: "grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4",
   sectionCard: "flex w-full flex-col gap-1 rounded-xl border border-border bg-card px-3.5 py-3 text-left sm:px-4 sm:py-3.5",
   sectionCardTop: "mb-1 flex flex-row items-center justify-between gap-2",
   sectionCardNumber: "flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary/10 text-sm font-bold tabular-nums text-secondary",
@@ -184,6 +184,12 @@ export const documentsClasses = {
 
   // ── Compact reader bar: back on the left, title in the middle ─────────────
   readerBar: "flex flex-row items-center gap-2",
+  /** Website only, phone width: like the app's top bar, back key alone + title, the count on its own line. */
+  readerBarWebPhone: "max-sm:flex-wrap max-sm:gap-y-1",
+  readerBarBackSlotWebPhone: "max-sm:flex-none",
+  readerBarBackLabelWeb: "truncate max-sm:sr-only",
+  readerBarTitleWebPhone: "max-sm:max-w-none max-sm:flex-1 max-sm:pr-6",
+  readerBarSideWebPhone: "max-sm:flex-none max-sm:basis-full",
   readerBarSlot: "min-w-0 flex-1 overflow-hidden",
   readerBarBack: "inline-flex min-w-0 items-center gap-1 text-sm text-foreground",
   readerBarHeading: "flex min-w-0 max-w-[52%] shrink flex-col items-center px-1",
@@ -209,6 +215,10 @@ export const documentsClasses = {
 
   // ── Jump form ─────────────────────────────────────────────────────────────
   jumpForm: "flex flex-row flex-wrap items-end gap-2",
+  /** Website only, phone width: the document picker takes the free width so field + Go stay on one row. */
+  jumpSectionFieldWebPhone: "max-sm:w-auto max-sm:min-w-0 max-sm:flex-1",
+  jumpSectionSelectWebPhone: "max-sm:w-full",
+  jumpVerseFieldWebPhone: "max-sm:w-20",
   jumpField: "flex flex-col gap-1",
   jumpLabel: "text-xs font-semibold text-muted-foreground",
   /** Text input box on the app; the website renders its ui/Input with the same box. */
@@ -218,6 +228,8 @@ export const documentsClasses = {
   jumpSectionSelect: "h-9 w-40 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground",
   jumpSectionField: "w-40 shrink-0",
   /** Closed grantha control on the app: same width as the website select. */
+  /** "Daily verse on Lock Screen" under a document's title (iOS). */
+  lockVerse: "min-h-11 flex-row items-center gap-1.5 self-start rounded-full bg-muted px-3.5 active:opacity-70",
   jumpSelectTrigger: "h-9 w-40 flex-row items-center justify-between gap-1 rounded-lg border border-border bg-card px-2.5",
   jumpSelectLabel: "min-w-0 flex-1 text-sm text-foreground",
   jumpMenuHost: "relative flex-1 justify-start px-4 pt-12",
@@ -331,6 +343,17 @@ export const documentsClasses = {
   verseSectionTitle: "text-sm font-semibold uppercase tracking-wide text-secondary",
   verseSectionBody: "mt-1 text-base leading-relaxed text-foreground",
   verseSectionWorking: "mt-1 font-mono text-sm leading-relaxed text-foreground",
+  /** A verse's worked example (BPHS), always open under the verse like a Surya Siddhanta figure. */
+  example: "mt-3 w-full rounded-xl border border-secondary/30 bg-secondary/10 p-3",
+  exampleTitle: "mb-1 text-sm font-semibold uppercase tracking-wide text-secondary",
+  /** The birth chart it describes: tap a graha for its drishti, a house for its detail. */
+  exampleChart: "mt-1 w-full max-w-[320px] self-center mx-auto",
+  exampleLines: "mt-2 w-full gap-0.5",
+  exampleLine: "text-sm leading-snug text-muted-foreground",
+  exampleLineActive: "text-sm font-semibold leading-snug text-foreground",
+  examplePlay: "mt-2 self-start rounded-full border border-border bg-card px-3 py-1",
+  examplePlayText: "text-sm font-medium text-foreground",
+  exampleBody: "mt-2 text-base leading-relaxed text-foreground",
 
   // ── Playback bar ──────────────────────────────────────────────────────────
   // A flat, full-width deep brand-teal band in both themes: small outlined prev / next buttons

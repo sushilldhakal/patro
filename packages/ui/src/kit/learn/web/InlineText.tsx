@@ -1,7 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import { Text } from "@vedic-patro/ui";
 import type { InlinePart } from "@vedic-patro/domain/learn/article-model";
-import { parseInlineMarkup } from "@vedic-patro/domain/learn/article-model";
 import {
   tmInkAmber,
   tmInkNum,
@@ -24,7 +23,7 @@ function openFromAnchor(event: MouseEvent<HTMLAnchorElement>, slug: string, open
 
 export function drawInline(parts: InlinePart[], openArticle: (slug: string) => void): ReactNode {
   if (parts.length === 0) return null;
-  if (parts.length === 1 && parts[0].kind === "text") return parts[0].text;
+  if (parts.length === 1 && parts[0]!.kind === "text") return parts[0]!.text;
   const nodes = parts.map((part, index) => {
     if (part.kind === "text") return part.text;
     if (part.kind === "link") {
@@ -46,8 +45,4 @@ export function drawInline(parts: InlinePart[], openArticle: (slug: string) => v
     );
   });
   return <>{nodes}</>;
-}
-
-export function InlineText({ text, openArticle }: { text: string; openArticle: (slug: string) => void }) {
-  return drawInline(parseInlineMarkup(text), openArticle);
 }

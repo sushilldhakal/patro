@@ -9,7 +9,7 @@ import { ShadbalaCard } from "@/components/kundali/ShadbalaCard";
 import { AshtakavargaCard } from "@/components/kundali/AshtakavargaCard";
 import { BhavaBalaCard } from "@/components/kundali/BhavaBalaCard";
 import { VimshopakaCard } from "@/components/kundali/VimshopakaCard";
-import { YogaReferenceCatalog } from "@/components/kundali/YogaReferenceCatalog";
+import { YogaReferenceCatalog } from "@vedic-patro/ui/kit/jyotish";
 import {
   GrahaAstroTable,
   KundaliSection,
@@ -63,7 +63,7 @@ export function KundaliDetailView({
   onNavigate,
   chartEntrance,
 }: Props) {
-  const { t, lang } = useLocale();
+  const { t } = useLocale();
   const d1Rows = detail.vargaCharts.entries["1"] ?? [];
   const go = onSectionChange ?? onNavigate;
   const show = (id: KundaliContentSectionId) => contentSectionId(section) === id;

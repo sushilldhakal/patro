@@ -157,11 +157,11 @@ type AngaEndLike = {
 function angaHoursFromSunrise(anga: AngaEndLike): number | undefined {
   if (anga.end_hours_clock) {
     const [h, m] = anga.end_hours_clock.split(":").map((x) => Number(x));
-    if (!Number.isNaN(h)) return h + (Number.isNaN(m) ? 0 : m) / 60;
+    if (!Number.isNaN(h)) return h! + (Number.isNaN(m) ? 0 : m)! / 60;
   }
   if (anga.end_ghati_clock) {
     const [g, pa] = anga.end_ghati_clock.split(":").map((x) => Number(x));
-    if (!Number.isNaN(g)) return ((g + (Number.isNaN(pa) ? 0 : pa) / 60) * 24) / 60;
+    if (!Number.isNaN(g)) return ((g! + (Number.isNaN(pa) ? 0 : pa)! / 60) * 24) / 60;
   }
   return undefined;
 }
@@ -877,6 +877,8 @@ type MuhurtaWindow = {
 };
 
 type MuhurtaTimingSegment = {
+  /** The local start with its date ("2026-12-19T05:53:12+11:00"). */
+  start_local_time?: string;
   start_local_time_short?: string;
   end_local_time_short?: string;
   until_full_night?: boolean;
@@ -1031,6 +1033,9 @@ export interface InauspiciousWindow {
   end: string;
   /** Segment runs from `start` through the rest of the night to next sunrise. */
   tillFullNight?: boolean;
+  /** The local date `start` falls on ("YYYY-MM-DD"), when the segment gives it: a start just before sunrise is
+   *  otherwise read as that sunrise. */
+  startDate?: string;
 }
 
 export interface AuspiciousWindow {
@@ -1043,6 +1048,9 @@ export interface AuspiciousWindow {
   end: string;
   /** Segment runs from `start` through the rest of the night to next sunrise. */
   tillFullNight?: boolean;
+  /** The local date `start` falls on ("YYYY-MM-DD"), when the segment gives it: a start just before sunrise is
+   *  otherwise read as that sunrise. */
+  startDate?: string;
 }
 
 /** Patro-style BS date, e.g. असार १४, २०८३ */

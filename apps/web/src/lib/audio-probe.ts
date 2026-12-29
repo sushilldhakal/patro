@@ -9,7 +9,7 @@ const PROBE_TIMEOUT_MS = 15000;
  * file's metadata needs no CORS and errors on a 404. Anything other than "source not found"
  * (offline, slow, a decoder quirk) counts as present, so a working button is never hidden.
  */
-export function canLoadAudio(url: string): Promise<boolean> {
+function canLoadAudio(url: string): Promise<boolean> {
   let answer = known.get(url);
   if (!answer) {
     answer = new Promise<boolean>((resolve) => {

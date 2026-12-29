@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { adToBS, bsToAD, BS_MONTH_NAMES, BS_MONTHS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
+import { adToBS, bsToAdOrNull, BS_MONTH_NAMES, BS_MONTHS_NE } from "@vedic-patro/domain/calendar/bs-calendar";
 import { fetchGocharIngress } from "@/lib/api";
 
 /** A stretch of the BS year with Jupiter in Simha, as "कात्तिक १४" labels. */
-export type SimhasthaSpan = { from: string; to: string };
+type SimhasthaSpan = { from: string; to: string };
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -13,13 +13,15 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
  * can be switched off. Asked only when `enabled` (the ceremony has the rule and it is on).
  */
 export function useSimhasthaSpans(bsYear: number, enabled: boolean, lang: string, digits: (n: number | string) => string) {
-  const start = bsToAD(bsYear, 1, 1);
-  const end = new Date(bsToAD(bsYear + 1, 1, 1).getTime() - 86_400_000);
+  // Null past the BS table's end (BS browsing reaches far beyond it): then no spans, not a crash.
+  const start = bsToAdOrNull(bsYear, 1, 1);
+  const next = bsToAdOrNull(bsYear + 1, 1, 1);
+  const end = next && new Date(next.getTime() - 86_400_000);
   const query = useQuery({
     queryKey: ["sait", "simhastha", bsYear],
-    enabled,
+    enabled: enabled && Boolean(start && end),
     staleTime: 7 * 24 * 3600_000,
-    queryFn: () => fetchGocharIngress(iso(start), iso(end), undefined, { level: "rashi" }),
+    queryFn: () => fetchGocharIngress(iso(start!), iso(end!), undefined, { level: "rashi" }),
   });
 
   const label = (d: Date) => {
@@ -39,6 +41,6 @@ export function useSimhasthaSpans(bsYear: number, enabled: boolean, lang: string
       open = null;
     }
   }
-  if (open) spans.push({ from: label(open), to: label(end) });
+  if (open && end) spans.push({ from: label(open), to: label(end) });
   return spans;
 }

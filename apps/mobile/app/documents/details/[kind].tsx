@@ -56,7 +56,7 @@ export default function VerseDetailScreen() {
               router.push(
                 (item.chapter != null
                   ? `/documents/${item.slug}/${item.chapter}?verse=${encodeURIComponent(item.label)}`
-                  : `/documents/${item.slug}?verse=${encodeURIComponent(item.label)}`) as never,
+                  : `/documents/${item.slug}?verse=${encodeURIComponent(item.label)}`),
               )
             }
             className={cn(documentsClasses.verse, documentsClasses.verseIdle, "mb-3 active:opacity-70")}
@@ -72,3 +72,5 @@ export default function VerseDetailScreen() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

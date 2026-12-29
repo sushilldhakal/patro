@@ -47,5 +47,3 @@ export function MarriageSait() {
     />
   );
 }
-
-export default MarriageSait;

@@ -50,7 +50,7 @@ export function ingressEventInBrowseMonth(
   if (!ad) return false;
   const d = parseCivilIsoToDate(civilIsoDatePart(ad));
   if (era === "ad" || era === "bc") {
-    return d.getFullYear() === browseYear && d.getMonth() + 1 === browseMonth;
+    return d.getUTCFullYear() === browseYear && d.getUTCMonth() + 1 === browseMonth;
   }
   const bs = adToBS(d);
   const signedBrowse = signedPatroYearFromBrowse(era, browseYear);

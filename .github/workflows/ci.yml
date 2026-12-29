@@ -9,12 +9,16 @@ on:
     branches: [main, dev]
   pull_request:
 
+# Read-only token: no step writes to the repo through GITHUB_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -27,6 +31,10 @@ jobs:
       - run: npm run check:classes
       - run: npm run check:copy
       - run: npm run check:duplicates
+      - run: npm run check:no-any
+      - run: npm run check:dead-code
+      - run: npm run check:hooks
+      - run: npm run check:widgets
 
   rust:
     # The Rust server (apps/rust): formatting, clippy with warnings denied, and every crate's
@@ -34,11 +42,25 @@ jobs:
     # ephemeris files, which are not in git, so they run on a developer machine and on the
     # test box; this job runs everything that needs no data files.
     runs-on: ubuntu-latest
+    # A scratch Postgres for the account and family tests; PATRO_RS_REQUIRE_TEST_DATABASE makes them
+    # fail rather than skip if it is ever missing.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: patro_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PATRO_RS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/patro_test
+      PATRO_RS_REQUIRE_TEST_DATABASE: "1"
     defaults:
       run:
         working-directory: apps/rust
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
@@ -48,4 +70,6 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --exclude ephemeris --all-targets -- -D warnings
       - run: cargo test --workspace --exclude ephemeris --exclude vedic-patro --no-fail-fast
+      # The root package's database tests need no data files outside git: run them by name.
+      - run: cargo test -p vedic-patro --test family --test family_more --test http_golden_accounts --no-fail-fast -- --nocapture
 

@@ -1,11 +1,15 @@
 import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { toAdStr } from "@vedic-patro/domain/calendar/patro-day";
+import { useRouter } from "expo-router";
+import { Pressable, View } from "react-native";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { useShantiPage } from "@vedic-patro/features/shanti";
+import { YantraDrawing } from "@vedic-patro/ui/kit/yantra";
 import { AppShell } from "@/components/AppShell";
+import { PageBackBar } from "@/components/navigation/PageBackBar";
 import { ShantiVidhiPanel } from "@/components/kundali/ShantiVidhiPanel";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
-import { defaultClockForTimezone } from "@/components/panchanga/use-panchanga-mode";
+import { defaultClockForTimezone } from "@vedic-patro/domain/panchanga/panchanga-mode";
 import { Text } from "@/components/ui/Text";
 import { useLocale } from "@/lib/i18n";
 import { instantFromCivilIso } from "@vedic-patro/domain/calendar/instant-query";
@@ -16,15 +20,9 @@ import { shantiClasses as sc } from "@vedic-patro/design-tokens/classes/shanti-c
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { resolveTimeZone, todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
 
-function toAdStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
 export default function ShantiVidhiScreen() {
   const { t } = useLocale();
+  const router = useRouter();
   const colors = useThemeColors();
   const { location, setLocation } = usePanchangaLocation();
   const timezone = resolveTimeZone(undefined, location.params.timezone);
@@ -43,6 +41,23 @@ export default function ShantiVidhiScreen() {
 
   return (
     <AppShell title={t("nav.shanti_vidhi")} showHeader={false}>
+      <PageBackBar title={t("nav.shanti_vidhi")} fallback="/hub/jyotish" />
+      <View className={sc.hero}>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={page.navagraha.label}
+          onPress={() => router.push("/yantra/navagraha")}
+          className={sc.heroMark}
+        >
+          <YantraDrawing frame={page.navagraha.frame} label={page.navagraha.label} />
+          <Text className={sc.heroMarkLabel} style={nepaliTextStyle(12)}>
+            {page.navagraha.label}
+          </Text>
+        </Pressable>
+        <Text className={cn(sc.heroSubtitle, "flex-1")} style={nepaliTextStyle(14)}>
+          {page.copy.subtitle}
+        </Text>
+      </View>
 
       <View className={cn(sc.card, "overflow-hidden")}>
         <View className={sc.header}>
@@ -77,3 +92,5 @@ export default function ShantiVidhiScreen() {
     </AppShell>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

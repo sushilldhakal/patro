@@ -11,7 +11,7 @@ export type Candle = { o: number; h: number; l: number; c: number; v: number; at
 export type Window = { start: number; end: number };
 
 /** Fewest points a view may show (a pinch stops zooming in here). */
-export const MIN_VISIBLE = 8;
+const MIN_VISIBLE = 8;
 
 /** Keeps a window inside the data and at least {@link MIN_VISIBLE} wide (or all of it, if shorter). */
 export function clampWindow(w: Window, n: number): Window {
@@ -46,17 +46,6 @@ export function lastWindow(n: number, count: number): Window {
 export function barSpan(visible: number, maxBars: number): number {
   for (const s of [1, 5, 21, 63, 252]) if (visible / s <= maxBars) return s;
   return Math.ceil(visible / maxBars);
-}
-
-/** Merges consecutive days `span` at a time into bars (open of the first, close of the last). */
-export function mergeCandles(days: Candle[], span: number): Candle[] {
-  if (span <= 1) return days;
-  const out: Candle[] = [];
-  // Aligned to the data's end, so the latest bar is always a whole span ending today.
-  const first = days.length % span;
-  if (first) out.push(merge(days.slice(0, first)));
-  for (let i = first; i < days.length; i += span) out.push(merge(days.slice(i, i + span)));
-  return out;
 }
 
 /**

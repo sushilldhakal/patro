@@ -780,11 +780,13 @@
   "method": "POST",
   "path": "/v1/vastu/house-plan",
   "request_body": "{\"site\": {\"plot_width\": 12, \"plot_depth\": 15, \"unit\": \"m\", \"facing\": \"east\"}, \"requirement\": {\"extras\": [\"living\", \"spa\"]}}",
-  "status": 500,
+  "status": 422,
   "headers": {
-   "content-type": "text/plain; charset=utf-8"
+   "content-type": "application/json",
+   "x-siddhanta": "surya_siddhanta",
+   "x-ayanamsha": "surya_siddhanta"
   },
-  "body": "Internal Server Error"
+  "body": "{\"detail\":\"unknown room kind: spa\"}"
  },
  {
   "method": "POST",

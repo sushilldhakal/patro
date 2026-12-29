@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { getClockStyle, setClockStyle, subscribeClockStyle, type ClockStyle } from "@vedic-patro/domain/calendar/clock-style";
-import { getLocalStorageItem, setLocalStorageItem } from "@/lib/browser";
+import { getLocalStorageItem, setLocalStorageItem } from "@vedic-patro/ui/browser-storage";
 
 /** The reader's 12 / 24-hour clock, kept in the browser (the app's Preferences → General choice). */
 const KEY = "clockStyle";

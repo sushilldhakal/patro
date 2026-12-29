@@ -56,12 +56,3 @@ export function preloadAllPanchangaRoutes() {
     warm(load);
   });
 }
-
-export function resolveSidebarLinkPath(
-  to: string,
-  params?: Record<string, string>,
-): string {
-  if (params?.name) return `/panchanga/element/${params.name}`;
-  if (params?.category) return `/sait/${params.category}`;
-  return to;
-}

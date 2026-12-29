@@ -169,3 +169,5 @@ function SaitCategory({ category, browse }: { category: string; browse: ReturnTy
     </SaitCeremonyLayout>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

@@ -46,6 +46,15 @@ async fn responses_match_fastapi_month_clock() {
         } else {
             String::from_utf8(bytes.to_vec()).expect("utf8")
         };
+        if support::record::case(
+            "http_golden_month_clock.json",
+            case,
+            status,
+            &body,
+            &headers,
+        ) {
+            continue;
+        }
         assert_eq!(
             status,
             case["status"]

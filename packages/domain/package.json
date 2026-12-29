@@ -6,6 +6,7 @@
   "description": "Pure logic and reference data used by both the website and the mobile app.",
   "type": "module",
   "exports": {
+    "./sky-data/*": "./sky-data/*",
     "./*": "./src/*.ts"
   },
   "scripts": {

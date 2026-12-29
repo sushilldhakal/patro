@@ -5,3 +5,5 @@ function ToolsHub() {
 }
 
 export default ToolsHub;
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

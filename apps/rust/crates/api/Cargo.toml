@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 accounts.workspace = true
 jiff.workspace = true
+jsonwebtoken.workspace = true
 astronomy.workspace = true
 ephdata.workspace = true
 siddhanta-table.workspace = true

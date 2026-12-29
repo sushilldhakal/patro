@@ -7,9 +7,10 @@ import { EventDetailSheet, type CalendarDetail } from "@/components/events/Event
 import { requestSignIn } from "@/lib/menu-request";
 import { setHomeStickyActive } from "@/lib/home-sticky";
 import { updateEvent, type CalendarEvent } from "@/lib/events/api";
-import { adToBS, bsToAD } from "@vedic-patro/domain/calendar/bs-calendar";
+import { adToBS, bsToAdOrNull, getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
+import { civilIsoFromDate } from "@vedic-patro/domain/calendar/patro-day";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { Platform, ScrollView, View } from "react-native";
+import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTabletHeader } from "@/lib/tablet-ui";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -25,15 +26,12 @@ import { MarketSlider } from "@/components/home/MarketSlider";
 import { WideRow } from "@/components/ui/WideRow";
 import { MostTradedCard, TopMoversCard, WatchlistCard } from "@/components/market/NepseCards";
 import { WeatherCard } from "@/components/home/WeatherCard";
-import { CalendarMoonPhaseIcon } from "@/components/panchanga/CalendarMoonPhaseIcon";
-import { BsCalendarGrid } from "@vedic-patro/ui/kit/shell";
+import { CalendarMoonPhaseIcon } from "@vedic-patro/ui/kit/panchanga";
+import { BsCalendarGrid, AdhikMaasNotice } from "@vedic-patro/ui/kit/shell";
 import { HomeVedaMantra } from "@/components/home/HomeVedaMantra";
 import { PanchangaAsidePanel } from "@/components/home/PanchangaAsidePanel";
 import { PanchangaMonthGrid } from "@/components/home/PanchangaMonthGrid";
-import { type HomePatroView } from "@/components/home/PatroViewToggle";
 import { SiteFooter } from "@/components/branding/SiteFooter";
-import { AdhikMaasNotice } from "@vedic-patro/ui/kit/shell";
-import { getCurrentBs } from "@vedic-patro/domain/calendar/bs-calendar";
 import { useHomePatroView } from "@/lib/patro-view";
 import { useHomeSections } from "@/lib/home-sections";
 import { VedicPatroLoader } from "@/components/branding/VedicPatroLoader";
@@ -45,7 +43,7 @@ import { fetchMonthCalendarOffline } from "@/lib/offline/offline-month";
 import { OfflineUnavailableError } from "@/lib/offline/offline-store";
 import { applyPatroApiLimits } from "@/lib/patro-browse-years";
 import { resolveLocationTimezone } from "@vedic-patro/read-models/geography/panchanga-location";
-import { todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
+import { useTodayAd } from "@/lib/use-today-ad";
 import { useLocale } from "@/lib/i18n";
 import { homeClasses } from "@vedic-patro/design-tokens/classes/home-classes";
 import { useNavBottomPadding, HOME_CARD_INSET, homeContentInset, PAGE_HORIZONTAL_PADDING_WIDE, pageTopPadding } from "@/lib/mobile-nav";
@@ -195,7 +193,7 @@ function HomeScreen() {
   const scrollToAsideRef = useRef(false);
   // Shared with the header's view menu (lib/patro-view), which can switch it from any page.
   const [patroView, setPatroView] = useHomePatroView();
-  const todayAd = useMemo(() => todayAdStringInTimezone(new Date(), resolveLocationTimezone(location)), [location]);
+  const todayAd = useTodayAd(resolveLocationTimezone(location));
   const plannerKind: PlannerViewKind | null = isPlannerView(patroView) ? patroView : null;
   const [plannerDragging, setPlannerDragging] = useState(false);
   // The planner views (week, day, year, list) centre on this AD date; an event open for editing, or a slot for a new one.
@@ -242,8 +240,9 @@ function HomeScreen() {
     if (!plannerKind || (browseEra !== "bs" && !plannerAd)) return;
     const shown = anchorMonth(anchor);
     if (shown.year === year && shown.month === month) return;
-    const first = plannerAd ? new Date(year, month - 1, 1) : bsToAD(year, month, 1);
-    setAnchor(`${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}-${String(first.getDate()).padStart(2, "0")}`);
+    const first = plannerAd ? new Date(year, month - 1, 1) : bsToAdOrNull(year, month, 1);
+    if (!first) return; // past the BS table's end
+    setAnchor(civilIsoFromDate(first));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, month]);
   const splitAside = width >= ASIDE_SIDEBAR_SPLIT;
@@ -288,7 +287,7 @@ function HomeScreen() {
       return;
     }
     try {
-      router.setParams({ era: browseEra, year: String(year), month: String(month) } as never);
+      router.setParams({ era: browseEra, year: String(year), month: String(month) });
     } catch {
       /* navigator not ready yet; the next browse change will write it */
     }
@@ -372,13 +371,29 @@ function HomeScreen() {
       stepMonth(delta);
       selectDay(null);
     },
-    [stepMonth],
+    [stepMonth, selectDay],
   );
 
   const goToday = () => {
     goTodayBrowse(todayAd);
     selectDay(null);
   };
+
+  // Midnight passed with the app open: the planner, the month and the highlight move on with
+  // today, unless the reader had browsed away from it.
+  const shownToday = useRef(todayAd);
+  useEffect(() => {
+    const was = shownToday.current;
+    shownToday.current = todayAd;
+    if (was === todayAd) return;
+    setAnchor((at) => (at === was ? todayAd : at));
+    if (plannerKind || (selectedDay && selectedDay.date_ad !== was)) return;
+    const inMonth = (ad: string) => gridDays.some((d) => d.date_ad === ad && !d.outsideMonth);
+    if (!inMonth(was)) return;
+    if (inMonth(todayAd)) selectDay(null);
+    else goToday();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [todayAd]);
 
   const monthLoading = homeMonth.loading;
   const monthError = Boolean(homeMonth.currentError);
@@ -484,7 +499,7 @@ function HomeScreen() {
             onRetry={homeMonth.retry}
             action={
               homeMonth.currentError instanceof OfflineUnavailableError
-                ? { label: t("ui.home.offline_data_action"), onPress: () => router.push("/account/offline-data" as never) }
+                ? { label: t("ui.home.offline_data_action"), onPress: () => router.push("/account/offline-data") }
                 : undefined
             }
           />
@@ -598,7 +613,7 @@ function HomeScreen() {
         <View className="mt-3 gap-3" style={{ paddingHorizontal: cardInset }}>
           <AdhikMaasNotice
             bsYear={browseEra === "bs" ? year : getCurrentBs().year}
-            onMore={(y) => router.push(`/adhik-maas?year=${y}` as never)}
+            onMore={(y) => router.push(`/adhik-maas?year=${y}`)}
           />
           <HomeVedaMantra dateAd={todayAd} />
           <RateAppCard />
@@ -662,23 +677,24 @@ function HomeScreen() {
             the home page, OUTSIDE the aside's bordered card — not inside it.
             Three cards in a row, swipe left and right for more. */}
         {/* Each optional section can be hidden in Profile → Home screen (lib/home-sections). */}
-        {shown("festivals") ? (
+        {/* Below the fold, so all of them mount (and fetch) once the first screen is drawn. */}
+        {belowFoldReady && shown("festivals") ? (
           <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
             <UpcomingFestivalsSlider location={location.params} horizontalInset={cardInset} />
           </View>
         ) : null}
-        {shown("news") ? (
+        {belowFoldReady && shown("news") ? (
           <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
             <NewsSlider horizontalInset={cardInset} />
           </View>
         ) : null}
         {/* A card, not a slider: the panchanga card's edges (the card inset, no slider padding). */}
-        {shown("weather") ? (
+        {belowFoldReady && shown("weather") ? (
           <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
             <WeatherCard location={location.params} label={location.label} />
           </View>
         ) : null}
-        {shown("gold") || shown("forex") ? (
+        {belowFoldReady && (shown("gold") || shown("forex")) ? (
           <View className="mt-4" style={{ paddingHorizontal: cardInset }}>
             <MarketSlider horizontalInset={cardInset} metals={shown("gold")} forex={shown("forex")} />
           </View>
@@ -764,3 +780,5 @@ function HomeScreen() {
 }
 
 export default HomeScreen;
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

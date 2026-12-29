@@ -25,3 +25,10 @@ test("one recording with verse times: steps verse by verse", () => {
 test("one recording without verse times: previous restarts, no next", () => {
   assert.deepEqual(fullRecordingSteps({ trackCount: 1, trackIndex: 0, verseStarts: [], currentTime: 30 }), { prev: { kind: "seek", time: 0 }, next: null });
 });
+
+test("a verse start past the end of the recording, or negative, is never a step", () => {
+  const verseStarts = [-5, 0, 10, 20, 900];
+  assert.equal(fullRecordingSteps({ trackCount: 1, trackIndex: 0, verseStarts, currentTime: 25, duration: 300 }).next, null);
+  assert.deepEqual(fullRecordingSteps({ trackCount: 1, trackIndex: 0, verseStarts, currentTime: 25, duration: 0 }).next, { kind: "seek", time: 900 }, "length unknown yet: starts are trusted");
+  assert.deepEqual(fullRecordingSteps({ trackCount: 1, trackIndex: 0, verseStarts, currentTime: 1, duration: 300 }).prev, { kind: "seek", time: 0 });
+});

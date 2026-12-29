@@ -9,7 +9,7 @@ import { makeLocalCalendar } from "../src/festivals/local-calendar";
 import { diff } from "./golden-diff";
 
 const root = new URL("../../../", import.meta.url);
-const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`apps/web/public/sky/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
+const io: SkyIo = { bundled: async (n) => new Uint8Array(readFileSync(new URL(`packages/domain/sky-data/${n}.bin`, root))), readCache: async () => null, writeCache: async () => {}, fetchBytes: async () => { throw new Error("bundled"); } };
 type Case = { path: string; status: number; body: string };
 const goldens = (names: string[]): Case[] => names.flatMap((f) => JSON.parse(readFileSync(new URL(`apps/rust/tests/fixtures/${f}`, root), "utf8")) as Case[]);
 const recorded = (name: string): Case[] => {

@@ -10,9 +10,9 @@
 import type { SolarCrossing, TropicalSeasonsResponse } from "@vedic-patro/api-client";
 import { adToBS } from "@vedic-patro/domain/calendar/bs-calendar";
 import { todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
+import { daysBetween } from "@vedic-patro/domain/calendar/event-time";
 
 const DAY = 86_400_000;
-const midnightUtcMs = (adStr: string) => Date.parse(`${adStr}T00:00:00Z`);
 /** A Date whose UTC calendar day equals the given civil date string. */
 const civilNoon = (adStr: string) => new Date(`${adStr}T12:00:00Z`);
 
@@ -22,7 +22,7 @@ export function fmtAdDayMonth(adStr: string, lang: "ne" | "en"): string {
 }
 
 /** Signed whole days from `fromAd` to `toAd`. */
-export const daysBetween = (fromAd: string, toAd: string) => Math.round((midnightUtcMs(toAd) - midnightUtcMs(fromAd)) / DAY);
+export { daysBetween };
 
 export interface CivilDay {
   /** `YYYY-MM-DD` in the place's zone. */

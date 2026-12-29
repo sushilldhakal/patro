@@ -1,6 +1,7 @@
 import type { LocationParams } from "@vedic-patro/api-client";
 import { NEPAL_CITIES, localizeNepalCityLabel, nepalCityEnglishLabel } from "./cities/nepal-cities";
 import { GENERIC_API_LOCATION_NAMES, hasDevanagari } from "@vedic-patro/domain/geography/panchanga-location";
+import { validTimeZone } from "@vedic-patro/domain/calendar/zoned-time";
 
 export * from "@vedic-patro/domain/geography/panchanga-location";
 
@@ -34,6 +35,14 @@ export function hasCoords(loc: PanchangaLocation): boolean {
  */
 export function healStoredLocation(loc: PanchangaLocation): PanchangaLocation {
   const { params } = loc;
+  // A place saved from a bad shared link before links were checked: off the globe, a zone nobody knows,
+  // a made-up city id or an endless label. Start again from the default rather than keep reading it.
+  const { lat, lon, timezone, city_id } = params;
+  const offGlobe =
+    (lat != null || lon != null) && !(Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat!) <= 90 && Math.abs(lon!) <= 180);
+  const badZone = timezone != null && validTimeZone(timezone) !== timezone;
+  const badCity = city_id != null && !(Number.isInteger(city_id) && city_id > 0);
+  if (offGlobe || badZone || badCity || typeof loc.label !== "string" || loc.label.length > 120) return DEFAULT_PANCHANGA_LOCATION;
   if (!params.city || !hasDevanagari(params.city)) return loc;
 
   if (params.lat != null && params.lon != null) {

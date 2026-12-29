@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Platform } from "react-native";
 import {
   useAudioPlayer,
   useAudioPlayerStatus,
@@ -6,16 +7,57 @@ import {
   useAudioPlaylistStatus,
   type AudioMetadata,
   type AudioPlaylist,
+  type AudioPlaylistLoopMode,
 } from "expo-audio";
 import type { Shloka } from "@/lib/documents/api";
 import { armBackgroundPlayback, ensurePlaybackSession, playbackArtworkUrl } from "@/lib/audio-session";
+import { ensureNotificationPermission } from "@/lib/notifications/permissions";
+import { isExpoGo } from "@/lib/auth/google-oauth";
 import { isAudioAvailable } from "@vedic-patro/api-client";
 import { audioCoversAll, fullRecordingSteps, isNextSukta, isNextVerse, suktaTracksFrom, type FullStep } from "@vedic-patro/features/documents";
+
+/** Expo Go has no expo-audio playback service, so lock-screen controls only log errors there. */
+const LOCK_SCREEN = !isExpoGo();
 
 export type AudioMode = "full" | "verse" | null;
 
 /** A track change this soon after the listener picked a verse is theirs, not a clip ending. */
 const USER_SKIP_WINDOW_MS = 1500;
+
+/** Least time between two lock-screen claims: a new session while the last one still connects throws. */
+const RECLAIM_GAP_MS = 1000;
+
+/**
+ * Android builds up to 1.2.4 close when a verse passes the end of the queue as the lock-screen session
+ * first saw it: verses added while that session was still connecting never reach its copy (Sentry
+ * PATRO-1D, androidx/media#3239). Claiming the lock screen again after the queue grows gives it the
+ * whole list. Runs on the player's own status events, which also arrive with the screen off, where
+ * timers do not. Builds with patch-expo-audio-session.mjs compiled in no longer need it.
+ */
+function useReclaimAfterGrowth(playlist: AudioPlaylist, claim: () => void) {
+  const grown = useRef(false);
+  const claimedAt = useRef(0);
+  const claimRef = useRef(claim);
+  useEffect(() => {
+    claimRef.current = claim;
+  });
+  useEffect(() => {
+    if (Platform.OS !== "android" || !LOCK_SCREEN) return;
+    const sub = playlist.addListener("playlistStatusUpdate", (status) => {
+      if (!grown.current || !status.playing || Date.now() - claimedAt.current < RECLAIM_GAP_MS) return;
+      grown.current = false;
+      claimRef.current();
+    });
+    return () => sub.remove();
+  }, [playlist]);
+  return useMemo(
+    () => ({
+      grew: () => void (grown.current = true),
+      claimed: () => void (claimedAt.current = Date.now()),
+    }),
+    [],
+  );
+}
 
 /** `next` keeps `prev` as one contiguous run of ids (pages appended or prepended). */
 function extendsIds(prev: string, next: string): boolean {
@@ -42,7 +84,7 @@ function extendsIds(prev: string, next: string): boolean {
  */
 export function useDocumentAudio(
   shlokas: Shloka[],
-  fullAudioUrl: string | null | undefined,
+  fullAudioUrlIn: string | null | undefined,
   documentTitle?: string,
   /** False while later pages are not loaded, so a partial list is not treated as the whole chapter. */
   complete = true,
@@ -59,6 +101,20 @@ export function useDocumentAudio(
   } else if (!extendsIds(frozenVerse.current.key, playableKey)) {
     frozenVerse.current = { key: playableKey, sources: playable.map((s) => ({ uri: s.audio_url! })) };
   }
+  /* The full recording is checked like the verse clips: a file that is not in storage (404) is
+     treated as no full recording, so the verses' own clips play instead of a dead 0:00 player. */
+  const [fullMissing, setFullMissing] = useState<string | null>(null);
+  useEffect(() => {
+    if (!fullAudioUrlIn) return;
+    let live = true;
+    void isAudioAvailable(fullAudioUrlIn).then((ok) => {
+      if (live && !ok) setFullMissing(fullAudioUrlIn);
+    });
+    return () => {
+      live = false;
+    };
+  }, [fullAudioUrlIn]);
+  const fullAudioUrl = fullAudioUrlIn && fullMissing !== fullAudioUrlIn ? fullAudioUrlIn : null;
   const playlist = useAudioPlaylist({ sources: frozenVerse.current.sources, updateInterval: 100 });
   const verseStatus = useAudioPlaylistStatus(playlist);
 
@@ -80,6 +136,10 @@ export function useDocumentAudio(
     tracks.current = { playlist, ids: playable.map((s) => s.id) };
   }
   const trackIds = () => tracks.current!.ids;
+  // Reads what is sounding when it runs: `claimLockScreen` and `claimSukta` are made further down.
+  const reclaimRef = useRef({ verse: () => {}, sukta: () => {} });
+  const verseSession = useReclaimAfterGrowth(playlist, () => reclaimRef.current.verse());
+  const suktaSession = useReclaimAfterGrowth(suktaPlaylist, () => reclaimRef.current.sukta());
   // The last verse is about to end: growing the native queue now races its move past the end
   // ("Invalid PlayerInfo update, old index 24 (count=25)", Sentry PATRO-1D), so the append waits.
   const verseTail = verseStatus.playing && verseStatus.currentIndex === tracks.current!.ids.length - 1 && verseStatus.duration - verseStatus.currentTime < 3;
@@ -95,7 +155,8 @@ export function useDocumentAudio(
     for (let i = at - 1; i >= 0; i--) playlist.insert({ uri: playable[i]!.audio_url! }, 0);
     for (let i = at + prev.length; i < playable.length; i++) playlist.add({ uri: playable[i]!.audio_url! });
     t.ids = playable.map((s) => s.id);
-  }, [playable, playlist, verseTail]);
+    verseSession.grew();
+  }, [playable, playlist, verseTail, verseSession]);
 
   /** Sukta numbers in the native queue's order: its indices, which can trail `suktaTracks` (see extendSukta). */
   const suktaQueue = (): number[] => (frozenSukta.current.key ? frozenSukta.current.key.split(",").map(Number) : []);
@@ -118,6 +179,7 @@ export function useDocumentAudio(
         for (let i = at - 1; i >= 0; i--) suktaPlaylist.insert({ uri: next[i]!.url }, 0);
         first = 0;
       }
+      suktaSession.grew();
       frozenSukta.current = {
         ...frozenSukta.current,
         key: next
@@ -126,7 +188,7 @@ export function useDocumentAudio(
           .join(","),
       };
     },
-    [suktaTracks, suktaPlaylist],
+    [suktaTracks, suktaPlaylist, suktaSession],
   );
 
   const fullPlayer = useAudioPlayer(fullAudioUrl ? { uri: fullAudioUrl } : null, {
@@ -136,6 +198,11 @@ export function useDocumentAudio(
   const fullStatus = useAudioPlayerStatus(fullPlayer);
 
   const [mode, setMode] = useState<AudioMode>(null);
+  /** Verse queue repeat: off, the whole queue, or the verse sounding now. Native, so it holds on the lock screen. */
+  const [repeat, setRepeat] = useState<AudioPlaylistLoopMode>("none");
+  useEffect(() => {
+    playlist.loop = repeat;
+  }, [playlist, repeat]);
   /* Which source the reader is on, read by the native listeners. Set together with the state: a
      track event can arrive before the render that would update it. */
   const modeRef = useRef<AudioMode>(null);
@@ -227,10 +294,13 @@ export function useDocumentAudio(
     [byId, documentTitle, chapterTitle],
   );
 
-  /** Session first, then the system player, then sound. The notification has to be claimed while the app is still open. */
+  /** Session first, then the system player, then sound. The notification has to be claimed while the app is still open:
+   *  the first play is where the Android media player's notification permission is asked, in context. */
   const arm = useCallback(async () => {
-    await ensurePlaybackSession();
+    // A session that will not start must not swallow the tap: play on without the lock-screen controls.
+    await ensurePlaybackSession().catch(() => {});
     armBackgroundPlayback();
+    void ensureNotificationPermission();
   }, []);
 
   /* A recording that was never uploaded would stop the queue dead (or play
@@ -279,8 +349,10 @@ export function useDocumentAudio(
 
   const claimLockScreen = useCallback(
     (target: "verse" | "full", id?: number) => {
+      if (!LOCK_SCREEN) return;
       try {
         if (target === "verse") {
+          verseSession.claimed();
           playlist.setActiveForLockScreen(true, metadataFor(id), {
             showNextTrack: true,
             showPreviousTrack: true,
@@ -295,8 +367,33 @@ export function useDocumentAudio(
         /* lock-screen controls are a nicety; playback goes on without them */
       }
     },
-    [playlist, fullPlayer, metadataFor],
+    [playlist, fullPlayer, metadataFor, verseSession],
   );
+  const claimSukta = useCallback(
+    (sukta: number | null | undefined) => {
+      if (!LOCK_SCREEN) return;
+      try {
+        suktaSession.claimed();
+        suktaPlaylist.setActiveForLockScreen(true, metadataFor(undefined, sukta != null ? `Sukta ${sukta}` : undefined), {
+          showNextTrack: true,
+          showPreviousTrack: true,
+        });
+      } catch {
+        /* lock-screen controls are a nicety */
+      }
+    },
+    [suktaPlaylist, metadataFor, suktaSession],
+  );
+  useEffect(() => {
+    reclaimRef.current = {
+      verse: () => {
+        if (modeRef.current === "verse") claimLockScreen("verse", trackIds()[playlist.currentIndex]);
+      },
+      sukta: () => {
+        if (modeRef.current === "full") claimSukta(suktaQueue()[suktaPlaylist.currentIndex]);
+      },
+    };
+  });
 
   const playVerse = useCallback(
     (id: number) => {
@@ -315,7 +412,7 @@ export function useDocumentAudio(
         verify(index + 1);
       })();
     },
-    [fullPlayer, suktaPlaylist, playlist, claimLockScreen, verify, arm],
+    [fullPlayer, suktaPlaylist, playlist, claimLockScreen, verify, arm, setModeNow],
   );
 
   const currentIndex = verseStatus.currentIndex;
@@ -346,7 +443,7 @@ export function useDocumentAudio(
         setModeNow(null);
         return;
       }
-      try {
+      if (LOCK_SCREEN) try {
         playlist.updateLockScreenMetadata(metadataFor(id));
       } catch {
         /* not the lock-screen player right now */
@@ -391,7 +488,7 @@ export function useDocumentAudio(
       claimLockScreen("full");
       fullPlayer.play();
     })();
-  }, [playlist, suktaPlaylist, fullPlayer, claimLockScreen, arm]);
+  }, [playlist, suktaPlaylist, fullPlayer, claimLockScreen, arm, setModeNow]);
 
   const startSukta = useCallback(
     (wanted?: number) => {
@@ -406,14 +503,7 @@ export function useDocumentAudio(
         const at = suktaQueue().indexOf(sukta);
         if (at < 0) return;
         setModeNow("full");
-        try {
-          suktaPlaylist.setActiveForLockScreen(true, metadataFor(undefined, sukta != null ? `Sukta ${sukta}` : undefined), {
-            showNextTrack: true,
-            showPreviousTrack: true,
-          });
-        } catch {
-          /* lock-screen controls are a nicety */
-        }
+        claimSukta(sukta);
         if (suktaPlaylist.currentIndex !== at) {
           suktaSkipAt.current = Date.now();
           suktaPlaylist.skipTo(at);
@@ -421,7 +511,7 @@ export function useDocumentAudio(
         suktaPlaylist.play();
       })();
     },
-    [suktaTracks, playlist, fullPlayer, suktaPlaylist, metadataFor, arm, extendSukta, setModeNow],
+    [suktaTracks, playlist, fullPlayer, suktaPlaylist, claimSukta, arm, extendSukta, setModeNow],
   );
   startSuktaRef.current = startSukta;
 
@@ -437,14 +527,14 @@ export function useDocumentAudio(
         setModeNow(null);
         return;
       }
-      try {
+      if (LOCK_SCREEN) try {
         suktaPlaylist.updateLockScreenMetadata(metadataFor(undefined, sukta != null ? `Sukta ${sukta}` : undefined));
       } catch {
         /* not the lock-screen player right now */
       }
     });
     return () => sub.remove();
-  }, [suktaPlaylist, metadataFor]);
+  }, [suktaPlaylist, metadataFor, setModeNow]);
 
   const startPlayThrough = useCallback(() => {
     if (!fullAudioUrl && suktaTracks.length) {
@@ -465,10 +555,12 @@ export function useDocumentAudio(
     else {
       void arm().then(() => {
         claimLockScreen("full");
+        // After a failed load (offline, a dropped connection) play alone repeats the failure: load it again.
+        if (fullStatus.error && fullAudioUrl) fullPlayer.replace({ uri: fullAudioUrl });
         fullPlayer.play();
       });
     }
-  }, [fullAudioUrl, suktaTracks.length, suktaStatus.playing, suktaStatus.currentIndex, suktaPlaylist, startSukta, fullStatus.playing, fullPlayer, claimLockScreen, arm]);
+  }, [fullStatus.error, fullAudioUrl, suktaTracks.length, suktaStatus.playing, suktaStatus.currentIndex, suktaPlaylist, startSukta, fullStatus.playing, fullPlayer, claimLockScreen, arm]);
 
   const seekFull = useCallback(
     (seconds: number) => {
@@ -500,7 +592,7 @@ export function useDocumentAudio(
         fullPlayer.play();
       })();
     },
-    [byId, mode, fullStatus.playing, fullStatus.currentTime, shlokas, playlist, suktaPlaylist, fullPlayer, claimLockScreen, arm],
+    [byId, mode, fullStatus.playing, fullStatus.currentTime, shlokas, playlist, suktaPlaylist, fullPlayer, claimLockScreen, arm, setModeNow],
   );
 
   const switchToFull = useCallback(() => {
@@ -521,7 +613,7 @@ export function useDocumentAudio(
       void fullPlayer.seekTo(start);
       fullPlayer.play();
     })();
-  }, [activeVerseId, byId, playlist, suktaPlaylist, fullPlayer, claimLockScreen, fullAudioUrl, suktaTracks, startSukta, arm]);
+  }, [activeVerseId, byId, playlist, suktaPlaylist, fullPlayer, claimLockScreen, fullAudioUrl, suktaTracks, startSukta, arm, setModeNow]);
 
   const toggleMeaning = useCallback((id: number) => {
     setOpenMeaningIds((prev) => {
@@ -612,6 +704,7 @@ export function useDocumentAudio(
     trackIndex: Math.max(0, suktaNow == null ? 0 : suktaList.indexOf(suktaNow)),
     verseStarts: fullAudioUrl ? shlokas.map((s) => s.full_audio_start) : [],
     currentTime: !fullAudioUrl && suktaTracks.length > 0 ? suktaStatus.currentTime : fullStatus.currentTime,
+    duration: fullAudioUrl ? fullStatus.duration : 0,
   });
   const runFullStep = (step: FullStep) => {
     if (!step) return;
@@ -651,6 +744,7 @@ export function useDocumentAudio(
       currentTime: !fullAudioUrl && suktaTracks.length > 0 ? suktaStatus.currentTime : fullStatus.currentTime,
       duration: !fullAudioUrl && suktaTracks.length > 0 ? suktaStatus.duration : fullStatus.duration,
       available: Boolean(fullAudioUrl),
+      failed: Boolean(fullAudioUrl && fullStatus.error),
     },
     hasSuktaAudio: !fullAudioUrl && suktaTracks.length > 0,
     /** What a sukta heading needs: whether its file is there, the sukta sounding now, and play / pause. */
@@ -676,6 +770,8 @@ export function useDocumentAudio(
     switchToFull,
     /** Whether any verse here has a clip of its own. */
     hasVerseClips: shlokas.some((s) => Boolean(s.audio_url)),
+    repeat,
+    setRepeat,
   };
 }
 

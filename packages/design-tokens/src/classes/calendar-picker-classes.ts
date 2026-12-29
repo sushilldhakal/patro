@@ -102,5 +102,11 @@ export const calendarPickerClasses = {
   webYearPanel: "absolute right-0 top-full z-30 mt-2 shadow-lg md:w-85 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:z-[70] max-md:mt-0 max-md:max-h-[85dvh] max-md:overflow-y-auto max-md:rounded-b-none max-md:rounded-t-3xl max-md:p-5 max-md:pb-8 max-md:shadow-2xl",
   webScrim: "fixed inset-0 z-20 cursor-default max-md:z-[60] max-md:bg-black/40",
   webTitle: "flex min-w-0 flex-row items-center gap-3",
+  /** The date line as the picker's button (the app's header: tap the line, ▾). */
+  webTitleButton: "flex min-w-0 flex-col items-start rounded-lg hover:opacity-80",
+  webTitleChevron: "flex min-w-0 max-w-full flex-row items-center gap-1",
+  /** Phones: no stepper row, as in the app; the line above opens the picker. The panel still shows. */
+  webPhoneHidden: "max-md:hidden",
+  webPhoneContents: "max-md:contents",
   webBadgeHover: "flex flex-col transition-shadow hover:ring-3 hover:ring-secondary/20 active:scale-95",
 } as const;

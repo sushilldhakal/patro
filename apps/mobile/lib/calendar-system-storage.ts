@@ -13,10 +13,8 @@ import {
 import { getStoredLanguage } from "@/lib/language-storage";
 import { getStoredCalendarEraPreference } from "@/lib/onboarding-storage";
 
-export { CALENDAR_STORAGE_KEY, DEFAULT_CALENDAR };
-
 /** Same key and parsing as the website (shared in domain/calendar/calendar-system). */
-export async function getStoredCalendar(): Promise<CalendarSystem | null> {
+async function getStoredCalendar(): Promise<CalendarSystem | null> {
   try {
     if (Platform.OS === "web") {
       if (typeof localStorage === "undefined") return null;

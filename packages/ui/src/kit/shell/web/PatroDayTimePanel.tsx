@@ -128,6 +128,7 @@ export function PatroDayTimePanel({ h, onEraChange, onOk, onToday }: PatroDayTim
               value={yearInput.value}
               onChange={(text) => yearInput.onChange(text.slice(0, yearInput.maxLength))}
               onSubmit={yearInput.commit}
+              type="digits"
               placeholder={yearInput.placeholder}
               label={labels.input}
               className={cn(cls.yearInput, yearInput.invalid ? cls.yearInputBad : cls.yearInputOk)}

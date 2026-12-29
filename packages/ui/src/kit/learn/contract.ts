@@ -27,6 +27,19 @@ export type ChapterTipProps = {
   tipKey: string;
 };
 
+export type ChapterTypedProps = {
+  typedKey: string;
+};
+
+export type MoonPhaseHudProps = {
+  /** 0 new moon, 0.5 full moon — from `moonPhaseAt`. */
+  phase: number;
+};
+
+export type ChapterCaptionProps = {
+  captionKey: string;
+};
+
 export type ArticleBodyProps = {
   article: ArticleData;
   /** Continues section numbers across a merged chapter (0 → 01). */
@@ -68,7 +81,7 @@ export type EotGraphProps = {
   daysPerYear: number;
 };
 
-export type SkyTimeSheetIcons = {
+type SkyTimeSheetIcons = {
   up: ReactNode;
   down: ReactNode;
   play: ReactNode;
@@ -96,7 +109,7 @@ export type SkyTimeSheetProps = {
   icons: SkyTimeSheetIcons;
 };
 
-export type TwoSystemsFocus = "solar" | "lunar" | "both";
+type TwoSystemsFocus = "solar" | "lunar" | "both";
 
 export type TwoSystemsPanelProps = {
   focus: TwoSystemsFocus;
@@ -177,6 +190,9 @@ export type LearnKit = {
   ChapterOverlay: (props: ChapterOverlayProps) => ReactNode;
   ChapterStill: (props: ChapterStillProps) => ReactNode;
   ChapterTip: (props: ChapterTipProps) => ReactNode;
+  ChapterTyped: (props: ChapterTypedProps) => ReactNode;
+  ChapterCaption: (props: ChapterCaptionProps) => ReactNode;
+  MoonPhaseHud: (props: MoonPhaseHudProps) => ReactNode;
   LearnTopicCard: (props: LearnTopicCardProps) => ReactNode;
   EotGraph: (props: EotGraphProps) => ReactNode;
   EarthRotationDiagram: (props: EarthRotationDiagramProps) => ReactNode;

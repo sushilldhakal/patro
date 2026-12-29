@@ -1,4 +1,4 @@
-import { GrahaStatusMarksSvg } from "@/components/graha/GrahaStatusMarksSvg";
+import { GrahaStatusMarksSvg } from "@vedic-patro/ui/kit/panchanga";
 import type { BhavaHouse } from "@vedic-patro/domain/jyotish/bhava";
 import { D1Chart as Shared } from "@vedic-patro/ui/kit/jyotish";
 

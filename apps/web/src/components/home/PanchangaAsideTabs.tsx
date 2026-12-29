@@ -27,9 +27,7 @@ function TabFallback() {
   );
 }
 
-export type AsideTabId = "panchanga" | "sait" | "muhurta";
-
-export const ASIDE_TAB_IDS: AsideTabId[] = ["panchanga", "sait", "muhurta"];
+type AsideTabId = "panchanga" | "sait" | "muhurta";
 
 type Props = {
   tab: AsideTabId;

@@ -1,17 +1,6 @@
 //! Python's float arithmetic where it differs from Rust's: `%`, `//`, `round`.
 
-/// `x % m` with Python's semantics (result takes the divisor's sign).
-#[must_use]
-pub fn py_mod(x: f64, m: f64) -> f64 {
-    let r = x % m;
-    if r == 0.0 {
-        0.0_f64.copysign(m)
-    } else if (m < 0.0) != (r < 0.0) {
-        r + m
-    } else {
-        r
-    }
-}
+pub use astronomy::angles::py_mod;
 
 /// `x // m`, as `CPython`'s `float_floor_div` computes it.
 #[must_use]

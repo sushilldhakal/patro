@@ -120,6 +120,7 @@ export function FamilyCanvas({ width, height, lines, items, rows, target, home, 
 
   const places = useMemo(() => new Map(items.map((i) => [i.key, i])), [items]);
   const done = useRef(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs after every render on purpose; the done ref lets it act once per target
   useEffect(() => {
     const item = target ? places.get(target.key) : undefined;
     if (!look.w || !target || !item || done.current === target.n) return;

@@ -6,6 +6,7 @@ import { useThemeColors } from "@/lib/theme-context";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { useHeaderHasBack } from "@/lib/header-back";
+import { appPath } from "@/lib/routes";
 
 export function DocumentBackLink({ href, label }: { href: string; label: string }) {
   const router = useRouter();
@@ -15,7 +16,7 @@ export function DocumentBackLink({ href, label }: { href: string; label: string 
   if (headerHasBack) return null;
   return (
     <Pressable
-      onPress={() => (router.canGoBack() ? router.back() : router.replace(href as never))}
+      onPress={() => (router.canGoBack() ? router.back() : router.replace(appPath(href)))}
       accessibilityRole="button"
       hitSlop={8}
       className={cn(documentsClasses.backLink, "flex-row self-start")}

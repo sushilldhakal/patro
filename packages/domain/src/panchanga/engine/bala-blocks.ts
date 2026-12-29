@@ -1,5 +1,7 @@
 // Chandrabalam, tarabalam, their navatara tables and the daily rashifal (`panchanga::blocks_bala`).
-import { nepaliDigits, type Json } from "./blocks";
+import { nepaliDigits } from "./blocks";
+import type { NavataraTone } from "../../vocabulary";
+import type { BalamBlock, BalamChip, BalamTill, DailyRashifalBlock, NavataraTableBlock, PanchangaAnga, RashiBlock, RashiSpan } from "../../api-types";
 import {
   LUCKY_COLOR_EN,
   LUCKY_COLOR_NE,
@@ -23,11 +25,11 @@ import {
 const CHANDRA_GOOD_HOUSES = [1, 3, 6, 7, 10, 11];
 const TARA_OFFSETS = [0, 2, 4, 6, 8, 10, 13, 15, 17, 19, 21, 24];
 
-const rashiChip = (i: number): Json => ({ number: i + 1, name: RASHI_NAMES[i], name_ne: RASHI_NAMES_NE[i] });
-const nakChip = (i: number): Json => ({ number: i + 1, name: NAKSHATRA_NAMES[i], name_ne: NAKSHATRA_NAMES_NE[i] });
+const rashiChip = (i: number): BalamChip => ({ number: i + 1, name: RASHI_NAMES[i], name_ne: RASHI_NAMES_NE[i] });
+const nakChip = (i: number): BalamChip => ({ number: i + 1, name: NAKSHATRA_NAMES[i], name_ne: NAKSHATRA_NAMES_NE[i] });
 
 /** The end fields of a span, as the anga blocks print them (`till`). */
-function till(span: Json): Json {
+function till(span: RashiSpan | PanchangaAnga): BalamTill {
   const local = String(span.end_local_time);
   return { end_time: span.end_time, end_local_time: local, end_local_time_short: local.slice(0, 5), end_hours_clock: span.end_hours_clock, end_ghati_clock: span.end_ghati_clock };
 }
@@ -35,20 +37,20 @@ function till(span: Json): Json {
 const janmaSet = (moon: number) => CHANDRA_GOOD_HOUSES.map((h) => rashiChip((moon + 12 - (h - 1)) % 12));
 
 /** `build_chandrabalam`: good janma rashis for this and the next Moon rashi. */
-export function chandrabalam(spans: Json[]): Json {
+export function chandrabalam(spans: RashiSpan[]): BalamBlock {
   const first = spans[0];
   if (!first) return { till: null, set1: [], set2: [] };
-  const moon = (first.number as number) - 1;
+  const moon = first.number! - 1;
   const second = spans[1];
-  const [tillValue, next] = second && first.end_time ? [till(first), (second.number as number) - 1] : [null, (moon + 1) % 12];
+  const [tillValue, next] = second && first.end_time ? [till(first), second.number! - 1] : [null, (moon + 1) % 12];
   return { till: tillValue, set1: janmaSet(moon), set2: janmaSet(next) };
 }
 
 /** `build_tarabalam`: good janma nakshatras for this and the next Moon nakshatra. */
-export function tarabalam(block: Json): Json {
-  const current = (block.number as number) - 1;
+export function tarabalam(block: PanchangaAnga): BalamBlock {
+  const current = block.number! - 1;
   const set = (from: number) => TARA_OFFSETS.map((o) => nakChip((from + o) % 27));
-  const nextNumber = (block.next as Json | undefined)?.number as number | undefined;
+  const nextNumber = block.next?.number;
   const [tillValue, next] = block.end_time && nextNumber && nextNumber > 0 ? [till(block), nextNumber - 1] : [null, (current + 1) % 27];
   return { till: tillValue, set1: set(current), set2: set(next) };
 }
@@ -58,17 +60,17 @@ const navataraNumber = (moon: number, target: number, cycle: number) => {
   return diff === 0 ? 1 : ((9 - (diff % 9)) % 9) + 1;
 };
 
-export function tarabalaTable(block: Json): Json {
-  const moon = (block.number as number) - 1;
+export function tarabalaTable(block: PanchangaAnga): NavataraTableBlock {
+  const moon = block.number! - 1;
   const rows = Array.from({ length: 27 }, (_, i) => {
     const taraNum = navataraNumber(moon, i, 27);
-    const [tara, , quality, , tone] = NAVATARA[taraNum - 1];
-    return { index: i, name: NAKSHATRA_NAMES_NE[i], name_en: NAKSHATRA_NAMES[i], tara, quality, tone, tara_num: taraNum };
+    const [tara, , quality, , tone] = NAVATARA[taraNum - 1]!;
+    return { index: i, name: NAKSHATRA_NAMES_NE[i]!, name_en: NAKSHATRA_NAMES[i], tara, quality, tone, tara_num: taraNum };
   });
-  return { moon_index: moon, moon_label: (block.name_ne as string) ?? NAKSHATRA_NAMES_NE[moon], moon_label_en: (block.name as string) ?? NAKSHATRA_NAMES[moon], rows };
+  return { moon_index: moon, moon_label: block.name_ne ?? NAKSHATRA_NAMES_NE[moon]!, moon_label_en: block.name ?? NAKSHATRA_NAMES[moon], rows };
 }
 
-function houseQuality(house: number): [string, string] {
+function houseQuality(house: number): [string, NavataraTone] {
   if (house === 8) return ["अष्टम चन्द्र", "worst"];
   if (CHANDRA_GOOD_HOUSES.includes(house)) return ["शुभ", "good"];
   if (house === 4 || house === 12) return ["अशुभ", "bad"];
@@ -82,23 +84,23 @@ interface ChandraRow {
   house: number;
   tara: string;
   quality: string;
-  tone: string;
+  tone: NavataraTone;
 }
-export function chandrabalaTable(chandraRashi: Json): { moon_index: number; moon_label: string; moon_label_en: string; rows: ChandraRow[] } {
-  const moon = (chandraRashi.number as number) - 1;
+export function chandrabalaTable(chandraRashi: RashiBlock): { moon_index: number; moon_label: string; moon_label_en: string; rows: ChandraRow[] } {
+  const moon = chandraRashi.number! - 1;
   const rows = Array.from({ length: 12 }, (_, i): ChandraRow => {
     const house = ((moon + 12 - i) % 12) + 1;
     const [quality, tone] = houseQuality(house);
-    return { index: i, name: RASHI_NAMES_NE[i], name_en: RASHI_NAMES[i], house, tara: `${nepaliDigits(house)}औं भाव`, quality, tone };
+    return { index: i, name: RASHI_NAMES_NE[i]!, name_en: RASHI_NAMES[i]!, house, tara: `${nepaliDigits(house)}औं भाव`, quality, tone };
   });
-  return { moon_index: moon, moon_label: (chandraRashi.name_ne as string) ?? RASHI_NAMES_NE[moon], moon_label_en: (chandraRashi.name as string) ?? RASHI_NAMES[moon], rows };
+  return { moon_index: moon, moon_label: chandraRashi.name_ne ?? RASHI_NAMES_NE[moon]!, moon_label_en: chandraRashi.name ?? RASHI_NAMES[moon]!, rows };
 }
 
 const moorti = (house: number) => (house === 1 || house === 6 || house === 11 ? 0 : house === 2 || house === 5 || house === 9 ? 1 : house === 4 || house === 8 || house === 12 ? 3 : 2);
 const toneIndex = (tone: string) => Math.max(0, ["best", "good", "neutral", "bad", "worst"].indexOf(tone)) || (tone === "best" ? 0 : 2);
 
 /** `build_daily_rashifal`: twelve signs from the chandrabala table. */
-export function rashifal(table: ReturnType<typeof chandrabalaTable>, vaara: number): Json {
+export function rashifal(table: ReturnType<typeof chandrabalaTable>, vaara: number): DailyRashifalBlock {
   const signs = table.rows.map((row) => {
     const i = row.index;
     const m = moorti(row.house);

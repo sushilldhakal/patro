@@ -1,7 +1,7 @@
 import { VedicPatroLoader as VedicPatroLoaderView } from "@vedic-patro/ui/kit/shell";
 
 /** Reference app-icon size from vedicpatro brand sheet */
-export const PAGE_LOADER_SIZE = 120;
+const PAGE_LOADER_SIZE = 120;
 
 /** Page loader. The caption column is shared; the mark is the website's loader image. */
 export function VedicPatroLoader({

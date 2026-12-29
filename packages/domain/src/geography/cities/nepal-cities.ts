@@ -140,14 +140,19 @@ export const NEPAL_TIMEZONE = "Asia/Kathmandu";
  */
 export const NEPAL_NEAREST_MAX_KM = 120;
 
-/** English label used in search results and stored location labels. */
+/** English label used in search results and stored location labels: the town (Hetauda), not "Makwanpur (Hetauda)". */
 export function nepalCityEnglishLabel(city: NepalCity): string {
-  return city.hq_en ? `${city.name_en} (${city.hq_en})` : city.name_en;
+  return city.hq_en ?? city.name_en;
+}
+
+/** The town in Nepali: the bracketed headquarters of "मकवानपुर (हेटौंडा)", else the name itself. */
+function nepalCityNepaliLabel(city: NepalCity): string {
+  return /\(([^)]+)\)/.exec(city.name_ne)?.[1]?.trim() ?? city.name_ne;
 }
 
 /** Locale-aware primary label. */
 export function nepalCityLabel(city: NepalCity, lang: string): string {
-  return lang === "ne" ? city.name_ne : nepalCityEnglishLabel(city);
+  return lang === "ne" ? nepalCityNepaliLabel(city) : nepalCityEnglishLabel(city);
 }
 
 function normalize(value: string): string {
@@ -179,6 +184,9 @@ export function findNepalCity(
     (c) =>
       c.name_ne === needle ||
       c.name_ne.split(" ")[0] === needle ||
+      nepalCityNepaliLabel(c) === needle ||
+      // Labels stored before the town alone was shown: "Makwanpur (Hetauda)".
+      (c.hq_en != null && `${c.name_en} (${c.hq_en})`.toLowerCase() === lower) ||
       c.name_en.toLowerCase() === lower ||
       c.hq_en?.toLowerCase() === lower ||
       nepalCityEnglishLabel(c).toLowerCase() === lower,
@@ -237,7 +245,7 @@ export function nearestNepalCity(
   lat: number,
   lon: number,
 ): { city: NepalCity; distanceKm: number } {
-  let best = NEPAL_CITIES[0];
+  let best = NEPAL_CITIES[0]!;
   let bestKm = Infinity;
   for (const c of NEPAL_CITIES) {
     const km = haversineKm(lat, lon, c.lat, c.lon);

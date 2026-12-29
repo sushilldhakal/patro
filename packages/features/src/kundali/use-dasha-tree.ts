@@ -19,6 +19,7 @@ import {
   type DashaLord,
 } from "@vedic-patro/domain/jyotish/dasha";
 import { toSpan, type SpanWithChildren } from "@vedic-patro/read-models/jyotish/kundali/dasha-tree";
+import { dashaFullYears } from "@vedic-patro/domain/jyotish/kundali/vimshottari-engine";
 import { useCalendarSystem, useLocale } from "@vedic-patro/i18n/react";
 
 /** Catalogue keys, outermost dasha level first. */
@@ -64,14 +65,20 @@ function useDashaFormat(timeZone?: string) {
 function useChildren(parent: SpanWithChildren | undefined, system: DashaSystem, enabled: boolean) {
   const startIso = parent?.start.toISOString() ?? "";
   const endIso = parent?.end.toISOString() ?? "";
+  const full = parent?.fullYears;
   const q = useQuery({
-    queryKey: dashaExpandKeys.span(parent?.lord ?? "", startIso, endIso, system),
-    queryFn: () => fetchDashaChildren(parent!.lord, startIso, endIso, system),
+    queryKey: dashaExpandKeys.span(parent?.lord ?? "", startIso, endIso, system, full),
+    queryFn: () => fetchDashaChildren(parent!.lord, startIso, endIso, system, full),
     enabled: enabled && parent != null && parent.childNodes == null,
     staleTime: Infinity,
   });
   const nodes = parent?.childNodes ?? q.data?.children;
-  return { list: nodes ? nodes.map(toSpan) : undefined, loading: q.isLoading && q.fetchStatus !== "idle" };
+  // Each child carries its own full length, so a period birth cut short lays its children out right.
+  const list = useMemo(
+    () => nodes?.map((n) => ({ ...toSpan(n), fullYears: full === undefined ? undefined : dashaFullYears(system, n.lord, full) })),
+    [nodes, full, system],
+  );
+  return { list, loading: q.isLoading && q.fetchStatus !== "idle" };
 }
 
 export type DashaChainRow = {
@@ -105,7 +112,7 @@ export function useDashaTree({
 }) {
   const { t, lang, digits, moment, lordName } = useDashaFormat(timeZone);
   const [now] = useState(() => Date.now());
-  const mahadashas = useMemo(() => tree.map(toSpan), [tree]);
+  const mahadashas = useMemo(() => tree.map((n) => ({ ...toSpan(n), fullYears: dashaFullYears(system, n.lord) })), [tree, system]);
 
   const p0 = findRunning(mahadashas, now);
   const p1 = findRunning(useChildren(p0, system, 0 < maxLevel).list, now);

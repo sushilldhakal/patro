@@ -1,0 +1,332 @@
+{
+  "slug": "gajendra-moksha",
+  "order_index": 136,
+  "category": "stotram",
+  "subcategory": "vishnu",
+  "title_sa": "गजेन्द्रमोक्षः",
+  "title_ne": "गजेन्द्र मोक्ष",
+  "title_en": "Gajendra Moksha",
+  "subtitle_ne": "श्रीमद्भागवत, स्कन्ध ८",
+  "subtitle_en": "Bhagavata Purana, Book 8",
+  "description_ne": "गोहीले समातेको गजराजले भगवान्‌लाई पुकारेको स्तुति।",
+  "description_en": "The prayer of the elephant king, seized by a crocodile, calling on the Lord.",
+  "source_ne": "श्रीमद्भागवत पुराण",
+  "source_en": "Bhagavata Purana",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "श्रीमद्भागवते अष्टमस्कंधे परीक्षित महाराजानां श्री शुकमुनिः उपदेशित गजेंद्रमोक्ष स्तोत्रमिदं\nश्री शुक उवाच\nएवं व्यवसितो बुद्ध्या समाधाय मनो हृदि ।\nजजाप परमं जाप्यं प्राग्जन्मन्यनुशिक्षितं ॥",
+          "transliteration": "śrīmadbhāgavate aṣṭamaskaṃdhe parīkṣita mahārājānāṃ śrī śukamuniḥ upadeśita gajeṃdramokṣa stotramidaṃ\nśrī śuka uvāca\nevaṃ vyavasito buddhyā samādhāya mano hṛdi\njajāpa paramaṃ jāpyaṃ prāgjanmanyanuśikṣitaṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "गजेंद्र उवाच\nॐ नमो भगवते तस्मै यत एतच्चिदात्मकं ।\nपुरुषायादि बीजाय परेशायाभिधीमहि ॥",
+          "transliteration": "gajeṃdra uvāca\noṃ namo bhagavate tasmai yata etaccidātmakaṃ\npuruṣāyādi bījāya pareśāyābhidhīmahi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "यस्मिन्निदं यतश्चेदं येनेदं य इदं स्वयं ।\nयोस्मापरस्माच्च परस्तं प्रपद्ये स्वयंभुवं ॥",
+          "transliteration": "yasminnidaṃ yataścedaṃ yenedaṃ ya idaṃ svayaṃ\nyosmāparasmācca parastaṃ prapadye svayaṃbhuvaṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "यः स्वात्मनीदं निजमाययार्पितं\nक्वचिद्विभातं क्वच तत्तिरोहितं ।\nअविद्धदृक्साक्ष्यु भयं तदीक्षते\nस आत्ममूलोवतु मां परात्परः ॥",
+          "transliteration": "yaḥ svātmanīdaṃ nijamāyayārpitaṃ\nkvacidvibhātaṃ kvaca tattirohitaṃ\naviddhadṛksākṣyu bhayaṃ tadīkṣate\nsa ātmamūlovatu māṃ parātparaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "कालेन पंचत्वमितेषु कृत्स्नशो\nलोकेषु पालेषु च सर्वहेतुषु ।\nतमस्तदासीद्गहनं गभीरं\nयस्तस्य पारेभिविराजिते विभु ॥",
+          "transliteration": "kālena paṃcatvamiteṣu kṛtsnaśo\nlokeṣu pāleṣu ca sarvahetuṣu\ntamastadāsīdgahanaṃ gabhīraṃ\nyastasya pārebhivirājite vibhu",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "न यस्य देवा ऋषयः\nपदंर्विजंतुः कोर्हति गंतुमीरितुं ।\nयथा नटस्याभिकृतिर्विचेष्टतो\nस आत्ममूलोवतु मां परात्परः ॥",
+          "transliteration": "na yasya devā ṛṣayaḥ\npadaṃrvijaṃtuḥ korhati gaṃtumīrituṃ\nyathā naṭasyābhikṛtirviceṣṭato\nsa ātmamūlovatu māṃ parātparaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "दिदृक्षवो यस्यपदं सुमंगळं\nविमुक्तसंगा मुनयः सुसाधवः ।\nचरंत्य लोक व्रतमव्रणं वने\nभूतात्मभूताः सहृदः स मे गतिः ॥",
+          "transliteration": "didṛkṣavo yasyapadaṃ sumaṃgaḻaṃ\nvimuktasaṃgā munayaḥ susādhavaḥ\ncaraṃtya loka vratamavraṇaṃ vane\nbhūtātmabhūtāḥ sahṛdaḥ sa me gatiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "न विद्यते यस्य च जन्मकर्मवा\nन नामरूपे गुणदोष एव वा ।\nतथापि लोकाप्यय संभवाय यः\nस्वमायया तान्यनुकालमृच्छति ॥",
+          "transliteration": "na vidyate yasya ca janmakarmavā\nna nāmarūpe guṇadoṣa eva vā\ntathāpi lokāpyaya saṃbhavāya yaḥ\nsvamāyayā tānyanukālamṛcchati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "तस्मै नमः परेशाय ब्रह्मणेनंतशक्तये ।\nअरूपायोरुरूपाय नम आश्चर्य कर्मणे ॥",
+          "transliteration": "tasmai namaḥ pareśāya brahmaṇenaṃtaśaktaye\narūpāyorurūpāya nama āścarya karmaṇe",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "नम आत्मप्रदीपाय साक्षिणे परमात्मने ।\nनमो गिरां विदूराय मनश्चेतसामपि ॥",
+          "transliteration": "nama ātmapradīpāya sākṣiṇe paramātmane\nnamo girāṃ vidūrāya manaścetasāmapi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "11",
+          "sanskrit": "सत्त्वेन प्रतिलभ्याय नैष्कर्म्येण विपश्चिता ।\nनमः कैवल्यनाथाय निर्वाणसुखसंविदे ॥",
+          "transliteration": "sattvena pratilabhyāya naiṣkarmyeṇa vipaścitā\nnamaḥ kaivalyanāthāya nirvāṇasukhasaṃvide",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "12",
+          "sanskrit": "नमः शांताय घोराय मूढाय गुणधर्मिणे ।\nनिर्विशेषाय साम्याय नमो ज्ञानघनाय च ॥",
+          "transliteration": "namaḥ śāṃtāya ghorāya mūḍhāya guṇadharmiṇe\nnirviśeṣāya sāmyāya namo jñānaghanāya ca",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "13",
+          "sanskrit": "क्षेत्रज्ञाय नमस्तुभ्यं सर्वाध्य्क्षाय साक्षिणे ।\nपुरुषायात्म मूलाय मूलप्रकृतये नमः ॥",
+          "transliteration": "kṣetrajñāya namastubhyaṃ sarvādhykṣāya sākṣiṇe\npuruṣāyātma mūlāya mūlaprakṛtaye namaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 14,
+          "verse_label": "14",
+          "sanskrit": "सर्वेंद्रिय गुणदृष्ट्रे सर्वप्रत्यय हेतवे ।\nअसताच्छाययोक्ताय सदाभासाय ते नमः ॥",
+          "transliteration": "sarveṃdriya guṇadṛṣṭre sarvapratyaya hetave\nasatācchāyayoktāya sadābhāsāya te namaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 15,
+          "verse_label": "15",
+          "sanskrit": "नमो नमस्तेखिलकारणाय\nनिष्कारणायाद्भुत कारणाय ।\nसर्वागमाम्नाय महार्णवाय\nनमोपवर्गाय परायणाय ॥",
+          "transliteration": "namo namastekhilakāraṇāya\nniṣkāraṇāyādbhuta kāraṇāya\nsarvāgamāmnāya mahārṇavāya\nnamopavargāya parāyaṇāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 16,
+          "verse_label": "16",
+          "sanskrit": "गुणारणिच्छन्न चिदूष्मपाय\nतत्क्षोभविस्फूर्जित मानसाय ।\nनैष्कर्म्य भावेन विवर्जितगम\nस्वयंप्रकाशाय नमस्करोमि ॥",
+          "transliteration": "guṇāraṇicchanna cidūṣmapāya\ntatkṣobhavisphūrjita mānasāya\nnaiṣkarmya bhāvena vivarjitagama\nsvayaṃprakāśāya namaskaromi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 17,
+          "verse_label": "17",
+          "sanskrit": "मादृक्प्रपन्न पशुपाश विमोक्षणाय\nमुक्ताय भूरिकारणाय नमोलयाय ।\nस्वांशेन सर्वतनुभृन्मनसि प्रतीत\nप्रत्यग्दृशे भगवते बृहते नमस्ते ॥",
+          "transliteration": "mādṛkprapanna paśupāśa vimokṣaṇāya\nmuktāya bhūrikāraṇāya namolayāya\nsvāṃśena sarvatanubhṛnmanasi pratīta\npratyagdṛśe bhagavate bṛhate namaste",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 18,
+          "verse_label": "18",
+          "sanskrit": "आत्मात्मजाप्त गृहवित्तजनेषु सक्तै\nर्दुष्प्रापणाय गुणसंग विवर्जिताय ।\nमुक्तात्मभिः स्वहृदये परिभाविताय\nज्ञानात्मने भगवते नम ईश्वराय ॥",
+          "transliteration": "ātmātmajāpta gṛhavittajaneṣu saktai\nrduṣprāpaṇāya guṇasaṃga vivarjitāya\nmuktātmabhiḥ svahṛdaye paribhāvitāya\njñānātmane bhagavate nama īśvarāya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 19,
+          "verse_label": "19",
+          "sanskrit": "यं धर्मार्थ विमुक्तकामा\nभजंत इष्टां गतिमाप्नुवंति ।\nकिं त्वाशिषोरात्यपि देहमव्ययं\nकरोतुमेदभ्रदयो विमोक्षणं ॥",
+          "transliteration": "yaṃ dharmārtha vimuktakāmā\nbhajaṃta iṣṭāṃ gatimāpnuvaṃti\nkiṃ tvāśiṣorātyapi dehamavyayaṃ\nkarotumedabhradayo vimokṣaṇaṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 20,
+          "verse_label": "20",
+          "sanskrit": "एकांतिनो यस्य न कंचनार्थं\nवांछंति ये वै भगवत्प्रपन्नाः ।\nअत्यद्भुतं तच्चरितं सुमंगळं\nगायंत आनंदसमुद्रमग्नाः ॥",
+          "transliteration": "ekāṃtino yasya na kaṃcanārthaṃ\nvāṃchaṃti ye vai bhagavatprapannāḥ\natyadbhutaṃ taccaritaṃ sumaṃgaḻaṃ\ngāyaṃta ānaṃdasamudramagnāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 21,
+          "verse_label": "21",
+          "sanskrit": "तमक्षरं ब्रह्म परं परेशमव्यक्त\nमाध्यात्मिक योगगम्यं ।\nअतींद्रियं सूक्ष्ममिवातिदूर\nमनंतमाद्यं परिपूर्णमीडे ॥",
+          "transliteration": "tamakṣaraṃ brahma paraṃ pareśamavyakta\nmādhyātmika yogagamyaṃ\natīṃdriyaṃ sūkṣmamivātidūra\nmanaṃtamādyaṃ paripūrṇamīḍe",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 22,
+          "verse_label": "22",
+          "sanskrit": "यस्य ब्रह्मादयोदेवा वेदा लोकाश्चराचराः ।\nनामरूप विभेदेन फ़ल्ग्व्या च कलया कृताः ॥",
+          "transliteration": "yasya brahmādayodevā vedā lokāścarācarāḥ\nnāmarūpa vibhedena falgvyā ca kalayā kṛtāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 23,
+          "verse_label": "23",
+          "sanskrit": "यथार्चिषोग्नेः सवितुर्गर्भस्तयो\nनिर्यांति संयात्यसुकृत्स्वरोचिषः ।\nतथा यतोयं गुणसम्प्रवाहो\nबुद्धिर्मनः खानि शरीरसर्गाः ॥",
+          "transliteration": "yathārciṣogneḥ saviturgarbhastayo\nniryāṃti saṃyātyasukṛtsvarociṣaḥ\ntathā yatoyaṃ guṇasampravāho\nbuddhirmanaḥ khāni śarīrasargāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 24,
+          "verse_label": "24",
+          "sanskrit": "स वै न देवासुरमर्त्यतिर्य\nङ्न स्त्री न षंडो न पुमान्नजंतुः ।\nनायं गुणः कर्म न सन्नचास\nन्निशेधशेषो जयतादशेषः ॥",
+          "transliteration": "sa vai na devāsuramartyatirya\nṅna strī na ṣaṃḍo na pumānnajaṃtuḥ\nnāyaṃ guṇaḥ karma na sannacāsa\nnniśedhaśeṣo jayatādaśeṣaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 25,
+          "verse_label": "25",
+          "sanskrit": "जिजीविषे नाहमिहमुया\nकिमंतर्बहिश्चा वृत्तये भयोन्या ।\nइच्छामि कालेन न यस्य विप्लवः\nतस्यात्मलोकावरणस्य मोक्षं ॥",
+          "transliteration": "jijīviṣe nāhamihamuyā\nkimaṃtarbahiścā vṛttaye bhayonyā\nicchāmi kālena na yasya viplavaḥ\ntasyātmalokāvaraṇasya mokṣaṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 26,
+          "verse_label": "26",
+          "sanskrit": "सोहं विश्वसृजं विश्वमविश्वं विश्ववेदसं ।\nविश्वात्मानजं ब्रह्म प्रणतोस्मि परंपदं ॥",
+          "transliteration": "sohaṃ viśvasṛjaṃ viśvamaviśvaṃ viśvavedasaṃ\nviśvātmānajaṃ brahma praṇatosmi paraṃpadaṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 27,
+          "verse_label": "27",
+          "sanskrit": "योगरंधितकर्मणो हृदि योगविभाविते ।\nयोगिनो यं प्रपश्यंति योगेशं तं नतोस्म्यहं ॥",
+          "transliteration": "yogaraṃdhitakarmaṇo hṛdi yogavibhāvite\nyogino yaṃ prapaśyaṃti yogeśaṃ taṃ natosmyahaṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 28,
+          "verse_label": "28",
+          "sanskrit": "नमो नमस्तुभ्यसह्यवेगाय\nशक्तित्रया याखिलाधि गुणाय ।\nप्रपन्न पालाय दुरंतशक्तये\nकदिंद्रियाणा मनवाप्यवर्त्मने ॥",
+          "transliteration": "namo namastubhyasahyavegāya\nśaktitrayā yākhilādhi guṇāya\nprapanna pālāya duraṃtaśaktaye\nkadiṃdriyāṇā manavāpyavartmane",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 29,
+          "verse_label": "29",
+          "sanskrit": "नायं वेद स्वमात्मानं यच्छक्त्या हंधिया हतं ।\nतं दुरत्यय माहात्म्यं भगवंतमितोस्म्यहं ॥",
+          "transliteration": "nāyaṃ veda svamātmānaṃ yacchaktyā haṃdhiyā hataṃ\ntaṃ duratyaya māhātmyaṃ bhagavaṃtamitosmyahaṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 30,
+          "verse_label": "30",
+          "sanskrit": "श्री शुक उवाच\nएवं गजेंद्रमुपवर्णित निर्विशेषं\nब्रह्मादयो विविध लिंग भिदाभिमानाः ।\nनैते यदोपसृपुर्निखिलात्मकत्वात्\nतत्राखिलामरमयो हरिराविरासीत् ॥",
+          "transliteration": "śrī śuka uvāca\nevaṃ gajeṃdramupavarṇita nirviśeṣaṃ\nbrahmādayo vividha liṃga bhidābhimānāḥ\nnaite yadopasṛpurnikhilātmakatvāt\ntatrākhilāmaramayo harirāvirāsīt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 31,
+          "verse_label": "31",
+          "sanskrit": "तं तद्वतार्त्तमुप्लभ्य जगन्निवासः\nस्तोत्रंनिशम्य दिविजैःसह संस्तुवद्भिः ।\nछंदोमयेन् गरुडेन समुह्यमानो\nश्चक्रायुधोभ्यगमदाशु यतो गजेंद्रः ॥",
+          "transliteration": "taṃ tadvatārttamuplabhya jagannivāsaḥ\nstotraṃniśamya divijaiḥsaha saṃstuvadbhiḥ\nchaṃdomayen garuḍena samuhyamāno\nścakrāyudhobhyagamadāśu yato gajeṃdraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 32,
+          "verse_label": "32",
+          "sanskrit": "सोंतस्सरस्युरुबलेन गृहीत आर्तो\nदृष्ट्वा गरुत्मति हरिं ख उपात्तचक्रं ।\nउत्क्षिप्य सांबुजकरं गिरिमाह कच्छ्रा\nन्नारयणाखिलगुरो भतवन्नमस्ते ॥",
+          "transliteration": "soṃtassarasyurubalena gṛhīta ārto\ndṛṣṭvā garutmati hariṃ kha upāttacakraṃ\nutkṣipya sāṃbujakaraṃ girimāha kacchrā\nnnārayaṇākhilaguro bhatavannamaste",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 33,
+          "verse_label": "33",
+          "sanskrit": "तं वीक्ष्यपीडितमजः सहसावतीर्य\nसग्राहमाशु सरसः कृपयोज्जाहारः ।\nगृहाद्विपाटित मुखादरिणा गजेंद्रं\nसंपश्यतां हरिरमूमुचदुस्रियाणां ॥",
+          "transliteration": "taṃ vīkṣyapīḍitamajaḥ sahasāvatīrya\nsagrāhamāśu sarasaḥ kṛpayojjāhāraḥ\ngṛhādvipāṭita mukhādariṇā gajeṃdraṃ\nsaṃpaśyatāṃ hariramūmucadusriyāṇāṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 34,
+          "verse_label": "इति",
+          "sanskrit": "॥ इति श्रीमद्भागवते अष्टम स्कंधे गजेंद्रमोक्षस्तोत्रन्नाम तृतीयोध्याय संपूर्णः ॥ श्रीकृष्णार्पणमस्तु",
+          "transliteration": "iti śrīmadbhāgavate aṣṭama skaṃdhe gajeṃdramokṣastotrannāma tṛtīyodhyāya saṃpūrṇaḥ śrīkṛṣṇārpaṇamastu",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

@@ -11,3 +11,5 @@ export default function NotificationsSettingsScreen() {
     </InnerPage>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

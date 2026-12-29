@@ -217,6 +217,7 @@ export function useDocumentPlayback(
     trackIndex: fullAudio.index,
     verseStarts: fullAudioUrl ? shlokas.map((s) => s.full_audio_start) : [],
     currentTime: fullAudio.currentTime,
+    duration: fullAudio.duration,
   });
   const runFullStep = (step: FullStep) => {
     if (!step) return;

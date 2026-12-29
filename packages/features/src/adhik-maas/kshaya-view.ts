@@ -3,6 +3,7 @@
  * adhik maas page. The API names the surviving month ("Poush") and the dropped one
  * ("Magha"); a kshaya year also carries two adhik months, one before and one after.
  */
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import type { SpecialMonthsResponse } from "@vedic-patro/api-client";
 import { formatBsCivilIsoRange } from "@vedic-patro/domain/calendar/bs-calendar";
 import { lunarMonthNe } from "@vedic-patro/domain/jyotish/dainikKranti/day-helpers";
@@ -25,7 +26,7 @@ export type KshayaView = {
 /** The kshaya month to show, or null when the year has none. */
 export function kshayaViewOf(
   k: KshayaMaas | undefined,
-  { lang, digits, t }: { lang: string; digits: (v: string | number) => string; t: (key: string, values?: Record<string, unknown>) => string },
+  { lang, digits, t }: { lang: string; digits: (v: string | number) => string; t: (key: string, values?: InterpolationValues) => string },
 ): KshayaView | null {
   if (!k?.is_kshaya || !k.month_name || !k.start_date || !k.end_date) return null;
   const isEn = lang === "en";

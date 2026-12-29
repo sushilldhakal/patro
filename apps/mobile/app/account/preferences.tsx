@@ -1,56 +1,32 @@
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { cn } from "@vedic-patro/design-tokens/cn";
 import { InnerPage } from "@/components/account/AccountList";
-import { AppearanceSettings, AstrologyPreferences, GeneralPreferences, HomeScreenSettings, UnitsSettings } from "@/components/account/SettingsPanel";
-import { Text } from "@/components/ui/Text";
+import { AppearanceSettings, AyanamshaSettings, HomeScreenSettings, UnitsSettings } from "@/components/account/SettingsPanel";
 import { useLocale } from "@/lib/i18n";
-import { nepaliTextStyle } from "@/lib/nepali-text";
 
-type Tab = "general" | "appearance" | "astrology";
-const TABS: Tab[] = ["general", "appearance", "astrology"];
-
-/** Profile → Preferences: language, dates and units; the theme and the home screen; the calculation — on three tabs. */
+/**
+ * Settings → Calculation (`?tab=calculation`: the ayanamsha) or Appearance & home (the theme, time and units, the
+ * home screen's sections). Old links' `astrology` opens Calculation; `general` and `appearance` open Appearance & home.
+ */
 export default function PreferencesScreen() {
   const { t } = useLocale();
-  const params = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = useState<Tab>(TABS.includes(params.tab as Tab) ? (params.tab as Tab) : "general");
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
+  if (tab === "calculation" || tab === "astrology") {
+    return (
+      <InnerPage title={t("ui.settings.group_calculation")}>
+        <AyanamshaSettings />
+      </InnerPage>
+    );
+  }
   return (
-    <InnerPage title={t("ui.settings.preferences")} subtitle={t("ui.settings.preferences_hero")}>
-      <View accessibilityRole="tablist" className="-mx-1 flex-row border-b border-border">
-        {TABS.map((id) => {
-          const on = tab === id;
-          return (
-            <Pressable
-              key={id}
-              onPress={() => setTab(id)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              className="flex-1 items-center pt-2"
-            >
-              <Text
-                className={cn("pb-3 text-base font-semibold", on ? "text-secondary" : "text-muted-foreground")}
-                style={nepaliTextStyle(15)}
-              >
-                {t(`ui.settings.tab_${id}`)}
-              </Text>
-              <View className={cn("h-1 w-4/5 rounded-full", on ? "bg-secondary" : "bg-transparent")} />
-            </Pressable>
-          );
-        })}
+    <InnerPage title={t("ui.settings.group_appearance_home")} subtitle={t("ui.settings.appearance_home_body")}>
+      <View className="gap-6">
+        <AppearanceSettings />
+        <UnitsSettings />
+        <HomeScreenSettings />
       </View>
-      {tab === "general" ? (
-        <View className="gap-4">
-          <GeneralPreferences />
-          <UnitsSettings />
-        </View>
-      ) : tab === "appearance" ? (
-        <View className="gap-4">
-          <AppearanceSettings />
-          <HomeScreenSettings />
-        </View>
-      ) : <AstrologyPreferences />}
     </InnerPage>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

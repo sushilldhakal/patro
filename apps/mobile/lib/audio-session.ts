@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { Asset } from "expo-asset";
 import { setAudioModeAsync } from "expo-audio";
-import { ensureNotificationPermission } from "@/lib/notifications/permissions";
 
 /**
  * One session for the whole app. Recitation has to stay audible with the
@@ -36,11 +35,14 @@ export function playbackArtworkUrl(): Promise<string | undefined> {
   return artworkTask;
 }
 
-/** Ask for the notification permission the Android media player needs to stay on screen. */
+/**
+ * The session and the artwork, ready before anything plays. Never the notification permission: asked
+ * at launch, iOS spends its one prompt before the reader knows why, and a "no" is final. The player
+ * asks on the first play instead (`use-document-audio`).
+ */
 export function armBackgroundPlayback(): void {
   void ensurePlaybackSession().catch(() => {});
   void playbackArtworkUrl();
-  void ensureNotificationPermission();
 }
 
 /** Sets the session as soon as the app is up, before a screen can play. */

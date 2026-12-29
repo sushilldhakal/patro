@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { adToBS } from "@vedic-patro/domain/calendar/bs-calendar";
+import { civilPartsFromPickerDate } from "@vedic-patro/domain/calendar/patro-day";
 import { resolveTimeZone, todayAdStringInTimezone } from "@vedic-patro/domain/calendar/zoned-time";
 import { useBrowsedDay } from "@vedic-patro/features/patro-date";
 import type { Era } from "@vedic-patro/domain/calendar/era";
 import { AppShell } from "@/components/AppShell";
 import { PageTabs } from "@/components/navigation/PageTabs";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
-import { defaultClockForTimezone } from "@/components/panchanga/use-panchanga-mode";
+import { defaultClockForTimezone } from "@vedic-patro/domain/panchanga/panchanga-mode";
 import { GocharDayView } from "@/components/graha/GocharDayView";
 import { GrahaAstaView } from "@/components/graha/GrahaAstaView";
 import { GrahaVakriView } from "@/components/graha/GrahaVakriView";
@@ -30,7 +31,7 @@ export function GocharTabs({ initial }: { initial: string }) {
   const todayAd = todayAdStringInTimezone(new Date(), tz);
   const [date, setDate] = useBrowsedDay(() => new Date(`${todayAd}T12:00:00`));
   const [clock, setClock] = useState(() => defaultClockForTimezone(tz));
-  const year: GrahaYear = calendar === "ad" ? { year: date.getFullYear(), era: "ad", location } : { year: adToBS(date).year, era: "bs", location };
+  const year: GrahaYear = calendar === "ad" ? { year: civilPartsFromPickerDate(date).year, era: "ad", location } : { year: adToBS(date).year, era: "bs", location };
   return (
     <AppShell title={t(GOCHAR_PAGE.labelKey)} showHeader={false}>
       <PageTabs

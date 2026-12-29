@@ -11,7 +11,9 @@ import { useMemo, useRef } from "react";
 import { PanResponder, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
 
 type Rect = { left: number; top: number; width: number; height: number };
-export type SvgRefShim = { current: { getBoundingClientRect: () => Rect } | null };
+type Size = { width: number; height: number };
+/** `size` is the drawing's laid-out size, which the drag layer keeps current. */
+export type SvgRefShim = { current: { getBoundingClientRect: () => Rect; size: Size } | null };
 export type ShimPointerEvent = {
   clientX: number;
   clientY: number;
@@ -24,10 +26,9 @@ export function useSvgRefShim(): SvgRefShim {
   const ref = useRef<SvgRefShim["current"]>(null);
   if (!ref.current) {
     const size = { width: 1, height: 1 };
-    ref.current = { getBoundingClientRect: () => ({ left: 0, top: 0, width: size.width, height: size.height }) };
-    (ref.current as unknown as { size: typeof size }).size = size;
+    ref.current = { getBoundingClientRect: () => ({ left: 0, top: 0, width: size.width, height: size.height }), size };
   }
-  return ref as SvgRefShim;
+  return ref;
 }
 
 const toEvent = (e: GestureResponderEvent): ShimPointerEvent => ({
@@ -69,7 +70,7 @@ export function StudyDragLayer({
   );
 
   const onLayout = (e: LayoutChangeEvent) => {
-    const size = (svgRef.current as unknown as { size?: { width: number; height: number } } | null)?.size;
+    const size = svgRef.current?.size;
     if (size) {
       size.width = e.nativeEvent.layout.width;
       size.height = e.nativeEvent.layout.height;

@@ -27,3 +27,21 @@ export function useDeferredMount(): boolean {
   }, []);
   return ready;
 }
+
+/**
+ * How many rows of a long list to draw: `first` at once, then `step` more each time the JS thread goes idle, until
+ * all `total` are in. The 564-row festival list then opens at once instead of freezing the tap that opened it.
+ * A new `resetKey` (another tab, a search) starts over from `first`.
+ */
+export function useGrowingCount(total: number, resetKey: unknown, first = 60, step = 120): number {
+  const [state, setState] = useState({ key: resetKey, count: first });
+  // Reset during render (React's pattern for state derived from a prop), so stale rows never flash.
+  if (state.key !== resetKey) setState({ key: resetKey, count: first });
+  const count = state.key === resetKey ? state.count : first;
+  useEffect(() => {
+    if (count >= total) return;
+    const idle = requestIdleCallback(() => setState((s) => ({ ...s, count: s.count + step })), { timeout: MAX_WAIT_MS });
+    return () => cancelIdleCallback(idle);
+  }, [count, total, step]);
+  return Math.min(count, total);
+}

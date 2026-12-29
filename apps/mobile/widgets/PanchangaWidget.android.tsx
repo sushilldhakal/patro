@@ -17,7 +17,7 @@ import { EMPTY_WIDGET_PROPS, type TodayWidgetProps, type WidgetAnga, type Widget
  */
 const PanchangaWidget = (props: TodayWidgetProps, environment: { colorScheme?: string; widthDp?: number; heightDp?: number }) => {
   "widget";
-  const dark = environment.colorScheme === "dark";
+  const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
   const c = {
     bg: dark ? "#1B1A18" : "#FBF8F2", // design-ok: the widget runtime has no theme tokens
     text: dark ? "#F3EFE8" : "#1F1D1A", // design-ok
@@ -157,31 +157,33 @@ const PanchangaWidget = (props: TodayWidgetProps, environment: { colorScheme?: s
         ))}
       </Column>
       <Gap v={6} />
-      <T s={`☀ ${props.sunrise} – ${props.sunset}${props.moonrise ? `    ☾ ${props.moonrise} – ${props.moonset}` : ""}`} sz={11} color={c.muted} />
+      {props.sunrise ? <T s={`☀ ${props.sunrise} – ${props.sunset}${props.moonrise ? `    ☾ ${props.moonrise} – ${props.moonset}` : ""}`} sz={11} color={c.muted} /> : null}
       <Gap v={8} />
-      <Row verticalAlignment="top">
-        <Column modifiers={[width(colW)]}>
-          <T s={L?.shubh ?? ""} sz={11} bold color={c.shubhFg} />
-          <Gap v={3} />
-          {shubh.map((x, i) => (
-            <Column key={`s${i}`}>
-              <WindowPill item={x} rowW={colW} />
-              <Gap v={4} />
-            </Column>
-          ))}
-        </Column>
-        <Spacer modifiers={[width(8)]} />
-        <Column modifiers={[width(colW)]}>
-          <T s={L?.ashubh ?? ""} sz={11} bold color={c.ashubhFg} />
-          <Gap v={3} />
-          {ashubh.map((x, i) => (
-            <Column key={`x${i}`}>
-              <WindowPill item={x} rowW={colW} />
-              <Gap v={4} />
-            </Column>
-          ))}
-        </Column>
-      </Row>
+      {windows.length === 0 ? null : (
+        <Row verticalAlignment="top">
+          <Column modifiers={[width(colW)]}>
+            <T s={L?.shubh ?? ""} sz={11} bold color={c.shubhFg} />
+            <Gap v={3} />
+            {shubh.map((x, i) => (
+              <Column key={`s${i}`}>
+                <WindowPill item={x} rowW={colW} />
+                <Gap v={4} />
+              </Column>
+            ))}
+          </Column>
+          <Spacer modifiers={[width(8)]} />
+          <Column modifiers={[width(colW)]}>
+            <T s={L?.ashubh ?? ""} sz={11} bold color={c.ashubhFg} />
+            <Gap v={3} />
+            {ashubh.map((x, i) => (
+              <Column key={`x${i}`}>
+                <WindowPill item={x} rowW={colW} />
+                <Gap v={4} />
+              </Column>
+            ))}
+          </Column>
+        </Row>
+      )}
     </Column>
   );
 };

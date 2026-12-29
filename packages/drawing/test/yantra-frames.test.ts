@@ -44,6 +44,14 @@ test("every Drik yantra draws each step and its final picture; Kubera, Shiva, Ka
   }
 });
 
+test("a graha's ank square is drawn as a yantra: nine Devanagari numerals on the paper", async () => {
+  const { numberSquareFrame } = await import("../src/yantra/bunce-yantras-drawing.ts");
+  const frame = numberSquareFrame([[6, 1, 8], [7, 5, 3], [2, 9, 4]]);
+  assert.deepEqual(frame.labels.map((l) => l.text), ["६", "१", "८", "७", "५", "३", "२", "९", "४"]);
+  assert.ok(frame.paths.length > 0);
+  assert.equal(numberSquareFrame([[6, 1, 8], [7, 5, 3], [2, 9, 4]]), frame);
+});
+
 test("the number squares are magic: Chauntisa 34, Vyapara Vriddhi 162 and 15", async () => {
   const { CHAUNTISA_GRID, VYAPARA_SHUBHA_GRID, VYAPARA_LABHA_GRID } = await import("@vedic-patro/domain/yantra/drik-yantras");
   for (const [g, sum] of [[CHAUNTISA_GRID, 34], [VYAPARA_SHUBHA_GRID, 162], [VYAPARA_LABHA_GRID, 15]] as const) {

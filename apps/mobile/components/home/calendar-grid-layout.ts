@@ -49,10 +49,10 @@ function createTodayPulse(): TodayPulseStore {
 
 export const todayPulse = createTodayPulse();
 
-export const CALENDAR_COLS = 7;
+const CALENDAR_COLS = 7;
 export const CALENDAR_GRID_GAP = 1;
 
-export function calendarColumnWidth(containerWidth: number): number {
+function calendarColumnWidth(containerWidth: number): number {
   if (containerWidth <= 0) return 0;
   return (containerWidth - CALENDAR_GRID_GAP * (CALENDAR_COLS - 1)) / CALENDAR_COLS;
 }

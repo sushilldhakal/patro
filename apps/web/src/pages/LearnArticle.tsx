@@ -2,6 +2,10 @@ import { Link, Navigate, useParams } from "@tanstack/react-router";
 import { useLearnArticle } from "@vedic-patro/features/learn";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { DayPlaygroundDiagram } from "@/components/learn/DayPlaygroundDiagram";
+import { MoonLabDiagram } from "@/components/learn/moon-lab/MoonLabDiagram";
+import { SCENE_PAGES } from "@vedic-patro/ui/sphere3d/sim/scene-pages";
+import { LabSideLayout } from "@/components/learn/moon-lab/LabSideLayout";
+import { labPageFor } from "@vedic-patro/domain/learn/lab-scenes";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { useRouteLoading } from "@/lib/route-loading";
 import { PageShell } from "../components/PageShell";
@@ -41,6 +45,10 @@ export function LearnArticle() {
   }
 
   const Content = LEARN_TOPICS_BY_SLUG[topic.slug]?.Content;
+  // earth-rotation-day keeps its narrated day tour (the playground); every other page with a scene plays it in the 3D lab.
+  // The celestial-sphere, why-seasons, solar-year, rashi, sidereal-vs-tropical and sankranti pages draw their own 3D scene beside their lessons, so they get neither.
+  const ownScene = topic.slug === "celestial-sphere" || topic.slug === "why-seasons" || topic.slug === "sayana-nirayana-year" || topic.slug === "rashi" || topic.slug === "sidereal-vs-tropical" || topic.slug === "sankranti" || topic.slug === "lunar-month" || topic.slug === "what-is-panchang" || topic.slug in SCENE_PAGES;
+  const labPage = topic.slug === "earth-rotation-day" || ownScene ? undefined : labPageFor(topic.slug);
 
   return (
     <PageShell>
@@ -48,7 +56,8 @@ export function LearnArticle() {
         <ArrowLeft className="size-4" /> {copy.backToHub}
       </Link>
 
-      <article className={cn(tmPageShell, learnPageClasses.articleCard)}>
+      {/* overflow-clip, not hidden: it clips the same but lets a lesson's 3D view stay sticky. */}
+      <article className={cn(tmPageShell, learnPageClasses.articleCard, "overflow-clip")}>
         <div className={tmWrap}>
           <header className={tmHero}>
             <div className={tmHeroEyebrow}>{topic.sectionLabel}</div>
@@ -59,9 +68,20 @@ export function LearnArticle() {
           {/* The playground sits above the prose: a topic you can watch should
               be met before the words. Keyed by slug so another topic remounts
               it on its own opening state. */}
-          {article.playground ? <DayPlaygroundDiagram key={topic.slug} slug={topic.slug} config={article.playground} /> : null}
-
-          {article.hasGuidedTour || !Content ? null : <Content />}
+          {labPage && Content ? (
+            <LabSideLayout key={topic.slug} page={labPage}>
+              <Content />
+            </LabSideLayout>
+          ) : (
+            <>
+              {labPage ? (
+                <MoonLabDiagram key={topic.slug} page={labPage} />
+              ) : article.playground && !ownScene ? (
+                <DayPlaygroundDiagram key={topic.slug} slug={topic.slug} config={article.playground} />
+              ) : null}
+              {Content ? <Content /> : null}
+            </>
+          )}
 
           <nav className={cn(learnPageClasses.navRow, "mt-12")}>
             {prev ? (
@@ -106,5 +126,3 @@ export function LearnArticle() {
     </PageShell>
   );
 }
-
-export default LearnArticle;

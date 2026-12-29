@@ -14,7 +14,14 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 
 async fn app(outbox: accounts::Outbox) -> Option<Router> {
-    let url = std::env::var("PATRO_RS_TEST_DATABASE_URL").ok()?;
+    let Ok(url) = std::env::var("PATRO_RS_TEST_DATABASE_URL") else {
+        // CI sets PATRO_RS_REQUIRE_TEST_DATABASE: there a missing database fails instead of skipping.
+        assert!(
+            std::env::var_os("PATRO_RS_REQUIRE_TEST_DATABASE").is_none(),
+            "PATRO_RS_TEST_DATABASE_URL is required here"
+        );
+        return None;
+    };
     assert!(
         url.rsplit('/')
             .next()
@@ -554,6 +561,24 @@ async fn evidence_claims_public_and_connected_trees() {
         .post(&format!("{base}/report"), json!({"reason": "wrong"}))
         .await;
     let (_, admin) = owner.admin(Method::GET, "/v1/admin/banshabali").await;
+    assert_eq!(admin["reports"][0]["reason"], "wrong");
+    assert!(
+        admin["reports"][0]["by"]["email"].is_string(),
+        "the admin sees who reported"
+    );
+    {
+        let sent = outbox.lock().expect("outbox").clone();
+        let notice = sent
+            .iter()
+            .find(|m| m["kind"] == "admin" && m["text"] == "A family tree was reported")
+            .expect("the admin inbox is told");
+        assert_eq!(notice["to"], "vedicnepalpatro@gmail.com");
+        let facts = notice["facts"].to_string();
+        assert!(
+            facts.contains("wrong") && facts.contains("Dhakal"),
+            "the email says what and where: {facts}"
+        );
+    }
     let report = admin["reports"][0]["id"]
         .as_str()
         .expect("report")

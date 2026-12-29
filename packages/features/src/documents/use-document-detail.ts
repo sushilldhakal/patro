@@ -34,7 +34,7 @@ export type DocumentChapterCard = {
   count?: string;
 };
 
-const retry = (count: number, error: unknown) => !isNotFound(error) && count < 2;
+const retry = (count: number, error: Error) => !isNotFound(error) && count < 2;
 
 /**
  * Verses on one infinite-query page. A server that has not been deployed with
@@ -65,7 +65,7 @@ function chapterPrefixesOf(doc: DocumentDetail | undefined): Record<string, numb
   return out;
 }
 
-function statusFrom(q: { isLoading: boolean; isError: boolean; error: unknown; data?: unknown }, valid = true): DocStatus {
+function statusFrom<T>(q: { isLoading: boolean; isError: boolean; error: Error | null; data?: T }, valid = true): DocStatus {
   if (!valid) return "not-found";
   if (q.data !== undefined) return "ready";
   if (q.isError) return isNotFound(q.error) ? "not-found" : "error";

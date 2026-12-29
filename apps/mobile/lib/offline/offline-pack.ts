@@ -21,7 +21,6 @@ import {
   fetchBhavaReference,
   fetchPopularCities,
   fetchSpecialMonths,
-  fetchTropicalSeasons,
   fetchYearSunTimes,
   fetchYearWheelCalendar,
   type LocationParams,
@@ -91,7 +90,7 @@ export interface PackSizeEstimate {
   totalBytes: number;
 }
 
-export type PackStatus = "idle" | "measuring" | "running" | "paused" | "done" | "error" | "cancelled";
+type PackStatus = "idle" | "measuring" | "running" | "paused" | "done" | "error" | "cancelled";
 
 export interface PackProgress {
   status: PackStatus;
@@ -125,7 +124,7 @@ const MAX_CONSECUTIVE_FAILURES = 12;
 
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-export function yearsIn(selection: Pick<PackSelection, "startYear" | "endYear">): number[] {
+function yearsIn(selection: Pick<PackSelection, "startYear" | "endYear">): number[] {
   const out: number[] = [];
   for (let y = selection.startYear; y <= selection.endYear; y += 1) out.push(y);
   return out;

@@ -148,7 +148,7 @@ interface Props {
   renderStatus?: (mark: { planetKey: string; isRetrograde?: boolean; isCombust?: boolean; size?: number }) => ReactNode;
 }
 
-export type DayCycleMode = "Day-Night" | "Calendar Day";
+type DayCycleMode = "Day-Night" | "Calendar Day";
 
 export function DayCycleToggle({
   mode,

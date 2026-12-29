@@ -1,5 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, type ReactNode } from "react";
-import { useAuthSession } from "@vedic-patro/features/account";
+import { useCallback, useEffect, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  clearAccountQueries,
+  createAuthContext,
+  settleDeviceData,
+  type AuthContextBase,
+  type DeviceOwnerStore,
+  useAuthSession,
+} from "@vedic-patro/features/account";
 import {
   apiApple,
   apiDeleteAccount,
@@ -14,6 +22,14 @@ import {
   type AuthUser,
 } from "./client";
 import { deviceStore } from "@/lib/device-store";
+import { QUERY_CACHE_KEY, queryCacheStorage } from "@/lib/query-cache-storage";
+// Every list kept on the device registers itself with settleDeviceData at import, so all are known
+// before the first account answer, whether or not their screen has been opened.
+import "@/lib/watchlist";
+import "@/lib/places-sync";
+import "@/lib/events/api";
+import "@/lib/sky3d/sky-bookmarks";
+import { unregisterThisDevice } from "@/lib/notifications/register-device";
 import { tFor } from "@vedic-patro/i18n/runtime";
 import {
   BIOMETRIC_ENABLED_KEY,
@@ -52,39 +68,60 @@ let resumeDeclined = false;
 
 const USER_CACHE_KEY = "device:auth_user";
 
-interface AuthContextValue {
-  user: AuthUser | null;
-  loading: boolean;
-  isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string) => Promise<void>;
-  loginWithGoogle: (idToken: string) => Promise<void>;
-  loginWithFacebook: (accessToken: string) => Promise<void>;
+/** The account the device's lists belong to (features/account/device-data.ts). */
+const DATA_OWNER_KEY = "device:data_owner";
+const dataOwner: DeviceOwnerStore = {
+  get: async () => (await deviceStore.get<string>(DATA_OWNER_KEY)) ?? null,
+  set: (owner) => (owner === null ? deviceStore.remove(DATA_OWNER_KEY) : deviceStore.set(DATA_OWNER_KEY, owner)),
+  parked: {
+    get: async (id) => (await deviceStore.get<string>(`device:parked:${id}`)) ?? null,
+    set: (id, value) => (value === null ? deviceStore.remove(`device:parked:${id}`) : deviceStore.set(`device:parked:${id}`, value)),
+  },
+};
+
+interface AuthContextValue extends AuthContextBase<AuthUser> {
   loginWithApple: (identityToken: string, email?: string | null) => Promise<void>;
-  logout: () => Promise<void>;
   /** Sign back in with Face ID to the session parked at sign-out. False when cancelled or none is parked. */
   resumeWithBiometrics: () => Promise<boolean>;
-  deleteAccount: () => Promise<void>;
-  refreshUser: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+const { AuthContext, useAuth } = createAuthContext<AuthContextValue>();
+export { useAuth };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const session = useAuthSession<AuthUser>({
+    onAccountChange: () => {
+      clearAccountQueries(queryClient);
+      // The disk copy is rewritten only after a 3 s throttle: drop it now, so a kill in between
+      // cannot restore the last account's events and profiles on the next launch.
+      void queryCacheStorage.removeItem(QUERY_CACHE_KEY).catch(() => undefined);
+    },
     initialLoading: true,
     fetchMe: apiMe,
     hasSession: () => Boolean(tokenStore.access || tokenStore.refresh),
     login: (email, password) => startSession(async () => tokenStore.set(await apiLogin(email, password))),
-    signup: (email, password) => startSession(async () => tokenStore.set(await apiSignup(email, password))),
+    signup: async (email, password) => {
+      await apiSignup(email, password);
+    },
     google: (idToken) => startSession(async () => tokenStore.set(await apiGoogle(idToken))),
     facebook: (accessToken) => startSession(async () => tokenStore.set(await apiFacebook(accessToken))),
     apple: (identityToken, email) => startSession(async () => tokenStore.set(await apiApple(identityToken, email))),
-    signOut: signOutOrPark,
+    // Unbind this phone's push token while the session's tokens still work: the runtime's own
+    // unregister runs after the user is dropped and often found them cleared, so family and reminder
+    // pushes kept coming to a signed-out phone. Bounded so sign-out never waits on a slow network.
+    signOut: async (options) => {
+      await Promise.race([unregisterThisDevice(), new Promise((resolve) => setTimeout(resolve, 5_000))]);
+      if (!options?.endSession) return signOutOrPark();
+      await forgetParkedSession();
+      await apiLogout();
+    },
     deleteAccount: apiDeleteAccount,
     // Remember the signed-in user on this device for offline launches.
     onUser: (me) => {
       void (me ? deviceStore.set(USER_CACHE_KEY, me) : deviceStore.remove(USER_CACHE_KEY));
+      // Runs before the list syncs see the new account: another account's device copies go first.
+      void settleDeviceData(me?.id ?? null, dataOwner);
     },
     // Signed out only when the server (or a failed refresh) says the session is
     // over. Offline / server errors keep the remembered user.
@@ -166,8 +203,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within <AuthProvider>");
-  return ctx;
-}

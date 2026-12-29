@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Dimensions } from "react-native";
+import { Dimensions, Modal } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { ThemeScope } from "@/lib/theme-context";
 import { router } from "expo-router";
 import { SidebarDrawer } from "@/components/AppHeader";
 import { isLargeScreenSize } from "@/lib/responsive";
-import { useWeatherPage, type WeatherPage } from "@vedic-patro/features/weather";
+import { samePlace, useWeatherPage, type WeatherPage } from "@vedic-patro/features/weather";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { haptics } from "@vedic-patro/ui/motion";
 import { locateDevice } from "@/components/panchanga/locate-device";
@@ -57,6 +59,25 @@ export function LocationPlacesPanelHost() {
   );
 }
 
+/**
+ * The same picker in its own full-screen modal, for a caller that is itself in a sheet (the profile form): a sheet is
+ * a native modal, and a pushed page (app/places) or the sidebar would open underneath it.
+ */
+export function LocationPlacesModal({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: PlacePick }) {
+  /* Mounted only while open: a hidden Modal left inside the sheet's own Modal stops that sheet from
+     dismissing on iOS, and an invisible window then covers the page (nothing scrolls or opens). */
+  if (!open) return null;
+  return (
+    <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <ThemeScope style={{ flex: 1 }}>
+          <Picker onClose={onClose} onPick={onPick} />
+        </ThemeScope>
+      </GestureHandlerRootView>
+    </Modal>
+  );
+}
+
 /** The app/places route. */
 export function LocationPlacesPage() {
   const [onPick] = useState(() => pendingPick);
@@ -81,12 +102,17 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
     } else if (!listOpen) onClose(); // the back arrow / Android back
   }, [listOpen, setListOpen, onClose]);
 
-  const use = (p: WeatherPage["places"]["pages"][number] | undefined) => {
+  const choose = (p: WeatherPage["places"]["pages"][number] | undefined) => {
     if (!p) return;
     haptics.tick();
     setLocation({ label: p.location.label || p.name, params: p.location.params });
     onClose();
   };
+  /* "Here" is left out when it is a second copy: without GPS it only repeats the app's place (a second
+     Kathmandu), and with GPS the same city may already be saved (the saved one stays). */
+  const repeatsSaved = (h: (typeof places.pages)[number]) =>
+    places.pages.some((p) => !p.here && (samePlace(p.location.params, h.location.params) || p.name === h.name));
+  const listed = places.pages.filter((p) => !p.here || (places.gpsOn && !repeatsSaved(p)));
   // The city picked in search, kept until "make it primary?" is answered.
   const picked = useRef<PanchangaLocation | null>(null);
 
@@ -94,6 +120,10 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
     ...page,
     places: {
       ...places,
+      /* The bordered card is the place the app is using now (for a birth place: none); मुख्य stays the
+         weather page's default, so the two are never confused. */
+      pages: listed,
+      index: onPick ? -1 : listed.findIndex((p) => samePlace(p.location.params, location.params)),
       makePrimary: (id) => {
         places.makePrimary(id);
         haptics.tick();
@@ -101,6 +131,12 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
         if (p && !onPick) setLocation({ label: p.location.label || p.name, params: p.location.params });
       },
       pick: (next) => {
+        // Already in the list: choose that one; no "make it primary?" and no second copy.
+        const saved = places.pages.find((p) => samePlace(p.location.params, next.params));
+        if (saved) {
+          places.setAddOpen(false);
+          return choose(saved);
+        }
         picked.current = next;
         places.pick(next);
       },
@@ -113,5 +149,5 @@ function Picker({ onClose, onPick }: { onClose: () => void; onPick?: PlacePick }
   };
 
   // The search and "make it primary?" sheets are drawn inside PlacesScreen, over the list.
-  return <PlacesScreen asPage page={pickerPage} title={t("location.label")} onChoose={(i) => use(places.pages[i])} />;
+  return <PlacesScreen asPage page={pickerPage} title={t("location.label")} onChoose={(i) => choose(listed[i])} />;
 }

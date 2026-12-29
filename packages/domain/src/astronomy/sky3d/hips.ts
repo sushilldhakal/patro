@@ -238,7 +238,7 @@ export function buildHipsTileOutline(
       out.push(new THREE.Vector3(x * radius, y * radius, z * radius));
     }
   }
-  out.push(out[0].clone()); // close the loop exactly, not just approximately
+  out.push(out[0]!.clone()); // close the loop exactly, not just approximately
   return out;
 }
 

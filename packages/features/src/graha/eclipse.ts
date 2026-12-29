@@ -1,4 +1,5 @@
 /** Solar and lunar eclipse pages — one card per eclipse of the year. */
+import type { InterpolationValues } from "@vedic-patro/i18n/runtime";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { fetchEclipseYear, grahaDetailKeys, type EclipseEvent } from "@vedic-patro/api-client";
 import { renderedEclipseDate } from "@vedic-patro/read-models/astronomy/eclipse-date";
@@ -32,7 +33,7 @@ export type EclipseCardView = {
   countdown?: string;
 };
 
-type T = (key: string, values?: Record<string, unknown>) => string;
+type T = (key: string, values?: InterpolationValues) => string;
 
 export function eclipseCardView(ev: EclipseEvent, kind: EclipseKind, lang: Lang, t: T, index: number, nowMs: number = Date.now()): EclipseCardView {
   const digits = (v: string) => formatLocaleDigits(v, lang);

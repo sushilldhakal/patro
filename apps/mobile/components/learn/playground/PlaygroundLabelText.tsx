@@ -21,12 +21,9 @@ import { memo } from "react";
 import { View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
-import {
-  NakshatraGlyphIcon,
-  RashiGlyphIcon,
-} from "@/components/panchanga/element/ElementGlyphIcon";
+import { NakshatraGlyphIcon, RashiGlyphIcon } from "@vedic-patro/ui/kit/panchanga";
 import { nepaliTextStyle } from "@/lib/nepali-text";
-import type { PlaygroundLabel } from "@/components/learn/playground/playground-labels";
+import type { PlaygroundLabel } from "@vedic-patro/ui/sky3d/scene-labels";
 
 import { illustration, neutral, withAlpha } from "@vedic-patro/design-tokens";
 /** The three day-clocks' colours, and the belts'. */
@@ -36,7 +33,7 @@ export const LABEL_TONE = {
   mean: illustration.red68,
 } as const;
 
-export const LABEL_GOLD = illustration.amber57;
+const LABEL_GOLD = illustration.amber57;
 
 function labelColor(label: PlaygroundLabel): string {
   if (label.tone) return LABEL_TONE[label.tone];
@@ -101,4 +98,3 @@ export const PlaygroundLabelText = memo(function PlaygroundLabelText({
   );
 });
 
-export default PlaygroundLabelText;

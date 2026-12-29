@@ -4,7 +4,7 @@ import Svg, { G, Path } from "react-native-svg";
 import { SUNRISE_ICON_PATH, SUNRISE_ICON_VIEWBOX } from "@vedic-patro/domain/astronomy/sunrise-icon-art";
 
 import { illustration } from "@vedic-patro/design-tokens";
-export type SunHorizonVariant = "rise" | "set";
+type SunHorizonVariant = "rise" | "set";
 
 type Props = {
   variant: SunHorizonVariant;
@@ -39,34 +39,5 @@ export function SunriseSunsetIcon({
         </G>
       </Svg>
     </View>
-  );
-}
-
-/** Timeline marker — horizon line at `y` (rise: sun above; set: flipped). */
-export function SunTimelineMarker({
-  x,
-  y,
-  variant,
-  fill,
-  width = 22,
-}: {
-  x: number;
-  y: number;
-  variant: SunHorizonVariant;
-  fill: string;
-  width?: number;
-}) {
-  const { w: vbW, h: vbH } = SUNRISE_ICON_VIEWBOX;
-  const scale = width / vbW;
-  const h = vbH * scale;
-  const left = x - width / 2;
-  const top = variant === "rise" ? y - h : y;
-
-  return (
-    <G transform={`translate(${left}, ${top}) scale(${scale})`}>
-      <G transform={variant === "set" ? `rotate(180 ${vbW / 2} ${vbH / 2})` : undefined}>
-        <Path d={SUNRISE_ICON_PATH} fill={fill} />
-      </G>
-    </G>
   );
 }

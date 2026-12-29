@@ -2,15 +2,10 @@ import type { ReactNode } from "react";
 import { ArrowRight, Moon, Sun } from "lucide-react";
 import type { PanchangaDay } from "@vedic-patro/api-client";
 import { illustration } from "@vedic-patro/design-tokens";
-import { isClockInRange } from "@vedic-patro/domain/panchanga/balam-cards";
-import { parseHHMM } from "@vedic-patro/domain/panchanga/time-format";
 import {
-  useBalamSection,
   useMuhurtaDay,
-  useNavataraBalamCards,
   useNivasShoolSection,
   usePadaSection,
-  usePanchakaLagnaSection,
   usePanchangCoreSection,
   useRituSection,
   useSunMoonSamvatSection,
@@ -20,11 +15,11 @@ import {
 } from "@vedic-patro/features/panchanga";
 import { useElementPage } from "@vedic-patro/features/panchanga-element";
 import type { PanchangaLocation } from "@vedic-patro/read-models/geography/panchanga-location";
-import { MuhurtaBoardAccordion, NakshatraGlyphIcon, NowAccordion, RashiGlyphIcon } from "@vedic-patro/ui/kit/panchanga";
+import { MuhurtaBoardAccordion, NowAccordion } from "@vedic-patro/ui/kit/panchanga";
 import { FactIcon, MoonPhaseIcon } from "@vedic-patro/ui/kit/weather";
 import { SlotGlyph } from "@/components/panchanga/SlotGlyph";
 import { useLocale } from "@/i18n/locale";
-import { Tile, TimeCard, TimeColumns, TimeRow, toneColor, type TimeTone } from "@vedic-patro/ui/kit/panchanga";
+import { Tile, TimeColumns, TimeRow, toneColor, type TimeTone } from "@vedic-patro/ui/kit/panchanga";
 
 /** The strip's colour for each anga, so a tile and its band in the strip read as one thing. */
 const ANGA_COLOR = { tithi: illustration.amber40, nakshatra: illustration.teal36, yoga: illustration.orange36, karana: illustration.sky31 } as const;
@@ -230,37 +225,6 @@ export function MuhurtaTimeline({ p, nowMin, isVedicToday }: { p?: PanchangaDay;
   );
 }
 
-/** पञ्चक रहित and उदय लग्न: one row each, the one on now marked. */
-export function PanchakaLagnaCards({ p, clock }: { p: PanchangaDay; clock?: string }) {
-  const s = usePanchakaLagnaSection(p, clock);
-  const clockMin = parseHHMM(clock);
-  if (!s) return null;
-  return (
-    <div className="flex flex-col gap-4">
-      {s.panchaka.length ? (
-        <TimeCard title={s.copy.panchaka}>
-          <TimeColumns
-            items={s.panchaka}
-            render={(pr) => (
-              <TimeRow key={pr.key} tone={pr.good ? "good" : "bad"} name={pr.label} time={pr.time} now={clockMin != null && isClockInRange(clockMin, pr.startMin, pr.endMin)} />
-            )}
-          />
-        </TimeCard>
-      ) : null}
-      {s.lagna.length ? (
-        <TimeCard title={s.copy.lagna} legend={false}>
-          <TimeColumns
-            items={s.lagna}
-            render={(lg) => (
-              <TimeRow key={lg.key} tone="neutral" name={lg.rashi} time={lg.time} sub={lg.pushkara ? `${s.copy.pushkara} ${lg.pushkara}` : undefined} now={lg.isCurrent} />
-            )}
-          />
-        </TimeCard>
-      ) : null}
-    </div>
-  );
-}
-
 /** निवास र शूल: what each one is, and until when. */
 export function NivasShoolCard({ p, fallback }: { p: PanchangaDay; fallback?: PanchangaDay | null }) {
   const { t } = useLocale();
@@ -287,44 +251,6 @@ export function NivasShoolCard({ p, fallback }: { p: PanchangaDay; fallback?: Pa
         )}
       />
     </NowAccordion>
-  );
-}
-
-const BALAM_TONE: Record<string, TimeTone> = { best: "good", good: "good", neutral: "neutral", bad: "bad", worst: "bad" };
-
-function BalamBlockCard({ block, clock, lang }: { block: NonNullable<ReturnType<typeof useBalamSection>>["blocks"][number]; clock?: string; lang: string }) {
-  const items = useNavataraBalamCards({ cards: block.cards, clock, formatName: block.formatName, lang });
-  const Glyph = block.kind === "tarabala" ? NakshatraGlyphIcon : RashiGlyphIcon;
-  return (
-    <TimeCard title={block.label} note={block.moonRef}>
-      <TimeColumns
-        items={items}
-        render={(card) => (
-          <TimeRow
-            key={card.key}
-            tone={BALAM_TONE[card.tone] ?? "neutral"}
-            icon={<Glyph name={card.glyph.name} number={card.glyph.number} size={24} />}
-            name={card.name}
-            time={card.timeRange ?? undefined}
-            sub={card.subtitle}
-            now={card.isCurrent}
-          />
-        )}
-      />
-    </TimeCard>
-  );
-}
-
-/** चन्द्रबल and ताराबल: a card each, one row per rashi / nakshatra. */
-export function BalamCards({ p, clock }: { p: PanchangaDay; clock?: string }) {
-  const balam = useBalamSection(p);
-  if (!balam) return null;
-  return (
-    <div className="flex flex-col gap-4">
-      {balam.blocks.map((block) => (
-        <BalamBlockCard key={block.kind} block={block} clock={clock} lang={balam.lang} />
-      ))}
-    </div>
   );
 }
 

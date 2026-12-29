@@ -199,7 +199,7 @@ fn required_float(q: &Query, key: &str, errors: &mut Vec<serde_json::Value>) -> 
         }));
         return None;
     };
-    let parsed = raw.trim().parse::<f64>().ok();
+    let parsed = raw.trim().parse::<f64>().ok().filter(|v| v.is_finite());
     if parsed.is_none() {
         errors.push(json!({
             "type": "float_parsing", "loc": ["query", key],

@@ -2,7 +2,8 @@
 // inauspicious timings (`panchanga::blocks_muhurta`).
 import { civilFromJdn } from "../../astronomy/lunar-month";
 import type { Sky } from "../../astronomy/sky";
-import { karanaAt, nakshatraAt, sunMoon, tithiInfo, yogaAt, type Json } from "./blocks";
+import { karanaAt, nakshatraAt, sunMoon, tithiInfo, yogaAt } from "./blocks";
+import type { AbhijitBlock, DayMuhurta, MuhurtaPeriodBlock, MuhurtaSegment, MuhurtaTiming } from "../../api-types";
 import { pyInt, pyMod, pyRound } from "./py";
 import { addSeconds, secondsSince, utcIso, wallIn } from "./instant";
 
@@ -30,16 +31,18 @@ interface Period {
   zone: string;
 }
 
-function periodBlock(sunrise: number, sunset: number, period: number, zone: string, lord: string): Json & { start_time: string; end_time: string; start_local: string; end_local: string } {
+type Timed = { start_time: string; end_time: string; start_local: string; end_local: string };
+
+function periodBlock(sunrise: number, sunset: number, period: number, zone: string, lord: string): MuhurtaPeriodBlock & Timed {
   const horaS = secondsSince(sunset, sunrise) / 8;
   const start = addSeconds(sunrise, (period - 1) * horaS);
   const end = addSeconds(sunrise, period * horaS);
   const sl = wallIn(start, zone);
   const el = wallIn(end, zone);
-  return { lord, period_no: period, start_time: sl.hm, end_time: el.hm, start_local: sl.iso, end_local: el.iso, start_utc: utcIso(start), end_utc: utcIso(end), is_auspicious: false } as never;
+  return { lord, period_no: period, start_time: sl.hm, end_time: el.hm, start_local: sl.iso, end_local: el.iso, start_utc: utcIso(start), end_utc: utcIso(end), is_auspicious: false };
 }
 
-function abhijit(sunrise: number, sunset: number, zone: string, vaara: number): (Json & { start_time: string; end_time: string; start_local: string; end_local: string }) | null {
+function abhijit(sunrise: number, sunset: number, zone: string, vaara: number): (AbhijitBlock & Timed) | null {
   if (vaara % 7 === 3) return null;
   const total = secondsSince(sunset, sunrise);
   const muhurtaS = total / 15;
@@ -48,7 +51,7 @@ function abhijit(sunrise: number, sunset: number, zone: string, vaara: number): 
   const end = addSeconds(sunrise, 8 * muhurtaS);
   const sl = wallIn(start, zone);
   const el = wallIn(end, zone);
-  return { name: "Abhijit", muhurta_no: 8, start_time: sl.hm, end_time: el.hm, start_local: sl.iso, end_local: el.iso, start_utc: utcIso(start), end_utc: utcIso(end), solar_noon: wallIn(noon, zone).hm, duration_minutes: pyRound(muhurtaS / 60, 1), is_auspicious: true } as never;
+  return { name: "Abhijit", muhurta_no: 8, start_time: sl.hm, end_time: el.hm, start_local: sl.iso, end_local: el.iso, start_utc: utcIso(start), end_utc: utcIso(end), solar_noon: wallIn(noon, zone).hm, duration_minutes: pyRound(muhurtaS / 60, 1), is_auspicious: true };
 }
 
 // ---------------------------------------------------------------- windows
@@ -63,11 +66,11 @@ class DayWindows {
     this.d = d;
   }
 
-  segment(start: number, end: number, runsOn: boolean): Json {
+  segment(start: number, end: number, runsOn: boolean): MuhurtaSegment {
     const { zone, nextSunrise } = this.d;
     const local = wallIn(start, zone);
     const endsInside = end < nextSunrise;
-    const seg: Json = { start_time: utcIso(start), end_time: utcIso(end), start_local_time: local.iso, start_local_time_short: local.hm };
+    const seg: MuhurtaSegment = { start_time: utcIso(start), end_time: utcIso(end), start_local_time: local.iso, start_local_time_short: local.hm };
     if (runsOn || end >= nextSunrise) seg.until_full_night = true;
     if (endsInside) {
       seg.end_local_time = fromSunriseLocal(end, zone);
@@ -78,7 +81,7 @@ class DayWindows {
     return seg;
   }
 
-  clip(start: number, end: number): Json | null {
+  clip(start: number, end: number): MuhurtaSegment | null {
     const { sunrise, nextSunrise } = this.d;
     const vs = Math.max(start, sunrise);
     const ve = Math.min(end, nextSunrise);
@@ -156,7 +159,7 @@ function yogaIntervals(d: Period): Interval[] {
   return out;
 }
 
-const compact = (v: (Json | null)[]): Json[] => v.filter((x): x is Json => x !== null);
+const compact = (v: (MuhurtaSegment | null)[]): MuhurtaSegment[] => v.filter((x): x is MuhurtaSegment => x !== null);
 
 function countWithAbhijit(sun: number, moon: number): number {
   const s = ABHIJIT_ORDER.indexOf(sun);
@@ -170,18 +173,18 @@ function countWithAbhijit(sun: number, moon: number): number {
   return total - s + m + 1;
 }
 
-const entry = (key: string, en: string, ne: string, segments: Json[], good: boolean): Json => ({ key, name_en: en, name_ne: ne, is_auspicious: good, segments });
+const entry = (key: string, en: string, ne: string, segments: MuhurtaSegment[], good: boolean): MuhurtaTiming => ({ key, name_en: en, name_ne: ne, is_auspicious: good, segments });
 
-function extended(d: Period, w: DayWindows, vaara: number): [Json[], Json[]] {
+function extended(d: Period, w: DayWindows, vaara: number): [MuhurtaTiming[], MuhurtaTiming[]] {
   const dayS = secondsSince(d.sunset, d.sunrise);
   const nightS = secondsSince(d.nextSunrise, d.sunset);
   const dayPart = dayS / 15;
   const nightPart = nightS / 15;
   const sandhyaS = 3 * (nightS / 30);
   const wd = vaara % 7;
-  const good: Json[] = [];
-  const bad: Json[] = [];
-  const pushIf = (list: Json[], key: string, en: string, ne: string, segs: Json[], g: boolean) => {
+  const good: MuhurtaTiming[] = [];
+  const bad: MuhurtaTiming[] = [];
+  const pushIf = (list: MuhurtaTiming[], key: string, en: string, ne: string, segs: MuhurtaSegment[], g: boolean) => {
     if (segs.length) list.push(entry(key, en, ne, segs, g));
   };
   const moons = moonIntervals(d);
@@ -191,9 +194,9 @@ function extended(d: Period, w: DayWindows, vaara: number): [Json[], Json[]] {
     const start = addSeconds(nak.start, (duration * offset) / 60);
     return w.clip(start, addSeconds(start, (duration * 4) / 60));
   };
-  pushIf(good, "amrit_kalam", "Amrit Kalam", "अमृत काल", compact(moons.map((n) => periodWindows(n, AMRITA_VARJYAM[n.index % 27][0]))), true);
-  pushIf(bad, "varjyam", "Varjyam", "वर्ज्यम्", compact(moons.map((n) => periodWindows(n, AMRITA_VARJYAM[n.index % 27][1]))), false);
-  pushIf(good, "sarvartha_siddhi", "Sarvartha Siddhi Yoga", "सर्वार्थ सिद्धि योग", compact(moons.filter((n) => SARVARTHA_SIDDHI[wd].includes(n.index)).map((n) => w.clip(n.start, n.end))), true);
+  pushIf(good, "amrit_kalam", "Amrit Kalam", "अमृत काल", compact(moons.map((n) => periodWindows(n, AMRITA_VARJYAM[n.index % 27]![0]))), true);
+  pushIf(bad, "varjyam", "Varjyam", "वर्ज्यम्", compact(moons.map((n) => periodWindows(n, AMRITA_VARJYAM[n.index % 27]![1]))), false);
+  pushIf(good, "sarvartha_siddhi", "Sarvartha Siddhi Yoga", "सर्वार्थ सिद्धि योग", compact(moons.filter((n) => SARVARTHA_SIDDHI[wd]!.includes(n.index)).map((n) => w.clip(n.start, n.end))), true);
 
   const fixed = (start: number, end: number) => [w.segment(start, end, false)];
   const vij = addSeconds(d.sunrise, 10 * dayPart);
@@ -205,13 +208,13 @@ function extended(d: Period, w: DayWindows, vaara: number): [Json[], Json[]] {
   good.push(entry("nishita_muhurta", "Nishita Muhurta", "निशिता मुहूर्त", fixed(nish, addSeconds(nish, nightPart)), true));
   good.push(entry("brahma_muhurta", "Brahma Muhurta", "ब्रह्म मुहूर्त", fixed(addSeconds(d.sunrise, -2 * nightPart), addSeconds(d.sunrise, -nightPart)), true));
 
-  pushIf(bad, "dur_muhurtam", "Dur Muhurtam", "दुर्मुहूर्तम्", compact(DUR_MUHURTA[wd].map((i) => {
+  pushIf(bad, "dur_muhurtam", "Dur Muhurtam", "दुर्मुहूर्तम्", compact(DUR_MUHURTA[wd]!.map((i) => {
     const [base, part, n] = i < 15 ? [d.sunrise, dayPart, i] : [d.sunset, nightPart, i - 15];
     return w.clip(addSeconds(base, n * part), addSeconds(base, (n + 1) * part));
   })), false);
 
   // Bhadra: the Vishti karana.
-  const vishti: Json[] = [];
+  const vishti: MuhurtaSegment[] = [];
   let cursor = d.sunrise;
   while (cursor < d.nextSunrise) {
     const kEnd = nextOf(d.sky, "karana", cursor);
@@ -229,7 +232,7 @@ function extended(d: Period, w: DayWindows, vaara: number): [Json[], Json[]] {
   pushIf(bad, "bhadra", "Bhadra", "भद्रा", vishti, false);
   pushIf(bad, "ganda_moola", "Ganda Moola", "गण्ड मूल", compact(moons.filter((n) => GANDA_MOOLA.includes(n.index)).map((n) => w.clip(n.start, n.end))), false);
   const overlap = (counts: number[]) => {
-    const out: Json[] = [];
+    const out: MuhurtaSegment[] = [];
     for (const m of moons) for (const s of suns) {
       const start = Math.max(m.start, s.start);
       const end = Math.min(m.end, s.end);
@@ -243,7 +246,7 @@ function extended(d: Period, w: DayWindows, vaara: number): [Json[], Json[]] {
   pushIf(bad, "vidaal_yoga", "Vidaal Yoga", "विडाल योग", overlap(VIDAAL_COUNTS), false);
 
   // Baana.
-  const baana: Json[] = [];
+  const baana: MuhurtaSegment[] = [];
   cursor = d.sunrise;
   for (let i = 0; i < 48 && cursor < d.nextSunrise; i += 1) {
     const degree = pyInt(pyMod(sunMoon(d.sky, cursor)[0], 30)) + 1;
@@ -262,11 +265,11 @@ function extended(d: Period, w: DayWindows, vaara: number): [Json[], Json[]] {
   // The inauspicious tithis, each under its own name (one "Tithi" window said nothing of why):
   // Rikta (4, 9, 14), Amavasya (Krishna 15) and the weekday's Dagdha tithi. A tithi that is two of
   // these is in both windows.
-  const rikta: Json[] = [];
-  const amavasya: Json[] = [];
-  const dagdhaTithi: Json[] = [];
-  const randhra: Json[] = [];
-  const visha: Json[] = [];
+  const rikta: MuhurtaSegment[] = [];
+  const amavasya: MuhurtaSegment[] = [];
+  const dagdhaTithi: MuhurtaSegment[] = [];
+  const randhra: MuhurtaSegment[] = [];
+  const visha: MuhurtaSegment[] = [];
   for (const t of tithiIntervals(d)) {
     const whole = w.clip(t.start, t.end);
     if (whole && [4, 9, 14].includes(t.display)) rikta.push(whole);
@@ -277,7 +280,7 @@ function extended(d: Period, w: DayWindows, vaara: number): [Json[], Json[]] {
       const s = w.clip(t.start, addSeconds(t.start, r[1] * GHATI_SECONDS));
       if (s) randhra.push(s);
     }
-    const offset = TITHI_VISHA_GHATI[t.display - 1];
+    const offset = TITHI_VISHA_GHATI[t.display - 1]!;
     const tDur = secondsSince(t.end, t.start);
     const vStart = addSeconds(t.start, (tDur * offset) / 60);
     const s = w.clip(vStart, addSeconds(vStart, (tDur * 4) / 60));
@@ -297,25 +300,25 @@ function extended(d: Period, w: DayWindows, vaara: number): [Json[], Json[]] {
   return [good, bad];
 }
 
-const legacy = (key: string, en: string, ne: string, b: { start_time: string; end_time: string; start_local: string; end_local: string } | null, good: boolean): Json | null =>
+const legacy = (key: string, en: string, ne: string, b: Timed | null, good: boolean): MuhurtaTiming | null =>
   b ? { key, name_en: en, name_ne: ne, is_auspicious: good, segments: [{ start_local_time_short: b.start_time, end_local_time_short: b.end_time, start_time: b.start_local, end_time: b.end_local }] } : null;
 
 /** `build_muhurta_block` + `enrich_muhurta_block`; `full` false is the plain block (no timings). */
-export function muhurtaBlock(sky: Sky, sunrise: number, sunset: number, nextSunrise: number, vaara: number, zone: string, full: boolean): Json {
+export function muhurtaBlock(sky: Sky, sunrise: number, sunset: number, nextSunrise: number, vaara: number, zone: string, full: boolean): DayMuhurta {
   const total = secondsSince(sunset, sunrise);
   const wd = vaara % 7;
-  const rahu = periodBlock(sunrise, sunset, RAHU_KALAM_PERIOD[wd], zone, "Rahu");
-  const yama = periodBlock(sunrise, sunset, YAMAGANDA_PERIOD[wd], zone, "Yama");
-  const gulika = periodBlock(sunrise, sunset, GULIKA_PERIOD[wd], zone, "Gulika (Manda-putra)");
+  const rahu = periodBlock(sunrise, sunset, RAHU_KALAM_PERIOD[wd]!, zone, "Rahu");
+  const yama = periodBlock(sunrise, sunset, YAMAGANDA_PERIOD[wd]!, zone, "Yama");
+  const gulika = periodBlock(sunrise, sunset, GULIKA_PERIOD[wd]!, zone, "Gulika (Manda-putra)");
   const abh = abhijit(sunrise, sunset, zone, vaara);
-  const out: Json = { hora_duration_minutes: pyRound(total / 8 / 60, 1), muhurta_duration_minutes: pyRound(total / 15 / 60, 1), rahu_kalam: rahu, yamaganda: yama, gulika, abhijit: abh };
+  const out: DayMuhurta = { hora_duration_minutes: pyRound(total / 8 / 60, 1), muhurta_duration_minutes: pyRound(total / 15 / 60, 1), rahu_kalam: rahu, yamaganda: yama, gulika, abhijit: abh };
   if (!full) return out;
   const d: Period = { sky, sunrise, sunset, nextSunrise, zone };
   const [good, bad] = extended(d, new DayWindows(d), vaara);
   const a = legacy("abhijit", "Abhijit Muhurta", "अभिजित् मुहूर्त", abh, true);
   if (a) good.splice(Math.min(2, good.length), 0, a);
   for (const [key, en, ne, block] of [["rahu_kalam", "Rahu Kaal", "राहु काल", rahu], ["yamaganda", "Yamaganda", "यमगण्ड", yama], ["gulika", "Gulika Kaal", "गुलिक काल", gulika]] as const) {
-    const e = legacy(key, en, ne, block as never, false);
+    const e = legacy(key, en, ne, block, false);
     if (e) bad.unshift(e);
   }
   out.auspicious_timings = good;

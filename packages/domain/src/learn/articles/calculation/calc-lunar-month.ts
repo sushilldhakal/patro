@@ -75,7 +75,7 @@ export const calcLunarMonth: ArticleData = {
         {
           kind: "para",
           text: {
-            ne: "उदाहरण: वि.सं. २०८० मा साउन दोहोरियो — अधिक साउन (सन् २०२३ जुलाई–अगस्ट), त्यसपछि निज साउन।",
+            ne: "उदाहरण: वि.सं. २०८० मा साउन दोहोरियो — अधिक साउन (सन् २०२३), त्यसपछि निज साउन।",
             en: "An example: in BS 2080 Saun came twice — Adhik Saun (July–August 2023), then Nija Saun.",
           },
         },
@@ -95,7 +95,7 @@ export const calcLunarMonth: ArticleData = {
         {
           kind: "para",
           text: {
-            ne: "पछिल्लो पटक यस्तो वि.सं. २०३९ मा भयो (सन् १९८३ जनवरी–फेब्रुअरी, पुष–माघ), र अघि–पछि अधिक असोज र अधिक फागुन थिए; अर्को सन् २१२४ तिर अपेक्षित छ। यो किन पुष–माघतिर मात्र र किन दुर्लभ भन्ने [[adhik-kshaya-maas|अधिक मास र क्षय मास]] मा छ।",
+            ne: "पछिल्लो पटक यस्तो वि.सं. २०३९ मा भयो (सन् १९८३, पुष–माघ), र अघि–पछि अधिक असोज र अधिक फागुन थिए; अर्को सन् २१२४ तिर अपेक्षित छ। यो किन पुष–माघतिर मात्र र किन दुर्लभ भन्ने [[adhik-kshaya-maas|अधिक मास र क्षय मास]] मा छ।",
             en: "The last time was BS 2039 (January–February 1983, Poush–Magh), flanked by an Adhik Ashwin before and an Adhik Phalgun after; the next is expected around 2124 CE. Why only around Poush–Magh, and why so rarely, is in [[adhik-kshaya-maas|the extra and the skipped month]].",
           },
         },

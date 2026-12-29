@@ -4,7 +4,7 @@ const API_VERSION = "v25.0";
 /** Whether Facebook sign-in is configured (app ID present). */
 export const facebookSignInEnabled = Boolean(APP_ID);
 
-export type FacebookLoginStatus = "connected" | "not_authorized" | "unknown";
+type FacebookLoginStatus = "connected" | "not_authorized" | "unknown";
 
 export interface FacebookAuthResponse {
   status: FacebookLoginStatus;
@@ -48,7 +48,7 @@ export function setFacebookLoginStatusHandler(handler: StatusHandler | null): vo
 }
 
 /** Process a getLoginStatus response (connected / not_authorized / unknown). */
-export function handleFacebookStatusChange(response: FacebookAuthResponse): void {
+function handleFacebookStatusChange(response: FacebookAuthResponse): void {
   loginStatusHandler?.(response);
 }
 
@@ -56,7 +56,7 @@ export function handleFacebookStatusChange(response: FacebookAuthResponse): void
  * Login Button onlogin callback — re-fetch the latest status from Facebook.
  * @see https://developers.facebook.com/docs/facebook-login/web/login-button
  */
-export function checkLoginState(): void {
+function checkLoginState(): void {
   void getFacebookLoginStatus().then(handleFacebookStatusChange);
 }
 
@@ -81,7 +81,7 @@ function ensureInitialized(): FacebookSDK {
 }
 
 /** Load the Facebook JS SDK once (shared across the app). */
-export function loadFacebookSdk(): Promise<void> {
+function loadFacebookSdk(): Promise<void> {
   if (!APP_ID) return Promise.reject(new Error("Facebook app ID not configured"));
   if (fbPromise) return fbPromise;
 
@@ -135,11 +135,6 @@ export function getFacebookLoginStatus(): Promise<FacebookAuthResponse> {
         }
       }),
   );
-}
-
-/** Render the official Login Button markup inside `container`. */
-export function parseFacebookLoginButton(container: HTMLElement): void {
-  ensureInitialized().XFBML?.parse(container);
 }
 
 /** Open the Facebook Login dialog (not_authorized / unknown). */

@@ -4,10 +4,10 @@ import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@/components/icons/Ionicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { contentSectionId, useKundaliChart, useKundaliDetailPage } from "@vedic-patro/features/kundali";
+import { contentSectionId, useKundaliChart, useKundaliDetailPage, PROFILES_QUERY_KEY, useProfilesQuery } from "@vedic-patro/features/kundali";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { ProfileForm, profileToInput } from "@/components/auth/ProfileForm";
-import { AyanamshaSelector } from "@/components/kundali/AyanamshaSelector";
+import { AyanamshaSelector } from "@vedic-patro/ui/kit/jyotish";
 import { KundaliSectionNav } from "@/components/kundali/KundaliSectionNav";
 import { useShowPanchangaSidebar } from "@/components/panchanga/PanchangaSplitShell";
 import { KundaliDetailView } from "@/components/kundali/KundaliDetailView";
@@ -24,7 +24,6 @@ import { useKundaliSection, useResetKundaliSection } from "@/lib/kundali/use-kun
 import { useSystemViewMenu } from "@/lib/kundali/use-system-view-menu";
 import { useHeaderHasBack } from "@/lib/header-back";
 import { PageBackBar } from "@/components/navigation/PageBackBar";
-import { PROFILES_QUERY_KEY, useProfilesQuery } from "@/lib/kundali/profiles-query";
 import { GUEST_PROFILE_ID, saveGuestProfile, useGuestProfile } from "@/lib/kundali/guest-profile";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 import { useThemeColors } from "@/lib/theme-context";
@@ -77,7 +76,7 @@ export default function KundaliDetailScreen() {
     // Never the only feedback: no chart on screen, no tick.
     if (chartShown) haptics.success();
     setChartEntrance(false);
-    router.setParams({ created: undefined } as never);
+    router.setParams({ created: undefined });
   }, [chartEntrance, chartReady, chartShown, router]);
 
   const topBar = (
@@ -102,7 +101,7 @@ export default function KundaliDetailScreen() {
           size="md"
           variant="outline"
           icon={<Ionicons name="sparkles-outline" size={16} color={colors.foreground} />}
-          onPress={() => router.push("/kundali" as never)}
+          onPress={() => router.push("/kundali")}
         />
         {profile ? (
           <Button
@@ -279,3 +278,5 @@ export default function KundaliDetailScreen() {
     </>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

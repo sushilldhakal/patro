@@ -44,7 +44,9 @@ export function rememberedDayDate(now: Date = new Date()): Date | null {
   if (bs) {
     const today = adToBS(now);
     if (today.year === bs.year && today.month === bs.month) return null;
-    return bsToAdOrNull(bs.year, bs.month, Math.min(today.day, getBSMonthLength(bs.year, bs.month)));
+    const at = bsToAdOrNull(bs.year, bs.month, Math.min(today.day, getBSMonthLength(bs.year, bs.month)));
+    // Local noon like the AD branch: callers read local parts, and `bsToAD`'s UTC midnight is the day before west of UTC.
+    return at && new Date(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate(), 12);
   }
   const ad = rememberedMonth("ad");
   if (ad) {

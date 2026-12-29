@@ -24,6 +24,7 @@ export function DayEvents({ events }: DayEventsProps) {
                 </p>
                 {e.location ? <p className="m-0 truncate text-xs text-muted-foreground">{e.location}</p> : null}
                 {e.notes ? <p className="m-0 line-clamp-2 text-xs">{e.notes}</p> : null}
+                {e.upload_error ? <p className="m-0 text-xs text-destructive">{t("events.not_saved_to_account")}</p> : null}
               </div>
             </li>
           );

@@ -1,6 +1,6 @@
 import { useRef, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useKundaliHubPage } from "@vedic-patro/features/kundali";
+import { useKundaliHubPage, useProfilesQuery } from "@vedic-patro/features/kundali";
 import { LogIn, Plus, Sparkles, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,7 +12,6 @@ import { hasStoredSession } from "@/lib/auth/client";
 import { AuthDialog } from "@/components/auth/AuthDialog";
 import { PageShell } from "@/components/PageShell";
 import { preloadPanchangaRoute } from "@/lib/panchanga-route-preload";
-import { useProfilesQuery } from "@/lib/kundali/profiles-query";
 import { useRouteLoading } from "@/lib/route-loading";
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { kundaliClasses } from "@vedic-patro/design-tokens/classes/kundali-classes";

@@ -1,3 +1,4 @@
+import * as Application from "expo-application";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import { makeRedirectUri } from "expo-auth-session";
 import { Platform } from "react-native";
@@ -9,7 +10,7 @@ import {
 } from "@/lib/auth/oauth-config";
 
 /** `1234-abc.apps.googleusercontent.com` → `com.googleusercontent.apps.1234-abc`. */
-export function reversedGoogleClientScheme(clientId: string | undefined): string | undefined {
+function reversedGoogleClientScheme(clientId: string | undefined): string | undefined {
   if (!clientId) return undefined;
   const suffix = ".apps.googleusercontent.com";
   if (!clientId.endsWith(suffix)) return undefined;
@@ -27,14 +28,14 @@ export function reversedGoogleClientScheme(clientId: string | undefined): string
  * iOS: the reversed iOS client ID (registered by app.config.js).
  * Android: the package name (registered via `scheme` in app.json).
  */
-export function getGoogleNativeRedirectUri(): string {
+function getGoogleNativeRedirectUri(): string {
   const reversed = reversedGoogleClientScheme(googleIosClientId);
   if (Platform.OS === "ios" && reversed) return `${reversed}:/oauthredirect`;
   return "com.vedicpatro.mobile:/oauthredirect";
 }
 
 /** Redirect URI sent to Google — must be registered on the matching OAuth client. */
-export function getGoogleRedirectUri(): string {
+function getGoogleRedirectUri(): string {
   return makeRedirectUri({
     scheme: "vedicpatro",
     path: "oauthredirect",
@@ -44,7 +45,7 @@ export function getGoogleRedirectUri(): string {
 }
 
 /** URIs to add under Web OAuth client → Authorized redirect URIs (web build only). */
-export function listGoogleWebClientRedirectUris(): string[] {
+function listGoogleWebClientRedirectUris(): string[] {
   const uris = new Set<string>([getGoogleRedirectUri()]);
   uris.add("http://localhost:8081/oauthredirect");
   uris.add("http://localhost:19006/oauthredirect");
@@ -68,7 +69,8 @@ export function getGoogleClientIds() {
 }
 
 export function isExpoGo(): boolean {
-  return Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+  // A sideloaded Expo Go reports "bare", so its app id is checked too.
+  return Constants.executionEnvironment === ExecutionEnvironment.StoreClient || Application.applicationId === "host.exp.exponent";
 }
 
 /** Google sign-in is available on web and on dev/production native builds when configured. */

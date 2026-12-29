@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
 import {
-  LEARN_SECTIONS,
   PUBLISHED_TOPICS,
   topicPath,
   type LibraryTopic,
@@ -28,12 +27,6 @@ export interface LearnTopicMeta {
   path: string;
 }
 
-export interface LearnCategory {
-  id: string;
-  ne: string;
-  en: string;
-}
-
 function toMeta(topic: LibraryTopic): LearnTopicMeta {
   return {
     slug: topic.slug,
@@ -47,21 +40,11 @@ function toMeta(topic: LibraryTopic): LearnTopicMeta {
   };
 }
 
-export const LEARN_CATEGORIES: LearnCategory[] = LEARN_SECTIONS.map((section) => ({
-  id: section.id,
-  ne: section.title.ne,
-  en: section.title.en,
-}));
-
 export const LEARN_TOPIC_METAS: LearnTopicMeta[] = PUBLISHED_TOPICS.map(toMeta);
 
 export const LEARN_TOPICS_BY_SLUG: Record<string, LearnTopicMeta> = Object.fromEntries(
   LEARN_TOPIC_METAS.map((t) => [t.slug, t]),
 );
-
-export function topicsInCategory(categoryId: string): LearnTopicMeta[] {
-  return LEARN_TOPIC_METAS.filter((t) => t.category === categoryId);
-}
 
 export function adjacentTopicMetas(slug: string): {
   prev: LearnTopicMeta | null;

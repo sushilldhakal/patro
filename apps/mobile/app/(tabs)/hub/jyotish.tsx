@@ -5,3 +5,5 @@ function JyotishHub() {
 }
 
 export default JyotishHub;
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

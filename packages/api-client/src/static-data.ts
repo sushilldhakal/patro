@@ -4,47 +4,84 @@
  * file is byte for byte what the API would say. Off until an app calls {@link configureStaticData}
  * with a base URL; every miss (no manifest, 404, offline, timeout) falls back to the API.
  */
+import type { DocumentChapterPage, Shloka, VerseDetailKind, VerseDetailPage, VerseWithDocument } from "./documents";
+import { fetchWithDeadline } from "./http";
 import type { City, NearestCityResponse } from "./types";
 
 interface StaticManifest {
   version: string;
   tile_deg: number;
+  /**
+   * Folders republished since `version` ("documents/rigveda" → a newer version), so a change uploads
+   * only its folders. A file's folder is its first two path parts (see {@link staticFolder}).
+   */
+  dirs?: Record<string, string>;
+  /** Single files republished since `version` ("documents/index.json" → a newer version); beats `dirs`. */
+  files?: Record<string, string>;
 }
 
 const STATIC_TIMEOUT_MS = 8_000;
 /** After a failed manifest read, go straight to the API for this long before trying again. */
 const MANIFEST_RETRY_MS = 5 * 60_000;
+/** Re-read a good manifest after this long, so documents published while the app is open show up. */
+const MANIFEST_TTL_MS = 10 * 60_000;
 
 let base: string | null = null;
 let manifest: Promise<StaticManifest | null> | null = null;
 let manifestFailedAt = 0;
+let manifestReadAt = 0;
 
 /** Where the static data lives in production (an R2 bucket behind Cloudflare). */
 export const STATIC_DATA_BASE = "https://static.vedicpatro.com";
 
-/** Turn static reads on (a base URL) or off (null, "" or "off"). */
+/** Whether an on/off setting (an env var, a stored flag) says off: "off", "false", "0", "no", any case or spacing. */
+export function switchedOff(value: string | null | undefined): boolean {
+  return value != null && ["off", "false", "0", "no"].includes(value.trim().toLowerCase());
+}
+
+/** Turn static reads on (a base URL) or off (null, "" or a {@link switchedOff} value). */
 export function configureStaticData(url: string | null | undefined): void {
-  base = url && url !== "off" ? url.replace(/\/+$/, "") : null;
+  base = url?.trim() && !switchedOff(url) ? url.trim().replace(/\/+$/, "") : null;
   manifest = null;
   manifestFailedAt = 0;
 }
 
-async function fetchQuick(url: string): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), STATIC_TIMEOUT_MS);
-  try {
-    return await fetch(url, { signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
+/** The file's status and text, body included, within the timeout: one that drips in must not hold the page (the API answers instead). */
+function fetchQuick(url: string): Promise<{ ok: boolean; status: number; text: string }> {
+  return fetchWithDeadline(url, STATIC_TIMEOUT_MS, async (res) => ({ ok: res.ok, status: res.status, text: res.ok ? await res.text() : "" }));
+}
+
+/**
+ * The least a file must look like to stand in for the API. A published file of the wrong shape (an
+ * error body, a half-written export) is a miss, so the API answers rather than the page breaking.
+ */
+export function staticShapeOk(file: string, v: unknown): boolean {
+  if (v == null || typeof v !== "object") return false;
+  // Lists: a chunk of a chapter or detail index (…/c3.json) and the city table.
+  if (/\/c\d+\.json$/.test(file) || file === "cities/all.json") return Array.isArray(v);
+  if (Array.isArray(v)) return false;
+  const o = v as Record<string, unknown>;
+  const list = (key: string) => Array.isArray(o[key]);
+  if (file === "documents/index.json") return list("documents");
+  // A chapter or verse-detail index: how its items are cut into chunk files.
+  if (file.endsWith("/index.json")) return typeof o.chunk === "number" && o.chunk > 0;
+  if (file.startsWith("documents/")) return typeof o.slug === "string";
+  if (file === "cities/popular.json") return list("cities");
+  if (file.startsWith("festivals/")) return list("festivals");
+  if (file.startsWith("holidays/")) return list("holidays");
+  if (file.startsWith("news/")) return list("stories");
+  if (file.startsWith("metals/")) return list("days");
+  return true;
 }
 
 function loadManifest(): Promise<StaticManifest | null> {
   if (!base) return Promise.resolve(null);
   if (!manifest && Date.now() - manifestFailedAt < MANIFEST_RETRY_MS) return Promise.resolve(null);
+  if (manifest && Date.now() - manifestReadAt > MANIFEST_TTL_MS) manifest = null;
+  if (!manifest) manifestReadAt = Date.now();
   manifest ??= fetchQuick(`${base}/manifest.json`)
-    .then(async (res) => {
-      const m = res.ok ? ((await res.json()) as StaticManifest) : null;
+    .then((res) => {
+      const m = res.ok ? (JSON.parse(res.text) as StaticManifest | null) : null;
       if (!m || typeof m.version !== "string" || !/^[A-Za-z0-9-]+$/.test(m.version)) throw new Error("bad manifest");
       return m;
     })
@@ -88,12 +125,27 @@ export function staticFileFor(path: string): string | null {
   return null;
 }
 
+/** The publish unit of an exported file: `documents/rigveda/3/c0.json` → `documents/rigveda`. Same rule in scripts/export-static.sh. */
+export function staticFolder(file: string): string {
+  return file.split("/").slice(0, -1).slice(0, 2).join("/");
+}
+
+const isVersion = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9-]+$/.test(v);
+
+/** The URL of an exported file: its own newer version, else its folder's, else the base version. */
+export function staticFileUrl(m: Pick<StaticManifest, "version" | "dirs" | "files">, file: string): string {
+  const own = m.files?.[file];
+  const folder = m.dirs?.[staticFolder(file)];
+  return `${base}/v${isVersion(own) ? own : isVersion(folder) ? folder : m.version}/${file}`;
+}
+
 async function staticFile(file: string): Promise<Response | null> {
   const m = await loadManifest();
   if (!m) return null;
   try {
-    const res = await fetchQuick(`${base}/v${m.version}/${file}`);
-    return res.ok ? res : null;
+    const res = await fetchQuick(staticFileUrl(m, file));
+    if (!res.ok || !staticShapeOk(file, JSON.parse(res.text))) return null;
+    return new Response(res.text, { status: 200, headers: { "content-type": "application/json" } });
   } catch {
     return null;
   }
@@ -128,7 +180,8 @@ export async function staticLiveJson<T>(file: string): Promise<T | null> {
   if (!base) return null;
   try {
     const res = await fetchQuick(`${base}/${file}`);
-    return res.ok ? ((await res.json()) as T) : null;
+    const body: unknown = res.ok ? JSON.parse(res.text) : null;
+    return staticShapeOk(file, body) ? (body as T) : null;
   } catch {
     return null;
   }
@@ -235,10 +288,12 @@ export async function staticNearestCity(lat: number, lon: number, country?: stri
   try {
     const tiles = await Promise.all(
       keys.map(async (key) => {
-        const res = await fetchQuick(`${base}/v${m.version}/cities/tile/${key}.json`);
+        const res = await fetchQuick(staticFileUrl(m, `cities/tile/${key}.json`));
         if (res.status === 404) return [] as TileRow[]; // no city in that cell
         if (!res.ok) throw new Error(`tile ${key}: ${res.status}`);
-        return (await res.json()) as TileRow[];
+        const rows: unknown = JSON.parse(res.text);
+        if (!Array.isArray(rows)) throw new Error(`tile ${key}: not a list`);
+        return rows as TileRow[];
       }),
     );
     const city = nearestInRows(tiles.flat(), lat, lon, country);
@@ -249,6 +304,18 @@ export async function staticNearestCity(lat: number, lon: number, country?: stri
 }
 
 // ─── Shared file helpers ──────────────────────────────────────────────────────
+
+/**
+ * Runs a reader built on static files; null (so the API answers) if it throws. staticShapeOk checks a
+ * file's top level only, so a row malformed deeper down surfaces here instead of breaking the page.
+ */
+async function orApi<T>(read: () => Promise<T | null>): Promise<T | null> {
+  try {
+    return await read();
+  } catch {
+    return null;
+  }
+}
 
 /** A static JSON file, or null when it is not there or anything fails. */
 async function staticJson<T>(file: string): Promise<T | null> {
@@ -299,7 +366,7 @@ export function valueKey(s: string): string {
 // ─── Paged chapters (catalog_documents.rs `chapter_page_conn`) ────────────────
 
 interface ChapterIndex {
-  header: Record<string, unknown>;
+  header: Omit<DocumentChapterPage, "verses" | "next_cursor" | "prev_cursor" | "total">;
   total: number;
   orders: number[];
   labels: (string | null)[];
@@ -357,7 +424,11 @@ export function chapterPageRange(
 }
 
 /** One page of a chapter from its static index and chunks, shaped as the API's paged answer. */
-export async function staticChapterPage<T>(slug: string, chapter: number, req: ChapterPageRequest): Promise<T | null> {
+export function staticChapterPage(slug: string, chapter: number, req: ChapterPageRequest): Promise<DocumentChapterPage | null> {
+  return orApi(() => chapterPage(slug, chapter, req));
+}
+
+async function chapterPage(slug: string, chapter: number, req: ChapterPageRequest): Promise<DocumentChapterPage | null> {
   if (!SEGMENT.test(slug) || !Number.isInteger(chapter)) return null;
   if (req.direction && req.direction !== "next" && req.direction !== "prev") return null;
   const dir = `documents/${slug}/${chapter}`;
@@ -367,16 +438,16 @@ export async function staticChapterPage<T>(slug: string, chapter: number, req: C
   if (!range) return null; // the API answers "No such verse"
   const [start, end] = range;
   const positions = Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i);
-  const verses = await itemsAt<unknown>(dir, index.chunk, positions);
+  const verses = await itemsAt<Shloka>(dir, index.chunk, positions);
   if (!verses) return null;
   const empty = positions.length === 0;
   return {
     ...index.header,
     verses,
-    next_cursor: !empty && end < index.total ? index.orders[end - 1] : null,
-    prev_cursor: !empty && start > 0 ? index.orders[start] : null,
+    next_cursor: !empty && end < index.total ? (index.orders[end - 1] ?? null) : null,
+    prev_cursor: !empty && start > 0 ? (index.orders[start] ?? null) : null,
     total: index.total,
-  } as T;
+  };
 }
 
 // ─── Verse details (catalog_documents.rs `verses_with_detail`) ───────────────
@@ -391,11 +462,19 @@ interface DetailIndex {
 const DETAIL_KINDS = new Set(["devata", "rishi", "chhanda", "svara"]);
 
 /** Every verse sharing one detail value, a page at a time, optionally within one document. */
-export async function staticVerseDetailPage<T>(
-  kind: string,
+export function staticVerseDetailPage(
+  kind: VerseDetailKind,
+  value: string,
+  page: { slug?: string; offset?: number; limit?: number },
+): Promise<VerseDetailPage | null> {
+  return orApi(() => verseDetailPage(kind, value, page));
+}
+
+async function verseDetailPage(
+  kind: VerseDetailKind,
   value: string,
   { slug, offset = 0, limit = 50 }: { slug?: string; offset?: number; limit?: number },
-): Promise<T | null> {
+): Promise<VerseDetailPage | null> {
   const v = value.trim();
   if (!DETAIL_KINDS.has(kind) || !v || !Number.isInteger(offset) || offset < 0) return null;
   const lim = Math.min(Math.max(Math.trunc(limit), 1), 200);
@@ -404,9 +483,9 @@ export async function staticVerseDetailPage<T>(
   if (!index) return null;
   const all = index.slugs.map((_, i) => i);
   const scoped = slug ? all.filter((i) => index.slugs[i] === slug) : all;
-  const verses = await itemsAt<unknown>(dir, index.chunk, scoped.slice(offset, offset + lim));
+  const verses = await itemsAt<VerseWithDocument>(dir, index.chunk, scoped.slice(offset, offset + lim));
   if (!verses) return null;
-  return { kind, value: v, total: scoped.length, offset, verses } as T;
+  return { kind, value: v, total: scoped.length, offset, verses };
 }
 
 // ─── City search (geography/src/cities.rs `search`) ──────────────────────────
@@ -414,15 +493,6 @@ export async function staticVerseDetailPage<T>(
 /** SQLite's `lower()` and `LIKE` fold ASCII letters only. */
 const foldAscii = (s: string) => s.replace(/[A-Z]/g, (c) => c.toLowerCase());
 
-/** SQLite `text LIKE pattern` (ASCII case-insensitive, `%` and `_` wildcards, no escape). */
-export function sqlLike(text: string, pattern: string): boolean {
-  const t = foldAscii(text);
-  const p = foldAscii(pattern);
-  if (!/[%_]/.test(p.slice(1, -1)) && p.startsWith("%") && p.endsWith("%") && p.length >= 2) return t.includes(p.slice(1, -1));
-  if (!/[%_]/.test(p.slice(0, -1)) && p.endsWith("%")) return t.startsWith(p.slice(0, -1));
-  const re = p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".");
-  return new RegExp(`^${re}$`, "su").test(t);
-}
 
 export interface CityTable {
   rows: TileRow[];
@@ -456,13 +526,13 @@ function loadCityTable(): Promise<CityTable | null> {
   }, CITY_TABLE_IDLE_MS);
   // Node (SSR, tests) would otherwise stay alive for the timer.
   (cityTableTimer as { unref?: () => void }).unref?.();
-  cityTable ??= staticJson<TileRow[]>("cities/all.json").then((rows) => {
-    if (!rows) {
-      cityTable = null;
-      return null;
-    }
-    return buildCityTable(rows);
-  });
+  cityTable ??= staticJson<TileRow[]>("cities/all.json")
+    .then((rows) => (rows ? buildCityTable(rows) : null))
+    .catch(() => null)
+    .then((table) => {
+      if (!table) cityTable = null; // try the file again next time; the API answers meanwhile
+      return table;
+    });
   return cityTable;
 }
 
@@ -494,10 +564,9 @@ export function searchCityRows(table: CityTable, query: string, limit: number, c
   if (!q) return [];
   const exact = q.toLowerCase();
   const code = country?.toUpperCase();
-  const like = `%${q}%`;
-  const prefix = `${q}%`.toLowerCase();
-  const plainLike = !/[%_]/.test(q);
+  // The server escapes LIKE's wildcards, so the reader's text is matched literally: `%` and `_` are plain.
   const fq = foldAscii(q);
+  const prefix = foldAscii(q.toLowerCase());
   // WHERE (ascii_name LIKE %q% OR name LIKE %q%) [AND country = ?], GROUP BY lower(ascii_name), country,
   // admin1 (the most populous row of a group; the first by id on a tie).
   const best = new Int32Array(table.groups).fill(-1);
@@ -505,10 +574,7 @@ export function searchCityRows(table: CityTable, query: string, limit: number, c
   for (let i = 0; i < table.rows.length; i++) {
     const r = table.rows[i]!;
     if (code && r[5] !== code) continue;
-    const hit = plainLike
-      ? table.ascii[i]!.includes(fq) || table.name[i]!.includes(fq)
-      : sqlLike(r[2], like) || sqlLike(r[1], like);
-    if (!hit) continue;
+    if (!table.ascii[i]!.includes(fq) && !table.name[i]!.includes(fq)) continue;
     const g = table.groupOf[i]!;
     const b = best[g]!;
     if (b < 0) {
@@ -519,8 +585,8 @@ export function searchCityRows(table: CityTable, query: string, limit: number, c
   const rank = (i: number) => {
     if (table.ascii[i] === exact) return 0;
     if (table.name[i] === exact) return 1;
-    if (sqlLike(table.ascii[i]!, prefix)) return 2;
-    if (sqlLike(table.name[i]!, prefix)) return 3;
+    if (table.ascii[i]!.startsWith(prefix)) return 2;
+    if (table.name[i]!.startsWith(prefix)) return 3;
     return 4;
   };
   // ORDER BY rank, prioritized country first, population DESC; equal rows keep group-key order.
@@ -583,6 +649,8 @@ export async function staticCitySearch(query: string, limit: number, country?: s
   const table = await loadCityTable();
   if (!table) return null;
   const lim = Number.isFinite(limit) ? Math.min(Math.max(Math.trunc(limit), 1), 50) : 10;
-  const cities = searchCityRows(table, query, lim, country);
-  return { query, count: cities.length, cities };
+  return orApi(async () => {
+    const cities = searchCityRows(table, query, lim, country);
+    return { query, count: cities.length, cities };
+  });
 }

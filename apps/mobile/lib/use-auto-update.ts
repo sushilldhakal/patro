@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import { AppState } from "react-native";
+import { useEffect } from "react";
+import { AppState, TextInput } from "react-native";
 import * as Updates from "expo-updates";
-import { markSplashReload } from "@/lib/splash-handoff";
+import { documentAudioStarted } from "@/lib/documents/document-audio-session";
 
 /**
  * Channels whose builds pick up a published update on their own: TestFlight (`preview`) and the
@@ -10,8 +10,6 @@ import { markSplashReload } from "@/lib/splash-handoff";
 const AUTO_UPDATE_CHANNELS = new Set(["preview", "production"]);
 /** Least time between two checks when the app keeps coming back to the foreground. */
 const MIN_CHECK_GAP_MS = 30_000;
-/** How long the launch splash waits for a newer update before the app shows anyway. */
-const LAUNCH_BUDGET_MS = 4_000;
 /**
  * How long the app must have been back in the foreground before a downloaded update reloads it.
  * Android 12+ hands its splash surface to the app on the first draws after the activity resumes
@@ -20,6 +18,33 @@ const LAUNCH_BUDGET_MS = 4_000;
  * syncTransferSplashscreenViewTransaction), or froze the first frame (PATRO-W).
  */
 const FOREGROUND_SETTLE_MS = 2_500;
+/**
+ * How long the app must have been in the background before a return may reload it in place. A
+ * quick return (a permission dialog, a notification, a glance at another app) is often mid-task,
+ * and a half-typed event has no draft to come back to: that update opens on a later long return or
+ * the next launch instead.
+ */
+const AWAY_BEFORE_RELOAD_MS = 15 * 60_000;
+
+/** Mounted forms (event, profile): while any is open a downloaded update never reloads the app in place. */
+let holds = 0;
+
+/**
+ * Keeps a downloaded update from reloading the app while this component is mounted: an open form has
+ * no draft to come back to, however long the reader was away. The update opens once it closes (on the
+ * next long return) or at the next launch.
+ */
+export function useHoldUpdates(): void {
+  useEffect(() => {
+    holds += 1;
+    return () => {
+      holds -= 1;
+    };
+  }, []);
+}
+
+/** Something on screen would be lost by a reload: a held form, a focused field, a started recording. */
+const reloadHeld = () => holds > 0 || TextInput.State.currentlyFocusedInput() != null || documentAudioStarted();
 
 const isAutoUpdating = () => !__DEV__ && Updates.isEnabled && AUTO_UPDATE_CHANNELS.has(Updates.channel ?? "");
 
@@ -40,30 +65,27 @@ const canReloadInPlace = () => !RELOAD_UNSAFE_RUNTIMES.has(Updates.runtimeVersio
  * the update on the *next* cold launch — and iOS mostly resumes the app instead of cold-launching
  * it, so an OTA could sit unopened for days.
  *
- * At launch the check runs while the splash is still up (returns `false` until it settles, at most
- * LAUNCH_BUDGET_MS): a newer update downloaded in time is switched to right there, so the reload
- * reads as one longer splash. When the app comes back to the foreground it checks again, and a new
- * update is downloaded and opened at once — the reader has only just returned, so nothing is lost.
+ * At launch the check runs in the background and never holds the splash: first paint does not wait
+ * on the network. An update found then is downloaded and opens on the next launch (or the next long
+ * return). When the app comes back to the foreground it checks again; a downloaded update opens at
+ * once only after a long time away with no recording started, so a quick return never loses a
+ * half-filled form or the audio that was playing.
  */
-export function useAutoUpdate(): boolean {
-  // Without an in-place reload there is nothing for the splash to wait for.
-  const [settled, setSettled] = useState(() => !isAutoUpdating() || !canReloadInPlace());
-
+export function useAutoUpdate(): void {
   useEffect(() => {
     if (!isAutoUpdating()) return;
 
     let lastCheck = 0;
     let busy = false;
-    let launching = true;
+    /* An update fetched on a quick return waits for a later one; every fetch after that answers
+       isNew: false for the same update, so without this it only ever opened on a cold launch. */
+    let downloaded = false;
     /** When the app last became active; a newer value means it left and came back meanwhile. */
     let activeSince = Date.now();
-    const settle = () => {
-      launching = false;
-      setSettled(true);
-    };
-    const budget = setTimeout(settle, canReloadInPlace() ? LAUNCH_BUDGET_MS : 0);
+    /** When the app last went to the background, until it is back. */
+    let backgroundSince: number | null = null;
 
-    const check = async (onForeground: boolean) => {
+    const check = async (returnedAfterLongAway: boolean) => {
       const now = Date.now();
       if (busy || now - lastCheck < MIN_CHECK_GAP_MS) return;
       busy = true;
@@ -72,44 +94,33 @@ export function useAutoUpdate(): boolean {
         const result = await Updates.checkForUpdateAsync();
         if (!result.isAvailable) return;
         const fetched = await Updates.fetchUpdateAsync();
-        // While the splash is up, or right as the reader returns to the app: open it now.
-        // A launch download that ran past the splash budget opens on the next return or launch.
-        if (fetched.isNew && canReloadInPlace() && (launching || onForeground)) {
-          if (launching) {
-            // The reloaded app keeps the splash's logo in place instead of replaying its entrance.
-            markSplashReload();
-            await Updates.reloadAsync();
-          } else {
-            // Let the resumed activity finish its first draws (and the splash hand-off) first, and
-            // only reload if the reader is still here; otherwise it opens on the next launch.
-            const at = activeSince;
-            await new Promise((resolve) => setTimeout(resolve, Math.max(0, at + FOREGROUND_SETTLE_MS - Date.now())));
-            if (AppState.currentState === "active" && activeSince === at) await Updates.reloadAsync();
-          }
+        if (fetched.isNew) downloaded = true;
+        // As the reader returns after a long time away: open it now, unless a recording is playing
+        // or paused (reloading would cut it off). Otherwise it opens on a later return or the next launch.
+        if (downloaded && canReloadInPlace() && returnedAfterLongAway && !reloadHeld()) {
+          // Let the resumed activity finish its first draws (and the splash hand-off) first, and
+          // only reload if the reader is still here; otherwise it opens on the next launch.
+          const at = activeSince;
+          await new Promise((resolve) => setTimeout(resolve, Math.max(0, at + FOREGROUND_SETTLE_MS - Date.now())));
+          if (AppState.currentState === "active" && activeSince === at && !reloadHeld()) await Updates.reloadAsync();
         }
       } catch {
         // Offline or the server is unreachable: keep running what is installed.
       } finally {
         busy = false;
-        if (launching) {
-          clearTimeout(budget);
-          settle();
-        }
       }
     };
 
     void check(false);
     const sub = AppState.addEventListener("change", (state) => {
+      if (state === "background") backgroundSince ??= Date.now();
       if (state === "active") {
         activeSince = Date.now();
-        void check(true);
+        const away = backgroundSince === null ? 0 : activeSince - backgroundSince;
+        backgroundSince = null;
+        void check(away >= AWAY_BEFORE_RELOAD_MS);
       }
     });
-    return () => {
-      clearTimeout(budget);
-      sub.remove();
-    };
+    return () => sub.remove();
   }, []);
-
-  return settled;
 }

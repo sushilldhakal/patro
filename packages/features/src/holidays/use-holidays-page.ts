@@ -58,11 +58,14 @@ export function useHolidaysPage({
   year,
   era,
   location,
+  enabled = true,
 }: {
   year: number;
   era: Era;
   /** Observer location: lunar festival dates follow it outside Nepal. */
   location?: LocationParams;
+  /** False holds both year queries (an always-mounted search sheet before its first open). */
+  enabled?: boolean;
 }): HolidaysPage {
   const { t, lang, digits } = useLocale();
   // Re-render when the siddhanta changes so holidayKeys (which read it) update.
@@ -75,11 +78,13 @@ export function useHolidaysPage({
     queryKey: holidayKeys.holidays(year, era, location, lang),
     queryFn: () => fetchHolidays(year, era, location, lang),
     staleTime: HOUR,
+    enabled,
   });
   const festivalsQ = useQuery({
     queryKey: holidayKeys.festivals(year, era, undefined, location, lang),
     queryFn: () => fetchFestivals(year, { era, location, language: lang }),
     staleTime: HOUR,
+    enabled,
   });
 
   const active = tab === "holidays" ? holidaysQ : festivalsQ;

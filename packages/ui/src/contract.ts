@@ -115,7 +115,8 @@ export type TextProps = StyleProps & {
 
 // ─── Input ───────────────────────────────────────────────────────────────────
 
-export type InputType = "text" | "search" | "email" | "password" | "number";
+/** `digits`: whole numbers typed on a number pad (the app) or the numeric keyboard (the web); Devanagari digits still allowed. */
+export type InputType = "text" | "search" | "email" | "password" | "number" | "digits";
 
 /** `<input>` / `<textarea>` on the website, `TextInput` in the app. Controlled. */
 export type InputProps = StyleProps & {
@@ -182,7 +183,7 @@ export type ButtonProps = StyleProps & {
 
 // ─── Icon ────────────────────────────────────────────────────────────────────
 
-/** A Lucide icon's node list: `import { __iconNode } from "lucide-react/dist/esm/icons/<name>"`. */
+/** A Lucide icon's node list: `import { __iconNode } from "lucide-react/dist/esm/icons/<name>.mjs"`. */
 export type IconNode = ReadonlyArray<readonly [string, Readonly<Record<string, string | number>>]>;
 
 /** Theme role the icon is drawn in (the same role colour in light and dark on both platforms). */

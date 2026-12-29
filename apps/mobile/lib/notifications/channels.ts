@@ -29,7 +29,10 @@ export function ensureNotificationChannels(): Promise<void> {
       lightColor: brand.bluePressed,
       bypassDnd: false,
     });
-  })();
+  })().catch((e: unknown) => {
+    // Expo Go on Android rejects channel creation; a cached rejection would also block every schedule run.
+    console.warn("Notification channels not created", e);
+  });
   return ready;
 }
 

@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { LocateDevice } from "../panchanga/use-location-selector";
 import {
   HERE_ID,
+  isKathmandu,
   useWeatherPlaces,
   type WeatherPlace,
   type WeatherPlacesStorage,
@@ -113,6 +114,8 @@ export type WeatherPage = {
       name: string;
       primary: boolean;
       here: boolean;
+      /** False for "here" and the pinned Kathmandu: no remove / delete swipe. */
+      removable: boolean;
       /** The place as the app's location (label + params), for a list that picks the app's place. */
       location: PanchangaLocation;
       /** For the places list; null until that place's forecast has loaded (only while the list is open). */
@@ -127,6 +130,8 @@ export type WeatherPage = {
       } | null;
     }[];
     index: number;
+    /** GPS answered: "here" is the device's own place, not a copy of the app's. */
+    gpsOn: boolean;
     /** The page slides in from the right (a later place) or the left (an earlier one). */
     fromRight: boolean;
     select: (i: number) => void;
@@ -287,10 +292,11 @@ export function useWeatherPage({
   // Every place's forecast (same cache key as the page's own): the pager draws its neighbours
   // while the finger drags, and the places list shows each one's temperature.
   const pageQueries = useQueries({
-    queries: places.pages.map((p) => ({
+    // Only the pages beside this one (and every place while the list is open): not 50 forecasts on open.
+    queries: places.pages.map((p, i) => ({
       queryKey: weatherKeys.forecast(p.params),
       queryFn: () => fetchWeatherForecast(p.params),
-      enabled: !(p.id === HERE_ID && places.waiting),
+      enabled: !(p.id === HERE_ID && places.waiting) && (listOpen || Math.abs(i - places.index) <= 1),
       staleTime: 1000 * 60 * 15,
     })),
   });
@@ -316,7 +322,8 @@ export function useWeatherPage({
       d?.location.name === "Nearby location" ? undefined : d?.location.name;
     return gpsOn
       ? displayLocationLabel(
-          { label: serverName ?? "", params: place.params },
+          // The stored nearest-city name first, then the forecast's.
+          { label: place.label || (serverName ?? ""), params: place.params },
           serverName,
           lang,
         ) || t("weather.current_location")
@@ -484,6 +491,7 @@ export function useWeatherPage({
             : nameOf(p),
         primary: p.id === places.primaryId,
         here: p.id === HERE_ID,
+        removable: p.id !== HERE_ID && !isKathmandu(p),
         location: {
           // GPS "here" has no label of its own: the server's nearest city names it.
           label: p.label || (pageQueries[i]!.data?.location.name ?? ""),
@@ -491,6 +499,7 @@ export function useWeatherPage({
         },
       })),
       index: places.index,
+      gpsOn: places.gpsOn,
       fromRight: slide.fromRight,
       select: places.select,
       next: places.next,

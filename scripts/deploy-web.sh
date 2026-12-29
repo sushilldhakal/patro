@@ -12,20 +12,26 @@ REDIRECT_MAP="${REDIRECT_MAP:-/etc/nginx/vedicpatro-redirects.map}"
 tmp="$(mktemp -d)"; trap 'rm -rf "${tmp}"' EXIT
 tar -xzf "${WEB_DIST_TGZ}" -C "${tmp}"
 
-echo "==> Publishing .well-known → ${WEB_ROOT}"
-sudo mkdir -p "${WEB_ROOT}/.well-known"
-sudo rsync -a --delete "${tmp}/.well-known/" "${WEB_ROOT}/.well-known/"
-
 # Old addresses answered with one 301 (apps/web/src/lib/app-routes.ts → redirects.map), read by the
-# `map` in the live nginx site file. A map that fails `nginx -t` is put back to the previous one.
+# `map` in the live nginx site file. A map that fails `nginx -t` is put back to the previous one (an
+# empty map on the first deploy) and the deploy fails, before .well-known changes.
 if [[ -f "${tmp}/redirects.map" ]]; then
   echo "==> Installing redirects.map → ${REDIRECT_MAP}"
-  [[ -f "${REDIRECT_MAP}" ]] && sudo cp "${REDIRECT_MAP}" "${REDIRECT_MAP}.prev"
+  if [[ -f "${REDIRECT_MAP}" ]]; then
+    sudo cp "${REDIRECT_MAP}" "${REDIRECT_MAP}.prev"
+  else
+    sudo truncate -s 0 "${REDIRECT_MAP}.prev"
+  fi
   sudo cp "${tmp}/redirects.map" "${REDIRECT_MAP}"
   if ! sudo nginx -t; then
     echo "nginx -t failed — restoring the previous redirects.map" >&2
     sudo cp "${REDIRECT_MAP}.prev" "${REDIRECT_MAP}"
-    sudo nginx -t
+    sudo nginx -t && sudo systemctl reload nginx
+    exit 1
   fi
   sudo systemctl reload nginx
 fi
+
+echo "==> Publishing .well-known → ${WEB_ROOT}"
+sudo mkdir -p "${WEB_ROOT}/.well-known"
+sudo rsync -a --delete "${tmp}/.well-known/" "${WEB_ROOT}/.well-known/"

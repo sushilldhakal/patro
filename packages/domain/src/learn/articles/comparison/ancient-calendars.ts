@@ -69,7 +69,7 @@ export const ancientCalendars: ArticleData = {
             ],
             [
               { ne: "विपल", en: "Vipala" },
-              "—",
+              { ne: "पलको ६० औँ भाग", en: "1/60 of a pala" },
               "0.4 s",
             ],
             [
@@ -104,6 +104,28 @@ export const ancientCalendars: ArticleData = {
           text: {
             ne: "ध्यान दिनुहोस् — यो प्रणाली **६० को आधार** मा चल्छ, `२४` को होइन। दिनका `६०` घटिका, प्रत्येकका `६०` पल — ठ्याक्कै कोण नाप्ने `६०` विकला प्रणालीजस्तै।",
             en: "Note that the system runs on **base 60**, not 24. Sixty ghatikas to a day, sixty palas to each — exactly like the sexagesimal division of angles.",
+          },
+        },
+        {
+          kind: "table",
+          caption: { ne: "घटी, पल र विपललाई घडीको समयमा — र घडीको समयलाई फर्काएर", en: "Ghati, pala and vipala to clock time — and back" },
+          headers: [
+            { ne: "परम्परागत", en: "Traditional" },
+            { ne: "घडीको समय", en: "Clock time" },
+            { ne: "उल्टो", en: "The other way" },
+          ],
+          rows: [
+            [{ ne: "१ घटी (घटिका)", en: "1 ghati (ghaṭikā)" }, { ne: "२४ मिनेट", en: "24 minutes" }, { ne: "१ घण्टा = २½ घटी", en: "1 hour = 2½ ghati" }],
+            [{ ne: "१ पल", en: "1 pala" }, { ne: "२४ सेकेन्ड", en: "24 seconds" }, { ne: "१ मिनेट = २½ पल", en: "1 minute = 2½ pala" }],
+            [{ ne: "१ विपल", en: "1 vipala" }, { ne: "०.४ सेकेन्ड", en: "0.4 seconds" }, { ne: "१ सेकेन्ड = २½ विपल", en: "1 second = 2½ vipala" }],
+            [{ ne: "६० घटी", en: "60 ghati" }, { ne: "२४ घण्टा (एक अहोरात्र)", en: "24 hours (one day and night)" }, { ne: "१२ घण्टा = ३० घटी", en: "12 hours = 30 ghati" }],
+          ],
+        },
+        {
+          kind: "note",
+          text: {
+            ne: "परम्परागत पात्रोमा समय सूर्योदयदेखि घटी–पलमा लेखिन्छ (इष्टकाल)। जस्तै \"सूर्योदयदेखि १० घटी १५ पल\" = १० × २४ मिनेट + १५ × २४ सेकेन्ड = सूर्योदयपछि ४ घण्टा ६ मिनेट।",
+            en: "A traditional patro writes times in ghati and pala counted from sunrise (the iṣṭakāla). For example \"10 ghati 15 pala after sunrise\" = 10 × 24 min + 15 × 24 s = 4 hours 6 minutes after sunrise.",
           },
         },
       ],

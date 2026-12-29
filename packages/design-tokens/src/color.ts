@@ -78,7 +78,7 @@ export function mix(a: string, percent: number, b: string): string {
   const ca = channels(a);
   const cb = channels(b);
   return `#${ca
-    .map((v, i) => Math.round(v * p + cb[i] * (1 - p)).toString(16).padStart(2, "0"))
+    .map((v, i) => Math.round(v * p + cb[i]! * (1 - p)).toString(16).padStart(2, "0"))
     .join("")}`;
 }
 

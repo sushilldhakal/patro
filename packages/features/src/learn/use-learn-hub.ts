@@ -9,6 +9,7 @@ import {
   buildLearnViews,
   LEARN_LIBRARY,
   LEARN_MODULES,
+  LEARN_OPENING,
   LEARN_SECTIONS,
   topicPath,
   type LearnIconKey,
@@ -32,7 +33,8 @@ export type LearnTopicCard = {
 
 export type LearnChip = { id: string; label: string; count?: string; icon?: LearnIconKey; active: boolean };
 
-export type LearnHubSection = { id: string; label: string; countLabel: string; icon: LearnIconKey; topics: LearnTopicCard[] };
+/** `noHead`: the path's opening article, drawn without a section heading. */
+export type LearnHubSection = { id: string; label: string; countLabel: string; icon: LearnIconKey; topics: LearnTopicCard[]; noHead?: boolean };
 
 export type LearnHubModule = {
   id: string;
@@ -91,14 +93,18 @@ export function useLearnHub() {
   );
 
   const allModules: LearnHubModule[] = LEARN_MODULES.flatMap((module) => {
-    const moduleTopics = views.published.filter((topic) => module.sections.includes(topic.section));
+    const opening = module.opening ? views.bySlug[module.opening] : undefined;
+    const openingTopics = opening?.status === "published" ? [opening] : [];
+    const moduleTopics = [...openingTopics, ...views.published.filter((topic) => module.sections.includes(topic.section))];
     if (moduleTopics.length === 0) return [];
     const upcoming = module.sections.reduce((n, id) => n + views.upcomingInSection(id).length, 0);
-    const sections = LEARN_SECTIONS.filter((s) => module.sections.includes(s.id)).flatMap((s) => {
+    const sections: LearnHubSection[] = LEARN_SECTIONS.filter((s) => module.sections.includes(s.id)).flatMap((s) => {
       const topics = views.publishedInSection(s.id);
       if (topics.length === 0) return [];
       return [{ id: s.id, label: pick(s.title), countLabel: articles(topics.length), icon: s.icon, topics: topics.map(card) }];
     });
+    // The path's opening article leads, under no section heading.
+    if (openingTopics.length) sections.unshift({ id: LEARN_OPENING, label: "", countLabel: "", icon: openingTopics[0]!.icon, topics: openingTopics.map(card), noHead: true });
     return [
       {
         id: module.id,
@@ -107,7 +113,7 @@ export function useLearnHub() {
         countLabel: articles(moduleTopics.length),
         blurb: `${pick(module.blurb)} · ${articles(moduleTopics.length)}`,
         more: upcoming > 0 ? t("learn_page.more_coming", { count: digits(upcoming) }) : undefined,
-        icon: views.sectionsById[module.sections[0] ?? ""]?.icon ?? "ScrollText",
+        icon: openingTopics[0]?.icon ?? views.sectionsById[module.sections[0] ?? ""]?.icon ?? "ScrollText",
         sections,
         showSectionHeads: sections.length > 1,
       },

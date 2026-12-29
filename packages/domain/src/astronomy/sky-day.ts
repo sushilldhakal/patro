@@ -14,6 +14,7 @@ import {
   SIDDHANTA_BODIES,
   grahaAt,
   lagnaAt,
+  civilDayStart,
   sunriseSunset,
   tithiAt,
   yogaAt,
@@ -28,7 +29,7 @@ export interface SkyDayInput {
   latitude: number;
   /** Degrees east. */
   longitude: number;
-  /** The place's UTC offset on that day, minutes (Kathmandu 345). The engine returns instants; this is for printing them with `localClock`. */
+  /** The place's UTC offset on that day, minutes (Kathmandu 345): picks the place's own day, and prints the instants with `localClock`. */
   utcOffsetMinutes: number;
 }
 
@@ -92,16 +93,16 @@ export function localClock(jdUt: number | null, utcOffsetMinutes: number): strin
  */
 export function skyDay(sky: Sky, input: SkyDayInput): SkyDay | null {
   const { year, month, day, latitude, longitude } = input;
-  // 00:00 UT of the civil date; sunriseSunset shifts it to the place's own midnight.
-  const dayStartJd = julianDayNumber(year, month, day) - 0.5;
+  // 00:00 UT of the civil date (a day off where the zone is); sunriseSunset shifts it to the place's own midnight.
+  const dayStartJd = civilDayStart(julianDayNumber(year, month, day), longitude, input.utcOffsetMinutes);
   const source = sky.source;
   const { sunriseJd, sunsetJd } = sunriseSunset(source, dayStartJd, latitude, longitude);
   // A place with no sunrise that day (polar) is read at local noon instead.
   const at = sunriseJd ?? dayStartJd - longitude / 360 + 0.5;
   const positions = sky.positionsAt(at);
   if (positions === null) return null;
-  const sun = positions.longitude[0];
-  const moon = positions.longitude[1];
+  const sun = positions.longitude[0]!;
+  const moon = positions.longitude[1]!;
 
   // Stored boundaries when there are any, else the same numbers from the positions.
   const fromPositions = {
@@ -137,9 +138,9 @@ export function skyDay(sky: Sky, input: SkyDayInput): SkyDay | null {
         : { rashi: Math.floor(lagnaDegrees / 30) + 1, longitude: lagnaDegrees },
     grahas: SIDDHANTA_BODIES.map((body, i) => ({
       body,
-      longitude: positions.longitude[i],
-      speed: positions.speed[i],
-      ...grahaAt(positions.longitude[i]),
+      longitude: positions.longitude[i]!,
+      speed: positions.speed[i]!,
+      ...grahaAt(positions.longitude[i]!),
     })),
     origin: sky.originAt(at),
   };

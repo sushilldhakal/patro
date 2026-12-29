@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "@vedic-patro/i18n/react";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { useProfilesQuery } from "@/lib/kundali/profiles-query";
+import { useProfilesQuery } from "@vedic-patro/features/kundali";
 import { profileChartParams } from "@vedic-patro/read-models/jyotish/kundali/profile-chart";
 import { useCalendarEra } from "@/hooks/use-calendar-era";
 import { useLocale } from "@/i18n/locale";

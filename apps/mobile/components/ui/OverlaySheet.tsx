@@ -18,6 +18,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@/components/icons/Ionicons";
 
 import { Text } from "@/components/ui/Text";
+import { useLocale } from "@/lib/i18n";
 import { nepaliTextStyle } from "@/lib/nepali-text";
 
 import { neutral, wheel, withAlpha } from "@vedic-patro/design-tokens";
@@ -33,6 +34,7 @@ export function OverlaySheet({
   maxHeight: number;
   children: React.ReactNode;
 }) {
+  const { t } = useLocale();
   return (
     <View
       className="absolute inset-x-0 bottom-0 border-t border-white/15"
@@ -48,6 +50,9 @@ export function OverlaySheet({
         <Pressable
           onPress={onClose}
           accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
+          // A 28 pt circle, reached from 44 pt: it is the only way to close a Learn sheet.
+          hitSlop={8}
           className="h-7 w-7 items-center justify-center rounded-full border border-white/20"
         >
           <Ionicons name="close" size={14} color={withAlpha(neutral.white, 0.75)} />
@@ -81,4 +86,3 @@ export function SheetSection({
   );
 }
 
-export default OverlaySheet;

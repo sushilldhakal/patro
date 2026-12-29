@@ -1,4 +1,5 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
+import { Platform } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { DURATION, EASE_OUT } from "@vedic-patro/ui/motion";
 import { useDeferredMount } from "@/lib/use-deferred-mount";
@@ -26,6 +27,8 @@ function flatten(nodes: ReactNode, out: ReactNode[] = []): ReactNode[] {
  */
 export function Deferred({ children, fallback = null }: { children: ReactNode; fallback?: ReactNode }) {
   if (!useDeferredMount()) return <>{fallback}</>;
+  // Android shows it at once: a layout animation per block, as a page opens, was part of its lag.
+  if (Platform.OS === "android") return <>{children}</>;
   return (
     <>
       {flatten(children).map((child, i) => (

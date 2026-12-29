@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import type { CalendarDay, PanchangaDay } from "@/lib/api";
 import type { PanchangaLocation } from "@/components/panchanga/use-panchanga-location";
-import { GrahaStatusBadges } from "@/components/graha/GrahaStatusBadges";
+import { GrahaStatusBadges } from "@vedic-patro/ui/kit/panchanga";
 import { currentPatroDayLinkSearch } from "@/lib/url-state";
 import { PanchangaVivaranPanel as View } from "@vedic-patro/ui/kit/shell";
 

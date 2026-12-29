@@ -11,9 +11,6 @@ import {
 import { KATHMANDU } from "@vedic-patro/domain/astronomy/sky3d/horizon";
 
 export {
-  cityToLocation,
-  coordsToLocation,
-  hasCoords,
   resolveLocationTimezone,
   type PanchangaLocation,
 } from "@vedic-patro/read-models/geography/panchanga-location";

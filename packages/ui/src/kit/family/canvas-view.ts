@@ -12,7 +12,7 @@ export const RAIL_WIDTH = 56;
 export const RAIL_H = 44;
 export const MAP_W = 104;
 export const MAP_H = 128;
-export const TONES: readonly PersonKind[] = ["male", "daughter", "married-in", "deceased"];
+const TONES: readonly PersonKind[] = ["male", "daughter", "married-in", "deceased"];
 
 export type Region = { x1: number; y1: number; x2: number; y2: number };
 

@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { Alert, Pressable, TextInput, View } from "react-native";
 import { brand, withAlpha } from "@vedic-patro/design-tokens";
-import { __iconNode as StarNode } from "lucide-react/dist/esm/icons/star";
-import { __iconNode as ChevronRightNode } from "lucide-react/dist/esm/icons/chevron-right";
-import { __iconNode as ChevronDownNode } from "lucide-react/dist/esm/icons/chevron-down";
-import { __iconNode as CheckNode } from "lucide-react/dist/esm/icons/check";
-import { __iconNode as SearchNode } from "lucide-react/dist/esm/icons/search";
+import { __iconNode as StarNode } from "lucide-react/dist/esm/icons/star.mjs";
+import { __iconNode as ChevronRightNode } from "lucide-react/dist/esm/icons/chevron-right.mjs";
+import { __iconNode as ChevronDownNode } from "lucide-react/dist/esm/icons/chevron-down.mjs";
+import { __iconNode as CheckNode } from "lucide-react/dist/esm/icons/check.mjs";
+import { __iconNode as SearchNode } from "lucide-react/dist/esm/icons/search.mjs";
 import { Sheet } from "@vedic-patro/ui";
 import { LucideNative, type LucideIconNode } from "@/components/icons/LucideNative";
 import { Text } from "@/components/ui/Text";
@@ -52,7 +52,9 @@ export function StarButton({ kind, id }: { kind: WatchKind; id: string }) {
   const on = list.has(id);
   return (
     <Pressable
-      onPress={() => list.toggle(id)}
+      onPress={() => {
+        if (!list.toggle(id)) Alert.alert(t("market.watchlist_full"));
+      }}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
       accessibilityLabel={t(on ? "market.watch_remove" : "market.watch_add")}

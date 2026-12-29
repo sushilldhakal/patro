@@ -2,7 +2,7 @@ import { useTranslation } from "@vedic-patro/i18n/react";
 import { useLanguageSwitcher } from "@vedic-patro/features/common";
 import { LanguageButton } from "@vedic-patro/ui/kit/shell";
 import { ensureEnglishBundle } from "@/i18n";
-import { setStoredLanguage } from "@/lib/user-preferences";
+import { getStoredLanguage, setStoredLanguage } from "@/lib/user-preferences";
 
 function notifyLangPrefChange() {
   if (typeof window !== "undefined") {
@@ -22,7 +22,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       setStoredLanguage("en");
       notifyLangPrefChange();
       void ensureEnglishBundle().then(() => {
-        void i18nInstance.changeLanguage("en");
+        // Nepali chosen again while the bundle loaded: that later choice stands.
+        if (getStoredLanguage() === "en") void i18nInstance.changeLanguage("en");
       });
       void i18nInstance.changeLanguage("en");
       return;

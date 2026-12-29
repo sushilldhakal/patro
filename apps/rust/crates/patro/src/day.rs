@@ -268,6 +268,12 @@ pub fn day_fields_for_jd_with(
     variant: DayVariant,
 ) -> Result<Fields, DayError> {
     let civil = CivilDay::from_jd_ut(jd_ut);
+    if !location.zone.has_day(civil) {
+        return Err(DayError::BadRequest(format!(
+            "{civil} does not exist in {}: the clock skipped that day",
+            location.zone.name()
+        )));
+    }
     let mut payload = if civil.is_datetime_range() {
         let mut state = if variant.midnight {
             crate::midnight::midnight_day_state(civil, location, options)?

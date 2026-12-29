@@ -1,7 +1,7 @@
 import { tFor } from "@vedic-patro/i18n/runtime";
 import type { PlannedNotification } from "@/lib/notifications/plan";
 import type { CalendarEvent } from "./api";
-import { isoToZoned, shiftDate, zonedToIso } from "./time";
+import { isoToZoned, shiftDate, zonedToIso } from "@vedic-patro/domain/calendar/event-time";
 
 /** How far ahead event alerts are booked; the next sync books further. */
 const HORIZON_DAYS = 30;

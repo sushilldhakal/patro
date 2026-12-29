@@ -1,6 +1,6 @@
 // Instants are Julian Days (UT). These print them as the server does: ISO with the zone's offset,
 // the microseconds left off when zero, and the zone's clock (`HH:MM:SS`, `HH:MM`).
-import { civilFromJdn, utcOffsetMinutes, utcOffsetText } from "../../astronomy/lunar-month";
+import { civilFromJdn, civilJdn, utcOffsetMinutes, utcOffsetText } from "../../astronomy/lunar-month";
 
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 
@@ -44,7 +44,7 @@ export function wallAt(jd: number, offsetMinutes: number): Wall {
   const ss = totalSeconds % 60;
   const hms = `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
   return {
-    iso: `${pad(c.year, 4)}-${pad(c.month)}-${pad(c.day)}T${hms}${frac ? `.${pad(frac, 6)}` : ""}${utcOffsetText(offsetMinutes)}`,
+    iso: `${c.year < 0 ? "-" : ""}${pad(Math.abs(c.year), 4)}-${pad(c.month)}-${pad(c.day)}T${hms}${frac ? `.${pad(frac, 6)}` : ""}${utcOffsetText(offsetMinutes)}`,
     hms,
     hm: `${pad(hh)}:${pad(mm)}`,
     jdn,
@@ -56,3 +56,18 @@ export const utcIso = (jd: number) => wallAt(jd, 0).iso;
 export const wallIn = (jd: number, timeZone: string) => wallAt(jd, utcOffsetMinutes(timeZone, jd));
 export const addSeconds = (jd: number, s: number) => jd + s / 86400;
 export const secondsSince = (a: number, b: number) => (a - b) * 86400;
+
+const ISO = /^(-?\d{4,})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)(?::(\d\d)(\.\d+)?)?(Z|([+-])(\d\d):(\d\d)(?::(\d\d))?)?$/;
+
+/**
+ * The Julian Day (UT) of an ISO stamp as the server prints one: the date in the Julian calendar before
+ * 1582-10-15 (`Date.parse` reads every date as Gregorian), BCE years, and second-exact offsets. NaN when
+ * it does not parse; no offset means UTC.
+ */
+export function jdOfIso(iso: string): number {
+  const m = ISO.exec(iso);
+  if (!m) return Number.NaN;
+  const seconds = Number(m[4]) * 3600 + Number(m[5]) * 60 + Number(m[6] ?? 0) + Number(m[7] ?? 0);
+  const offset = m[9] ? (m[9] === "-" ? -1 : 1) * (Number(m[10]) * 3600 + Number(m[11]) * 60 + Number(m[12] ?? 0)) : 0;
+  return civilJdn(Number(m[1]), Number(m[2]), Number(m[3])) - 0.5 + (seconds - offset) / 86400;
+}

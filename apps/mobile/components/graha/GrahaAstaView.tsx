@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useGrahaAstaPage, type AstaPeriodView } from "@vedic-patro/features/graha";
 import { grahaClasses } from "@vedic-patro/design-tokens/classes/graha-classes";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { AllElementsLink, GrahaBanner, GrahaColumnCard, GrahaDescription, GrahaYearOverview } from "@vedic-patro/ui/kit/panchanga";
+import { AllElementsLink, GrahaColumnCard, GrahaDescription, GrahaYearOverview } from "@vedic-patro/ui/kit/panchanga";
 import { Grid } from "@vedic-patro/ui";
 import type { GrahaYear } from "@/components/graha/GocharTabs";
 import { Text } from "@/components/ui/Text";
@@ -51,7 +51,7 @@ export function GrahaAstaView({ year, era, location }: GrahaYear) {
       )}
 
       <GrahaDescription pageId={page.descriptionPageId} />
-      <AllElementsLink onPress={() => router.push("/hub/panchanga" as never)} />
+      <AllElementsLink onPress={() => router.push("/hub/panchanga")} />
     </>
   );
 }

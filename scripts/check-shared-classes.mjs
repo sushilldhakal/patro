@@ -22,7 +22,7 @@ const BASELINE = join(root, "scripts/shared-classes-baseline.json");
 const MAPS = join(root, "packages/design-tokens/src/classes");
 const SKIP = new Set(["node_modules", "dist", "dist-web", "android", "ios", ".expo", "public", "assets", "generated"]);
 /** Maps that are not per-page (diagram internals etc.) can be read by one side only. */
-const ONE_SIDED_OK = new Set(["learn-classes", "diagram-classes", "wheel-svg-classes", "av-wheel-classes", "hora-classes", "timeline-classes", "wheel-classes"]);
+const ONE_SIDED_OK = new Set(["learn-classes", "sphere-classes", "diagram-classes", "wheel-svg-classes", "av-wheel-classes", "hora-classes", "timeline-classes", "wheel-classes"]);
 
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out;

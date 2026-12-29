@@ -5,7 +5,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { patroCard } from "@vedic-patro/design-tokens/classes/patro-classes";
 import { grahaClasses } from "@vedic-patro/design-tokens/classes/graha-classes";
 
-export type GrahaBannerProps = {
+type GrahaBannerProps = {
   icon: ReactNode;
   title?: string;
   blurb?: string;

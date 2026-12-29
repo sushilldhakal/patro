@@ -57,23 +57,26 @@ export function PatroDayTimeHeader({
             <Text className={cls.badgeDaysText}>{h.badge.bottom}</Text>
           </Box>
         </Pressable>
-        <Box className="flex min-w-0 flex-col">
-          <Text as="h2" numberOfLines={1} className={cls.titleMain} webClassName={cls.webTitleMain}>
-            {h.title.main}
-          </Text>
+        <Pressable label={`${labels.picker}: ${h.title.main}, ${h.title.sub}`} onPress={h.toggle} className={pick.webTitleButton}>
+          <Box className={pick.webTitleChevron}>
+            <Text numberOfLines={1} className={cls.titleMain} webClassName={cls.webTitleMain}>
+              {h.title.main}
+            </Text>
+            <Icon node={shellIcons.chevronDown} size="sm" tone="secondary" />
+          </Box>
           <Text numberOfLines={1} className={cls.titleSub} webClassName={cls.webTitleSub}>
             {h.title.sub}
           </Text>
-        </Box>
+        </Pressable>
       </Box>
 
-      <Box className={cn(pick.webNav, pick.webDtNav, "w-full max-w-sm")}>
+      <Box className={cn(pick.webNav, pick.webDtNav, "w-full max-w-sm", pick.webPhoneContents)}>
         <Pressable
           label={labels.prevDay}
           onPress={() => h.stepDay(-1)}
           disabled={prevDisabled}
           className={cls.iconButton}
-          webClassName={cn("hover:bg-muted", cls.webDenseIcon)}
+          webClassName={cn("hover:bg-muted", cls.webDenseIcon, pick.webPhoneHidden)}
         >
           <Icon node={shellIcons.chevronLeft} size="md" tone="secondary" />
         </Pressable>
@@ -81,7 +84,7 @@ export function PatroDayTimeHeader({
           label={labels.picker}
           onPress={h.toggle}
           className={cn(pick.dateButton, pick.webDateDense, h.open ? cls.selectButtonOpen : cls.selectButtonIdle)}
-          webClassName={cn("hover:bg-muted", cls.webDenseControl)}
+          webClassName={cn("hover:bg-muted", cls.webDenseControl, pick.webPhoneHidden)}
         >
           <Icon node={shellIcons.calendar} size="sm" tone="secondary" webClassName={pick.webDateIconHide} />
           <Text className={cn(pick.dateButtonText, pick.webDateFull)}>{h.buttonText}</Text>
@@ -93,7 +96,7 @@ export function PatroDayTimeHeader({
           onPress={() => h.stepDay(1)}
           disabled={nextDisabled}
           className={cls.iconButton}
-          webClassName={cn("hover:bg-muted", cls.webDenseIcon)}
+          webClassName={cn("hover:bg-muted", cls.webDenseIcon, pick.webPhoneHidden)}
         >
           <Icon node={shellIcons.chevronRight} size="md" tone="secondary" />
         </Pressable>

@@ -4,7 +4,7 @@
 //! single reader every day-scoped route uses for its `{date_key}` path segment.
 //! Errors are the exact strings Python raises; callers answer them as 400s.
 
-use std::fmt::Write as _;
+pub use common::pyjson::py_repr_str;
 
 use calendar::BsError;
 use timescale::CivilDay;
@@ -22,36 +22,6 @@ pub const SIGNED_YEAR_MAX: i64 = 17_053;
 #[must_use]
 pub fn is_relative_day_key(key: &str) -> bool {
     RELATIVE_DAY_KEYS.contains(&key.trim().to_lowercase().as_str())
-}
-
-/// Python `repr()` of a str, as error messages quote keys.
-#[must_use]
-pub fn py_repr_str(s: &str) -> String {
-    let quote = if s.contains('\'') && !s.contains('"') {
-        '"'
-    } else {
-        '\''
-    };
-    let mut out = String::with_capacity(s.len() + 2);
-    out.push(quote);
-    for ch in s.chars() {
-        match ch {
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            c if c == quote => {
-                out.push('\\');
-                out.push(c);
-            }
-            c if (c as u32) < 0x20 || c as u32 == 0x7f => {
-                let _ = write!(out, "\\x{:02x}", c as u32);
-            }
-            c => out.push(c),
-        }
-    }
-    out.push(quote);
-    out
 }
 
 /// The zero of every Unicode decimal-digit run (category Nd); Python's `int()`

@@ -25,7 +25,6 @@ import * as Location from "expo-location";
 import { dampHeading } from "@vedic-patro/domain/geography/compass-heading";
 import { createSubscriptionScope } from "@vedic-patro/domain/subscription-scope";
 import { useScreenActive } from "@/lib/use-screen-active";
-export { dampHeading } from "@vedic-patro/domain/geography/compass-heading";
 
 export type CompassPermissionState = "unnecessary" | "prompt-required" | "granted" | "denied";
 

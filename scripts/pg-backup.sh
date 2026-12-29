@@ -1,36 +1,87 @@
 #!/usr/bin/env bash
-# Daily Postgres backup (patro-pg-backup.timer, runs as root on the production box).
-# Dumps the `patro` database (accounts, profiles, events) in pg_dump's compressed custom format,
-# keeps 7 days in /var/backups/patro, and copies each dump off the box to the private R2 bucket
-# (backups/postgres/) with curl's SigV4 signing, using the R2_* keys the API already has.
-# Restore: pg_restore --clean --if-exists -d patro patro-YYYYMMDD.dump
+# Nightly backup (patro-pg-backup.timer, runs as root on the production box).
+# - The `patro` Postgres database (accounts, profiles, events, family trees): pg_dump's compressed
+#   custom format, checked with pg_restore --list.
+# - The server's SQLite stores that git cannot rebuild: cards.sqlite (Lock Screen push tokens),
+#   nepse.sqlite (share-price history) and documents.db (published library text; a reseed renumbers
+#   verses). Copied with SQLite's backup API, so the running server can keep writing.
+# 7 days stay in /var/backups/patro; every file is copied to R2 under backups/ and kept 30 days.
+# R2: the BACKUP_R2_* settings when set (a bucket and key of their own, never used to sign links),
+# else the R2_* ones the API uses. Without keys the unit fails, so a box with no off-site copy shows
+# in `systemctl --failed` instead of logging a warning nobody reads.
+# Restore: pg_restore --clean --if-exists -d patro patro-YYYYMMDD.dump; a SQLite copy is gunzipped
+# over the file while the server is stopped.
 set -euo pipefail
 DB=patro
 DIR=/var/backups/patro
 ENV_FILE=/home/ubuntu/patro/.env
-KEEP_LOCAL=7
+KEEP_LOCAL_DAYS=7
 KEEP_REMOTE_DAYS=30
+SQLITE=(
+  /home/ubuntu/patro-rust/cards.sqlite
+  /home/ubuntu/patro-rust/nepse.sqlite
+  /home/ubuntu/patro/apps/api/data/documents.db
+)
 
 day=$(date -u +%Y%m%d)
-file="$DIR/patro-$day.dump"
 install -d -m 700 -o postgres -g postgres "$DIR"
-runuser -u postgres -- pg_dump -Fc -Z 6 -f "$file.tmp" "$DB"
-mv -f "$file.tmp" "$file"
-chmod 600 "$file"
-# A dump that pg_restore cannot list is not a backup.
-runuser -u postgres -- pg_restore --list "$file" > /dev/null
-logger -t patro-pg-backup "dumped $DB to $file ($(du -h "$file" | cut -f1))"
-ls -1t "$DIR"/patro-*.dump | tail -n +$((KEEP_LOCAL + 1)) | xargs -r rm -f
 
-env_get() { grep -E "^$1=" "$ENV_FILE" | head -1 | cut -d= -f2- | tr -d '"' | tr -d "'"; }
-endpoint=$(env_get R2_S3_ENDPOINT); bucket=$(env_get R2_BUCKET)
-key=$(env_get R2_ACCESS_KEY_ID); secret=$(env_get R2_SECRET_ACCESS_KEY)
+dump="$DIR/patro-$day.dump"
+runuser -u postgres -- pg_dump -Fc -Z 6 -f "$dump.tmp" "$DB"
+mv -f "$dump.tmp" "$dump"
+chmod 600 "$dump"
+# A dump that pg_restore cannot list is not a backup.
+runuser -u postgres -- pg_restore --list "$dump" > /dev/null
+logger -t patro-pg-backup "dumped $DB to $dump ($(du -h "$dump" | cut -f1))"
+files=("$dump")
+
+for src in "${SQLITE[@]}"; do
+  [[ -f "$src" ]] || { logger -t patro-pg-backup -p user.warning "$src missing: not copied"; continue; }
+  name=$(basename "$src"); name=${name%.*}
+  out="$DIR/$name-$day.sqlite.gz"
+  python3 -I - "$src" "$out.db" <<'PY'
+import sqlite3, sys
+src = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
+dst = sqlite3.connect(sys.argv[2])
+src.backup(dst)
+dst.close()
+src.close()
+PY
+  gzip -6 -c "$out.db" > "$out.tmp"
+  rm -f "$out.db"
+  mv -f "$out.tmp" "$out"
+  chmod 600 "$out"
+  files+=("$out")
+done
+
+env_get() { grep -E "^$1=" "$ENV_FILE" | head -1 | cut -d= -f2- | tr -d '"' | tr -d "'" || true; }
+pick() { local v; v=$(env_get "BACKUP_$1"); [[ -n "$v" ]] && echo "$v" || env_get "$1"; }
+endpoint=$(pick R2_S3_ENDPOINT); bucket=$(pick R2_BUCKET)
+key=$(pick R2_ACCESS_KEY_ID); secret=$(pick R2_SECRET_ACCESS_KEY)
 if [[ -z "$endpoint" || -z "$bucket" || -z "$key" || -z "$secret" ]]; then
-  logger -t patro-pg-backup -p user.warning "R2 keys missing in $ENV_FILE: dump kept on this box only"
-  exit 0
+  logger -t patro-pg-backup -p user.err "R2 keys missing in $ENV_FILE: backups kept on this box only"
+  echo "R2 keys missing in $ENV_FILE: backups kept on this box only" >&2
+  exit 1
 fi
-s3() { curl -fsS --retry 3 --aws-sigv4 "aws:amz:auto:s3" --user "$key:$secret" "$@"; }
-s3 -T "$file" "${endpoint%/}/$bucket/backups/postgres/patro-$day.dump" > /dev/null
-old=$(date -u -d "$KEEP_REMOTE_DAYS days ago" +%Y%m%d)
-s3 -X DELETE "${endpoint%/}/$bucket/backups/postgres/patro-$old.dump" > /dev/null || true
-logger -t patro-pg-backup "copied patro-$day.dump to R2 backups/postgres/"
+base="${endpoint%/}/$bucket"
+s3() { curl -fsS --retry 3 --max-time 600 --aws-sigv4 "aws:amz:auto:s3" --user "$key:$secret" "$@"; }
+
+for f in "${files[@]}"; do
+  case "$f" in *.dump) prefix=postgres ;; *) prefix=sqlite ;; esac
+  s3 -T "$f" "$base/backups/$prefix/$(basename "$f")" > /dev/null
+done
+logger -t patro-pg-backup "copied ${#files[@]} files to R2 backups/"
+
+# Everything under backups/ dated before the cutoff goes, so a missed night is pruned later too.
+cutoff=$(date -u -d "$KEEP_REMOTE_DAYS days ago" +%Y%m%d)
+listing=$(s3 "$base?list-type=2&prefix=backups%2F&max-keys=1000")
+while read -r object; do
+  [[ -n "$object" ]] || continue
+  dated=$(grep -oE '[0-9]{8}' <<< "$object" | tail -1 || true)
+  if [[ -n "$dated" && "$dated" < "$cutoff" ]]; then
+    s3 -X DELETE "$base/$object" > /dev/null || logger -t patro-pg-backup -p user.warning "could not delete $object"
+  fi
+done < <(grep -oE '<Key>[^<]+</Key>' <<< "$listing" | sed -E 's#</?Key>##g' || true)
+
+# Local copies are pruned only once tonight's reached R2.
+find "$DIR" -maxdepth 1 -type f \( -name 'patro-*.dump' -o -name '*.sqlite.gz' \) -mtime +$((KEEP_LOCAL_DAYS - 1)) -delete

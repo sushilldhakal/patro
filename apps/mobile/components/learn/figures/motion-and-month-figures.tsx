@@ -1,3 +1,4 @@
+import { digitsIn as digits } from "@vedic-patro/domain/locale";
 /**
  * The last of the monospace figures: apparent motion, and the shape of a month.
  *
@@ -15,8 +16,6 @@ import { useTranslation } from "@vedic-patro/i18n/react";
 /* PakshaStrip still calls bilingualText for its one caption built around a
    formatted number; everything else now comes from the catalogue. */
 import { useLocale } from "@vedic-patro/i18n/react";
-import { type Lang } from "@vedic-patro/domain/locale";
-import { toNepaliDigits } from "@vedic-patro/domain/panchanga/panchanga-format";
 
 import { illustration, midnight, wheel } from "@vedic-patro/design-tokens";
 import { tFor } from "@vedic-patro/i18n/runtime";
@@ -27,8 +26,6 @@ const COOL = illustration.teal48;
 const GOOD = illustration.green51;
 const MOONLIT = wheel.ink;
 
-const digits = (lang: Lang, v: string | number) =>
-  lang === "en" ? String(v) : toNepaliDigits(String(v));
 
 
 /* ── वक्री गति — the loop, drawn from the two orbits that make it ────── */
@@ -51,8 +48,9 @@ export function RetrogradeLoop() {
   const H = 250;
   const sunX = W / 2;
   const sunY = 178;
-  const rE = 46;
-  const rM = 86;
+  const rE = 56;
+  /* Mars sits 1.52× further out than Earth. Drawn wider, its speed across the page matches Earth's and the sightline never swings back. */
+  const rM = 85;
   const skyY = 40;
 
   /* Equal steps of time; Earth runs about twice Mars's angular rate. */

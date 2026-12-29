@@ -3,7 +3,8 @@ import { View } from "react-native";
 import { AppHeader } from "@/components/AppHeader";
 import { FloatingNavBar } from "@/components/FloatingNavBar";
 import { useRailPageAnimation } from "@/components/panchanga/PanchangaSplitShell";
-import { useThemeColors } from "@/lib/theme-context";
+import { useTheme } from "@/lib/theme-context";
+import { screenStatusBar } from "@/lib/status-bar";
 
 /**
  * Account routes sit outside the (tabs) group, so they do not inherit the
@@ -12,7 +13,7 @@ import { useThemeColors } from "@/lib/theme-context";
  * Motion, fade.
  */
 export default function AccountLayout() {
-  const colors = useThemeColors();
+  const { colors, isDark } = useTheme();
   const fade = useRailPageAnimation();
   return (
     <View className="flex-1 bg-background" style={{ flex: 1 }}>
@@ -22,6 +23,7 @@ export default function AccountLayout() {
           screenOptions={{
             headerShown: false,
             contentStyle: { flex: 1, backgroundColor: colors.background },
+            ...screenStatusBar(isDark ? "light" : "dark"),
             // The profile page's inner pages (profiles, notifications, language, appearance, offline data)
             // slide in and swipe back like any sub-page; a wide layout and Reduce Motion fade instead.
             animation: "default",
@@ -34,3 +36,5 @@ export default function AccountLayout() {
     </View>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

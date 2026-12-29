@@ -1,0 +1,260 @@
+{
+  "slug": "shri-suktam",
+  "order_index": 130,
+  "category": "stotram",
+  "subcategory": "lakshmi",
+  "title_sa": "श्रीसूक्तम्",
+  "title_ne": "श्रीसूक्त",
+  "title_en": "Shri Suktam",
+  "subtitle_ne": "ऋग्वेद खिल सूक्त",
+  "subtitle_en": "A khila hymn of the Rigveda",
+  "description_ne": "‘हिरण्यवर्णां हरिणीं’ बाट सुरु हुने लक्ष्मीको वैदिक सूक्त, फलश्रुतिसहित।",
+  "description_en": "The Vedic hymn to Lakshmi beginning ‘hiraṇyavarṇāṃ hariṇīm’, with the fruits of reciting.",
+  "source_ne": "ऋग्वेद",
+  "source_en": "Rigveda",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "आरम्भ",
+          "sanskrit": "श्रीगणेशाय नम: ॥ अथ श्रीमहालक्ष्म्यै नम:",
+          "transliteration": "śrīgaṇeśāya nama: atha śrīmahālakṣmyai nama:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "आरम्भ 2",
+          "sanskrit": "हिरण्यवर्णामिति पंचदशर्चस्य सूक्तस्य आनंदकर्दमचिल्की तेंदिरासुता ऋषय:",
+          "transliteration": "hiraṇyavarṇāmiti paṃcadaśarcasya sūktasya ānaṃdakardamacilkī teṃdirāsutā ṛṣaya:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "आरम्भ 3",
+          "sanskrit": "श्रीरग्निश्वेत्युभे देवते ॥ आद्यास्तिस्रोऽनुष्टुभ: ॥ चतुर्थी बृहती ॥ पंचमीषष्ठ्यौ त्रिष्टुभौ ॥ ततोऽष्टावनुष्टुभ: ॥ अंत्या प्रस्तारपंक्ति: ॥ जपे विनोयोग:",
+          "transliteration": "śrīragniśvetyubhe devate ādyāstisro'nuṣṭubha: caturthī bṛhatī paṃcamīṣaṣṭhyau triṣṭubhau tato'ṣṭāvanuṣṭubha: aṃtyā prastārapaṃkti: jape vinoyoga:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "आरम्भ 4",
+          "sanskrit": "॥ श्रीसूक्तप्रारंभ:",
+          "transliteration": "śrīsūktaprāraṃbha:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "1",
+          "sanskrit": "हरि: ॐ ॥ हिरण्यवर्णां हरिणीं सुवर्णरजतस्रजाम् ।\nचंद्रां हिरण्मयीं लक्ष्मीं जातवेदो म आवह",
+          "transliteration": "hari: oṃ hiraṇyavarṇāṃ hariṇīṃ suvarṇarajatasrajām\ncaṃdrāṃ hiraṇmayīṃ lakṣmīṃ jātavedo ma āvaha",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "2",
+          "sanskrit": "तां म आवह जातवेदो लक्ष्मीं अनपगामिनीम् ।\nयस्यां हिरण्यं विंदेयं गां अश्वं पुरुषान् अहम्",
+          "transliteration": "tāṃ ma āvaha jātavedo lakṣmīṃ anapagāminīm\nyasyāṃ hiraṇyaṃ viṃdeyaṃ gāṃ aśvaṃ puruṣān aham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "3",
+          "sanskrit": "अश्वपूर्वां रथमध्यां हस्तिनादप्रबोधिनीम् ।\nश्रियं देवीं उपव्हये श्री: मा देवी जुषताम्",
+          "transliteration": "aśvapūrvāṃ rathamadhyāṃ hastinādaprabodhinīm\nśriyaṃ devīṃ upavhaye śrī: mā devī juṣatām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "4",
+          "sanskrit": "कां सोस्मितां हिरण्यप्राकारां आर्द्रा ज्वलंतीं तृप्तां तर्पयंतीम् ।\nपद्मे स्थितां पद्मवर्णां तां इहोपह्वये श्रियम्",
+          "transliteration": "kāṃ sosmitāṃ hiraṇyaprākārāṃ ārdrā jvalaṃtīṃ tṛptāṃ tarpayaṃtīm\npadme sthitāṃ padmavarṇāṃ tāṃ ihopahvaye śriyam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "5",
+          "sanskrit": "चंद्रां प्रभासां यशसा ज्वलंतीं श्रियं लोके देवजुष्टां उदाराम् ।\nतां पद्मिनीमीं शरणमहं प्रपद्येऽ लक्ष्मी: मे नश्यतां त्वां वृणे ॥",
+          "transliteration": "caṃdrāṃ prabhāsāṃ yaśasā jvalaṃtīṃ śriyaṃ loke devajuṣṭāṃ udārām\ntāṃ padminīmīṃ śaraṇamahaṃ prapadye' lakṣmī: me naśyatāṃ tvāṃ vṛṇe",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "6",
+          "sanskrit": "आदित्यवर्णे तपसोऽधिजातो वनस्पति: तववृक्षोथ बिल्व: ।\nतस्य फलानि तपसा नुदंतु मायांतरायाश्च बाह्या अलक्ष्मी:",
+          "transliteration": "ādityavarṇe tapaso'dhijāto vanaspati: tavavṛkṣotha bilva:\ntasya phalāni tapasā nudaṃtu māyāṃtarāyāśca bāhyā alakṣmī:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "7",
+          "sanskrit": "उपैतु मां देवसख: कीर्तिश्च मणिना सह ।\nप्रादुर्भूत: सुराष्ट्रेऽस्मिन् कीर्तिमृद्धिं ददातु मे",
+          "transliteration": "upaitu māṃ devasakha: kīrtiśca maṇinā saha\nprādurbhūta: surāṣṭre'smin kīrtimṛddhiṃ dadātu me",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "8",
+          "sanskrit": "क्षुत्पिपासामलां ज्येष्ठां अलक्ष्मीं नाशयाम्यहम् ।\nअभूतिं असमृद्धिं च सर्वां निर्णुद मे गृहात्",
+          "transliteration": "kṣutpipāsāmalāṃ jyeṣṭhāṃ alakṣmīṃ nāśayāmyaham\nabhūtiṃ asamṛddhiṃ ca sarvāṃ nirṇuda me gṛhāt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "9",
+          "sanskrit": "गंधद्वारां दुराधर्षां नित्यपुष्टां करीषिणीम् ।\nईश्वरीं सर्वभूतानां तां इहोपह्वये श्रियम्",
+          "transliteration": "gaṃdhadvārāṃ durādharṣāṃ nityapuṣṭāṃ karīṣiṇīm\nīśvarīṃ sarvabhūtānāṃ tāṃ ihopahvaye śriyam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 14,
+          "verse_label": "10",
+          "sanskrit": "मनस: काममाकूतिं वाच: सत्यमशीमहि ।\nपशूनां रुपमन्नस्य मयि श्री: श्रयतां यश: ॥",
+          "transliteration": "manasa: kāmamākūtiṃ vāca: satyamaśīmahi\npaśūnāṃ rupamannasya mayi śrī: śrayatāṃ yaśa:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 15,
+          "verse_label": "11",
+          "sanskrit": "आर्द्रां य: करिणीं यष्टिं सुवर्णां हेममालिनिम् ।\nसूर्यां हिरण्मयीं लक्ष्मीं जातवेदो म आवह",
+          "transliteration": "ārdrāṃ ya: kariṇīṃ yaṣṭiṃ suvarṇāṃ hemamālinim\nsūryāṃ hiraṇmayīṃ lakṣmīṃ jātavedo ma āvaha",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 16,
+          "verse_label": "12",
+          "sanskrit": "आर्द्रां पुष्करिणीं पुष्टिं पिंगलां पद्ममालिनीम् ।\nचंद्रां हिरण्यमयीं लक्ष्मीं जातवेदो म आवह",
+          "transliteration": "ārdrāṃ puṣkariṇīṃ puṣṭiṃ piṃgalāṃ padmamālinīm\ncaṃdrāṃ hiraṇyamayīṃ lakṣmīṃ jātavedo ma āvaha",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 17,
+          "verse_label": "13",
+          "sanskrit": "तां म आवह जातवेदो लक्ष्मीं अनपगामिनीं ।\nयस्यां हिरण्यं प्रभूतं गावोदास्योऽश्वान् विंदेयं पुरुषान् अहम् ॥",
+          "transliteration": "tāṃ ma āvaha jātavedo lakṣmīṃ anapagāminīṃ\nyasyāṃ hiraṇyaṃ prabhūtaṃ gāvodāsyo'śvān viṃdeyaṃ puruṣān aham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 18,
+          "verse_label": "14",
+          "sanskrit": "पद्मानने पद्मविपद्मपत्रे पद्मप्रिये पद्मदलायताक्षि ।\nविश्वप्रिये विश्वमनोनुकूले त्वत्पादपद्मं मयि संनिधत्स्व",
+          "transliteration": "padmānane padmavipadmapatre padmapriye padmadalāyatākṣi\nviśvapriye viśvamanonukūle tvatpādapadmaṃ mayi saṃnidhatsva",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 19,
+          "verse_label": "15",
+          "sanskrit": "पुत्रपौत्र धनं धान्यं हस्त्यश्वादिगवे रथम् ।\nप्रजानां भवसि माता आयुष्मंतं करोतु मे",
+          "transliteration": "putrapautra dhanaṃ dhānyaṃ hastyaśvādigave ratham\nprajānāṃ bhavasi mātā āyuṣmaṃtaṃ karotu me",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 20,
+          "verse_label": "16",
+          "sanskrit": "धनं अग्नि: धनं वायु: धनं सूर्यो धनं वसु: ।\nधनं इन्द्रो बृहस्पतिर्वरुणो धनमश्विना",
+          "transliteration": "dhanaṃ agni: dhanaṃ vāyu: dhanaṃ sūryo dhanaṃ vasu:\ndhanaṃ indro bṛhaspatirvaruṇo dhanamaśvinā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 21,
+          "verse_label": "17",
+          "sanskrit": "वैनतेय सोमं पिब सोमं पिबतु वृत्रहा ।\nसोमं धनस्य सोमिनो मह्यं ददातु सोमिन:",
+          "transliteration": "vainateya somaṃ piba somaṃ pibatu vṛtrahā\nsomaṃ dhanasya somino mahyaṃ dadātu somina:",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 22,
+          "verse_label": "18",
+          "sanskrit": "न क्रोधो न च मात्सर्यं न लोभो नाशुभा मति: ।\nभवंति कृतपुण्यानां भक्तानां श्रीसूक्तं जपेत्",
+          "transliteration": "na krodho na ca mātsaryaṃ na lobho nāśubhā mati:\nbhavaṃti kṛtapuṇyānāṃ bhaktānāṃ śrīsūktaṃ japet",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 23,
+          "verse_label": "19",
+          "sanskrit": "सरसिजनिलये सरोजहस्ते धवलतरांशुकगंधमाल्यशोभे ।\nभगवति हरिवल्लभे मनोज्ञे त्रिभुवनभूतिकरि प्रसीद मह्यम्",
+          "transliteration": "sarasijanilaye sarojahaste dhavalatarāṃśukagaṃdhamālyaśobhe\nbhagavati harivallabhe manojñe tribhuvanabhūtikari prasīda mahyam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 24,
+          "verse_label": "20",
+          "sanskrit": "विष्णुपत्नीं क्षमां देवीं माधवीं माधवप्रियाम् ।\nलक्ष्मीं प्रियसखीदेवीं नम्यच्युतवल्लभाम्",
+          "transliteration": "viṣṇupatnīṃ kṣamāṃ devīṃ mādhavīṃ mādhavapriyām\nlakṣmīṃ priyasakhīdevīṃ namyacyutavallabhām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 25,
+          "verse_label": "21",
+          "sanskrit": "महालक्ष्मी च विद्महे विष्णुपत्नी च धीमहि ॥ तन्नो लक्ष्मी: प्रचोदयात् ।\nश्रीवर्चस्वमायुष्यमारोग्यमाविधात् शोभमानं महीयते",
+          "transliteration": "mahālakṣmī ca vidmahe viṣṇupatnī ca dhīmahi tanno lakṣmī: pracodayāt\nśrīvarcasvamāyuṣyamārogyamāvidhāt śobhamānaṃ mahīyate",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 26,
+          "verse_label": "22",
+          "sanskrit": "धान्यं धनं पशुं बहुपुत्रलाभं शतसंवत्सरं दीर्घं आयु: ।\n॥ इति श्रीसूक्तम्",
+          "transliteration": "dhānyaṃ dhanaṃ paśuṃ bahuputralābhaṃ śatasaṃvatsaraṃ dīrghaṃ āyu:\niti śrīsūktam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

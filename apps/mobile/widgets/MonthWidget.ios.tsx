@@ -33,7 +33,9 @@ type Sym = NonNullable<ComponentProps<typeof Image>["systemName"]>;
  */
 const MonthWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) => {
   "widget";
-  const dark = environment.colorScheme === "dark";
+  const dark = props.paper === "dark" || (props.paper !== "light" && environment.colorScheme === "dark");
+  // The picked backdrop: the paper, the wallpaper itself, or frosted glass over it.
+  const paperOf = (bg: string) => (props.backdrop === "clear" ? "clear" : props.backdrop === "glass" ? ({ type: "material", material: "ultraThin" } as const) : bg);
   const c = {
     bg: dark ? "#1B1A18" : "#FBF8F2", // design-ok: the widget runtime has no theme tokens
     text: dark ? "#F3EFE8" : "#1F1D1A", // design-ok
@@ -143,7 +145,7 @@ const MonthWidget = (props: TodayWidgetProps, environment: WidgetEnvironment) =>
 
   const today = props.days?.[0];
   const todayRows = (today?.items ?? []).filter((i) => i.kind !== "sun" && i.kind !== "shubh" && i.kind !== "ashubh");
-  const root = [containerBackground(c.bg, "widget"), widgetURL(props.url || "vedicpatro://")];
+  const root = [containerBackground(paperOf(c.bg), "widget"), widgetURL(props.url || "vedicpatro://")];
 
   if (weeks.length === 0) {
     return (

@@ -277,6 +277,31 @@ pub fn py_repr_str(s: &str) -> String {
     out
 }
 
+/// Python truthiness of a JSON value: null, false, 0, "" and empty lists/objects are false.
+#[must_use]
+pub fn truthy(v: &Value) -> bool {
+    match v {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
+        Value::String(s) => !s.is_empty(),
+        Value::Array(a) => !a.is_empty(),
+        Value::Object(o) => !o.is_empty(),
+    }
+}
+
+/// [`truthy`] of an optional value (a missing key is false).
+#[must_use]
+pub fn truthy_opt(v: Option<&Value>) -> bool {
+    v.is_some_and(truthy)
+}
+
+/// Python's `x or None`: the value when it is [`truthy`].
+#[must_use]
+pub fn truthy_or_none(v: Option<&Value>) -> Option<&Value> {
+    v.filter(|v| truthy(v))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

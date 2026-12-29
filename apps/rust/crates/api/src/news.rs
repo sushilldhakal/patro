@@ -241,8 +241,15 @@ impl NewsService {
         if is_stale(current.fetched_at) && !self.inner.refreshing.swap(true, Ordering::AcqRel) {
             let service = self.clone();
             tokio::spawn(async move {
+                // Cleared on drop, so a panicking refresh cannot leave news stale until restart.
+                struct Done<'a>(&'a AtomicBool);
+                impl Drop for Done<'_> {
+                    fn drop(&mut self) {
+                        self.0.store(false, Ordering::Release);
+                    }
+                }
+                let _done = Done(&service.inner.refreshing);
                 service.refresh().await;
-                service.inner.refreshing.store(false, Ordering::Release);
             });
         }
         current
@@ -336,10 +343,7 @@ async fn fetch(client: &reqwest::Client, url: &str) -> Result<String, String> {
     }
     .and_then(reqwest::Response::error_for_status)
     .map_err(|e| error_chain(&e))?;
-    let bytes = response.bytes().await.map_err(|e| e.to_string())?;
-    if bytes.len() > MAX_FEED_BYTES {
-        return Err(format!("feed too large: {} bytes", bytes.len()));
-    }
+    let bytes = common::capped::body(response, MAX_FEED_BYTES).await?;
     Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 

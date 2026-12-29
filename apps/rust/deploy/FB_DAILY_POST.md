@@ -1,19 +1,21 @@
 # Daily Kathmandu panchanga → Facebook Page
 
-**Three posts every morning at Kathmandu sunrise**, one run of the same timer:
+**Three posts and a Page story every morning at Kathmandu sunrise**, one run of the same timer:
 
 | Kind | Link | Card image |
 |---|---|---|
 | `main` | `/panchanga?date=YYYY-MM-DD` | दिन-चक्र chart + anga changes (original post) |
 | `periods` | `/panchanga?card=periods&date=YYYY-MM-DD` | अशुभ समय \| शुभ समय lists |
 | `d1` | `/panchanga?card=d1&date=YYYY-MM-DD` | D1 चक्र + उदयकालिक स्पष्टग्रह (planet positions at sunrise) |
+| `story` | — (a Page story, no link) | 1080×1920 day sheet: date, panchanga, sun/moon, muhurta, choghadiya, grahas |
 
 Each kind has its own once-a-day guard file, so a failure in one never blocks or
 duplicates the others. The `date` in every link makes each day's URL unique
 (Facebook caches link previews, image included, by URL). Settings (all optional, in `.env`):
 
 ```ini
-FB_POST_KINDS=main,periods,d1   # which posts to publish; drop a name to stop that post
+FB_POST_KINDS=main,periods,d1,story   # which posts to publish; drop a name to stop that post
+STORY_BROWSER=                  # headless Chromium for the story; default: Playwright's headless_shell in ~/.cache/ms-playwright
 APP_LINK=                       # default <FRONTEND_URL>/app; "off" hides the app line and slot
 ```
 
@@ -32,6 +34,13 @@ Preview a card without Facebook: open
 `/panchanga/og-preview?card=periods` (or `card=d1`, optionally `&app=text`) on the site,
 or `node scripts/post-daily-panchanga.mjs --dry-run` for the links and captions. Post one
 kind now with `--only periods --force`.
+
+**Story.** `scripts/story/` holds the template (`template.html`, its fonts and graha icons) and
+`story.mjs`, which fills it from the day's `/panchanga/{date}?detail=true` payload and screenshots it with
+headless Chromium. The picture is uploaded unpublished (`/{page}/photos`), then posted with
+`/{page}/photo_stories`. `--dry-run --only story` writes the PNG and prints its path. Keep text lengths near
+today's: the template does not shrink text, and the top ~260 px sits under Facebook's story header.
+Times past midnight read 24+ (`26:41`), explained in the footnote.
 
 Details below describe the original `main` post; the extra kinds work the same way.
 

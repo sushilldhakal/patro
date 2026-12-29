@@ -173,76 +173,98 @@
           "verse_label": "4.1",
           "sanskrit": "आ नो᳚ भ॒द्राः क॒रत॑वो य॒न्तु वि॒श्वतोऽद॑ब्धासो॒ अप॑रीतास उ॒द्भिदः॑ । दे॒वा नो॒ यथा॒ सद॒मिद्वृ॒धे अस॒न्नप्रायुवो रिक्॒षता॑रो दि॒वेदि॑वे ॥",
           "audio_file": "documents/rigveda/01/rigveda_01_89_01.mp3",
-          "veda_cite": "rigveda:1.89.1"
+          "veda_cite": "rigveda:1.89.1",
+          "meaning_en": "May auspicious, unhindered, unobstructed, elevating powers come to us from every side. May the gods be ever present for our growth, never withdrawing, day after day, protecting us from harm.",
+          "meaning_ne": "शुभ, अवरोधरहित, निर्बाध, उन्नत गर्ने शक्तिहरू हामीकहाँ सबै दिशाबाट आउन्। देवताहरू हाम्रो वृद्धिका लागि सधैं उपस्थित होऊन्, कहिल्यै हट्ने छैनन्, दिनदिनै हाम्रो रक्षा गर्दै।"
         },
         {
           "verse_number": 2,
           "verse_label": "4.2",
           "sanskrit": "दे॒वानां᳚ भ॒द्रा सु॒मति॑ऋजूय॒तां दे॒वानां᳚ रा॒तिर॒भि नो॒ नि व॑र्तताम् । दे॒वानां᳚ स॒ख्यमुप॑सेदिमा व॒यं दे॒वा न॒ आयुः॒ प्र ति॑रन्तु जी॒वसे॑ ॥",
           "audio_file": "documents/rigveda/01/rigveda_01_89_02.mp3",
-          "veda_cite": "rigveda:1.89.2"
+          "veda_cite": "rigveda:1.89.2",
+          "meaning_en": "May the auspicious goodwill of the gods who love righteousness turn towards us. We have approached the friendship of the gods. May the gods extend our life for living.",
+          "meaning_ne": "धर्मप्रेमी देवताहरूको शुभ सद्भावना हामीतिर फर्कियोस्। हामी देवताहरूको मित्रताको नजिक पुगेका छौं। देवताहरूले हाम्रो आयु बाँच्नका लागि बढाउन्।"
         },
         {
           "verse_number": 3,
           "verse_label": "4.3",
           "sanskrit": "तान्पूर्वे॑या नि॒विद्आ᳚ हूमहे व॒यं भगं᳚ मि॒त्रमदि॑तिं॒ दक्ष॑म॒स्रिध॑म् । अ॒र्य॒मणं॒ वरु॑णं॒ सोम॑म॒श्विना॒ सर॑स्वती नः सु॒भगा॒ मय॑स्करत् ॥",
           "audio_file": "documents/rigveda/01/rigveda_01_89_03.mp3",
-          "veda_cite": "rigveda:1.89.3"
+          "veda_cite": "rigveda:1.89.3",
+          "meaning_en": "We invoke those ancient ones with our offerings: Bhaga, Mitra, Aditi, the skilled Daksha who never fails, Aryaman, Varuna, Soma, the Ashvins. May Saraswati, who brings good fortune, grant us happiness.",
+          "meaning_ne": "हामी आफ्ना अर्पणहरूसहित ती प्राचीन देवताहरूलाई पुकार्छौं: भग, मित्र, अदिति, कहिल्यै नचुक्ने कुशल दक्ष, अर्यमण, वरुण, सोम र अश्विनीहरू। सौभाग्य ल्याउने सरस्वतीले हामीलाई सुख प्रदान गरून्।"
         },
         {
           "verse_number": 4,
           "verse_label": "4.4",
           "sanskrit": "तन्नो᳚ वा॒तो मयो॒भु वा॑तु भे॒षजं तन्मा॒ता पृ॑थि॒वी तत्पि॒ता द्यौः । तद्ग्रावा᳚णः सोम॒सुतो᳚ मयो॒भुव॒स्तद॑श्विना शृणुतं धिष्ण्या यु॒वम् ॥",
           "audio_file": "documents/rigveda/01/rigveda_01_89_04.mp3",
-          "veda_cite": "rigveda:1.89.4"
+          "veda_cite": "rigveda:1.89.4",
+          "meaning_en": "May the wind blow healing and happiness to us; may Mother Earth and Father Sky grant that; may the pressing stones and the Soma presser bring us joy; may the Ashvins, the skilled ones, hear that.",
+          "meaning_ne": "वायुले हामीतिर उपचार र सुख बहाओस्; पृथ्वी माता र आकाश पिताले त्यही प्रदान गरून्; सोम पेल्ने ढुंगाहरू र सोम निचोर्ने व्यक्तिले हामीलाई आनन्द दिऊन्; कुशल अश्विनीहरूले त्यो सुनून्।"
         },
         {
           "verse_number": 5,
           "verse_label": "4.5",
           "sanskrit": "तमीशा᳚नं॒ जग॑तस्त॒स्थुष॒स्पतिं᳚ धियञ्जि॒न्वमव॑से हूमहे व॒यम् । पू॒षा नो॒ यथा॒ वेद॑सा॒मस॑द्वृ॒धे र॑क्षि॒ता पा॒युरद॑ब्धः स्व॒स्तये᳚ ॥",
           "audio_file": "documents/yajurveda/yajurveda_25_18.mp3",
-          "veda_cite": "yajurveda:25.18"
+          "veda_cite": "yajurveda:25.18",
+          "meaning_en": "We invoke for help that lord of the moving and the still, who inspires thought. May Pushan, as the knower of treasures, be present for our growth, a guardian and protector who never fails, for our well-being.",
+          "meaning_ne": "चल र अचल जगत्का ती स्वामी, जसले विचारलाई प्रेरित गर्छन्, हामी सहायताका लागि पुकार्छौं। ज्ञानका ज्ञाता पूषन हाम्रो वृद्धिका लागि उपस्थित होऊन्, कहिल्यै नचुक्ने रक्षक र संरक्षकका रूपमा, हाम्रो कल्याणका लागि।"
         },
         {
           "verse_number": 6,
           "verse_label": "4.6",
           "sanskrit": "स्व॒स्ति न इन्द्रो᳚ वृ॒द्धश्र॑वाः स्व॒स्ति नः॑ पू॒षा वि॒श्ववे॑दाः । स्व॒स्ति न॒स्तार्क्ष्यो᳚ अरि॑ष्टनेमिः स्व॒स्ति नो॒ बृह॒स्पति॑र्दधातु ॥",
           "audio_file": "documents/rigveda/01/rigveda_01_89_06.mp3",
-          "veda_cite": "rigveda:1.89.6"
+          "veda_cite": "rigveda:1.89.6",
+          "meaning_en": "May Indra of great fame grant us well-being; may Pushan, knower of all, grant us well-being; may Tarkshya of unbroken wheel grant us well-being; may Brihaspati grant us well-being.",
+          "meaning_ne": "महान् कीर्ति भएका इन्द्रले हामीलाई कल्याण प्रदान गरून्; सबैका ज्ञाता पूषनले हामीलाई कल्याण प्रदान गरून्; अटुट चक्र भएका तार्क्ष्यले हामीलाई कल्याण प्रदान गरून्; बृहस्पतिले हामीलाई कल्याण प्रदान गरून्।"
         },
         {
           "verse_number": 7,
           "verse_label": "4.7",
           "sanskrit": "पृष॑दश्वा म॒रुतः॒ पृश्नि॑मातरः शुभं॒यावा᳚नो वि॒दथे᳚षु॒ जग्म॑यः । अ॒ग्निजि॑ह्वा मन॑वः॒ सू॒रचक्षसो॒ विश्वे᳚ नो दे॒वा अव॒सा ग॑मन्नि॒ह ॥",
           "audio_file": "documents/rigveda/01/rigveda_01_89_07.mp3",
-          "veda_cite": "rigveda:1.89.7"
+          "veda_cite": "rigveda:1.89.7",
+          "meaning_en": "The Maruts with dappled horses, whose mother is Prishni, who travel auspiciously, who come swiftly to the sacred assemblies, with Agni as their tongue, wise and sun-eyed — may all the gods come here to us with help.",
+          "meaning_ne": "चित्रवर्णी घोडा भएका मरुतहरू, जसकी माता पृष्णि हुन्, जो शुभ यात्रा गर्छन्, जो यज्ञसभाहरूमा तत्परता साथ आउँछन्, जसको जिह्वा अग्नि हो, जो बुद्धिमान् र सूर्यजस्ता आँखा भएका हुन् — सबै देवताहरू सहायतासहित यहाँ हामीकहाँ आऊन्।"
         },
         {
           "verse_number": 8,
           "verse_label": "4.8",
           "sanskrit": "भ॒द्रं कर्णे᳚भिः शृणुयाम देवा भ॒द्रं प॑श्येमा॒क्षभि॑र्यजत्राः । स्थि॒रैरङ्गै᳚स्तुष्टु॒वांस॑स्त॒नूभि॒र्व्यशे॑म दे॒विहि॑तं॒ यदायुः ॥",
           "audio_file": "documents/rigveda/01/rigveda_01_89_08.mp3",
-          "veda_cite": "rigveda:1.89.8"
+          "veda_cite": "rigveda:1.89.8",
+          "meaning_en": "O gods, may we hear auspicious things with our ears; O worthy of worship, may we see auspicious things with our eyes. May we, praising with firm limbs and bodies, live out the life granted by the gods.",
+          "meaning_ne": "हे देवताहरू, हामी कानले शुभ कुरा सुनौं; हे पूजनीयहरू, हामी आँखाले शुभ कुरा देखौं। हामी दृढ अंग र शरीरसहित स्तुति गर्दै देवताहरूले दिएको आयु पूरा बाँचौं।"
         },
         {
           "verse_number": 9,
           "verse_label": "4.9",
           "sanskrit": "श॒तमिन्नु श॒रदो॒ अन्ति॑ देवा॒ यत्रा᳚ नश्च॒क्रा ज॒रसं᳚ त॒नूना᳚म् । पु॒त्रासो॒ यत्र॑ पि॒तरो॒ भव॑न्ति मा नो᳚ म॒ध्या री॑रिषता॒युर्गन्तोः᳚ ॥",
           "audio_file": "documents/rigveda/01/rigveda_01_89_09.mp3",
-          "veda_cite": "rigveda:1.89.9"
+          "veda_cite": "rigveda:1.89.9",
+          "meaning_en": "O gods, may a hundred autumns be near us, in which the wheels of old age turn for our bodies. May there be sons and fathers. May we not be harmed in the middle of our life's course.",
+          "meaning_ne": "हे देवताहरू, हामीकहाँ सय शरद् नजिक होऊन्, जसमा हाम्रा शरीरमा वृद्धावस्थाका चक्रहरू घुम्छन्। छोराहरू र पिताहरू होऊन्। हाम्रो जीवनयात्राको बीचमा हामीलाई हानि नपुगोस्।"
         },
         {
           "verse_number": 10,
           "verse_label": "4.10",
           "sanskrit": "अदि॑ति॒र्द्यौरदि॑तिर॒न्तरि॑क्ष॒मदि॑तिर्मा॒ता स पि॒ता स पु॒त्रः । वि॒श्वे᳚ दे॒वा अदि॑तिः॒ पञ्च॒ जना॒ अदि॑तिर्जा॒तमदि॑ति॒र्जनि॑त्वम् ॥",
           "audio_file": "documents/atharvaveda/07/atharvaveda_07_006_001.mp3",
-          "veda_cite": "atharvaveda:7.6.1"
+          "veda_cite": "atharvaveda:7.6.1",
+          "meaning_en": "Aditi is the sky, Aditi is the mid-region, Aditi is mother, father, and son. Aditi is all the gods, the five peoples; Aditi is what is born and what is yet to be born.",
+          "meaning_ne": "अदिति आकाश हुन्, अदिति अन्तरिक्ष हुन्, अदिति माता, पिता र पुत्र हुन्। अदिति सबै देवता र पाँच जनसमूह हुन्; अदिति जन्मिएको र जन्मिन बाँकी रहेको सबै हुन्।"
         },
         {
           "verse_number": 11,
           "verse_label": "इति",
           "sanskrit": "(शुक्ल यजुर्वेद २५ । १४–२३) ॥ इति स्वस्तिवाचनम् ॥",
-          "audio_file": null
+          "audio_file": null,
+          "meaning_en": "(Shukla Yajurveda 25.14–23) Thus ends the Svasti Vachanam.",
+          "meaning_ne": "(शुक्ल यजुर्वेद २५।१४–२३) यसरी स्वस्तिवाचन समाप्त हुन्छ।"
         }
       ]
     }

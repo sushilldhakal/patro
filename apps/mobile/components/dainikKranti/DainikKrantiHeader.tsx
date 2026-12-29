@@ -7,7 +7,7 @@ import { useBreakpoint } from "@/lib/responsive";
 import type { SamvatsaraPayload } from "@vedic-patro/domain/calendar/samvatsara";
 import { type PanchangaLocation } from "@/lib/use-panchanga-location";
 
-export type PakshaFilter = "all" | "krishna" | "shukla";
+type PakshaFilter = "all" | "krishna" | "shukla";
 
 type Props = {
   year: number;

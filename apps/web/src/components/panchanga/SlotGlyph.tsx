@@ -1,5 +1,5 @@
 import type { MuhurtaSlot } from "@vedic-patro/features/panchanga-element";
-import { ElementDayRowIcon, NakshatraGlyphIcon, RashiGlyphIcon } from "@/components/panchanga/element/ElementGlyphIcon";
+import { ElementDayRowIcon, NakshatraGlyphIcon, RashiGlyphIcon } from "@vedic-patro/ui/kit/panchanga";
 
 /** A board row's glyph: its rashi or nakshatra, or the hora planet. */
 export function SlotGlyph({ slot, elementId }: { slot: MuhurtaSlot; elementId: string }) {

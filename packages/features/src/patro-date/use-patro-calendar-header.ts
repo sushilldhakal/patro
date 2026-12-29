@@ -20,7 +20,7 @@ import { maxBrowseYearForEra } from "@vedic-patro/domain/calendar/patro-year-axi
 import { monthLengthInBrowseEra } from "@vedic-patro/domain/calendar/patro-browse-range";
 import { patroEraShortLabel } from "@vedic-patro/domain/calendar/patro-era-label";
 import { useLocale } from "@vedic-patro/i18n/react";
-import { monthOptions, parseYearInput } from "./calendar-header-model";
+import { digitsToLatin, monthOptions, parseYearInput } from "./calendar-header-model";
 import { useSamvatsaraLabel } from "./use-samvatsara-label";
 import { usePatroYearEraToggle } from "./use-patro-year-era-toggle";
 
@@ -120,8 +120,10 @@ export function usePatroCalendarHeader({
     yearInput: {
       value: draft,
       invalid,
+      // Only digits, in the reader's digit set (a Latin "50" after "२०" reads "२०५०").
       onChange: (text: string) => {
-        setDraft(text);
+        const typed = digitsToLatin(text);
+        setDraft(typed ? toNepaliDigits(typed, lang) : "");
         setInvalid(false);
       },
       commit: () => {

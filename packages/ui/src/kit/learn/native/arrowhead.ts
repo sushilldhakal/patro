@@ -6,7 +6,7 @@
  */
 
 /** Triangle points for a head whose tip is at (x, y), pointing along `angle` (radians). */
-export function arrowheadPoints(x: number, y: number, angle: number, length: number, width: number): string {
+function arrowheadPoints(x: number, y: number, angle: number, length: number, width: number): string {
   const dx = Math.cos(angle);
   const dy = Math.sin(angle);
   const bx = x - dx * length;

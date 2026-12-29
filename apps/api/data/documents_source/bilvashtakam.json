@@ -1,0 +1,125 @@
+{
+  "slug": "bilvashtakam",
+  "order_index": 142,
+  "category": "stotram",
+  "subcategory": "shiva",
+  "title_sa": "श्रीबिल्वाष्टकम्",
+  "title_ne": "बिल्वाष्टक",
+  "title_en": "Bilvashtakam",
+  "subtitle_ne": "बेलपत्रको महिमा",
+  "subtitle_en": "The glory of the bilva leaf",
+  "description_ne": "‘एकबिल्वं शिवार्पणम्’ — शिवलाई एक बेलपत्र अर्पणको महिमा।",
+  "description_en": "‘eka-bilvaṃ śivārpaṇam’ — the merit of offering one bilva leaf to Shiva.",
+  "source_ne": "शिव स्तोत्र परम्परा",
+  "source_en": "Shiva stotra tradition",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "त्रिदलं त्रिगुणाकारं त्रिणेत्रं च त्रियायुधम् ।\nत्रिजन्मपापसंहारम् एकबिल्वं शिवार्पणम् ॥",
+          "transliteration": "tridalaṃ triguṇākāraṃ triṇetraṃ ca triyāyudham\ntrijanmapāpasaṃhāram ekabilvaṃ śivārpaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "त्रिशाकैर्बिल्वपत्रैश्च अच्छिद्रैः कोमलैश्शुभैः ।\nतव पूजां करिष्यामि एकबिल्वं शिवार्पणम् ॥",
+          "transliteration": "triśākairbilvapatraiśca acchidraiḥ komalaiśśubhaiḥ\ntava pūjāṃ kariṣyāmi ekabilvaṃ śivārpaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "दर्शनं बिल्ववृक्षस्य स्पर्शनं पापनाशनम् ।\nअघोरपापसंहारम् एकबिल्वं शिवार्पणम् ॥",
+          "transliteration": "darśanaṃ bilvavṛkṣasya sparśanaṃ pāpanāśanam\naghorapāpasaṃhāram ekabilvaṃ śivārpaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "काशीक्षेत्रनिवासं च कालभैरवदर्शनम् ।\nप्रयागे माधवं दृष्ट्वा एकबिल्वं शिवार्पणम् ॥",
+          "transliteration": "kāśīkṣetranivāsaṃ ca kālabhairavadarśanam\nprayāge mādhavaṃ dṛṣṭvā ekabilvaṃ śivārpaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "तुलसी बिल्वनिर्गुण्डी जंबीरामलकं तथा ।\nपञ्चबिल्वमिति ख्याता एकबिल्वं शिवार्पणम् ॥",
+          "transliteration": "tulasī bilvanirguṇḍī jaṃbīrāmalakaṃ tathā\npañcabilvamiti khyātā ekabilvaṃ śivārpaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "तटाकं धननिक्षेपं ब्रह्मस्थाप्यं शिवालयम् ।\nकोटिकन्यामहादानम् एकबिल्वं शिवार्पणम् ॥",
+          "transliteration": "taṭākaṃ dhananikṣepaṃ brahmasthāpyaṃ śivālayam\nkoṭikanyāmahādānam ekabilvaṃ śivārpaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "दन्त्यश्वकोटिदानानि अश्वमेधशतानि च ।\nकोटिकन्यामहादानम् एकबिल्वं शिवार्पणम् ॥",
+          "transliteration": "dantyaśvakoṭidānāni aśvamedhaśatāni ca\nkoṭikanyāmahādānam ekabilvaṃ śivārpaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "सालग्रामसहस्राणि विप्रान्नं शतकोटिकम् ।\nयज्ञकोटिसहस्राणि एकबिल्वं शिवार्पणम् ॥",
+          "transliteration": "sālagrāmasahasrāṇi viprānnaṃ śatakoṭikam\nyajñakoṭisahasrāṇi ekabilvaṃ śivārpaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "अज्ञानेन कृतं पापं ज्ञानेनापि कृतं च यत् ।\nतत्सर्वं नाशमायातु एकबिल्वं शिवार्पणम् ॥",
+          "transliteration": "ajñānena kṛtaṃ pāpaṃ jñānenāpi kṛtaṃ ca yat\ntatsarvaṃ nāśamāyātu ekabilvaṃ śivārpaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "एकैकबिल्वपत्रेण कोटियज्ञफलं लभेत् ।\nमहादेवस्य पूजार्थम् एकबिल्वं शिवार्पणम् ॥",
+          "transliteration": "ekaikabilvapatreṇa koṭiyajñaphalaṃ labhet\nmahādevasya pūjārtham ekabilvaṃ śivārpaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "11",
+          "sanskrit": "अमृतोद्भववृक्षस्य महादेवप्रियस्य च ।\nमुच्यन्ते कण्टकाघाता कण्टकेभ्यो हि मानवाः ॥",
+          "transliteration": "amṛtodbhavavṛkṣasya mahādevapriyasya ca\nmucyante kaṇṭakāghātā kaṇṭakebhyo hi mānavāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

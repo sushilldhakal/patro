@@ -71,7 +71,7 @@ export function ArticleBody({
                 <Box className={cls.keys}>
                   {block.items.map((item) => (
                     <Box className={cls.key} key={item.key} nativeClassName="border-l-4 border-l-[var(--brand-saffron-bright)]">
-                      <Text className={cls.keyTitle}>
+                      <Text as="h4" className={cls.keyTitle}>
                         <Inline parts={item.title} openArticle={openArticle} />
                       </Text>
                       <Text className={cls.keyBody}>

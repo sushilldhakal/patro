@@ -2,8 +2,9 @@
  * The user's events and reminders (`/events`) — one record for both, shared by the website and the
  * app — and the day guidance the new-event form shows as tips.
  */
-import { authFetch, hasStoredSession } from "./auth";
+import { AuthError, authFetch, hasStoredSession, storedAccount } from "./auth";
 import { apiBaseUrl } from "./client";
+import { ApiError } from "./http";
 
 /**
  * How often an event comes back, in Apple Calendar's order. Weekdays are Monday–Friday and
@@ -61,9 +62,11 @@ export interface CalendarEvent {
   source_key: string | null;
   invitees: string[];
   profile_id: string | null;
+  /** A guest event the account refused to take, with the server's reason; editing it tries again. Device only. */
+  upload_error?: string;
 }
 
-export type CalendarEventInput = Omit<CalendarEvent, "id">;
+export type CalendarEventInput = Omit<CalendarEvent, "id" | "upload_error">;
 
 // ─── Guests ───────────────────────────────────────────────────────────────────
 // Signed out, events are kept on this device (the phone's database, the browser's storage) with
@@ -74,6 +77,8 @@ export type CalendarEventInput = Omit<CalendarEvent, "id">;
 export interface GuestEventStore {
   get(): Promise<CalendarEvent[] | null> | CalendarEvent[] | null;
   set(events: CalendarEvent[]): Promise<void> | void;
+  /** Resolves once it is settled whose events the device holds (a switch drops another account's leftovers). */
+  ready?(): Promise<void>;
 }
 
 let guestStore: GuestEventStore | null = null;
@@ -91,6 +96,7 @@ export const GUEST_EVENT_PREFIX = "local:";
 export const isGuestEvent = (event: Pick<CalendarEvent, "id">) => event.id.startsWith(GUEST_EVENT_PREFIX);
 
 async function readGuest(): Promise<CalendarEvent[]> {
+  await guestStore?.ready?.();
   return (await guestStore?.get()) ?? [];
 }
 
@@ -104,12 +110,16 @@ function newGuestId(): string {
 }
 
 export async function listEvents(since?: string): Promise<CalendarEvent[]> {
-  if (isGuest()) {
+  const fromDevice = async () => {
     const all = await readGuest();
-    const list = since ? all.filter((e) => e.ends_at >= since || e.repeat !== "never") : all;
-    return [...list].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  }
-  return authFetch<CalendarEvent[]>(`/events${since ? `?since=${encodeURIComponent(since)}` : ""}`);
+    return since ? all.filter((e) => e.ends_at >= since || e.repeat !== "never") : all;
+  };
+  if (isGuest()) return [...(await fromDevice())].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  // A move in progress finishes first, so no event is listed twice (on the device and on the account).
+  await uploading?.catch(() => 0);
+  const account = await authFetch<CalendarEvent[]>(`/events${since ? `?since=${encodeURIComponent(since)}` : ""}`);
+  // Guest events the account has not taken yet stay listed (and editable, on the device) until it does.
+  return [...account, ...(await fromDevice())];
 }
 
 export async function createEvent(input: CalendarEventInput): Promise<CalendarEvent> {
@@ -122,7 +132,7 @@ export async function createEvent(input: CalendarEventInput): Promise<CalendarEv
 }
 
 export async function updateEvent(id: string, input: CalendarEventInput): Promise<CalendarEvent> {
-  if (isGuest()) {
+  if (isGuest() || (guestStore && isGuestEvent({ id }))) {
     const row = guestRecord(id, input);
     await guestStore!.set((await readGuest()).map((e) => (e.id === id ? row : e)));
     return row;
@@ -131,32 +141,61 @@ export async function updateEvent(id: string, input: CalendarEventInput): Promis
 }
 
 export async function deleteEvent(id: string): Promise<void> {
-  if (isGuest()) {
+  if (isGuest() || (guestStore && isGuestEvent({ id }))) {
     await guestStore!.set((await readGuest()).filter((e) => e.id !== id));
     return;
   }
   return authFetch<void>(`/events/${id}`, { method: "DELETE" });
 }
 
+let uploading: Promise<number> | null = null;
+
+/** The browser's Web Locks, where there are any: two tabs then never send the same events. */
+type Locks = { request<T>(name: string, run: () => Promise<T>): Promise<T> };
+
 /**
  * Signed in now: move the events saved as a guest to the account. Each one is removed from the
- * device as soon as the server has it, so a failure part-way leaves the rest for the next try and
+ * device as soon as the server has it, so a failure part-way leaves the rest for the next try (they
+ * stay listed meanwhile). One move runs at a time, in this tab and across the browser's tabs, so
  * nothing is sent twice. Profiles are per account, so the guest's profile link is dropped.
  * Returns how many moved.
  */
-export async function uploadGuestEvents(): Promise<number> {
+export function uploadGuestEvents(): Promise<number> {
+  const locks = (globalThis.navigator as { locks?: Locks } | undefined)?.locks;
+  uploading ??= (locks ? locks.request("vp:guest-events-upload", moveGuestEvents) : moveGuestEvents()).finally(() => {
+    uploading = null;
+  });
+  return uploading;
+}
+
+async function moveGuestEvents(): Promise<number> {
   if (!guestStore || !hasStoredSession()) return 0;
-  let left = await readGuest();
   let moved = 0;
-  for (const event of [...left]) {
-    const { id, ...input } = event;
+  // Every event goes to the account the move started in: a sign-out or switch midway stops it, so
+  // the rest never reach the next account. (A Face ID resume starts with no access token: the first
+  // request binds the move.)
+  let owner = storedAccount();
+  for (const event of await readGuest()) {
+    const { id, upload_error: _refused, ...input } = event;
     try {
-      await authFetch<CalendarEvent>("/events", { method: "POST", body: JSON.stringify({ ...input, profile_id: null }) });
-    } catch {
+      await authFetch<CalendarEvent>("/events", {
+        method: "POST",
+        body: JSON.stringify({ ...input, profile_id: null }),
+        ...(owner ? { account: owner } : {}),
+      });
+    } catch (e) {
+      if (e instanceof AuthError && e.status === 401) break;
+      // Refused for good (not offline, busy or signed out): say why on the event, where the reader sees it.
+      if (e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) {
+        const why = e.detail ?? `HTTP ${e.status}`;
+        await guestStore.set((await readGuest()).map((g) => (g.id === id ? { ...g, upload_error: why } : g)));
+      }
       continue;
     }
-    left = left.filter((e) => e.id !== id);
-    await guestStore.set(left);
+    owner ??= storedAccount();
+    // Read the list again: an event added, edited or deleted during the upload must not be undone
+    // by writing back the copy read before it.
+    await guestStore.set((await readGuest()).filter((e) => e.id !== id));
     moved += 1;
   }
   return moved;

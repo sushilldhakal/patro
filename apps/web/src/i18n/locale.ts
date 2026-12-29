@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export { normalizeLang, pickLocale, bilingualText, type Lang } from "@vedic-patro/domain/locale";
+export { normalizeLang, bilingualText, type Lang } from "@vedic-patro/domain/locale";
 import { normalizeLang, type Lang } from "@vedic-patro/domain/locale";
 
 /** The shared hook (@vedic-patro/i18n/react) — the same one the app uses. */

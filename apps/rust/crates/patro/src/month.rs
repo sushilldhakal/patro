@@ -1,6 +1,7 @@
 //! The BS month grid (`build_month_calendar`, `_month_row_from_panchanga`, `_stamp_month_grid`).
 
 use calendar::BsDate;
+use common::pyjson::truthy_opt as truthy;
 use std::{borrow::Cow, sync::Arc};
 
 use panchanga::{
@@ -71,18 +72,6 @@ const MONTH_EMBED_SLIM_DROP_KEYS: [&str; 10] = [
     "planets_anchor",
     "festivals",
 ];
-
-/// Python truthiness of a JSON value.
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::Object(m)) => !m.is_empty(),
-        Some(Value::Array(a)) => !a.is_empty(),
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0),
-    }
-}
 
 /// Which month grid a row belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -401,6 +390,10 @@ pub fn month_fields(
             month: bs_month,
             day: offset + 1,
         };
+        // A day the zone's clock skipped (Samoa, 30 December 2011) has no row.
+        if !location.zone.has_day(day) {
+            continue;
+        }
         let daily = patro_day_raw(day, location, bs, RawDetail::for_embed(embed))?;
         let p = daily.fields();
         let todays = festivals
@@ -765,6 +758,10 @@ pub fn gregorian_month_calendar(
     for offset in 0..length {
         let day = start.add_days(offset);
         let bs = calendar::locate_patro_day(day)?;
+        // A day the zone's clock skipped (Samoa, 30 December 2011) has no row.
+        if !location.zone.has_day(day) {
+            continue;
+        }
         let daily = patro_day_raw(day, location, bs, RawDetail::for_embed(embed))?;
         let p = daily.fields();
         let todays = if day.is_datetime_range() {
@@ -849,4 +846,37 @@ pub fn gregorian_month_calendar(
     out.insert_tree("first_weekday", json!(first_weekday));
     out.insert_tree("limits", browse_limits());
     Ok(out)
+}
+
+#[cfg(test)]
+mod skipped_day_tests {
+    use super::*;
+
+    #[test]
+    fn a_skipped_day_has_no_row_in_the_month() {
+        let apia = Location {
+            lat: -13.83,
+            lon: -171.76,
+            zone: timescale::Zone::get("Pacific/Apia").expect("zone"),
+            name: "Apia".to_owned(),
+            city_id: None,
+            system: astronomy::System::SuryaSiddhanta,
+        };
+        let month = gregorian_month_calendar(
+            GregorianEra::Ad,
+            2011,
+            12,
+            &apia,
+            International::Include,
+            Embed::Lite,
+        )
+        .expect("month");
+        let tree = month.to_value();
+        let days = tree["calendar"].as_array().expect("calendar");
+        assert_eq!(days.len(), 30, "31 days less the skipped 30th");
+        assert!(
+            !tree.to_string().contains("2011-12-30"),
+            "no row for the day that never was"
+        );
+    }
 }

@@ -33,7 +33,7 @@ export const solarLongitude: ArticleData = {
         {
           kind: "lede",
           text: {
-            ne: "गणनाले सायन देशान्तर दिन्छ। वैदिक पात्रोले अयनांश घटाएर निरयन निकाल्छ। पूरा विवरण [[sidereal-vs-tropical|निरयन र सायन]] मा छ, र त्यही घटाउले नयाँ वर्ष अप्रिलमा पार्ने कारण [[year-begins-baisakh|वर्ष बैशाखमा किन सुरु हुन्छ]] मा। नेपालको आधिकारिक पात्रो **लाहिरी** प्रयोग गर्छ।",
+            ne: "गणनाले सायन देशान्तर दिन्छ। वैदिक पात्रोले अयनांश घटाएर निरयन निकाल्छ। पूरा विवरण [[sidereal-vs-tropical|निरयन र सायन]] मा छ, र त्यही घटाउले नयाँ वर्ष विषुवको २४ दिनपछि पार्ने कारण [[year-begins-baisakh|वर्ष बैशाखमा किन सुरु हुन्छ]] मा। नेपालको आधिकारिक पात्रो **लाहिरी** प्रयोग गर्छ।",
             en: "Computation yields a tropical longitude. The Vedic calendar subtracts the ayanamsha to get the sidereal one. The full account is [[sidereal-vs-tropical|sidereal and tropical]], and why that subtraction puts the new year in April is [[year-begins-baisakh|why the year begins in Baisakh]]. Nepal's official calendar uses **Lahiri**.",
           },
         },

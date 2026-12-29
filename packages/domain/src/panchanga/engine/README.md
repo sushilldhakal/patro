@@ -30,7 +30,7 @@ block: translate the Rust builder, add its key to `DAY_BLOCKS`, run that test.
 - `/panchanga/elements` and `element/{name}/day|month|spans` (`element.ts`).
 - The printable patro month `/nepal/patro/{y}/{m}` (`patro-month.ts`, over the lite month grid and the middle day's header).
 - `/nepal/panchak/year/{y}` (`panchak.ts`, with `yearSpanJd` and `stampYear` the other graha year routes will reuse).
-- Surya eclipses (`astronomy/surya-eclipse.ts`, wired through `LocalCalendar.eclipse`).
+- Eclipses, Surya (`astronomy/surya-eclipse.ts`) and Drik (`astronomy/drik-eclipse.ts`), through `LocalCalendar.eclipse`.
 - All of these are reached through `LocalCalendar` (`festivals/local-calendar.ts`) and `fromLocal` in `api-client/src/client.ts`;
   they answer for the Surya Siddhanta at the default place or a known city, and return null (the server answers) otherwise.
 
@@ -48,8 +48,12 @@ Tests: `test/engine-day.test.ts`, `engine-day-response.test.ts`, `engine-at-time
   `test/engine-kundali.test.ts`. Dasha dates differ from the server's by up to a few hours (the server's Surya Moon still
   steps in 10 s); the device fixes choghadiya-at-birth, which the server reads from a missing weekday key (always Sunday).
 
+## Days before 1582-10-15
+The day route answers them on the device too (`day.ts`, the Julian-calendar path): basic muhurta, lagna without
+pushkara navamsha, no festivals, the Nepal Sambat placeholder, stamps the way the server prints them there. The BS
+table reaches back to BS 1 (57 BCE); earlier days, and Drik days past 3000 BCE to 3000 CE, go to the server.
+
 ## Still on the server
-- `/kundali/{date}` (no screen calls it) and the static `/kundali/yogas/reference` and `/kundali/reference/bhava` lookups.
-- `/nepal/special-months/{y}` (adhik/kshaya list) and `/seasons/tropical`.
+- The static `/kundali/yogas/reference` and `/kundali/reference/bhava` lookups.
 - The month grid with `clock=`, `/nepal/panchanga/*`, the year route's lite/full shapes: no screen calls them.
-- Days before 1582-10-15.
+- Days before BS 1, and Drik days past its built-in series (the server's Drik data reaches 13000 BCE to 17000 CE).

@@ -8,16 +8,17 @@ import {
   useDocumentDetail,
   useDocumentLibraryOptions,
   useDocumentSiblings,
+  openFullPlayer,
+  usePlayOnArrival,
 } from "@vedic-patro/features/documents";
 import { categoryGroup } from "@vedic-patro/domain/learn/document-categories";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { PageShell } from "@/components/PageShell";
 import { ChapterCard } from "@/components/documents/ChapterCard";
 import { DocumentsBreadcrumb, type Crumb } from "@/components/documents/DocumentLibraryViews";
-import { DocumentGroupHeading, DocumentJumpForm } from "@vedic-patro/ui/kit/jyotish";
-import { PlaybackBar } from "@/components/documents/PlaybackBar";
+import { DocumentGroupHeading, DocumentJumpForm, PlaybackBar } from "@vedic-patro/ui/kit/jyotish";
 import { ReaderRows } from "@/components/documents/ReaderRows";
-import { useDocumentPlaybackSession } from "@/lib/document-audio-session";
+import { playFromPlaylist, useDocumentPlaybackSession } from "@/lib/document-audio-session";
 import { documentsListSearch, type DocumentDetailSearch } from "@/lib/documents-api";
 import { useRouteLoading } from "@/lib/route-loading";
 import { documentsClasses } from "@vedic-patro/design-tokens/classes/documents-classes";
@@ -54,6 +55,9 @@ export function DocumentDetail() {
   });
   const { player, versePlayer, fullAudio, mode, startFull, switchToFull, activeShloka, fullRecordingControls, hasSuktaAudio, suktaNumber, suktaLabel } = playback;
   const closePlayer = { label: t("documents.close_player"), onPress: playback.close };
+  const openPlayer = { hint: t("documents.player_expand"), onPress: openFullPlayer };
+  // A playlist row opened this page: play what it asked for once the verses are here.
+  usePlayOnArrival(`/documents/${slug ?? ""}`, page.shlokas.length > 0, (verse) => playFromPlaylist(playback, page.shlokas, verse));
 
   useEffect(() => {
     if (!doc) return;
@@ -88,19 +92,19 @@ export function DocumentDetail() {
 
   const { header } = page;
   const readerBar = (
-    <header className={documentsClasses.readerBar}>
-      <div className={documentsClasses.readerBarSlot}>
+    <header className={cn(documentsClasses.readerBar, documentsClasses.readerBarWebPhone)}>
+      <div className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarBackSlotWebPhone)}>
         <Link
           to="/documents"
           search={documentsListSearch(category ?? "all", topic, view)}
           className={cn(documentsClasses.readerBarBack, "transition-colors hover:text-foreground")}
         >
           <ArrowLeft className="size-4 shrink-0" />
-          <span className="truncate">{copy.backToList}</span>
+          <span className={documentsClasses.readerBarBackLabelWeb}>{copy.backToList}</span>
         </Link>
       </div>
-      <h1 className={documentsClasses.readerBarTitle}>{header.title}</h1>
-      <p className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarSide)}>{header.subtitle}</p>
+      <h1 className={cn(documentsClasses.readerBarTitle, documentsClasses.readerBarTitleWebPhone)}>{header.title}</h1>
+      <p className={cn(documentsClasses.readerBarSlot, documentsClasses.readerBarSide, documentsClasses.readerBarSideWebPhone)}>{header.subtitle}</p>
     </header>
   );
 
@@ -219,6 +223,7 @@ export function DocumentDetail() {
           onPrevFull={playback.prevFull}
           onNextFull={playback.nextFull}
           close={closePlayer}
+          open={openPlayer}
         />}
       </PageShell>
     );
@@ -289,9 +294,8 @@ export function DocumentDetail() {
         onPrevFull={playback.prevFull}
         onNextFull={playback.nextFull}
         close={closePlayer}
+          open={openPlayer}
       />}
     </PageShell>
   );
 }
-
-export default DocumentDetail;

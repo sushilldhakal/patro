@@ -131,16 +131,18 @@ export function mixMeddle(
  * a half-true that the scene cannot draw.
  */
 export function compileChapter<S extends object>(defaults: S, frames: Keyframe<S>[]) {
-  const tracks = new Map<string, Segment<unknown>[]>();
+  type Value = S[keyof S] | undefined;
+  const tracks = new Map<keyof S, Segment<Value>[]>();
   let duration = 0;
 
   for (const frame of frames) {
     const { from, at } = interval(frame.meta);
     if (at > duration) duration = at;
     const ease = frame.meta.ease ?? "linear";
-    for (const [key, value] of Object.entries(frame.state) as [string, unknown][]) {
+    // A frame's state names only the keys it sets: its own keys are keys of S.
+    for (const key of Object.keys(frame.state) as (keyof S)[]) {
       const list = tracks.get(key) ?? [];
-      list.push({ from, at, value, ease });
+      list.push({ from, at, value: frame.state[key], ease });
       tracks.set(key, list);
     }
   }
@@ -150,24 +152,21 @@ export function compileChapter<S extends object>(defaults: S, frames: Keyframe<S
   const stateAt = (ms: number): S => {
     const out = { ...defaults };
     for (const [key, segs] of tracks) {
-      let active: Segment<unknown> | undefined;
+      let active: Segment<Value> | undefined;
       for (const seg of segs) {
         if (ms >= seg.from) active = seg;
         else break;
       }
       if (!active) continue;
-      const prev = previousValue(segs, active, (defaults as Record<string, unknown>)[key]);
-      const typedKey = key as keyof S;
-      if (!isNumber(active.value) || !isNumber(prev)) {
-        (out as Record<string, unknown>)[key] = active.value;
-        continue;
-      }
-      if (ms >= active.at || active.at <= active.from) {
-        out[typedKey] = active.value as S[keyof S];
+      const prev = previousValue<Value>(segs, active, defaults[key]);
+      const value = active.value;
+      if (!isNumber(value) || !isNumber(prev) || ms >= active.at || active.at <= active.from) {
+        // A frame that sets a key sets it to a value of that key (Partial<S> only adds the absent case).
+        out[key] = value as S[keyof S];
         continue;
       }
       const t = easeFn(active.ease, (ms - active.from) / (active.at - active.from));
-      out[typedKey] = lerpNum(prev, active.value, t) as S[keyof S];
+      out[key] = lerpNum(prev, value, t) as S[keyof S];
     }
     return out;
   };
@@ -175,7 +174,7 @@ export function compileChapter<S extends object>(defaults: S, frames: Keyframe<S
   return { duration, stateAt };
 }
 
-function previousValue(segs: Segment<unknown>[], active: Segment<unknown>, fallback: unknown) {
+function previousValue<V>(segs: Segment<V>[], active: Segment<V>, fallback: V): V {
   let prev = fallback;
   for (const seg of segs) {
     if (seg === active) break;

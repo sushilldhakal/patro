@@ -4,7 +4,7 @@ import { useColorScheme } from "nativewind";
 import { dark, light } from "@vedic-patro/design-tokens";
 import { tithiIndexFromElementSpan } from "@vedic-patro/domain/panchanga/tithi-wheel-data";
 import { NAKSHATRA_GLYPHS, RASHI_GLYPHS, type GlyphArt } from "../glyph-art";
-import { grahaKeyFromLabel, nakshatraIconIndex, rashiIconIndex } from "../glyph-lookup";
+import { grahaKeyFromLabel, nakshatraIconIndex, rashiIconIndex, type ElementIconRow } from "../glyph-lookup";
 import { CalendarMoonPhaseIcon } from "./CalendarMoonPhaseIcon";
 import { GrahaPlanetIcon } from "./GrahaPlanetIcon";
 
@@ -63,17 +63,17 @@ export function ElementDayRowIcon({
   size = 26,
 }: {
   elementId?: string;
-  row: Record<string, unknown>;
+  row: ElementIconRow;
   size?: number;
   className?: string;
 }) {
-  const num = typeof row.number === "number" ? row.number : undefined;
+  const num = row.number;
   if (elementId === "hora") {
-    const planet = String(row.planet ?? row.planet_en ?? row.name ?? row.name_ne ?? "");
+    const planet = row.planet ?? row.planet_en ?? row.name ?? row.name_ne ?? "";
     return <ElementPlanetIcon planet={planet} size={size} />;
   }
   if (elementId === "lagna" || elementId === "pushkara" || elementId === "panchaka-rahita") {
-    const rashiLabel = String(row.lagna_ne ?? row.lagna ?? row.name_ne ?? row.name ?? "");
+    const rashiLabel = row.lagna_ne ?? row.lagna ?? row.name_ne ?? row.name ?? "";
     return <RashiGlyphIcon name={rashiLabel} number={num} size={size} />;
   }
   return null;

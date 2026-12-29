@@ -1,7 +1,7 @@
 // Eclipses by the Surya Siddhanta (Burgess, chapters IV and V), made on the client from the text's own
 // arithmetic (`surya-formulas`), as the Rust server does (`astronomy::surya_siddhanta::eclipse`). The
 // ayana-chalana is added only for the horizon work (altitude, the nonagesimal), as the text does.
-import { ayanamshaAt, wrap360 } from "./siddhanta-offline";
+import { ayanamshaAt, pyMod, wrap360 } from "./siddhanta-offline";
 import { suryaLongitude, suryaMeanDailyMotion, suryaMeanSun, suryaMoonLatitudeMinutes } from "./surya-formulas";
 import { utcOffsetMinutes } from "./lunar-month";
 import { isoLocal } from "./sky-month";
@@ -19,8 +19,6 @@ const SYNODIC_DAYS = 29.530588;
 
 const wrap = wrap360;
 const signed = (d: number) => wrap(d + 180) - 180;
-const pyMod = (x: number, m: number) => ((x % m) + m) % m;
-
 /** Longitude and central-difference speed (degrees per day) of the Sun or the Moon. */
 function lonSpeed(body: "sun" | "moon", jd: number): [number, number] {
   const lon = suryaLongitude(body, jd);
@@ -158,7 +156,8 @@ function solarLocal(newMoon: number, lat: number, lon: number): { visible: boole
 
 export interface EclipseEvent {
   kind: "solar" | "lunar";
-  type: EclipseType;
+  /** "penumbral" only from Drik (the text has no penumbra). */
+  type: EclipseType | "penumbral";
   type_ne: string;
   type_en: string;
   max_utc: string;
@@ -167,8 +166,8 @@ export interface EclipseEvent {
   visible: boolean;
   begin_local: string | null;
   end_local: string | null;
-  penumbral_begin_local: null;
-  penumbral_end_local: null;
+  penumbral_begin_local: string | null;
+  penumbral_end_local: string | null;
 }
 
 const NAMES: Record<string, [string, string]> = {
@@ -220,7 +219,7 @@ export function suryaEclipseSpan(
       begin = found.partial?.[0] ?? null;
       end = found.partial?.[1] ?? null;
     }
-    const [ne, en] = NAMES[`${kind} ${found.type === "total" ? "total" : found.type === "annular" ? "annular" : "partial"}`] ?? NAMES[`${kind} partial`];
+    const [ne, en] = (NAMES[`${kind} ${found.type === "total" ? "total" : found.type === "annular" ? "annular" : "partial"}`] ?? NAMES[`${kind} partial`])!;
     const off = offset(max);
     events.push({
       kind,

@@ -1,4 +1,4 @@
-import { GrahaPlanetIcon } from "@/components/graha/GrahaPlanetIcon";
+import { GrahaPlanetIcon } from "@vedic-patro/ui/kit/panchanga";
 import type { BhavaBalaData, VargaCharts } from "@/lib/api";
 import type { GrahaKey } from "@vedic-patro/domain/jyotish/graha-details";
 import { BhavaBalaCard as Shared, BhavaBalaChart } from "@vedic-patro/ui/kit/jyotish";

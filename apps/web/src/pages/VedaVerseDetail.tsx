@@ -126,5 +126,3 @@ export function VedaVerseDetail() {
     </PageShell>
   );
 }
-
-export default VedaVerseDetail;

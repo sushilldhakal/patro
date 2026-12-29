@@ -252,32 +252,37 @@ export function KundaliMilanResult({ boyName, girlName, result }: KundaliMilanRe
       </Box>
       <Box className={milan.card}>
         <Text className={milan.cardTitle}>{view.copy.doshaTitle}</Text>
-        {view.doshas.map((dosha) => (
-          <Box key={dosha.id} className={milan.doshaRow} nativeClassName="flex-row">
+        {view.doshas.map((dosha, index) => (
+          <Box key={dosha.id} className={cn(milan.doshaRow, index === view.doshas.length - 1 && "pb-0")} nativeClassName="flex-row">
             <Text className={milan.doshaLabel}>{dosha.label}{dosha.alt ? ` ${dosha.alt}` : ""}</Text>
             <Text className={cn(milan.doshaVerdict, dosha.present ? milan.doshaPresent : milan.doshaAbsent)}>{dosha.verdict}</Text>
           </Box>
         ))}
       </Box>
       <Box className={milan.tableCard}>
-        {view.kutas.map((kuta) => (
-          <Box key={kuta.id}>
-            <Pressable onPress={kuta.toggle} className="flex-row items-center gap-2 py-2">
+        {view.kutas.map((kuta, index) => (
+          <Box key={kuta.id} className={cn(index > 0 && milan.kutaDivider)}>
+            <Pressable onPress={kuta.toggle} label={kuta.label} className={milan.kutaRow}>
               <Icon node={kuta.open ? iconChevronDown : iconChevronRight} size={16} tone="muted" />
-              <Text className="flex-1">{kuta.label}</Text>
-              <Text>{kuta.obtained}/{kuta.max}</Text>
+              <Text className={milan.kutaLabel}>{kuta.label}</Text>
+              <Text className={milan.kutaScore}>{kuta.score}</Text>
             </Pressable>
             {kuta.open ? (
-              <Box className={milan.panel}>
+              <Box className={milan.kutaPanel}>
                 <Text className={milan.panelTitle}>{kuta.detail.title}</Text>
+                <Box className={milan.panelPeople}>
+                  {kuta.detail.people.map((person) => (
+                    <Box key={person.who} className={milan.panelPerson}>
+                      <Text className={milan.panelPersonName}>{person.who}</Text>
+                      <Text className={milan.panelPersonValue}>{person.value}</Text>
+                    </Box>
+                  ))}
+                </Box>
                 <Text className={milan.panelInfo}>{kuta.detail.info}</Text>
-                <Text>{kuta.boyValue}</Text>
-                <Text>{kuta.girlValue}</Text>
               </Box>
             ) : null}
           </Box>
         ))}
-        <Text className={milan.tableFootnote}>{view.footnote}</Text>
       </Box>
       <Box className={milan.card}>
         <Text className={milan.cardTitle}>{view.copy.notesTitle}</Text>

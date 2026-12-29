@@ -8,7 +8,12 @@
 
 use std::sync::{Arc, LazyLock};
 
-use ephdata::{Body as SkyBody, Place, Sky, deltat::J2000, frames::mean_obliquity};
+use ephdata::{
+    Body as SkyBody, Place, Sky,
+    ayanamsha::Ayanamsha,
+    deltat::{J2000, ut_to_tt},
+    frames::mean_obliquity,
+};
 
 use crate::{
     angles::{signed180, wrap360},
@@ -46,6 +51,8 @@ static RISE_SET: LazyLock<Cache<RiseKey, Option<f64>>> = LazyLock::new(|| Cache:
 #[derive(Debug)]
 pub struct DrikSky {
     own: OwnDrik,
+    /// The ayanamsha this view reads sidereal places in; every view shares the kernel.
+    mode: Ayanamsha,
 }
 
 fn sky_body(body: Body) -> Option<SkyBody> {
@@ -71,6 +78,31 @@ impl DrikSky {
     pub fn new(sky: Arc<Sky>) -> Self {
         Self {
             own: OwnDrik::new(sky),
+            mode: Ayanamsha::Lahiri,
+        }
+    }
+
+    /// The same kernel read in another ayanamsha: a view of its own, so caches keyed by
+    /// the sky stay per mode.
+    #[must_use]
+    pub fn in_mode(&self, mode: Ayanamsha) -> Self {
+        Self {
+            own: OwnDrik::new(Arc::clone(self.own.sky_arc())),
+            mode,
+        }
+    }
+
+    /// The ayanamsha this view reads in.
+    #[must_use]
+    pub const fn mode(&self) -> Ayanamsha {
+        self.mode
+    }
+
+    /// Degrees this view's ayanamsha stands from Lahiri, which the kernel's sidereal places use.
+    fn offset(&self, jd_ut: f64) -> f64 {
+        match self.mode {
+            Ayanamsha::Lahiri => 0.0,
+            mode => mode.offset_from_lahiri(ut_to_tt(jd_ut)),
         }
     }
 
@@ -92,7 +124,7 @@ impl DrikSky {
         self.sky().coverage_jd_ut()
     }
 
-    /// Sidereal (Lahiri) longitude and latitude of `body`, degrees; NaN outside the kernel.
+    /// Sidereal longitude (in this view's ayanamsha) and latitude of `body`, degrees; NaN outside the kernel.
     ///
     /// Memoized per `(body, jd)` in `cache::positions`, and evaluated with
     /// one rotation via [`Sky::sidereal_place`](ephdata::Sky::sidereal_place)
@@ -100,20 +132,28 @@ impl DrikSky {
     #[must_use]
     pub fn true_position(&self, body: Body, jd_ut: f64) -> (f64, f64) {
         crate::cache::memo_position(self.memo_key(), body_id(body), jd_ut, || {
+            let shift = self.offset(jd_ut);
             let Some(sky_body) = sky_body(body) else {
-                return (self.sky().true_node(jd_ut).unwrap_or(f64::NAN), 0.0);
+                let node = self.sky().true_node(jd_ut).unwrap_or(f64::NAN);
+                return (wrap360(node - shift), 0.0);
             };
             match self.sky().sidereal_place(sky_body, jd_ut, Place::Apparent) {
-                Ok(e) => (wrap360(e.lon), e.lat),
+                Ok(e) => (wrap360(e.lon - shift), e.lat),
                 Err(_) => (f64::NAN, f64::NAN),
             }
         })
     }
 
-    /// The memo key for this sky: its address. Skies are leaked once at
+    /// The memo key for the kernel: its address. Skies are leaked once at
     /// startup and never dropped, so it is never reused for another kernel.
-    fn memo_key(&self) -> usize {
+    fn data_key(&self) -> usize {
         std::ptr::from_ref(self.sky()).cast::<()>() as usize
+    }
+
+    /// The memo key for sidereal values: the kernel's address plus the mode, which fits in
+    /// the low bits of an 8-byte-aligned address.
+    fn memo_key(&self) -> usize {
+        self.data_key() + self.mode.index()
     }
 
     /// Longitude and speed (degrees per day) by a central difference.
@@ -128,12 +168,14 @@ impl DrikSky {
         )
     }
 
-    /// The Lahiri ayanamsha, degrees.
+    /// This view's ayanamsha, degrees.
     ///
     /// Memoized per `jd` in `cache::positions`, as for [`Self::true_position`].
     #[must_use]
     pub fn ayanamsha(&self, jd_ut: f64) -> f64 {
-        crate::cache::memo_ayanamsha(self.memo_key(), jd_ut, || self.sky().ayanamsha(jd_ut))
+        crate::cache::memo_ayanamsha(self.memo_key(), jd_ut, || {
+            self.sky().ayanamsha(jd_ut) + self.offset(jd_ut)
+        })
     }
 
     /// Mean sidereal time at Greenwich, degrees (IAU 2006; UT stands for UT1).
@@ -201,7 +243,7 @@ impl DrikSky {
         wrap360(asc.to_degrees())
     }
 
-    /// The sidereal (Lahiri) ascendant, degrees.
+    /// The sidereal ascendant (in this view's ayanamsha), degrees.
     #[must_use]
     pub fn ascendant(&self, jd_ut: f64, latitude: f64, longitude: f64) -> f64 {
         wrap360(Self::ascendant_sayana(jd_ut, latitude, longitude) - self.ayanamsha(jd_ut))
@@ -242,7 +284,8 @@ impl DrikSky {
             jd_start.to_bits(),
             latitude.to_bits(),
             longitude.to_bits(),
-            std::ptr::from_ref(self) as usize,
+            // A rise or set is the same in every ayanamsha: one entry for all the views.
+            self.data_key(),
         );
         RISE_SET.get_or_insert_with(key, || {
             self.direct_crossing(body, jd_start, latitude, longitude, crossing)
@@ -380,10 +423,25 @@ pub(crate) fn ra_dec(lon: f64, lat: f64, eps: f64) -> (f64, f64) {
 
 impl Ephemeris for DrikSky {
     fn name(&self) -> &'static str {
-        self.own.name()
+        // Names key tables built from positions (`year_events`): one per ayanamsha.
+        match self.mode {
+            Ayanamsha::Lahiri => self.own.name(),
+            Ayanamsha::Kp => "drik_own_kp",
+            Ayanamsha::Raman => "drik_own_raman",
+            Ayanamsha::TrueCitra => "drik_own_true_citra",
+            Ayanamsha::TruePushya => "drik_own_true_pushya",
+        }
     }
 
     fn pos(&self, jd_ut: f64) -> crate::position::Pos {
-        self.own.pos(jd_ut)
+        let pos = self.own.pos(jd_ut);
+        if self.mode == Ayanamsha::Lahiri {
+            return pos;
+        }
+        let shift = self.offset(jd_ut);
+        crate::position::Pos {
+            sun: (pos.sun - shift).rem_euclid(360.0),
+            moon: (pos.moon - shift).rem_euclid(360.0),
+        }
     }
 }

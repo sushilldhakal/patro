@@ -72,7 +72,7 @@ export const PageScrollView = forwardRef<ComponentRef<typeof ScrollView>, Props>
   return (
     <InteropScrollView
       // The animated component forwards its ref to the native ScrollView inside it.
-      ref={ref as never}
+      ref={ref}
       {...props}
       onScroll={onScroll}
       scrollEventThrottle={16}

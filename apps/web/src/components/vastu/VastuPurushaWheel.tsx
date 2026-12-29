@@ -31,4 +31,3 @@ export function VastuPurushaWheel({
   );
 }
 
-export default VastuPurushaWheel;

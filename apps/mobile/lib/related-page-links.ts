@@ -10,7 +10,7 @@ import { resolveNavIcon } from "@vedic-patro/icons";
 import { isRelatedLinksExcludedPath, normalizeSitePath, resolveSitePageIdForPath } from "@vedic-patro/domain/panchanga/related-page-links";
 
 /** This app's route for each static site link id. */
-export const SITE_LINK_PATH: Record<string, string> = {
+const SITE_LINK_PATH: Record<string, string> = {
   panchanga: "/panchanga",
   "aakash-gochar": "/aakash-gochar",
   holidays: "/holidays",
@@ -40,7 +40,7 @@ export const SITE_LINK_PATH: Record<string, string> = {
 };
 
 /** Same Lucide icons web's `SITE_LINK_ICONS` picks, as drawer icon names. */
-export const SITE_LINK_ICON: Record<string, DrawerIconName> = {
+const SITE_LINK_ICON: Record<string, DrawerIconName> = {
   panchanga: "scroll-text",
   "aakash-gochar": "orbit",
   holidays: "calendar-heart",
@@ -77,7 +77,7 @@ export function iconForLinkId(id: string): DrawerIconName {
 const EXCLUDED_PATHS = ["/more", "/privacy", "/terms"];
 const EXCLUDED_PREFIXES = ["/account", "/verify-email", "/reset-password", "/documents/"];
 
-export function shouldShowRelatedLinks(pathname: string): boolean {
+function shouldShowRelatedLinks(pathname: string): boolean {
   const path = normalizeSitePath(pathname);
   if (isRelatedLinksExcludedPath(path) || EXCLUDED_PATHS.includes(path)) return false;
   return !EXCLUDED_PREFIXES.some((p) => path.startsWith(p));

@@ -163,15 +163,15 @@ impl Accounts {
 
     /// Sends one batch, and forgets phones that no longer have the app.
     async fn push(&self, batch: &[Value]) -> Result<(), AccountError> {
-        let answer: Value = self
+        let answer = self
             .http()
             .post(PUSH_URL)
             .json(batch)
             .send()
             .await
             .and_then(reqwest::Response::error_for_status)
-            .map_err(|e| AccountError::Database(format!("push: {e}")))?
-            .json()
+            .map_err(|e| AccountError::Database(format!("push: {e}")))?;
+        let answer: Value = common::capped::json(answer, 1 << 20)
             .await
             .map_err(|e| AccountError::Database(format!("push: {e}")))?;
         let gone: Vec<&str> = answer["data"]

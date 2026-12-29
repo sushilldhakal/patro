@@ -2,7 +2,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { tithiIndexFromElementSpan } from "@vedic-patro/domain/panchanga/tithi-wheel-data";
 import { NAKSHATRA_GLYPHS } from "../nakshatra-glyph-art";
 import { GlyphSvg, RashiGlyphIcon, type GlyphIconProps } from "./RashiGlyphIcon";
-import { grahaKeyFromLabel, nakshatraIconIndex } from "../glyph-lookup";
+import { grahaKeyFromLabel, nakshatraIconIndex, type ElementIconRow } from "../glyph-lookup";
 import { CalendarMoonPhaseIcon } from "./CalendarMoonPhaseIcon";
 import { GrahaPlanetIcon } from "./GrahaPlanetIcon";
 
@@ -36,17 +36,17 @@ export function ElementDayRowIcon({
   className,
 }: {
   elementId?: string;
-  row: Record<string, unknown>;
+  row: ElementIconRow;
   size?: number;
   className?: string;
 }) {
-  const num = typeof row.number === "number" ? row.number : undefined;
+  const num = row.number;
   if (elementId === "hora") {
-    const planet = String(row.planet ?? row.planet_en ?? row.name ?? row.name_ne ?? "");
+    const planet = row.planet ?? row.planet_en ?? row.name ?? row.name_ne ?? "";
     return <ElementPlanetIcon planet={planet} size={size} className={className} />;
   }
   if (elementId === "lagna" || elementId === "pushkara" || elementId === "panchaka-rahita") {
-    const rashiLabel = String(row.lagna_ne ?? row.lagna ?? row.name_ne ?? row.name ?? "");
+    const rashiLabel = row.lagna_ne ?? row.lagna ?? row.name_ne ?? row.name ?? "";
     return <RashiGlyphIcon name={rashiLabel} number={num} size={size} className={className} />;
   }
   return null;

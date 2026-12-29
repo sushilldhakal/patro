@@ -56,6 +56,8 @@ export const MERGED_PAGES: MergedPage[] = [
     parts: [
       P("what-is-a-day", "दिन र रात — एक दिन भनेको के हो?", "Day and night — what is a day?"),
       P("earth-rotation-day", "नाक्षत्र दिन र सौर दिन", "The sidereal day and the solar day"),
+      P("sky-rotation", "आकाश घुमेको किन देखिन्छ?", "Why does the sky appear to turn?"),
+      P("zodiac-belt", "ग्रहको मार्ग र राशि पट्टी", "The planets' path and the zodiac belt"),
     ],
   },
   {
@@ -74,13 +76,6 @@ export const MERGED_PAGES: MergedPage[] = [
       P("right-ascension", "देशान्तर र विषुवांश", "Longitude and right ascension"),
       P("coordinate-systems", "खगोलीय निर्देशाङ्कका दुई प्रमुख प्रणाली", "The two main coordinate systems"),
       P("sidereal-time", "नाक्षत्र काल र लग्न", "Sidereal time and the lagna"),
-    ],
-  },
-  {
-    slug: "sky-rotation",
-    parts: [
-      P("sky-rotation", "आकाश घुमेको किन देखिन्छ?", "Why does the sky appear to turn?"),
-      P("zodiac-belt", "ग्रहको मार्ग र राशि पट्टी", "The planets' path and the zodiac belt"),
     ],
   },
   {
@@ -121,11 +116,6 @@ export const MERGED_PAGES: MergedPage[] = [
       P("mesha-sankranti", "मेष सङ्क्रान्ति र वैशाखको सुरुवात", "Mesha Sankranti and the start of Baisakh"),
       P("karka-sankranti", "कर्क सङ्क्रान्ति", "Karka Sankranti"),
       P("makara-sankranti", "मकर सङ्क्रान्ति", "Makara Sankranti"),
-    ],
-  },
-  {
-    slug: "year-begins-baisakh",
-    parts: [
       P("year-begins-baisakh", "विक्रम सम्वत्को वर्ष वैशाखमा किन सुरु हुन्छ?", "Why the BS year begins in Baisakh"),
       P("month-lengths-apsides", "सौर महिना २९–३२ दिनका किन? — उपसौर र अपसौर", "Why solar months run 29–32 days — perihelion and aphelion"),
       P("ritu-drift", "ऋतु र निरयन महिनाको सम्बन्ध", "Seasons and the sidereal months"),
@@ -140,30 +130,26 @@ export const MERGED_PAGES: MergedPage[] = [
     parts: [
       P("moon-lunar-calendar", "चन्द्रले चान्द्र पात्रो कसरी बनाउँछ", "How the Moon makes a calendar"),
       P("lunar-month", "सांयोगिक चान्द्र मास", "The synodic lunar month"),
-    ],
-  },
-  {
-    slug: "tithi",
-    parts: [
-      P("tithi", "तिथि भनेको के हो?", "What is a tithi?"),
-      P("tithi-not-24-hours", "तिथि र २४ घण्टाको दिनबीचको फरक", "A tithi against the 24-hour day"),
-      P("shukla-krishna-paksha", "शुक्ल पक्ष र कृष्ण पक्ष", "Shukla and Krishna paksha"),
-    ],
-  },
-  {
-    slug: "adhik-kshaya-maas",
-    parts: [
       P("lunar-solar-drift", "सौर र चान्द्र वर्षबीचको अन्तर", "The gap between the solar and lunar years"),
       P("adhik-kshaya-maas", "अधिक मास र क्षय मास", "The extra and the skipped month"),
     ],
   },
 
-  /* ── ५ · पञ्चाङ्ग ───────────────────────────────────────────────── */
+  /* ── ५ · पञ्चाङ्ग — पाँचै अङ्ग एउटै पृष्ठमा ─────────────────────── */
   {
     slug: "what-is-panchang",
     parts: [
       P("what-is-panchang", "पञ्चाङ्ग भनेको के हो?", "What is a panchanga?"),
       P("five-limbs-together", "पाँच अङ्ग एकसाथ कसरी पढ्ने?", "How to read the five limbs together"),
+      P("tithi", "तिथि भनेको के हो?", "What is a tithi?"),
+      P("tithi-not-24-hours", "तिथि र २४ घण्टाको दिनबीचको फरक", "A tithi against the 24-hour day"),
+      P("shukla-krishna-paksha", "शुक्ल पक्ष र कृष्ण पक्ष", "Shukla and Krishna paksha"),
+      P("amavasya-purnima", "औंसी, पूर्णिमा र चन्द्रका सन्धि बिन्दु", "New moon, full moon and the month's hinges"),
+      P("tithi-vriddhi-kshaya", "तिथि — वृद्धि, क्षय र सूर्योदय", "Tithi — repeats, skips and sunrise"),
+      P("nakshatra", "नक्षत्र", "Nakshatra"),
+      P("yoga", "योग", "Yoga"),
+      P("karana", "करण", "Karana"),
+      P("vara", "वार", "Vāra"),
     ],
   },
   {
@@ -180,11 +166,6 @@ export const MERGED_PAGES: MergedPage[] = [
     parts: [
       P("time-scales", "कुन घडीमा गणना गर्ने? — UT, TT र ΔT", "Which clock to compute in — UT, TT and ΔT"),
       P("julian-day", "जुलियन डे, समय क्षेत्र र समय मापन", "The Julian Day, time zones and time standards"),
-    ],
-  },
-  {
-    slug: "solar-longitude",
-    parts: [
       P("solar-longitude", "सूर्यको वास्तविक देशान्तर", "The Sun's true longitude"),
       P("lunar-longitude", "चन्द्रको वास्तविक देशान्तर", "The Moon's true longitude"),
       P("mean-vs-true-motion", "मध्यम गति र स्पष्ट गति", "Mean motion and true motion"),
@@ -195,6 +176,9 @@ export const MERGED_PAGES: MergedPage[] = [
     parts: [
       P("calc-sunrise", "सूर्योदयको गणना", "Computing sunrise"),
       P("calc-sunset", "सूर्यास्त, दिनमान र सन्ध्याकाल", "Sunset, day length and twilight"),
+      P("calc-moonrise", "चन्द्रोदयको गणना", "Computing moonrise"),
+      P("why-location-matters", "पञ्चाङ्ग स्थाननिरपेक्ष हुँदैन", "A panchanga is not location-independent"),
+      P("location-different-results", "एउटै क्षण, फरक स्थान", "One instant, different places"),
     ],
   },
   {
@@ -204,29 +188,32 @@ export const MERGED_PAGES: MergedPage[] = [
       P("calc-nakshatra", "नक्षत्र र पदको गणना", "Computing the nakshatra and pada"),
       P("calc-yoga", "योगको गणना", "Computing the yoga"),
       P("calc-karana", "करणको गणना", "Computing the karana"),
-    ],
-  },
-  {
-    slug: "calc-sankranti",
-    parts: [
       P("calc-sankranti", "सङ्क्रान्तिको सटीक समय", "The exact sankranti instant"),
       P("calc-lunar-month", "चान्द्र मास, अधिक र क्षय मासको गणना", "Computing the lunar month, adhik and kshaya maas"),
     ],
   },
   {
-    slug: "why-location-matters",
+    slug: "how-we-calculate",
     parts: [
-      P("why-location-matters", "पञ्चाङ्ग स्थाननिरपेक्ष हुँदैन", "A panchanga is not location-independent"),
-      P("location-different-results", "एउटै क्षण, फरक स्थान", "One instant, different places"),
+      P("how-we-calculate", "वैदिक पात्रोले कसरी गणना गर्छ", "How Vedic Patro calculates"),
+      P("gochar-eclipse-calc", "गोचर र ग्रहणको गणना", "Computing gochar and eclipses"),
     ],
   },
 
   /* ── ७ · उन्नत खगोलशास्त्र ─────────────────────────────────────── */
   {
-    slug: "pole-star-changes",
+    slug: "precession",
     parts: [
+      P("precession", "अयन चलन", "Precession"),
       P("pole-star-changes", "ध्रुव तारा किन परिवर्तन हुन्छ?", "Why does the pole star change?"),
       P("ancient-sky", "हजारौँ वर्षअघि आकाश कस्तो देखिन्थ्यो?", "How the sky looked thousands of years ago"),
+    ],
+  },
+  {
+    slug: "ancient-planetary-motion",
+    parts: [
+      P("ancient-planetary-motion", "प्राचीन ग्रहगति — मन्द र शीघ्र", "Ancient planetary motion — manda and shighra"),
+      P("retrograde-motion", "वक्री गति", "Retrograde motion"),
     ],
   },
   {
@@ -244,13 +231,9 @@ export const MERGED_PAGES: MergedPage[] = [
     parts: [
       P("calendar-differences", "नेपाली, वैदिक र ग्रेगोरियन पात्रो", "The Nepali, Vedic and Gregorian calendars"),
       P("calendars-aligned-with-nature", "पात्रोलाई प्रकृतिसँग कसरी मिलाइन्छ", "How a calendar is kept in step with nature"),
-    ],
-  },
-  {
-    slug: "leap-years",
-    parts: [
       P("leap-years", "लीप वर्ष किन आवश्यक भयो?", "Why leap years became necessary"),
       P("calendar-drift", "ग्रेगोरियन सुधार र मिति सर्ने कारण", "The Gregorian reform and why dates drift"),
+      P("ancient-calendars", "प्राचीन समय मापन", "Measuring time in the ancient world"),
     ],
   },
   {
@@ -293,10 +276,10 @@ const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
   "twelve-rashis": "rashi",
   "solar-vs-lunar-calendar": "bikram-sambat#bs-calendar",
   "sidereal-vs-tropical-year": "sayana-nirayana-year",
-  "tithi-vriddhi": "tithi-vriddhi-kshaya",
-  "tithi-kshaya": "tithi-vriddhi-kshaya",
-  "adhik-maas": "adhik-kshaya-maas#adhik-kshaya-maas",
-  "kshaya-maas": "adhik-kshaya-maas#adhik-kshaya-maas",
+  "tithi-vriddhi": "what-is-panchang#tithi-vriddhi-kshaya",
+  "tithi-kshaya": "what-is-panchang#tithi-vriddhi-kshaya",
+  "adhik-maas": "lunar-month#adhik-kshaya-maas",
+  "kshaya-maas": "lunar-month#adhik-kshaya-maas",
   /* Full reckonings used to sit inside the patro page and repeat the Sun and Moon guides. */
   sauramana: "sankranti",
   chandramana: "lunar-month",

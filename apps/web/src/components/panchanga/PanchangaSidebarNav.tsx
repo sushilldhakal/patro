@@ -81,7 +81,7 @@ export function PanchangaSidebarNav({ className }: { className?: string }) {
                 renderLink: ({ className: linkClass, onPrefetch, children }) => (
                   <Link
                     to={link.href as "/"}
-                    search={hubLinkSearch(link.href, locationForLinks, browse.era as CalendarEra, { year: browse.year, month: browse.month }) as never}
+                    search={hubLinkSearch(link.href, locationForLinks, browse.era as CalendarEra, { year: browse.year, month: browse.month })}
                     onMouseEnter={onPrefetch}
                     onFocus={onPrefetch}
                     className={linkClass}

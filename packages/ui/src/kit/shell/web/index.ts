@@ -1,6 +1,7 @@
 import type { ShellKit } from "../contract";
 import { AccountMenu } from "./AccountMenu";
 import { AdhikMaasNotice } from "./AdhikMaasNotice";
+import { SkyApproximateNotice } from "./SkyApproximateNotice";
 import { BsCalendarGrid } from "./BsCalendarGrid";
 import { BsNativeSelect } from "./BsNativeSelect";
 import { CalendarSystemToggle } from "./CalendarSystemToggle";
@@ -36,6 +37,7 @@ import { VerticalEdgeLabel } from "./VerticalEdgeLabel";
 export {
   AccountMenu,
   AdhikMaasNotice,
+  SkyApproximateNotice,
   BsCalendarGrid,
   BsNativeSelect,
   AuthDialog,
@@ -74,6 +76,7 @@ export {
 export type {
   AccountMenuProps,
   AdhikMaasNoticeProps,
+  SkyApproximateNoticeProps,
   BsCalendarGridProps,
   BsCalendarMoon,
   BsNativeSelectOption,
@@ -162,6 +165,7 @@ export const shellKit = {
   SunTimesYearGrid,
   SunTimesDaylightChart,
   AdhikMaasNotice,
+  SkyApproximateNotice,
 } satisfies ShellKit;
 export { shellIcons } from "../icon-nodes";
 export { TOP_BAR_CONTROL, TOP_BAR_CONTROL_DENSE, topBarControlSize } from "../top-bar";

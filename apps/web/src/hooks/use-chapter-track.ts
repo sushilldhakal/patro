@@ -12,7 +12,7 @@ import {
 } from "@vedic-patro/features/learn";
 import type { ChapterTrack } from "@vedic-patro/domain/learn/chapter-tracks";
 
-export { chapterDurationMs, type DayChapterPlayer } from "@vedic-patro/features/learn";
+export { type DayChapterPlayer } from "@vedic-patro/features/learn";
 
 function createAudio(): ChapterAudio {
   const el = new Audio();

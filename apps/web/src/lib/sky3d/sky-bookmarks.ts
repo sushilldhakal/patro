@@ -4,7 +4,7 @@
  * `useSkyBookmarks` (@vedic-patro/features/sky3d).
  */
 import "@/lib/auth/client";
-import type { SkyBookmarkStorage } from "@vedic-patro/features/sky3d";
+import { registerSkyFavourites, type SkyBookmarkStorage } from "@vedic-patro/features/sky3d";
 
 export const skyBookmarkStorage: SkyBookmarkStorage = {
   get: (key) => {
@@ -25,3 +25,5 @@ export const skyBookmarkStorage: SkyBookmarkStorage = {
     }
   },
 };
+
+registerSkyFavourites(skyBookmarkStorage);

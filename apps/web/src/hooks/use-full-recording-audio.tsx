@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { setMediaHandlers, setMediaMetadata, setMediaPlaybackState } from "@/lib/media-session";
 
+/** Failed files in a row before the player stops (same rule as the verse player). */
+const MAX_FAILURES_IN_A_ROW = 3;
+
 export interface FullRecordingAudioState {
   audioElement: ReactElement;
   playing: boolean;
@@ -52,6 +55,8 @@ export function useFullRecordingAudio(
   const [duration, setDuration] = useState(0);
 
   const brokenRef = useRef<string | null>(null);
+  /** Files that failed one after another; reset once a file loads. */
+  const failuresRef = useRef(0);
   /** A seek asked for before the file's metadata arrived; applied on loadedmetadata. */
   const pendingSeekRef = useRef<number | null>(null);
 
@@ -142,6 +147,7 @@ export function useFullRecordingAudio(
     };
     const onTime = () => setCurrentTime(audio.currentTime);
     const onLoadedMetadata = () => {
+      failuresRef.current = 0;
       setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
       const at = pendingSeekRef.current;
       pendingSeekRef.current = null;
@@ -164,8 +170,11 @@ export function useFullRecordingAudio(
       const src = audio.getAttribute("src");
       if (!src || brokenRef.current === src) return;
       brokenRef.current = src;
+      // A few missing files are skipped; a run of failures (offline, the whole set gone) stops instead
+      // of racing through every file, as the verse player does.
+      failuresRef.current += 1;
       const next = indexRef.current + 1;
-      if (next < urlsRef.current.length) load(next, true);
+      if (next < urlsRef.current.length && failuresRef.current < MAX_FAILURES_IN_A_ROW && navigator.onLine) load(next, true);
       else setPlaying(false);
     };
     audio.addEventListener("play", onPlay);

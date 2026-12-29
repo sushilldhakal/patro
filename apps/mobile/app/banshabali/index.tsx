@@ -14,3 +14,5 @@ export default function BanshabaliScreen() {
   const page = useFamilyList({ userId: user?.id ?? null, onOpen: (treeId) => router.push({ pathname: "/banshabali/[treeId]", params: { treeId } }) });
   return <MarketListPage title={t("nav.banshabali")}>{loading ? null : <FamilyListView page={page} onSignIn={requestSignIn} />}</MarketListPage>;
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

@@ -2,6 +2,7 @@
  * षड्बल made on the device: `jyotish::shadbala` in apps/rust (`compute_shadbala` in the Python
  * reference), the sixfold strength of the seven grahas in virupas, with graha-yuddha.
  */
+import type { ShadbalaBreakdown, ShadbalaPlanet, ShadbalaResponse, ShadbalaStatus, ShadbalaSummaryRef, YuddhaWar } from "../../api-types";
 import type { Sky } from "../../astronomy/sky";
 import { ayanamshaAt, lagnaAt } from "../../astronomy/siddhanta-offline";
 import { drikFrame } from "../../astronomy/drik-source";
@@ -10,7 +11,6 @@ import { spashtaGrahas } from "../../panchanga/engine/lagna-blocks";
 import { wallIn } from "../../panchanga/engine/instant";
 import { pyFloorDiv, pyInt, pyMod, pyRound } from "../../panchanga/engine/py";
 
-type Json = Record<string, unknown>;
 type G = "sun" | "moon" | "mars" | "mercury" | "jupiter" | "venus" | "saturn" | "rahu" | "ketu";
 const ALL: G[] = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu", "ketu"];
 const SEVEN: G[] = ALL.slice(0, 7);
@@ -20,7 +20,7 @@ const NE: Record<G, string> = { sun: "सूर्य", moon: "चन्द्�
 const VARA_LORD: G[] = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn"];
 const CHALDEAN: G[] = ["saturn", "jupiter", "mars", "sun", "venus", "mercury", "moon"];
 const SIGN_LORD: G[] = ["mars", "venus", "mercury", "moon", "sun", "mercury", "venus", "mars", "jupiter", "saturn", "saturn", "jupiter"];
-const BALA_LABELS: [string, string][] = [["sthana", "Sthana"], ["dig", "Dig"], ["kala", "Kala"], ["cheshta", "Cheshta"], ["naisargika", "Naisargika"], ["drik", "Drik"]];
+const BALA_LABELS: [keyof ShadbalaBreakdown, string][] = [["sthana", "Sthana"], ["dig", "Dig"], ["kala", "Kala"], ["cheshta", "Cheshta"], ["naisargika", "Naisargika"], ["drik", "Drik"]];
 const REQUIRED: Record<string, number> = { sun: 390, jupiter: 390, moon: 360, mars: 300, saturn: 300, mercury: 420, venus: 330 };
 const EXALT_DEG: Record<string, number> = { sun: 10, moon: 33, mars: 298, mercury: 165, jupiter: 95, venus: 357 };
 const MOOLA: Record<string, [number, number, number]> = { sun: [4, 0, 20], moon: [1, 4, 30], mars: [0, 0, 12], mercury: [5, 16, 20], jupiter: [8, 0, 10], venus: [6, 0, 15], saturn: [10, 0, 20] };
@@ -46,16 +46,16 @@ function d30Lord(lon: number): G {
     signOf(lon) % 2 === 0
       ? [[5, "mars"], [10, "saturn"], [18, "jupiter"], [25, "mercury"], [30, "venus"]]
       : [[5, "venus"], [12, "mercury"], [18, "jupiter"], [25, "saturn"], [30, "mars"]];
-  return (bounds.find(([limit]) => within < limit) ?? bounds[4])[1];
+  return (bounds.find(([limit]) => within < limit) ?? bounds[4])![1];
 }
 
 export const naturalRel = (p: G, o: G) => (FRIENDS[p].includes(o) ? 1 : ENEMIES[p].includes(o) ? -1 : 0);
-export const temporalRel = (p: G, o: G, d1: number[]) => ([2, 3, 4, 10, 11, 12].includes(((d1[I(o)] + 12 - d1[I(p)]) % 12) + 1) ? 1 : -1);
+export const temporalRel = (p: G, o: G, d1: number[]) => ([2, 3, 4, 10, 11, 12].includes(((d1[I(o)]! + 12 - d1[I(p)]!) % 12) + 1) ? 1 : -1);
 const compound = (score: number) => (score === 2 ? 20 : score === 1 ? 15 : score === 0 ? 10 : score === -1 ? 4 : 2);
 
 function dignity(p: G, sign: number, d1: number[], rashi: boolean, lon: number): number {
   if (sign === signOf(exaltDeg(p))) return 45;
-  const lord = SIGN_LORD[sign];
+  const lord = SIGN_LORD[sign]!;
   if (lord === p) {
     const m = MOOLA[p];
     if (rashi && m) {
@@ -126,7 +126,7 @@ function tribhaga(p: G, birth: number, sunrise: number, sunset: number): number 
 }
 function hora(p: G, birth: number, sunrise: number, weekday: number): number {
   const i = idx(pyFloorDiv(pyMod(birth - sunrise, 1440), 60));
-  const start = Math.max(0, CHALDEAN.indexOf(VARA_LORD[weekday]));
+  const start = Math.max(0, CHALDEAN.indexOf(VARA_LORD[weekday]!));
   return CHALDEAN[(start + i) % 7] === p ? 60 : 0;
 }
 function ayana(p: G, lon: number, ayan: number, eps: number): number {
@@ -168,16 +168,16 @@ function drik(p: G, lons: number[]): number {
   let total = 0;
   for (const o of SEVEN) {
     if (o === p) continue;
-    const angle = pyMod(lons[I(p)] - lons[I(o)], 360);
+    const angle = pyMod(lons[I(p)]! - lons[I(o)]!, 360);
     const d = Math.max(baseDrishti(angle), specialFull(o, angle));
     total += benefic(o) ? d : -d;
   }
   return total / 4;
 }
-const status = (r: number) => (r >= 1.5 ? "Exceptional" : r >= 1.2 ? "Strong" : r >= 1 ? "Adequate" : r >= 0.9 ? "Borderline" : "Weak");
+const status = (r: number): ShadbalaStatus => (r >= 1.5 ? "Exceptional" : r >= 1.2 ? "Strong" : r >= 1 ? "Adequate" : r >= 0.9 ? "Borderline" : "Weak");
 const minutes = (hms: string) => {
   const [h, m, s] = hms.split(":").map(Number);
-  return h * 60 + m + (s ?? 0) / 60;
+  return h! * 60 + m! + (s ?? 0) / 60;
 };
 
 interface Row {
@@ -185,12 +185,12 @@ interface Row {
   breakdown: number[];
   uchcha: number;
   cheshta: number;
-  sthana: number[];
-  kala: number[];
+  sthana: [number, number, number, number, number];
+  kala: [number, number, number, number, number, number, number, number, number];
 }
 
 /** `compute_shadbala` at `jd` (UT) for a place, or null when the day's sunrise or sunset is missing. */
-export function shadbala(sky: Sky, jd: number, place: { latitude: number; longitude: number; timeZone: string }): Json | null {
+export function shadbala(sky: Sky, jd: number, place: { latitude: number; longitude: number; timeZone: string }): ShadbalaResponse | null {
   const lons = new Array<number>(9).fill(0);
   const speeds = new Array<number>(9).fill(0);
   for (const g of spashtaGrahas(sky, jd)) {
@@ -227,17 +227,17 @@ export function shadbala(sky: Sky, jd: number, place: { latitude: number; longit
     }
     return varaAt(day, zone);
   };
-  const masa = ingressWeekday(d1[0] * 30, 40);
+  const masa = ingressWeekday(d1[0]! * 30, 40);
   const varsha = ingressWeekday(0, 400);
   const r2 = (x: number) => pyRound(x, 2);
 
   const rows: Row[] = SEVEN.map((p) => {
-    const lp = lons[I(p)];
-    const [u, sv, oj, ke, dr] = [uchcha(p, lp), saptavargaja(p, lp, d1), oja(p, lp), kendradi(d1[I(p)], lagnaSign), drekkana(p, lp)];
+    const lp = lons[I(p)]!;
+    const [u, sv, oj, ke, dr] = [uchcha(p, lp), saptavargaja(p, lp, d1), oja(p, lp), kendradi(d1[I(p)]!, lagnaSign), drekkana(p, lp)];
     const sthana = u + sv + oj + ke + dr;
     const dg = dig(p, lp, lagnaLon);
     const na = nathonnatha(p, birth, noon);
-    const pa = paksha(p, lons[0], lons[1]);
+    const pa = paksha(p, lons[0]!, lons[1]!);
     const tr = tribhaga(p, birth, sunrise, sunset);
     const varaB = VARA_LORD[weekday] === p ? 45 : 0;
     const masaB = VARA_LORD[masa] === p ? 30 : 0;
@@ -245,7 +245,7 @@ export function shadbala(sky: Sky, jd: number, place: { latitude: number; longit
     const ho = hora(p, birth, sunrise, weekday);
     const ay = ayana(p, lp, ayan, eps);
     const kala = na + pa + tr + varaB + masaB + varshaB + ho + ay + 0;
-    const ch = p === "sun" ? ay : p === "moon" ? pa : cheshta(p, speeds[I(p)]);
+    const ch = p === "sun" ? ay : p === "moon" ? pa : cheshta(p, speeds[I(p)]!);
     return {
       p,
       breakdown: [r2(sthana), r2(dg), r2(kala), r2(ch), r2(NAISARGIKA[p] ?? 0), r2(drik(p, lons))],
@@ -261,9 +261,9 @@ export function shadbala(sky: Sky, jd: number, place: { latitude: number; longit
   const DISC: Record<string, number> = { mars: 9.4, mercury: 6.6, jupiter: 190.4, venus: 16.6, saturn: 158 };
   const tri = (g: G) => {
     const r = rows.find((x) => x.p === g);
-    return r ? r.breakdown[0] + r.breakdown[1] + r.kala.slice(0, 7).reduce((a, b) => a + b, 0) : 0;
+    return r ? r.breakdown[0]! + r.breakdown[1]! + r.kala.slice(0, 7).reduce((a, b) => a + b, 0) : 0;
   };
-  const wars: Json[] = [];
+  const wars: YuddhaWar[] = [];
   const by: [G, number][] = [];
   const add = (g: G, v: number) => {
     const e = by.find((x) => x[0] === g);
@@ -273,11 +273,11 @@ export function shadbala(sky: Sky, jd: number, place: { latitude: number; longit
   TARA.forEach((a, i) => {
     for (const b of TARA.slice(i + 1)) {
       const [la, lb] = [lons[I(a)], lons[I(b)]];
-      let sep = pyMod(Math.abs(la - lb), 360);
+      let sep = pyMod(Math.abs(la! - lb!), 360);
       if (sep > 180) sep = 360 - sep;
       if (sep >= 1) continue;
-      const [winner, loser] = la <= lb ? [a, b] : [b, a];
-      const discDiff = Math.abs(DISC[winner] - DISC[loser]);
+      const [winner, loser] = la! <= lb! ? [a, b] : [b, a];
+      const discDiff = Math.abs(DISC[winner]! - DISC[loser]!);
       const virupas = discDiff > 0 ? Math.abs(tri(winner) - tri(loser)) / discDiff : 0;
       wars.push({ winner, loser, yuddhaVirupas: pyRound(virupas, 2), separationDeg: pyRound(sep, 4) });
       add(winner, virupas);
@@ -288,13 +288,13 @@ export function shadbala(sky: Sky, jd: number, place: { latitude: number; longit
     const e = by.find((x) => x[0] === row.p);
     if (e && e[1] !== 0) {
       row.kala[8] = pyRound(e[1], 2);
-      row.breakdown[2] = pyRound(row.breakdown[2] + e[1], 2);
+      row.breakdown[2] = pyRound(row.breakdown[2]! + e[1], 2);
     }
   }
 
-  const out = rows.map((r) => {
+  const out = rows.map((r): { ratio: number; status: ShadbalaStatus; totalVirupas: number; value: ShadbalaPlanet } => {
     const total = r.breakdown.reduce((a, b) => a + b, 0);
-    const req = REQUIRED[r.p];
+    const req = REQUIRED[r.p]!;
     const touched = by.some(([g, d]) => g === r.p && d !== 0);
     const totalVirupas = pyRound(total, 2);
     const ratioRaw = touched ? pyRound(totalVirupas / req, 4) : total / req;
@@ -303,8 +303,8 @@ export function shadbala(sky: Sky, jd: number, place: { latitude: number; longit
     let top = 0;
     let low = 0;
     r.breakdown.forEach((v, i) => {
-      if (v > r.breakdown[top]) top = i;
-      if (v < r.breakdown[low]) low = i;
+      if (v > r.breakdown[top]!) top = i;
+      if (v < r.breakdown[low]!) low = i;
     });
     const u = Math.min(60, Math.max(0, r.uchcha));
     const c = Math.min(60, Math.max(0, r.cheshta));
@@ -322,27 +322,28 @@ export function shadbala(sky: Sky, jd: number, place: { latitude: number; longit
         required: req,
         ratio,
         status: st,
-        top_bala: BALA_LABELS[top][1],
-        weakest_bala: BALA_LABELS[low][1],
-        breakdown: Object.fromEntries(BALA_LABELS.map(([key], i) => [key, r.breakdown[i]])),
+        top_bala: BALA_LABELS[top]![1],
+        weakest_bala: BALA_LABELS[low]![1],
+        breakdown: Object.fromEntries(BALA_LABELS.map(([key], i) => [key, r.breakdown[i]!])) as Record<keyof ShadbalaBreakdown, number>,
         ishta_phala: pyRound(Math.sqrt(u * c), 2),
         kashta_phala: pyRound(Math.sqrt((60 - u) * (60 - c)), 2),
         sub_balas: {
           sthana: { uchcha: s[0], saptavargaja: s[1], oja_yugma: s[2], kendradi: s[3], drekkana: s[4] },
           kala: { nathonnatha: k[0], paksha: k[1], tribhaga: k[2], varshadhipati: k[3], masadhipati: k[4], varadhipati: k[5], horadhipati: k[6], ayana: k[7], yuddha: k[8] },
         },
-      } as Json,
+      },
     };
   });
   out.sort((a, b) => b.ratio - a.ratio);
-  const counts = Object.fromEntries(["Exceptional", "Strong", "Adequate", "Borderline", "Weak"].map((k) => [k, out.filter((r) => r.status === k).length]));
+  const STATUSES: ShadbalaStatus[] = ["Exceptional", "Strong", "Adequate", "Borderline", "Weak"];
+  const counts = Object.fromEntries(STATUSES.map((k) => [k, out.filter((r) => r.status === k).length])) as Record<ShadbalaStatus, number>;
   const avg = out.reduce((a, r) => a + r.totalVirupas, 0) / out.length;
-  const ref = (v: Json) => ({ key: v.key, name: v.name, name_ne: v.name_ne, status: v.status, ratio: v.ratio });
+  const ref = (v: ShadbalaPlanet): ShadbalaSummaryRef => ({ key: v.key, name: v.name, name_ne: v.name_ne, status: v.status, ratio: v.ratio });
   return {
     planets: out.map((r) => r.value),
     summary: {
-      strongest: ref(out[0].value),
-      weakest: ref(out[out.length - 1].value),
+      strongest: ref(out[0]!.value),
+      weakest: ref(out[out.length - 1]!.value),
       average_rupas: pyRound(avg / 60, 2),
       average_virupas: pyRound(avg, 2),
       meeting_threshold: out.filter((r) => r.ratio >= 1).length,

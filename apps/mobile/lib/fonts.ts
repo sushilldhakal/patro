@@ -16,8 +16,3 @@ export const ADISHILA_VEDIC = "AdishilaVedic";
 
 /** Default SVG / chart labels (semi-bold). */
 export const NOTO_DEVANAGARI_CHART = NOTO_DEVANAGARI_SEMIBOLD;
-export const NOTO_DEVANAGARI_CHART_SM = NOTO_DEVANAGARI_MEDIUM;
-
-/** Fira Code — converter / monospace only (web parity for code blocks). */
-export const FIRA_CODE_REGULAR = "FiraCode_400Regular";
-export const FIRA_CODE_BOLD = "FiraCode_700Bold";

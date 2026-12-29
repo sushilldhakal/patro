@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { useVerifyEmailPage } from "@vedic-patro/features/account";
@@ -5,6 +6,7 @@ import { accountClasses } from "@vedic-patro/design-tokens/classes/account-class
 import { cn } from "@vedic-patro/design-tokens/cn";
 import { Button } from "@/components/ui/button";
 import { useRouteLoading } from "@/lib/route-loading";
+import { clearLinkToken } from "@/lib/email-link-token";
 import { useSearchToken } from "@/lib/use-search-token";
 import { useAuth } from "@/lib/auth/AuthContext";
 
@@ -12,7 +14,12 @@ import { useAuth } from "@/lib/auth/AuthContext";
 export function VerifyEmail() {
   const { refreshUser } = useAuth();
   const token = useSearchToken();
-  const page = useVerifyEmailPage(token, refreshUser);
+  // Called once the address is verified: the spent token goes, then the account reloads.
+  const verified = useCallback(() => {
+    clearLinkToken();
+    return refreshUser();
+  }, [refreshUser]);
+  const page = useVerifyEmailPage(token, verified);
   useRouteLoading(page.status === "loading");
 
   return (

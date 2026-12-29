@@ -6,9 +6,9 @@
  * context and draws the dialog (a website dialog, an app modal sheet).
  */
 import { useState } from "react";
-import { apiForgotPassword } from "@vedic-patro/api-client";
+import { ApiError, apiForgotPassword } from "@vedic-patro/api-client";
 import { useLocale } from "@vedic-patro/i18n/react";
-import { MIN_PASSWORD_LENGTH } from "./use-account-email-pages";
+import { newPasswordProblem } from "./use-account-email-pages";
 
 export type AuthDialogMode = "login" | "signup" | "forgot";
 
@@ -20,9 +20,6 @@ export type AuthDialogActions = {
   /** The app's Sign in with Apple; the website has none. */
   loginWithApple?: (identityToken: string, email?: string | null) => Promise<unknown>;
 };
-
-/** How long the "check your inbox" notice stays up after signing up. */
-const SIGNUP_CLOSE_DELAY_MS = 1200;
 
 export function useAuthDialog({
   open,
@@ -74,6 +71,8 @@ export function useAuthDialog({
   }
 
   async function submit() {
+    // One sign-in at a time: a second one finishing first would leave the two accounts mixed.
+    if (busy) return;
     setError(null);
     setNotice(null);
 
@@ -81,8 +80,9 @@ export function useAuthDialog({
       setError(t("auth.passwords_mismatch"));
       return;
     }
-    if (mode === "signup" && password.length < MIN_PASSWORD_LENGTH) {
-      setError(t("auth.password_min"));
+    const problem = mode === "signup" ? newPasswordProblem(password) : null;
+    if (problem) {
+      setError(t(problem));
       return;
     }
 
@@ -93,9 +93,11 @@ export function useAuthDialog({
         close();
       } else if (mode === "signup") {
         await auth.signup(email.trim(), password);
+        // No session yet: the emailed link makes the account. Stay open on sign-in with the notice showing.
+        setMode("login");
+        setPassword("");
+        setConfirm("");
         setNotice(t("auth.signup_notice"));
-        // Close shortly after so the notice is seen.
-        setTimeout(close, SIGNUP_CLOSE_DELAY_MS);
       } else {
         await apiForgotPassword(email.trim());
         setNotice(t("auth.forgot_notice"));
@@ -107,21 +109,23 @@ export function useAuthDialog({
     }
   }
 
-  async function social(run: () => Promise<unknown>, errorKey: string) {
+  /** `conflictKey`: the message for a 409 (Facebook's email already has an account; the server mailed it a set-password link). */
+  async function social(run: () => Promise<unknown>, errorKey: string, conflictKey?: string) {
+    if (busy) return;
     setError(null);
     setBusy(true);
     try {
       await run();
       close();
-    } catch {
-      setError(t(errorKey));
+    } catch (e) {
+      setError(t(conflictKey && e instanceof ApiError && e.status === 409 ? conflictKey : errorKey));
     } finally {
       setBusy(false);
     }
   }
 
   const onGoogle = (idToken: string) => social(() => auth.loginWithGoogle(idToken), "auth.google_error");
-  const onFacebook = (accessToken: string) => social(() => auth.loginWithFacebook(accessToken), "auth.facebook_error");
+  const onFacebook = (accessToken: string) => social(() => auth.loginWithFacebook(accessToken), "auth.facebook_error", "auth.facebook_email_taken");
   const loginWithApple = auth.loginWithApple;
   const onApple = (identityToken: string, appleEmail?: string | null) =>
     loginWithApple ? social(() => loginWithApple(identityToken, appleEmail), "ui.auth.apple_sign_in_failed") : Promise.resolve();

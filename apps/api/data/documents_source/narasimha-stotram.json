@@ -1,0 +1,188 @@
+{
+  "slug": "narasimha-stotram",
+  "order_index": 162,
+  "category": "stotram",
+  "subcategory": "vishnu",
+  "title_sa": "नृसिंहस्तोत्रम्",
+  "title_ne": "नृसिंह स्तोत्र",
+  "title_en": "Narasimha Stotram",
+  "subtitle_ne": "श्रीमद्भागवत, स्कन्ध ७",
+  "subtitle_en": "Bhagavata Purana, Book 7",
+  "description_ne": "हिरण्यकशिपुको वधपछि ब्रह्मा र देवताहरूले नृसिंह भगवान्‌लाई गरेको स्तुति।",
+  "description_en": "The praises Brahma and the gods offered Narasimha after Hiranyakashipu fell.",
+  "source_ne": "श्रीमद्भागवत पुराण",
+  "source_en": "Bhagavata Purana",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "श्री गणेशाय नमः ।\nब्रह्मोवाच ।\nनतोऽस्म्यनन्ताय दुरन्तशक्तये विचित्रवीर्याय पवित्रकर्मणे ।\nविश्वस्य सर्गस्थितिसंयमान्गुणैः स्वलीलया सन्दधतेऽव्ययात्मने ॥",
+          "transliteration": "śrī gaṇeśāya namaḥ\nbrahmovāca\nnato'smyanantāya durantaśaktaye vicitravīryāya pavitrakarmaṇe\nviśvasya sargasthitisaṃyamānguṇaiḥ svalīlayā sandadhate'vyayātmane",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "श्रीरुद्र उवाच ।\nकोपकालो युगान्तस्ते हतोऽयमसुरोऽल्पकः ।\nतत्सुतं पाह्युपसृतं भक्तं ते भक्तवत्सल ॥",
+          "transliteration": "śrīrudra uvāca\nkopakālo yugāntaste hato'yamasuro'lpakaḥ\ntatsutaṃ pāhyupasṛtaṃ bhaktaṃ te bhaktavatsala",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "इन्द्र उवाच ।\nप्रत्यानीताः परम भवता त्रायतां नः स्वभागा\nदैत्याक्रान्तं हृदयकमलं त्वद्गृहं प्रत्यबोधि ।\nकालग्रस्तं कियदिदमहो नाथ शुश्रूषतां ते\nमुक्तिस्तेषां न हि बहुमता नारसिंहापरैः किम् ॥",
+          "transliteration": "indra uvāca\npratyānītāḥ parama bhavatā trāyatāṃ naḥ svabhāgā\ndaityākrāntaṃ hṛdayakamalaṃ tvadgṛhaṃ pratyabodhi\nkālagrastaṃ kiyadidamaho nātha śuśrūṣatāṃ te\nmuktisteṣāṃ na hi bahumatā nārasiṃhāparaiḥ kim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "ऋषय ऊचुः ।\nत्वं नस्तपः परममात्थ यदात्मतेजो येनेदमादिपुरुषात्मगतं ससर्ज ।\nतद्विप्रलुप्तममुनाद्य शरण्यपाल रक्षागृहीतवपुषा पुनरन्वमंस्थाः ॥",
+          "transliteration": "ṛṣaya ūcuḥ\ntvaṃ nastapaḥ paramamāttha yadātmatejo yenedamādipuruṣātmagataṃ sasarja\ntadvipraluptamamunādya śaraṇyapāla rakṣāgṛhītavapuṣā punaranvamaṃsthāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "पितर ऊचुः ।\nश्राद्धानि नोऽधिबुभुजे प्रसभं तनूजैर्दत्तानि तीर्थसमयेऽप्यपिबत्तिलाम्बु ।\nतस्योदरान्नखविदीर्णवपाद्य आर्च्छत्तस्मै नमो नृहरयेऽखिल धर्मगोप्त्रे ॥",
+          "transliteration": "pitara ūcuḥ\nśrāddhāni no'dhibubhuje prasabhaṃ tanūjairdattāni tīrthasamaye'pyapibattilāmbu\ntasyodarānnakhavidīrṇavapādya ārcchattasmai namo nṛharaye'khila dharmagoptre",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "सिद्धा ऊचुः ।\nयो नो गतिं योगसिद्धामसाधुरहारषीद्योगतपोबलेन ।\nनानादर्पं तं नखैर्निर्ददार तस्मै तुभ्यं प्रणताः स्मो नृसिंह ॥",
+          "transliteration": "siddhā ūcuḥ\nyo no gatiṃ yogasiddhāmasādhurahāraṣīdyogatapobalena\nnānādarpaṃ taṃ nakhairnirdadāra tasmai tubhyaṃ praṇatāḥ smo nṛsiṃha",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "विद्याधरा ऊचुः ।\nविद्यां पृथग्धारणयाऽनुराद्धां न्यषेधदज्ञो बलवीर्यदृप्तः ।\nस येन संख्ये पशुबद्धतस्तं मायानृसिंहं प्रणताः स्म नित्यम् ॥",
+          "transliteration": "vidyādharā ūcuḥ\nvidyāṃ pṛthagdhāraṇayā'nurāddhāṃ nyaṣedhadajño balavīryadṛptaḥ\nsa yena saṃkhye paśubaddhatastaṃ māyānṛsiṃhaṃ praṇatāḥ sma nityam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "नागा ऊचुः ।\nयेन पापेन रत्नानि स्त्रीरत्नानि हृतानि नः ।\nतद्वक्षःपाटनेनासां दत्तानन्द नमोऽस्तु ते ॥",
+          "transliteration": "nāgā ūcuḥ\nyena pāpena ratnāni strīratnāni hṛtāni naḥ\ntadvakṣaḥpāṭanenāsāṃ dattānanda namo'stu te",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "मनव ऊचुः ।\nमनवो वयं तव निदेशकारिणो दितिजेन देव परिभूतसेतवः ।\nभवता खलः स उपसंहृतः प्रभो करवाम ते किमनुशाधि किङ्करान् ॥",
+          "transliteration": "manava ūcuḥ\nmanavo vayaṃ tava nideśakāriṇo ditijena deva paribhūtasetavaḥ\nbhavatā khalaḥ sa upasaṃhṛtaḥ prabho karavāma te kimanuśādhi kiṅkarān",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "प्रजापतय ऊचुः ।\nप्रजेशा वयं ते परेशाभिसृष्टा न येन प्रजा वै सृजामो निषिद्धाः ।\nस एष त्वया भिन्नवक्षानुशेते जगन्मङ्गलं सत्त्वमूर्तेऽवहारः ॥",
+          "transliteration": "prajāpataya ūcuḥ\nprajeśā vayaṃ te pareśābhisṛṣṭā na yena prajā vai sṛjāmo niṣiddhāḥ\nsa eṣa tvayā bhinnavakṣānuśete jaganmaṅgalaṃ sattvamūrte'vahāraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "11",
+          "sanskrit": "गन्धर्वा ऊचुः ।\nवयं विभो ते नटनाट्यगायका येनात्मसाद्वीर्यबलौजसा कृताः ।\nस एष नीतो भवता दशामिमां किमुत्पथस्थः कुशलाय कल्पते ॥",
+          "transliteration": "gandharvā ūcuḥ\nvayaṃ vibho te naṭanāṭyagāyakā yenātmasādvīryabalaujasā kṛtāḥ\nsa eṣa nīto bhavatā daśāmimāṃ kimutpathasthaḥ kuśalāya kalpate",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "12",
+          "sanskrit": "चारणा ऊचुः ।\nहरे तवांग्घ्रिपङ्कजं भवापवर्गमाश्रिताः ।\nयदेव साधु हृच्छयस्त्वयाऽसुरः समापितः ॥",
+          "transliteration": "cāraṇā ūcuḥ\nhare tavāṃgghripaṅkajaṃ bhavāpavargamāśritāḥ\nyadeva sādhu hṛcchayastvayā'suraḥ samāpitaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "13",
+          "sanskrit": "यक्षा ऊचुः ।\nवयमनुचरमुख्याः कर्मभिस्ते मनोज्ञैस्त इह दितिसुतेन प्रापिता वाहकत्वम् ।\nस तु जनपरितापं तत्कृतं जानता ते नरहर उपनीतः पञ्चतां पञ्चविंशः ॥",
+          "transliteration": "yakṣā ūcuḥ\nvayamanucaramukhyāḥ karmabhiste manojñaista iha ditisutena prāpitā vāhakatvam\nsa tu janaparitāpaṃ tatkṛtaṃ jānatā te narahara upanītaḥ pañcatāṃ pañcaviṃśaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 14,
+          "verse_label": "14",
+          "sanskrit": "किम्पुरुषा ऊचुः ।\nवयं किम्पुरुषास्त्वं तु महापुरुष ईश्वर ।\nअयं कुपुरुषो नष्टो धिक्कृतः साधुभिर्यदा ॥",
+          "transliteration": "kimpuruṣā ūcuḥ\nvayaṃ kimpuruṣāstvaṃ tu mahāpuruṣa īśvara\nayaṃ kupuruṣo naṣṭo dhikkṛtaḥ sādhubhiryadā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 15,
+          "verse_label": "15",
+          "sanskrit": "वैतालिका ऊचुः ।\nसभासु सत्रेषु तवामलं यशो गीत्वा सपर्यां महतीं लभामहे ।\nयस्तां व्यनैषीद्भृशमेष दुर्जनो दिष्ट्या हतस्ते भगवन्यथामयः ॥",
+          "transliteration": "vaitālikā ūcuḥ\nsabhāsu satreṣu tavāmalaṃ yaśo gītvā saparyāṃ mahatīṃ labhāmahe\nyastāṃ vyanaiṣīdbhṛśameṣa durjano diṣṭyā hataste bhagavanyathāmayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 16,
+          "verse_label": "16",
+          "sanskrit": "किन्नरा ऊचुः ।\nवयमीश किन्नरगणास्तवानुगा दितिजेन विष्टिममुनाऽनुकारिताः ।\nभवता हरे स वृजिनोऽवसादितो नरसिंह नाथ विभवाय नो भव ॥",
+          "transliteration": "kinnarā ūcuḥ\nvayamīśa kinnaragaṇāstavānugā ditijena viṣṭimamunā'nukāritāḥ\nbhavatā hare sa vṛjino'vasādito narasiṃha nātha vibhavāya no bhava",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 17,
+          "verse_label": "17",
+          "sanskrit": "विष्णुपार्षदा ऊचुः ।\nअद्यैतद्धरिनररूपमद्भुतं ते दृष्टं नः शरणद सर्वलोकशर्म ।\nसोऽयं ते विधिकर ईश विप्रशप्तस्तस्येदं निधनमनुग्रहाय विद्मः ॥",
+          "transliteration": "viṣṇupārṣadā ūcuḥ\nadyaitaddharinararūpamadbhutaṃ te dṛṣṭaṃ naḥ śaraṇada sarvalokaśarma\nso'yaṃ te vidhikara īśa vipraśaptastasyedaṃ nidhanamanugrahāya vidmaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 18,
+          "verse_label": "इति",
+          "sanskrit": "॥ इति श्रीमद्भागवतान्तर्गते सप्तमस्कन्धेऽष्टमध्याये नृसिंहस्तोत्रं सम्पूर्णम्",
+          "transliteration": "iti śrīmadbhāgavatāntargate saptamaskandhe'ṣṭamadhyāye nṛsiṃhastotraṃ sampūrṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

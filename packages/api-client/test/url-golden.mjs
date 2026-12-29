@@ -28,13 +28,16 @@ process.on("exit", () => rmSync(work, { recursive: true, force: true }));
 
 const stubs = {
   "react-native": `export const Platform = { OS: "ios", select: (o) => o.ios ?? o.default }; export default {};`,
-  "expo-constants": `export default { expoConfig: { extra: { apiBaseUrl: "https://www.vedicpatro.com/api", apiVersion: "v1" } } };`,
+  "expo-constants": `export default { expoConfig: { extra: { apiBaseUrl: "https://www.vedicpatro.com/api" } } };`,
   // The app's sky reads bundled native assets; the URL test has none (and runs with it off).
   "@/lib/sky": `export const getSky = () => Promise.reject(new Error("no sky in the URL test"));`,
   // Requests still go through fetch, so the URL is recorded the same way.
   // The apps report device-calendar misses to Sentry; the URL test sends nothing.
   "@sentry/react-native": `export const withScope = () => {}; export const captureException = () => {}; export const captureMessage = () => {};`,
   "@sentry/react": `export const withScope = () => {}; export const captureException = () => {}; export const captureMessage = () => {};`,
+  // The saved-results store reads native files; the URL test keeps nothing between requests.
+  "@/lib/result-store": `export const phoneResultStore = undefined;`,
+  "@/lib/device-memory": `export const IS_LOW_MEMORY_DEVICE = false;`,
   "@/lib/offline/offline-http": `export const isCapturing = () => false; export async function offlineAwareGet(path, doFetch, errorFor) { const res = await doFetch(); if (!res.ok) throw await errorFor(res); return res.json(); }`,
 };
 

@@ -47,6 +47,15 @@ async fn responses_match_fastapi_day_variants() {
         } else {
             String::from_utf8(bytes.to_vec()).expect("utf8")
         };
+        if support::record::case(
+            "http_golden_day_variants.json",
+            case,
+            status,
+            &body,
+            &headers,
+        ) {
+            continue;
+        }
         assert_eq!(
             status,
             case["status"]

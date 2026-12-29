@@ -231,16 +231,17 @@ impl Storage {
     /// The storage has none, or cannot be reached.
     pub async fn get(&self, http: &reqwest::Client, key: &str) -> Result<Vec<u8>, AccountError> {
         match self {
-            Self::R2(r2) => Ok(http
-                .get(r2.signed("GET", key, unix()))
-                .send()
-                .await
-                .and_then(reqwest::Response::error_for_status)
-                .map_err(|e| failed(&e.without_url()))?
-                .bytes()
-                .await
-                .map_err(|e| failed(&e.without_url()))?
-                .to_vec()),
+            Self::R2(r2) => {
+                let response = http
+                    .get(r2.signed("GET", key, unix()))
+                    .send()
+                    .await
+                    .and_then(reqwest::Response::error_for_status)
+                    .map_err(|e| failed(&e.without_url()))?;
+                common::capped::body(response, MAX_BYTES)
+                    .await
+                    .map_err(|e| failed(&e))
+            }
             Self::Folder(dir) => std::fs::read(Self::path(dir, key)).map_err(|e| failed(&e)),
         }
     }
@@ -253,14 +254,22 @@ impl Storage {
     pub async fn delete(&self, http: &reqwest::Client, key: &str) -> Result<(), AccountError> {
         match self {
             Self::R2(r2) => {
-                http.delete(r2.signed("DELETE", key, unix()))
+                let response = http
+                    .delete(r2.signed("DELETE", key, unix()))
                     .send()
                     .await
                     .map_err(|e| failed(&e.without_url()))?;
+                // A 403 or 500 must fail, so the sweep keeps the row and tries again.
+                if response.status() != reqwest::StatusCode::NOT_FOUND {
+                    response
+                        .error_for_status()
+                        .map_err(|e| failed(&e.without_url()))?;
+                }
             }
-            Self::Folder(dir) => {
-                let _gone = std::fs::remove_file(Self::path(dir, key));
-            }
+            Self::Folder(dir) => match std::fs::remove_file(Self::path(dir, key)) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(failed(&e)),
+                _ => {}
+            },
         }
         Ok(())
     }

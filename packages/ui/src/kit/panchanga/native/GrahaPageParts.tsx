@@ -15,7 +15,7 @@ const NAMED_ICONS: Record<string, IconNode> = {
   "sparkles-outline": sparklesIcon,
 };
 
-export type GrahaBannerProps = {
+type GrahaBannerProps = {
   icon: ReactNode | string;
   title?: string;
   blurb?: string;
@@ -88,7 +88,7 @@ export function GrahaColumnCard({
   tight?: boolean;
 }) {
   return (
-    <View style={{ width: width as never }} className={cn("border border-border", grahaClasses.columnCard)}>
+    <View style={{ width: width }} className={cn("border border-border", grahaClasses.columnCard)}>
       <View className={cn("flex-row", grahaClasses.columnHead)}>
         <Text className={grahaClasses.columnTitle}>
           {name}

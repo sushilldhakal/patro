@@ -39,16 +39,11 @@ pub struct InstantQuery<'a> {
     pub clock: Option<&'a str>,
 }
 
-/// The zone an observer's wall clock is read in (`resolve_observer_timezone`):
-/// Asia/Kathmandu for coordinates inside Nepal, whatever the stored label.
-/// The zone an observer's moments are read in (Kathmandu inside Nepal).
+/// The zone an observer's moments are read in: the location's own. Resolving the location already
+/// gives bare coordinates inside Nepal Kathmandu's clock; a zone it names (India's, by the border) stands.
 #[must_use]
 pub fn observer_zone(location: &Location) -> Zone {
-    if is_nepal_observer(location.lat, location.lon) {
-        Zone::kathmandu()
-    } else {
-        location.zone.clone()
-    }
+    location.zone.clone()
 }
 
 fn now_utc() -> UtcInstant {
@@ -349,6 +344,12 @@ fn rolled_over_wall(
         (h as u32, mi as u32, sec as u32)
     };
     let day = CivilDay::new(y, m, d);
+    if y > 9999 {
+        // An instant is held to AD 9999; this is the client's error, not a missing port.
+        return Err(DayError::BadRequest(
+            "at-time moments after AD 9999 are outside the supported range".into(),
+        ));
+    }
     if !day.is_datetime_range() {
         return Err(not_ported());
     }
@@ -439,9 +440,12 @@ pub struct BirthMoment {
     pub zone: Zone,
 }
 
-/// `resolve_observer_timezone(name, lat=, lon=)`: Kathmandu inside Nepal, else the name.
+/// `resolve_observer_timezone(name, lat=, lon=)`: the zone named, else Kathmandu inside Nepal's box
+/// (and by default). A named zone stands inside the box too: a birth by the border on India's clock.
 fn resolve_observer_zone(name: &str, coords: Option<(f64, f64)>) -> Result<Zone, DayError> {
-    if coords.is_some_and(|(lat, lon)| is_nepal_observer(lat, lon)) {
+    if (name.is_empty() || name == "Asia/Kathmandu")
+        && coords.is_some_and(|(lat, lon)| is_nepal_observer(lat, lon))
+    {
         return Ok(Zone::kathmandu());
     }
     let name = if name.is_empty() {

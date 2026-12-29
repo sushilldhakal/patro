@@ -2,7 +2,7 @@ import { Pressable, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { Text } from "@/components/ui/Text";
 import type { CalendarDay } from "@/lib/api";
-import { CalendarMoonPhaseIcon } from "@/components/panchanga/CalendarMoonPhaseIcon";
+import { CalendarMoonPhaseIcon } from "@vedic-patro/ui/kit/panchanga";
 import { useLocale } from "@/lib/i18n";
 import { useTheme, useThemeColors } from "@/lib/theme-context";
 import { nepaliDayNumberStyle, nepaliTextStyle } from "@/lib/nepali-text";

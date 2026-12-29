@@ -18,29 +18,9 @@ export function kundaliLabel(key: KundaliI18nKey, lang: "ne" | "en"): string {
   return value ?? (ne.kundali[key] as string);
 }
 
-export function kundaliLabelVars(
-  key: KundaliI18nKey,
-  lang: "ne" | "en",
-  vars: Record<string, string | number>,
-): string {
-  let s = kundaliLabel(key, lang);
-  for (const [k, v] of Object.entries(vars)) {
-    s = s.replace(new RegExp(`\\{\\{${k}\\}\\}`, "g"), String(v));
-  }
-  return s;
-}
-
-export function bilingualKundali(
-  lang: "ne" | "en",
-  ne: string,
-  en: string,
-): string {
-  return lang === "en" ? en : ne;
-}
-
 export function formatChoghadiyaAtBirth(
   lang: "ne" | "en",
-  row: { nameNe: string; nameEn?: string; quality: string },
+  row: { nameNe: string; nameEn?: string | null; quality: string },
 ): string {
   const name = lang === "en" ? row.nameEn ?? row.nameNe : row.nameNe;
   let qualityLabel = row.quality;

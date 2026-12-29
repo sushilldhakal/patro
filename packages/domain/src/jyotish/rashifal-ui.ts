@@ -1,14 +1,10 @@
 import type { RashifalPeriod } from "../vocabulary";
 import { formatBsCivilIsoRange } from "../calendar/bs-calendar";
-import { toDevanagariDigits } from "../locale";
 import { addCivilDays, parseCivilIsoToDate } from "../calendar/patro-day";
+import { toNepaliDigits } from "../panchanga/panchanga-format";
 
-/** Nepali numerals for a plain integer, matching the server's own formatting. */
-export function toNepaliDigits(value: number | string, lang?: string): string {
-  const text = String(value);
-  if (lang !== "ne") return text;
-  return toDevanagariDigits(text);
-}
+/** One digit helper for the whole app (it reads the UI language when none is passed). */
+export { toNepaliDigits };
 
 /**
  * The window-identifying fields both {@link RashifalBlock} and

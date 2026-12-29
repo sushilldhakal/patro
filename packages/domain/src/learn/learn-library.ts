@@ -78,16 +78,10 @@ export interface LibrarySection<I = LearnIconKey> {
   icon: I;
 }
 
+/** Section id of a path's opening article (LearnModule.opening): it belongs to no hub section. */
+export const LEARN_OPENING = "opening";
+
 export const LEARN_SECTIONS: LibrarySection[] = [
-  {
-    id: "start",
-    icon: "Compass",
-    title: { ne: "पात्रो, समय र विक्रम सम्वत्को परिचय", en: "The Calendar, Time and Bikram Sambat" },
-    blurb: {
-      ne: "पात्रो के हो, किन चाहिन्छ, र नेपालमा प्रयोग हुने विक्रम सम्वत्को आधार के हो — हामी समय र वर्ष कसरी नाप्छौँ।",
-      en: "What a calendar is, why we need one, and what Nepal's Bikram Sambat rests on — how we measure time and the year.",
-    },
-  },
   {
     id: "earth-sky",
     icon: "Rotate3d",
@@ -160,7 +154,7 @@ export const LEARN_SECTIONS: LibrarySection[] = [
 export const LEARN_LIBRARY: LibraryTopic[] = [
   {
     slug: "bikram-sambat",
-    section: "start",
+    section: LEARN_OPENING,
     status: "published",
     icon: "CalendarRange",
     title: { ne: "नेपाली पात्रो र यसको आधार", en: "The Nepali Calendar and Its Basis" },
@@ -174,10 +168,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "earth-sky",
     status: "published",
     icon: "RotateCw",
-    title: { ne: "पृथ्वी र यसको गति", en: "Earth and Its Motion" },
+    title: { ne: "पृथ्वीको घुमाइ र घुम्ने आकाश", en: "Earth's Rotation and the Turning Sky" },
     summary: {
-      ne: "पृथ्वीको घूर्णन र परिक्रमा, दिन र रात, एक दिन २४ घण्टाको किन, र नाक्षत्र दिन र सौर दिन — निर्देशित भ्रमणसहित।",
-      en: "Earth's rotation and orbit, day and night, why a day is 24 hours, and the sidereal and solar day — as a guided tour.",
+      ne: "दिन र रात, पृथ्वीको घुमाइले आकाश घुमेझैँ देखिनु, प्रतिघण्टा १५°, नाक्षत्र र सौर दिन, अक्षांशले बदलिने दृश्य र ध्रुवपरिक्रमी तारा, अनि क्रान्तिवृत्त, राशि पट्टी र ग्रहहरूको मार्ग।",
+      en: "Day and night, how Earth's rotation makes the sky seem to turn, 15° an hour, the sidereal and solar day, how latitude changes the view and the circumpolar stars, then the ecliptic, the zodiac belt and the planets' path.",
     },
   },
   {
@@ -200,17 +194,6 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     summary: {
       ne: "खगोलीय गोला, आकाशीय विषुवत् रेखा, क्रान्तिवृत्त, विषुवांश, दुई निर्देशाङ्क प्रणाली, र नाक्षत्र काल र लग्न।",
       en: "The celestial sphere, the celestial equator, the ecliptic, right ascension, the two coordinate systems, and sidereal time and the lagna.",
-    },
-  },
-  {
-    slug: "sky-rotation",
-    section: "earth-sky",
-    status: "published",
-    icon: "Locate",
-    title: { ne: "आकाशमा सूर्य र ग्रहको देखिने गति", en: "How the Sun and Planets Appear to Move" },
-    summary: {
-      ne: "आकाश घुमेको किन देखिन्छ, अक्षांशले दृश्य कसरी बदल्छ, र ग्रहहरू राशि पट्टीभित्रै किन हिँड्छन्।",
-      en: "Why the sky appears to turn, how latitude changes the view, and why the planets keep to the zodiac belt.",
     },
   },
   {
@@ -262,98 +245,21 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "sun",
     status: "published",
     icon: "Milestone",
-    title: { ne: "सङ्क्रान्ति र सौर महिना", en: "Sankranti and the Solar Month" },
+    title: { ne: "सङ्क्रान्ति, सौर महिना र वि.सं. वर्ष", en: "Sankranti, the Solar Month and the BS Year" },
     summary: {
-      ne: "सूर्य राशि फेर्ने क्षण, बाह्र सङ्क्रान्ति, र मेष, कर्क र मकर सङ्क्रान्ति।",
-      en: "The moment the Sun changes rashi, the twelve sankrantis, and Mesha, Karka and Makara Sankranti.",
+      ne: "सूर्य राशि फेर्ने क्षण, बाह्र सङ्क्रान्ति, मेष, कर्क र मकर सङ्क्रान्ति; वर्ष वैशाखमा किन सुरु हुन्छ, महिना २९–३२ दिनका किन र वर्षैपिच्छे किन फेरिन्छन्, वर्ष ३६५ वा ३६६ दिनको किन, ऋतु र निरयन महिना, उत्तरायण पात्रोमा, र भविष्यको वि.सं.।",
+      en: "The moment the Sun changes rashi, the twelve sankrantis, Mesha, Karka and Makara Sankranti; why the year opens in Baisakh, why months run 29–32 days and change from year to year, why the year is 365 or 366 days, seasons against sidereal months, Uttarayana in the calendar, and where BS is heading.",
     },
   },
   {
-    slug: "year-begins-baisakh",
-    section: "sun",
-    status: "published",
-    icon: "CalendarClock",
-    title: { ne: "विक्रम सम्वत् र ऋतुको सम्बन्ध", en: "Bikram Sambat and the Seasons" },
-    summary: {
-      ne: "वर्ष वैशाखमा किन सुरु हुन्छ, महिना २९–३२ दिनका किन, उपसौर–अपसौर, ऋतु र निरयन महिना, उत्तरायण पात्रोमा, र भविष्यको वि.सं.।",
-      en: "Why the year opens in Baisakh, why months run 29–32 days, perihelion and aphelion, seasons against sidereal months, Uttarayana in the calendar, and where BS is heading.",
-    },
-  },
-  {
-    slug: "baisakh-1",
-    section: "sun",
-    status: "planned",
-    icon: "Milestone",
-    title: { ne: "बैशाख १ कसरी तय हुन्छ", en: "How Baisakh 1 Is Fixed" },
-    summary: {
-      ne: "मेष सङ्क्रान्तिको क्षण र सूर्योदयको नियमले वर्षको पहिलो गते कसरी छान्छ।",
-      en: "How the instant of Mesha Sankranti and the sunrise rule together pick the first day of the year.",
-    },
-  },
-  {
-    slug: "solar-month-first-gate",
-    section: "sun",
-    status: "planned",
-    icon: "CalendarClock",
-    title: { ne: "सौर महिनाको पहिलो गते कसरी आउँछ", en: "How the First Gate of a Solar Month Arrives" },
-    summary: {
-      ne: "सङ्क्रान्ति दिनको कुन समयमा पर्‍यो भन्नेले गते १ त्यही दिन कि भोलि हुन्छ भन्ने तय गर्छ।",
-      en: "Where the sankranti falls within a day decides whether gate 1 is that day or the next.",
-    },
-  },
-  {
-    slug: "sankranti-to-month",
-    section: "sun",
-    status: "planned",
-    icon: "Workflow",
-    title: { ne: "सङ्क्रान्तिबाट महिना कसरी बन्छ", en: "From Sankranti to a Calendar Month" },
-    summary: {
-      ne: "दुई सङ्क्रान्तिबीचको अवधि नै एक नेपाली महिना — गते गन्ती यसैभित्र चल्छ।",
-      en: "The span between two sankrantis is one Nepali month, and the gate count runs inside it.",
-    },
-  },
-  {
-    slug: "nepali-month-length",
-    section: "sun",
-    status: "planned",
-    icon: "Ruler",
-    title: { ne: "नेपाली महिनाको लम्बाइ किन फरक हुन्छ", en: "Why Nepali Months Have Different Lengths" },
-    summary: {
-      ne: "पृथ्वीको अण्डाकार कक्षले सूर्यको गति बदल्छ, त्यसैले महिना २९ देखि ३२ दिनसम्मको हुन्छ।",
-      en: "Earth's elliptical orbit changes the Sun's apparent speed, so months run from 29 to 32 days.",
-    },
-  },
-  {
-    slug: "bs-year-formation",
-    section: "sun",
-    status: "planned",
-    icon: "CalendarRange",
-    title: { ne: "वि.सं. को वर्ष कसरी बन्छ", en: "How a Bikram Sambat Year Is Formed" },
-    summary: {
-      ne: "बाह्र सौर महिना जोडिएर एक वि.सं. वर्ष बन्छ — र त्यो वर्ष सधैँ ३६५ दिनको हुँदैन।",
-      en: "Twelve solar months make one BS year — and that year is not always 365 days long.",
-    },
-  },
-  {
-    slug: "bs-date-determination",
+    slug: "bs-date-fixed",
     section: "sun",
     status: "planned",
     icon: "Locate",
-    title: { ne: "एक वि.सं. मिति कसरी निर्धारण हुन्छ", en: "How a Single BS Date Is Determined" },
+    title: { ne: "वि.सं. मिति कसरी तय र रूपान्तरण हुन्छ", en: "How a BS Date Is Fixed and Converted" },
     summary: {
-      ne: "वर्ष, महिना र गते — तीनवटै छुट्टै नियमबाट आउँछन्, र सँगै एउटा मिति बनाउँछन्।",
-      en: "Year, month and gate each come from a separate rule, and together they make one date.",
-    },
-  },
-  {
-    slug: "month-days-vary",
-    section: "sun",
-    status: "planned",
-    icon: "Layers",
-    title: { ne: "एउटै महिनाका दिन वर्षैपिच्छे किन फरक हुन्छन्", en: "Why the Same Month Has Different Day Counts" },
-    summary: {
-      ne: "गत वर्ष ३१ दिनको भदौ यस वर्ष ३२ दिनको किन — सङ्क्रान्तिको क्षण सर्दै जाने कारण।",
-      en: "Why a 31-day Bhadau becomes 32 days the next year — the sankranti instant keeps shifting.",
+      ne: "एउटै नियमको शृङ्खला: सङ्क्रान्तिको क्षण, सूर्योदयको नियम, गते १, अनि महिना र वर्ष — र तालिका होइन, जुलियन दिनमार्फत ई.सं. मा रूपान्तरण।",
+      en: "One chain of rules: the sankranti instant, the sunrise rule, gate 1, then the month and the year — and conversion to AD by computation through the Julian Day, not a lookup table.",
     },
   },
   {
@@ -361,43 +267,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "moon",
     status: "published",
     icon: "CalendarClock",
-    title: { ne: "चन्द्रको गति र चान्द्र मास", en: "The Moon's Motion and the Lunar Month" },
+    title: { ne: "चन्द्रको गति, चान्द्र मास र अधिमास", en: "The Moon's Motion, the Lunar Month and the Adhik Month" },
     summary: {
-      ne: "चन्द्रले चान्द्र पात्रो कसरी बनाउँछ, सांयोगिक मास, ३० तिथि तर ३० दिन होइन, र मासका नाम।",
-      en: "How the Moon makes a calendar, the synodic month, thirty tithis but not thirty days, and the month names.",
-    },
-  },
-  {
-    slug: "tithi",
-    section: "moon",
-    status: "published",
-    icon: "Sigma",
-    title: { ne: "तिथि र पक्षको खगोलीय आधार", en: "The Astronomy of Tithi and Paksha" },
-    summary: {
-      ne: "तिथि = सूर्य र चन्द्रबीचको १२°, तिथि २४ घण्टाको किन हुँदैन, र शुक्ल र कृष्ण पक्ष।",
-      en: "A tithi is 12° between the Sun and the Moon, why it is never 24 hours, and the bright and dark pakshas.",
-    },
-  },
-  {
-    slug: "amavasya-purnima",
-    section: "moon",
-    status: "published",
-    icon: "SunMoon",
-    title: { ne: "औंसी, पूर्णिमा र चन्द्रका सन्धि बिन्दु", en: "New Moon, Full Moon and the Month's Hinges" },
-    summary: {
-      ne: "चान्द्र मासका दुई सन्धि बिन्दु, हरेक औंसी–पूर्णिमामा ग्रहण किन लाग्दैन, र पात्रोमा तिनको भूमिका।",
-      en: "The lunar month's two hinge points, why not every new or full moon brings an eclipse, and their role in the calendar.",
-    },
-  },
-  {
-    slug: "adhik-kshaya-maas",
-    section: "moon",
-    status: "published",
-    icon: "Layers",
-    title: { ne: "अधिक मास र क्षय मास", en: "The Extra and the Skipped Month" },
-    summary: {
-      ne: "सौर र चान्द्र वर्षबीचको ११ दिनको फरक, अधिक मास किन थपिन्छ, क्षय मास किन हुन्छ र किन दुर्लभ छ।",
-      en: "The 11-day gap between the solar and lunar years, why an extra month is added, why a month is sometimes dropped, and why that is rare.",
+      ne: "चन्द्रले चान्द्र पात्रो कसरी बनाउँछ, सांयोगिक मास, ३० तिथि तर ३० दिन होइन, मासका नाम, सौर र चान्द्र वर्षको ११ दिनको फरक, र अधिक मास र क्षय मास।",
+      en: "How the Moon makes a calendar, the synodic month, thirty tithis but not thirty days, the month names, the 11-day gap between the solar and lunar years, and the extra and skipped month.",
     },
   },
   {
@@ -405,65 +278,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "panchanga",
     status: "published",
     icon: "ScrollText",
-    title: { ne: "पञ्चाङ्गको परिचय", en: "Introducing the Panchanga" },
+    title: { ne: "पञ्चाङ्गका पाँच अङ्ग — तिथि, नक्षत्र, योग, करण र वार", en: "The Five Limbs — Tithi, Nakshatra, Yoga, Karana and Vāra" },
     summary: {
-      ne: "पञ्चाङ्ग के हो, पाँच अङ्ग किन, एउटै दिनका पाँच खगोलीय नाप, र तिनलाई सँगै कसरी पढ्ने।",
-      en: "What a panchanga is, why five limbs, five astronomical measurements of one day, and how to read them together.",
-    },
-  },
-  {
-    slug: "tithi-vriddhi-kshaya",
-    section: "panchanga",
-    status: "published",
-    icon: "Sigma",
-    title: { ne: "तिथि — वृद्धि, क्षय र सूर्योदय", en: "Tithi — Repeats, Skips and Sunrise" },
-    summary: {
-      ne: "एउटै तिथि दुई दिन पर्ने वृद्धि, हराउने क्षय, र दुवै सूर्योदयको एउटै नियमबाट कसरी आउँछन्।",
-      en: "A tithi that covers two days, one that disappears, and how both follow from the one sunrise rule.",
-    },
-  },
-  {
-    slug: "nakshatra",
-    section: "panchanga",
-    status: "published",
-    icon: "Moon",
-    title: { ne: "नक्षत्र", en: "Nakshatra" },
-    summary: {
-      ne: "नक्षत्र के हो र कसरी बन्छ — ३६०° लाई २७ भागमा बाँड्ने नियम, पद, र चन्द्रको देशान्तर।",
-      en: "What a nakshatra is and how it is formed — the rule that splits 360° into 27 parts, the padas, and the Moon's longitude.",
-    },
-  },
-  {
-    slug: "yoga",
-    section: "panchanga",
-    status: "published",
-    icon: "Workflow",
-    title: { ne: "योग", en: "Yoga" },
-    summary: {
-      ne: "योग के हो र कसरी बन्छ — सूर्य र चन्द्रको देशान्तर जोडेर २७ योग।",
-      en: "What a yoga is and how it is formed — the 27 yogas from the sum of the Sun's and Moon's longitudes.",
-    },
-  },
-  {
-    slug: "karana",
-    section: "panchanga",
-    status: "published",
-    icon: "Layers",
-    title: { ne: "करण", en: "Karana" },
-    summary: {
-      ne: "करण के हो — आधा तिथि, ६° को खण्ड, सात चर र चार स्थिर नाम।",
-      en: "What a karana is — half a tithi, a 6° slot, seven movable names and four fixed ones.",
-    },
-  },
-  {
-    slug: "vara",
-    section: "panchanga",
-    status: "published",
-    icon: "CalendarClock",
-    title: { ne: "वार", en: "Vāra" },
-    summary: {
-      ne: "वार के हो — सूर्योदयदेखि सूर्योदयसम्मको बार, र दिनको नाम पहिलो होराबाट कसरी आउँछ।",
-      en: "What a vāra is — the weekday from sunrise to sunrise, and how the day's name comes from the first hora.",
+      ne: "पञ्चाङ्ग के हो र पाँचै अङ्ग एउटै पृष्ठमा: तिथि र पक्ष, औंसी–पूर्णिमा, तिथिको वृद्धि र क्षय, नक्षत्र र पद, योग, करण, र वार — हरेक अङ्ग त्रिआयामिक दृश्यमा।",
+      en: "What a panchanga is, and all five limbs on one page: tithi and paksha, new and full moon, tithis that repeat or skip, nakshatra and pada, yoga, karana and vāra — each shown in the 3D view.",
     },
   },
   {
@@ -482,21 +300,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "panchanga",
     status: "planned",
     icon: "SunMoon",
-    title: { ne: "दिन र रात कसरी बाँडिन्छ", en: "How Day and Night Are Divided" },
+    title: { ne: "दिनमान, रात्रिमान र मुहूर्त", en: "Day, Night and the Muhurta" },
     summary: {
-      ne: "सूर्योदयदेखि सूर्यास्तसम्मको दिनमान र रात्रिमान — वैदिक दिन घडीको २४ घण्टासँग किन मिल्दैन।",
-      en: "Dinamana and ratrimana, from sunrise to sunset — why the Vedic day does not match a 24-hour clock.",
-    },
-  },
-  {
-    slug: "muhurta",
-    section: "panchanga",
-    status: "planned",
-    icon: "Timer",
-    title: { ne: "मुहूर्त", en: "Muhurta" },
-    summary: {
-      ne: "दिनलाई ३० भागमा बाँड्ने वैदिक समय एकाइ र शुभ–अशुभ मुहूर्तको आधार।",
-      en: "The Vedic time unit that splits the day into thirty parts, and the basis of auspicious timing.",
+      ne: "सूर्योदयदेखि सूर्यास्तसम्मको दिनमान र रात्रिमान, दिनलाई ३० मुहूर्तमा बाँड्ने नियम, र शुभ–अशुभ मुहूर्तको आधार।",
+      en: "Dinamana and ratrimana from sunrise to sunset, the rule that splits the day into thirty muhurtas, and the basis of auspicious timing.",
     },
   },
   {
@@ -504,21 +311,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "calculation",
     status: "published",
     icon: "Timer",
-    title: { ne: "खगोलीय गणनाको आधार", en: "The Basis of Astronomical Computation" },
+    title: { ne: "गणनाको आधार: समय र सूर्य–चन्द्रको स्थिति", en: "The Basis of Computation: Time and the Sun's and Moon's Positions" },
     summary: {
-      ne: "कुन घडीमा गणना गर्ने (UT, TT, ΔT), पृथ्वीको घूर्णन किन सुस्ताउँदै छ, जुलियन डे, समय क्षेत्र र UTC — र वेदिक पात्रोले मितिलाई JD मा कसरी बदल्छ।",
-      en: "Which clock to compute in (UT, TT, ΔT), why Earth's rotation is slowing, the Julian Day, time zones and UTC — and how Vedic Patro turns a date into a JD.",
-    },
-  },
-  {
-    slug: "solar-longitude",
-    section: "calculation",
-    status: "published",
-    icon: "Sun",
-    title: { ne: "सूर्य र चन्द्रको स्थिति गणना", en: "Computing the Sun's and Moon's Positions" },
-    summary: {
-      ne: "सूर्य र चन्द्रको देशान्तर, चन्द्र गणना किन गाह्रो, मध्यम र स्पष्ट गति, र सिद्धान्तदेखि स्विस एफेमेरिससम्म।",
-      en: "The Sun's and Moon's longitudes, why the Moon is hard to compute, mean and true motion, and from the siddhantas to Swiss Ephemeris.",
+      ne: "कुन घडीमा गणना गर्ने (UT, TT, ΔT), जुलियन डे, समय क्षेत्र र UTC; अनि सूर्य र चन्द्रको देशान्तर, चन्द्र गणना किन गाह्रो, मध्यम र स्पष्ट गति।",
+      en: "Which clock to compute in (UT, TT, ΔT), the Julian Day, time zones and UTC; then the Sun's and Moon's longitudes, why the Moon is hard to compute, and mean and true motion.",
     },
   },
   {
@@ -526,21 +322,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "calculation",
     status: "published",
     icon: "SunMoon",
-    title: { ne: "सूर्योदय र सूर्यास्तको गणना", en: "Computing Sunrise and Sunset" },
+    title: { ne: "सूर्योदय, चन्द्रोदय र स्थान", en: "Sunrise, Moonrise and Place" },
     summary: {
-      ne: "सूर्योदय कहिले गनिन्छ, आधारभूत सूत्र, सूर्यास्त, दिनमान–रातिमान र सन्ध्याकाल।",
-      en: "When sunrise counts, the underlying formula, sunset, the lengths of day and night, and twilight.",
-    },
-  },
-  {
-    slug: "calc-moonrise",
-    section: "calculation",
-    status: "published",
-    icon: "Moon",
-    title: { ne: "चन्द्रोदय र चन्द्रास्तको गणना", en: "Computing Moonrise and Moonset" },
-    summary: {
-      ne: "चन्द्रोदय सूर्योदयभन्दा किन गाह्रो, कुनै दिन चन्द्रोदय किन हुँदैन, र पर्वमा यसको भूमिका।",
-      en: "Why moonrise is harder than sunrise, why some days have none, and its role in festivals.",
+      ne: "सूर्योदय र सूर्यास्तको गणना, दिनमान र सन्ध्याकाल, चन्द्रोदय किन गाह्रो, र एउटै क्षणको पञ्चाङ्ग स्थानअनुसार किन फरक पर्छ।",
+      en: "Computing sunrise and sunset, day length and twilight, why moonrise is harder, and why the same instant gives a different panchanga in a different place.",
     },
   },
   {
@@ -548,43 +333,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "calculation",
     status: "published",
     icon: "Sigma",
-    title: { ne: "पञ्चाङ्गका पाँच अङ्गको गणना", en: "Computing the Five Limbs" },
+    title: { ne: "पञ्चाङ्ग, सङ्क्रान्ति र चान्द्र मासको गणना", en: "Computing the Limbs, the Sankranti and the Lunar Month" },
     summary: {
-      ne: "तिथि, नक्षत्र, योग र करणको सङ्ख्या र सन्धि समय कसरी निकालिन्छ, र दिनमा कसरी राखिन्छ।",
-      en: "How the number and boundary times of the tithi, nakshatra, yoga and karana are found, and how each is assigned to a day.",
-    },
-  },
-  {
-    slug: "calc-sankranti",
-    section: "calculation",
-    status: "published",
-    icon: "Milestone",
-    title: { ne: "सौरमान र चान्द्रमानको गणना", en: "Computing the Solar and Lunar Reckonings" },
-    summary: {
-      ne: "सङ्क्रान्तिको सटीक क्षण र क्षणबाट गतेसम्म, अनि चान्द्र मासको सीमा, नाम, अधिक मास र क्षय मास कसरी गणना हुन्छन्।",
-      en: "The exact sankranti instant and how it becomes a gate, then how the lunar month's edges, its name, the adhik maas and the kshaya maas are computed.",
-    },
-  },
-  {
-    slug: "why-location-matters",
-    section: "calculation",
-    status: "published",
-    icon: "Locate",
-    title: { ne: "स्थानअनुसार पञ्चाङ्ग किन फरक हुन्छ", en: "Why the Panchanga Changes with Place" },
-    summary: {
-      ne: "पञ्चाङ्ग स्थाननिरपेक्ष किन हुँदैन, सूर्योदयको भूमिका, एउटै क्षणका फरक उत्तर, र वेदिक पात्रोले कसरी सम्हाल्छ।",
-      en: "Why a panchanga depends on place, the role of sunrise, one instant with different answers, and how Vedic Patro handles it.",
-    },
-  },
-  {
-    slug: "gochar-eclipse-calc",
-    section: "calculation",
-    status: "published",
-    icon: "Telescope",
-    title: { ne: "ग्रह गोचर र ग्रहणको गणना", en: "Computing Transits and Eclipses" },
-    summary: {
-      ne: "ग्रहको राशि, नक्षत्र र वक्री अवस्था, अनि सूर्य र चन्द्र ग्रहणको समय कसरी गणना हुन्छ।",
-      en: "How a graha's rashi, nakshatra and retrograde state are computed, and the timing of solar and lunar eclipses.",
+      ne: "तिथि, नक्षत्र, योग र करणको सङ्ख्या र समाप्ति समय, सङ्क्रान्तिको सटीक क्षण, र चान्द्र मास, अधिक र क्षय मासको गणना।",
+      en: "The number and end time of the tithi, nakshatra, yoga and karana, the exact sankranti instant, and computing the lunar month and the adhik and kshaya months.",
     },
   },
   {
@@ -603,32 +355,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "calculation",
     status: "published",
     icon: "Server",
-    title: { ne: "वेदिक पात्रोको गणना प्रणाली", en: "How Vedic Patro Computes" },
+    title: { ne: "वैदिक पात्रोले कसरी गणना गर्छ", en: "How Vedic Patro Calculates" },
     summary: {
-      ne: "इनपुटदेखि परिणामसम्म — सर्भरले प्रयोग गर्ने भाग, स्थान–समय–ग्रहपात, पञ्चाङ्ग कसरी बन्छ, र यो वेबसाइटले के देखाउँछ।",
-      en: "From input to result — the divisions the server uses, place, time and ephemeris, how the panchanga is built, and what this site shows.",
-    },
-  },
-  {
-    slug: "bs-ad-conversion",
-    section: "calculation",
-    status: "planned",
-    icon: "ArrowLeftRight",
-    title: { ne: "वि.सं. र ई.सं. मिति कसरी रूपान्तरण हुन्छ", en: "How BS and AD Dates Are Converted" },
-    summary: {
-      ne: "तालिका होइन, गणना — जुलियन दिनमार्फत दुई पात्रोबीच मिति कसरी सारिन्छ।",
-      en: "Not a lookup table but a computation — how a date moves between the two calendars via the Julian Day.",
-    },
-  },
-  {
-    slug: "retrograde-motion",
-    section: "deeper",
-    status: "published",
-    icon: "RotateCw",
-    title: { ne: "ग्रहहरूको गति र कक्षा", en: "Planetary Motion and Orbits" },
-    summary: {
-      ne: "ग्रह पछाडि हिँडेको किन देखिन्छ — उछिन्ने कारको उदाहरण, र सिद्धान्तले वक्री गतिलाई कसरी सम्हाल्यो।",
-      en: "Why a planet appears to move backwards — the overtaking-car picture, and how the siddhantas handled retrograde motion.",
+      ne: "स्थान, समय र ग्रहस्थितिदेखि पञ्चाङ्गसम्मको पूरा क्रम, अनि गोचर र ग्रहणको गणना।",
+      en: "The whole chain from place, time and positions to the panchanga, plus how gochar and eclipses are computed.",
     },
   },
   {
@@ -636,21 +366,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "deeper",
     status: "published",
     icon: "Axis3d",
-    title: { ne: "पृथ्वीको अक्ष र अयन चलन", en: "Earth's Axis and Precession" },
+    title: { ne: "अयन चलन र ध्रुव तारा", en: "Precession and the Pole Star" },
     summary: {
-      ne: "पृथ्वी लट्टुझैँ किन डगमगाउँछ, अयन चलनले के–के सार्छ, र प्राचीन ज्योतिषीलाई यो थाहा थियो।",
-      en: "Why Earth wobbles like a top, what precession moves, and what the ancient astronomers knew of it.",
-    },
-  },
-  {
-    slug: "pole-star-changes",
-    section: "deeper",
-    status: "published",
-    icon: "Telescope",
-    title: { ne: "ध्रुव तारा र प्राचीन आकाश", en: "The Pole Star and the Ancient Sky" },
-    summary: {
-      ne: "ध्रुव तारा किन फेरिन्छ, दक्षिणी आकाश, र हजारौँ वर्षअघि विषुव कुन नक्षत्रमा थियो।",
-      en: "Why the pole star changes, the southern sky, and which nakshatra held the equinox thousands of years ago.",
+      ne: "पृथ्वी लट्टूझैँ किन डोलिन्छ, अयन चलनले के सार्छ, ध्रुव तारा किन बदलिन्छ, र हजारौँ वर्षअघिको आकाश कस्तो थियो।",
+      en: "Why Earth wobbles like a top, what precession moves, why the pole star changes, and how the sky looked thousands of years ago.",
     },
   },
   {
@@ -669,10 +388,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "deeper",
     status: "published",
     icon: "Ruler",
-    title: { ne: "परम्परागत खगोलशास्त्र र आधुनिक विज्ञान", en: "Traditional Astronomy and Modern Science" },
+    title: { ne: "ग्रहगति र वक्री", en: "Planetary Motion and Retrogression" },
     summary: {
-      ne: "प्राचीन गणितले ग्रहको स्थिति कसरी निकाल्थ्यो — मन्द र शीघ्र सुधार, र ज्या तालिका।",
-      en: "How the old mathematics found a planet's place — the manda and shighra corrections, and the sine tables.",
+      ne: "ग्रह किन समान गतिमा चल्दैनन्, मन्द र शीघ्र संस्कार, ज्या तालिका, र ग्रह कहिलेकाहीँ उल्टो हिँडेझैँ किन देखिन्छन्।",
+      en: "Why planets do not move evenly, the manda and shighra corrections, the sine tables, and why a planet sometimes seems to walk backwards.",
     },
   },
   {
@@ -680,21 +399,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "comparison",
     status: "published",
     icon: "Globe",
-    title: { ne: "विश्वका पात्रो प्रणाली", en: "The World's Calendar Systems" },
+    title: { ne: "विश्वका पात्रो, सुधार र प्राचीन समय मापन", en: "The World's Calendars, Their Reforms and Ancient Timekeeping" },
     summary: {
-      ne: "नेपाली, वैदिक र ग्रेगोरियन पात्रोका आधार र भिन्नता, र पात्रोलाई प्रकृतिसँग मिलाइराख्ने उपाय।",
-      en: "The bases and differences of the Nepali, Vedic and Gregorian calendars, and the devices that keep a calendar in step with nature.",
-    },
-  },
-  {
-    slug: "leap-years",
-    section: "comparison",
-    status: "published",
-    icon: "CalendarRange",
-    title: { ne: "ग्रेगोरियन पात्रोको विकास", en: "How the Gregorian Calendar Developed" },
-    summary: {
-      ne: "लीप वर्ष किन चाहियो, जुलियनबाट ग्रेगोरियनसम्म, १५८२ का दस दिन, र मिति बिस्तारै किन सर्छ।",
-      en: "Why leap years were needed, from Julian to Gregorian, the ten days of 1582, and why dates slowly drift.",
+      ne: "नेपाली, वैदिक र ग्रेगोरियन पात्रो, पात्रोलाई प्रकृतिसँग मिलाउने उपाय, लीप वर्ष र ग्रेगोरियन सुधार, र घडीबिना प्राचीन समय मापन — घटी, पल र विपल र घडीको समयमा तिनको रूपान्तरण।",
+      en: "The Nepali, Vedic and Gregorian calendars, how a calendar is kept in step with nature, leap years and the Gregorian reform, and measuring time without a clock — ghati, pala and vipala with their clock-time conversions.",
     },
   },
   {
@@ -702,10 +410,10 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     section: "comparison",
     status: "planned",
     icon: "ScrollText",
-    title: { ne: "नेपाली पात्रोको ऐतिहासिक विकास", en: "How the Nepali Calendar Developed" },
+    title: { ne: "नेपाली पात्रो र प्राचीन खगोलको इतिहास", en: "The History of the Nepali Calendar and Ancient Astronomy" },
     summary: {
-      ne: "नेपालमा कालगणनाको इतिहास, नेपाल सम्वत्, पञ्चाङ्ग प्रकाशन, र आधुनिक पात्रोको सरकारी मान्यता।",
-      en: "The history of time reckoning in Nepal, Nepal Sambat, panchanga publishing, and the official calendar today.",
+      ne: "नेपालमा कालगणनाको इतिहास, नेपाल सम्वत्, पञ्चाङ्ग प्रकाशन र सरकारी मान्यता; प्राचीन अवलोकन र ग्रहण अभिलेखका प्रमाण, उज्जयिनीको देशान्तर परम्परा।",
+      en: "The history of time reckoning in Nepal, Nepal Sambat, panchanga publishing and the official calendar; the evidence of ancient observations and eclipse records, and the Ujjayini meridian.",
     },
   },
   {
@@ -717,39 +425,6 @@ export const LEARN_LIBRARY: LibraryTopic[] = [
     summary: {
       ne: "मयासुरको सूर्य सिद्धान्त — युग चक्र, नक्षत्रको स्थानान्तरण, सात दिने हप्ता, लाटदेव र उज्जयिनी, र वेदाङ्ग ज्योतिष।",
       en: "Mayasura's Surya Siddhanta — the yuga cycle, the shifting nakshatras, the seven-day week, Latadeva and Ujjayini, and the Vedanga Jyotisha.",
-    },
-  },
-  {
-    slug: "ancient-calendars",
-    section: "comparison",
-    status: "published",
-    icon: "Hourglass",
-    title: { ne: "कालगणना र युग प्रणाली", en: "Time Reckoning and the Yugas" },
-    summary: {
-      ne: "घडी बिना समय नाप्नु, परम्परागत समय एकाइ, र ती कति शुद्ध थिए।",
-      en: "Measuring time without a clock, the traditional units of time, and how accurate they were.",
-    },
-  },
-  {
-    slug: "ghati-pala",
-    section: "comparison",
-    status: "planned",
-    icon: "Hourglass",
-    title: { ne: "घटी, पला र विपला", en: "Ghati, Pala and Vipala" },
-    summary: {
-      ne: "पञ्चाङ्गमा समय लेख्ने परम्परागत एकाइ — घटी–पलालाई घण्टा–मिनेटमा कसरी पढ्ने।",
-      en: "The traditional units a panchanga writes time in — how to read ghati and pala as hours and minutes.",
-    },
-  },
-  {
-    slug: "ancient-astronomy-evidence",
-    section: "comparison",
-    status: "planned",
-    icon: "Telescope",
-    title: { ne: "प्राचीन खगोलीय ज्ञानको ऐतिहासिक अध्ययन", en: "The Historical Study of Ancient Astronomy" },
-    summary: {
-      ne: "प्राचीन अवलोकन र ग्रहण अभिलेखका प्रमाण, उज्जयिनीको देशान्तर परम्परा, र सभ्यताबीच ज्ञानको आदानप्रदान।",
-      en: "The evidence of ancient observations and eclipse records, the Ujjayini meridian, and how knowledge moved between civilisations.",
     },
   },
 ];
@@ -808,7 +483,7 @@ export function assertLearnLibrary(sections: { id: string }[], topics: TopicLike
   for (const topic of topics) {
     if (seen.has(topic.slug)) throw new Error(`Learn library: duplicate slug "${topic.slug}"`);
     seen.add(topic.slug);
-    if (!known.has(topic.section)) {
+    if (!known.has(topic.section) && topic.section !== LEARN_OPENING) {
       throw new Error(`Learn library: topic "${topic.slug}" has unknown section "${topic.section}"`);
     }
   }
@@ -823,6 +498,8 @@ export interface LearnModule {
   id: string;
   title: Bi;
   blurb: Bi;
+  /** An article read before the path's sections, under no section heading of its own. */
+  opening?: string;
   sections: string[];
 }
 
@@ -835,7 +512,8 @@ export const LEARN_MODULES: LearnModule[] = [
       ne: "पात्रो कसरी चल्छ भन्ने बुझ्न चाहने सबैका लागि — समय, पृथ्वी र आकाश, सौरमान, चन्द्रमान र पञ्चाङ्ग।",
       en: "For anyone who wants to understand how the calendar works — time, Earth and sky, the solar and lunar reckonings, and the panchanga.",
     },
-    sections: ["start", "earth-sky", "sun", "moon", "panchanga"],
+    opening: "bikram-sambat",
+    sections: ["earth-sky", "sun", "moon", "panchanga"],
   },
   {
     id: "calculation",

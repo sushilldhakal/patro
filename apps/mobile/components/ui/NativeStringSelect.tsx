@@ -12,7 +12,7 @@ import { useBreakpoint } from "@/lib/responsive";
 import { useThemeColors } from "@/lib/theme-context";
 import { cn } from "@vedic-patro/design-tokens/cn";
 
-export type StringSelectOption = { value: string; label: string };
+type StringSelectOption = { value: string; label: string };
 
 type Props = {
   value: string;

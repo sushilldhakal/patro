@@ -32,22 +32,3 @@ export const HORA_TO_GRAHA: Record<HoraPlanetKey, GrahaKey> = {
   shukra: "venus",
   shani: "saturn",
 };
-
-/** Resolve API / UI graha string to a known key when possible. */
-export function grahaKeyFromName(name?: string | null): GrahaKey | undefined {
-  if (!name?.trim()) return undefined;
-  const n = name.trim().toLowerCase();
-  const keys: GrahaKey[] = [
-    "sun",
-    "moon",
-    "mars",
-    "mercury",
-    "jupiter",
-    "venus",
-    "saturn",
-    "rahu",
-    "ketu",
-  ];
-  if (keys.includes(n as GrahaKey)) return n as GrahaKey;
-  return undefined;
-}

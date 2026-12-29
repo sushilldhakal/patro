@@ -3,6 +3,7 @@
 // `isComplete` says whether the result may stand in for the server's answer.
 import { bsDateOf } from "../../astronomy/lunar-month";
 import type { Sky } from "../../astronomy/sky";
+import { DRIK_AYANAMSHA_TITLES } from "../../astronomy/ayanamsha-modes";
 import {
   aayan,
   choghadiya,
@@ -26,9 +27,9 @@ import {
   timeBlock,
   varaAt,
   yogaBlock,
-  type Json,
   type Place,
 } from "./blocks";
+import type { PanchangaDayDetail, ResponseLocation } from "../../api-types";
 import { nivasShool } from "./nivas-blocks";
 import { muhurtaBlock } from "./muhurta-blocks";
 import { lagnaBlock, lagnaRows, lagnaSpans, panchakaRahita, planetTable, udayaLagna } from "./lagna-blocks";
@@ -37,7 +38,7 @@ import { chandrabalaTable, chandrabalam, rashifal, tarabalaTable, tarabalam } fr
 import { displayHeaders, lunarCalendarBlock, lunarMonthBlock, nsDateBlock, pakshaBlock, samvatsaraBlock } from "./calendar-blocks";
 import { pyRound } from "./py";
 import { addSeconds, secondsSince, wallAt } from "./instant";
-import { utcOffsetMinutes, civilJdn as jdnOf, FIRST_DEVICE_JDN } from "../../astronomy/lunar-month";
+import { utcOffsetMinutes, civilJdn as jdnOf, FIRST_DEVICE_JDN, GREGORIAN_CUTOVER_JDN, isoFromJdn } from "../../astronomy/lunar-month";
 import { BS_MONTH_NAMES, BS_MONTH_NAMES_NE, PAYLOAD_KEYS, TITHI_NAMES_NE, VAARA_ENGLISH, VAARA_NAMES, VAARA_NAMES_NE } from "./tables.generated";
 
 const tithiBlockOf = (t: { display: number; paksha: string }): string => (t.display === 15 ? (t.paksha === "shukla" ? "पूर्णिमा" : "औंसी") : (TITHI_NAMES_NE[t.display - 1] as string));
@@ -52,7 +53,7 @@ export interface DayInput extends Place {
 }
 
 /** The `location` block every route echoes. */
-export const locationBlock = (input: DayInput): Json => ({ lat: input.latitude, lon: input.longitude, timezone: input.timeZone, name: input.name ?? "Kathmandu", ...(input.cityId !== undefined ? { city_id: input.cityId } : {}) });
+export const locationBlock = (input: DayInput): ResponseLocation => ({ lat: input.latitude, lon: input.longitude, timezone: input.timeZone, name: input.name ?? "Kathmandu", ...(input.cityId !== undefined ? { city_id: input.cityId } : {}) });
 
 /** Keys of the server's day payload this engine makes today. */
 export const DAY_BLOCKS = [
@@ -70,9 +71,10 @@ export const isComplete = (): boolean => PAYLOAD_KEYS.every((k) => (DAY_BLOCKS a
  * list (the wheel reads only abhijit's solar noon), and no lagna spans, hora, choghadiya, nivas shool,
  * solar corrections or bala tables — over half the work of a day, done 365 times for a wheel.
  */
-export function buildDay(sky: Sky, input: DayInput, lean = false): Json | null {
+export function buildDay(sky: Sky, input: DayInput, lean = false): PanchangaDayDetail | null {
   const jdn = jdnOf(input.year, input.month, input.day);
   if (jdn < FIRST_DEVICE_JDN) return null;
+  const gregorian = jdn >= GREGORIAN_CUTOVER_JDN;
   const zone = input.timeZone;
   const times = dayTimes(sky, jdn, input);
   if (!times) return null;
@@ -85,22 +87,23 @@ export function buildDay(sky: Sky, input: DayInput, lean = false): Json | null {
   const nightSeconds = secondsSince(nextSunrise, sunset);
   const dayGhati = Math.min((daySeconds / (daySeconds + nightSeconds)) * 60, 60);
   const ayanamsa = {
-    name: sky.system === "drik" ? "Lahiri" : "Surya Siddhanta",
+    name: sky.system === "drik" ? DRIK_AYANAMSHA_TITLES[sky.ayanamsha] : "Surya Siddhanta",
     // The server prints no ayanamsha for the Surya Siddhanta (its longitudes are already sidereal).
     degrees: sky.system === "drik" ? pyRound(sky.positionsAt(sunrise, 1, false)?.ayanamsha ?? 0, 6) : null,
   };
   const [sunLon, moonLon] = sunMoon(sky, sunrise);
   const observer = { sky, latitude: input.latitude, longitude: input.longitude, timeZone: zone };
   const lunar = lunarMonthBlock(jdn, tithi.paksha, observer);
-  const nsBlock = nsDateBlock({ jdn, bsYear: bs.year, display: tithi.display, absolute: tithi.number, tithiNameNe: (tithiBlockOf(tithi) as string), paksha: tithi.paksha, month: lunar.name as string | null, isAdhik: Boolean(lunar.is_adhik) }, observer);
+  // Before the cutover the server gives no Nepal Sambat date (its Julian-day path): the same placeholder here.
+  const nsBlock = !gregorian ? { year: 0, label_ne: "—", label_en: "—", available: false } : nsDateBlock({ jdn, bsYear: bs.year, display: tithi.display, absolute: tithi.number, tithiNameNe: (tithiBlockOf(tithi) as string), paksha: tithi.paksha, month: lunar.name ?? null, isAdhik: Boolean(lunar.is_adhik) }, observer);
   if (!nsBlock) return null;
-  const date = `${String(input.year).padStart(4, "0")}-${String(input.month).padStart(2, "0")}-${String(input.day).padStart(2, "0")}`;
-  const b: Json = {};
+  const date = isoFromJdn(jdn);
+  const b: PanchangaDayDetail = {};
   b.date = date;
   b.date_ad = date;
   b.jd_ut = jdn - 0.5;
   b.anchor = "sunrise";
-  b.display = displayHeaders(jdn, bs, VAARA_ENGLISH[vaara], nsBlock);
+  b.display = displayHeaders(jdn, bs, VAARA_ENGLISH[vaara]!, nsBlock);
   b.bs_date = { year: bs.year, month: bs.month, day: bs.day, month_name: BS_MONTH_NAMES[bs.month - 1], month_name_ne: BS_MONTH_NAMES_NE[bs.month - 1] };
   b.samvatsara = samvatsaraBlock(bs.year);
   b.ns_date = nsBlock;
@@ -108,7 +111,7 @@ export function buildDay(sky: Sky, input: DayInput, lean = false): Json | null {
   b.sunrise = timeBlock(sunrise, zone, "nearest");
   b.sunset = timeBlock(sunset, zone, "nearest");
   b.day_ghati = dayGhati;
-  b.muhurta = muhurtaBlock(sky, sunrise, sunset, nextSunrise, vaara, zone, !lean);
+  b.muhurta = muhurtaBlock(sky, sunrise, sunset, nextSunrise, vaara, zone, !lean && gregorian);
   if (!lean) b.nivas_shool = nivasShool(sky, sunrise, nextSunrise, (vaara + 6) % 7, zone);
   b.moonrise = moonrise === null ? null : timeBlock(moonrise, zone, "truncated");
   b.moonset = moonset === null ? null : timeBlock(moonset, zone, "truncated");
@@ -126,16 +129,16 @@ export function buildDay(sky: Sky, input: DayInput, lean = false): Json | null {
   b.aayan_vedic = aayanVedic(sky, sunrise);
   b.tithi = tithiBlock(sky, sunrise, sunrise, zone, tithi);
   b.nakshatra = nakshatraBlock(sky, sunrise, sunrise, zone);
-  b.tarabalam = tarabalam(b.nakshatra as Json);
-  b.tarabala_table = tarabalaTable(b.nakshatra as Json);
+  b.tarabalam = tarabalam(b.nakshatra);
+  b.tarabala_table = tarabalaTable(b.nakshatra);
   b.yoga = yogaBlock(sky, sunrise, sunrise, zone);
   b.karana = karanaBlock(sky, sunrise, sunrise, zone);
   b.paksha = pakshaBlock(lunar, tithi.paksha);
   b.chandra_rashi = rashiPayload(moonLon);
   b.moon_phase = moonPhase(sky, sunrise);
   b.chandra_rashi_spans = chandraRashiSpans(sky, sunrise, nextSunrise, zone);
-  b.chandrabalam = chandrabalam(b.chandra_rashi_spans as Json[]);
-  const bala = chandrabalaTable(b.chandra_rashi as Json);
+  b.chandrabalam = chandrabalam(b.chandra_rashi_spans);
+  const bala = chandrabalaTable(b.chandra_rashi);
   b.chandrabala_table = bala;
   b.rashifal = rashifal(bala, vaara);
   b.nakshatra_pada_spans = nakshatraPadaSpans(sky, sunrise, nextSunrise, zone);
@@ -156,19 +159,25 @@ export function buildDay(sky: Sky, input: DayInput, lean = false): Json | null {
   if (lean) {
     b.markers = { is_purnima: tithi.paksha === "shukla" && tithi.display === 15, is_Aausi: tithi.paksha === "krishna" && tithi.display === 15, is_ekadashi: tithi.display === 11 };
     b.ayanamsa = ayanamsa;
-    const leanOrdered: Json = {};
-    for (const k of PAYLOAD_KEYS) if (k in b) leanOrdered[k] = b[k];
-    return leanOrdered;
+    return ordered(b);
   }
-  const spans = lagnaSpans(sky, sunrise, nextSunrise, input);
+  const spans = lagnaSpans(sky, sunrise, nextSunrise, input, gregorian);
   if (!spans) return null;
   b.lagna_spans = lagnaRows(spans);
   b.udaya_lagna = udayaLagna(spans);
   b.panchaka_rahita = panchakaRahita(sky, sunrise, spans, vaara, zone);
   b.markers = { is_purnima: tithi.paksha === "shukla" && tithi.display === 15, is_Aausi: tithi.paksha === "krishna" && tithi.display === 15, is_ekadashi: tithi.display === 11 };
   b.ayanamsa = ayanamsa;
-  const ordered: Json = {};
-  for (const k of PAYLOAD_KEYS) if (k in b) ordered[k] = b[k];
   void nepaliDigits;
-  return ordered;
+  return ordered(b);
+}
+
+/** The day's keys in the server's payload order. */
+function ordered(b: PanchangaDayDetail): PanchangaDayDetail {
+  const out: PanchangaDayDetail = {};
+  const copy = <K extends keyof PanchangaDayDetail>(k: K) => {
+    out[k] = b[k];
+  };
+  for (const k of PAYLOAD_KEYS) if (k in b) copy(k);
+  return out;
 }

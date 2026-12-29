@@ -1,0 +1,107 @@
+{
+  "slug": "rudrashtakam",
+  "order_index": 144,
+  "category": "stotram",
+  "subcategory": "shiva",
+  "title_sa": "रुद्राष्टकम्",
+  "title_ne": "रुद्राष्टक",
+  "title_en": "Rudrashtakam",
+  "subtitle_ne": "गोस्वामी तुलसीदास, रामचरितमानस",
+  "subtitle_en": "Goswami Tulsidas, Ramcharitmanas",
+  "description_ne": "‘नमामीशमीशान निर्वाणरूपम्’ बाट सुरु हुने शिवको आठ श्लोक।",
+  "description_en": "Eight verses to Shiva beginning ‘namāmīśam īśāna nirvāṇa-rūpam’.",
+  "source_ne": "रामचरितमानस, उत्तरकाण्ड",
+  "source_en": "Ramcharitmanas, Uttara Kanda",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "नमामिशमीशान निर्वाण रूपं। विभुं व्यापकं ब्रह्म वेदस्वरूपं ।\nनिजं निर्गुणं निर्विकल्पं निरीहं। चिदाकाशमाकाशवासं भजेहं ॥",
+          "transliteration": "namāmiśamīśāna nirvāṇa rūpaṃ vibhuṃ vyāpakaṃ brahma vedasvarūpaṃ\nnijaṃ nirguṇaṃ nirvikalpaṃ nirīhaṃ cidākāśamākāśavāsaṃ bhajehaṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "निराकारमोंकारमूलं तुरीयं। गिरा ज्ञान गोतीतमीशं गिरीशं ।\nकरालं महाकाल कालं कृपालं। गुणागार संसारपारं नतोहं ॥",
+          "transliteration": "nirākāramoṃkāramūlaṃ turīyaṃ girā jñāna gotītamīśaṃ girīśaṃ\nkarālaṃ mahākāla kālaṃ kṛpālaṃ guṇāgāra saṃsārapāraṃ natohaṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "तुषाराद्रि संकाश गौरं गंभीरं। मनोभूत कोटि प्रभा श्री शरीरं ।\nस्फुरन्मौलि कल्लोलिनी चारु गंगा। लसद्भालबालेंदु कंठे भुजंगा ॥",
+          "transliteration": "tuṣārādri saṃkāśa gauraṃ gaṃbhīraṃ manobhūta koṭi prabhā śrī śarīraṃ\nsphuranmauli kallolinī cāru gaṃgā lasadbhālabāleṃdu kaṃṭhe bhujaṃgā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "चलत्कुंडलं भ्रू सुनेत्रं विशालं। प्रसन्नाननं नीलकंठ दयालं ।\nमृगाधीशचर्माम्बरं मुण्डमालं। प्रियं शंकरं सर्वनाथं भजामि ॥",
+          "transliteration": "calatkuṃḍalaṃ bhrū sunetraṃ viśālaṃ prasannānanaṃ nīlakaṃṭha dayālaṃ\nmṛgādhīśacarmāmbaraṃ muṇḍamālaṃ priyaṃ śaṃkaraṃ sarvanāthaṃ bhajāmi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "प्रचंडं प्रकृष्टं प्रगल्भं परेशं। अखंडं अजं भानुकोटिप्रकाशं ।\nत्रय:शूल निर्मूलनं शूलपाणिं। भजेहं भवानीपतिं भावगम्यं ॥",
+          "transliteration": "pracaṃḍaṃ prakṛṣṭaṃ pragalbhaṃ pareśaṃ akhaṃḍaṃ ajaṃ bhānukoṭiprakāśaṃ\ntraya:śūla nirmūlanaṃ śūlapāṇiṃ bhajehaṃ bhavānīpatiṃ bhāvagamyaṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "कलातीत कल्याण कल्पान्तकारी। सदा सज्जनानन्ददाता पुरारी ।\nचिदानंदसंदोह मोहपहारी। प्रसीद प्रसीद प्रभो मन्मथारी ॥",
+          "transliteration": "kalātīta kalyāṇa kalpāntakārī sadā sajjanānandadātā purārī\ncidānaṃdasaṃdoha mohapahārī prasīda prasīda prabho manmathārī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "न यावद् उमानाथ पादारविन्दं। भजंतीह लोके परे वा नराणां ।\nन तावत्सुखं शांति सन्तापनाशं। प्रसीद प्रभो सर्वभूताधिवासं ॥",
+          "transliteration": "na yāvad umānātha pādāravindaṃ bhajaṃtīha loke pare vā narāṇāṃ\nna tāvatsukhaṃ śāṃti santāpanāśaṃ prasīda prabho sarvabhūtādhivāsaṃ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "न जानामि योगं जपं नैव पूजां। नतोहं सदा सर्वदा शंभु तुभ्यं ।\nजरा जन्म दु:खौघ तातप्यमानं। प्रभो पाहि आपन्नमाशीश शंभो ॥",
+          "transliteration": "na jānāmi yogaṃ japaṃ naiva pūjāṃ natohaṃ sadā sarvadā śaṃbhu tubhyaṃ\njarā janma du:khaugha tātapyamānaṃ prabho pāhi āpannamāśīśa śaṃbho",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "रुद्राष्टकमिदं प्रोक्तं विप्रेण हरतोषये।\nये पठन्ति नरा भक्त्या तेषां शम्भुः प्रसीदति ।",
+          "transliteration": "rudrāṣṭakamidaṃ proktaṃ vipreṇa haratoṣaye\nye paṭhanti narā bhaktyā teṣāṃ śambhuḥ prasīdati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}

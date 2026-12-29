@@ -4,7 +4,7 @@ import { cn } from "@vedic-patro/design-tokens/cn";
 import { newsClasses as nc } from "@vedic-patro/design-tokens/classes/news-classes";
 import { AppShell } from "@/components/AppShell";
 import { AppNavIcon } from "@/components/icons/AppNavIcon";
-import { __iconNode as ExternalLinkNode } from "lucide-react/dist/esm/icons/external-link";
+import { __iconNode as ExternalLinkNode } from "lucide-react/dist/esm/icons/external-link.mjs";
 import { LucideNative } from "@/components/icons/LucideNative";
 import { PatroPageHeader } from "@/components/patro-date/PatroPageHeader";
 import { Text } from "@/components/ui/Text";
@@ -29,7 +29,7 @@ function StoryCard({ story, top, sourceLabel }: { story: NewsCardView; top?: boo
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={first?.label}
-        onPress={() => first && open(first.url)}
+        onPress={() => first && open(first.url, first.name)}
         className="active:opacity-70"
       >
         <Text className={top ? nc.titleTop : nc.title} style={ne}>
@@ -48,7 +48,7 @@ function StoryCard({ story, top, sourceLabel }: { story: NewsCardView; top?: boo
             key={s.url}
             accessibilityRole="link"
             accessibilityLabel={s.label}
-            onPress={() => open(s.url)}
+            onPress={() => open(s.url, s.name)}
             hitSlop={6}
             className={cn("flex-row active:opacity-70", nc.sourceChip)}
           >
@@ -158,3 +158,5 @@ export default function NewsScreen() {
     </AppShell>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

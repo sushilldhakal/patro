@@ -2,6 +2,8 @@
 //! reset and calendar invitations. Without `SMTP_HOST` the message, link
 //! included, is logged at WARN so flows can be tested without a provider.
 
+use std::fmt::Write as _;
+
 use lettre::{
     AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor,
     message::{Attachment, MultiPart, SinglePart, header::ContentType},
@@ -27,6 +29,15 @@ fn wrap(heading: &str, intro: &str, cta: &str, link: &str, footer: &str) -> Stri
          <p style=\"margin:24px 0 0;font-size:13px;color:#888\">{footer}</p>\n  \
          <p style=\"margin:8px 0 0;font-size:12px;color:#aaa;word-break:break-all\">Or paste this link: {link}</p>\n</div>"
     )
+}
+
+/// The site's own inbox (`SUPPORT_EMAIL`): app feedback and the admin's notices.
+pub(crate) fn support_inbox() -> String {
+    std::env::var("SUPPORT_EMAIL")
+        .ok()
+        .map(|v| v.trim().to_owned())
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| "vedicnepalpatro@gmail.com".to_owned())
 }
 
 impl Accounts {
@@ -184,12 +195,39 @@ impl Accounts {
         self.send(to, &subject, &text, &html, None).await;
     }
 
+    /// A notice for the site's admin, to the support inbox: what happened, each fact on its own row, and
+    /// the admin page.
+    pub async fn send_admin_notice(&self, title: &str, facts: &[(&str, String)], path: &str) {
+        let url = format!("{}{path}", self.config.frontend_url);
+        let lines: Vec<String> = facts.iter().map(|(k, v)| format!("{k}: {v}")).collect();
+        let text = format!("{title}\n\n{}\n\n{url}", lines.join("\n"));
+        let mut rows = String::new();
+        for (k, v) in facts {
+            let _ = write!(
+                rows,
+                "<tr><td style=\"padding:8px 16px 8px 0;color:#888;vertical-align:top;white-space:nowrap\">{}</td>\
+                 <td style=\"padding:8px 0;line-height:1.5;color:#1a1a1a\">{}</td></tr>",
+                escape(k),
+                escape(v).replace('\n', "<br>")
+            );
+        }
+        let html = format!(
+            "<div style=\"font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1a1a1a\">\n  \
+             <h2 style=\"margin:0 0 16px\">{}</h2>\n  \
+             <table style=\"border-collapse:collapse;font-size:15px;margin:0 0 24px\">{rows}</table>\n  \
+             <a href=\"{url}\" style=\"display:inline-block;background:#b91c1c;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600\">Open the admin page</a>\n  \
+             <p style=\"margin:24px 0 0;font-size:13px;color:#888\">Sent to the Vedic Patro admin inbox.</p>\n</div>",
+            escape(title)
+        );
+        // A tree name with a line break must not become a header.
+        let subject: String = title.chars().filter(|c| !c.is_control()).collect();
+        self.send(&support_inbox(), &subject, &text, &html, None)
+            .await;
+    }
+
     /// A message typed into the app's feedback dialog, sent to the support inbox.
     pub async fn send_feedback(&self, message: &str, from: Option<&str>, context: &str) {
-        let to = std::env::var("SUPPORT_EMAIL")
-            .ok()
-            .filter(|v| !v.trim().is_empty())
-            .unwrap_or_else(|| "vedicnepalpatro@gmail.com".to_owned());
+        let to = support_inbox();
         let who = from.unwrap_or("(no email given)");
         let text = format!("From: {who}\n{context}\n\n{message}");
         let html = format!(

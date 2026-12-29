@@ -2,14 +2,12 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
 import {
-  DEFAULT_LANGUAGE,
   LANGUAGE_STORAGE_KEY,
   parseStoredLanguage as parseLanguage,
   type Lang,
 } from "@vedic-patro/domain/locale";
 
 /** Same key, default and parsing as the website (shared in domain/locale). */
-export { DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY };
 
 export type AppLanguage = Lang;
 

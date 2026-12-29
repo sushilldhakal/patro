@@ -1,15 +1,12 @@
 import type { ReactNode } from "react";
-import { Platform, Text, View, useWindowDimensions, type TextStyle } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 import { useColorScheme } from "nativewind";
 import { illustration, withAlpha } from "@vedic-patro/design-tokens";
 import { cn } from "@vedic-patro/design-tokens/cn";
-import { fontFamily, mobileRoles } from "@vedic-patro/design-tokens";
+import { mobileRoles } from "@vedic-patro/design-tokens";
 import { useLocale } from "@vedic-patro/i18n/react";
 import { Card } from "@vedic-patro/ui";
-
-function nepaliTextStyle(): TextStyle {
-  return { fontFamily: fontFamily.native.regular, ...(Platform.OS === "android" ? { includeFontPadding: true } : {}) };
-}
+import { nepaliTextStyle } from "../../../native/text-style";
 
 /** good = शुभ (green), bad = अशुभ (red), neutral = a plain fact (a direction, a place). */
 export type TimeTone = "good" | "bad" | "neutral";

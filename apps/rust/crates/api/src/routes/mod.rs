@@ -21,6 +21,7 @@ pub fn router(state: AppState) -> Router {
         .merge(kundali())
         .merge(vastu());
     routes = routes.merge(weather()).merge(news()).merge(nepse());
+    routes = routes.route("/v1/card/sync", post(crate::card::sync));
     if state.accounts.is_some() {
         routes = routes.merge(accounts()).merge(family());
     }
@@ -94,7 +95,9 @@ fn family() -> Router<AppState> {
         .route("/banshabali/{tree}/evidence", get(f::list_evidence))
         .route(
             "/banshabali/{tree}/media",
-            post(f::add_media).layer(DefaultBodyLimit::max(MEDIA_BODY)),
+            post(f::add_media)
+                .layer(DefaultBodyLimit::max(MEDIA_BODY))
+                .layer(axum::middleware::from_fn(f::upload_gate)),
         )
         .route("/banshabali/{tree}/sources", post(f::add_source))
         .route(
@@ -171,7 +174,12 @@ fn accounts() -> Router<AppState> {
         .route("/auth/reset-password", post(a::reset_password))
         .route("/profiles", get(a::list_profiles).post(a::create_profile))
         .route("/watchlist", get(a::get_watchlist).put(a::put_watchlist))
+        .route(
+            "/profiles/sky-favourites",
+            get(a::get_sky_favourites).put(a::put_sky_favourites),
+        )
         .route("/places", get(a::get_places).put(a::put_places))
+        .route("/playlists", get(a::get_playlists).put(a::put_playlists))
         .route(
             "/profiles/{profile_id}",
             get(a::get_profile)
@@ -211,16 +219,18 @@ fn accounts() -> Router<AppState> {
         .route("/v1/admin/analytics/installs/explore", get(an::explore))
 }
 
-/// The offline Surya Siddhanta table: a lookup, no maths (see
-/// `handlers::siddhanta`).
+/// Stored astronomy batches for the apps: a lookup, no maths (see `handlers::client_data`).
 fn siddhanta() -> Router<AppState> {
     Router::new()
-        .route("/v1/siddhanta/table", get(handlers::siddhanta::table))
         .route("/v1/siddhanta/cheb", get(handlers::client_data::surya_cheb))
         .route("/v1/drik/cheb", get(handlers::client_data::drik_cheb))
         .route(
             "/v1/shared/month/{key}",
             get(handlers::shared_results::get_month).put(handlers::shared_results::put_month),
+        )
+        .route(
+            "/v1/admin/shared/month/{key}",
+            axum::routing::delete(handlers::shared_results::purge_month),
         )
 }
 
@@ -257,6 +267,7 @@ fn panchanga() -> Router<AppState> {
             get(handlers::panchanga::bc_month),
         )
         .route("/health", get(handlers::health::health))
+        .route("/ready", get(handlers::health::ready))
         .route("/openapi.json", get(handlers::openapi::openapi_json))
         .route("/docs", get(handlers::openapi::docs))
         .route(

@@ -27,7 +27,8 @@ function monthOf(date: Date, target: CalendarSystem): BrowseMonth {
     const bs = adToBS(date);
     return { era: "bs", year: bs.year, month: bs.month };
   }
-  return { era: "ad", year: date.getFullYear(), month: date.getMonth() + 1 };
+  const civil = parseCivilIso(civilIsoFromDate(date));
+  return { era: "ad", year: civil.year, month: civil.month };
 }
 
 function isCurrentMonth(era: Era, year: number, month: number, now: Date): boolean {

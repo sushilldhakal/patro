@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { DayTimeline } from "@vedic-patro/ui/kit/panchanga";
-import { GrahaStatusBadges } from "@/components/graha/GrahaStatusBadges";
+import { DayTimeline, GrahaStatusBadges, DinVisheshSection, GhatiClock, GocharPromoCard, PanchangaDayStrip } from "@vedic-patro/ui/kit/panchanga";
 import type { NavIconName } from "@vedic-patro/icons";
 import { Pressable, ScrollView, View } from "react-native";
 import { Text } from "@/components/ui/Text";
@@ -19,10 +18,6 @@ import { getSunrise } from "@vedic-patro/read-models/panchanga/panchanga-format"
 import { useNowMinutes, useStripDays } from "@/components/panchanga/use-strip-days";
 import { PanchangaDateNav } from "@/components/panchanga/PanchangaDateNav";
 import { useAppPanchangaPage } from "@/components/panchanga/use-app-panchanga-page";
-import {
-  DinVisheshSection,
-} from "@vedic-patro/ui/kit/panchanga";
-import { GhatiClock, GocharPromoCard, PanchangaDayStrip } from "@vedic-patro/ui/kit/panchanga";
 import { ErrorState, LoadingState } from "@/components/ui/States";
 import { useInPanchangaTabsShell } from "@/components/panchanga/PanchangaTabsShell";
 import { useThemeColors } from "@/lib/theme-context";
@@ -238,7 +233,7 @@ export default function PanchangaScreen() {
                 payload carries them, the at-time one only names the festivals. */}
             {data ? (
               <Reveal>
-                <DinVisheshSection p={wheelData ?? data} accordion={{ chevron: (open) => <AccordionChevron open={open} /> }} onOpenDay={() => router.push(`/day/${adDateStr}` as never)} />
+                <DinVisheshSection p={wheelData ?? data} accordion={{ chevron: (open) => <AccordionChevron open={open} /> }} onOpenDay={() => router.push(`/day/${adDateStr}`)} />
               </Reveal>
             ) : null}
             <Reveal><DayElementBoard name="panchaka-rahita" location={location} dateAd={vedicDay.dateAd} atMin={boardMin} /></Reveal>
@@ -328,7 +323,7 @@ export default function PanchangaScreen() {
             ) : null}
             </Later>
             <Reveal>
-              <GocharPromoCard onPress={() => router.push("/gochar" as never)} />
+              <GocharPromoCard onPress={() => router.push("/gochar")} />
             </Reveal>
           </>
         ) : null}
@@ -342,3 +337,5 @@ export default function PanchangaScreen() {
     </PageScrollView>
   );
 }
+
+export { ScreenErrorBoundary as ErrorBoundary } from "@/components/ScreenErrorBoundary";

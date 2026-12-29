@@ -22,32 +22,35 @@ export function PatroYearHeader({ era, year, onChange, onToday, todayYear, onEra
             <Text className={cls.badgeDaysText}>{h.badge.bottom}</Text>
           </Box>
         </Pressable>
-        <Box className="flex min-w-0 flex-col">
-          <Text as="h2" numberOfLines={1} className={cls.titleMain} webClassName={cls.webTitleMain}>
-            {h.title.main}
-          </Text>
+        <Pressable label={`${labels.picker}: ${h.title.main}${h.title.sub ? `, ${h.title.sub}` : ""}`} onPress={h.toggle} className={pick.webTitleButton}>
+          <Box className={pick.webTitleChevron}>
+            <Text numberOfLines={1} className={cls.titleMain} webClassName={cls.webTitleMain}>
+              {h.title.main}
+            </Text>
+            <Icon node={shellIcons.chevronDown} size="sm" tone="secondary" />
+          </Box>
           {h.title.sub ? (
             <Text numberOfLines={1} className={cls.titleSub} webClassName={cls.webTitleSub}>
               {h.title.sub}
             </Text>
           ) : null}
-        </Box>
+        </Pressable>
       </Box>
 
-      <Box className={cn(pick.webNav, pick.webDtNav, "w-full max-w-sm")}>
-        <Pressable label={labels.prev} onPress={h.prev} className={cls.iconButton} webClassName="hover:bg-muted">
+      <Box className={cn(pick.webNav, pick.webDtNav, "w-full max-w-sm", pick.webPhoneContents)}>
+        <Pressable label={labels.prev} onPress={h.prev} className={cls.iconButton} webClassName={cn("hover:bg-muted", pick.webPhoneHidden)}>
           <Icon node={shellIcons.chevronLeft} size="md" tone="secondary" />
         </Pressable>
         <Pressable
           label={labels.picker}
           onPress={h.toggle}
           className={cn(pick.yearButton, h.open ? cls.selectButtonOpen : cls.selectButtonIdle, "max-sm:flex-1")}
-          webClassName="hover:bg-muted"
+          webClassName={cn("hover:bg-muted", pick.webPhoneHidden)}
         >
           <Text className={pick.yearButtonText}>{h.yearLabel}</Text>
           <Icon node={shellIcons.chevronDown} size="sm" tone="secondary" />
         </Pressable>
-        <Pressable label={labels.next} onPress={h.next} className={cls.iconButton} webClassName="hover:bg-muted">
+        <Pressable label={labels.next} onPress={h.next} className={cls.iconButton} webClassName={cn("hover:bg-muted", pick.webPhoneHidden)}>
           <Icon node={shellIcons.chevronRight} size="md" tone="secondary" />
         </Pressable>
 

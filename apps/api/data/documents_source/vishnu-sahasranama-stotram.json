@@ -1,0 +1,1862 @@
+{
+  "slug": "vishnu-sahasranama-stotram",
+  "order_index": 137,
+  "category": "stotram",
+  "subcategory": "sahasranama",
+  "title_sa": "श्रीविष्णुसहस्रनामस्तोत्रम्",
+  "title_ne": "विष्णु सहस्रनाम स्तोत्र",
+  "title_en": "Vishnu Sahasranama Stotram",
+  "subtitle_ne": "महाभारत, अनुशासन पर्व",
+  "subtitle_en": "Mahabharata, Anushasana Parva",
+  "description_ne": "भीष्मले युधिष्ठिरलाई सुनाएको विष्णुका हजार नामको स्तोत्र।",
+  "description_en": "The thousand names of Vishnu, taught by Bhishma to Yudhishthira.",
+  "source_ne": "महाभारत",
+  "source_en": "Mahabharata",
+  "cover_image": "",
+  "has_chapters": false,
+  "chapters": [
+    {
+      "number": null,
+      "title_ne": null,
+      "title_en": null,
+      "shlokas": [
+        {
+          "verse_number": 1,
+          "verse_label": "1",
+          "sanskrit": "ॐ सकलसौभाग्यदायकं श्रीविष्णुसहस्रनामस्तोत्रम्‌ ॥\nशुक्लाम्बरधरं विष्णुं शशिवर्णं चतुर्भुजम्।\nप्रसन्नवदनं ध्यायेत् सर्वविघ्नोपशान्तये ॥",
+          "transliteration": "oṃ sakalasaubhāgyadāyakaṃ śrīviṣṇusahasranāmastotram‌\nśuklāmbaradharaṃ viṣṇuṃ śaśivarṇaṃ caturbhujam\nprasannavadanaṃ dhyāyet sarvavighnopaśāntaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 2,
+          "verse_label": "2",
+          "sanskrit": "यस्य द्विरदवक्त्राद्याः पारिषद्याः परः शतम्‌।\nविघ्नं निघ्नन्ति सततं विष्वक्सेनं तमाश्रये ॥",
+          "transliteration": "yasya dviradavaktrādyāḥ pāriṣadyāḥ paraḥ śatam‌\nvighnaṃ nighnanti satataṃ viṣvaksenaṃ tamāśraye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 3,
+          "verse_label": "3",
+          "sanskrit": "व्यासं वसिष्ठनप्तारं शक्तेः पौत्रमकल्मषम्‌।\nपराशरात्मजं वन्दे शुकतातं तपोनिधिम् ॥",
+          "transliteration": "vyāsaṃ vasiṣṭhanaptāraṃ śakteḥ pautramakalmaṣam‌\nparāśarātmajaṃ vande śukatātaṃ taponidhim",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 4,
+          "verse_label": "4",
+          "sanskrit": "व्यासाय विष्णुरूपाय व्यासरूपाय विष्णवे।\nनमो वै ब्रह्मनिधये वासिष्ठाय नमो नमः ॥",
+          "transliteration": "vyāsāya viṣṇurūpāya vyāsarūpāya viṣṇave\nnamo vai brahmanidhaye vāsiṣṭhāya namo namaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 5,
+          "verse_label": "5",
+          "sanskrit": "अविकाराय शुद्धाय नित्याय परमात्मने।\nसदैकरूपरूपाय विष्णवे सर्वजिष्णवे ॥",
+          "transliteration": "avikārāya śuddhāya nityāya paramātmane\nsadaikarūparūpāya viṣṇave sarvajiṣṇave",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 6,
+          "verse_label": "6",
+          "sanskrit": "यस्य स्मरणमात्रेण जन्मसंसारबन्धनात्।\nविमुच्यते नमस्तस्मै विष्णवे प्रभविष्णवे ॥",
+          "transliteration": "yasya smaraṇamātreṇa janmasaṃsārabandhanāt\nvimucyate namastasmai viṣṇave prabhaviṣṇave",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 7,
+          "verse_label": "7",
+          "sanskrit": "ॐ नमो विष्णवे प्रभविष्णवे।\nश्रीवैशम्पायन उवाच —\nश्रुत्वा धर्मानशेषेण पावनानि च सर्वशः।\nयुधिष्ठिरः शान्तनवं पुनरेवाभ्यभाषत ॥",
+          "transliteration": "oṃ namo viṣṇave prabhaviṣṇave\nśrīvaiśampāyana uvāca —\nśrutvā dharmānaśeṣeṇa pāvanāni ca sarvaśaḥ\nyudhiṣṭhiraḥ śāntanavaṃ punarevābhyabhāṣata",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 8,
+          "verse_label": "8",
+          "sanskrit": "युधिष्ठिर उवाच —\nकिमेकं दैवतं लोके किं वाप्येकं परायणम्।\nस्तुवन्तः कं कमर्चन्तः प्राप्नुयुर्मानवाः शुभम् ॥",
+          "transliteration": "yudhiṣṭhira uvāca —\nkimekaṃ daivataṃ loke kiṃ vāpyekaṃ parāyaṇam\nstuvantaḥ kaṃ kamarcantaḥ prāpnuyurmānavāḥ śubham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 9,
+          "verse_label": "9",
+          "sanskrit": "को धर्मः सर्वधर्माणां भवतः परमो मतः।\nकिं जपन्मुच्यते जन्तुर्जन्मसंसारबन्धनात् ॥",
+          "transliteration": "ko dharmaḥ sarvadharmāṇāṃ bhavataḥ paramo mataḥ\nkiṃ japanmucyate janturjanmasaṃsārabandhanāt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 10,
+          "verse_label": "10",
+          "sanskrit": "भीष्म उवाच —\nजगत्प्रभुं देवदेवमनन्तं पुरुषोत्तमम्।\nस्तुवन् नामसहस्रेण पुरुषः सततोत्थितः ॥",
+          "transliteration": "bhīṣma uvāca —\njagatprabhuṃ devadevamanantaṃ puruṣottamam\nstuvan nāmasahasreṇa puruṣaḥ satatotthitaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 11,
+          "verse_label": "11",
+          "sanskrit": "तमेव चार्चयन्नित्यं भक्त्या पुरुषमव्ययम्।\nध्यायन् स्तुवन् नमस्यंश्च यजमानस्तमेव च ॥",
+          "transliteration": "tameva cārcayannityaṃ bhaktyā puruṣamavyayam\ndhyāyan stuvan namasyaṃśca yajamānastameva ca",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 12,
+          "verse_label": "12",
+          "sanskrit": "अनादिनिधनं विष्णुं सर्वलोकमहेश्वरम्।\nलोकाध्यक्षं स्तुवन्नित्यं सर्वदुःखातिगो भवेत् ॥",
+          "transliteration": "anādinidhanaṃ viṣṇuṃ sarvalokamaheśvaram\nlokādhyakṣaṃ stuvannityaṃ sarvaduḥkhātigo bhavet",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 13,
+          "verse_label": "13",
+          "sanskrit": "ब्रह्मण्यं सर्वधर्मज्ञं लोकानां कीर्तिवर्धनम्।\nलोकनाथं महद्भूतं सर्वभूतभवोद्भवम् ॥",
+          "transliteration": "brahmaṇyaṃ sarvadharmajñaṃ lokānāṃ kīrtivardhanam\nlokanāthaṃ mahadbhūtaṃ sarvabhūtabhavodbhavam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 14,
+          "verse_label": "14",
+          "sanskrit": "एष मे सर्वधर्माणां धर्मोऽधिकतमो मतः।\nयद्भक्त्या पुण्डरीकाक्षं स्तवैरर्चेन्नरः सदा ॥",
+          "transliteration": "eṣa me sarvadharmāṇāṃ dharmo'dhikatamo mataḥ\nyadbhaktyā puṇḍarīkākṣaṃ stavairarcennaraḥ sadā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 15,
+          "verse_label": "15",
+          "sanskrit": "परमं यो महत्तेजः परमं यो महत्तपः।\nपरमं यो महद्ब्रह्म परमं यः परायणम् ॥",
+          "transliteration": "paramaṃ yo mahattejaḥ paramaṃ yo mahattapaḥ\nparamaṃ yo mahadbrahma paramaṃ yaḥ parāyaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 16,
+          "verse_label": "16",
+          "sanskrit": "पवित्राणां पवित्रं यो मङ्गलानां च मङ्गलम्।\nदैवतं दैवतानां च भूतानां योऽव्ययः पिता ॥",
+          "transliteration": "pavitrāṇāṃ pavitraṃ yo maṅgalānāṃ ca maṅgalam\ndaivataṃ daivatānāṃ ca bhūtānāṃ yo'vyayaḥ pitā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 17,
+          "verse_label": "17",
+          "sanskrit": "यतः सर्वाणि भूतानि भवन्त्यादियुगागमे।\nयस्मिंश्च प्रलयं यान्ति पुनरेव युगक्षये ॥",
+          "transliteration": "yataḥ sarvāṇi bhūtāni bhavantyādiyugāgame\nyasmiṃśca pralayaṃ yānti punareva yugakṣaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 18,
+          "verse_label": "18",
+          "sanskrit": "तस्य लोकप्रधानस्य जगन्नाथस्य भूपते।\nविष्णोर्नामसहस्रं मे शृणु पापभयापहम् ॥",
+          "transliteration": "tasya lokapradhānasya jagannāthasya bhūpate\nviṣṇornāmasahasraṃ me śṛṇu pāpabhayāpaham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 19,
+          "verse_label": "19",
+          "sanskrit": "यानि नामानि गौणानि विख्यातानि महात्मनः।\nऋषिभिः परिगीतानि तानि वक्ष्यामि भूतये ॥",
+          "transliteration": "yāni nāmāni gauṇāni vikhyātāni mahātmanaḥ\nṛṣibhiḥ parigītāni tāni vakṣyāmi bhūtaye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 20,
+          "verse_label": "20",
+          "sanskrit": "ऋषिर्नाम्नां सहस्रस्य वेदव्यासो महामुनिः।\nछन्दोऽनुष्टुप् तथा देवो भगवान् देवकीसुतः ॥",
+          "transliteration": "ṛṣirnāmnāṃ sahasrasya vedavyāso mahāmuniḥ\nchando'nuṣṭup tathā devo bhagavān devakīsutaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 21,
+          "verse_label": "21",
+          "sanskrit": "अमृतांशूद्भवो बीजं शक्तिर्देवकिनन्दनः।\nत्रिसामा हृदयं तस्य शान्त्यर्थे विनियोज्यते ॥",
+          "transliteration": "amṛtāṃśūdbhavo bījaṃ śaktirdevakinandanaḥ\ntrisāmā hṛdayaṃ tasya śāntyarthe viniyojyate",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 22,
+          "verse_label": "22",
+          "sanskrit": "विष्णुं जिष्णुं महाविष्णुं प्रभविष्णुं महेश्वरम्‌।\nअनेकरूपदैत्यान्तं नमामि पुरुषोत्तमम् ॥",
+          "transliteration": "viṣṇuṃ jiṣṇuṃ mahāviṣṇuṃ prabhaviṣṇuṃ maheśvaram‌\nanekarūpadaityāntaṃ namāmi puruṣottamam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 23,
+          "verse_label": "22.1",
+          "sanskrit": "श्रीवेदव्यास उवाच ---\nॐ अस्य श्रीविष्णोर्दिव्यसहस्रनामस्तोत्रमहामन्त्रस्य",
+          "transliteration": "śrīvedavyāsa uvāca ---\noṃ asya śrīviṣṇordivyasahasranāmastotramahāmantrasya",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 24,
+          "verse_label": "22.2",
+          "sanskrit": "श्रीवेदव्यासो भगवानृषिः।\nअनुष्टुप् छन्दः।\nश्रीमहाविष्णुः परमात्मा श्रीमन्नारायणो देवता।\nअमृतांशूद्भवो भानुरिति बीजम्‌।\nदेवकीनन्दनः स्रष्टेति शक्तिः।\nउद्भवः क्षोभणो देव इति परमो मन्त्रः।\nशङ्खभृन्नन्दकी चक्रीति कीलकम्।\nशार्ङ्गधन्वा गदाधर इत्यस्त्रम्।\nरथाङ्गपाणिरक्षोभ्य इति नेत्रम्‌।\nत्रिसामा सामगः सामेति कवचम्।\nआनन्दं परब्रह्मेति योनिः।\nऋतुः सुदर्शनः काल इति दिग्बन्धः",
+          "transliteration": "śrīvedavyāso bhagavānṛṣiḥ\nanuṣṭup chandaḥ\nśrīmahāviṣṇuḥ paramātmā śrīmannārāyaṇo devatā\namṛtāṃśūdbhavo bhānuriti bījam‌\ndevakīnandanaḥ sraṣṭeti śaktiḥ\nudbhavaḥ kṣobhaṇo deva iti paramo mantraḥ\nśaṅkhabhṛnnandakī cakrīti kīlakam\nśārṅgadhanvā gadādhara ityastram\nrathāṅgapāṇirakṣobhya iti netram‌\ntrisāmā sāmagaḥ sāmeti kavacam\nānandaṃ parabrahmeti yoniḥ\nṛtuḥ sudarśanaḥ kāla iti digbandhaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 25,
+          "verse_label": "22.3",
+          "sanskrit": "श्रीविश्वरूप इति ध्यानम्‌।\nश्रीमहाविष्णुप्रीत्यर्थं सहस्रनामजपे विनियोगः",
+          "transliteration": "śrīviśvarūpa iti dhyānam‌\nśrīmahāviṣṇuprītyarthaṃ sahasranāmajape viniyogaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 26,
+          "verse_label": "22.4",
+          "sanskrit": "ॐ शिरसि वेदव्यासर्षये नमः।\nमुखे अनुष्टुप्छन्दसे नमः।\nहृदि श्रीकृष्णपरमात्मदेवतायै नमः।\nगुह्ये अमृतांशूद्भवो भानुरिति बीजाय नमः।\nपादयोर्देवकीनन्दनः स्रष्टेति शक्तये नमः।\nसर्वाङ्गे शङ्खभृन्नन्दकी चक्रीति कीलकाय नमः।\nकरसंपूटे मम श्रीकृष्णप्रीत्यर्थे जपे विनियोगः",
+          "transliteration": "oṃ śirasi vedavyāsarṣaye namaḥ\nmukhe anuṣṭupchandase namaḥ\nhṛdi śrīkṛṣṇaparamātmadevatāyai namaḥ\nguhye amṛtāṃśūdbhavo bhānuriti bījāya namaḥ\npādayordevakīnandanaḥ sraṣṭeti śaktaye namaḥ\nsarvāṅge śaṅkhabhṛnnandakī cakrīti kīlakāya namaḥ\nkarasaṃpūṭe mama śrīkṛṣṇaprītyarthe jape viniyogaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 27,
+          "verse_label": "22.5",
+          "sanskrit": "इति ऋष्यादिन्यासः",
+          "transliteration": "iti ṛṣyādinyāsaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 28,
+          "verse_label": "22.6",
+          "sanskrit": "ॐ विश्वं विष्णुर्वषट्कार इत्यङ्गुष्ठाभ्यां नमः।\nअमृतांशूद्भवो भानुरिति तर्जनीभ्यां नमः।\nब्रह्मण्यो ब्रह्मकृद्ब्रह्मेति मध्यमाभ्यां नमः।\nसुवर्णबिन्दुरक्षोभ्य इत्यनामिकाभ्यां नमः।\nनिमिषोऽनिमिषः स्रग्वीति कनिष्ठिकाभ्यां नमः।\nरथाङ्गपाणिरक्षोभ्य इति करतलकरपृष्ठाभ्यां नमः।\nइति करन्यासः",
+          "transliteration": "oṃ viśvaṃ viṣṇurvaṣaṭkāra ityaṅguṣṭhābhyāṃ namaḥ\namṛtāṃśūdbhavo bhānuriti tarjanībhyāṃ namaḥ\nbrahmaṇyo brahmakṛdbrahmeti madhyamābhyāṃ namaḥ\nsuvarṇabindurakṣobhya ityanāmikābhyāṃ namaḥ\nnimiṣo'nimiṣaḥ sragvīti kaniṣṭhikābhyāṃ namaḥ\nrathāṅgapāṇirakṣobhya iti karatalakarapṛṣṭhābhyāṃ namaḥ\niti karanyāsaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 29,
+          "verse_label": "22.7",
+          "sanskrit": "ॐ विश्वं विष्णुर्वषट्कार इति हृदयाय नमः।\nअमृतांशूद्भवो भानुरिति शिरसे स्वाहा।\nब्रह्मण्यो ब्रह्मकृद्ब्रह्मेति शिखायै वषट्।\nसुवर्णबिन्दुरक्षोभ्य इति कवचाय हुम्।\nनिमिषोऽनिमिषः स्रग्वीति नेत्रत्रयाय वौषट्।\nरथाङ्गपाणिरक्षोभ्य इत्यस्त्राय फट्।\nइति षडङ्गन्यासः",
+          "transliteration": "oṃ viśvaṃ viṣṇurvaṣaṭkāra iti hṛdayāya namaḥ\namṛtāṃśūdbhavo bhānuriti śirase svāhā\nbrahmaṇyo brahmakṛdbrahmeti śikhāyai vaṣaṭ\nsuvarṇabindurakṣobhya iti kavacāya hum\nnimiṣo'nimiṣaḥ sragvīti netratrayāya vauṣaṭ\nrathāṅgapāṇirakṣobhya ityastrāya phaṭ\niti ṣaḍaṅganyāsaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 30,
+          "verse_label": "1 (2)",
+          "sanskrit": "श्रीकृष्णप्रीत्यर्थे विष्णोर्दिव्यसहस्रनामजपमहं करिष्ये इति सङ्कल्पः।\nक्षीरोदन्वत्प्रदेशे शुचिमणिविलसत्सैकते मौक्तिकानां\nमालाकॢप्तासनस्थः स्फटिकमणिनिभैर्मौक्तिकैर्मण्डिताङ्गः।\nशुभ्रैरभ्रैरदभ्रैरुपरिविरचितैर्मुक्तपीयूषवर्षैरानन्दी\nनः पुनीयादरिनलिनगदाशङ्खपाणिर्मुकुन्दः ॥",
+          "transliteration": "śrīkṛṣṇaprītyarthe viṣṇordivyasahasranāmajapamahaṃ kariṣye iti saṅkalpaḥ\nkṣīrodanvatpradeśe śucimaṇivilasatsaikate mauktikānāṃ\nmālākḷptāsanasthaḥ sphaṭikamaṇinibhairmauktikairmaṇḍitāṅgaḥ\nśubhrairabhrairadabhrairupariviracitairmuktapīyūṣavarṣairānandī\nnaḥ punīyādarinalinagadāśaṅkhapāṇirmukundaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 31,
+          "verse_label": "2 (2)",
+          "sanskrit": "भूः पादौ यस्य नाभिर्वियदसुरनिलश्चन्द्रसूर्यौ च नेत्रे\nकर्णावाशाः शिरो द्यौर्मुखमपि दहनो यस्य वास्तेयमब्धिः।\nअन्तःस्थं यस्य विश्वं सुरनरखगगोभोगिगन्धर्वदैत्यैः\nचित्रं रंरम्यते तं त्रिभुवनवपुषं विष्णुमीशं नमामि ॥",
+          "transliteration": "bhūḥ pādau yasya nābhirviyadasuranilaścandrasūryau ca netre\nkarṇāvāśāḥ śiro dyaurmukhamapi dahano yasya vāsteyamabdhiḥ\nantaḥsthaṃ yasya viśvaṃ suranarakhagagobhogigandharvadaityaiḥ\ncitraṃ raṃramyate taṃ tribhuvanavapuṣaṃ viṣṇumīśaṃ namāmi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 32,
+          "verse_label": "3 (2)",
+          "sanskrit": "ॐ शान्ताकारं भुजगशयनं पद्मनाभं सुरेशं\nविश्वाधारं गगनसदृशं मेघवर्णं शुभाङ्गम्।\nलक्ष्मीकान्तं कमलनयनं योगिभिर्ध्यानगम्यं\nवन्दे विष्णुं भवभयहरं सर्वलोकैकनाथम् ॥",
+          "transliteration": "oṃ śāntākāraṃ bhujagaśayanaṃ padmanābhaṃ sureśaṃ\nviśvādhāraṃ gaganasadṛśaṃ meghavarṇaṃ śubhāṅgam\nlakṣmīkāntaṃ kamalanayanaṃ yogibhirdhyānagamyaṃ\nvande viṣṇuṃ bhavabhayaharaṃ sarvalokaikanātham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 33,
+          "verse_label": "4 (2)",
+          "sanskrit": "मेघश्यामं पीतकौशेयवासं\nश्रीवत्साङ्कं कौस्तुभोद्भासिताङ्गम्।\nपुण्योपेतं पुण्डरीकायताक्षं\nविष्णुं वन्दे सर्वलोकैकनाथम् ॥",
+          "transliteration": "meghaśyāmaṃ pītakauśeyavāsaṃ\nśrīvatsāṅkaṃ kaustubhodbhāsitāṅgam\npuṇyopetaṃ puṇḍarīkāyatākṣaṃ\nviṣṇuṃ vande sarvalokaikanātham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 34,
+          "verse_label": "5 (2)",
+          "sanskrit": "नमः समस्तभूतानामादिभूताय भूभृते।\nअनेकरूपरूपाय विष्णवे प्रभविष्णवे ॥",
+          "transliteration": "namaḥ samastabhūtānāmādibhūtāya bhūbhṛte\nanekarūparūpāya viṣṇave prabhaviṣṇave",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 35,
+          "verse_label": "6 (2)",
+          "sanskrit": "सशङ्खचक्रं सकिरीटकुण्डलं\nसपीतवस्त्रं सरसीरुहेक्षणम् ।\nसहारवक्षःस्थलकौस्तुभश्रियं\nनमामि विष्णुं शिरसा चतुर्भुजम् ॥",
+          "transliteration": "saśaṅkhacakraṃ sakirīṭakuṇḍalaṃ\nsapītavastraṃ sarasīruhekṣaṇam\nsahāravakṣaḥsthalakaustubhaśriyaṃ\nnamāmi viṣṇuṃ śirasā caturbhujam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 36,
+          "verse_label": "7 (2)",
+          "sanskrit": "छायायां पारिजातस्य हेमसिंहासनोपरि\nआसीनमम्बुदश्याममायताक्षमलंकृतम् ।\nचन्द्राननं चतुर्बाहुं श्रीवत्साङ्कितवक्षसं\nरुक्मिणीसत्यभामाभ्यां सहितं कृष्णमाश्रये ॥",
+          "transliteration": "chāyāyāṃ pārijātasya hemasiṃhāsanopari\nāsīnamambudaśyāmamāyatākṣamalaṃkṛtam\ncandrānanaṃ caturbāhuṃ śrīvatsāṅkitavakṣasaṃ\nrukmiṇīsatyabhāmābhyāṃ sahitaṃ kṛṣṇamāśraye",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 37,
+          "verse_label": "1 (3)",
+          "sanskrit": "विश्वं विष्णुर्वषट्कारो भूतभव्यभवत्प्रभुः।\nभूतकृद्भूतभृद्भावो भूतात्मा भूतभावनः ॥",
+          "transliteration": "viśvaṃ viṣṇurvaṣaṭkāro bhūtabhavyabhavatprabhuḥ\nbhūtakṛdbhūtabhṛdbhāvo bhūtātmā bhūtabhāvanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 38,
+          "verse_label": "2 (3)",
+          "sanskrit": "पूतात्मा परमात्मा च मुक्तानां परमा गतिः।\nअव्ययः पुरुषः साक्षी क्षेत्रज्ञोऽक्षर एव च ॥",
+          "transliteration": "pūtātmā paramātmā ca muktānāṃ paramā gatiḥ\navyayaḥ puruṣaḥ sākṣī kṣetrajño'kṣara eva ca",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 39,
+          "verse_label": "3 (3)",
+          "sanskrit": "योगो योगविदां नेता प्रधानपुरुषेश्वरः।\nनारसिंहवपुः श्रीमान् केशवः पुरुषोत्तमः ॥",
+          "transliteration": "yogo yogavidāṃ netā pradhānapuruṣeśvaraḥ\nnārasiṃhavapuḥ śrīmān keśavaḥ puruṣottamaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 40,
+          "verse_label": "4 (3)",
+          "sanskrit": "सर्वः शर्वः शिवः स्थाणुर्भूतादिर्निधिरव्ययः।\nसंभवो भावनो भर्ता प्रभवः प्रभुरीश्वरः ॥",
+          "transliteration": "sarvaḥ śarvaḥ śivaḥ sthāṇurbhūtādirnidhiravyayaḥ\nsaṃbhavo bhāvano bhartā prabhavaḥ prabhurīśvaraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 41,
+          "verse_label": "5 (3)",
+          "sanskrit": "स्वयंभूः शम्भुरादित्यः पुष्कराक्षो महास्वनः।\nअनादिनिधनो धाता विधाता धातुरुत्तमः ॥",
+          "transliteration": "svayaṃbhūḥ śambhurādityaḥ puṣkarākṣo mahāsvanaḥ\nanādinidhano dhātā vidhātā dhāturuttamaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 42,
+          "verse_label": "6 (3)",
+          "sanskrit": "अप्रमेयो हृषीकेशः पद्मनाभोऽमरप्रभुः।\nविश्वकर्मा मनुस्त्वष्टा स्थविष्ठः स्थविरो ध्रुवः ॥",
+          "transliteration": "aprameyo hṛṣīkeśaḥ padmanābho'maraprabhuḥ\nviśvakarmā manustvaṣṭā sthaviṣṭhaḥ sthaviro dhruvaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 43,
+          "verse_label": "7 (3)",
+          "sanskrit": "अग्राह्यः शाश्वतः कृष्णो लोहिताक्षः प्रतर्दनः।\nप्रभूतस्त्रिककुब्धाम पवित्रं मङ्गलं परम् ॥",
+          "transliteration": "agrāhyaḥ śāśvataḥ kṛṣṇo lohitākṣaḥ pratardanaḥ\nprabhūtastrikakubdhāma pavitraṃ maṅgalaṃ param",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 44,
+          "verse_label": "8 (2)",
+          "sanskrit": "ईशानः प्राणदः प्राणो ज्येष्ठः श्रेष्ठः प्रजापतिः।\nहिरण्यगर्भो भूगर्भो माधवो मधुसूदनः ॥",
+          "transliteration": "īśānaḥ prāṇadaḥ prāṇo jyeṣṭhaḥ śreṣṭhaḥ prajāpatiḥ\nhiraṇyagarbho bhūgarbho mādhavo madhusūdanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 45,
+          "verse_label": "9 (2)",
+          "sanskrit": "ईश्वरो विक्रमी धन्वी मेधावी विक्रमः क्रमः।\nअनुत्तमो दुराधर्षः कृतज्ञः कृतिरात्मवान् ॥",
+          "transliteration": "īśvaro vikramī dhanvī medhāvī vikramaḥ kramaḥ\nanuttamo durādharṣaḥ kṛtajñaḥ kṛtirātmavān",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 46,
+          "verse_label": "10 (2)",
+          "sanskrit": "सुरेशः शरणं शर्म विश्वरेताः प्रजाभवः।\nअहः संवत्सरो व्यालः प्रत्ययः सर्वदर्शनः ॥",
+          "transliteration": "sureśaḥ śaraṇaṃ śarma viśvaretāḥ prajābhavaḥ\nahaḥ saṃvatsaro vyālaḥ pratyayaḥ sarvadarśanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 47,
+          "verse_label": "11 (2)",
+          "sanskrit": "अजः सर्वेश्वरः सिद्धः सिद्धिः सर्वादिरच्युतः।\nवृषाकपिरमेयात्मा सर्वयोगविनिःसृतः ॥",
+          "transliteration": "ajaḥ sarveśvaraḥ siddhaḥ siddhiḥ sarvādiracyutaḥ\nvṛṣākapirameyātmā sarvayogaviniḥsṛtaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 48,
+          "verse_label": "12 (2)",
+          "sanskrit": "वसुर्वसुमनाः सत्यः समात्माऽसम्मितः समः।\nअमोघः पुण्डरीकाक्षो वृषकर्मा वृषाकृतिः ॥",
+          "transliteration": "vasurvasumanāḥ satyaḥ samātmā'sammitaḥ samaḥ\namoghaḥ puṇḍarīkākṣo vṛṣakarmā vṛṣākṛtiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 49,
+          "verse_label": "13 (2)",
+          "sanskrit": "रुद्रो बहुशिरा बभ्रुर्विश्वयोनिः शुचिश्रवाः।\nअमृतः शाश्वतः स्थाणुर्वरारोहो महातपाः ॥",
+          "transliteration": "rudro bahuśirā babhrurviśvayoniḥ śuciśravāḥ\namṛtaḥ śāśvataḥ sthāṇurvarāroho mahātapāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 50,
+          "verse_label": "14 (2)",
+          "sanskrit": "सर्वगः सर्वविद्भानुर्विष्वक्सेनो जनार्दनः।\nवेदो वेदविदव्यङ्गो वेदाङ्गो वेदवित् कविः ॥",
+          "transliteration": "sarvagaḥ sarvavidbhānurviṣvakseno janārdanaḥ\nvedo vedavidavyaṅgo vedāṅgo vedavit kaviḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 51,
+          "verse_label": "15 (2)",
+          "sanskrit": "लोकाध्यक्षः सुराध्यक्षो धर्माध्यक्षः कृताकृतः।\nचतुरात्मा चतुर्व्यूहश्चतुर्दंष्ट्रश्चतुर्भुजः ॥",
+          "transliteration": "lokādhyakṣaḥ surādhyakṣo dharmādhyakṣaḥ kṛtākṛtaḥ\ncaturātmā caturvyūhaścaturdaṃṣṭraścaturbhujaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 52,
+          "verse_label": "16 (2)",
+          "sanskrit": "भ्राजिष्णुर्भोजनं भोक्ता सहिष्णुर्जगदादिजः।\nअनघो विजयो जेता विश्वयोनिः पुनर्वसुः ॥",
+          "transliteration": "bhrājiṣṇurbhojanaṃ bhoktā sahiṣṇurjagadādijaḥ\nanagho vijayo jetā viśvayoniḥ punarvasuḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 53,
+          "verse_label": "17 (2)",
+          "sanskrit": "उपेन्द्रो वामनः प्रांशुरमोघः शुचिरूर्जितः।\nअतीन्द्रः संग्रहः सर्गो धृतात्मा नियमो यमः ॥",
+          "transliteration": "upendro vāmanaḥ prāṃśuramoghaḥ śucirūrjitaḥ\natīndraḥ saṃgrahaḥ sargo dhṛtātmā niyamo yamaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 54,
+          "verse_label": "18 (2)",
+          "sanskrit": "वेद्यो वैद्यः सदायोगी वीरहा माधवो मधुः।\nअतीन्द्रियो महामायो महोत्साहो महाबलः ॥",
+          "transliteration": "vedyo vaidyaḥ sadāyogī vīrahā mādhavo madhuḥ\natīndriyo mahāmāyo mahotsāho mahābalaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 55,
+          "verse_label": "19 (2)",
+          "sanskrit": "महाबुद्धिर्महावीर्यो महाशक्तिर्महाद्युतिः।\nअनिर्देश्यवपुः श्रीमानमेयात्मा महाद्रिधृक् ॥",
+          "transliteration": "mahābuddhirmahāvīryo mahāśaktirmahādyutiḥ\nanirdeśyavapuḥ śrīmānameyātmā mahādridhṛk",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 56,
+          "verse_label": "20 (2)",
+          "sanskrit": "महेष्वासो महीभर्ता श्रीनिवासः सतां गतिः।\nअनिरुद्धः सुरानन्दो गोविन्दो गोविदां पतिः ॥",
+          "transliteration": "maheṣvāso mahībhartā śrīnivāsaḥ satāṃ gatiḥ\naniruddhaḥ surānando govindo govidāṃ patiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 57,
+          "verse_label": "21 (2)",
+          "sanskrit": "मरीचिर्दमनो हंसः सुपर्णो भुजगोत्तमः।\nहिरण्यनाभः सुतपाः पद्मनाभः प्रजापतिः ॥",
+          "transliteration": "marīcirdamano haṃsaḥ suparṇo bhujagottamaḥ\nhiraṇyanābhaḥ sutapāḥ padmanābhaḥ prajāpatiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 58,
+          "verse_label": "22 (2)",
+          "sanskrit": "अमृत्युः सर्वदृक् सिंहः सन्धाता सन्धिमान् स्थिरः।\nअजो दुर्मर्षणः शास्ता विश्रुतात्मा सुरारिहा ॥",
+          "transliteration": "amṛtyuḥ sarvadṛk siṃhaḥ sandhātā sandhimān sthiraḥ\najo durmarṣaṇaḥ śāstā viśrutātmā surārihā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 59,
+          "verse_label": "23",
+          "sanskrit": "गुरुर्गुरुतमो धाम सत्यः सत्यपराक्रमः।\nनिमिषोऽनिमिषः स्रग्वी वाचस्पतिरुदारधीः ॥",
+          "transliteration": "gururgurutamo dhāma satyaḥ satyaparākramaḥ\nnimiṣo'nimiṣaḥ sragvī vācaspatirudāradhīḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 60,
+          "verse_label": "24",
+          "sanskrit": "अग्रणीर्ग्रामणीः श्रीमान् न्यायो नेता समीरणः।\nसहस्रमूर्धा विश्वात्मा सहस्राक्षः सहस्रपात् ॥",
+          "transliteration": "agraṇīrgrāmaṇīḥ śrīmān nyāyo netā samīraṇaḥ\nsahasramūrdhā viśvātmā sahasrākṣaḥ sahasrapāt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 61,
+          "verse_label": "25",
+          "sanskrit": "आवर्तनो निवृत्तात्मा संवृतः संप्रमर्दनः।\nअहः संवर्तको वह्निरनिलो धरणीधरः ॥",
+          "transliteration": "āvartano nivṛttātmā saṃvṛtaḥ saṃpramardanaḥ\nahaḥ saṃvartako vahniranilo dharaṇīdharaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 62,
+          "verse_label": "26",
+          "sanskrit": "सुप्रसादः प्रसन्नात्मा विश्वधृग्विश्वभुग्विभुः।\nसत्कर्ता सत्कृतः साधुर्जह्नुर्नारायणो नरः ॥",
+          "transliteration": "suprasādaḥ prasannātmā viśvadhṛgviśvabhugvibhuḥ\nsatkartā satkṛtaḥ sādhurjahnurnārāyaṇo naraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 63,
+          "verse_label": "27",
+          "sanskrit": "असंख्येयोऽप्रमेयात्मा विशिष्टः शिष्टकृच्छुचिः।\nसिद्धार्थः सिद्धसंकल्पः सिद्धिदः सिद्धिसाधनः ॥",
+          "transliteration": "asaṃkhyeyo'prameyātmā viśiṣṭaḥ śiṣṭakṛcchuciḥ\nsiddhārthaḥ siddhasaṃkalpaḥ siddhidaḥ siddhisādhanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 64,
+          "verse_label": "28",
+          "sanskrit": "वृषाही वृषभो विष्णुर्वृषपर्वा वृषोदरः।\nवर्धनो वर्धमानश्च विविक्तः श्रुतिसागरः ॥",
+          "transliteration": "vṛṣāhī vṛṣabho viṣṇurvṛṣaparvā vṛṣodaraḥ\nvardhano vardhamānaśca viviktaḥ śrutisāgaraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 65,
+          "verse_label": "29",
+          "sanskrit": "सुभुजो दुर्धरो वाग्मी महेन्द्रो वसुदो वसुः।\nनैकरूपो बृहद्रूपः शिपिविष्टः प्रकाशनः ॥",
+          "transliteration": "subhujo durdharo vāgmī mahendro vasudo vasuḥ\nnaikarūpo bṛhadrūpaḥ śipiviṣṭaḥ prakāśanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 66,
+          "verse_label": "30",
+          "sanskrit": "ओजस्तेजोद्युतिधरः प्रकाशात्मा प्रतापनः।\nऋद्धः स्पष्टाक्षरो मन्त्रश्चन्द्रांशुर्भास्करद्युतिः ॥",
+          "transliteration": "ojastejodyutidharaḥ prakāśātmā pratāpanaḥ\nṛddhaḥ spaṣṭākṣaro mantraścandrāṃśurbhāskaradyutiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 67,
+          "verse_label": "31",
+          "sanskrit": "अमृतांशूद्भवो भानुः शशबिन्दुः सुरेश्वरः।\nऔषधं जगतः सेतुः सत्यधर्मपराक्रमः ॥",
+          "transliteration": "amṛtāṃśūdbhavo bhānuḥ śaśabinduḥ sureśvaraḥ\nauṣadhaṃ jagataḥ setuḥ satyadharmaparākramaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 68,
+          "verse_label": "32",
+          "sanskrit": "भूतभव्यभवन्नाथः पवनः पावनोऽनलः।\nकामहा कामकृत्कान्तः कामः कामप्रदः प्रभुः ॥",
+          "transliteration": "bhūtabhavyabhavannāthaḥ pavanaḥ pāvano'nalaḥ\nkāmahā kāmakṛtkāntaḥ kāmaḥ kāmapradaḥ prabhuḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 69,
+          "verse_label": "33",
+          "sanskrit": "युगादिकृद्युगावर्तो नैकमायो महाशनः।\nअदृश्यो व्यक्तरूपश्च सहस्रजिदनन्तजित् ॥",
+          "transliteration": "yugādikṛdyugāvarto naikamāyo mahāśanaḥ\nadṛśyo vyaktarūpaśca sahasrajidanantajit",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 70,
+          "verse_label": "34",
+          "sanskrit": "इष्टोऽविशिष्टः शिष्टेष्टः शिखण्डी नहुषो वृषः।\nक्रोधहा क्रोधकृत्कर्ता विश्वबाहुर्महीधरः ॥",
+          "transliteration": "iṣṭo'viśiṣṭaḥ śiṣṭeṣṭaḥ śikhaṇḍī nahuṣo vṛṣaḥ\nkrodhahā krodhakṛtkartā viśvabāhurmahīdharaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 71,
+          "verse_label": "35",
+          "sanskrit": "अच्युतः प्रथितः प्राणः प्राणदो वासवानुजः।\nअपांनिधिरधिष्ठानमप्रमत्तः प्रतिष्ठितः ॥",
+          "transliteration": "acyutaḥ prathitaḥ prāṇaḥ prāṇado vāsavānujaḥ\napāṃnidhiradhiṣṭhānamapramattaḥ pratiṣṭhitaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 72,
+          "verse_label": "36",
+          "sanskrit": "स्कन्दः स्कन्दधरो धुर्यो वरदो वायुवाहनः।\nवासुदेवो बृहद्भानुरादिदेवः पुरन्दरः ॥",
+          "transliteration": "skandaḥ skandadharo dhuryo varado vāyuvāhanaḥ\nvāsudevo bṛhadbhānurādidevaḥ purandaraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 73,
+          "verse_label": "37",
+          "sanskrit": "अशोकस्तारणस्तारः शूरः शौरिर्जनेश्वरः।\nअनुकूलः शतावर्तः पद्मी पद्मनिभेक्षणः ॥",
+          "transliteration": "aśokastāraṇastāraḥ śūraḥ śaurirjaneśvaraḥ\nanukūlaḥ śatāvartaḥ padmī padmanibhekṣaṇaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 74,
+          "verse_label": "38",
+          "sanskrit": "पद्मनाभोऽरविन्दाक्षः पद्मगर्भः शरीरभृत्।\nमहर्द्धिरृद्धो वृद्धात्मा महाक्षो गरुडध्वजः ॥",
+          "transliteration": "padmanābho'ravindākṣaḥ padmagarbhaḥ śarīrabhṛt\nmaharddhirṛddho vṛddhātmā mahākṣo garuḍadhvajaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 75,
+          "verse_label": "39",
+          "sanskrit": "अतुलः शरभो भीमः समयज्ञो हविर्हरिः।\nसर्वलक्षणलक्षण्यो लक्ष्मीवान् समितिञ्जयः ॥",
+          "transliteration": "atulaḥ śarabho bhīmaḥ samayajño havirhariḥ\nsarvalakṣaṇalakṣaṇyo lakṣmīvān samitiñjayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 76,
+          "verse_label": "40",
+          "sanskrit": "विक्षरो रोहितो मार्गो हेतुर्दामोदरः सहः।\nमहीधरो महाभागो वेगवानमिताशनः ॥",
+          "transliteration": "vikṣaro rohito mārgo heturdāmodaraḥ sahaḥ\nmahīdharo mahābhāgo vegavānamitāśanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 77,
+          "verse_label": "41",
+          "sanskrit": "उद्भवः क्षोभणो देवः श्रीगर्भः परमेश्वरः।\nकरणं कारणं कर्ता विकर्ता गहनो गुहः ॥",
+          "transliteration": "udbhavaḥ kṣobhaṇo devaḥ śrīgarbhaḥ parameśvaraḥ\nkaraṇaṃ kāraṇaṃ kartā vikartā gahano guhaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 78,
+          "verse_label": "42",
+          "sanskrit": "व्यवसायो व्यवस्थानः संस्थानः स्थानदो ध्रुवः।\nपरर्द्धिः परमस्पष्टस्तुष्टः पुष्टः शुभेक्षणः ॥",
+          "transliteration": "vyavasāyo vyavasthānaḥ saṃsthānaḥ sthānado dhruvaḥ\npararddhiḥ paramaspaṣṭastuṣṭaḥ puṣṭaḥ śubhekṣaṇaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 79,
+          "verse_label": "43",
+          "sanskrit": "रामो विरामो विरजो मार्गो नेयो नयोऽनयः।\nवीरः शक्तिमतां श्रेष्ठो धर्मो धर्मविदुत्तमः ॥",
+          "transliteration": "rāmo virāmo virajo mārgo neyo nayo'nayaḥ\nvīraḥ śaktimatāṃ śreṣṭho dharmo dharmaviduttamaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 80,
+          "verse_label": "44",
+          "sanskrit": "वैकुण्ठः पुरुषः प्राणः प्राणदः प्रणवः पृथुः।\nहिरण्यगर्भः शत्रुघ्नो व्याप्तो वायुरधोक्षजः ॥",
+          "transliteration": "vaikuṇṭhaḥ puruṣaḥ prāṇaḥ prāṇadaḥ praṇavaḥ pṛthuḥ\nhiraṇyagarbhaḥ śatrughno vyāpto vāyuradhokṣajaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 81,
+          "verse_label": "45",
+          "sanskrit": "ऋतुः सुदर्शनः कालः परमेष्ठी परिग्रहः।\nउग्रः संवत्सरो दक्षो विश्रामो विश्वदक्षिणः ॥",
+          "transliteration": "ṛtuḥ sudarśanaḥ kālaḥ parameṣṭhī parigrahaḥ\nugraḥ saṃvatsaro dakṣo viśrāmo viśvadakṣiṇaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 82,
+          "verse_label": "46",
+          "sanskrit": "विस्तारः स्थावरस्थाणुः प्रमाणं बीजमव्ययम्।\nअर्थोऽनर्थो महाकोशो महाभोगो महाधनः ॥",
+          "transliteration": "vistāraḥ sthāvarasthāṇuḥ pramāṇaṃ bījamavyayam\nartho'nartho mahākośo mahābhogo mahādhanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 83,
+          "verse_label": "47",
+          "sanskrit": "अनिर्विण्णः स्थविष्ठोऽभूर्धर्मयूपो महामखः।\nनक्षत्रनेमिर्नक्षत्री क्षमः क्षामः समीहनः ॥",
+          "transliteration": "anirviṇṇaḥ sthaviṣṭho'bhūrdharmayūpo mahāmakhaḥ\nnakṣatranemirnakṣatrī kṣamaḥ kṣāmaḥ samīhanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 84,
+          "verse_label": "48",
+          "sanskrit": "यज्ञ इज्यो महेज्यश्च क्रतुः सत्रं सतां गतिः।\nसर्वदर्शी विमुक्तात्मा सर्वज्ञो ज्ञानमुत्तमम् ॥",
+          "transliteration": "yajña ijyo mahejyaśca kratuḥ satraṃ satāṃ gatiḥ\nsarvadarśī vimuktātmā sarvajño jñānamuttamam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 85,
+          "verse_label": "49",
+          "sanskrit": "सुव्रतः सुमुखः सूक्ष्मः सुघोषः सुखदः सुहृत्।\nमनोहरो जितक्रोधो वीरबाहुर्विदारणः ॥",
+          "transliteration": "suvrataḥ sumukhaḥ sūkṣmaḥ sughoṣaḥ sukhadaḥ suhṛt\nmanoharo jitakrodho vīrabāhurvidāraṇaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 86,
+          "verse_label": "50",
+          "sanskrit": "स्वापनः स्ववशो व्यापी नैकात्मा नैककर्मकृत्।\nवत्सरो वत्सलो वत्सी रत्नगर्भो धनेश्वरः ॥",
+          "transliteration": "svāpanaḥ svavaśo vyāpī naikātmā naikakarmakṛt\nvatsaro vatsalo vatsī ratnagarbho dhaneśvaraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 87,
+          "verse_label": "51",
+          "sanskrit": "धर्मगुब्धर्मकृद्धर्मी सदसत्क्षरमक्षरम्।\nअविज्ञाता सहस्रांशुर्विधाता कृतलक्षणः ॥",
+          "transliteration": "dharmagubdharmakṛddharmī sadasatkṣaramakṣaram\navijñātā sahasrāṃśurvidhātā kṛtalakṣaṇaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 88,
+          "verse_label": "52",
+          "sanskrit": "गभस्तिनेमिः सत्त्वस्थः सिंहो भूतमहेश्वरः।\nआदिदेवो महादेवो देवेशो देवभृद्गुरुः ॥",
+          "transliteration": "gabhastinemiḥ sattvasthaḥ siṃho bhūtamaheśvaraḥ\nādidevo mahādevo deveśo devabhṛdguruḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 89,
+          "verse_label": "53",
+          "sanskrit": "उत्तरो गोपतिर्गोप्ता ज्ञानगम्यः पुरातनः।\nशरीरभूतभृद्भोक्ता कपीन्द्रो भूरिदक्षिणः ॥",
+          "transliteration": "uttaro gopatirgoptā jñānagamyaḥ purātanaḥ\nśarīrabhūtabhṛdbhoktā kapīndro bhūridakṣiṇaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 90,
+          "verse_label": "54",
+          "sanskrit": "सोमपोऽमृतपः सोमः पुरुजित्पुरुसत्तमः।\nविनयो जयः सत्यसंधो दाशार्हः सात्त्वतांपतिः ॥",
+          "transliteration": "somapo'mṛtapaḥ somaḥ purujitpurusattamaḥ\nvinayo jayaḥ satyasaṃdho dāśārhaḥ sāttvatāṃpatiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 91,
+          "verse_label": "55",
+          "sanskrit": "जीवो विनयिता साक्षी मुकुन्दोऽमितविक्रमः।\nअम्भोनिधिरनन्तात्मा महोदधिशयोऽन्तकः ॥",
+          "transliteration": "jīvo vinayitā sākṣī mukundo'mitavikramaḥ\nambhonidhiranantātmā mahodadhiśayo'ntakaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 92,
+          "verse_label": "56",
+          "sanskrit": "अजो महार्हः स्वाभाव्यो जितामित्रः प्रमोदनः।\nआनन्दो नन्दनो नन्दः सत्यधर्मा त्रिविक्रमः ॥",
+          "transliteration": "ajo mahārhaḥ svābhāvyo jitāmitraḥ pramodanaḥ\nānando nandano nandaḥ satyadharmā trivikramaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 93,
+          "verse_label": "57",
+          "sanskrit": "महर्षिः कपिलाचार्यः कृतज्ञो मेदिनीपतिः।\nत्रिपदस्त्रिदशाध्यक्षो महाशृङ्गः कृतान्तकृत् ॥",
+          "transliteration": "maharṣiḥ kapilācāryaḥ kṛtajño medinīpatiḥ\ntripadastridaśādhyakṣo mahāśṛṅgaḥ kṛtāntakṛt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 94,
+          "verse_label": "58",
+          "sanskrit": "महावराहो गोविन्दः सुषेणः कनकाङ्गदी।\nगुह्यो गभीरो गहनो गुप्तश्चक्रगदाधरः ॥",
+          "transliteration": "mahāvarāho govindaḥ suṣeṇaḥ kanakāṅgadī\nguhyo gabhīro gahano guptaścakragadādharaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 95,
+          "verse_label": "59",
+          "sanskrit": "वेधाः स्वाङ्गोऽजितः कृष्णो दृढः संकर्षणोऽच्युतः।\nवरुणो वारुणो वृक्षः पुष्कराक्षो महामनाः ॥",
+          "transliteration": "vedhāḥ svāṅgo'jitaḥ kṛṣṇo dṛḍhaḥ saṃkarṣaṇo'cyutaḥ\nvaruṇo vāruṇo vṛkṣaḥ puṣkarākṣo mahāmanāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 96,
+          "verse_label": "60",
+          "sanskrit": "भगवान् भगहाऽऽनन्दी वनमाली हलायुधः।\nआदित्यो ज्योतिरादित्यः सहिष्णुर्गतिसत्तमः ॥",
+          "transliteration": "bhagavān bhagahā''nandī vanamālī halāyudhaḥ\nādityo jyotirādityaḥ sahiṣṇurgatisattamaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 97,
+          "verse_label": "61",
+          "sanskrit": "सुधन्वा खण्डपरशुर्दारुणो द्रविणप्रदः।\nदिवःस्पृक् सर्वदृग्व्यासो वाचस्पतिरयोनिजः ॥",
+          "transliteration": "sudhanvā khaṇḍaparaśurdāruṇo draviṇapradaḥ\ndivaḥspṛk sarvadṛgvyāso vācaspatirayonijaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 98,
+          "verse_label": "62",
+          "sanskrit": "त्रिसामा सामगः साम निर्वाणं भेषजं भिषक्।\nसंन्यासकृच्छमः शान्तो निष्ठा शान्तिः परायणम् ॥",
+          "transliteration": "trisāmā sāmagaḥ sāma nirvāṇaṃ bheṣajaṃ bhiṣak\nsaṃnyāsakṛcchamaḥ śānto niṣṭhā śāntiḥ parāyaṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 99,
+          "verse_label": "63",
+          "sanskrit": "शुभाङ्गः शान्तिदः स्रष्टा कुमुदः कुवलेशयः।\nगोहितो गोपतिर्गोप्ता वृषभाक्षो वृषप्रियः ॥",
+          "transliteration": "śubhāṅgaḥ śāntidaḥ sraṣṭā kumudaḥ kuvaleśayaḥ\ngohito gopatirgoptā vṛṣabhākṣo vṛṣapriyaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 100,
+          "verse_label": "64",
+          "sanskrit": "अनिवर्ती निवृत्तात्मा संक्षेप्ता क्षेमकृच्छिवः।\nश्रीवत्सवक्षाः श्रीवासः श्रीपतिः श्रीमतांवरः ॥",
+          "transliteration": "anivartī nivṛttātmā saṃkṣeptā kṣemakṛcchivaḥ\nśrīvatsavakṣāḥ śrīvāsaḥ śrīpatiḥ śrīmatāṃvaraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 101,
+          "verse_label": "65",
+          "sanskrit": "श्रीदः श्रीशः श्रीनिवासः श्रीनिधिः श्रीविभावनः।\nश्रीधरः श्रीकरः श्रेयः श्रीमाँल्लोकत्रयाश्रयः ॥",
+          "transliteration": "śrīdaḥ śrīśaḥ śrīnivāsaḥ śrīnidhiḥ śrīvibhāvanaḥ\nśrīdharaḥ śrīkaraḥ śreyaḥ śrīmā~llokatrayāśrayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 102,
+          "verse_label": "66",
+          "sanskrit": "स्वक्षः स्वङ्गः शतानन्दो नन्दिर्ज्योतिर्गणेश्वरः।\nविजितात्माऽविधेयात्मा सत्कीर्तिश्छिन्नसंशयः ॥",
+          "transliteration": "svakṣaḥ svaṅgaḥ śatānando nandirjyotirgaṇeśvaraḥ\nvijitātmā'vidheyātmā satkīrtiśchinnasaṃśayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 103,
+          "verse_label": "67",
+          "sanskrit": "उदीर्णः सर्वतश्चक्षुरनीशः शाश्वतस्थिरः।\nभूशयो भूषणो भूतिर्विशोकः शोकनाशनः ॥",
+          "transliteration": "udīrṇaḥ sarvataścakṣuranīśaḥ śāśvatasthiraḥ\nbhūśayo bhūṣaṇo bhūtirviśokaḥ śokanāśanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 104,
+          "verse_label": "68",
+          "sanskrit": "अर्चिष्मानर्चितः कुम्भो विशुद्धात्मा विशोधनः।\nअनिरुद्धोऽप्रतिरथः प्रद्युम्नोऽमितविक्रमः ॥",
+          "transliteration": "arciṣmānarcitaḥ kumbho viśuddhātmā viśodhanaḥ\naniruddho'pratirathaḥ pradyumno'mitavikramaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 105,
+          "verse_label": "69",
+          "sanskrit": "कालनेमिनिहा वीरः शौरिः शूरजनेश्वरः।\nत्रिलोकात्मा त्रिलोकेशः केशवः केशिहा हरिः ॥",
+          "transliteration": "kālaneminihā vīraḥ śauriḥ śūrajaneśvaraḥ\ntrilokātmā trilokeśaḥ keśavaḥ keśihā hariḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 106,
+          "verse_label": "70",
+          "sanskrit": "कामदेवः कामपालः कामी कान्तः कृतागमः।\nअनिर्देश्यवपुर्विष्णुर्वीरोऽनन्तो धनंजयः ॥",
+          "transliteration": "kāmadevaḥ kāmapālaḥ kāmī kāntaḥ kṛtāgamaḥ\nanirdeśyavapurviṣṇurvīro'nanto dhanaṃjayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 107,
+          "verse_label": "71",
+          "sanskrit": "ब्रह्मण्यो ब्रह्मकृद् ब्रह्मा ब्रह्म ब्रह्मविवर्धनः।\nब्रह्मविद् ब्राह्मणो ब्रह्मी ब्रह्मज्ञो ब्राह्मणप्रियः ॥",
+          "transliteration": "brahmaṇyo brahmakṛd brahmā brahma brahmavivardhanaḥ\nbrahmavid brāhmaṇo brahmī brahmajño brāhmaṇapriyaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 108,
+          "verse_label": "72",
+          "sanskrit": "महाक्रमो महाकर्मा महातेजा महोरगः।\nमहाक्रतुर्महायज्वा महायज्ञो महाहविः ॥",
+          "transliteration": "mahākramo mahākarmā mahātejā mahoragaḥ\nmahākraturmahāyajvā mahāyajño mahāhaviḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 109,
+          "verse_label": "73",
+          "sanskrit": "स्तव्यः स्तवप्रियः स्तोत्रं स्तुतिः स्तोता रणप्रियः।\nपूर्णः पूरयिता पुण्यः पुण्यकीर्तिरनामयः ॥",
+          "transliteration": "stavyaḥ stavapriyaḥ stotraṃ stutiḥ stotā raṇapriyaḥ\npūrṇaḥ pūrayitā puṇyaḥ puṇyakīrtiranāmayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 110,
+          "verse_label": "74",
+          "sanskrit": "मनोजवस्तीर्थकरो वसुरेता वसुप्रदः।\nवसुप्रदो वासुदेवो वसुर्वसुमना हविः ॥",
+          "transliteration": "manojavastīrthakaro vasuretā vasupradaḥ\nvasuprado vāsudevo vasurvasumanā haviḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 111,
+          "verse_label": "75",
+          "sanskrit": "सद्गतिः सत्कृतिः सत्ता सद्भूतिः सत्परायणः।\nशूरसेनो यदुश्रेष्ठः सन्निवासः सुयामुनः ॥",
+          "transliteration": "sadgatiḥ satkṛtiḥ sattā sadbhūtiḥ satparāyaṇaḥ\nśūraseno yaduśreṣṭhaḥ sannivāsaḥ suyāmunaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 112,
+          "verse_label": "76",
+          "sanskrit": "भूतावासो वासुदेवः सर्वासुनिलयोऽनलः।\nदर्पहा दर्पदो दृप्तो दुर्धरोऽथापराजितः ॥",
+          "transliteration": "bhūtāvāso vāsudevaḥ sarvāsunilayo'nalaḥ\ndarpahā darpado dṛpto durdharo'thāparājitaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 113,
+          "verse_label": "77",
+          "sanskrit": "विश्वमूर्तिर्महामूर्तिर्दीप्तमूर्तिरमूर्तिमान्।\nअनेकमूर्तिरव्यक्तः शतमूर्तिः शताननः ॥",
+          "transliteration": "viśvamūrtirmahāmūrtirdīptamūrtiramūrtimān\nanekamūrtiravyaktaḥ śatamūrtiḥ śatānanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 114,
+          "verse_label": "78",
+          "sanskrit": "एको नैकः सवः कः किं यत् तत्पदमनुत्तमम्।\nलोकबन्धुर्लोकनाथो माधवो भक्तवत्सलः ॥",
+          "transliteration": "eko naikaḥ savaḥ kaḥ kiṃ yat tatpadamanuttamam\nlokabandhurlokanātho mādhavo bhaktavatsalaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 115,
+          "verse_label": "79",
+          "sanskrit": "सुवर्णवर्णो हेमाङ्गो वराङ्गश्चन्दनाङ्गदी।\nवीरहा विषमः शून्यो घृताशीरचलश्चलः ॥",
+          "transliteration": "suvarṇavarṇo hemāṅgo varāṅgaścandanāṅgadī\nvīrahā viṣamaḥ śūnyo ghṛtāśīracalaścalaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 116,
+          "verse_label": "80",
+          "sanskrit": "अमानी मानदो मान्यो लोकस्वामी त्रिलोकधृक्।\nसुमेधा मेधजो धन्यः सत्यमेधा धराधरः ॥",
+          "transliteration": "amānī mānado mānyo lokasvāmī trilokadhṛk\nsumedhā medhajo dhanyaḥ satyamedhā dharādharaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 117,
+          "verse_label": "81",
+          "sanskrit": "तेजोवृषो द्युतिधरः सर्वशस्त्रभृतां वरः।\nप्रग्रहो निग्रहो व्यग्रो नैकशृङ्गो गदाग्रजः ॥",
+          "transliteration": "tejovṛṣo dyutidharaḥ sarvaśastrabhṛtāṃ varaḥ\npragraho nigraho vyagro naikaśṛṅgo gadāgrajaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 118,
+          "verse_label": "82",
+          "sanskrit": "चतुर्मूर्तिश्चतुर्बाहुश्चतुर्व्यूहश्चतुर्गतिः।\nचतुरात्मा चतुर्भावश्चतुर्वेदविदेकपात् ॥",
+          "transliteration": "caturmūrtiścaturbāhuścaturvyūhaścaturgatiḥ\ncaturātmā caturbhāvaścaturvedavidekapāt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 119,
+          "verse_label": "83",
+          "sanskrit": "समावर्तोऽनिवृत्तात्मा दुर्जयो दुरतिक्रमः।\nदुर्लभो दुर्गमो दुर्गो दुरावासो दुरारिहा ॥",
+          "transliteration": "samāvarto'nivṛttātmā durjayo duratikramaḥ\ndurlabho durgamo durgo durāvāso durārihā",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 120,
+          "verse_label": "84",
+          "sanskrit": "शुभाङ्गो लोकसारङ्गः सुतन्तुस्तन्तुवर्धनः।\nइन्द्रकर्मा महाकर्मा कृतकर्मा कृतागमः ॥",
+          "transliteration": "śubhāṅgo lokasāraṅgaḥ sutantustantuvardhanaḥ\nindrakarmā mahākarmā kṛtakarmā kṛtāgamaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 121,
+          "verse_label": "85",
+          "sanskrit": "उद्भवः सुन्दरः सुन्दो रत्ननाभः सुलोचनः।\nअर्को वाजसनः शृङ्गी जयन्तः सर्वविज्जयी ॥",
+          "transliteration": "udbhavaḥ sundaraḥ sundo ratnanābhaḥ sulocanaḥ\narko vājasanaḥ śṛṅgī jayantaḥ sarvavijjayī",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 122,
+          "verse_label": "86",
+          "sanskrit": "सुवर्णबिन्दुरक्षोभ्यः सर्ववागीश्वरेश्वरः।\nमहाह्रदो महागर्तो महाभूतो महानिधिः ॥",
+          "transliteration": "suvarṇabindurakṣobhyaḥ sarvavāgīśvareśvaraḥ\nmahāhrado mahāgarto mahābhūto mahānidhiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 123,
+          "verse_label": "87",
+          "sanskrit": "कुमुदः कुन्दरः कुन्दः पर्जन्यः पावनोऽनिलः।\nअमृतांशोऽमृतवपुः सर्वज्ञः सर्वतोमुखः ॥",
+          "transliteration": "kumudaḥ kundaraḥ kundaḥ parjanyaḥ pāvano'nilaḥ\namṛtāṃśo'mṛtavapuḥ sarvajñaḥ sarvatomukhaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 124,
+          "verse_label": "88",
+          "sanskrit": "सुलभः सुव्रतः सिद्धः शत्रुजिच्छत्रुतापनः।\nन्यग्रोधोऽदुम्बरोऽश्वत्थश्चाणूरान्ध्रनिषूदनः ॥",
+          "transliteration": "sulabhaḥ suvrataḥ siddhaḥ śatrujicchatrutāpanaḥ\nnyagrodho'dumbaro'śvatthaścāṇūrāndhraniṣūdanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 125,
+          "verse_label": "89",
+          "sanskrit": "सहस्रार्चिः सप्तजिह्वः सप्तैधाः सप्तवाहनः।\nअमूर्तिरनघोऽचिन्त्यो भयकृद्भयनाशनः ॥",
+          "transliteration": "sahasrārciḥ saptajihvaḥ saptaidhāḥ saptavāhanaḥ\namūrtiranagho'cintyo bhayakṛdbhayanāśanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 126,
+          "verse_label": "90",
+          "sanskrit": "अणुर्बृहत्कृशः स्थूलो गुणभृन्निर्गुणो महान्।\nअधृतः स्वधृतः स्वास्यः प्राग्वंशो वंशवर्धनः ॥",
+          "transliteration": "aṇurbṛhatkṛśaḥ sthūlo guṇabhṛnnirguṇo mahān\nadhṛtaḥ svadhṛtaḥ svāsyaḥ prāgvaṃśo vaṃśavardhanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 127,
+          "verse_label": "91",
+          "sanskrit": "भारभृत् कथितो योगी योगीशः सर्वकामदः।\nआश्रमः श्रमणः क्षामः सुपर्णो वायुवाहनः ॥",
+          "transliteration": "bhārabhṛt kathito yogī yogīśaḥ sarvakāmadaḥ\nāśramaḥ śramaṇaḥ kṣāmaḥ suparṇo vāyuvāhanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 128,
+          "verse_label": "92",
+          "sanskrit": "धनुर्धरो धनुर्वेदो दण्डो दमयिता दमः।\nअपराजितः सर्वसहो नियन्ताऽनियमोऽयमः ॥",
+          "transliteration": "dhanurdharo dhanurvedo daṇḍo damayitā damaḥ\naparājitaḥ sarvasaho niyantā'niyamo'yamaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 129,
+          "verse_label": "93",
+          "sanskrit": "सत्त्ववान् सात्त्विकः सत्यः सत्यधर्मपरायणः।\nअभिप्रायः प्रियार्होऽर्हः प्रियकृत् प्रीतिवर्धनः ॥",
+          "transliteration": "sattvavān sāttvikaḥ satyaḥ satyadharmaparāyaṇaḥ\nabhiprāyaḥ priyārho'rhaḥ priyakṛt prītivardhanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 130,
+          "verse_label": "94",
+          "sanskrit": "विहायसगतिर्ज्योतिः सुरुचिर्हुतभुग्विभुः।\nरविर्विरोचनः सूर्यः सविता रविलोचनः ॥",
+          "transliteration": "vihāyasagatirjyotiḥ surucirhutabhugvibhuḥ\nravirvirocanaḥ sūryaḥ savitā ravilocanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 131,
+          "verse_label": "95",
+          "sanskrit": "अनन्तो हुतभुग्भोक्ता सुखदो नैकजोऽग्रजः।\nअनिर्विण्णः सदामर्षी लोकाधिष्ठानमद्भुतः ॥",
+          "transliteration": "ananto hutabhugbhoktā sukhado naikajo'grajaḥ\nanirviṇṇaḥ sadāmarṣī lokādhiṣṭhānamadbhutaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 132,
+          "verse_label": "96",
+          "sanskrit": "सनात्सनातनतमः कपिलः कपिरव्ययः।\nस्वस्तिदः स्वस्तिकृत्स्वस्ति स्वस्तिभुक्स्वस्तिदक्षिणः ॥",
+          "transliteration": "sanātsanātanatamaḥ kapilaḥ kapiravyayaḥ\nsvastidaḥ svastikṛtsvasti svastibhuksvastidakṣiṇaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 133,
+          "verse_label": "97",
+          "sanskrit": "अरौद्रः कुण्डली चक्री विक्रम्यूर्जितशासनः।\nशब्दातिगः शब्दसहः शिशिरः शर्वरीकरः ॥",
+          "transliteration": "araudraḥ kuṇḍalī cakrī vikramyūrjitaśāsanaḥ\nśabdātigaḥ śabdasahaḥ śiśiraḥ śarvarīkaraḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 134,
+          "verse_label": "98",
+          "sanskrit": "अक्रूरः पेशलो दक्षो दक्षिणः क्षमिणांवरः।\nविद्वत्तमो वीतभयः पुण्यश्रवणकीर्तनः ॥",
+          "transliteration": "akrūraḥ peśalo dakṣo dakṣiṇaḥ kṣamiṇāṃvaraḥ\nvidvattamo vītabhayaḥ puṇyaśravaṇakīrtanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 135,
+          "verse_label": "99",
+          "sanskrit": "उत्तारणो दुष्कृतिहा पुण्यो दुःस्वप्ननाशनः।\nवीरहा रक्षणः सन्तो जीवनः पर्यवस्थितः ॥",
+          "transliteration": "uttāraṇo duṣkṛtihā puṇyo duḥsvapnanāśanaḥ\nvīrahā rakṣaṇaḥ santo jīvanaḥ paryavasthitaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 136,
+          "verse_label": "100",
+          "sanskrit": "अनन्तरूपोऽनन्तश्रीर्जितमन्युर्भयापहः।\nचतुरश्रो गभीरात्मा विदिशो व्यादिशो दिशः ॥",
+          "transliteration": "anantarūpo'nantaśrīrjitamanyurbhayāpahaḥ\ncaturaśro gabhīrātmā vidiśo vyādiśo diśaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 137,
+          "verse_label": "101",
+          "sanskrit": "अनादिर्भूर्भुवो लक्ष्मीः सुवीरो रुचिराङ्गदः।\nजननो जनजन्मादिर्भीमो भीमपराक्रमः ॥",
+          "transliteration": "anādirbhūrbhuvo lakṣmīḥ suvīro rucirāṅgadaḥ\njanano janajanmādirbhīmo bhīmaparākramaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 138,
+          "verse_label": "102",
+          "sanskrit": "आधारनिलयोऽधाता पुष्पहासः प्रजागरः।\nऊर्ध्वगः सत्पथाचारः प्राणदः प्रणवः पणः ॥",
+          "transliteration": "ādhāranilayo'dhātā puṣpahāsaḥ prajāgaraḥ\nūrdhvagaḥ satpathācāraḥ prāṇadaḥ praṇavaḥ paṇaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 139,
+          "verse_label": "103",
+          "sanskrit": "प्रमाणं प्राणनिलयः प्राणभृत्प्राणजीवनः।\nतत्त्वं तत्त्वविदेकात्मा जन्ममृत्युजरातिगः ॥",
+          "transliteration": "pramāṇaṃ prāṇanilayaḥ prāṇabhṛtprāṇajīvanaḥ\ntattvaṃ tattvavidekātmā janmamṛtyujarātigaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 140,
+          "verse_label": "104",
+          "sanskrit": "भूर्भुवःस्वस्तरुस्तारः सविता प्रपितामहः।\nयज्ञो यज्ञपतिर्यज्वा यज्ञाङ्गो यज्ञवाहनः ॥",
+          "transliteration": "bhūrbhuvaḥsvastarustāraḥ savitā prapitāmahaḥ\nyajño yajñapatiryajvā yajñāṅgo yajñavāhanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 141,
+          "verse_label": "105",
+          "sanskrit": "यज्ञभृद् यज्ञकृद् यज्ञी यज्ञभुक् यज्ञसाधनः।\nयज्ञान्तकृद् यज्ञगुह्यमन्नमन्नाद एव च ॥",
+          "transliteration": "yajñabhṛd yajñakṛd yajñī yajñabhuk yajñasādhanaḥ\nyajñāntakṛd yajñaguhyamannamannāda eva ca",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 142,
+          "verse_label": "106",
+          "sanskrit": "आत्मयोनिः स्वयंजातो वैखानः सामगायनः।\nदेवकीनन्दनः स्रष्टा क्षितीशः पापनाशनः ॥",
+          "transliteration": "ātmayoniḥ svayaṃjāto vaikhānaḥ sāmagāyanaḥ\ndevakīnandanaḥ sraṣṭā kṣitīśaḥ pāpanāśanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 143,
+          "verse_label": "107",
+          "sanskrit": "शङ्खभृन्नन्दकी चक्री शार्ङ्गधन्वा गदाधरः।\nरथाङ्गपाणिरक्षोभ्यः सर्वप्रहरणायुधः ॥",
+          "transliteration": "śaṅkhabhṛnnandakī cakrī śārṅgadhanvā gadādharaḥ\nrathāṅgapāṇirakṣobhyaḥ sarvapraharaṇāyudhaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 144,
+          "verse_label": "108",
+          "sanskrit": "सर्वप्रहरणायुध ॐ नम इति।\nवनमाली गदी शार्ङ्गी शङ्खी चक्री च नन्दकी।\nश्रीमान् नारायणो विष्णुर्वासुदेवोऽभिरक्षतु ॥",
+          "transliteration": "sarvapraharaṇāyudha oṃ nama iti\nvanamālī gadī śārṅgī śaṅkhī cakrī ca nandakī\nśrīmān nārāyaṇo viṣṇurvāsudevo'bhirakṣatu",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 145,
+          "verse_label": "1 (4)",
+          "sanskrit": "श्रीवासुदेवोऽभिरक्षतु ॐ नम इति।\nभीष्म उवाच ---\nइतीदं कीर्तनीयस्य केशवस्य महात्मनः।\nनाम्नां सहस्रं दिव्यानामशेषेण प्रकीर्तितम् ॥",
+          "transliteration": "śrīvāsudevo'bhirakṣatu oṃ nama iti\nbhīṣma uvāca ---\nitīdaṃ kīrtanīyasya keśavasya mahātmanaḥ\nnāmnāṃ sahasraṃ divyānāmaśeṣeṇa prakīrtitam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 146,
+          "verse_label": "2 (4)",
+          "sanskrit": "य इदं शृणुयान्नित्यं यश्चापि परिकीर्तयेत्।\nनाशुभं प्राप्नुयात्किंचित्सोऽमुत्रेह च मानवः ॥",
+          "transliteration": "ya idaṃ śṛṇuyānnityaṃ yaścāpi parikīrtayet\nnāśubhaṃ prāpnuyātkiṃcitso'mutreha ca mānavaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 147,
+          "verse_label": "3 (4)",
+          "sanskrit": "वेदान्तगो ब्राह्मणः स्यात्क्षत्रियो विजयी भवेत्।\nवैश्यो धनसमृद्धः स्याच्छूद्रः सुखमवाप्नुयात् ॥",
+          "transliteration": "vedāntago brāhmaṇaḥ syātkṣatriyo vijayī bhavet\nvaiśyo dhanasamṛddhaḥ syācchūdraḥ sukhamavāpnuyāt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 148,
+          "verse_label": "4 (4)",
+          "sanskrit": "धर्मार्थी प्राप्नुयाद्धर्ममर्थार्थी चार्थमाप्नुयात्।\nकामानवाप्नुयात्कामी प्रजार्थी चाप्नुयात्प्रजाम् ॥",
+          "transliteration": "dharmārthī prāpnuyāddharmamarthārthī cārthamāpnuyāt\nkāmānavāpnuyātkāmī prajārthī cāpnuyātprajām",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 149,
+          "verse_label": "5 (4)",
+          "sanskrit": "भक्तिमान् यः सदोत्थाय शुचिस्तद्गतमानसः।\nसहस्रं वासुदेवस्य नाम्नामेतत्प्रकीर्तयेत् ॥",
+          "transliteration": "bhaktimān yaḥ sadotthāya śucistadgatamānasaḥ\nsahasraṃ vāsudevasya nāmnāmetatprakīrtayet",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 150,
+          "verse_label": "6 (4)",
+          "sanskrit": "यशः प्राप्नोति विपुलं ज्ञातिप्राधान्यमेव च।\nअचलां श्रियमाप्नोति श्रेयः प्राप्नोत्यनुत्तमम् ॥",
+          "transliteration": "yaśaḥ prāpnoti vipulaṃ jñātiprādhānyameva ca\nacalāṃ śriyamāpnoti śreyaḥ prāpnotyanuttamam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 151,
+          "verse_label": "7 (4)",
+          "sanskrit": "न भयं क्वचिदाप्नोति वीर्यं तेजश्च विन्दति।\nभवत्यरोगो द्युतिमान्बलरूपगुणान्वितः ॥",
+          "transliteration": "na bhayaṃ kvacidāpnoti vīryaṃ tejaśca vindati\nbhavatyarogo dyutimānbalarūpaguṇānvitaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 152,
+          "verse_label": "8 (3)",
+          "sanskrit": "रोगार्तो मुच्यते रोगाद्बद्धो मुच्येत बन्धनात्।\nभयान्मुच्येत भीतस्तु मुच्येतापन्न आपदः ॥",
+          "transliteration": "rogārto mucyate rogādbaddho mucyeta bandhanāt\nbhayānmucyeta bhītastu mucyetāpanna āpadaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 153,
+          "verse_label": "9 (3)",
+          "sanskrit": "दुर्गाण्यतितरत्याशु पुरुषः पुरुषोत्तमम्।\nस्तुवन्नामसहस्रेण नित्यं भक्तिसमन्वितः ॥",
+          "transliteration": "durgāṇyatitaratyāśu puruṣaḥ puruṣottamam\nstuvannāmasahasreṇa nityaṃ bhaktisamanvitaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 154,
+          "verse_label": "10 (3)",
+          "sanskrit": "वासुदेवाश्रयो मर्त्यो वासुदेवपरायणः।\nसर्वपापविशुद्धात्मा याति ब्रह्म सनातनम् ॥",
+          "transliteration": "vāsudevāśrayo martyo vāsudevaparāyaṇaḥ\nsarvapāpaviśuddhātmā yāti brahma sanātanam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 155,
+          "verse_label": "11 (3)",
+          "sanskrit": "न वासुदेवभक्तानामशुभं विद्यते क्वचित्।\nजन्ममृत्युजराव्याधिभयं नैवोपजायते ॥",
+          "transliteration": "na vāsudevabhaktānāmaśubhaṃ vidyate kvacit\njanmamṛtyujarāvyādhibhayaṃ naivopajāyate",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 156,
+          "verse_label": "12 (3)",
+          "sanskrit": "इमं स्तवमधीयानः श्रद्धाभक्तिसमन्वितः।\nयुज्येतात्मसुखक्षान्तिश्रीधृतिस्मृतिकीर्तिभिः ॥",
+          "transliteration": "imaṃ stavamadhīyānaḥ śraddhābhaktisamanvitaḥ\nyujyetātmasukhakṣāntiśrīdhṛtismṛtikīrtibhiḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 157,
+          "verse_label": "13 (3)",
+          "sanskrit": "न क्रोधो न च मात्सर्यं न लोभो नाशुभा मतिः।\nभवन्ति कृतपुण्यानां भक्तानां पुरुषोत्तमे ॥",
+          "transliteration": "na krodho na ca mātsaryaṃ na lobho nāśubhā matiḥ\nbhavanti kṛtapuṇyānāṃ bhaktānāṃ puruṣottame",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 158,
+          "verse_label": "14 (3)",
+          "sanskrit": "द्यौः सचन्द्रार्कनक्षत्रा खं दिशो भूर्महोदधिः।\nवासुदेवस्य वीर्येण विधृतानि महात्मनः ॥",
+          "transliteration": "dyauḥ sacandrārkanakṣatrā khaṃ diśo bhūrmahodadhiḥ\nvāsudevasya vīryeṇa vidhṛtāni mahātmanaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 159,
+          "verse_label": "15 (3)",
+          "sanskrit": "ससुरासुरगन्धर्वं सयक्षोरगराक्षसम्।\nजगद्वशे वर्ततेदं कृष्णस्य सचराचरम् ॥",
+          "transliteration": "sasurāsuragandharvaṃ sayakṣoragarākṣasam\njagadvaśe vartatedaṃ kṛṣṇasya sacarācaram",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 160,
+          "verse_label": "16 (3)",
+          "sanskrit": "इन्द्रियाणि मनो बुद्धिः सत्त्वं तेजो बलं धृतिः।\nवासुदेवात्मकान्याहुः क्षेत्रं क्षेत्रज्ञ एव च ॥",
+          "transliteration": "indriyāṇi mano buddhiḥ sattvaṃ tejo balaṃ dhṛtiḥ\nvāsudevātmakānyāhuḥ kṣetraṃ kṣetrajña eva ca",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 161,
+          "verse_label": "17 (3)",
+          "sanskrit": "सर्वागमानामाचारः प्रथमं परिकल्प्यते।\nआचारप्रभवो धर्मो धर्मस्य प्रभुरच्युतः ॥",
+          "transliteration": "sarvāgamānāmācāraḥ prathamaṃ parikalpyate\nācāraprabhavo dharmo dharmasya prabhuracyutaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 162,
+          "verse_label": "18 (3)",
+          "sanskrit": "ऋषयः पितरो देवा महाभूतानि धातवः।\nजङ्गमाजङ्गमं चेदं जगन्नारायणोद्भवम् ॥",
+          "transliteration": "ṛṣayaḥ pitaro devā mahābhūtāni dhātavaḥ\njaṅgamājaṅgamaṃ cedaṃ jagannārāyaṇodbhavam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 163,
+          "verse_label": "19 (3)",
+          "sanskrit": "योगो ज्ञानं तथा सांख्यं विद्याः शिल्पादिकर्म च।\nवेदाः शास्त्राणि विज्ञानमेतत्सर्वं जनार्दनात् ॥",
+          "transliteration": "yogo jñānaṃ tathā sāṃkhyaṃ vidyāḥ śilpādikarma ca\nvedāḥ śāstrāṇi vijñānametatsarvaṃ janārdanāt",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 164,
+          "verse_label": "20 (3)",
+          "sanskrit": "एको विष्णुर्महद्भूतं पृथग्भूतान्यनेकशः।\nत्रींल्लोकान्व्याप्य भूतात्मा भुङ्क्ते विश्वभुगव्ययः ॥",
+          "transliteration": "eko viṣṇurmahadbhūtaṃ pṛthagbhūtānyanekaśaḥ\ntrīṃllokānvyāpya bhūtātmā bhuṅkte viśvabhugavyayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 165,
+          "verse_label": "21 (3)",
+          "sanskrit": "इमं स्तवं भगवतो विष्णोर्व्यासेन कीर्तितम्।\nपठेद्य इच्छेत्पुरुषः श्रेयः प्राप्तुं सुखानि च ॥",
+          "transliteration": "imaṃ stavaṃ bhagavato viṣṇorvyāsena kīrtitam\npaṭhedya icchetpuruṣaḥ śreyaḥ prāptuṃ sukhāni ca",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 166,
+          "verse_label": "22 (3)",
+          "sanskrit": "विश्वेश्वरमजं देवं जगतः प्रभुमव्ययम्।\nभजन्ति ये पुष्कराक्षं न ते यान्ति पराभवम् ॥",
+          "transliteration": "viśveśvaramajaṃ devaṃ jagataḥ prabhumavyayam\nbhajanti ye puṣkarākṣaṃ na te yānti parābhavam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 167,
+          "verse_label": "23 (2)",
+          "sanskrit": "न ते यान्ति पराभवम् ॐ नम इति।\nअर्जुन उवाच।\nपद्मपत्रविशालाक्ष पद्मनाभ सुरोत्तम।\nभक्तानामनुरक्तानां त्राता भव जनार्दन ॥",
+          "transliteration": "na te yānti parābhavam oṃ nama iti\narjuna uvāca\npadmapatraviśālākṣa padmanābha surottama\nbhaktānāmanuraktānāṃ trātā bhava janārdana",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 168,
+          "verse_label": "24 (2)",
+          "sanskrit": "श्रीभगवानुवाच।\nयो मां नामसहस्रेण स्तोतुमिच्छति पाण्डव।\nसोऽहमेकेन श्लोकेन स्तुत एव न संशयः ॥",
+          "transliteration": "śrībhagavānuvāca\nyo māṃ nāmasahasreṇa stotumicchati pāṇḍava\nso'hamekena ślokena stuta eva na saṃśayaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 169,
+          "verse_label": "25 (2)",
+          "sanskrit": "स्तुत एव न संशय ॐ नम इति।\nव्यास उवाच।\nवासनाद्वासुदेवस्य वासितं भुवनत्रयम्।\nसर्वभूतनिवासोऽसि वासुदेव नमोऽस्तु ते ॥",
+          "transliteration": "stuta eva na saṃśaya oṃ nama iti\nvyāsa uvāca\nvāsanādvāsudevasya vāsitaṃ bhuvanatrayam\nsarvabhūtanivāso'si vāsudeva namo'stu te",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 170,
+          "verse_label": "26 (2)",
+          "sanskrit": "श्रीवासुदेव नमोऽस्तु त ॐ नम इति।\nपार्वत्युवाच।\nकेनोपायेन लघुना विष्णोर्नामसहस्रकम्।\nपठ्यते पण्डितैर्नित्यं श्रोतुमिच्छाम्यहं प्रभो ॥",
+          "transliteration": "śrīvāsudeva namo'stu ta oṃ nama iti\npārvatyuvāca\nkenopāyena laghunā viṣṇornāmasahasrakam\npaṭhyate paṇḍitairnityaṃ śrotumicchāmyahaṃ prabho",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 171,
+          "verse_label": "27 (2)",
+          "sanskrit": "ईश्वर उवाच।\nरामरामेति रामेति रमे रामे मनोरमे ।\nसहस्रनामतत्तुल्यं रामनाम वरानने ॥",
+          "transliteration": "īśvara uvāca\nrāmarāmeti rāmeti rame rāme manorame\nsahasranāmatattulyaṃ rāmanāma varānane",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 172,
+          "verse_label": "28 (2)",
+          "sanskrit": "श्रीरामनाम वरानन ॐ नम इति।\nब्रह्मोवाच।\nनमोऽस्त्वनन्ताय सहस्रमूर्तये\nसहस्रपादाक्षिशिरोरुबाहवे।\nसहस्रनाम्ने पुरुषाय शाश्वते\nसहस्रकोटियुगधारिणे नमः ॥",
+          "transliteration": "śrīrāmanāma varānana oṃ nama iti\nbrahmovāca\nnamo'stvanantāya sahasramūrtaye\nsahasrapādākṣiśirorubāhave\nsahasranāmne puruṣāya śāśvate\nsahasrakoṭiyugadhāriṇe namaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 173,
+          "verse_label": "29 (2)",
+          "sanskrit": "सहस्रकोटियुगधारिणे नम ॐ नम इति।\nसञ्जय उवाच ---\nयत्र योगेश्वरः कृष्णो यत्र पार्थो धनुर्धरः।\nतत्र श्रीर्विजयो भूतिर्ध्रुवा नीतिर्मतिर्मम ॥",
+          "transliteration": "sahasrakoṭiyugadhāriṇe nama oṃ nama iti\nsañjaya uvāca ---\nyatra yogeśvaraḥ kṛṣṇo yatra pārtho dhanurdharaḥ\ntatra śrīrvijayo bhūtirdhruvā nītirmatirmama",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 174,
+          "verse_label": "30 (2)",
+          "sanskrit": "श्रीभगवानुवाच ---\nअनन्याश्चिन्तयन्तो मां ये जनाः पर्युपासते।\nतेषां नित्याभियुक्तानां योगक्षेमं वहाम्यहम् ॥",
+          "transliteration": "śrībhagavānuvāca ---\nananyāścintayanto māṃ ye janāḥ paryupāsate\nteṣāṃ nityābhiyuktānāṃ yogakṣemaṃ vahāmyaham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 175,
+          "verse_label": "31 (2)",
+          "sanskrit": "परित्राणाय साधूनां विनाशाय च दुष्कृताम्।\nधर्मसंस्थापनार्थाय संभवामि युगे युगे ॥",
+          "transliteration": "paritrāṇāya sādhūnāṃ vināśāya ca duṣkṛtām\ndharmasaṃsthāpanārthāya saṃbhavāmi yuge yuge",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 176,
+          "verse_label": "32 (2)",
+          "sanskrit": "आर्ता विषण्णाः शिथिलाश्च भीता घोरेषु च व्याधिषु वर्तमानाः।\nसंकीर्त्य नारायणशब्दमात्रं विमुक्तदुःखाः सुखिनो भवन्तु ॥",
+          "transliteration": "ārtā viṣaṇṇāḥ śithilāśca bhītā ghoreṣu ca vyādhiṣu vartamānāḥ\nsaṃkīrtya nārāyaṇaśabdamātraṃ vimuktaduḥkhāḥ sukhino bhavantu",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 177,
+          "verse_label": "33 (2)",
+          "sanskrit": "कायेन वाचा मनसेन्द्रियैर्वा बुद्ध्यात्मना वा प्रकृतिस्वभावात्।\nकरोमि यद्यत्सकलं परस्मै नारायणायेति समर्पयामि ॥",
+          "transliteration": "kāyena vācā manasendriyairvā buddhyātmanā vā prakṛtisvabhāvāt\nkaromi yadyatsakalaṃ parasmai nārāyaṇāyeti samarpayāmi",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 178,
+          "verse_label": "इति",
+          "sanskrit": "इति श्रीविष्णोर्दिव्यसहस्रनामस्तोत्रं सम्पूर्णम्",
+          "transliteration": "iti śrīviṣṇordivyasahasranāmastotraṃ sampūrṇam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 179,
+          "verse_label": "फलश्रुति 1",
+          "sanskrit": "ॐ आपदामपहर्तारं दातारं सर्वसम्पदाम्।\nलोकाभिरामं श्रीरामं भूयो भूयो नमाम्यहम्",
+          "transliteration": "oṃ āpadāmapahartāraṃ dātāraṃ sarvasampadām\nlokābhirāmaṃ śrīrāmaṃ bhūyo bhūyo namāmyaham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 180,
+          "verse_label": "फलश्रुति 2",
+          "sanskrit": "आर्तानामार्तिहन्तारं भीतानां भीतिनाशनम्।\nद्विषतां कालदण्डं तं रामचन्द्रं नमाम्यहम्",
+          "transliteration": "ārtānāmārtihantāraṃ bhītānāṃ bhītināśanam\ndviṣatāṃ kāladaṇḍaṃ taṃ rāmacandraṃ namāmyaham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 181,
+          "verse_label": "फलश्रुति 3",
+          "sanskrit": "नमः कोदण्डहस्ताय सन्धीकृतशराय च।\nखण्डिताखिलदैत्याय रामायापन्निवारिणे",
+          "transliteration": "namaḥ kodaṇḍahastāya sandhīkṛtaśarāya ca\nkhaṇḍitākhiladaityāya rāmāyāpannivāriṇe",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 182,
+          "verse_label": "फलश्रुति 4",
+          "sanskrit": "रामाय रामभद्राय रामचन्द्राय वेधसे।\nरघुनाथाय नाथाय सीतायाः पतये नमः",
+          "transliteration": "rāmāya rāmabhadrāya rāmacandrāya vedhase\nraghunāthāya nāthāya sītāyāḥ pataye namaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 183,
+          "verse_label": "फलश्रुति 5",
+          "sanskrit": "अग्रतः पृष्ठतश्चैव पार्श्वतश्च महाबलौ।\nआकर्णपूर्णधन्वानौ रक्षेतां रामलक्ष्मणौ",
+          "transliteration": "agrataḥ pṛṣṭhataścaiva pārśvataśca mahābalau\nākarṇapūrṇadhanvānau rakṣetāṃ rāmalakṣmaṇau",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 184,
+          "verse_label": "फलश्रुति 6",
+          "sanskrit": "सन्नद्धः कवची खड्गी चापबाणधरो युवा।\nगच्छन्ममाग्रतो नित्यं रामः पातु सलक्ष्मणः",
+          "transliteration": "sannaddhaḥ kavacī khaḍgī cāpabāṇadharo yuvā\ngacchanmamāgrato nityaṃ rāmaḥ pātu salakṣmaṇaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 185,
+          "verse_label": "फलश्रुति 7",
+          "sanskrit": "अच्युतानन्तगोविन्दनामोच्चारणभेषजात्।\nनश्यन्ति सकला रोगास्सत्यं सत्यं वदाम्यहम्",
+          "transliteration": "acyutānantagovindanāmoccāraṇabheṣajāt\nnaśyanti sakalā rogāssatyaṃ satyaṃ vadāmyaham",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 186,
+          "verse_label": "फलश्रुति 8",
+          "sanskrit": "सत्यं सत्यं पुनस्सत्यमुद्धृत्य भुजमुच्यते।\nवेदाच्छास्त्रं परं नास्ति न देवः केशवात्परः",
+          "transliteration": "satyaṃ satyaṃ punassatyamuddhṛtya bhujamucyate\nvedācchāstraṃ paraṃ nāsti na devaḥ keśavātparaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 187,
+          "verse_label": "फलश्रुति 9",
+          "sanskrit": "शरीरे जर्ज्जरीभूते व्याधिग्रस्ते कलेवरे।\nऔषधं जाह्नवीतोयं वैद्यो नारायणो हरिः",
+          "transliteration": "śarīre jarjjarībhūte vyādhigraste kalevare\nauṣadhaṃ jāhnavītoyaṃ vaidyo nārāyaṇo hariḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 188,
+          "verse_label": "फलश्रुति 10",
+          "sanskrit": "आलोड्य सर्वशास्त्राणि विचार्य च पुनः पुनः।\nइदमेकं सुनिष्पन्नं ध्येयो नारायणो हरिः",
+          "transliteration": "āloḍya sarvaśāstrāṇi vicārya ca punaḥ punaḥ\nidamekaṃ suniṣpannaṃ dhyeyo nārāyaṇo hariḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 189,
+          "verse_label": "फलश्रुति 11",
+          "sanskrit": "यदक्षरपदभ्रष्टं मात्राहीनं तु यद्भवेत्।\nतत्सर्व क्षम्यतां देव नारायण नमोऽस्तु ते",
+          "transliteration": "yadakṣarapadabhraṣṭaṃ mātrāhīnaṃ tu yadbhavet\ntatsarva kṣamyatāṃ deva nārāyaṇa namo'stu te",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 190,
+          "verse_label": "फलश्रुति 12",
+          "sanskrit": "विसर्गबिन्दुमात्राणि पदपादाक्षराणि च।\nन्यूनानि चातिरिक्तानि क्षमस्व पुरुषोत्तम",
+          "transliteration": "visargabindumātrāṇi padapādākṣarāṇi ca\nnyūnāni cātiriktāni kṣamasva puruṣottama",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 191,
+          "verse_label": "फलश्रुति 13",
+          "sanskrit": "नमः कमलनाभाय नमस्ते जलशायिने।\nनमस्ते केशवानन्त वासुदेव नमोऽस्तुते",
+          "transliteration": "namaḥ kamalanābhāya namaste jalaśāyine\nnamaste keśavānanta vāsudeva namo'stute",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 192,
+          "verse_label": "फलश्रुति 14",
+          "sanskrit": "नमो ब्रह्मण्यदेवाय गोब्राह्मणहिताय च।\nजगद्धिताय कृष्णाय गोविंदाय नमो नमः",
+          "transliteration": "namo brahmaṇyadevāya gobrāhmaṇahitāya ca\njagaddhitāya kṛṣṇāya goviṃdāya namo namaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 193,
+          "verse_label": "फलश्रुति 15",
+          "sanskrit": "आकाशात्पतितं तोयं यथा गच्छति सागरम्।\nसर्वदेवनमस्कारः केशवं प्रति गच्छति",
+          "transliteration": "ākāśātpatitaṃ toyaṃ yathā gacchati sāgaram\nsarvadevanamaskāraḥ keśavaṃ prati gacchati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 194,
+          "verse_label": "फलश्रुति 16",
+          "sanskrit": "एष निष्कण्टकः पन्था यत्र संपूज्यते हरिः।\nकुपथं तं विजानीयाद् गोविन्दरहितागमम्",
+          "transliteration": "eṣa niṣkaṇṭakaḥ panthā yatra saṃpūjyate hariḥ\nkupathaṃ taṃ vijānīyād govindarahitāgamam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 195,
+          "verse_label": "फलश्रुति 17",
+          "sanskrit": "सर्ववेदेषु यत्पुण्यं सर्वतीर्थेषु यत्फलम्।\nतत्फलं समवाप्नोति स्तुत्वा देवं जनार्दनम्",
+          "transliteration": "sarvavedeṣu yatpuṇyaṃ sarvatīrtheṣu yatphalam\ntatphalaṃ samavāpnoti stutvā devaṃ janārdanam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 196,
+          "verse_label": "फलश्रुति 18",
+          "sanskrit": "यो नरः पठते नित्यं त्रिकालं केशवालये।\nद्विकालमेककालं वा क्रूरं सर्वं व्यपोहति",
+          "transliteration": "yo naraḥ paṭhate nityaṃ trikālaṃ keśavālaye\ndvikālamekakālaṃ vā krūraṃ sarvaṃ vyapohati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 197,
+          "verse_label": "फलश्रुति 19",
+          "sanskrit": "दह्यन्ते रिपवस्तस्य सौम्याः सर्वे सदा ग्रहाः।\nविलीयन्ते च पापानि स्तवे ह्यस्मिन् प्रकीर्तिते",
+          "transliteration": "dahyante ripavastasya saumyāḥ sarve sadā grahāḥ\nvilīyante ca pāpāni stave hyasmin prakīrtite",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 198,
+          "verse_label": "फलश्रुति 20",
+          "sanskrit": "येन ध्यातः श्रुतो येन येनायं पठ्यते स्तवः।\nदत्तानि सर्वदानानि सुराः सर्वे समर्चिताः",
+          "transliteration": "yena dhyātaḥ śruto yena yenāyaṃ paṭhyate stavaḥ\ndattāni sarvadānāni surāḥ sarve samarcitāḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 199,
+          "verse_label": "फलश्रुति 21",
+          "sanskrit": "इह लोके परे वापि न भयं विद्यते क्वचित्।\nनाम्नां सहस्रं योऽधीते द्वादश्यां मम सन्निधौ",
+          "transliteration": "iha loke pare vāpi na bhayaṃ vidyate kvacit\nnāmnāṃ sahasraṃ yo'dhīte dvādaśyāṃ mama sannidhau",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 200,
+          "verse_label": "फलश्रुति 22",
+          "sanskrit": "शनैर्दहन्ति पापानि कल्पकोटिशतानि च।\nअश्वत्थसन्निधौ पार्थ ध्यात्वा मनसि केशवम्",
+          "transliteration": "śanairdahanti pāpāni kalpakoṭiśatāni ca\naśvatthasannidhau pārtha dhyātvā manasi keśavam",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 201,
+          "verse_label": "फलश्रुति 23",
+          "sanskrit": "पठेन्नामसहस्रं तु गवां कोटिफलं लभेत्।\nशिवालये पठेनित्यं तुलसीवनसंस्थितः",
+          "transliteration": "paṭhennāmasahasraṃ tu gavāṃ koṭiphalaṃ labhet\nśivālaye paṭhenityaṃ tulasīvanasaṃsthitaḥ",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 202,
+          "verse_label": "फलश्रुति 24",
+          "sanskrit": "नरो मुक्तिमवाप्नोति चक्रपाणेर्वचो यथा।\nब्रह्महत्यादिकं घोरं सर्वपापं विनश्यति",
+          "transliteration": "naro muktimavāpnoti cakrapāṇervaco yathā\nbrahmahatyādikaṃ ghoraṃ sarvapāpaṃ vinaśyati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 203,
+          "verse_label": "फलश्रुति 25",
+          "sanskrit": "विलयं यान्ति पापानि चान्यपापस्य का कथा।\nसर्वपापविनिर्मुक्तो विष्णुलोकं स गच्छति",
+          "transliteration": "vilayaṃ yānti pāpāni cānyapāpasya kā kathā\nsarvapāpavinirmukto viṣṇulokaṃ sa gacchati",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        },
+        {
+          "verse_number": 204,
+          "verse_label": "फलश्रुति 26",
+          "sanskrit": "॥हरिः ॐ तत्सत्",
+          "transliteration": "hariḥ oṃ tatsat",
+          "meaning_ne": "",
+          "meaning_en": "",
+          "audio_file": null
+        }
+      ]
+    }
+  ]
+}
