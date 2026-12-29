@@ -1,0 +1,25 @@
+{"skill": "55f45c6a.e6229d93", 
+ "harness": "1.1",
+ "name": "Nepal clock",
+ "prompt": "Nepal time vs other cities, like a world clock in blocks of sky.",
+ "look": {
+  "level": 3,
+  "style": "Sky over the hills",
+  "idea": "Nepal time now beside Doha and Sydney",
+  "hero": "Each city's time in a flat block with the color of its sky, and a sun or a moon",
+  "archetype": "tiles",
+  "palette": "sky blue for day, coral for dusk and dawn, indigo for night; deeper in dark mode",
+  "type": "default, bold times, regular names"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1
+  }
+ ]
+}

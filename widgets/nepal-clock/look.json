@@ -1,0 +1,8 @@
+{"level": 3, "use": "personal", "core": "Kathmandu time, and the time in Doha and Sydney with hours ahead or behind Nepal, day or night", "asked": "like a world clock in blocks of sky", "theme": false, "build": "weather",
+ "things": ["prayer flag strip", "sky over the hills", "clock tower face", "sun path across the day", "airport departure board", "phone call time"],
+ "ideas": [
+  {"name": "Sky over the hills", "body": "each city a block filled with its sky color, a flat hill line at the bottom of the Kathmandu block", "holds": "big time per block, sun or moon icon for day or night, offset from Nepal under the name", "detail": "no seconds, no dates below large", "own": true, "ground": "#BEE3FF #FF9A7E #1D1570, dark #0F4170", "type": "default", "rows": "name, offset, big time", "fit": 5},
+  {"name": "Sun path line", "body": "one thin day line per city with a dot where the sun stands now", "holds": "dot place is the hour, time at the right", "detail": "no hill art", "own": false, "ground": "#0E1A2B #F2B544 #FFFFFF, dark #0E1A2B", "type": "rounded", "rows": "name over line, time right", "fit": 3},
+  {"name": "Prayer flag bands", "body": "3 bands in flag blue, red and green, one city each", "holds": "band holds the time and offset", "detail": "no day or night color", "own": true, "ground": "#1F4FA8 #B3261E #1E7B34, dark same", "type": "default", "rows": "band per city", "fit": 3},
+  {"name": "Plain card", "body": "white card, ink times, gray names, accent sun or moon", "holds": "Kathmandu big, the others in rows", "detail": "no color blocks", "own": false, "ground": "#FFFFFF #1C1C1E #3A6FD8, dark #1C1C1E", "type": "default", "rows": "name and offset left, time right", "fit": 4, "calm": true}
+ ]}

@@ -20,6 +20,24 @@
       "port": 8081
     },
     {
+      "name": "mobile-dev-client",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "EXPO_NO_METRO_LAZY=1",
+        "npm",
+        "exec",
+        "-w",
+        "@vedic-patro/mobile",
+        "--",
+        "expo",
+        "start",
+        "--dev-client",
+        "--port",
+        "8082"
+      ],
+      "port": 8082
+    },
+    {
       "name": "mobile-tunnel",
       "runtimeExecutable": "env",
       "runtimeArgs": [
