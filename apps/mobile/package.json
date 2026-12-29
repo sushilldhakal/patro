@@ -120,6 +120,7 @@
     "autolinking": {
       "android": {
         "buildFromSource": [
+          "expo-audio",
           "expo-camera"
         ]
       }
